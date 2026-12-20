@@ -33,7 +33,7 @@ type Invoker interface {
 	//
 	// Revoke an Agent connection: the caller's own, or anyone's with members:manage.
 	//
-	// DELETE /workspaces/{workspaceId}/agent-connections/{id}
+	// DELETE /workspaces/{workspaceId}/agent-connections/{agentConnectionId}
 	SiteAgentConnectionsDelete(ctx context.Context, params SiteAgentConnectionsDeleteParams) error
 	// SiteAgentConnectionsList invokes SiteAgentConnections_list operation.
 	//
@@ -340,7 +340,7 @@ type Invoker interface {
 	//
 	// Preview one Contact's path through a draft or live Automation without running it.
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/path-preview
+	// POST /workspaces/{workspaceId}/automations/{automationId}/path-preview
 	SiteAutomationPathPreviewsPreview(ctx context.Context, request *PathPreviewInput, params SiteAutomationPathPreviewsPreviewParams) (*PathPreviewResult, error)
 	// SiteAutomationReportsGet invokes SiteAutomationReports_get operation.
 	//
@@ -357,7 +357,7 @@ type Invoker interface {
 	// its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or
 	// an active rule enrolls contacts in it (`usedBy` names them).
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/archive
+	// POST /workspaces/{workspaceId}/automations/{automationId}/archive
 	SiteAutomationsArchive(ctx context.Context, params SiteAutomationsArchiveParams) (*SiteAutomationResource, error)
 	// SiteAutomationsCreate invokes SiteAutomations_create operation.
 	//
@@ -371,7 +371,7 @@ type Invoker interface {
 	// `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries
 	// `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/deactivate
+	// POST /workspaces/{workspaceId}/automations/{automationId}/deactivate
 	SiteAutomationsDeactivate(ctx context.Context, params SiteAutomationsDeactivateParams) (*SiteAutomationResource, error)
 	// SiteAutomationsDryRunHttpStep invokes SiteAutomations_dryRunHttpStep operation.
 	//
@@ -383,7 +383,7 @@ type Invoker interface {
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/automations/{id}
+	// GET /workspaces/{workspaceId}/automations/{automationId}
 	SiteAutomationsGet(ctx context.Context, params SiteAutomationsGetParams) (*SiteAutomationResource, error)
 	// SiteAutomationsList invokes SiteAutomations_list operation.
 	//
@@ -405,14 +405,14 @@ type Invoker interface {
 	// integration's, and the detail names the integration and the From. A step through a test inbox is
 	// never refused; a publish that changes nothing is not checked again.
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/publish
+	// POST /workspaces/{workspaceId}/automations/{automationId}/publish
 	SiteAutomationsPublish(ctx context.Context, request *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error)
 	// SiteAutomationsRevert invokes SiteAutomations_revert operation.
 	//
 	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
 	// or when the automation is archived.
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/revert
+	// POST /workspaces/{workspaceId}/automations/{automationId}/revert
 	SiteAutomationsRevert(ctx context.Context, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
 	// SiteAutomationsReview invokes SiteAutomations_review operation.
 	//
@@ -421,14 +421,14 @@ type Invoker interface {
 	// adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish
 	// would refuse the draft, with the same problem and field (ADR 0203).
 	//
-	// GET /workspaces/{workspaceId}/automations/{id}/review
+	// GET /workspaces/{workspaceId}/automations/{automationId}/review
 	SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (*SiteAutomationDraftReview, error)
 	// SiteAutomationsUnarchive invokes SiteAutomations_unarchive operation.
 	//
 	// Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
 	// again.
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/unarchive
+	// POST /workspaces/{workspaceId}/automations/{automationId}/unarchive
 	SiteAutomationsUnarchive(ctx context.Context, params SiteAutomationsUnarchiveParams) (*SiteAutomationResource, error)
 	// SiteAutomationsUnknownPath invokes SiteAutomations_unknownPath operation.
 	//
@@ -442,7 +442,7 @@ type Invoker interface {
 	// Update an automation: its name, and its definition written to the draft. 409 when the automation is
 	// archived.
 	//
-	// PUT /workspaces/{workspaceId}/automations/{id}
+	// PUT /workspaces/{workspaceId}/automations/{automationId}
 	SiteAutomationsUpdate(ctx context.Context, request *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error)
 	// SiteBrandKitGet invokes SiteBrandKit_get operation.
 	//
@@ -480,7 +480,7 @@ type Invoker interface {
 	// and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
 	// archived (409). Archiving an archived broadcast changes nothing.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/archive
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/archive
 	SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsCancel invokes SiteBroadcasts_cancel operation.
 	//
@@ -489,7 +489,7 @@ type Invoker interface {
 	// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
 	// sending and is cancelled like any other. Anything but a sending broadcast is a 409.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/cancel
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel
 	SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsContinue invokes SiteBroadcasts_continue operation.
 	//
@@ -499,14 +499,14 @@ type Invoker interface {
 	// again. A stale revision or a broadcast without an applicable hold returns 409. Continue is available
 	// in the console.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/continue
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/continue
 	SiteBroadcastsContinue(ctx context.Context, request *RevisionInput, params SiteBroadcastsContinueParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsGet invokes SiteBroadcasts_get operation.
 	//
 	// Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
 	// rest of its figures.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/{id}
+	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}
 	SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsList invokes SiteBroadcasts_list operation.
 	//
@@ -532,7 +532,7 @@ type Invoker interface {
 	// (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
 	// cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/{id}/review
+	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
 	// SiteBroadcastsSchedule invokes SiteBroadcasts_schedule operation.
 	//
@@ -549,7 +549,7 @@ type Invoker interface {
 	// own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail`
 	// (ADR 0233).
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 	SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsSend invokes SiteBroadcasts_send operation.
 	//
@@ -565,19 +565,19 @@ type Invoker interface {
 	// domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its
 	// limit).
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/send
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 	SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsUnarchive invokes SiteBroadcasts_unarchive operation.
 	//
 	// Bring an archived broadcast back to the list, in the send state it had.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive
 	SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastSummary, error)
 	// SiteCapturedMessagesDelete invokes SiteCapturedMessages_delete operation.
 	//
 	// Delete one Captured message. Every member may delete.
 	//
-	// DELETE /workspaces/{workspaceId}/captured-messages/{id}
+	// DELETE /workspaces/{workspaceId}/captured-messages/{capturedMessageId}
 	SiteCapturedMessagesDelete(ctx context.Context, params SiteCapturedMessagesDeleteParams) error
 	// SiteCapturedMessagesDeleteAll invokes SiteCapturedMessages_deleteAll operation.
 	//
@@ -589,7 +589,7 @@ type Invoker interface {
 	//
 	// Read one Captured message in full: headers, HTML, text and links. Every member may read.
 	//
-	// GET /workspaces/{workspaceId}/captured-messages/{id}
+	// GET /workspaces/{workspaceId}/captured-messages/{capturedMessageId}
 	SiteCapturedMessagesGet(ctx context.Context, params SiteCapturedMessagesGetParams) (*SiteCapturedMessageResource, error)
 	// SiteCapturedMessagesList invokes SiteCapturedMessages_list operation.
 	//
@@ -617,7 +617,7 @@ type Invoker interface {
 	//
 	// Test saved account access without sending a message or changing settings.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/check
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/check
 	SiteConnectionsCheck(ctx context.Context, params SiteConnectionsCheckParams) (*ConnectionCheck, error)
 	// SiteConnectionsCompleteOAuth invokes SiteConnections_completeOAuth operation.
 	//
@@ -637,25 +637,25 @@ type Invoker interface {
 	//
 	// Remove an unused Connection and its authorization.
 	//
-	// DELETE /workspaces/{workspaceId}/connections/{id}
+	// DELETE /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error
 	// SiteConnectionsDependencies invokes SiteConnections_dependencies operation.
 	//
 	// List affected uses and explain what currently blocks deletion.
 	//
-	// GET /workspaces/{workspaceId}/connections/{id}/dependencies
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies
 	SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (*SiteConnectionDependencies, error)
 	// SiteConnectionsGet invokes SiteConnections_get operation.
 	//
 	// Read a Connection's metadata.
 	//
-	// GET /workspaces/{workspaceId}/connections/{id}
+	// GET /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (*ConnectionDetails, error)
 	// SiteConnectionsGetOrderImport invokes SiteConnections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
 	//
-	// GET /workspaces/{workspaceId}/connections/{id}/order-import
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
 	SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (*OrderImportProgress, error)
 	// SiteConnectionsList invokes SiteConnections_list operation.
 	//
@@ -667,7 +667,7 @@ type Invoker interface {
 	//
 	// Read a page of verified order deliveries for this Connection, newest first.
 	//
-	// GET /workspaces/{workspaceId}/connections/{id}/order-events
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
 	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
 	// SiteConnectionsLogo invokes SiteConnections_logo operation.
 	//
@@ -679,7 +679,7 @@ type Invoker interface {
 	//
 	// Preview the fields in a page from the connected store.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import
 	SiteConnectionsPreviewCustomerImport(ctx context.Context, request *CustomerImportPageInput, params SiteConnectionsPreviewCustomerImportParams) (*CustomerImportPreview, error)
 	// SiteConnectionsPreviewSenderOptions invokes SiteConnections_previewSenderOptions operation.
 	//
@@ -692,47 +692,47 @@ type Invoker interface {
 	//
 	// Requeue a store order delivery that exhausted its processing retries.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry
 	SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error
 	// SiteConnectionsRevokeOAuth invokes SiteConnections_revokeOAuth operation.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/revoke-oauth
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth
 	SiteConnectionsRevokeOAuth(ctx context.Context, params SiteConnectionsRevokeOAuthParams) error
 	// SiteConnectionsRunCustomerImport invokes SiteConnections_runCustomerImport operation.
 	//
 	// Import one page of customers using the saved configuration.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/run-customer-import
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/run-customer-import
 	SiteConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
 	// SiteConnectionsRunOrderImport invokes SiteConnections_runOrderImport operation.
 	//
 	// Import the next page of historical orders, resuming at the saved checkpoint.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/order-import
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import
 	SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams) (*OrderImportProgress, error)
 	// SiteConnectionsSenderOptions invokes SiteConnections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/sender-options
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/sender-options
 	SiteConnectionsSenderOptions(ctx context.Context, request *ConnectionOptionsInput, params SiteConnectionsSenderOptionsParams) (*ConnectionOptionsPage, error)
 	// SiteConnectionsSetCustomerImport invokes SiteConnections_setCustomerImport operation.
 	//
 	// Save the import mode and the fields selected for manual import.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/set-customer-import
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/set-customer-import
 	SiteConnectionsSetCustomerImport(ctx context.Context, request *SetCustomerImportInput, params SiteConnectionsSetCustomerImportParams) error
 	// SiteConnectionsSetOrderSubscription invokes SiteConnections_setOrderSubscription operation.
 	//
 	// Register or release this Connection's live paid order subscription.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/set-order-subscription
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription
 	SiteConnectionsSetOrderSubscription(ctx context.Context, request *SetOrderSubscriptionInput, params SiteConnectionsSetOrderSubscriptionParams) (*ConnectionResource, error)
 	// SiteConnectionsSetPause invokes SiteConnections_setPause operation.
 	//
 	// Pause or resume all attached uses.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/set-pause
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/set-pause
 	SiteConnectionsSetPause(ctx context.Context, request *SetConnectionPauseInput, params SiteConnectionsSetPauseParams) (*ConnectionResource, error)
 	// SiteConnectionsStartOAuth invokes SiteConnections_startOAuth operation.
 	//
@@ -743,7 +743,7 @@ type Invoker interface {
 	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 	//
-	// PUT /workspaces/{workspaceId}/connections/{id}
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error)
 	// SiteContactConsentsGet invokes SiteContactConsents_get operation.
 	//
@@ -858,7 +858,7 @@ type Invoker interface {
 	// Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
 	// its opt-outs survive. Owner or admin only.
 	//
-	// DELETE /workspaces/{workspaceId}/contacts/{id}
+	// DELETE /workspaces/{workspaceId}/contacts/{contactId}
 	SiteContactsDelete(ctx context.Context, params SiteContactsDeleteParams) error
 	// SiteContactsErase invokes SiteContacts_erase operation.
 	//
@@ -880,7 +880,7 @@ type Invoker interface {
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/contacts/{id}
+	// GET /workspaces/{workspaceId}/contacts/{contactId}
 	SiteContactsGet(ctx context.Context, params SiteContactsGetParams) (*SiteContactResource, error)
 	// SiteContactsList invokes SiteContacts_list operation.
 	//
@@ -900,13 +900,13 @@ type Invoker interface {
 	//
 	// Update a resource from the site UI.
 	//
-	// PUT /workspaces/{workspaceId}/contacts/{id}
+	// PUT /workspaces/{workspaceId}/contacts/{contactId}
 	SiteContactsUpdate(ctx context.Context, request *SiteUpdateContactInput, params SiteContactsUpdateParams) (*SiteContactResource, error)
 	// SiteCustomFieldsGet invokes SiteCustomFields_get operation.
 	//
 	// Get one custom field definition: what its editor opens with and reloads.
 	//
-	// GET /workspaces/{workspaceId}/custom-fields/{id}
+	// GET /workspaces/{workspaceId}/custom-fields/{customFieldId}
 	SiteCustomFieldsGet(ctx context.Context, params SiteCustomFieldsGetParams) (*SiteCustomFieldResource, error)
 	// SiteCustomFieldsList invokes SiteCustomFields_list operation.
 	//
@@ -919,7 +919,7 @@ type Invoker interface {
 	// Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
 	// it leaves out of the field's tests. Reads only.
 	//
-	// GET /workspaces/{workspaceId}/custom-fields/{id}/unread-count
+	// GET /workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count
 	SiteCustomFieldsUnreadCount(ctx context.Context, params SiteCustomFieldsUnreadCountParams) (*CustomFieldUnreadCount, error)
 	// SiteCustomFieldsUpdate invokes SiteCustomFields_update operation.
 	//
@@ -927,7 +927,7 @@ type Invoker interface {
 	// broadcast tests the field with an operator the new type does not take (`usedBy` names them). Owners
 	// and admins only.
 	//
-	// PUT /workspaces/{workspaceId}/custom-fields/{id}
+	// PUT /workspaces/{workspaceId}/custom-fields/{customFieldId}
 	SiteCustomFieldsUpdate(ctx context.Context, request *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
 	// SiteDataSourcesList invokes SiteDataSources_list operation.
 	//
@@ -959,7 +959,7 @@ type Invoker interface {
 	// Read an email broadcast, its progress included while it is sending and its lint warnings while it is
 	// a draft.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/email/{id}
+	// GET /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
 	SiteEmailBroadcastsGet(ctx context.Context, params SiteEmailBroadcastsGetParams) (*SiteEmailBroadcastResource, error)
 	// SiteEmailBroadcastsTestSend invokes SiteEmailBroadcasts_testSend operation.
 	//
@@ -971,14 +971,14 @@ type Invoker interface {
 	// and only to the asking User's own address (ADR 0041): another address is refused with 400, the
 	// System sender's caps answer 429.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
+	// POST /workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send
 	SiteEmailBroadcastsTestSend(ctx context.Context, request *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error)
 	// SiteEmailBroadcastsUpdate invokes SiteEmailBroadcasts_update operation.
 	//
 	// Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 	// draft.
 	//
-	// PUT /workspaces/{workspaceId}/broadcasts/email/{id}
+	// PUT /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
 	SiteEmailBroadcastsUpdate(ctx context.Context, request *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (*SiteEmailBroadcastResource, error)
 	// SiteEmailPreviewRender invokes SiteEmailPreview_render operation.
 	//
@@ -1133,7 +1133,7 @@ type Invoker interface {
 	// Unlink an identity. 409 when it would leave the User no way to sign in (no password and no other
 	// identity). Every other session ends; the acting one continues under the cookie set here.
 	//
-	// DELETE /me/identities/{id}
+	// DELETE /me/identities/{identityId}
 	SiteIdentitiesUnlink(ctx context.Context, params SiteIdentitiesUnlinkParams) (*SiteIdentitiesUnlinkNoContent, error)
 	// SiteIdentitySecretGet invokes SiteIdentitySecret_get operation.
 	//
@@ -1186,13 +1186,13 @@ type Invoker interface {
 	// email automation through the default, uses it. A hook URL registered at the Provider is released,
 	// best effort. Owners and admins only.
 	//
-	// DELETE /workspaces/{workspaceId}/integrations/{id}
+	// DELETE /workspaces/{workspaceId}/integrations/{integrationId}
 	SiteIntegrationsDelete(ctx context.Context, params SiteIntegrationsDeleteParams) error
 	// SiteIntegrationsGet invokes SiteIntegrations_get operation.
 	//
 	// Get an integration by id, deleted or not.
 	//
-	// GET /workspaces/{workspaceId}/integrations/{id}
+	// GET /workspaces/{workspaceId}/integrations/{integrationId}
 	SiteIntegrationsGet(ctx context.Context, params SiteIntegrationsGetParams) (*SiteIntegrationResource, error)
 	// SiteIntegrationsList invokes SiteIntegrations_list operation.
 	//
@@ -1206,7 +1206,7 @@ type Invoker interface {
 	// the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners
 	// and admins only.
 	//
-	// POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
+	// POST /workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key
 	SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (*SiteIntegrationResource, error)
 	// SiteIntegrationsSaveCredentials invokes SiteIntegrations_saveCredentials operation.
 	//
@@ -1214,20 +1214,20 @@ type Invoker interface {
 	// integration until its settings work again. The Connection must support the same kind of sender. A
 	// deleted integration answers 404. Owners and admins only.
 	//
-	// PUT /workspaces/{workspaceId}/integrations/{id}/credentials
+	// PUT /workspaces/{workspaceId}/integrations/{integrationId}/credentials
 	SiteIntegrationsSaveCredentials(ctx context.Context, request *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (*SiteIntegrationResource, error)
 	// SiteIntegrationsTestSend invokes SiteIntegrations_testSend operation.
 	//
 	// Send a test email to the signed-in User through this Integration. The result identifies any System
 	// sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup.
 	//
-	// POST /workspaces/{workspaceId}/integrations/{id}/test-send
+	// POST /workspaces/{workspaceId}/integrations/{integrationId}/test-send
 	SiteIntegrationsTestSend(ctx context.Context, params SiteIntegrationsTestSendParams) (*TestSendEmailBroadcastResult, error)
 	// SiteIntegrationsUpdate invokes SiteIntegrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 	//
-	// PUT /workspaces/{workspaceId}/integrations/{id}
+	// PUT /workspaces/{workspaceId}/integrations/{integrationId}
 	SiteIntegrationsUpdate(ctx context.Context, request *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error)
 	// SiteInvitationsCreate invokes SiteInvitations_create operation.
 	//
@@ -1241,7 +1241,7 @@ type Invoker interface {
 	//
 	// Revoke a pending invitation.
 	//
-	// DELETE /workspaces/{workspaceId}/invitations/{id}
+	// DELETE /workspaces/{workspaceId}/invitations/{invitationId}
 	SiteInvitationsDelete(ctx context.Context, params SiteInvitationsDeleteParams) error
 	// SiteInvitationsList invokes SiteInvitations_list operation.
 	//
@@ -1254,7 +1254,7 @@ type Invoker interface {
 	// Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
 	// once. It counts against the daily limit as an invite does (409 past it).
 	//
-	// POST /workspaces/{workspaceId}/invitations/{id}/resend
+	// POST /workspaces/{workspaceId}/invitations/{invitationId}/resend
 	SiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams) (*SiteIssuedInvitation, error)
 	// SiteJoinDomainsAdd invokes SiteJoinDomains_add operation.
 	//
@@ -1274,7 +1274,7 @@ type Invoker interface {
 	//
 	// Remove a Join domain (owner and admin only): only the claim goes, no Membership is touched.
 	//
-	// DELETE /workspaces/{workspaceId}/join-domains/{id}
+	// DELETE /workspaces/{workspaceId}/join-domains/{joinDomainId}
 	SiteJoinDomainsRemove(ctx context.Context, params SiteJoinDomainsRemoveParams) error
 	// SiteJoinDomainsVerify invokes SiteJoinDomains_verify operation.
 	//
@@ -1283,7 +1283,7 @@ type Invoker interface {
 	// published, otherwise the domain moves here. 400 when the record is not found, 409 when a concurrent
 	// check changed the domain first.
 	//
-	// POST /workspaces/{workspaceId}/join-domains/{id}/verify
+	// POST /workspaces/{workspaceId}/join-domains/{joinDomainId}/verify
 	SiteJoinDomainsVerify(ctx context.Context, params SiteJoinDomainsVerifyParams) (*SiteJoinDomainResource, error)
 	// SiteJoinLinkCreate invokes SiteJoinLink_create operation.
 	//
@@ -1332,7 +1332,7 @@ type Invoker interface {
 	// or Delete for good. Owner/admin only; owner-only for an owner; the last owner cannot be deactivated
 	// (409). Takes no body. 409 when the member is already Deactivated.
 	//
-	// POST /workspaces/{workspaceId}/memberships/{id}/deactivate
+	// POST /workspaces/{workspaceId}/memberships/{membershipId}/deactivate
 	SiteMembershipsDeactivate(ctx context.Context, params SiteMembershipsDeactivateParams) (*SiteMembershipResource, error)
 	// SiteMembershipsDelete invokes SiteMemberships_delete operation.
 	//
@@ -1340,7 +1340,7 @@ type Invoker interface {
 	// again like anyone. Owner/admin only; owner-only for an owner. 409 when the member is not
 	// Deactivated.
 	//
-	// DELETE /workspaces/{workspaceId}/memberships/{id}
+	// DELETE /workspaces/{workspaceId}/memberships/{membershipId}
 	SiteMembershipsDelete(ctx context.Context, params SiteMembershipsDeleteParams) error
 	// SiteMembershipsList invokes SiteMemberships_list operation.
 	//
@@ -1354,7 +1354,7 @@ type Invoker interface {
 	// revoked at deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body.
 	// 409 when the member is not Deactivated.
 	//
-	// POST /workspaces/{workspaceId}/memberships/{id}/reactivate
+	// POST /workspaces/{workspaceId}/memberships/{membershipId}/reactivate
 	SiteMembershipsReactivate(ctx context.Context, params SiteMembershipsReactivateParams) (*SiteMembershipResource, error)
 	// SiteMembershipsResetSecondFactor invokes SiteMemberships_resetSecondFactor operation.
 	//
@@ -1366,13 +1366,13 @@ type Invoker interface {
 	// a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
 	// Workspace).
 	//
-	// POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor
+	// POST /workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor
 	SiteMembershipsResetSecondFactor(ctx context.Context, params SiteMembershipsResetSecondFactorParams) error
 	// SiteMembershipsUpdate invokes SiteMemberships_update operation.
 	//
 	// Change a member's role (owner/admin only; owner-only to grant owner).
 	//
-	// PUT /workspaces/{workspaceId}/memberships/{id}
+	// PUT /workspaces/{workspaceId}/memberships/{membershipId}
 	SiteMembershipsUpdate(ctx context.Context, request *SiteUpdateMembershipInput, params SiteMembershipsUpdateParams) (*SiteMembershipResource, error)
 	// SiteOAuthDecide invokes SiteOAuth_decide operation.
 	//
@@ -1390,13 +1390,13 @@ type Invoker interface {
 	SiteOAuthDescribe(ctx context.Context, params SiteOAuthDescribeParams) (*SiteOAuthAuthorizationRequest, error)
 	// SiteOnsiteFormReportsGet invokes SiteOnsiteFormReports_get operation.
 	//
-	// GET /workspaces/{workspaceId}/onsite-forms/{id}/report
+	// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report
 	SiteOnsiteFormReportsGet(ctx context.Context, params SiteOnsiteFormReportsGetParams) (*OnsiteFormReport, error)
 	// SiteOnsiteFormsArchive invokes SiteOnsiteForms_archive operation.
 	//
 	// Archive the form and stop accepting submissions from all versions immediately.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/archive
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive
 	SiteOnsiteFormsArchive(ctx context.Context, params SiteOnsiteFormsArchiveParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsCreate invokes SiteOnsiteForms_create operation.
 	//
@@ -1408,13 +1408,13 @@ type Invoker interface {
 	//
 	// Stop showing the form. Visitors have one hour to finish the version already on screen.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/deactivate
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate
 	SiteOnsiteFormsDeactivate(ctx context.Context, params SiteOnsiteFormsDeactivateParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsGet invokes SiteOnsiteForms_get operation.
 	//
 	// Read the form's activity and editable definition, including for archived forms.
 	//
-	// GET /workspaces/{workspaceId}/onsite-forms/{id}
+	// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}
 	SiteOnsiteFormsGet(ctx context.Context, params SiteOnsiteFormsGetParams) (*SiteOnsiteFormDetail, error)
 	// SiteOnsiteFormsList invokes SiteOnsiteForms_list operation.
 	//
@@ -1426,37 +1426,37 @@ type Invoker interface {
 	//
 	// Issue a temporary preview of the saved revision.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/preview
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview
 	SiteOnsiteFormsPreview(ctx context.Context, request *RevisionInput, params SiteOnsiteFormsPreviewParams) (*SiteOnsiteFormPreview, error)
 	// SiteOnsiteFormsPublish invokes SiteOnsiteForms_publish operation.
 	//
 	// Make the approved definition live.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/publish
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish
 	SiteOnsiteFormsPublish(ctx context.Context, request *RevisionInput, params SiteOnsiteFormsPublishParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsRevert invokes SiteOnsiteForms_revert operation.
 	//
 	// Drop the named draft and its approvals while keeping the live version.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/revert
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert
 	SiteOnsiteFormsRevert(ctx context.Context, request *RevisionInput, params SiteOnsiteFormsRevertParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsReview invokes SiteOnsiteForms_review operation.
 	//
 	// Review a saved draft or the live version that would be reactivated.
 	//
-	// GET /workspaces/{workspaceId}/onsite-forms/{id}/review
+	// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review
 	SiteOnsiteFormsReview(ctx context.Context, params SiteOnsiteFormsReviewParams) (*SiteOnsiteFormReview, error)
 	// SiteOnsiteFormsUnarchive invokes SiteOnsiteForms_unarchive operation.
 	//
 	// Restore the form as inactive. Previously closed versions remain closed.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/unarchive
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive
 	SiteOnsiteFormsUnarchive(ctx context.Context, params SiteOnsiteFormsUnarchiveParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsUpdate invokes SiteOnsiteForms_update operation.
 	//
 	// Save the next draft.
 	//
-	// PUT /workspaces/{workspaceId}/onsite-forms/{id}
+	// PUT /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}
 	SiteOnsiteFormsUpdate(ctx context.Context, request *SiteOnsiteFormInput, params SiteOnsiteFormsUpdateParams) (*SiteOnsiteFormDetail, error)
 	// SiteOptionalConsentsList invokes SiteOptionalConsents_list operation.
 	//
@@ -1546,14 +1546,14 @@ type Invoker interface {
 	// runs), 404 for an unknown Passkey or another User's, 409 when it is the last way the User can sign
 	// in: no password, no Linked identity and no other Passkey.
 	//
-	// DELETE /me/passkeys/{id}
+	// DELETE /me/passkeys/{passkeyId}
 	SitePasskeysRemove(ctx context.Context, request *SitePasskeyRemoveInput, params SitePasskeysRemoveParams) (*SitePasskeysRemoveNoContent, error)
 	// SitePasskeysRename invokes SitePasskeys_rename operation.
 	//
 	// Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's, 400 for a
 	// name that is empty or longer than 100 characters.
 	//
-	// PATCH /me/passkeys/{id}
+	// PATCH /me/passkeys/{passkeyId}
 	SitePasskeysRename(ctx context.Context, request *SitePasskeyRenameInput, params SitePasskeysRenameParams) (*SitePasskey, error)
 	// SitePersonalTokensCreate invokes SitePersonalTokens_create operation.
 	//
@@ -1568,7 +1568,7 @@ type Invoker interface {
 	//
 	// Revoke a Personal token: the caller's own, or anyone's with members:manage.
 	//
-	// DELETE /workspaces/{workspaceId}/personal-tokens/{id}
+	// DELETE /workspaces/{workspaceId}/personal-tokens/{personalTokenId}
 	SitePersonalTokensDelete(ctx context.Context, params SitePersonalTokensDeleteParams) error
 	// SitePersonalTokensGrantableScopes invokes SitePersonalTokens_grantableScopes operation.
 	//
@@ -1709,26 +1709,26 @@ type Invoker interface {
 	//
 	// Deactivate a Rule: it stops firing.
 	//
-	// POST /workspaces/{workspaceId}/rules/{id}/deactivate
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/deactivate
 	SiteRulesDeactivate(ctx context.Context, params SiteRulesDeactivateParams) (*SiteRuleResource, error)
 	// SiteRulesDelete invokes SiteRules_delete operation.
 	//
 	// Delete a resource from the site UI.
 	//
-	// DELETE /workspaces/{workspaceId}/rules/{id}
+	// DELETE /workspaces/{workspaceId}/rules/{ruleId}
 	SiteRulesDelete(ctx context.Context, params SiteRulesDeleteParams) error
 	// SiteRulesDryRun invokes SiteRules_dryRun operation.
 	//
 	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
 	// nothing.
 	//
-	// POST /workspaces/{workspaceId}/rules/{id}/dry-run
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/dry-run
 	SiteRulesDryRun(ctx context.Context, request *DryRunRuleInput, params SiteRulesDryRunParams) (*RuleDryRunResource, error)
 	// SiteRulesGet invokes SiteRules_get operation.
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/rules/{id}
+	// GET /workspaces/{workspaceId}/rules/{ruleId}
 	SiteRulesGet(ctx context.Context, params SiteRulesGetParams) (*SiteRuleResource, error)
 	// SiteRulesList invokes SiteRules_list operation.
 	//
@@ -1742,13 +1742,13 @@ type Invoker interface {
 	// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 	// neither draft nor live version.
 	//
-	// POST /workspaces/{workspaceId}/rules/{id}/publish
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/publish
 	SiteRulesPublish(ctx context.Context, request *RevisionInput, params SiteRulesPublishParams) (*SiteRuleResource, error)
 	// SiteRulesRevert invokes SiteRules_revert operation.
 	//
 	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 	//
-	// POST /workspaces/{workspaceId}/rules/{id}/revert
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/revert
 	SiteRulesRevert(ctx context.Context, params SiteRulesRevertParams) (*SiteRuleResource, error)
 	// SiteRulesReview invokes SiteRules_review operation.
 	//
@@ -1757,13 +1757,13 @@ type Invoker interface {
 	// on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the
 	// same problem and field (ADR 0203).
 	//
-	// GET /workspaces/{workspaceId}/rules/{id}/review
+	// GET /workspaces/{workspaceId}/rules/{ruleId}/review
 	SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (*SiteRuleDraftReview, error)
 	// SiteRulesUpdate invokes SiteRules_update operation.
 	//
 	// Update a resource from the site UI.
 	//
-	// PUT /workspaces/{workspaceId}/rules/{id}
+	// PUT /workspaces/{workspaceId}/rules/{ruleId}
 	SiteRulesUpdate(ctx context.Context, request *SiteUpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error)
 	// SiteSchemaApplyMigrations invokes SiteSchema_applyMigrations operation.
 	//
@@ -1867,7 +1867,7 @@ type Invoker interface {
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 	// with 409 while live work uses it.
 	//
-	// POST /workspaces/{workspaceId}/segments/{id}/archive
+	// POST /workspaces/{workspaceId}/segments/{segmentId}/archive
 	SiteSegmentsArchive(ctx context.Context, params SiteSegmentsArchiveParams) (*SiteSegmentResource, error)
 	// SiteSegmentsCreate invokes SiteSegments_create operation.
 	//
@@ -1879,7 +1879,7 @@ type Invoker interface {
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/segments/{id}
+	// GET /workspaces/{workspaceId}/segments/{segmentId}
 	SiteSegmentsGet(ctx context.Context, params SiteSegmentsGetParams) (*SiteSegmentResource, error)
 	// SiteSegmentsList invokes SiteSegments_list operation.
 	//
@@ -1897,13 +1897,13 @@ type Invoker interface {
 	//
 	// Restore an archived resource.
 	//
-	// POST /workspaces/{workspaceId}/segments/{id}/unarchive
+	// POST /workspaces/{workspaceId}/segments/{segmentId}/unarchive
 	SiteSegmentsUnarchive(ctx context.Context, params SiteSegmentsUnarchiveParams) (*SiteSegmentResource, error)
 	// SiteSegmentsUpdate invokes SiteSegments_update operation.
 	//
 	// Update a resource from the site UI.
 	//
-	// PUT /workspaces/{workspaceId}/segments/{id}
+	// PUT /workspaces/{workspaceId}/segments/{segmentId}
 	SiteSegmentsUpdate(ctx context.Context, request *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error)
 	// SiteSendingDomainsCreate invokes SiteSendingDomains_create operation.
 	//
@@ -1917,13 +1917,13 @@ type Invoker interface {
 	// history. Refused with 409 while a scheduled or sending broadcast or an active automation sends from
 	// it. Owners and admins only.
 	//
-	// DELETE /workspaces/{workspaceId}/sending-domains/{id}
+	// DELETE /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 	SiteSendingDomainsDelete(ctx context.Context, params SiteSendingDomainsDeleteParams) error
 	// SiteSendingDomainsGet invokes SiteSendingDomains_get operation.
 	//
 	// Get a sending domain by ID for the site UI, deleted or not.
 	//
-	// GET /workspaces/{workspaceId}/sending-domains/{id}
+	// GET /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 	SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (*SiteSendingDomainDetail, error)
 	// SiteSendingDomainsList invokes SiteSendingDomains_list operation.
 	//
@@ -1937,7 +1937,7 @@ type Invoker interface {
 	// takes only that field and never touches verification. A deleted domain answers 404. Owners and
 	// admins only.
 	//
-	// PATCH /workspaces/{workspaceId}/sending-domains/{id}
+	// PATCH /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 	SiteSendingDomainsUpdate(ctx context.Context, request *UpdateSiteSendingDomainInput, params SiteSendingDomainsUpdateParams) (*SendingDomainResource, error)
 	// SiteSendingDomainsVerify invokes SiteSendingDomains_verify operation.
 	//
@@ -1945,7 +1945,7 @@ type Invoker interface {
 	// returned domain are the outcome; a deleted domain is never checked again (404). Owners and admins
 	// only.
 	//
-	// POST /workspaces/{workspaceId}/sending-domains/{id}/verify
+	// POST /workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify
 	SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (*SendingDomainResource, error)
 	// SiteSetupChecklistDismiss invokes SiteSetupChecklist_dismiss operation.
 	//
@@ -1986,21 +1986,21 @@ type Invoker interface {
 	//
 	// Read an SMS broadcast, its progress included while it is sending.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/sms/{id}
+	// GET /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
 	SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (*SiteSmsBroadcastResource, error)
 	// SiteSmsBroadcastsTestSend invokes SiteSmsBroadcasts_testSend operation.
 	//
 	// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
 	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send
+	// POST /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send
 	SiteSmsBroadcastsTestSend(ctx context.Context, request *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error
 	// SiteSmsBroadcastsUpdate invokes SiteSmsBroadcasts_update operation.
 	//
 	// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 	// draft.
 	//
-	// PUT /workspaces/{workspaceId}/broadcasts/sms/{id}
+	// PUT /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
 	SiteSmsBroadcastsUpdate(ctx context.Context, request *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (*SiteSmsBroadcastResource, error)
 	// SiteSmsConsentsConfirm invokes SiteSmsConsents_confirm operation.
 	//
@@ -2030,7 +2030,7 @@ type Invoker interface {
 	// Lift a suppression: the row stays with its lift time and the address can receive mail again. Lifting
 	// one that is already lifted is a 404. Owners and admins only.
 	//
-	// DELETE /workspaces/{workspaceId}/suppressions/{id}
+	// DELETE /workspaces/{workspaceId}/suppressions/{suppressionId}
 	SiteSuppressionsDelete(ctx context.Context, params SiteSuppressionsDeleteParams) error
 	// SiteSuppressionsList invokes SiteSuppressions_list operation.
 	//
@@ -2048,7 +2048,7 @@ type Invoker interface {
 	//
 	// Delete a tag from the catalogue, unless a segment rule or an automation step names it.
 	//
-	// DELETE /workspaces/{workspaceId}/tags/{id}
+	// DELETE /workspaces/{workspaceId}/tags/{tagId}
 	SiteTagsDelete(ctx context.Context, params SiteTagsDeleteParams) error
 	// SiteTagsList invokes SiteTags_list operation.
 	//
@@ -2066,7 +2066,7 @@ type Invoker interface {
 	//
 	// Remove a tag from a contact. Idempotent; the tag stays in the catalogue.
 	//
-	// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{name}
+	// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}
 	SiteTagsRemove(ctx context.Context, params SiteTagsRemoveParams) error
 	// SiteTelegramBroadcastsCreate invokes SiteTelegramBroadcasts_create operation.
 	//
@@ -2078,14 +2078,14 @@ type Invoker interface {
 	//
 	// Read a Telegram broadcast, its progress included while it is sending.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/telegram/{id}
+	// GET /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
 	SiteTelegramBroadcastsGet(ctx context.Context, params SiteTelegramBroadcastsGetParams) (*SiteTelegramBroadcastResource, error)
 	// SiteTelegramBroadcastsUpdate invokes SiteTelegramBroadcasts_update operation.
 	//
 	// Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 	// draft.
 	//
-	// PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}
+	// PUT /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
 	SiteTelegramBroadcastsUpdate(ctx context.Context, request *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (*SiteTelegramBroadcastResource, error)
 	// SiteTelegramIssueStartLink invokes SiteTelegram_issueStartLink operation.
 	//
@@ -2118,13 +2118,13 @@ type Invoker interface {
 	//
 	// Delete a resource from the site UI.
 	//
-	// DELETE /workspaces/{workspaceId}/templates/{id}
+	// DELETE /workspaces/{workspaceId}/templates/{templateId}
 	SiteTemplatesDelete(ctx context.Context, params SiteTemplatesDeleteParams) error
 	// SiteTemplatesGet invokes SiteTemplates_get operation.
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/templates/{id}
+	// GET /workspaces/{workspaceId}/templates/{templateId}
 	SiteTemplatesGet(ctx context.Context, params SiteTemplatesGetParams) (*SiteEmailTemplateResource, error)
 	// SiteTemplatesList invokes SiteTemplates_list operation.
 	//
@@ -2136,7 +2136,7 @@ type Invoker interface {
 	//
 	// Update a resource from the site UI.
 	//
-	// PUT /workspaces/{workspaceId}/templates/{id}
+	// PUT /workspaces/{workspaceId}/templates/{templateId}
 	SiteTemplatesUpdate(ctx context.Context, request *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error)
 	// SiteTokensCreate invokes SiteTokens_create operation.
 	//
@@ -2148,7 +2148,7 @@ type Invoker interface {
 	//
 	// Revoke an API token. Owners and admins only.
 	//
-	// DELETE /workspaces/{workspaceId}/tokens/{id}
+	// DELETE /workspaces/{workspaceId}/tokens/{tokenId}
 	SiteTokensDelete(ctx context.Context, params SiteTokensDeleteParams) error
 	// SiteTokensList invokes SiteTokens_list operation.
 	//
@@ -2160,14 +2160,14 @@ type Invoker interface {
 	//
 	// Rename an active API token. Owners and admins only.
 	//
-	// PUT /workspaces/{workspaceId}/tokens/{id}
+	// PUT /workspaces/{workspaceId}/tokens/{tokenId}
 	SiteTokensUpdate(ctx context.Context, request *SiteUpdateTokenInput, params SiteTokensUpdateParams) (*SiteApiTokenResource, error)
 	// SiteTopicsArchive invokes SiteTopics_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 	// with 409 while live work uses it.
 	//
-	// POST /workspaces/{workspaceId}/topics/{id}/archive
+	// POST /workspaces/{workspaceId}/topics/{topicId}/archive
 	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (*SiteTopicResource, error)
 	// SiteTopicsCreate invokes SiteTopics_create operation.
 	//
@@ -2179,7 +2179,7 @@ type Invoker interface {
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/topics/{id}
+	// GET /workspaces/{workspaceId}/topics/{topicId}
 	SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (*SiteTopicResource, error)
 	// SiteTopicsList invokes SiteTopics_list operation.
 	//
@@ -2191,13 +2191,13 @@ type Invoker interface {
 	//
 	// Restore an archived resource.
 	//
-	// POST /workspaces/{workspaceId}/topics/{id}/unarchive
+	// POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (*SiteTopicResource, error)
 	// SiteTopicsUpdate invokes SiteTopics_update operation.
 	//
 	// Update a resource from the site UI.
 	//
-	// PUT /workspaces/{workspaceId}/topics/{id}
+	// PUT /workspaces/{workspaceId}/topics/{topicId}
 	SiteTopicsUpdate(ctx context.Context, request *SiteUpdateTopicInput, params SiteTopicsUpdateParams) (*SiteTopicResource, error)
 	// SiteTrackingDomainsList invokes SiteTrackingDomains_list operation.
 	//
@@ -2213,7 +2213,7 @@ type Invoker interface {
 	// the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A
 	// retired one is forgotten: links sent on it stop working.
 	//
-	// DELETE /workspaces/{workspaceId}/tracking-domains/{id}
+	// DELETE /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}
 	SiteTrackingDomainsRemove(ctx context.Context, params SiteTrackingDomainsRemoveParams) error
 	// SiteTrackingDomainsSet invokes SiteTrackingDomains_set operation.
 	//
@@ -2230,7 +2230,7 @@ type Invoker interface {
 	// Check the host now (owner and admin only) and answer once the check is done: the Tracking domain as
 	// it left it. A replacement that reaches `serving` becomes current.
 	//
-	// POST /workspaces/{workspaceId}/tracking-domains/{id}/verify
+	// POST /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify
 	SiteTrackingDomainsVerify(ctx context.Context, params SiteTrackingDomainsVerifyParams) (*TrackingDomainResource, error)
 	// SiteTransactionalEmailsList invokes SiteTransactionalEmails_list operation.
 	//
@@ -2302,13 +2302,13 @@ type Invoker interface {
 	//
 	// Delete a webhook endpoint. Owners and admins only.
 	//
-	// DELETE /workspaces/{workspaceId}/webhooks/{id}
+	// DELETE /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksDelete(ctx context.Context, params SiteWebhooksDeleteParams) error
 	// SiteWebhooksGet invokes SiteWebhooks_get operation.
 	//
 	// Get a webhook endpoint by ID. Owners and admins only.
 	//
-	// GET /workspaces/{workspaceId}/webhooks/{id}
+	// GET /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksGet(ctx context.Context, params SiteWebhooksGetParams) (*SiteWebhookEndpointResource, error)
 	// SiteWebhooksList invokes SiteWebhooks_list operation.
 	//
@@ -2321,21 +2321,21 @@ type Invoker interface {
 	// Replace the signing secret. The old one stops verifying at once; the new one is in the response.
 	// Owners and admins only.
 	//
-	// POST /workspaces/{workspaceId}/webhooks/{id}/regenerate-secret
+	// POST /workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret
 	SiteWebhooksRegenerateSecret(ctx context.Context, params SiteWebhooksRegenerateSecretParams) (*SiteWebhookEndpointResource, error)
 	// SiteWebhooksTest invokes SiteWebhooks_test operation.
 	//
 	// Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
 	// Owners and admins only.
 	//
-	// POST /workspaces/{workspaceId}/webhooks/{id}/test
+	// POST /workspaces/{workspaceId}/webhooks/{webhookId}/test
 	SiteWebhooksTest(ctx context.Context, request *TestWebhookInput, params SiteWebhooksTestParams) (*WebhookTestResult, error)
 	// SiteWebhooksUpdate invokes SiteWebhooks_update operation.
 	//
 	// Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
 	// Suppression management permission.
 	//
-	// PUT /workspaces/{workspaceId}/webhooks/{id}
+	// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
 	// SiteWorkspacesAccountLink invokes SiteWorkspaces_accountLink operation.
 	//
@@ -2459,7 +2459,7 @@ type Invoker interface {
 	// window, or already being erased, answers 409; an erased one has no Owner left to ask, so it answers
 	// 404. Recorded as an Audit entry.
 	//
-	// POST /workspaces/deleted/{id}/restore
+	// POST /workspaces/deleted/{deletedWorkspaceId}/restore
 	SiteWorkspacesRestore(ctx context.Context, params SiteWorkspacesRestoreParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesSetConfirmedOptIn invokes SiteWorkspaces_setConfirmedOptIn operation.
 	//
@@ -2595,7 +2595,7 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 //
 // Revoke an Agent connection: the caller's own, or anyone's with members:manage.
 //
-// DELETE /workspaces/{workspaceId}/agent-connections/{id}
+// DELETE /workspaces/{workspaceId}/agent-connections/{agentConnectionId}
 func (c *Client) SiteAgentConnectionsDelete(ctx context.Context, params SiteAgentConnectionsDeleteParams) error {
 	_, err := c.sendSiteAgentConnectionsDelete(ctx, params)
 	return err
@@ -2605,7 +2605,7 @@ func (c *Client) sendSiteAgentConnectionsDelete(ctx context.Context, params Site
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAgentConnections_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/agent-connections/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/agent-connections/{agentConnectionId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2663,14 +2663,14 @@ func (c *Client) sendSiteAgentConnectionsDelete(ctx context.Context, params Site
 	}
 	pathParts[2] = "/agent-connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "agentConnectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "agentConnectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.AgentConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8048,7 +8048,7 @@ func (c *Client) sendSiteAutomationEnrollmentTargetsList(ctx context.Context, pa
 //
 // Preview one Contact's path through a draft or live Automation without running it.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/path-preview
+// POST /workspaces/{workspaceId}/automations/{automationId}/path-preview
 func (c *Client) SiteAutomationPathPreviewsPreview(ctx context.Context, request *PathPreviewInput, params SiteAutomationPathPreviewsPreviewParams) (*PathPreviewResult, error) {
 	res, err := c.sendSiteAutomationPathPreviewsPreview(ctx, request, params)
 	return res, err
@@ -8058,7 +8058,7 @@ func (c *Client) sendSiteAutomationPathPreviewsPreview(ctx context.Context, requ
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomationPathPreviews_preview"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{id}/path-preview"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{automationId}/path-preview"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -8116,14 +8116,14 @@ func (c *Client) sendSiteAutomationPathPreviewsPreview(ctx context.Context, requ
 	}
 	pathParts[2] = "/automations/"
 	{
-		// Encode "id" parameter.
+		// Encode "automationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "automationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.AutomationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8408,7 +8408,7 @@ func (c *Client) sendSiteAutomationReportsGet(ctx context.Context, params SiteAu
 // its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or
 // an active rule enrolls contacts in it (`usedBy` names them).
 //
-// POST /workspaces/{workspaceId}/automations/{id}/archive
+// POST /workspaces/{workspaceId}/automations/{automationId}/archive
 func (c *Client) SiteAutomationsArchive(ctx context.Context, params SiteAutomationsArchiveParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsArchive(ctx, params)
 	return res, err
@@ -8418,7 +8418,7 @@ func (c *Client) sendSiteAutomationsArchive(ctx context.Context, params SiteAuto
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{id}/archive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{automationId}/archive"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -8476,14 +8476,14 @@ func (c *Client) sendSiteAutomationsArchive(ctx context.Context, params SiteAuto
 	}
 	pathParts[2] = "/automations/"
 	{
-		// Encode "id" parameter.
+		// Encode "automationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "automationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.AutomationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8705,7 +8705,7 @@ func (c *Client) sendSiteAutomationsCreate(ctx context.Context, request *CreateA
 // `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries
 // `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/deactivate
+// POST /workspaces/{workspaceId}/automations/{automationId}/deactivate
 func (c *Client) SiteAutomationsDeactivate(ctx context.Context, params SiteAutomationsDeactivateParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsDeactivate(ctx, params)
 	return res, err
@@ -8715,7 +8715,7 @@ func (c *Client) sendSiteAutomationsDeactivate(ctx context.Context, params SiteA
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{id}/deactivate"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{automationId}/deactivate"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -8773,14 +8773,14 @@ func (c *Client) sendSiteAutomationsDeactivate(ctx context.Context, params SiteA
 	}
 	pathParts[2] = "/automations/"
 	{
-		// Encode "id" parameter.
+		// Encode "automationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "automationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.AutomationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9000,7 +9000,7 @@ func (c *Client) sendSiteAutomationsDryRunHttpStep(ctx context.Context, request 
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/automations/{id}
+// GET /workspaces/{workspaceId}/automations/{automationId}
 func (c *Client) SiteAutomationsGet(ctx context.Context, params SiteAutomationsGetParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsGet(ctx, params)
 	return res, err
@@ -9010,7 +9010,7 @@ func (c *Client) sendSiteAutomationsGet(ctx context.Context, params SiteAutomati
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{automationId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9068,14 +9068,14 @@ func (c *Client) sendSiteAutomationsGet(ctx context.Context, params SiteAutomati
 	}
 	pathParts[2] = "/automations/"
 	{
-		// Encode "id" parameter.
+		// Encode "automationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "automationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.AutomationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9450,7 +9450,7 @@ func (c *Client) sendSiteAutomationsList(ctx context.Context, params SiteAutomat
 // integration's, and the detail names the integration and the From. A step through a test inbox is
 // never refused; a publish that changes nothing is not checked again.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/publish
+// POST /workspaces/{workspaceId}/automations/{automationId}/publish
 func (c *Client) SiteAutomationsPublish(ctx context.Context, request *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsPublish(ctx, request, params)
 	return res, err
@@ -9460,7 +9460,7 @@ func (c *Client) sendSiteAutomationsPublish(ctx context.Context, request *Revisi
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{id}/publish"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{automationId}/publish"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9518,14 +9518,14 @@ func (c *Client) sendSiteAutomationsPublish(ctx context.Context, request *Revisi
 	}
 	pathParts[2] = "/automations/"
 	{
-		// Encode "id" parameter.
+		// Encode "automationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "automationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.AutomationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9611,7 +9611,7 @@ func (c *Client) sendSiteAutomationsPublish(ctx context.Context, request *Revisi
 // Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
 // or when the automation is archived.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/revert
+// POST /workspaces/{workspaceId}/automations/{automationId}/revert
 func (c *Client) SiteAutomationsRevert(ctx context.Context, params SiteAutomationsRevertParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsRevert(ctx, params)
 	return res, err
@@ -9621,7 +9621,7 @@ func (c *Client) sendSiteAutomationsRevert(ctx context.Context, params SiteAutom
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{id}/revert"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{automationId}/revert"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9679,14 +9679,14 @@ func (c *Client) sendSiteAutomationsRevert(ctx context.Context, params SiteAutom
 	}
 	pathParts[2] = "/automations/"
 	{
-		// Encode "id" parameter.
+		// Encode "automationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "automationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.AutomationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9771,7 +9771,7 @@ func (c *Client) sendSiteAutomationsRevert(ctx context.Context, params SiteAutom
 // adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish
 // would refuse the draft, with the same problem and field (ADR 0203).
 //
-// GET /workspaces/{workspaceId}/automations/{id}/review
+// GET /workspaces/{workspaceId}/automations/{automationId}/review
 func (c *Client) SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (*SiteAutomationDraftReview, error) {
 	res, err := c.sendSiteAutomationsReview(ctx, params)
 	return res, err
@@ -9781,7 +9781,7 @@ func (c *Client) sendSiteAutomationsReview(ctx context.Context, params SiteAutom
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{id}/review"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{automationId}/review"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9839,14 +9839,14 @@ func (c *Client) sendSiteAutomationsReview(ctx context.Context, params SiteAutom
 	}
 	pathParts[2] = "/automations/"
 	{
-		// Encode "id" parameter.
+		// Encode "automationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "automationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.AutomationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9929,7 +9929,7 @@ func (c *Client) sendSiteAutomationsReview(ctx context.Context, params SiteAutom
 // Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
 // again.
 //
-// POST /workspaces/{workspaceId}/automations/{id}/unarchive
+// POST /workspaces/{workspaceId}/automations/{automationId}/unarchive
 func (c *Client) SiteAutomationsUnarchive(ctx context.Context, params SiteAutomationsUnarchiveParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsUnarchive(ctx, params)
 	return res, err
@@ -9939,7 +9939,7 @@ func (c *Client) sendSiteAutomationsUnarchive(ctx context.Context, params SiteAu
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{id}/unarchive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{automationId}/unarchive"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -9997,14 +9997,14 @@ func (c *Client) sendSiteAutomationsUnarchive(ctx context.Context, params SiteAu
 	}
 	pathParts[2] = "/automations/"
 	{
-		// Encode "id" parameter.
+		// Encode "automationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "automationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.AutomationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -10226,7 +10226,7 @@ func (c *Client) sendSiteAutomationsUnknownPath(ctx context.Context, request *Br
 // Update an automation: its name, and its definition written to the draft. 409 when the automation is
 // archived.
 //
-// PUT /workspaces/{workspaceId}/automations/{id}
+// PUT /workspaces/{workspaceId}/automations/{automationId}
 func (c *Client) SiteAutomationsUpdate(ctx context.Context, request *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsUpdate(ctx, request, params)
 	return res, err
@@ -10236,7 +10236,7 @@ func (c *Client) sendSiteAutomationsUpdate(ctx context.Context, request *SiteUpd
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/automations/{automationId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -10294,14 +10294,14 @@ func (c *Client) sendSiteAutomationsUpdate(ctx context.Context, request *SiteUpd
 	}
 	pathParts[2] = "/automations/"
 	{
-		// Encode "id" parameter.
+		// Encode "automationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "automationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.AutomationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -10958,7 +10958,7 @@ func (c *Client) sendSiteBroadcastLinksList(ctx context.Context, params SiteBroa
 // and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
 // archived (409). Archiving an archived broadcast changes nothing.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/archive
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/archive
 func (c *Client) SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (*SiteBroadcastSummary, error) {
 	res, err := c.sendSiteBroadcastsArchive(ctx, params)
 	return res, err
@@ -10968,7 +10968,7 @@ func (c *Client) sendSiteBroadcastsArchive(ctx context.Context, params SiteBroad
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{id}/archive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/archive"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -11026,14 +11026,14 @@ func (c *Client) sendSiteBroadcastsArchive(ctx context.Context, params SiteBroad
 	}
 	pathParts[2] = "/broadcasts/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -11118,7 +11118,7 @@ func (c *Client) sendSiteBroadcastsArchive(ctx context.Context, params SiteBroad
 // cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
 // sending and is cancelled like any other. Anything but a sending broadcast is a 409.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/cancel
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel
 func (c *Client) SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (*SiteBroadcastSummary, error) {
 	res, err := c.sendSiteBroadcastsCancel(ctx, params)
 	return res, err
@@ -11128,7 +11128,7 @@ func (c *Client) sendSiteBroadcastsCancel(ctx context.Context, params SiteBroadc
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_cancel"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{id}/cancel"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -11186,14 +11186,14 @@ func (c *Client) sendSiteBroadcastsCancel(ctx context.Context, params SiteBroadc
 	}
 	pathParts[2] = "/broadcasts/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -11279,7 +11279,7 @@ func (c *Client) sendSiteBroadcastsCancel(ctx context.Context, params SiteBroadc
 // again. A stale revision or a broadcast without an applicable hold returns 409. Continue is available
 // in the console.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/continue
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/continue
 func (c *Client) SiteBroadcastsContinue(ctx context.Context, request *RevisionInput, params SiteBroadcastsContinueParams) (*SiteBroadcastSummary, error) {
 	res, err := c.sendSiteBroadcastsContinue(ctx, request, params)
 	return res, err
@@ -11289,7 +11289,7 @@ func (c *Client) sendSiteBroadcastsContinue(ctx context.Context, request *Revisi
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_continue"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{id}/continue"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/continue"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -11347,14 +11347,14 @@ func (c *Client) sendSiteBroadcastsContinue(ctx context.Context, request *Revisi
 	}
 	pathParts[2] = "/broadcasts/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -11440,7 +11440,7 @@ func (c *Client) sendSiteBroadcastsContinue(ctx context.Context, request *Revisi
 // Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
 // rest of its figures.
 //
-// GET /workspaces/{workspaceId}/broadcasts/{id}
+// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}
 func (c *Client) SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastSummary, error) {
 	res, err := c.sendSiteBroadcastsGet(ctx, params)
 	return res, err
@@ -11450,7 +11450,7 @@ func (c *Client) sendSiteBroadcastsGet(ctx context.Context, params SiteBroadcast
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -11508,14 +11508,14 @@ func (c *Client) sendSiteBroadcastsGet(ctx context.Context, params SiteBroadcast
 	}
 	pathParts[2] = "/broadcasts/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12018,7 +12018,7 @@ func (c *Client) sendSiteBroadcastsOutsideWindow(ctx context.Context, request *S
 // (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
 // cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 //
-// GET /workspaces/{workspaceId}/broadcasts/{id}/review
+// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
 func (c *Client) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error) {
 	res, err := c.sendSiteBroadcastsReview(ctx, params)
 	return res, err
@@ -12028,7 +12028,7 @@ func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadc
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{id}/review"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/review"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -12086,14 +12086,14 @@ func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadc
 	}
 	pathParts[2] = "/broadcasts/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12186,7 +12186,7 @@ func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadc
 // own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail`
 // (ADR 0233).
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 func (c *Client) SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error) {
 	res, err := c.sendSiteBroadcastsSchedule(ctx, request, params)
 	return res, err
@@ -12196,7 +12196,7 @@ func (c *Client) sendSiteBroadcastsSchedule(ctx context.Context, request *SiteSc
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_schedule"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{id}/schedule"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -12254,14 +12254,14 @@ func (c *Client) sendSiteBroadcastsSchedule(ctx context.Context, request *SiteSc
 	}
 	pathParts[2] = "/broadcasts/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12356,7 +12356,7 @@ func (c *Client) sendSiteBroadcastsSchedule(ctx context.Context, request *SiteSc
 // domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its
 // limit).
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/send
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 func (c *Client) SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error) {
 	res, err := c.sendSiteBroadcastsSend(ctx, request, params)
 	return res, err
@@ -12366,7 +12366,7 @@ func (c *Client) sendSiteBroadcastsSend(ctx context.Context, request *RevisionIn
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_send"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{id}/send"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/send"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -12424,14 +12424,14 @@ func (c *Client) sendSiteBroadcastsSend(ctx context.Context, request *RevisionIn
 	}
 	pathParts[2] = "/broadcasts/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12516,7 +12516,7 @@ func (c *Client) sendSiteBroadcastsSend(ctx context.Context, request *RevisionIn
 //
 // Bring an archived broadcast back to the list, in the send state it had.
 //
-// POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive
 func (c *Client) SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastSummary, error) {
 	res, err := c.sendSiteBroadcastsUnarchive(ctx, params)
 	return res, err
@@ -12526,7 +12526,7 @@ func (c *Client) sendSiteBroadcastsUnarchive(ctx context.Context, params SiteBro
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{id}/unarchive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -12584,14 +12584,14 @@ func (c *Client) sendSiteBroadcastsUnarchive(ctx context.Context, params SiteBro
 	}
 	pathParts[2] = "/broadcasts/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12673,7 +12673,7 @@ func (c *Client) sendSiteBroadcastsUnarchive(ctx context.Context, params SiteBro
 //
 // Delete one Captured message. Every member may delete.
 //
-// DELETE /workspaces/{workspaceId}/captured-messages/{id}
+// DELETE /workspaces/{workspaceId}/captured-messages/{capturedMessageId}
 func (c *Client) SiteCapturedMessagesDelete(ctx context.Context, params SiteCapturedMessagesDeleteParams) error {
 	_, err := c.sendSiteCapturedMessagesDelete(ctx, params)
 	return err
@@ -12683,7 +12683,7 @@ func (c *Client) sendSiteCapturedMessagesDelete(ctx context.Context, params Site
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCapturedMessages_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/captured-messages/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/captured-messages/{capturedMessageId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -12741,14 +12741,14 @@ func (c *Client) sendSiteCapturedMessagesDelete(ctx context.Context, params Site
 	}
 	pathParts[2] = "/captured-messages/"
 	{
-		// Encode "id" parameter.
+		// Encode "capturedMessageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "capturedMessageId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.CapturedMessageId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12964,7 +12964,7 @@ func (c *Client) sendSiteCapturedMessagesDeleteAll(ctx context.Context, params S
 //
 // Read one Captured message in full: headers, HTML, text and links. Every member may read.
 //
-// GET /workspaces/{workspaceId}/captured-messages/{id}
+// GET /workspaces/{workspaceId}/captured-messages/{capturedMessageId}
 func (c *Client) SiteCapturedMessagesGet(ctx context.Context, params SiteCapturedMessagesGetParams) (*SiteCapturedMessageResource, error) {
 	res, err := c.sendSiteCapturedMessagesGet(ctx, params)
 	return res, err
@@ -12974,7 +12974,7 @@ func (c *Client) sendSiteCapturedMessagesGet(ctx context.Context, params SiteCap
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCapturedMessages_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/captured-messages/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/captured-messages/{capturedMessageId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -13032,14 +13032,14 @@ func (c *Client) sendSiteCapturedMessagesGet(ctx context.Context, params SiteCap
 	}
 	pathParts[2] = "/captured-messages/"
 	{
-		// Encode "id" parameter.
+		// Encode "capturedMessageId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "capturedMessageId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.CapturedMessageId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -13606,7 +13606,7 @@ func (c *Client) sendSiteConnectionsCatalog(ctx context.Context, params SiteConn
 //
 // Test saved account access without sending a message or changing settings.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/check
+// POST /workspaces/{workspaceId}/connections/{connectionId}/check
 func (c *Client) SiteConnectionsCheck(ctx context.Context, params SiteConnectionsCheckParams) (*ConnectionCheck, error) {
 	res, err := c.sendSiteConnectionsCheck(ctx, params)
 	return res, err
@@ -13616,7 +13616,7 @@ func (c *Client) sendSiteConnectionsCheck(ctx context.Context, params SiteConnec
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_check"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/check"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/check"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -13674,14 +13674,14 @@ func (c *Client) sendSiteConnectionsCheck(ctx context.Context, params SiteConnec
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -14041,7 +14041,7 @@ func (c *Client) sendSiteConnectionsCreate(ctx context.Context, request *SiteCre
 //
 // Remove an unused Connection and its authorization.
 //
-// DELETE /workspaces/{workspaceId}/connections/{id}
+// DELETE /workspaces/{workspaceId}/connections/{connectionId}
 func (c *Client) SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error {
 	_, err := c.sendSiteConnectionsDelete(ctx, params)
 	return err
@@ -14051,7 +14051,7 @@ func (c *Client) sendSiteConnectionsDelete(ctx context.Context, params SiteConne
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -14109,14 +14109,14 @@ func (c *Client) sendSiteConnectionsDelete(ctx context.Context, params SiteConne
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -14197,7 +14197,7 @@ func (c *Client) sendSiteConnectionsDelete(ctx context.Context, params SiteConne
 //
 // List affected uses and explain what currently blocks deletion.
 //
-// GET /workspaces/{workspaceId}/connections/{id}/dependencies
+// GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies
 func (c *Client) SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (*SiteConnectionDependencies, error) {
 	res, err := c.sendSiteConnectionsDependencies(ctx, params)
 	return res, err
@@ -14207,7 +14207,7 @@ func (c *Client) sendSiteConnectionsDependencies(ctx context.Context, params Sit
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_dependencies"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/dependencies"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/dependencies"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -14265,14 +14265,14 @@ func (c *Client) sendSiteConnectionsDependencies(ctx context.Context, params Sit
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -14354,7 +14354,7 @@ func (c *Client) sendSiteConnectionsDependencies(ctx context.Context, params Sit
 //
 // Read a Connection's metadata.
 //
-// GET /workspaces/{workspaceId}/connections/{id}
+// GET /workspaces/{workspaceId}/connections/{connectionId}
 func (c *Client) SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (*ConnectionDetails, error) {
 	res, err := c.sendSiteConnectionsGet(ctx, params)
 	return res, err
@@ -14364,7 +14364,7 @@ func (c *Client) sendSiteConnectionsGet(ctx context.Context, params SiteConnecti
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -14422,14 +14422,14 @@ func (c *Client) sendSiteConnectionsGet(ctx context.Context, params SiteConnecti
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -14510,7 +14510,7 @@ func (c *Client) sendSiteConnectionsGet(ctx context.Context, params SiteConnecti
 //
 // Read the saved progress of this store's historical order import.
 //
-// GET /workspaces/{workspaceId}/connections/{id}/order-import
+// GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
 func (c *Client) SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (*OrderImportProgress, error) {
 	res, err := c.sendSiteConnectionsGetOrderImport(ctx, params)
 	return res, err
@@ -14520,7 +14520,7 @@ func (c *Client) sendSiteConnectionsGetOrderImport(ctx context.Context, params S
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_getOrderImport"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/order-import"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-import"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -14578,14 +14578,14 @@ func (c *Client) sendSiteConnectionsGetOrderImport(ctx context.Context, params S
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -14802,7 +14802,7 @@ func (c *Client) sendSiteConnectionsList(ctx context.Context, params SiteConnect
 //
 // Read a page of verified order deliveries for this Connection, newest first.
 //
-// GET /workspaces/{workspaceId}/connections/{id}/order-events
+// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
 func (c *Client) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error) {
 	res, err := c.sendSiteConnectionsListStoreOrderEvents(ctx, params)
 	return res, err
@@ -14812,7 +14812,7 @@ func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, pa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_listStoreOrderEvents"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/order-events"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-events"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -14870,14 +14870,14 @@ func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, pa
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15153,7 +15153,7 @@ func (c *Client) sendSiteConnectionsLogo(ctx context.Context, params SiteConnect
 //
 // Preview the fields in a page from the connected store.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import
 func (c *Client) SiteConnectionsPreviewCustomerImport(ctx context.Context, request *CustomerImportPageInput, params SiteConnectionsPreviewCustomerImportParams) (*CustomerImportPreview, error) {
 	res, err := c.sendSiteConnectionsPreviewCustomerImport(ctx, request, params)
 	return res, err
@@ -15163,7 +15163,7 @@ func (c *Client) sendSiteConnectionsPreviewCustomerImport(ctx context.Context, r
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_previewCustomerImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/preview-customer-import"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -15221,14 +15221,14 @@ func (c *Client) sendSiteConnectionsPreviewCustomerImport(ctx context.Context, r
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15452,7 +15452,7 @@ func (c *Client) sendSiteConnectionsPreviewSenderOptions(ctx context.Context, re
 //
 // Requeue a store order delivery that exhausted its processing retries.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry
+// POST /workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry
 func (c *Client) SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error {
 	_, err := c.sendSiteConnectionsRetryStoreOrderEvent(ctx, params)
 	return err
@@ -15462,7 +15462,7 @@ func (c *Client) sendSiteConnectionsRetryStoreOrderEvent(ctx context.Context, pa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_retryStoreOrderEvent"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -15520,14 +15520,14 @@ func (c *Client) sendSiteConnectionsRetryStoreOrderEvent(ctx context.Context, pa
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15542,14 +15542,14 @@ func (c *Client) sendSiteConnectionsRetryStoreOrderEvent(ctx context.Context, pa
 	}
 	pathParts[4] = "/order-events/"
 	{
-		// Encode "eventId" parameter.
+		// Encode "orderEventId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "eventId",
+			Param:   "orderEventId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.EventId); true {
+			if unwrapped := string(params.OrderEventId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15629,7 +15629,7 @@ func (c *Client) sendSiteConnectionsRetryStoreOrderEvent(ctx context.Context, pa
 
 // SiteConnectionsRevokeOAuth invokes SiteConnections_revokeOAuth operation.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/revoke-oauth
+// POST /workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth
 func (c *Client) SiteConnectionsRevokeOAuth(ctx context.Context, params SiteConnectionsRevokeOAuthParams) error {
 	_, err := c.sendSiteConnectionsRevokeOAuth(ctx, params)
 	return err
@@ -15639,7 +15639,7 @@ func (c *Client) sendSiteConnectionsRevokeOAuth(ctx context.Context, params Site
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_revokeOAuth"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/revoke-oauth"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -15697,14 +15697,14 @@ func (c *Client) sendSiteConnectionsRevokeOAuth(ctx context.Context, params Site
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15786,7 +15786,7 @@ func (c *Client) sendSiteConnectionsRevokeOAuth(ctx context.Context, params Site
 //
 // Import one page of customers using the saved configuration.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/run-customer-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/run-customer-import
 func (c *Client) SiteConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams) (*CustomerImportPage, error) {
 	res, err := c.sendSiteConnectionsRunCustomerImport(ctx, request, params)
 	return res, err
@@ -15796,7 +15796,7 @@ func (c *Client) sendSiteConnectionsRunCustomerImport(ctx context.Context, reque
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_runCustomerImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/run-customer-import"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/run-customer-import"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -15854,14 +15854,14 @@ func (c *Client) sendSiteConnectionsRunCustomerImport(ctx context.Context, reque
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15946,7 +15946,7 @@ func (c *Client) sendSiteConnectionsRunCustomerImport(ctx context.Context, reque
 //
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/order-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import
 func (c *Client) SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams) (*OrderImportProgress, error) {
 	res, err := c.sendSiteConnectionsRunOrderImport(ctx, params)
 	return res, err
@@ -15956,7 +15956,7 @@ func (c *Client) sendSiteConnectionsRunOrderImport(ctx context.Context, params S
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_runOrderImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/order-import"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-import"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -16014,14 +16014,14 @@ func (c *Client) sendSiteConnectionsRunOrderImport(ctx context.Context, params S
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -16103,7 +16103,7 @@ func (c *Client) sendSiteConnectionsRunOrderImport(ctx context.Context, params S
 //
 // Read the sender choices authorized for this Connection and the selected use settings.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/sender-options
+// POST /workspaces/{workspaceId}/connections/{connectionId}/sender-options
 func (c *Client) SiteConnectionsSenderOptions(ctx context.Context, request *ConnectionOptionsInput, params SiteConnectionsSenderOptionsParams) (*ConnectionOptionsPage, error) {
 	res, err := c.sendSiteConnectionsSenderOptions(ctx, request, params)
 	return res, err
@@ -16113,7 +16113,7 @@ func (c *Client) sendSiteConnectionsSenderOptions(ctx context.Context, request *
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_senderOptions"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/sender-options"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/sender-options"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -16171,14 +16171,14 @@ func (c *Client) sendSiteConnectionsSenderOptions(ctx context.Context, request *
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -16263,7 +16263,7 @@ func (c *Client) sendSiteConnectionsSenderOptions(ctx context.Context, request *
 //
 // Save the import mode and the fields selected for manual import.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/set-customer-import
+// POST /workspaces/{workspaceId}/connections/{connectionId}/set-customer-import
 func (c *Client) SiteConnectionsSetCustomerImport(ctx context.Context, request *SetCustomerImportInput, params SiteConnectionsSetCustomerImportParams) error {
 	_, err := c.sendSiteConnectionsSetCustomerImport(ctx, request, params)
 	return err
@@ -16273,7 +16273,7 @@ func (c *Client) sendSiteConnectionsSetCustomerImport(ctx context.Context, reque
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_setCustomerImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/set-customer-import"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/set-customer-import"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -16331,14 +16331,14 @@ func (c *Client) sendSiteConnectionsSetCustomerImport(ctx context.Context, reque
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -16423,7 +16423,7 @@ func (c *Client) sendSiteConnectionsSetCustomerImport(ctx context.Context, reque
 //
 // Register or release this Connection's live paid order subscription.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/set-order-subscription
+// POST /workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription
 func (c *Client) SiteConnectionsSetOrderSubscription(ctx context.Context, request *SetOrderSubscriptionInput, params SiteConnectionsSetOrderSubscriptionParams) (*ConnectionResource, error) {
 	res, err := c.sendSiteConnectionsSetOrderSubscription(ctx, request, params)
 	return res, err
@@ -16433,7 +16433,7 @@ func (c *Client) sendSiteConnectionsSetOrderSubscription(ctx context.Context, re
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_setOrderSubscription"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/set-order-subscription"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -16491,14 +16491,14 @@ func (c *Client) sendSiteConnectionsSetOrderSubscription(ctx context.Context, re
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -16583,7 +16583,7 @@ func (c *Client) sendSiteConnectionsSetOrderSubscription(ctx context.Context, re
 //
 // Pause or resume all attached uses.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/set-pause
+// POST /workspaces/{workspaceId}/connections/{connectionId}/set-pause
 func (c *Client) SiteConnectionsSetPause(ctx context.Context, request *SetConnectionPauseInput, params SiteConnectionsSetPauseParams) (*ConnectionResource, error) {
 	res, err := c.sendSiteConnectionsSetPause(ctx, request, params)
 	return res, err
@@ -16593,7 +16593,7 @@ func (c *Client) sendSiteConnectionsSetPause(ctx context.Context, request *SetCo
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_setPause"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/set-pause"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/set-pause"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -16651,14 +16651,14 @@ func (c *Client) sendSiteConnectionsSetPause(ctx context.Context, request *SetCo
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -16880,7 +16880,7 @@ func (c *Client) sendSiteConnectionsStartOAuth(ctx context.Context, request *Sit
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 // answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
-// PUT /workspaces/{workspaceId}/connections/{id}
+// PUT /workspaces/{workspaceId}/connections/{connectionId}
 func (c *Client) SiteConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error) {
 	res, err := c.sendSiteConnectionsUpdate(ctx, request, params)
 	return res, err
@@ -16890,7 +16890,7 @@ func (c *Client) sendSiteConnectionsUpdate(ctx context.Context, request *UpdateC
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -16948,14 +16948,14 @@ func (c *Client) sendSiteConnectionsUpdate(ctx context.Context, request *UpdateC
 	}
 	pathParts[2] = "/connections/"
 	{
-		// Encode "id" parameter.
+		// Encode "connectionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "connectionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ConnectionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -19256,7 +19256,7 @@ func (c *Client) sendSiteContactsCreate(ctx context.Context, request *SiteCreate
 // Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
 // its opt-outs survive. Owner or admin only.
 //
-// DELETE /workspaces/{workspaceId}/contacts/{id}
+// DELETE /workspaces/{workspaceId}/contacts/{contactId}
 func (c *Client) SiteContactsDelete(ctx context.Context, params SiteContactsDeleteParams) error {
 	_, err := c.sendSiteContactsDelete(ctx, params)
 	return err
@@ -19266,7 +19266,7 @@ func (c *Client) sendSiteContactsDelete(ctx context.Context, params SiteContacts
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteContacts_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{contactId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -19324,14 +19324,14 @@ func (c *Client) sendSiteContactsDelete(ctx context.Context, params SiteContacts
 	}
 	pathParts[2] = "/contacts/"
 	{
-		// Encode "id" parameter.
+		// Encode "contactId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "contactId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ContactId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -19762,7 +19762,7 @@ func (c *Client) sendSiteContactsExport(ctx context.Context, params SiteContacts
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/contacts/{id}
+// GET /workspaces/{workspaceId}/contacts/{contactId}
 func (c *Client) SiteContactsGet(ctx context.Context, params SiteContactsGetParams) (*SiteContactResource, error) {
 	res, err := c.sendSiteContactsGet(ctx, params)
 	return res, err
@@ -19772,7 +19772,7 @@ func (c *Client) sendSiteContactsGet(ctx context.Context, params SiteContactsGet
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteContacts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{contactId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -19830,14 +19830,14 @@ func (c *Client) sendSiteContactsGet(ctx context.Context, params SiteContactsGet
 	}
 	pathParts[2] = "/contacts/"
 	{
-		// Encode "id" parameter.
+		// Encode "contactId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "contactId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ContactId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -20425,7 +20425,7 @@ func (c *Client) sendSiteContactsLookup(ctx context.Context, params SiteContacts
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/contacts/{id}
+// PUT /workspaces/{workspaceId}/contacts/{contactId}
 func (c *Client) SiteContactsUpdate(ctx context.Context, request *SiteUpdateContactInput, params SiteContactsUpdateParams) (*SiteContactResource, error) {
 	res, err := c.sendSiteContactsUpdate(ctx, request, params)
 	return res, err
@@ -20435,7 +20435,7 @@ func (c *Client) sendSiteContactsUpdate(ctx context.Context, request *SiteUpdate
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteContacts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{contactId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -20493,14 +20493,14 @@ func (c *Client) sendSiteContactsUpdate(ctx context.Context, request *SiteUpdate
 	}
 	pathParts[2] = "/contacts/"
 	{
-		// Encode "id" parameter.
+		// Encode "contactId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "contactId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.ContactId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -20584,7 +20584,7 @@ func (c *Client) sendSiteContactsUpdate(ctx context.Context, request *SiteUpdate
 //
 // Get one custom field definition: what its editor opens with and reloads.
 //
-// GET /workspaces/{workspaceId}/custom-fields/{id}
+// GET /workspaces/{workspaceId}/custom-fields/{customFieldId}
 func (c *Client) SiteCustomFieldsGet(ctx context.Context, params SiteCustomFieldsGetParams) (*SiteCustomFieldResource, error) {
 	res, err := c.sendSiteCustomFieldsGet(ctx, params)
 	return res, err
@@ -20594,7 +20594,7 @@ func (c *Client) sendSiteCustomFieldsGet(ctx context.Context, params SiteCustomF
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCustomFields_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/custom-fields/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/custom-fields/{customFieldId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -20652,14 +20652,14 @@ func (c *Client) sendSiteCustomFieldsGet(ctx context.Context, params SiteCustomF
 	}
 	pathParts[2] = "/custom-fields/"
 	{
-		// Encode "id" parameter.
+		// Encode "customFieldId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "customFieldId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.CustomFieldId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -20876,7 +20876,7 @@ func (c *Client) sendSiteCustomFieldsList(ctx context.Context, params SiteCustom
 // Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
 // it leaves out of the field's tests. Reads only.
 //
-// GET /workspaces/{workspaceId}/custom-fields/{id}/unread-count
+// GET /workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count
 func (c *Client) SiteCustomFieldsUnreadCount(ctx context.Context, params SiteCustomFieldsUnreadCountParams) (*CustomFieldUnreadCount, error) {
 	res, err := c.sendSiteCustomFieldsUnreadCount(ctx, params)
 	return res, err
@@ -20886,7 +20886,7 @@ func (c *Client) sendSiteCustomFieldsUnreadCount(ctx context.Context, params Sit
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCustomFields_unreadCount"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/custom-fields/{id}/unread-count"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -20944,14 +20944,14 @@ func (c *Client) sendSiteCustomFieldsUnreadCount(ctx context.Context, params Sit
 	}
 	pathParts[2] = "/custom-fields/"
 	{
-		// Encode "id" parameter.
+		// Encode "customFieldId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "customFieldId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.CustomFieldId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -21053,7 +21053,7 @@ func (c *Client) sendSiteCustomFieldsUnreadCount(ctx context.Context, params Sit
 // broadcast tests the field with an operator the new type does not take (`usedBy` names them). Owners
 // and admins only.
 //
-// PUT /workspaces/{workspaceId}/custom-fields/{id}
+// PUT /workspaces/{workspaceId}/custom-fields/{customFieldId}
 func (c *Client) SiteCustomFieldsUpdate(ctx context.Context, request *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error) {
 	res, err := c.sendSiteCustomFieldsUpdate(ctx, request, params)
 	return res, err
@@ -21063,7 +21063,7 @@ func (c *Client) sendSiteCustomFieldsUpdate(ctx context.Context, request *SiteUp
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCustomFields_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/custom-fields/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/custom-fields/{customFieldId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -21121,14 +21121,14 @@ func (c *Client) sendSiteCustomFieldsUpdate(ctx context.Context, request *SiteUp
 	}
 	pathParts[2] = "/custom-fields/"
 	{
-		// Encode "id" parameter.
+		// Encode "customFieldId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "customFieldId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.CustomFieldId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -21760,7 +21760,7 @@ func (c *Client) sendSiteEmailBroadcastsCreate(ctx context.Context, request *Sit
 // Read an email broadcast, its progress included while it is sending and its lint warnings while it is
 // a draft.
 //
-// GET /workspaces/{workspaceId}/broadcasts/email/{id}
+// GET /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
 func (c *Client) SiteEmailBroadcastsGet(ctx context.Context, params SiteEmailBroadcastsGetParams) (*SiteEmailBroadcastResource, error) {
 	res, err := c.sendSiteEmailBroadcastsGet(ctx, params)
 	return res, err
@@ -21770,7 +21770,7 @@ func (c *Client) sendSiteEmailBroadcastsGet(ctx context.Context, params SiteEmai
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/email/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -21828,14 +21828,14 @@ func (c *Client) sendSiteEmailBroadcastsGet(ctx context.Context, params SiteEmai
 	}
 	pathParts[2] = "/broadcasts/email/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -21922,7 +21922,7 @@ func (c *Client) sendSiteEmailBroadcastsGet(ctx context.Context, params SiteEmai
 // and only to the asking User's own address (ADR 0041): another address is refused with 400, the
 // System sender's caps answer 429.
 //
-// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
+// POST /workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send
 func (c *Client) SiteEmailBroadcastsTestSend(ctx context.Context, request *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error) {
 	res, err := c.sendSiteEmailBroadcastsTestSend(ctx, request, params)
 	return res, err
@@ -21932,7 +21932,7 @@ func (c *Client) sendSiteEmailBroadcastsTestSend(ctx context.Context, request *S
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/email/{id}/test-send"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -21990,14 +21990,14 @@ func (c *Client) sendSiteEmailBroadcastsTestSend(ctx context.Context, request *S
 	}
 	pathParts[2] = "/broadcasts/email/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -22083,7 +22083,7 @@ func (c *Client) sendSiteEmailBroadcastsTestSend(ctx context.Context, request *S
 // Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/email/{id}
+// PUT /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
 func (c *Client) SiteEmailBroadcastsUpdate(ctx context.Context, request *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (*SiteEmailBroadcastResource, error) {
 	res, err := c.sendSiteEmailBroadcastsUpdate(ctx, request, params)
 	return res, err
@@ -22093,7 +22093,7 @@ func (c *Client) sendSiteEmailBroadcastsUpdate(ctx context.Context, request *Sit
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/email/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -22151,14 +22151,14 @@ func (c *Client) sendSiteEmailBroadcastsUpdate(ctx context.Context, request *Sit
 	}
 	pathParts[2] = "/broadcasts/email/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -26012,7 +26012,7 @@ func (c *Client) sendSiteIdentitiesList(ctx context.Context) (res *SiteLinkedIde
 // Unlink an identity. 409 when it would leave the User no way to sign in (no password and no other
 // identity). Every other session ends; the acting one continues under the cookie set here.
 //
-// DELETE /me/identities/{id}
+// DELETE /me/identities/{identityId}
 func (c *Client) SiteIdentitiesUnlink(ctx context.Context, params SiteIdentitiesUnlinkParams) (*SiteIdentitiesUnlinkNoContent, error) {
 	res, err := c.sendSiteIdentitiesUnlink(ctx, params)
 	return res, err
@@ -26022,7 +26022,7 @@ func (c *Client) sendSiteIdentitiesUnlink(ctx context.Context, params SiteIdenti
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIdentities_unlink"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/me/identities/{id}"),
+		semconv.URLTemplateKey.String("/me/identities/{identityId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -26058,14 +26058,14 @@ func (c *Client) sendSiteIdentitiesUnlink(ctx context.Context, params SiteIdenti
 	var pathParts [2]string
 	pathParts[0] = "/me/identities/"
 	{
-		// Encode "id" parameter.
+		// Encode "identityId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "identityId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.IdentityId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -26989,7 +26989,7 @@ func (c *Client) sendSiteIntegrationsCreate(ctx context.Context, request *SiteCr
 // email automation through the default, uses it. A hook URL registered at the Provider is released,
 // best effort. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/integrations/{id}
+// DELETE /workspaces/{workspaceId}/integrations/{integrationId}
 func (c *Client) SiteIntegrationsDelete(ctx context.Context, params SiteIntegrationsDeleteParams) error {
 	_, err := c.sendSiteIntegrationsDelete(ctx, params)
 	return err
@@ -26999,7 +26999,7 @@ func (c *Client) sendSiteIntegrationsDelete(ctx context.Context, params SiteInte
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{integrationId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -27057,14 +27057,14 @@ func (c *Client) sendSiteIntegrationsDelete(ctx context.Context, params SiteInte
 	}
 	pathParts[2] = "/integrations/"
 	{
-		// Encode "id" parameter.
+		// Encode "integrationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "integrationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.IntegrationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -27145,7 +27145,7 @@ func (c *Client) sendSiteIntegrationsDelete(ctx context.Context, params SiteInte
 //
 // Get an integration by id, deleted or not.
 //
-// GET /workspaces/{workspaceId}/integrations/{id}
+// GET /workspaces/{workspaceId}/integrations/{integrationId}
 func (c *Client) SiteIntegrationsGet(ctx context.Context, params SiteIntegrationsGetParams) (*SiteIntegrationResource, error) {
 	res, err := c.sendSiteIntegrationsGet(ctx, params)
 	return res, err
@@ -27155,7 +27155,7 @@ func (c *Client) sendSiteIntegrationsGet(ctx context.Context, params SiteIntegra
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{integrationId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -27213,14 +27213,14 @@ func (c *Client) sendSiteIntegrationsGet(ctx context.Context, params SiteIntegra
 	}
 	pathParts[2] = "/integrations/"
 	{
-		// Encode "id" parameter.
+		// Encode "integrationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "integrationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.IntegrationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -27438,7 +27438,7 @@ func (c *Client) sendSiteIntegrationsList(ctx context.Context, params SiteIntegr
 // the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners
 // and admins only.
 //
-// POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
+// POST /workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key
 func (c *Client) SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (*SiteIntegrationResource, error) {
 	res, err := c.sendSiteIntegrationsRegenerateKey(ctx, params)
 	return res, err
@@ -27448,7 +27448,7 @@ func (c *Client) sendSiteIntegrationsRegenerateKey(ctx context.Context, params S
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_regenerateKey"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{id}/regenerate-key"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -27506,14 +27506,14 @@ func (c *Client) sendSiteIntegrationsRegenerateKey(ctx context.Context, params S
 	}
 	pathParts[2] = "/integrations/"
 	{
-		// Encode "id" parameter.
+		// Encode "integrationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "integrationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.IntegrationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -27597,7 +27597,7 @@ func (c *Client) sendSiteIntegrationsRegenerateKey(ctx context.Context, params S
 // integration until its settings work again. The Connection must support the same kind of sender. A
 // deleted integration answers 404. Owners and admins only.
 //
-// PUT /workspaces/{workspaceId}/integrations/{id}/credentials
+// PUT /workspaces/{workspaceId}/integrations/{integrationId}/credentials
 func (c *Client) SiteIntegrationsSaveCredentials(ctx context.Context, request *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (*SiteIntegrationResource, error) {
 	res, err := c.sendSiteIntegrationsSaveCredentials(ctx, request, params)
 	return res, err
@@ -27607,7 +27607,7 @@ func (c *Client) sendSiteIntegrationsSaveCredentials(ctx context.Context, reques
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_saveCredentials"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{id}/credentials"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{integrationId}/credentials"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -27665,14 +27665,14 @@ func (c *Client) sendSiteIntegrationsSaveCredentials(ctx context.Context, reques
 	}
 	pathParts[2] = "/integrations/"
 	{
-		// Encode "id" parameter.
+		// Encode "integrationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "integrationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.IntegrationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -27758,7 +27758,7 @@ func (c *Client) sendSiteIntegrationsSaveCredentials(ctx context.Context, reques
 // Send a test email to the signed-in User through this Integration. The result identifies any System
 // sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup.
 //
-// POST /workspaces/{workspaceId}/integrations/{id}/test-send
+// POST /workspaces/{workspaceId}/integrations/{integrationId}/test-send
 func (c *Client) SiteIntegrationsTestSend(ctx context.Context, params SiteIntegrationsTestSendParams) (*TestSendEmailBroadcastResult, error) {
 	res, err := c.sendSiteIntegrationsTestSend(ctx, params)
 	return res, err
@@ -27768,7 +27768,7 @@ func (c *Client) sendSiteIntegrationsTestSend(ctx context.Context, params SiteIn
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{id}/test-send"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{integrationId}/test-send"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -27826,14 +27826,14 @@ func (c *Client) sendSiteIntegrationsTestSend(ctx context.Context, params SiteIn
 	}
 	pathParts[2] = "/integrations/"
 	{
-		// Encode "id" parameter.
+		// Encode "integrationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "integrationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.IntegrationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -27915,7 +27915,7 @@ func (c *Client) sendSiteIntegrationsTestSend(ctx context.Context, params SiteIn
 //
 // Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 //
-// PUT /workspaces/{workspaceId}/integrations/{id}
+// PUT /workspaces/{workspaceId}/integrations/{integrationId}
 func (c *Client) SiteIntegrationsUpdate(ctx context.Context, request *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error) {
 	res, err := c.sendSiteIntegrationsUpdate(ctx, request, params)
 	return res, err
@@ -27925,7 +27925,7 @@ func (c *Client) sendSiteIntegrationsUpdate(ctx context.Context, request *SiteUp
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/integrations/{integrationId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -27983,14 +27983,14 @@ func (c *Client) sendSiteIntegrationsUpdate(ctx context.Context, request *SiteUp
 	}
 	pathParts[2] = "/integrations/"
 	{
-		// Encode "id" parameter.
+		// Encode "integrationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "integrationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.IntegrationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -28214,7 +28214,7 @@ func (c *Client) sendSiteInvitationsCreate(ctx context.Context, request *SiteCre
 //
 // Revoke a pending invitation.
 //
-// DELETE /workspaces/{workspaceId}/invitations/{id}
+// DELETE /workspaces/{workspaceId}/invitations/{invitationId}
 func (c *Client) SiteInvitationsDelete(ctx context.Context, params SiteInvitationsDeleteParams) error {
 	_, err := c.sendSiteInvitationsDelete(ctx, params)
 	return err
@@ -28224,7 +28224,7 @@ func (c *Client) sendSiteInvitationsDelete(ctx context.Context, params SiteInvit
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteInvitations_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/invitations/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/invitations/{invitationId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -28282,14 +28282,14 @@ func (c *Client) sendSiteInvitationsDelete(ctx context.Context, params SiteInvit
 	}
 	pathParts[2] = "/invitations/"
 	{
-		// Encode "id" parameter.
+		// Encode "invitationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "invitationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.InvitationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -28506,7 +28506,7 @@ func (c *Client) sendSiteInvitationsList(ctx context.Context, params SiteInvitat
 // Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
 // once. It counts against the daily limit as an invite does (409 past it).
 //
-// POST /workspaces/{workspaceId}/invitations/{id}/resend
+// POST /workspaces/{workspaceId}/invitations/{invitationId}/resend
 func (c *Client) SiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams) (*SiteIssuedInvitation, error) {
 	res, err := c.sendSiteInvitationsResend(ctx, params)
 	return res, err
@@ -28516,7 +28516,7 @@ func (c *Client) sendSiteInvitationsResend(ctx context.Context, params SiteInvit
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteInvitations_resend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/invitations/{id}/resend"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/invitations/{invitationId}/resend"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -28574,14 +28574,14 @@ func (c *Client) sendSiteInvitationsResend(ctx context.Context, params SiteInvit
 	}
 	pathParts[2] = "/invitations/"
 	{
-		// Encode "id" parameter.
+		// Encode "invitationId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "invitationId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.InvitationId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -28938,7 +28938,7 @@ func (c *Client) sendSiteJoinDomainsList(ctx context.Context, params SiteJoinDom
 //
 // Remove a Join domain (owner and admin only): only the claim goes, no Membership is touched.
 //
-// DELETE /workspaces/{workspaceId}/join-domains/{id}
+// DELETE /workspaces/{workspaceId}/join-domains/{joinDomainId}
 func (c *Client) SiteJoinDomainsRemove(ctx context.Context, params SiteJoinDomainsRemoveParams) error {
 	_, err := c.sendSiteJoinDomainsRemove(ctx, params)
 	return err
@@ -28948,7 +28948,7 @@ func (c *Client) sendSiteJoinDomainsRemove(ctx context.Context, params SiteJoinD
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteJoinDomains_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/join-domains/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/join-domains/{joinDomainId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -29006,14 +29006,14 @@ func (c *Client) sendSiteJoinDomainsRemove(ctx context.Context, params SiteJoinD
 	}
 	pathParts[2] = "/join-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "joinDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "joinDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.JoinDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -29097,7 +29097,7 @@ func (c *Client) sendSiteJoinDomainsRemove(ctx context.Context, params SiteJoinD
 // published, otherwise the domain moves here. 400 when the record is not found, 409 when a concurrent
 // check changed the domain first.
 //
-// POST /workspaces/{workspaceId}/join-domains/{id}/verify
+// POST /workspaces/{workspaceId}/join-domains/{joinDomainId}/verify
 func (c *Client) SiteJoinDomainsVerify(ctx context.Context, params SiteJoinDomainsVerifyParams) (*SiteJoinDomainResource, error) {
 	res, err := c.sendSiteJoinDomainsVerify(ctx, params)
 	return res, err
@@ -29107,7 +29107,7 @@ func (c *Client) sendSiteJoinDomainsVerify(ctx context.Context, params SiteJoinD
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteJoinDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/join-domains/{id}/verify"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/join-domains/{joinDomainId}/verify"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -29165,14 +29165,14 @@ func (c *Client) sendSiteJoinDomainsVerify(ctx context.Context, params SiteJoinD
 	}
 	pathParts[2] = "/join-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "joinDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "joinDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.JoinDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -30128,7 +30128,7 @@ func (c *Client) sendSiteLiveEventsList(ctx context.Context, params SiteLiveEven
 // or Delete for good. Owner/admin only; owner-only for an owner; the last owner cannot be deactivated
 // (409). Takes no body. 409 when the member is already Deactivated.
 //
-// POST /workspaces/{workspaceId}/memberships/{id}/deactivate
+// POST /workspaces/{workspaceId}/memberships/{membershipId}/deactivate
 func (c *Client) SiteMembershipsDeactivate(ctx context.Context, params SiteMembershipsDeactivateParams) (*SiteMembershipResource, error) {
 	res, err := c.sendSiteMembershipsDeactivate(ctx, params)
 	return res, err
@@ -30138,7 +30138,7 @@ func (c *Client) sendSiteMembershipsDeactivate(ctx context.Context, params SiteM
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteMemberships_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{id}/deactivate"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{membershipId}/deactivate"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -30196,14 +30196,14 @@ func (c *Client) sendSiteMembershipsDeactivate(ctx context.Context, params SiteM
 	}
 	pathParts[2] = "/memberships/"
 	{
-		// Encode "id" parameter.
+		// Encode "membershipId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "membershipId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.MembershipId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -30287,7 +30287,7 @@ func (c *Client) sendSiteMembershipsDeactivate(ctx context.Context, params SiteM
 // again like anyone. Owner/admin only; owner-only for an owner. 409 when the member is not
 // Deactivated.
 //
-// DELETE /workspaces/{workspaceId}/memberships/{id}
+// DELETE /workspaces/{workspaceId}/memberships/{membershipId}
 func (c *Client) SiteMembershipsDelete(ctx context.Context, params SiteMembershipsDeleteParams) error {
 	_, err := c.sendSiteMembershipsDelete(ctx, params)
 	return err
@@ -30297,7 +30297,7 @@ func (c *Client) sendSiteMembershipsDelete(ctx context.Context, params SiteMembe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteMemberships_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{membershipId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -30355,14 +30355,14 @@ func (c *Client) sendSiteMembershipsDelete(ctx context.Context, params SiteMembe
 	}
 	pathParts[2] = "/memberships/"
 	{
-		// Encode "id" parameter.
+		// Encode "membershipId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "membershipId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.MembershipId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -30580,7 +30580,7 @@ func (c *Client) sendSiteMembershipsList(ctx context.Context, params SiteMembers
 // revoked at deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body.
 // 409 when the member is not Deactivated.
 //
-// POST /workspaces/{workspaceId}/memberships/{id}/reactivate
+// POST /workspaces/{workspaceId}/memberships/{membershipId}/reactivate
 func (c *Client) SiteMembershipsReactivate(ctx context.Context, params SiteMembershipsReactivateParams) (*SiteMembershipResource, error) {
 	res, err := c.sendSiteMembershipsReactivate(ctx, params)
 	return res, err
@@ -30590,7 +30590,7 @@ func (c *Client) sendSiteMembershipsReactivate(ctx context.Context, params SiteM
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteMemberships_reactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{id}/reactivate"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{membershipId}/reactivate"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -30648,14 +30648,14 @@ func (c *Client) sendSiteMembershipsReactivate(ctx context.Context, params SiteM
 	}
 	pathParts[2] = "/memberships/"
 	{
-		// Encode "id" parameter.
+		// Encode "membershipId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "membershipId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.MembershipId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -30743,7 +30743,7 @@ func (c *Client) sendSiteMembershipsReactivate(ctx context.Context, params SiteM
 // a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
 // Workspace).
 //
-// POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor
+// POST /workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor
 func (c *Client) SiteMembershipsResetSecondFactor(ctx context.Context, params SiteMembershipsResetSecondFactorParams) error {
 	_, err := c.sendSiteMembershipsResetSecondFactor(ctx, params)
 	return err
@@ -30753,7 +30753,7 @@ func (c *Client) sendSiteMembershipsResetSecondFactor(ctx context.Context, param
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteMemberships_resetSecondFactor"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{id}/reset-second-factor"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -30811,14 +30811,14 @@ func (c *Client) sendSiteMembershipsResetSecondFactor(ctx context.Context, param
 	}
 	pathParts[2] = "/memberships/"
 	{
-		// Encode "id" parameter.
+		// Encode "membershipId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "membershipId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.MembershipId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -30900,7 +30900,7 @@ func (c *Client) sendSiteMembershipsResetSecondFactor(ctx context.Context, param
 //
 // Change a member's role (owner/admin only; owner-only to grant owner).
 //
-// PUT /workspaces/{workspaceId}/memberships/{id}
+// PUT /workspaces/{workspaceId}/memberships/{membershipId}
 func (c *Client) SiteMembershipsUpdate(ctx context.Context, request *SiteUpdateMembershipInput, params SiteMembershipsUpdateParams) (*SiteMembershipResource, error) {
 	res, err := c.sendSiteMembershipsUpdate(ctx, request, params)
 	return res, err
@@ -30910,7 +30910,7 @@ func (c *Client) sendSiteMembershipsUpdate(ctx context.Context, request *SiteUpd
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteMemberships_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/memberships/{membershipId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -30968,14 +30968,14 @@ func (c *Client) sendSiteMembershipsUpdate(ctx context.Context, request *SiteUpd
 	}
 	pathParts[2] = "/memberships/"
 	{
-		// Encode "id" parameter.
+		// Encode "membershipId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "membershipId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.MembershipId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -31337,7 +31337,7 @@ func (c *Client) sendSiteOAuthDescribe(ctx context.Context, params SiteOAuthDesc
 
 // SiteOnsiteFormReportsGet invokes SiteOnsiteFormReports_get operation.
 //
-// GET /workspaces/{workspaceId}/onsite-forms/{id}/report
+// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report
 func (c *Client) SiteOnsiteFormReportsGet(ctx context.Context, params SiteOnsiteFormReportsGetParams) (*OnsiteFormReport, error) {
 	res, err := c.sendSiteOnsiteFormReportsGet(ctx, params)
 	return res, err
@@ -31347,7 +31347,7 @@ func (c *Client) sendSiteOnsiteFormReportsGet(ctx context.Context, params SiteOn
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteFormReports_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/report"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -31405,14 +31405,14 @@ func (c *Client) sendSiteOnsiteFormReportsGet(ctx context.Context, params SiteOn
 	}
 	pathParts[2] = "/onsite-forms/"
 	{
-		// Encode "id" parameter.
+		// Encode "onsiteFormId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "onsiteFormId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.OnsiteFormId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -31494,7 +31494,7 @@ func (c *Client) sendSiteOnsiteFormReportsGet(ctx context.Context, params SiteOn
 //
 // Archive the form and stop accepting submissions from all versions immediately.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/archive
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive
 func (c *Client) SiteOnsiteFormsArchive(ctx context.Context, params SiteOnsiteFormsArchiveParams) (*SiteOnsiteFormResource, error) {
 	res, err := c.sendSiteOnsiteFormsArchive(ctx, params)
 	return res, err
@@ -31504,7 +31504,7 @@ func (c *Client) sendSiteOnsiteFormsArchive(ctx context.Context, params SiteOnsi
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/archive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -31562,14 +31562,14 @@ func (c *Client) sendSiteOnsiteFormsArchive(ctx context.Context, params SiteOnsi
 	}
 	pathParts[2] = "/onsite-forms/"
 	{
-		// Encode "id" parameter.
+		// Encode "onsiteFormId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "onsiteFormId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.OnsiteFormId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -31789,7 +31789,7 @@ func (c *Client) sendSiteOnsiteFormsCreate(ctx context.Context, request *SiteOns
 //
 // Stop showing the form. Visitors have one hour to finish the version already on screen.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/deactivate
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate
 func (c *Client) SiteOnsiteFormsDeactivate(ctx context.Context, params SiteOnsiteFormsDeactivateParams) (*SiteOnsiteFormResource, error) {
 	res, err := c.sendSiteOnsiteFormsDeactivate(ctx, params)
 	return res, err
@@ -31799,7 +31799,7 @@ func (c *Client) sendSiteOnsiteFormsDeactivate(ctx context.Context, params SiteO
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/deactivate"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -31857,14 +31857,14 @@ func (c *Client) sendSiteOnsiteFormsDeactivate(ctx context.Context, params SiteO
 	}
 	pathParts[2] = "/onsite-forms/"
 	{
-		// Encode "id" parameter.
+		// Encode "onsiteFormId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "onsiteFormId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.OnsiteFormId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -31946,7 +31946,7 @@ func (c *Client) sendSiteOnsiteFormsDeactivate(ctx context.Context, params SiteO
 //
 // Read the form's activity and editable definition, including for archived forms.
 //
-// GET /workspaces/{workspaceId}/onsite-forms/{id}
+// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}
 func (c *Client) SiteOnsiteFormsGet(ctx context.Context, params SiteOnsiteFormsGetParams) (*SiteOnsiteFormDetail, error) {
 	res, err := c.sendSiteOnsiteFormsGet(ctx, params)
 	return res, err
@@ -31956,7 +31956,7 @@ func (c *Client) sendSiteOnsiteFormsGet(ctx context.Context, params SiteOnsiteFo
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -32014,14 +32014,14 @@ func (c *Client) sendSiteOnsiteFormsGet(ctx context.Context, params SiteOnsiteFo
 	}
 	pathParts[2] = "/onsite-forms/"
 	{
-		// Encode "id" parameter.
+		// Encode "onsiteFormId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "onsiteFormId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.OnsiteFormId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -32309,7 +32309,7 @@ func (c *Client) sendSiteOnsiteFormsList(ctx context.Context, params SiteOnsiteF
 //
 // Issue a temporary preview of the saved revision.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/preview
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview
 func (c *Client) SiteOnsiteFormsPreview(ctx context.Context, request *RevisionInput, params SiteOnsiteFormsPreviewParams) (*SiteOnsiteFormPreview, error) {
 	res, err := c.sendSiteOnsiteFormsPreview(ctx, request, params)
 	return res, err
@@ -32319,7 +32319,7 @@ func (c *Client) sendSiteOnsiteFormsPreview(ctx context.Context, request *Revisi
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_preview"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/preview"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -32377,14 +32377,14 @@ func (c *Client) sendSiteOnsiteFormsPreview(ctx context.Context, request *Revisi
 	}
 	pathParts[2] = "/onsite-forms/"
 	{
-		// Encode "id" parameter.
+		// Encode "onsiteFormId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "onsiteFormId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.OnsiteFormId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -32469,7 +32469,7 @@ func (c *Client) sendSiteOnsiteFormsPreview(ctx context.Context, request *Revisi
 //
 // Make the approved definition live.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/publish
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish
 func (c *Client) SiteOnsiteFormsPublish(ctx context.Context, request *RevisionInput, params SiteOnsiteFormsPublishParams) (*SiteOnsiteFormResource, error) {
 	res, err := c.sendSiteOnsiteFormsPublish(ctx, request, params)
 	return res, err
@@ -32479,7 +32479,7 @@ func (c *Client) sendSiteOnsiteFormsPublish(ctx context.Context, request *Revisi
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/publish"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -32537,14 +32537,14 @@ func (c *Client) sendSiteOnsiteFormsPublish(ctx context.Context, request *Revisi
 	}
 	pathParts[2] = "/onsite-forms/"
 	{
-		// Encode "id" parameter.
+		// Encode "onsiteFormId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "onsiteFormId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.OnsiteFormId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -32629,7 +32629,7 @@ func (c *Client) sendSiteOnsiteFormsPublish(ctx context.Context, request *Revisi
 //
 // Drop the named draft and its approvals while keeping the live version.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/revert
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert
 func (c *Client) SiteOnsiteFormsRevert(ctx context.Context, request *RevisionInput, params SiteOnsiteFormsRevertParams) (*SiteOnsiteFormResource, error) {
 	res, err := c.sendSiteOnsiteFormsRevert(ctx, request, params)
 	return res, err
@@ -32639,7 +32639,7 @@ func (c *Client) sendSiteOnsiteFormsRevert(ctx context.Context, request *Revisio
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/revert"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -32697,14 +32697,14 @@ func (c *Client) sendSiteOnsiteFormsRevert(ctx context.Context, request *Revisio
 	}
 	pathParts[2] = "/onsite-forms/"
 	{
-		// Encode "id" parameter.
+		// Encode "onsiteFormId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "onsiteFormId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.OnsiteFormId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -32789,7 +32789,7 @@ func (c *Client) sendSiteOnsiteFormsRevert(ctx context.Context, request *Revisio
 //
 // Review a saved draft or the live version that would be reactivated.
 //
-// GET /workspaces/{workspaceId}/onsite-forms/{id}/review
+// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review
 func (c *Client) SiteOnsiteFormsReview(ctx context.Context, params SiteOnsiteFormsReviewParams) (*SiteOnsiteFormReview, error) {
 	res, err := c.sendSiteOnsiteFormsReview(ctx, params)
 	return res, err
@@ -32799,7 +32799,7 @@ func (c *Client) sendSiteOnsiteFormsReview(ctx context.Context, params SiteOnsit
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/review"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -32857,14 +32857,14 @@ func (c *Client) sendSiteOnsiteFormsReview(ctx context.Context, params SiteOnsit
 	}
 	pathParts[2] = "/onsite-forms/"
 	{
-		// Encode "id" parameter.
+		// Encode "onsiteFormId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "onsiteFormId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.OnsiteFormId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -32946,7 +32946,7 @@ func (c *Client) sendSiteOnsiteFormsReview(ctx context.Context, params SiteOnsit
 //
 // Restore the form as inactive. Previously closed versions remain closed.
 //
-// POST /workspaces/{workspaceId}/onsite-forms/{id}/unarchive
+// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive
 func (c *Client) SiteOnsiteFormsUnarchive(ctx context.Context, params SiteOnsiteFormsUnarchiveParams) (*SiteOnsiteFormResource, error) {
 	res, err := c.sendSiteOnsiteFormsUnarchive(ctx, params)
 	return res, err
@@ -32956,7 +32956,7 @@ func (c *Client) sendSiteOnsiteFormsUnarchive(ctx context.Context, params SiteOn
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{id}/unarchive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -33014,14 +33014,14 @@ func (c *Client) sendSiteOnsiteFormsUnarchive(ctx context.Context, params SiteOn
 	}
 	pathParts[2] = "/onsite-forms/"
 	{
-		// Encode "id" parameter.
+		// Encode "onsiteFormId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "onsiteFormId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.OnsiteFormId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -33103,7 +33103,7 @@ func (c *Client) sendSiteOnsiteFormsUnarchive(ctx context.Context, params SiteOn
 //
 // Save the next draft.
 //
-// PUT /workspaces/{workspaceId}/onsite-forms/{id}
+// PUT /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}
 func (c *Client) SiteOnsiteFormsUpdate(ctx context.Context, request *SiteOnsiteFormInput, params SiteOnsiteFormsUpdateParams) (*SiteOnsiteFormDetail, error) {
 	res, err := c.sendSiteOnsiteFormsUpdate(ctx, request, params)
 	return res, err
@@ -33113,7 +33113,7 @@ func (c *Client) sendSiteOnsiteFormsUpdate(ctx context.Context, request *SiteOns
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteOnsiteForms_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -33171,14 +33171,14 @@ func (c *Client) sendSiteOnsiteFormsUpdate(ctx context.Context, request *SiteOns
 	}
 	pathParts[2] = "/onsite-forms/"
 	{
-		// Encode "id" parameter.
+		// Encode "onsiteFormId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "onsiteFormId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.OnsiteFormId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -34333,7 +34333,7 @@ func (c *Client) sendSitePasskeysList(ctx context.Context) (res *SitePasskeyList
 // runs), 404 for an unknown Passkey or another User's, 409 when it is the last way the User can sign
 // in: no password, no Linked identity and no other Passkey.
 //
-// DELETE /me/passkeys/{id}
+// DELETE /me/passkeys/{passkeyId}
 func (c *Client) SitePasskeysRemove(ctx context.Context, request *SitePasskeyRemoveInput, params SitePasskeysRemoveParams) (*SitePasskeysRemoveNoContent, error) {
 	res, err := c.sendSitePasskeysRemove(ctx, request, params)
 	return res, err
@@ -34343,7 +34343,7 @@ func (c *Client) sendSitePasskeysRemove(ctx context.Context, request *SitePasske
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePasskeys_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/me/passkeys/{id}"),
+		semconv.URLTemplateKey.String("/me/passkeys/{passkeyId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -34379,14 +34379,14 @@ func (c *Client) sendSitePasskeysRemove(ctx context.Context, request *SitePasske
 	var pathParts [2]string
 	pathParts[0] = "/me/passkeys/"
 	{
-		// Encode "id" parameter.
+		// Encode "passkeyId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "passkeyId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.PasskeyId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -34471,7 +34471,7 @@ func (c *Client) sendSitePasskeysRemove(ctx context.Context, request *SitePasske
 // Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's, 400 for a
 // name that is empty or longer than 100 characters.
 //
-// PATCH /me/passkeys/{id}
+// PATCH /me/passkeys/{passkeyId}
 func (c *Client) SitePasskeysRename(ctx context.Context, request *SitePasskeyRenameInput, params SitePasskeysRenameParams) (*SitePasskey, error) {
 	res, err := c.sendSitePasskeysRename(ctx, request, params)
 	return res, err
@@ -34481,7 +34481,7 @@ func (c *Client) sendSitePasskeysRename(ctx context.Context, request *SitePasske
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePasskeys_rename"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/me/passkeys/{id}"),
+		semconv.URLTemplateKey.String("/me/passkeys/{passkeyId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -34517,14 +34517,14 @@ func (c *Client) sendSitePasskeysRename(ctx context.Context, request *SitePasske
 	var pathParts [2]string
 	pathParts[0] = "/me/passkeys/"
 	{
-		// Encode "id" parameter.
+		// Encode "passkeyId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "passkeyId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.PasskeyId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -34749,7 +34749,7 @@ func (c *Client) sendSitePersonalTokensCreate(ctx context.Context, request *Site
 //
 // Revoke a Personal token: the caller's own, or anyone's with members:manage.
 //
-// DELETE /workspaces/{workspaceId}/personal-tokens/{id}
+// DELETE /workspaces/{workspaceId}/personal-tokens/{personalTokenId}
 func (c *Client) SitePersonalTokensDelete(ctx context.Context, params SitePersonalTokensDeleteParams) error {
 	_, err := c.sendSitePersonalTokensDelete(ctx, params)
 	return err
@@ -34759,7 +34759,7 @@ func (c *Client) sendSitePersonalTokensDelete(ctx context.Context, params SitePe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePersonalTokens_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/personal-tokens/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/personal-tokens/{personalTokenId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -34817,14 +34817,14 @@ func (c *Client) sendSitePersonalTokensDelete(ctx context.Context, params SitePe
 	}
 	pathParts[2] = "/personal-tokens/"
 	{
-		// Encode "id" parameter.
+		// Encode "personalTokenId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "personalTokenId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.PersonalTokenId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -37261,7 +37261,7 @@ func (c *Client) sendSiteRulesCreate(ctx context.Context, request *SiteCreateRul
 //
 // Deactivate a Rule: it stops firing.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/deactivate
+// POST /workspaces/{workspaceId}/rules/{ruleId}/deactivate
 func (c *Client) SiteRulesDeactivate(ctx context.Context, params SiteRulesDeactivateParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesDeactivate(ctx, params)
 	return res, err
@@ -37271,7 +37271,7 @@ func (c *Client) sendSiteRulesDeactivate(ctx context.Context, params SiteRulesDe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{id}/deactivate"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{ruleId}/deactivate"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -37329,14 +37329,14 @@ func (c *Client) sendSiteRulesDeactivate(ctx context.Context, params SiteRulesDe
 	}
 	pathParts[2] = "/rules/"
 	{
-		// Encode "id" parameter.
+		// Encode "ruleId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "ruleId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.RuleId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -37418,7 +37418,7 @@ func (c *Client) sendSiteRulesDeactivate(ctx context.Context, params SiteRulesDe
 //
 // Delete a resource from the site UI.
 //
-// DELETE /workspaces/{workspaceId}/rules/{id}
+// DELETE /workspaces/{workspaceId}/rules/{ruleId}
 func (c *Client) SiteRulesDelete(ctx context.Context, params SiteRulesDeleteParams) error {
 	_, err := c.sendSiteRulesDelete(ctx, params)
 	return err
@@ -37428,7 +37428,7 @@ func (c *Client) sendSiteRulesDelete(ctx context.Context, params SiteRulesDelete
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{ruleId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -37486,14 +37486,14 @@ func (c *Client) sendSiteRulesDelete(ctx context.Context, params SiteRulesDelete
 	}
 	pathParts[2] = "/rules/"
 	{
-		// Encode "id" parameter.
+		// Encode "ruleId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "ruleId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.RuleId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -37575,7 +37575,7 @@ func (c *Client) sendSiteRulesDelete(ctx context.Context, params SiteRulesDelete
 // Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
 // nothing.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/dry-run
+// POST /workspaces/{workspaceId}/rules/{ruleId}/dry-run
 func (c *Client) SiteRulesDryRun(ctx context.Context, request *DryRunRuleInput, params SiteRulesDryRunParams) (*RuleDryRunResource, error) {
 	res, err := c.sendSiteRulesDryRun(ctx, request, params)
 	return res, err
@@ -37585,7 +37585,7 @@ func (c *Client) sendSiteRulesDryRun(ctx context.Context, request *DryRunRuleInp
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_dryRun"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{id}/dry-run"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{ruleId}/dry-run"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -37643,14 +37643,14 @@ func (c *Client) sendSiteRulesDryRun(ctx context.Context, request *DryRunRuleInp
 	}
 	pathParts[2] = "/rules/"
 	{
-		// Encode "id" parameter.
+		// Encode "ruleId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "ruleId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.RuleId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -37735,7 +37735,7 @@ func (c *Client) sendSiteRulesDryRun(ctx context.Context, request *DryRunRuleInp
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/rules/{id}
+// GET /workspaces/{workspaceId}/rules/{ruleId}
 func (c *Client) SiteRulesGet(ctx context.Context, params SiteRulesGetParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesGet(ctx, params)
 	return res, err
@@ -37745,7 +37745,7 @@ func (c *Client) sendSiteRulesGet(ctx context.Context, params SiteRulesGetParams
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{ruleId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -37803,14 +37803,14 @@ func (c *Client) sendSiteRulesGet(ctx context.Context, params SiteRulesGetParams
 	}
 	pathParts[2] = "/rules/"
 	{
-		// Encode "id" parameter.
+		// Encode "ruleId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "ruleId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.RuleId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -38143,7 +38143,7 @@ func (c *Client) sendSiteRulesList(ctx context.Context, params SiteRulesListPara
 // inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 // neither draft nor live version.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/publish
+// POST /workspaces/{workspaceId}/rules/{ruleId}/publish
 func (c *Client) SiteRulesPublish(ctx context.Context, request *RevisionInput, params SiteRulesPublishParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesPublish(ctx, request, params)
 	return res, err
@@ -38153,7 +38153,7 @@ func (c *Client) sendSiteRulesPublish(ctx context.Context, request *RevisionInpu
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{id}/publish"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{ruleId}/publish"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -38211,14 +38211,14 @@ func (c *Client) sendSiteRulesPublish(ctx context.Context, request *RevisionInpu
 	}
 	pathParts[2] = "/rules/"
 	{
-		// Encode "id" parameter.
+		// Encode "ruleId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "ruleId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.RuleId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -38303,7 +38303,7 @@ func (c *Client) sendSiteRulesPublish(ctx context.Context, request *RevisionInpu
 //
 // Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 //
-// POST /workspaces/{workspaceId}/rules/{id}/revert
+// POST /workspaces/{workspaceId}/rules/{ruleId}/revert
 func (c *Client) SiteRulesRevert(ctx context.Context, params SiteRulesRevertParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesRevert(ctx, params)
 	return res, err
@@ -38313,7 +38313,7 @@ func (c *Client) sendSiteRulesRevert(ctx context.Context, params SiteRulesRevert
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{id}/revert"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{ruleId}/revert"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -38371,14 +38371,14 @@ func (c *Client) sendSiteRulesRevert(ctx context.Context, params SiteRulesRevert
 	}
 	pathParts[2] = "/rules/"
 	{
-		// Encode "id" parameter.
+		// Encode "ruleId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "ruleId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.RuleId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -38463,7 +38463,7 @@ func (c *Client) sendSiteRulesRevert(ctx context.Context, params SiteRulesRevert
 // on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the
 // same problem and field (ADR 0203).
 //
-// GET /workspaces/{workspaceId}/rules/{id}/review
+// GET /workspaces/{workspaceId}/rules/{ruleId}/review
 func (c *Client) SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (*SiteRuleDraftReview, error) {
 	res, err := c.sendSiteRulesReview(ctx, params)
 	return res, err
@@ -38473,7 +38473,7 @@ func (c *Client) sendSiteRulesReview(ctx context.Context, params SiteRulesReview
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{id}/review"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{ruleId}/review"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -38531,14 +38531,14 @@ func (c *Client) sendSiteRulesReview(ctx context.Context, params SiteRulesReview
 	}
 	pathParts[2] = "/rules/"
 	{
-		// Encode "id" parameter.
+		// Encode "ruleId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "ruleId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.RuleId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -38620,7 +38620,7 @@ func (c *Client) sendSiteRulesReview(ctx context.Context, params SiteRulesReview
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/rules/{id}
+// PUT /workspaces/{workspaceId}/rules/{ruleId}
 func (c *Client) SiteRulesUpdate(ctx context.Context, request *SiteUpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesUpdate(ctx, request, params)
 	return res, err
@@ -38630,7 +38630,7 @@ func (c *Client) sendSiteRulesUpdate(ctx context.Context, request *SiteUpdateRul
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{ruleId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -38688,14 +38688,14 @@ func (c *Client) sendSiteRulesUpdate(ctx context.Context, request *SiteUpdateRul
 	}
 	pathParts[2] = "/rules/"
 	{
-		// Encode "id" parameter.
+		// Encode "ruleId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "ruleId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.RuleId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -40694,7 +40694,7 @@ func (c *Client) sendSiteSegmentVersionsList(ctx context.Context, params SiteSeg
 // Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
-// POST /workspaces/{workspaceId}/segments/{id}/archive
+// POST /workspaces/{workspaceId}/segments/{segmentId}/archive
 func (c *Client) SiteSegmentsArchive(ctx context.Context, params SiteSegmentsArchiveParams) (*SiteSegmentResource, error) {
 	res, err := c.sendSiteSegmentsArchive(ctx, params)
 	return res, err
@@ -40704,7 +40704,7 @@ func (c *Client) sendSiteSegmentsArchive(ctx context.Context, params SiteSegment
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSegments_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/segments/{id}/archive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/segments/{segmentId}/archive"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -40762,14 +40762,14 @@ func (c *Client) sendSiteSegmentsArchive(ctx context.Context, params SiteSegment
 	}
 	pathParts[2] = "/segments/"
 	{
-		// Encode "id" parameter.
+		// Encode "segmentId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "segmentId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SegmentId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -40989,7 +40989,7 @@ func (c *Client) sendSiteSegmentsCreate(ctx context.Context, request *CreateSegm
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/segments/{id}
+// GET /workspaces/{workspaceId}/segments/{segmentId}
 func (c *Client) SiteSegmentsGet(ctx context.Context, params SiteSegmentsGetParams) (*SiteSegmentResource, error) {
 	res, err := c.sendSiteSegmentsGet(ctx, params)
 	return res, err
@@ -40999,7 +40999,7 @@ func (c *Client) sendSiteSegmentsGet(ctx context.Context, params SiteSegmentsGet
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSegments_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/segments/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/segments/{segmentId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -41057,14 +41057,14 @@ func (c *Client) sendSiteSegmentsGet(ctx context.Context, params SiteSegmentsGet
 	}
 	pathParts[2] = "/segments/"
 	{
-		// Encode "id" parameter.
+		// Encode "segmentId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "segmentId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SegmentId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -41490,7 +41490,7 @@ func (c *Client) sendSiteSegmentsPreview(ctx context.Context, request *SitePrevi
 //
 // Restore an archived resource.
 //
-// POST /workspaces/{workspaceId}/segments/{id}/unarchive
+// POST /workspaces/{workspaceId}/segments/{segmentId}/unarchive
 func (c *Client) SiteSegmentsUnarchive(ctx context.Context, params SiteSegmentsUnarchiveParams) (*SiteSegmentResource, error) {
 	res, err := c.sendSiteSegmentsUnarchive(ctx, params)
 	return res, err
@@ -41500,7 +41500,7 @@ func (c *Client) sendSiteSegmentsUnarchive(ctx context.Context, params SiteSegme
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSegments_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/segments/{id}/unarchive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/segments/{segmentId}/unarchive"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -41558,14 +41558,14 @@ func (c *Client) sendSiteSegmentsUnarchive(ctx context.Context, params SiteSegme
 	}
 	pathParts[2] = "/segments/"
 	{
-		// Encode "id" parameter.
+		// Encode "segmentId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "segmentId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SegmentId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -41647,7 +41647,7 @@ func (c *Client) sendSiteSegmentsUnarchive(ctx context.Context, params SiteSegme
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/segments/{id}
+// PUT /workspaces/{workspaceId}/segments/{segmentId}
 func (c *Client) SiteSegmentsUpdate(ctx context.Context, request *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error) {
 	res, err := c.sendSiteSegmentsUpdate(ctx, request, params)
 	return res, err
@@ -41657,7 +41657,7 @@ func (c *Client) sendSiteSegmentsUpdate(ctx context.Context, request *SiteUpdate
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSegments_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/segments/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/segments/{segmentId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -41715,14 +41715,14 @@ func (c *Client) sendSiteSegmentsUpdate(ctx context.Context, request *SiteUpdate
 	}
 	pathParts[2] = "/segments/"
 	{
-		// Encode "id" parameter.
+		// Encode "segmentId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "segmentId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SegmentId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -41946,7 +41946,7 @@ func (c *Client) sendSiteSendingDomainsCreate(ctx context.Context, request *Crea
 // history. Refused with 409 while a scheduled or sending broadcast or an active automation sends from
 // it. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/sending-domains/{id}
+// DELETE /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (c *Client) SiteSendingDomainsDelete(ctx context.Context, params SiteSendingDomainsDeleteParams) error {
 	_, err := c.sendSiteSendingDomainsDelete(ctx, params)
 	return err
@@ -41956,7 +41956,7 @@ func (c *Client) sendSiteSendingDomainsDelete(ctx context.Context, params SiteSe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sending-domains/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -42014,14 +42014,14 @@ func (c *Client) sendSiteSendingDomainsDelete(ctx context.Context, params SiteSe
 	}
 	pathParts[2] = "/sending-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "sendingDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "sendingDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SendingDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -42102,7 +42102,7 @@ func (c *Client) sendSiteSendingDomainsDelete(ctx context.Context, params SiteSe
 //
 // Get a sending domain by ID for the site UI, deleted or not.
 //
-// GET /workspaces/{workspaceId}/sending-domains/{id}
+// GET /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (c *Client) SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (*SiteSendingDomainDetail, error) {
 	res, err := c.sendSiteSendingDomainsGet(ctx, params)
 	return res, err
@@ -42112,7 +42112,7 @@ func (c *Client) sendSiteSendingDomainsGet(ctx context.Context, params SiteSendi
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sending-domains/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -42170,14 +42170,14 @@ func (c *Client) sendSiteSendingDomainsGet(ctx context.Context, params SiteSendi
 	}
 	pathParts[2] = "/sending-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "sendingDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "sendingDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SendingDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -42484,7 +42484,7 @@ func (c *Client) sendSiteSendingDomainsList(ctx context.Context, params SiteSend
 // takes only that field and never touches verification. A deleted domain answers 404. Owners and
 // admins only.
 //
-// PATCH /workspaces/{workspaceId}/sending-domains/{id}
+// PATCH /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (c *Client) SiteSendingDomainsUpdate(ctx context.Context, request *UpdateSiteSendingDomainInput, params SiteSendingDomainsUpdateParams) (*SendingDomainResource, error) {
 	res, err := c.sendSiteSendingDomainsUpdate(ctx, request, params)
 	return res, err
@@ -42494,7 +42494,7 @@ func (c *Client) sendSiteSendingDomainsUpdate(ctx context.Context, request *Upda
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sending-domains/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -42552,14 +42552,14 @@ func (c *Client) sendSiteSendingDomainsUpdate(ctx context.Context, request *Upda
 	}
 	pathParts[2] = "/sending-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "sendingDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "sendingDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SendingDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -42645,7 +42645,7 @@ func (c *Client) sendSiteSendingDomainsUpdate(ctx context.Context, request *Upda
 // returned domain are the outcome; a deleted domain is never checked again (404). Owners and admins
 // only.
 //
-// POST /workspaces/{workspaceId}/sending-domains/{id}/verify
+// POST /workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify
 func (c *Client) SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (*SendingDomainResource, error) {
 	res, err := c.sendSiteSendingDomainsVerify(ctx, params)
 	return res, err
@@ -42655,7 +42655,7 @@ func (c *Client) sendSiteSendingDomainsVerify(ctx context.Context, params SiteSe
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sending-domains/{id}/verify"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -42713,14 +42713,14 @@ func (c *Client) sendSiteSendingDomainsVerify(ctx context.Context, params SiteSe
 	}
 	pathParts[2] = "/sending-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "sendingDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "sendingDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SendingDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -43546,7 +43546,7 @@ func (c *Client) sendSiteSmsBroadcastsCreate(ctx context.Context, request *SiteC
 //
 // Read an SMS broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/sms/{id}
+// GET /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
 func (c *Client) SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (*SiteSmsBroadcastResource, error) {
 	res, err := c.sendSiteSmsBroadcastsGet(ctx, params)
 	return res, err
@@ -43556,7 +43556,7 @@ func (c *Client) sendSiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBro
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/sms/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -43614,14 +43614,14 @@ func (c *Client) sendSiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBro
 	}
 	pathParts[2] = "/broadcasts/sms/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -43703,7 +43703,7 @@ func (c *Client) sendSiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBro
 // Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
 // Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 //
-// POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send
+// POST /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send
 func (c *Client) SiteSmsBroadcastsTestSend(ctx context.Context, request *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error {
 	_, err := c.sendSiteSmsBroadcastsTestSend(ctx, request, params)
 	return err
@@ -43713,7 +43713,7 @@ func (c *Client) sendSiteSmsBroadcastsTestSend(ctx context.Context, request *Sit
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/sms/{id}/test-send"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -43771,14 +43771,14 @@ func (c *Client) sendSiteSmsBroadcastsTestSend(ctx context.Context, request *Sit
 	}
 	pathParts[2] = "/broadcasts/sms/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -43864,7 +43864,7 @@ func (c *Client) sendSiteSmsBroadcastsTestSend(ctx context.Context, request *Sit
 // Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/sms/{id}
+// PUT /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
 func (c *Client) SiteSmsBroadcastsUpdate(ctx context.Context, request *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (*SiteSmsBroadcastResource, error) {
 	res, err := c.sendSiteSmsBroadcastsUpdate(ctx, request, params)
 	return res, err
@@ -43874,7 +43874,7 @@ func (c *Client) sendSiteSmsBroadcastsUpdate(ctx context.Context, request *SiteU
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/sms/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -43932,14 +43932,14 @@ func (c *Client) sendSiteSmsBroadcastsUpdate(ctx context.Context, request *SiteU
 	}
 	pathParts[2] = "/broadcasts/sms/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -44465,7 +44465,7 @@ func (c *Client) sendSiteSuppressionsCreate(ctx context.Context, request *SiteCr
 // Lift a suppression: the row stays with its lift time and the address can receive mail again. Lifting
 // one that is already lifted is a 404. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/suppressions/{id}
+// DELETE /workspaces/{workspaceId}/suppressions/{suppressionId}
 func (c *Client) SiteSuppressionsDelete(ctx context.Context, params SiteSuppressionsDeleteParams) error {
 	_, err := c.sendSiteSuppressionsDelete(ctx, params)
 	return err
@@ -44475,7 +44475,7 @@ func (c *Client) sendSiteSuppressionsDelete(ctx context.Context, params SiteSupp
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSuppressions_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/suppressions/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/suppressions/{suppressionId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -44533,14 +44533,14 @@ func (c *Client) sendSiteSuppressionsDelete(ctx context.Context, params SiteSupp
 	}
 	pathParts[2] = "/suppressions/"
 	{
-		// Encode "id" parameter.
+		// Encode "suppressionId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "suppressionId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.SuppressionId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -44988,7 +44988,7 @@ func (c *Client) sendSiteTagsApply(ctx context.Context, request *ApplyTagInput, 
 //
 // Delete a tag from the catalogue, unless a segment rule or an automation step names it.
 //
-// DELETE /workspaces/{workspaceId}/tags/{id}
+// DELETE /workspaces/{workspaceId}/tags/{tagId}
 func (c *Client) SiteTagsDelete(ctx context.Context, params SiteTagsDeleteParams) error {
 	_, err := c.sendSiteTagsDelete(ctx, params)
 	return err
@@ -44998,7 +44998,7 @@ func (c *Client) sendSiteTagsDelete(ctx context.Context, params SiteTagsDeletePa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTags_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tags/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tags/{tagId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -45056,14 +45056,14 @@ func (c *Client) sendSiteTagsDelete(ctx context.Context, params SiteTagsDeletePa
 	}
 	pathParts[2] = "/tags/"
 	{
-		// Encode "id" parameter.
+		// Encode "tagId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "tagId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TagId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -45529,7 +45529,7 @@ func (c *Client) sendSiteTagsListForContact(ctx context.Context, params SiteTags
 //
 // Remove a tag from a contact. Idempotent; the tag stays in the catalogue.
 //
-// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{name}
+// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}
 func (c *Client) SiteTagsRemove(ctx context.Context, params SiteTagsRemoveParams) error {
 	_, err := c.sendSiteTagsRemove(ctx, params)
 	return err
@@ -45539,7 +45539,7 @@ func (c *Client) sendSiteTagsRemove(ctx context.Context, params SiteTagsRemovePa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTags_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{contactId}/tags/{name}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -45619,14 +45619,17 @@ func (c *Client) sendSiteTagsRemove(ctx context.Context, params SiteTagsRemovePa
 	}
 	pathParts[4] = "/tags/"
 	{
-		// Encode "name" parameter.
+		// Encode "tagId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "name",
+			Param:   "tagId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Name))
+			if unwrapped := string(params.TagId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -45842,7 +45845,7 @@ func (c *Client) sendSiteTelegramBroadcastsCreate(ctx context.Context, request *
 //
 // Read a Telegram broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/telegram/{id}
+// GET /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
 func (c *Client) SiteTelegramBroadcastsGet(ctx context.Context, params SiteTelegramBroadcastsGetParams) (*SiteTelegramBroadcastResource, error) {
 	res, err := c.sendSiteTelegramBroadcastsGet(ctx, params)
 	return res, err
@@ -45852,7 +45855,7 @@ func (c *Client) sendSiteTelegramBroadcastsGet(ctx context.Context, params SiteT
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -45910,14 +45913,14 @@ func (c *Client) sendSiteTelegramBroadcastsGet(ctx context.Context, params SiteT
 	}
 	pathParts[2] = "/broadcasts/telegram/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -45999,7 +46002,7 @@ func (c *Client) sendSiteTelegramBroadcastsGet(ctx context.Context, params SiteT
 // Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}
+// PUT /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
 func (c *Client) SiteTelegramBroadcastsUpdate(ctx context.Context, request *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (*SiteTelegramBroadcastResource, error) {
 	res, err := c.sendSiteTelegramBroadcastsUpdate(ctx, request, params)
 	return res, err
@@ -46009,7 +46012,7 @@ func (c *Client) sendSiteTelegramBroadcastsUpdate(ctx context.Context, request *
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -46067,14 +46070,14 @@ func (c *Client) sendSiteTelegramBroadcastsUpdate(ctx context.Context, request *
 	}
 	pathParts[2] = "/broadcasts/telegram/"
 	{
-		// Encode "id" parameter.
+		// Encode "broadcastId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "broadcastId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.BroadcastId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -46754,7 +46757,7 @@ func (c *Client) sendSiteTemplatesCreate(ctx context.Context, request *SiteCreat
 //
 // Delete a resource from the site UI.
 //
-// DELETE /workspaces/{workspaceId}/templates/{id}
+// DELETE /workspaces/{workspaceId}/templates/{templateId}
 func (c *Client) SiteTemplatesDelete(ctx context.Context, params SiteTemplatesDeleteParams) error {
 	_, err := c.sendSiteTemplatesDelete(ctx, params)
 	return err
@@ -46764,7 +46767,7 @@ func (c *Client) sendSiteTemplatesDelete(ctx context.Context, params SiteTemplat
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTemplates_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/templates/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/templates/{templateId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -46822,14 +46825,14 @@ func (c *Client) sendSiteTemplatesDelete(ctx context.Context, params SiteTemplat
 	}
 	pathParts[2] = "/templates/"
 	{
-		// Encode "id" parameter.
+		// Encode "templateId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "templateId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TemplateId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -46910,7 +46913,7 @@ func (c *Client) sendSiteTemplatesDelete(ctx context.Context, params SiteTemplat
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/templates/{id}
+// GET /workspaces/{workspaceId}/templates/{templateId}
 func (c *Client) SiteTemplatesGet(ctx context.Context, params SiteTemplatesGetParams) (*SiteEmailTemplateResource, error) {
 	res, err := c.sendSiteTemplatesGet(ctx, params)
 	return res, err
@@ -46920,7 +46923,7 @@ func (c *Client) sendSiteTemplatesGet(ctx context.Context, params SiteTemplatesG
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTemplates_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/templates/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/templates/{templateId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -46978,14 +46981,14 @@ func (c *Client) sendSiteTemplatesGet(ctx context.Context, params SiteTemplatesG
 	}
 	pathParts[2] = "/templates/"
 	{
-		// Encode "id" parameter.
+		// Encode "templateId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "templateId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TemplateId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -47282,7 +47285,7 @@ func (c *Client) sendSiteTemplatesList(ctx context.Context, params SiteTemplates
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/templates/{id}
+// PUT /workspaces/{workspaceId}/templates/{templateId}
 func (c *Client) SiteTemplatesUpdate(ctx context.Context, request *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error) {
 	res, err := c.sendSiteTemplatesUpdate(ctx, request, params)
 	return res, err
@@ -47292,7 +47295,7 @@ func (c *Client) sendSiteTemplatesUpdate(ctx context.Context, request *SiteUpdat
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTemplates_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/templates/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/templates/{templateId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -47350,14 +47353,14 @@ func (c *Client) sendSiteTemplatesUpdate(ctx context.Context, request *SiteUpdat
 	}
 	pathParts[2] = "/templates/"
 	{
-		// Encode "id" parameter.
+		// Encode "templateId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "templateId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TemplateId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -47579,7 +47582,7 @@ func (c *Client) sendSiteTokensCreate(ctx context.Context, request *SiteCreateTo
 //
 // Revoke an API token. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/tokens/{id}
+// DELETE /workspaces/{workspaceId}/tokens/{tokenId}
 func (c *Client) SiteTokensDelete(ctx context.Context, params SiteTokensDeleteParams) error {
 	_, err := c.sendSiteTokensDelete(ctx, params)
 	return err
@@ -47589,7 +47592,7 @@ func (c *Client) sendSiteTokensDelete(ctx context.Context, params SiteTokensDele
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTokens_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tokens/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tokens/{tokenId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -47647,14 +47650,14 @@ func (c *Client) sendSiteTokensDelete(ctx context.Context, params SiteTokensDele
 	}
 	pathParts[2] = "/tokens/"
 	{
-		// Encode "id" parameter.
+		// Encode "tokenId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "tokenId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TokenId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -47870,7 +47873,7 @@ func (c *Client) sendSiteTokensList(ctx context.Context, params SiteTokensListPa
 //
 // Rename an active API token. Owners and admins only.
 //
-// PUT /workspaces/{workspaceId}/tokens/{id}
+// PUT /workspaces/{workspaceId}/tokens/{tokenId}
 func (c *Client) SiteTokensUpdate(ctx context.Context, request *SiteUpdateTokenInput, params SiteTokensUpdateParams) (*SiteApiTokenResource, error) {
 	res, err := c.sendSiteTokensUpdate(ctx, request, params)
 	return res, err
@@ -47880,7 +47883,7 @@ func (c *Client) sendSiteTokensUpdate(ctx context.Context, request *SiteUpdateTo
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTokens_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tokens/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tokens/{tokenId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -47938,14 +47941,14 @@ func (c *Client) sendSiteTokensUpdate(ctx context.Context, request *SiteUpdateTo
 	}
 	pathParts[2] = "/tokens/"
 	{
-		// Encode "id" parameter.
+		// Encode "tokenId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "tokenId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TokenId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -48030,7 +48033,7 @@ func (c *Client) sendSiteTokensUpdate(ctx context.Context, request *SiteUpdateTo
 // Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
-// POST /workspaces/{workspaceId}/topics/{id}/archive
+// POST /workspaces/{workspaceId}/topics/{topicId}/archive
 func (c *Client) SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (*SiteTopicResource, error) {
 	res, err := c.sendSiteTopicsArchive(ctx, params)
 	return res, err
@@ -48040,7 +48043,7 @@ func (c *Client) sendSiteTopicsArchive(ctx context.Context, params SiteTopicsArc
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/topics/{id}/archive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/topics/{topicId}/archive"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -48098,14 +48101,14 @@ func (c *Client) sendSiteTopicsArchive(ctx context.Context, params SiteTopicsArc
 	}
 	pathParts[2] = "/topics/"
 	{
-		// Encode "id" parameter.
+		// Encode "topicId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "topicId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TopicId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -48325,7 +48328,7 @@ func (c *Client) sendSiteTopicsCreate(ctx context.Context, request *CreateTopicI
 //
 // Get a resource by ID for the site UI.
 //
-// GET /workspaces/{workspaceId}/topics/{id}
+// GET /workspaces/{workspaceId}/topics/{topicId}
 func (c *Client) SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (*SiteTopicResource, error) {
 	res, err := c.sendSiteTopicsGet(ctx, params)
 	return res, err
@@ -48335,7 +48338,7 @@ func (c *Client) sendSiteTopicsGet(ctx context.Context, params SiteTopicsGetPara
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/topics/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/topics/{topicId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -48393,14 +48396,14 @@ func (c *Client) sendSiteTopicsGet(ctx context.Context, params SiteTopicsGetPara
 	}
 	pathParts[2] = "/topics/"
 	{
-		// Encode "id" parameter.
+		// Encode "topicId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "topicId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TopicId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -48688,7 +48691,7 @@ func (c *Client) sendSiteTopicsList(ctx context.Context, params SiteTopicsListPa
 //
 // Restore an archived resource.
 //
-// POST /workspaces/{workspaceId}/topics/{id}/unarchive
+// POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 func (c *Client) SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (*SiteTopicResource, error) {
 	res, err := c.sendSiteTopicsUnarchive(ctx, params)
 	return res, err
@@ -48698,7 +48701,7 @@ func (c *Client) sendSiteTopicsUnarchive(ctx context.Context, params SiteTopicsU
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/topics/{id}/unarchive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/topics/{topicId}/unarchive"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -48756,14 +48759,14 @@ func (c *Client) sendSiteTopicsUnarchive(ctx context.Context, params SiteTopicsU
 	}
 	pathParts[2] = "/topics/"
 	{
-		// Encode "id" parameter.
+		// Encode "topicId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "topicId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TopicId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -48845,7 +48848,7 @@ func (c *Client) sendSiteTopicsUnarchive(ctx context.Context, params SiteTopicsU
 //
 // Update a resource from the site UI.
 //
-// PUT /workspaces/{workspaceId}/topics/{id}
+// PUT /workspaces/{workspaceId}/topics/{topicId}
 func (c *Client) SiteTopicsUpdate(ctx context.Context, request *SiteUpdateTopicInput, params SiteTopicsUpdateParams) (*SiteTopicResource, error) {
 	res, err := c.sendSiteTopicsUpdate(ctx, request, params)
 	return res, err
@@ -48855,7 +48858,7 @@ func (c *Client) sendSiteTopicsUpdate(ctx context.Context, request *SiteUpdateTo
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/topics/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/topics/{topicId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -48913,14 +48916,14 @@ func (c *Client) sendSiteTopicsUpdate(ctx context.Context, request *SiteUpdateTo
 	}
 	pathParts[2] = "/topics/"
 	{
-		// Encode "id" parameter.
+		// Encode "topicId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "topicId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TopicId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -49143,7 +49146,7 @@ func (c *Client) sendSiteTrackingDomainsList(ctx context.Context, params SiteTra
 // the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A
 // retired one is forgotten: links sent on it stop working.
 //
-// DELETE /workspaces/{workspaceId}/tracking-domains/{id}
+// DELETE /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}
 func (c *Client) SiteTrackingDomainsRemove(ctx context.Context, params SiteTrackingDomainsRemoveParams) error {
 	_, err := c.sendSiteTrackingDomainsRemove(ctx, params)
 	return err
@@ -49153,7 +49156,7 @@ func (c *Client) sendSiteTrackingDomainsRemove(ctx context.Context, params SiteT
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTrackingDomains_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tracking-domains/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -49211,14 +49214,14 @@ func (c *Client) sendSiteTrackingDomainsRemove(ctx context.Context, params SiteT
 	}
 	pathParts[2] = "/tracking-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "trackingDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "trackingDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TrackingDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -49442,7 +49445,7 @@ func (c *Client) sendSiteTrackingDomainsSet(ctx context.Context, request *SetTra
 // Check the host now (owner and admin only) and answer once the check is done: the Tracking domain as
 // it left it. A replacement that reaches `serving` becomes current.
 //
-// POST /workspaces/{workspaceId}/tracking-domains/{id}/verify
+// POST /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify
 func (c *Client) SiteTrackingDomainsVerify(ctx context.Context, params SiteTrackingDomainsVerifyParams) (*TrackingDomainResource, error) {
 	res, err := c.sendSiteTrackingDomainsVerify(ctx, params)
 	return res, err
@@ -49452,7 +49455,7 @@ func (c *Client) sendSiteTrackingDomainsVerify(ctx context.Context, params SiteT
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTrackingDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tracking-domains/{id}/verify"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -49510,14 +49513,14 @@ func (c *Client) sendSiteTrackingDomainsVerify(ctx context.Context, params SiteT
 	}
 	pathParts[2] = "/tracking-domains/"
 	{
-		// Encode "id" parameter.
+		// Encode "trackingDomainId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "trackingDomainId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.TrackingDomainId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -50661,7 +50664,7 @@ func (c *Client) sendSiteWebhooksCreate(ctx context.Context, request *CreateWebh
 //
 // Delete a webhook endpoint. Owners and admins only.
 //
-// DELETE /workspaces/{workspaceId}/webhooks/{id}
+// DELETE /workspaces/{workspaceId}/webhooks/{webhookId}
 func (c *Client) SiteWebhooksDelete(ctx context.Context, params SiteWebhooksDeleteParams) error {
 	_, err := c.sendSiteWebhooksDelete(ctx, params)
 	return err
@@ -50671,7 +50674,7 @@ func (c *Client) sendSiteWebhooksDelete(ctx context.Context, params SiteWebhooks
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/webhooks/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/webhooks/{webhookId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -50729,14 +50732,14 @@ func (c *Client) sendSiteWebhooksDelete(ctx context.Context, params SiteWebhooks
 	}
 	pathParts[2] = "/webhooks/"
 	{
-		// Encode "id" parameter.
+		// Encode "webhookId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "webhookId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.WebhookId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -50817,7 +50820,7 @@ func (c *Client) sendSiteWebhooksDelete(ctx context.Context, params SiteWebhooks
 //
 // Get a webhook endpoint by ID. Owners and admins only.
 //
-// GET /workspaces/{workspaceId}/webhooks/{id}
+// GET /workspaces/{workspaceId}/webhooks/{webhookId}
 func (c *Client) SiteWebhooksGet(ctx context.Context, params SiteWebhooksGetParams) (*SiteWebhookEndpointResource, error) {
 	res, err := c.sendSiteWebhooksGet(ctx, params)
 	return res, err
@@ -50827,7 +50830,7 @@ func (c *Client) sendSiteWebhooksGet(ctx context.Context, params SiteWebhooksGet
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/webhooks/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/webhooks/{webhookId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -50885,14 +50888,14 @@ func (c *Client) sendSiteWebhooksGet(ctx context.Context, params SiteWebhooksGet
 	}
 	pathParts[2] = "/webhooks/"
 	{
-		// Encode "id" parameter.
+		// Encode "webhookId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "webhookId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.WebhookId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -51164,7 +51167,7 @@ func (c *Client) sendSiteWebhooksList(ctx context.Context, params SiteWebhooksLi
 // Replace the signing secret. The old one stops verifying at once; the new one is in the response.
 // Owners and admins only.
 //
-// POST /workspaces/{workspaceId}/webhooks/{id}/regenerate-secret
+// POST /workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret
 func (c *Client) SiteWebhooksRegenerateSecret(ctx context.Context, params SiteWebhooksRegenerateSecretParams) (*SiteWebhookEndpointResource, error) {
 	res, err := c.sendSiteWebhooksRegenerateSecret(ctx, params)
 	return res, err
@@ -51174,7 +51177,7 @@ func (c *Client) sendSiteWebhooksRegenerateSecret(ctx context.Context, params Si
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_regenerateSecret"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/webhooks/{id}/regenerate-secret"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -51232,14 +51235,14 @@ func (c *Client) sendSiteWebhooksRegenerateSecret(ctx context.Context, params Si
 	}
 	pathParts[2] = "/webhooks/"
 	{
-		// Encode "id" parameter.
+		// Encode "webhookId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "webhookId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.WebhookId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -51322,7 +51325,7 @@ func (c *Client) sendSiteWebhooksRegenerateSecret(ctx context.Context, params Si
 // Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
 // Owners and admins only.
 //
-// POST /workspaces/{workspaceId}/webhooks/{id}/test
+// POST /workspaces/{workspaceId}/webhooks/{webhookId}/test
 func (c *Client) SiteWebhooksTest(ctx context.Context, request *TestWebhookInput, params SiteWebhooksTestParams) (*WebhookTestResult, error) {
 	res, err := c.sendSiteWebhooksTest(ctx, request, params)
 	return res, err
@@ -51332,7 +51335,7 @@ func (c *Client) sendSiteWebhooksTest(ctx context.Context, request *TestWebhookI
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_test"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/webhooks/{id}/test"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/webhooks/{webhookId}/test"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -51390,14 +51393,14 @@ func (c *Client) sendSiteWebhooksTest(ctx context.Context, request *TestWebhookI
 	}
 	pathParts[2] = "/webhooks/"
 	{
-		// Encode "id" parameter.
+		// Encode "webhookId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "webhookId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.WebhookId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -51483,7 +51486,7 @@ func (c *Client) sendSiteWebhooksTest(ctx context.Context, request *TestWebhookI
 // Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
 // Suppression management permission.
 //
-// PUT /workspaces/{workspaceId}/webhooks/{id}
+// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 func (c *Client) SiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error) {
 	res, err := c.sendSiteWebhooksUpdate(ctx, request, params)
 	return res, err
@@ -51493,7 +51496,7 @@ func (c *Client) sendSiteWebhooksUpdate(ctx context.Context, request *SiteUpdate
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/webhooks/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/webhooks/{webhookId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -51551,14 +51554,14 @@ func (c *Client) sendSiteWebhooksUpdate(ctx context.Context, request *SiteUpdate
 	}
 	pathParts[2] = "/webhooks/"
 	{
-		// Encode "id" parameter.
+		// Encode "webhookId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "webhookId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.WebhookId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -53640,7 +53643,7 @@ func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, requ
 // window, or already being erased, answers 409; an erased one has no Owner left to ask, so it answers
 // 404. Recorded as an Audit entry.
 //
-// POST /workspaces/deleted/{id}/restore
+// POST /workspaces/deleted/{deletedWorkspaceId}/restore
 func (c *Client) SiteWorkspacesRestore(ctx context.Context, params SiteWorkspacesRestoreParams) (*SiteWorkspaceResource, error) {
 	res, err := c.sendSiteWorkspacesRestore(ctx, params)
 	return res, err
@@ -53650,7 +53653,7 @@ func (c *Client) sendSiteWorkspacesRestore(ctx context.Context, params SiteWorks
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_restore"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/deleted/{id}/restore"),
+		semconv.URLTemplateKey.String("/workspaces/deleted/{deletedWorkspaceId}/restore"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -53686,14 +53689,14 @@ func (c *Client) sendSiteWorkspacesRestore(ctx context.Context, params SiteWorks
 	var pathParts [3]string
 	pathParts[0] = "/workspaces/deleted/"
 	{
-		// Encode "id" parameter.
+		// Encode "deletedWorkspaceId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "deletedWorkspaceId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
+			if unwrapped := string(params.DeletedWorkspaceId); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil

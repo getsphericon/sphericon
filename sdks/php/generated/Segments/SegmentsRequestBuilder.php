@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\CreateSegmentInput;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SegmentList;
 use Sphericon\Generated\Models\SegmentResource;
-use Sphericon\Generated\Segments\Item\ItemRequestBuilder;
+use Sphericon\Generated\Segments\Item\WithSegmentItemRequestBuilder;
 use Sphericon\Generated\Segments\Preview\PreviewRequestBuilder;
 
 /**
@@ -29,13 +29,13 @@ class SegmentsRequestBuilder extends BaseRequestBuilder
     
     /**
      * Gets an item from the Sphericon/Generated.segments.item collection
-     * @param string $id Unique identifier
-     * @return ItemRequestBuilder
+     * @param string $segmentId Unique identifier
+     * @return WithSegmentItemRequestBuilder
     */
-    public function byId(string $id): ItemRequestBuilder {
+    public function bySegmentId(string $segmentId): WithSegmentItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['%2Did'] = $id;
-        return new ItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['segmentId'] = $segmentId;
+        return new WithSegmentItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

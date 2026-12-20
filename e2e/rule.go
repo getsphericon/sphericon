@@ -59,14 +59,14 @@ func (w *Workspace) PublishRule(r Rule) PublishedRule {
 func (w *Workspace) EditRuleCondition(p PublishedRule, condition string) {
 	w.t.Helper()
 	ctx := w.t.Context()
-	read, err := w.site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: w.workspaceID, ID: p.ID})
+	read, err := w.site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: w.workspaceID, RuleId: p.ID})
 	rule := ok[siteapi.SiteRuleResource](w.t, "read rule", read, err)
 	// The console sends the Rule as it read it, with the Condition it changed.
 	raw, err := rule.MarshalJSON()
 	require.NoError(w.t, err)
 	edit := conditionOf[siteapi.SiteUpdateRuleInput](w.t, string(raw))
 	edit.Condition = conditionOf[siteapi.RuleConditionInput](w.t, condition)
-	res, err := w.site.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: w.workspaceID, ID: p.ID})
+	res, err := w.site.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: w.workspaceID, RuleId: p.ID})
 	edited := ok[siteapi.SiteRuleResource](w.t, "edit rule", res, err)
 	w.requireRuleCondition(condition, edited.Draft)
 
@@ -76,7 +76,7 @@ func (w *Workspace) EditRuleCondition(p PublishedRule, condition string) {
 // publishRule publishes the Rule's draft and checks that the Rule is active.
 func (w *Workspace) publishRule(r *siteapi.SiteRuleResource) {
 	w.t.Helper()
-	params := siteapi.SiteRulesPublishParams{WorkspaceId: w.workspaceID, ID: r.ID}
+	params := siteapi.SiteRulesPublishParams{WorkspaceId: w.workspaceID, RuleId: r.ID}
 	published, err := w.site.SiteRulesPublish(w.t.Context(), &siteapi.RevisionInput{Revision: r.Revision}, params)
 	got := ok[siteapi.SiteRuleResource](w.t, "publish rule", published, err)
 	require.Equal(w.t, siteapi.RuleActivityStateActive, got.ActivityState)

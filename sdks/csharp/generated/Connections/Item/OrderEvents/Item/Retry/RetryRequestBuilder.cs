@@ -12,7 +12,7 @@ using System;
 namespace Sphericon.Generated.Connections.Item.OrderEvents.Item.Retry
 {
     /// <summary>
-    /// Builds and executes requests for operations under \connections\{id}\order-events\{eventId}\retry
+    /// Builds and executes requests for operations under \connections\{connectionId}\order-events\{orderEventId}\retry
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class RetryRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents.Item.Retry
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RetryRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{id}/order-events/{eventId}/retry", pathParameters)
+        public RetryRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events/{orderEventId}/retry", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents.Item.Retry
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RetryRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{id}/order-events/{eventId}/retry", rawUrl)
+        public RetryRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events/{orderEventId}/retry", rawUrl)
         {
         }
         /// <summary>

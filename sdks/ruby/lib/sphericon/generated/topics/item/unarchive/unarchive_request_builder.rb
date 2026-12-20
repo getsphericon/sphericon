@@ -8,14 +8,14 @@ module Sphericon
     module Topics
       module Item
         module Unarchive
-          # Builds and executes requests for operations under #topics#{id}#unarchive
+          # Builds and executes requests for operations under #topics#{topicId}#unarchive
           class UnarchiveRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new UnarchiveRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/topics/{id}/unarchive")
+              super(path_parameters, request_adapter, "{+baseurl}/topics/{topicId}/unarchive")
             end
 
             # Restore an archived resource

@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/templates_item_request_builder"
+require_relative "./item/with_template_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #templates
       class TemplatesRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.templates.item collection
-        # @param id Unique identifier
-        # @return a templates_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param template_id Unique identifier
+        # @return a with_template_item_request_builder
+        def by_template_id(template_id)
+          raise StandardError, "template_id cannot be null" if template_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Templates::Item::TemplatesItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["templateId"] = template_id
+          Sphericon::Generated::Templates::Item::WithTemplateItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new TemplatesRequestBuilder and sets the default values.

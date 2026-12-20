@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from .broadcast_resource import BroadcastResource
     from .create_broadcast_input import CreateBroadcastInput
-    from .item.broadcasts_item_request_builder import BroadcastsItemRequestBuilder
+    from .item.with_broadcast_item_request_builder import WithBroadcastItemRequestBuilder
 
 class BroadcastsRequestBuilder(BaseRequestBuilder):
     """
@@ -34,19 +34,19 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/broadcasts{?archived,channel,cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> BroadcastsItemRequestBuilder:
+    def by_broadcast_id(self,broadcast_id: str) -> WithBroadcastItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.broadcasts.item collection
-        param id: Unique identifier
-        Returns: BroadcastsItemRequestBuilder
+        param broadcast_id: Unique identifier
+        Returns: WithBroadcastItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.broadcasts_item_request_builder import BroadcastsItemRequestBuilder
+        if broadcast_id is None:
+            raise TypeError("broadcast_id cannot be null.")
+        from .item.with_broadcast_item_request_builder import WithBroadcastItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return BroadcastsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["broadcastId"] = broadcast_id
+        return WithBroadcastItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[BroadcastsRequestBuilderGetQueryParameters]] = None) -> Optional[BroadcastList]:
         """

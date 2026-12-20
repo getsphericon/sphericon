@@ -140,17 +140,17 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			account := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.OptEntityId{})
 			// test writes: the live subscription shares this store with the historical import.
 			active, err := owner.SiteConnectionsSetOrderSubscription(ctx, &siteapi.SetOrderSubscriptionInput{Active: true},
-				siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: workspace, ID: account.ID})
+				siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: workspace, ConnectionId: account.ID})
 			require.NoError(t, err)
 			require.Equal(t, siteapi.OrderSubscriptionStateActive, active.OrderSubscriptionState)
 			callback, err := url.Parse(fixture.target)
 			require.NoError(t, err)
 			require.NotEmpty(t, callback.Path)
-			run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: account.ID}
-			read := siteapi.SiteConnectionsGetOrderImportParams{WorkspaceId: workspace, ID: account.ID}
+			run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ConnectionId: account.ID}
+			read := siteapi.SiteConnectionsGetOrderImportParams{WorkspaceId: workspace, ConnectionId: account.ID}
 			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 			_, err = other.SiteConnectionsGetOrderImport(ctx, siteapi.SiteConnectionsGetOrderImportParams{
-				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: account.ID,
+				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ConnectionId: account.ID,
 			})
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			initial, err := owner.SiteConnectionsGetOrderImport(ctx, read)
@@ -186,7 +186,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Complete: true, Processed: 2}, completed)
 			second := connectShopifyImport(t, owner, workspace, provider, "another-store.myshopify.com", siteapi.OptEntityId{})
-			_, err = owner.SiteConnectionsRunOrderImport(ctx, siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: second.ID})
+			_, err = owner.SiteConnectionsRunOrderImport(ctx, siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ConnectionId: second.ID})
 			require.NoError(t, err)
 			storeSummary := summary()
 			assert.EqualValues(t, 2, storeSummary.ConnectionCount)

@@ -84,8 +84,8 @@ namespace SiteIdentities {
    * and no other identity). Every other session ends; the acting one continues under the
    * cookie set here. */
   @delete
-  @route("/{id}")
-  op unlink(@path id: EntityId):
+  @route("/{identityId}")
+  op unlink(@path identityId: EntityId):
     | {
         @statusCode statusCode: 204;
 

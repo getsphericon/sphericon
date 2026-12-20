@@ -28,7 +28,7 @@ export function SmsBroadcastReportPage() {
 function SmsBroadcastReport() {
   const { workspaceId, broadcastId } = smsReportRoute.useParams()
   const broadcast = useSuspenseQuery(
-    siteSmsBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    siteSmsBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
   ).data
   return (
     <BroadcastReportView

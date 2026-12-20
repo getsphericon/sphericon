@@ -100,7 +100,7 @@ func TestApiTokenRevocationIsAudited(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	err := c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.ProductionTokenID)})
+	err := c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TokenId: testhelper.EID[siteapi.EntityId](fixtures.ProductionTokenID)})
 	require.NoError(t, err)
 
 	updates := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {

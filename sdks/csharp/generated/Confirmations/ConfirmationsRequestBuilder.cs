@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Confirmations
     {
         /// <summary>Gets an item from the Sphericon.Generated.confirmations.item collection</summary>
         /// <param name="position">The id of the confirmation</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Confirmations.Item.ConfirmationsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Confirmations.Item.ConfirmationsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Confirmations.Item.WithConfirmationItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Confirmations.Item.WithConfirmationItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Confirmations.Item.ConfirmationsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("confirmationId", position);
+                return new global::Sphericon.Generated.Confirmations.Item.WithConfirmationItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

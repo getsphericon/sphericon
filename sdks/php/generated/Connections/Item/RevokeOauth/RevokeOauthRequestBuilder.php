@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/revoke-oauth
+ * Builds and executes requests for operations under /connections/{connectionId}/revoke-oauth
 */
 class RevokeOauthRequestBuilder extends BaseRequestBuilder 
 {
@@ -21,7 +21,7 @@ class RevokeOauthRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/revoke-oauth');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/revoke-oauth');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 class RevokeOauthRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /connections/{id}/revoke-oauth
+    Builds and executes requests for operations under /connections/{connectionId}/revoke-oauth
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -27,7 +27,7 @@ class RevokeOauthRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections/{id}/revoke-oauth", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/revoke-oauth", path_parameters)
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
         """

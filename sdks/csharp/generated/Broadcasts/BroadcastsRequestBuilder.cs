@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Broadcasts
     {
         /// <summary>Gets an item from the Sphericon.Generated.broadcasts.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Broadcasts.Item.BroadcastsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Broadcasts.Item.BroadcastsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Broadcasts.Item.BroadcastsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("broadcastId", position);
+                return new global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

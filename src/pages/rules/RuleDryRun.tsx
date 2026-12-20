@@ -68,7 +68,7 @@ export function RuleDryRun({
   })
   async function tryOn(eventId: DryRunValues['eventId']) {
     if (eventId !== null) {
-      await dryRun.mutateAsync({ path: { workspaceId, id: ruleId }, body: { eventId } })
+      await dryRun.mutateAsync({ path: { workspaceId, ruleId }, body: { eventId } })
     }
   }
 

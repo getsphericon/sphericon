@@ -41,7 +41,7 @@ func (h *Handlers) SiteSegmentsCreate(ctx context.Context, req *siteapi.CreateSe
 func (h *Handlers) SiteSegmentsGet(ctx context.Context, params siteapi.SiteSegmentsGetParams) (*siteapi.SiteSegmentResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SegmentId)
 	s, err := h.Segments.Get(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -56,7 +56,7 @@ func (h *Handlers) SiteSegmentsGet(ctx context.Context, params siteapi.SiteSegme
 func (h *Handlers) SiteSegmentsUpdate(ctx context.Context, req *siteapi.SiteUpdateSegmentInput, params siteapi.SiteSegmentsUpdateParams) (*siteapi.SiteSegmentResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SegmentId)
 	in, err := inputs.SegmentUpdate(req)
 	if err != nil {
 		return nil, err
@@ -77,7 +77,7 @@ func (h *Handlers) SiteSegmentsUpdate(ctx context.Context, req *siteapi.SiteUpda
 func (h *Handlers) SiteSegmentsArchive(ctx context.Context, params siteapi.SiteSegmentsArchiveParams) (*siteapi.SiteSegmentResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SegmentId)
 	s, err := h.Segments.Archive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -93,7 +93,7 @@ func (h *Handlers) SiteSegmentsArchive(ctx context.Context, params siteapi.SiteS
 func (h *Handlers) SiteSegmentsUnarchive(ctx context.Context, params siteapi.SiteSegmentsUnarchiveParams) (*siteapi.SiteSegmentResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SegmentId)
 	s, err := h.Segments.Unarchive(ctx, ws, id)
 	if err != nil {
 		return nil, err

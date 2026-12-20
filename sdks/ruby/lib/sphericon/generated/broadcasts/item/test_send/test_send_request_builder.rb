@@ -11,14 +11,14 @@ module Sphericon
     module Broadcasts
       module Item
         module TestSend
-          # Builds and executes requests for operations under #broadcasts#{id}#test-send
+          # Builds and executes requests for operations under #broadcasts#{broadcastId}#test-send
           class TestSendRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new TestSendRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{id}/test-send")
+              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{broadcastId}/test-send")
             end
 
             # Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Email is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that made it and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).

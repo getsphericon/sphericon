@@ -3,7 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./broadcasts"
-require_relative "./item/broadcasts_item_request_builder"
+require_relative "./item/with_broadcast_item_request_builder"
 
 module Sphericon
   module Generated
@@ -11,14 +11,14 @@ module Sphericon
       # Builds and executes requests for operations under #broadcasts
       class BroadcastsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.broadcasts.item collection
-        # @param id Unique identifier
-        # @return a broadcasts_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param broadcast_id Unique identifier
+        # @return a with_broadcast_item_request_builder
+        def by_broadcast_id(broadcast_id)
+          raise StandardError, "broadcast_id cannot be null" if broadcast_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Broadcasts::Item::BroadcastsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["broadcastId"] = broadcast_id
+          Sphericon::Generated::Broadcasts::Item::WithBroadcastItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new BroadcastsRequestBuilder and sets the default values.

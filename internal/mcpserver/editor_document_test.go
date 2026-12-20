@@ -94,7 +94,7 @@ func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 	starter := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
 
-	read := call(t, s, "templates_get", map[string]any{"id": testhelper.ID(starter.ID)})
+	read := call(t, s, "templates_get", map[string]any{"templateId": testhelper.ID(starter.ID)})
 	require.False(t, read.IsError, read.Text)
 	got := decode(t, read.Text)
 	// Message content reaches an agent wrapped (ADR 0132): it writes back the value inside.

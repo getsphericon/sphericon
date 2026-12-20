@@ -20,7 +20,7 @@ export function FormLifecycleActions({
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const path = { workspaceId, id: form.id }
+  const path = { workspaceId, onsiteFormId: form.id }
   const errorTitle = t(($) => $.onsiteForms.actionError)
   const deactivate = useResourceMutation({
     mutation: siteOnsiteFormsDeactivateMutation(),

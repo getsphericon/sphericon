@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/tags_item_request_builder"
+require_relative "./item/with_tag_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #tags
       class TagsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.tags.item collection
-        # @param id The id of the tag
-        # @return a tags_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param tag_id The id of the tag
+        # @return a with_tag_item_request_builder
+        def by_tag_id(tag_id)
+          raise StandardError, "tag_id cannot be null" if tag_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Tags::Item::TagsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["tagId"] = tag_id
+          Sphericon::Generated::Tags::Item::WithTagItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new TagsRequestBuilder and sets the default values.

@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Rules
     {
         /// <summary>Gets an item from the Sphericon.Generated.rules.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Rules.Item.ItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Rules.Item.ItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Rules.Item.WithRuleItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Rules.Item.WithRuleItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("%2Did", position);
-                return new global::Sphericon.Generated.Rules.Item.ItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("ruleId", position);
+                return new global::Sphericon.Generated.Rules.Item.WithRuleItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

@@ -20,14 +20,14 @@ namespace Sphericon.Generated.CapturedMessages
     {
         /// <summary>Gets an item from the Sphericon.Generated.capturedMessages.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.CapturedMessages.Item.CapturedMessagesItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.CapturedMessages.Item.CapturedMessagesItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.CapturedMessages.Item.WithCapturedMessageItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.CapturedMessages.Item.WithCapturedMessageItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.CapturedMessages.Item.CapturedMessagesItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("capturedMessageId", position);
+                return new global::Sphericon.Generated.CapturedMessages.Item.WithCapturedMessageItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

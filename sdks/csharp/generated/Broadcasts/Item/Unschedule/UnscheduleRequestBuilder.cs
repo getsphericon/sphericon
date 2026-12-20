@@ -12,7 +12,7 @@ using System;
 namespace Sphericon.Generated.Broadcasts.Item.Unschedule
 {
     /// <summary>
-    /// Builds and executes requests for operations under \broadcasts\{id}\unschedule
+    /// Builds and executes requests for operations under \broadcasts\{broadcastId}\unschedule
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UnscheduleRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Broadcasts.Item.Unschedule
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UnscheduleRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/broadcasts/{id}/unschedule", pathParameters)
+        public UnscheduleRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/unschedule", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Broadcasts.Item.Unschedule
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UnscheduleRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/broadcasts/{id}/unschedule", rawUrl)
+        public UnscheduleRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/unschedule", rawUrl)
         {
         }
         /// <summary>

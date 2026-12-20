@@ -122,8 +122,8 @@ test('draws the account of a made-up Provider: status with its popover, findings
   const sent: string[] = []
   serve([news], { body: refused })
   worker.use(
-    handleSiteIntegrationsTestSend(({ params: { id } }) => {
-      sent.push(id)
+    handleSiteIntegrationsTestSend(({ params: { integrationId } }) => {
+      sent.push(integrationId)
       return HttpResponse.json({ from: 'news@example.com', sender: 'integration', captured: false })
     }),
   )

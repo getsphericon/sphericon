@@ -10,14 +10,14 @@ module Sphericon
     module Broadcasts
       module Item
         module Segment
-          # Builds and executes requests for operations under #broadcasts#{id}#segment
+          # Builds and executes requests for operations under #broadcasts#{broadcastId}#segment
           class SegmentRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new SegmentRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{id}/segment")
+              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{broadcastId}/segment")
             end
 
             # Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.

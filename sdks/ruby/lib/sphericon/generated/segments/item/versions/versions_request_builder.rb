@@ -9,7 +9,7 @@ module Sphericon
     module Segments
       module Item
         module Versions
-          # Builds and executes requests for operations under #segments#{-id}#versions
+          # Builds and executes requests for operations under #segments#{segmentId}#versions
           class VersionsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Gets an item from the Sphericon::Generated.segments.item.versions.item collection
             # @param number The version's number within the segment
@@ -27,7 +27,7 @@ module Sphericon
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/segments/{%2Did}/versions{?cursor,limit}")
+              super(path_parameters, request_adapter, "{+baseurl}/segments/{segmentId}/versions{?cursor,limit}")
             end
 
             # List a segment's versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.

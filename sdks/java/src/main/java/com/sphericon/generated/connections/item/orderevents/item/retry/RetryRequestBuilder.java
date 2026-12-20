@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /connections/{id}/order-events/{eventId}/retry
+ * Builds and executes requests for operations under /connections/{connectionId}/order-events/{orderEventId}/retry
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RetryRequestBuilder extends BaseRequestBuilder {
@@ -24,7 +24,7 @@ public class RetryRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RetryRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/order-events/{eventId}/retry", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events/{orderEventId}/retry", pathParameters);
     }
     /**
      * Instantiates a new {@link RetryRequestBuilder} and sets the default values.
@@ -32,7 +32,7 @@ public class RetryRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RetryRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/order-events/{eventId}/retry", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events/{orderEventId}/retry", rawUrl);
     }
     /**
      * Requeue a store order delivery that exhausted its processing retries.

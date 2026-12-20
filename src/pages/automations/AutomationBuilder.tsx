@@ -108,7 +108,7 @@ export function AutomationBuilder({
   brandFooter,
 }: AutomationBuilderProps) {
   const { t } = useTranslation()
-  const path = { workspaceId, id: automation.id }
+  const path = { workspaceId, automationId: automation.id }
   // The flow the canvas draws and the panel edits: the canvas's own state (a widget's shape, not
   // the API's), started from the read and put back to the Automation each Save or Revert answers.
   const [flow, setFlow] = useState(() => editedFlow(automation))

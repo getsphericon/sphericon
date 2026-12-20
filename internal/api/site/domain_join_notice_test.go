@@ -72,7 +72,7 @@ func TestNobodyIsToldOfAJoinWhenTheMemberWhoOpenedTheWayHasLostAccess(t *testing
 	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	// test writes: the member losing access is the state under test: the Notice is decided when the event is handled
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteMembershipsDeactivate(t.Context(),
-		siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, ID: testhelper.EID[siteapi.EntityId](fixtures.AcmeAdminMembershipID)})
+		siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: testhelper.EID[siteapi.EntityId](fixtures.AcmeAdminMembershipID)})
 	require.NoError(t, err)
 
 	assert.Empty(t, joinNotices(env, fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail))
@@ -88,9 +88,9 @@ func TestNobodyIsToldOfAJoinWhoseMembershipIsGoneBeforeDelivery(t *testing.T) {
 	require.NotEmpty(t, joined)
 	// test writes: removing the joiner is the state under test: the Notice is decided when the event is handled
 	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	_, err = owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, ID: joined[0].ID})
+	_, err = owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: joined[0].ID})
 	require.NoError(t, err)
-	require.NoError(t, owner.SiteMembershipsDelete(t.Context(), siteapi.SiteMembershipsDeleteParams{WorkspaceId: acme, ID: joined[0].ID}))
+	require.NoError(t, owner.SiteMembershipsDelete(t.Context(), siteapi.SiteMembershipsDeleteParams{WorkspaceId: acme, MembershipId: joined[0].ID}))
 
 	assert.Empty(t, joinNotices(env, fixtures.OwnerJohnEmail))
 }

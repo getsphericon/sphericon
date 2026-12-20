@@ -175,7 +175,7 @@ func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing
 		site := automationEmailFigures(t, report)
 		assert.Equal(t, siteapi.OpenCount{Value: human, Confidence: siteapi.FigureConfidenceLow}, site.Opens)
 		assert.Equal(t, siteapi.OpenCount{Value: machine, Confidence: siteapi.FigureConfidenceLow}, site.MachineOpens)
-		external, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](automationID)})
+		external, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: testhelper.EID[externalapi.EntityId](automationID)})
 		require.NoError(t, err)
 		email := externalAutomationEmailFigures(t, external)
 		assert.Equal(t, externalapi.OpenCount{Value: human, Confidence: externalapi.FigureConfidenceLow}, email.Opens)

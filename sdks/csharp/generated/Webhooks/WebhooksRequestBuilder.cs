@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Webhooks
     {
         /// <summary>Gets an item from the Sphericon.Generated.webhooks.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Webhooks.Item.WebhooksItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Webhooks.Item.WebhooksItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Webhooks.Item.WithWebhookItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Webhooks.Item.WithWebhookItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Webhooks.Item.WebhooksItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("webhookId", position);
+                return new global::Sphericon.Generated.Webhooks.Item.WithWebhookItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

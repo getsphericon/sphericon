@@ -2,7 +2,7 @@ package com.sphericon.generated.messages;
 
 import com.microsoft.kiota.BaseRequestBuilder;
 import com.microsoft.kiota.RequestAdapter;
-import com.sphericon.generated.messages.item.MessagesItemRequestBuilder;
+import com.sphericon.generated.messages.item.WithMessageItemRequestBuilder;
 import java.util.HashMap;
 import java.util.Objects;
 /**
@@ -12,15 +12,15 @@ import java.util.Objects;
 public class MessagesRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.messages.item collection
-     * @param id Unique identifier
-     * @return a {@link MessagesItemRequestBuilder}
+     * @param messageId Unique identifier
+     * @return a {@link WithMessageItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public MessagesItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithMessageItemRequestBuilder byMessageId(@jakarta.annotation.Nonnull final String messageId) {
+        Objects.requireNonNull(messageId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new MessagesItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("messageId", messageId);
+        return new WithMessageItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link MessagesRequestBuilder} and sets the default values.

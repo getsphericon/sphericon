@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class ReviewRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /rules/{-id}/review
+    Builds and executes requests for operations under /rules/{ruleId}/review
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class ReviewRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/rules/{%2Did}/review", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/rules/{ruleId}/review", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RuleDraftReview]:
         """

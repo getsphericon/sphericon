@@ -230,7 +230,7 @@ func TestMCPStoresAnEventCountWithAListFilter(t *testing.T) {
 		ID string `json:"id"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
-	stored := call(t, s, "segments_get", map[string]any{"id": made.ID})
+	stored := call(t, s, "segments_get", map[string]any{"segmentId": made.ID})
 	require.False(t, stored.IsError, stored.Text)
 	var read struct {
 		Condition json.RawMessage `json:"condition"`

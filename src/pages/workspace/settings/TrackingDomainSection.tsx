@@ -162,13 +162,16 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
     mutation: siteTrackingDomainsRemoveMutation(),
     errorTitle: t(($) => $.settings.trackingDomain.removeError),
   })
-  const verifyingId = verifyMutation.isPending ? verifyMutation.variables.path.id : null
-  const remove = (id: string) => removeMutation.mutate({ path: { workspaceId, id } })
+  const verifyingId = verifyMutation.isPending
+    ? verifyMutation.variables.path.trackingDomainId
+    : null
+  const remove = (id: string) =>
+    removeMutation.mutate({ path: { workspaceId, trackingDomainId: id } })
   const verifyButton = (domain: TrackingDomainResource) => (
     <Button
       size="compact-sm"
       loading={verifyingId === domain.id}
-      onClick={() => verifyMutation.mutate({ path: { workspaceId, id: domain.id } })}
+      onClick={() => verifyMutation.mutate({ path: { workspaceId, trackingDomainId: domain.id } })}
     >
       {t(($) => $.settings.trackingDomain.verify)}
     </Button>

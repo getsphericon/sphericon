@@ -110,7 +110,7 @@ export function BroadcastReportView({
     successMessage: t(($) => $.notifications.broadcastRestored),
     errorTitle: t(($) => $.alerts.broadcastRestoreErrorTitle),
   })
-  const path = { workspaceId, id: broadcastId }
+  const path = { workspaceId, broadcastId }
   // A scheduled or sending Broadcast is not archived, as in its row's menu.
   const archivable = broadcast.sendState !== 'scheduled' && broadcast.sendState !== 'sending'
   const kind = useBroadcastKind(channel)

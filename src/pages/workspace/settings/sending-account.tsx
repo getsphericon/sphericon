@@ -119,7 +119,7 @@ function SendingAccount() {
   const path = { workspaceId }
   const [{ data: connection }, { data: catalog }, { data: senders }] = useSuspenseQueries({
     queries: [
-      siteConnectionsGetOptions({ path: { ...path, id: accountId } }),
+      siteConnectionsGetOptions({ path: { ...path, connectionId: accountId } }),
       siteConnectionsCatalogOptions({ path }),
       siteIntegrationsListOptions({ path }),
     ],

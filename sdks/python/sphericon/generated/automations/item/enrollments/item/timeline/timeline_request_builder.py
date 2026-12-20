@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class TimelineRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /automations/{automation-id}/enrollments/{enrollmentId}/timeline
+    Builds and executes requests for operations under /automations/{automationId}/enrollments/{enrollmentId}/timeline
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class TimelineRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/enrollments/{enrollmentId}/timeline", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations/{automationId}/enrollments/{enrollmentId}/timeline", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[EnrollmentTimeline]:
         """

@@ -38,7 +38,7 @@ func TestSiteTestSendOnATestInboxCapturesTheMarketingMailWithInertTokens(t *test
 	broadcastBefore := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastGlobexReaderLinkID)
 
 	res, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "stranger@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexReaderLinkID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: idStr(fixtures.BroadcastGlobexReaderLinkID)})
 	require.NoError(t, err)
 	assert.True(t, res.Captured)
 
@@ -140,7 +140,7 @@ func TestSiteEmailPreviewIsWhatATestSendOfTheSameContentCaptured(t *testing.T) {
 	checklist := readSetupChecklist(t, c, workspaceID)
 	assert.True(t, checklist.CompletedAt.Null)
 	_, err = c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "alex@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: workspaceID, ID: created.ID})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: workspaceID, BroadcastId: created.ID})
 	require.NoError(t, err)
 
 	mail := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID), capturedmessage.Recipient("alex@example.com")).OnlyX(ctx)

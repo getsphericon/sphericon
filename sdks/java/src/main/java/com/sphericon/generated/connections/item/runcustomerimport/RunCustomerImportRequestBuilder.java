@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /connections/{id}/run-customer-import
+ * Builds and executes requests for operations under /connections/{connectionId}/run-customer-import
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RunCustomerImportRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class RunCustomerImportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RunCustomerImportRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/run-customer-import", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/run-customer-import", pathParameters);
     }
     /**
      * Instantiates a new {@link RunCustomerImportRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class RunCustomerImportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RunCustomerImportRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/run-customer-import", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/run-customer-import", rawUrl);
     }
     /**
      * Import one page of customers using the saved configuration.

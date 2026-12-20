@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class WithNumberItemRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /segments/{-id}/versions/{number}
+    Builds and executes requests for operations under /segments/{segmentId}/versions/{number}
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class WithNumberItemRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/segments/{%2Did}/versions/{number}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/segments/{segmentId}/versions/{number}", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SegmentVersionResource]:
         """

@@ -98,13 +98,13 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 			require.EqualValues(t, 1, fixture.exchanges.Load())
 
-			readParams := siteapi.SiteConnectionsGetParams{WorkspaceId: acme, ID: row.ID}
+			readParams := siteapi.SiteConnectionsGetParams{WorkspaceId: acme, ConnectionId: row.ID}
 			assertShopifyOAuthMetadata(t, env, readParams)
 
-			_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: globex, ID: row.ID})
+			_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: globex, ConnectionId: row.ID})
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-			params := siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ID: row.ID}
+			params := siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ConnectionId: row.ID}
 			report, err := owner.SiteConnectionsCheck(ctx, params)
 			require.NoError(t, err)
 			require.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
@@ -124,7 +124,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			workers.Wait()
 			require.EqualValues(t, 1, fixture.refreshes.Load())
 
-			err = owner.SiteConnectionsRevokeOAuth(ctx, siteapi.SiteConnectionsRevokeOAuthParams{WorkspaceId: acme, ID: row.ID})
+			err = owner.SiteConnectionsRevokeOAuth(ctx, siteapi.SiteConnectionsRevokeOAuthParams{WorkspaceId: acme, ConnectionId: row.ID})
 			require.NoError(t, err)
 			require.EqualValues(t, 1, fixture.revocations.Load())
 			report, err = owner.SiteConnectionsCheck(ctx, params)
@@ -220,7 +220,7 @@ func assertShopifyOAuthMetadata(t *testing.T, env *testhelper.TestEnv, params si
 	})
 	_, err := member.SiteConnectionsGet(t.Context(), params)
 	require.NoError(t, err)
-	require.Equal(t, []string{"/site/workspaces/" + string(params.WorkspaceId) + "/connections/" + string(params.ID)}, capture.paths)
+	require.Equal(t, []string{"/site/workspaces/" + string(params.WorkspaceId) + "/connections/" + string(params.ConnectionId)}, capture.paths)
 	body := capture.bodies[0]
 	var fields map[string]json.RawMessage
 	require.NoError(t, json.Unmarshal([]byte(body), &fields))

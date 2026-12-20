@@ -35,11 +35,11 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	assert.Contains(t, testhelper.FieldDetails(conflict.Errors), "/email")
 
 	// Get.
-	_, err = c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: foreign, ID: alice})
+	_, err = c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: foreign, ContactId: alice})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: acme, ID: missing})
+	_, err = c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: acme, ContactId: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	g4, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: acme, ID: alice})
+	g4, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: acme, ContactId: alice})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, g4.Email)
 
@@ -48,23 +48,23 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	rename := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.FirstName = "Renamed"
 	})
-	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceId: foreign, ID: alice})
+	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceId: foreign, ContactId: alice})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ID: missing})
+	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ContactId: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	taken := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactBobID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = fixtures.ContactAliceEmail
 	})
-	_, err = c.SiteContactsUpdate(ctx, taken, siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ID: idStr(fixtures.ContactBobID)})
+	_, err = c.SiteContactsUpdate(ctx, taken, siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ContactId: idStr(fixtures.ContactBobID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "bob cannot take alice's email")
 	bob, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactBobID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactBobEmail, bob.Email.String())
 
 	// Delete.
-	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: foreign, ID: alice})
+	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: foreign, ContactId: alice})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: acme, ID: missing})
+	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: acme, ContactId: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	stillThere, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).Exist(ctx)
 	require.NoError(t, err)

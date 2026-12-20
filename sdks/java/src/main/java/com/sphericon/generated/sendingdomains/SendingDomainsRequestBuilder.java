@@ -13,7 +13,7 @@ import com.sphericon.generated.models.CreateSendingDomainInput;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.SendingDomainList;
 import com.sphericon.generated.models.SendingDomainResource;
-import com.sphericon.generated.sendingdomains.item.SendingDomainsItemRequestBuilder;
+import com.sphericon.generated.sendingdomains.item.WithSendingDomainItemRequestBuilder;
 import com.sphericon.generated.sendingdomains.rates.RatesRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
@@ -34,15 +34,15 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Gets an item from the com.sphericon.generated.sendingDomains.item collection
-     * @param id Unique identifier
-     * @return a {@link SendingDomainsItemRequestBuilder}
+     * @param sendingDomainId The Sending domain ID.
+     * @return a {@link WithSendingDomainItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public SendingDomainsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithSendingDomainItemRequestBuilder bySendingDomainId(@jakarta.annotation.Nonnull final String sendingDomainId) {
+        Objects.requireNonNull(sendingDomainId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new SendingDomainsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("sendingDomainId", sendingDomainId);
+        return new WithSendingDomainItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link SendingDomainsRequestBuilder} and sets the default values.

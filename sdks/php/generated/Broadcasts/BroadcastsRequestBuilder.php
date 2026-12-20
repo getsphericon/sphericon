@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Broadcasts\Item\BroadcastsItemRequestBuilder;
+use Sphericon\Generated\Broadcasts\Item\WithBroadcastItemRequestBuilder;
 use Sphericon\Generated\Models\BroadcastList;
 use Sphericon\Generated\Models\ProblemDetails;
 
@@ -19,13 +19,13 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.broadcasts.item collection
-     * @param string $id Unique identifier
-     * @return BroadcastsItemRequestBuilder
+     * @param string $broadcastId Unique identifier
+     * @return WithBroadcastItemRequestBuilder
     */
-    public function byId(string $id): BroadcastsItemRequestBuilder {
+    public function byBroadcastId(string $broadcastId): WithBroadcastItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new BroadcastsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['broadcastId'] = $broadcastId;
+        return new WithBroadcastItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

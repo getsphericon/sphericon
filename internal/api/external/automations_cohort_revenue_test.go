@@ -21,8 +21,8 @@ func TestTheAutomationReportsPeriodsCarryTheirSendCohortsRevenuePerRecipient(t *
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CartwheelID, apitokens.ScopeAutomationsRead))
 
 	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{
-		ID:     entityIDString(fixtures.AutomationCartwheelCartLastWeekID),
-		Period: externalapi.NewOptAutomationReportPeriod(externalapi.AutomationReportPeriod7d),
+		AutomationId: entityIDString(fixtures.AutomationCartwheelCartLastWeekID),
+		Period:       externalapi.NewOptAutomationReportPeriod(externalapi.AutomationReportPeriod7d),
 	})
 
 	require.NoError(t, err)

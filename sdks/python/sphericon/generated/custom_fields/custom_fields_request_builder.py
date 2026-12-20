@@ -16,7 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.custom_field_list import CustomFieldList
     from ..models.problem_details import ProblemDetails
-    from .item.custom_fields_item_request_builder import CustomFieldsItemRequestBuilder
+    from .item.with_custom_field_item_request_builder import WithCustomFieldItemRequestBuilder
 
 class CustomFieldsRequestBuilder(BaseRequestBuilder):
     """
@@ -31,19 +31,19 @@ class CustomFieldsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/custom-fields{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> CustomFieldsItemRequestBuilder:
+    def by_custom_field_id(self,custom_field_id: str) -> WithCustomFieldItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.customFields.item collection
-        param id: The id of the custom field
-        Returns: CustomFieldsItemRequestBuilder
+        param custom_field_id: The id of the custom field
+        Returns: WithCustomFieldItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.custom_fields_item_request_builder import CustomFieldsItemRequestBuilder
+        if custom_field_id is None:
+            raise TypeError("custom_field_id cannot be null.")
+        from .item.with_custom_field_item_request_builder import WithCustomFieldItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return CustomFieldsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["customFieldId"] = custom_field_id
+        return WithCustomFieldItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[CustomFieldsRequestBuilderGetQueryParameters]] = None) -> Optional[CustomFieldList]:
         """

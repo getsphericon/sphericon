@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\CapturedMessages\Item\CapturedMessagesItemRequestBuilder;
+use Sphericon\Generated\CapturedMessages\Item\WithCapturedMessageItemRequestBuilder;
 use Sphericon\Generated\Models\CapturedMessageList;
 use Sphericon\Generated\Models\ProblemDetails;
 
@@ -19,13 +19,13 @@ class CapturedMessagesRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.capturedMessages.item collection
-     * @param string $id Unique identifier
-     * @return CapturedMessagesItemRequestBuilder
+     * @param string $capturedMessageId Unique identifier
+     * @return WithCapturedMessageItemRequestBuilder
     */
-    public function byId(string $id): CapturedMessagesItemRequestBuilder {
+    public function byCapturedMessageId(string $capturedMessageId): WithCapturedMessageItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new CapturedMessagesItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['capturedMessageId'] = $capturedMessageId;
+        return new WithCapturedMessageItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

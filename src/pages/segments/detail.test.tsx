@@ -232,12 +232,12 @@ test('the segment actions menu archives the segment, and its archived page resto
     handleSiteSegmentsGet(() => HttpResponse.json(current)),
     handleSiteSegmentContactsList({ body: NO_CONTACTS }),
     handleSiteSegmentsArchive(({ params }) => {
-      calls.push(`archive ${params.id}`)
+      calls.push(`archive ${params.segmentId}`)
       current = { ...SEGMENT_BODY, archivedAt: TIMESTAMPS.updatedAt }
       return HttpResponse.json(current)
     }),
     handleSiteSegmentsUnarchive(({ params }) => {
-      calls.push(`restore ${params.id}`)
+      calls.push(`restore ${params.segmentId}`)
       current = SEGMENT_BODY
       return HttpResponse.json(current)
     }),

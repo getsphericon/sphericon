@@ -48,20 +48,20 @@ namespace SiteTags {
   ): SiteTagResource | Problem;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it */
-  @route("/tags/{id}")
+  @route("/tags/{tagId}")
   @delete
   @requiresPermissions(#[])
-  op delete(@path workspaceId: EntityId, @path id: EntityId):
+  op delete(@path workspaceId: EntityId, @path tagId: EntityId):
     | NoContentResponse
     | Problem;
 
   /** Remove a tag from a contact. Idempotent; the tag stays in the catalogue. */
-  @route("/contacts/{contactId}/tags/{name}")
+  @route("/contacts/{contactId}/tags/{tagId}")
   @delete
   @requiresPermissions(#[])
   op remove(
     @path workspaceId: EntityId,
     @path contactId: EntityId,
-    @path name: string,
+    @path tagId: EntityId,
   ): NoContentResponse | Problem;
 }

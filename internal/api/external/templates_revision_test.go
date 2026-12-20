@@ -19,12 +19,12 @@ func TestExternalTemplateUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 	ctx := t.Context()
 	id := entityIDString(fixtures.TemplateWelcomeID)
-	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: id})
+	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateId: id})
 	require.NoError(t, err)
 
-	first, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("First")}, externalapi.TemplatesUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(read.Response.Revision))})
+	first, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("First")}, externalapi.TemplatesUpdateParams{TemplateId: id, IfMatch: testhelper.ETag(int64(read.Response.Revision))})
 	require.NoError(t, err)
-	_, err = c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("Second")}, externalapi.TemplatesUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(read.Response.Revision))})
+	_, err = c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("Second")}, externalapi.TemplatesUpdateParams{TemplateId: id, IfMatch: testhelper.ETag(int64(read.Response.Revision))})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
 	assert.Equal(t, externalapi.ProblemCodeRevisionChanged, refused.Code)
@@ -40,7 +40,7 @@ func TestExternalRuleUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	ctx := t.Context()
 	id := int64(fixtures.RuleTagClickedID)
-	params := externalapi.RulesUpdateParams{ID: entityIDString(id), IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, id))}
+	params := externalapi.RulesUpdateParams{RuleId: entityIDString(id), IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, id))}
 	_, err := c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Name: externalapi.NewOptName("First")}, params)
 	require.NoError(t, err)
 

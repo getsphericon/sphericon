@@ -62,11 +62,11 @@ func TestVonageBroadcastKeepsManagedAttributionAfterDefaultChanges(t *testing.T)
 				in.IntegrationId = selection
 			})
 			// test writes: choose the Vonage route and send the fixture Broadcast through its workers.
-			saved, err := actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](broadcastID)})
+			saved, err := actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: workspace, BroadcastId: testhelper.EID[siteapi.EntityId](broadcastID)})
 			require.NoError(t, err)
 			// test writes: exercise the selected managed or Workspace route in Broadcast delivery.
 			_, err = actor.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: saved.Revision},
-				siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, ID: saved.ID})
+				siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, BroadcastId: saved.ID})
 			require.NoError(t, err)
 			err = env.TryDeliverQueuedBroadcasts(t)
 			require.NoError(t, err)
@@ -74,7 +74,7 @@ func TestVonageBroadcastKeepsManagedAttributionAfterDefaultChanges(t *testing.T)
 			// test writes: promote the override before reading the accepted message's attribution.
 			promoted, err := actor.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 				IsDefault: siteapi.NewOptBool(true),
-			}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: override.ID})
+			}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: override.ID})
 			require.NoError(t, err)
 			require.True(t, promoted.IsDefault)
 			scope := env.DB.Scoped(fixtures.LacunaID)
@@ -104,7 +104,7 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 		})
 	require.NoError(t, err)
 	managed, err = actor.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{
-		WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](primary.Row.ID),
+		WorkspaceId: workspace, IntegrationId: testhelper.EID[siteapi.EntityId](primary.Row.ID),
 	})
 	require.NoError(t, err)
 	// test writes: authorize the separate Workspace account whose attribution is asserted.

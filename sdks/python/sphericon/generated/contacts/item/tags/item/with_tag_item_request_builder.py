@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 class WithTagItemRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /contacts/{contact-id}/tags/{tagId}
+    Builds and executes requests for operations under /contacts/{contactId}/tags/{tagId}
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -27,7 +27,7 @@ class WithTagItemRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/contacts/{contact%2Did}/tags/{tagId}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/contacts/{contactId}/tags/{tagId}", path_parameters)
     
     async def delete(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
         """

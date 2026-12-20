@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /tracking-domains/{id}/verify
+ * Builds and executes requests for operations under /tracking-domains/{trackingDomainId}/verify
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class VerifyRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class VerifyRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public VerifyRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/tracking-domains/{id}/verify", pathParameters);
+        super(requestAdapter, "{+baseurl}/tracking-domains/{trackingDomainId}/verify", pathParameters);
     }
     /**
      * Instantiates a new {@link VerifyRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class VerifyRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public VerifyRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/tracking-domains/{id}/verify", rawUrl);
+        super(requestAdapter, "{+baseurl}/tracking-domains/{trackingDomainId}/verify", rawUrl);
     }
     /**
      * Check the host now and answer once the check is done: the Tracking domain as it left it. A replacement that reaches `serving` becomes current. Verification is never set by the caller.

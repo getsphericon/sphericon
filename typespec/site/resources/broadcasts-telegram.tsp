@@ -5,7 +5,7 @@ namespace Sphericon;
 
 // A Telegram Broadcast's own contract (ADR 0210): its resource, create, update and figures.
 // Telegram has no Test send: the author would need a Binding of their own (ADR 0080). What every
-// Channel shares (Send, Schedule, Cancel, the review, archiving) stays on `/broadcasts/{id}`.
+// Channel shares (Send, Schedule, Cancel, the review, archiving) stays on `/broadcasts/{broadcastId}`.
 
 /**
  * The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.
@@ -57,19 +57,19 @@ interface SiteTelegramBroadcasts {
 
   /** Read a Telegram broadcast, its progress included while it is sending */
   @get
-  @route("/{id}")
+  @route("/{broadcastId}")
   @requiresPermissions(#[])
-  get(@path workspaceId: EntityId, @path id: EntityId):
+  get(@path workspaceId: EntityId, @path broadcastId: EntityId):
     | SiteTelegramBroadcastResource
     | Problem;
 
   /** Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
   @put
-  @route("/{id}")
+  @route("/{broadcastId}")
   @requiresPermissions(#[])
   update(
     @path workspaceId: EntityId,
-    @path id: EntityId,
+    @path broadcastId: EntityId,
     @body body: SiteUpdateTelegramBroadcastInput,
   ): SiteTelegramBroadcastResource | Problem;
 }

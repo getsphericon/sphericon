@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\OrderImportProgress;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/order-import
+ * Builds and executes requests for operations under /connections/{connectionId}/order-import
 */
 class OrderImportRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class OrderImportRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/order-import');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/order-import');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

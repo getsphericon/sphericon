@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\RuleFiringList;
 
 /**
- * Builds and executes requests for operations under /rules/{-id}/firings
+ * Builds and executes requests for operations under /rules/{ruleId}/firings
 */
 class FiringsRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class FiringsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{%2Did}/firings{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{ruleId}/firings{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

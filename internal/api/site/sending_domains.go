@@ -32,7 +32,7 @@ func (h *Handlers) SiteSendingDomainsCreate(ctx context.Context, req *siteapi.Cr
 func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.SiteSendingDomainsGetParams) (*siteapi.SiteSendingDomainDetail, error) {
 	s := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SendingDomainId)
 	d, err := h.SendingDomains.GetDetail(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -44,7 +44,7 @@ func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.Sit
 func (h *Handlers) SiteSendingDomainsUpdate(ctx context.Context, req *siteapi.UpdateSiteSendingDomainInput, params siteapi.SiteSendingDomainsUpdateParams) (*siteapi.SendingDomainResource, error) {
 	s := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SendingDomainId)
 	d, err := h.SendingDomains.Update(ctx, s, id, inputs.SendingDomainReplyToUpdate(req))
 	if err != nil {
 		return nil, err
@@ -55,13 +55,13 @@ func (h *Handlers) SiteSendingDomainsUpdate(ctx context.Context, req *siteapi.Up
 // SiteSendingDomainsDelete deletes a sending domain for good (ADR 0049): it leaves the list. Live
 // sends from it refuse it with 409.
 func (h *Handlers) SiteSendingDomainsDelete(ctx context.Context, params siteapi.SiteSendingDomainsDeleteParams) error {
-	return h.SendingDomainDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	return h.SendingDomainDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.SendingDomainId))
 }
 
 func (h *Handlers) SiteSendingDomainsVerify(ctx context.Context, params siteapi.SiteSendingDomainsVerifyParams) (*siteapi.SendingDomainResource, error) {
 	s := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SendingDomainId)
 	d, err := h.SendingDomains.Verify(ctx, s, id)
 	if err != nil {
 		return nil, err

@@ -21,7 +21,7 @@ import (
 func reread(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, id siteapi.EntityId) siteapi.ProviderLimitStatus {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
-	got, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
+	got, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: id})
 	require.NoError(t, err)
 	res := got
 	return res.ProviderLimit
@@ -72,7 +72,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 	assert.True(t, status.PerSecond.Limit.Null)
 
 	// A manual value takes over as the only ceiling, and the warning stays.
-	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: res.ID}
+	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: res.ID}
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(5),
 	}, upd)

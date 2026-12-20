@@ -25,7 +25,7 @@ func readerBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBro
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	rhea := env.SiteActor(t, fixtures.ReaderMailOwnerEmail)
-	b, err := rhea.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReaderMailID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastReaderMailID)})
+	b, err := rhea.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReaderMailID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastReaderMailID)})
 	require.NoError(t, err)
 	return b.Stats
 }

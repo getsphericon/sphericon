@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 class RunCustomerImportRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /connections/{id}/run-customer-import
+    Builds and executes requests for operations under /connections/{connectionId}/run-customer-import
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -29,7 +29,7 @@ class RunCustomerImportRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections/{id}/run-customer-import", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/run-customer-import", path_parameters)
     
     async def post(self,body: CustomerImportPageInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CustomerImportPage]:
         """

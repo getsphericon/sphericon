@@ -20,7 +20,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/rules/$ruleId/')(
     await Promise.all([
       preload(
         context.queryClient,
-        siteRulesGetOptions({ path: { workspaceId: params.workspaceId, id: params.ruleId } }),
+        siteRulesGetOptions({ path: { workspaceId: params.workspaceId, ruleId: params.ruleId } }),
       ),
       preload(context.queryClient, ruleFiringsListQuery(params.workspaceId, params.ruleId, deps)),
     ])

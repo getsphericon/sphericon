@@ -64,7 +64,7 @@ func (UnimplementedHandler) AuthTokensCreate(ctx context.Context, req *CreateApi
 //
 // Revoke and delete an API token of the Workspace by id.
 //
-// DELETE /auth/tokens/{id}
+// DELETE /auth/tokens/{tokenId}
 func (UnimplementedHandler) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -74,7 +74,7 @@ func (UnimplementedHandler) AuthTokensDelete(ctx context.Context, params AuthTok
 // Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
 // its secret.
 //
-// GET /auth/tokens/{id}
+// GET /auth/tokens/{tokenId}
 func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (r *ApiTokenInfo, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -92,7 +92,7 @@ func (UnimplementedHandler) AuthTokensList(ctx context.Context, params AuthToken
 //
 // Preview one Contact's path through a draft or live Automation without running it.
 //
-// POST /automations/{id}/path-preview
+// POST /automations/{automationId}/path-preview
 func (UnimplementedHandler) AutomationPathPreviewsPreview(ctx context.Context, req *PathPreviewInput, params AutomationPathPreviewsPreviewParams) (r *PathPreviewResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -103,7 +103,7 @@ func (UnimplementedHandler) AutomationPathPreviewsPreview(ctx context.Context, r
 // its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or
 // an active rule enrolls contacts in it (`usedBy` names them).
 //
-// POST /automations/{id}/archive
+// POST /automations/{automationId}/archive
 func (UnimplementedHandler) AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -124,7 +124,7 @@ func (UnimplementedHandler) AutomationsCreate(ctx context.Context, req *CreateAu
 // `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs
 // automations:write. 409 when it is archived.
 //
-// POST /automations/{id}/deactivate
+// POST /automations/{automationId}/deactivate
 func (UnimplementedHandler) AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -142,7 +142,7 @@ func (UnimplementedHandler) AutomationsDryRunHttpStep(ctx context.Context, req *
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
-// GET /automations/{id}
+// GET /automations/{automationId}
 func (UnimplementedHandler) AutomationsGet(ctx context.Context, params AutomationsGetParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -171,7 +171,7 @@ func (UnimplementedHandler) AutomationsList(ctx context.Context, params Automati
 // has none of its own, so it is its integration's, and the detail names the integration and the From;
 // a step through a test inbox is never refused. Needs the automations:publish scope.
 //
-// POST /automations/{id}/publish
+// POST /automations/{automationId}/publish
 func (UnimplementedHandler) AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -185,7 +185,7 @@ func (UnimplementedHandler) AutomationsPublish(ctx context.Context, params Autom
 // version (the live one by default) with its paths compared with the first on the goal rate (ADR
 // 0192). Needs the automations:read scope.
 //
-// GET /automations/{id}/report
+// GET /automations/{automationId}/report
 func (UnimplementedHandler) AutomationsReport(ctx context.Context, params AutomationsReportParams) (r *AutomationReport, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -195,7 +195,7 @@ func (UnimplementedHandler) AutomationsReport(ctx context.Context, params Automa
 // Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
 // no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.
 //
-// POST /automations/{id}/revert
+// POST /automations/{automationId}/revert
 func (UnimplementedHandler) AutomationsRevert(ctx context.Context, params AutomationsRevertParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -208,7 +208,7 @@ func (UnimplementedHandler) AutomationsRevert(ctx context.Context, params Automa
 // Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP
 // no mcp:send. Needs the automations:read scope.
 //
-// GET /automations/{id}/review
+// GET /automations/{automationId}/review
 func (UnimplementedHandler) AutomationsReview(ctx context.Context, params AutomationsReviewParams) (r *AutomationDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -218,7 +218,7 @@ func (UnimplementedHandler) AutomationsReview(ctx context.Context, params Automa
 // Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
 // again.
 //
-// POST /automations/{id}/unarchive
+// POST /automations/{automationId}/unarchive
 func (UnimplementedHandler) AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -227,7 +227,7 @@ func (UnimplementedHandler) AutomationsUnarchive(ctx context.Context, params Aut
 //
 // Update an Automation draft. Sending a Segment Trigger also requires segments:read.
 //
-// PATCH /automations/{id}
+// PATCH /automations/{automationId}
 func (UnimplementedHandler) AutomationsUpdate(ctx context.Context, req *UpdateAutomationInput, params AutomationsUpdateParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -250,7 +250,7 @@ func (UnimplementedHandler) BrandKitGet(ctx context.Context) (r *BrandKitResourc
 // figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
 // archived (409). Archiving an archived broadcast changes nothing.
 //
-// POST /broadcasts/{id}/archive
+// POST /broadcasts/{broadcastId}/archive
 func (UnimplementedHandler) BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (r *BroadcastSummaryHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -263,7 +263,7 @@ func (UnimplementedHandler) BroadcastsArchive(ctx context.Context, params Broadc
 // sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
 // it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 //
-// POST /broadcasts/{id}/cancel
+// POST /broadcasts/{broadcastId}/cancel
 func (UnimplementedHandler) BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (r *BroadcastSummaryHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -283,7 +283,7 @@ func (UnimplementedHandler) BroadcastsCreate(ctx context.Context, req *CreateBro
 // Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its
 // Revision.
 //
-// GET /broadcasts/{id}
+// GET /broadcasts/{broadcastId}
 func (UnimplementedHandler) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (r *BroadcastsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -302,7 +302,7 @@ func (UnimplementedHandler) BroadcastsList(ctx context.Context, params Broadcast
 // Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
 // credited to the broadcast and its Revenue per recipient.
 //
-// GET /broadcasts/{id}/report
+// GET /broadcasts/{broadcastId}/report
 func (UnimplementedHandler) BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (r *BroadcastReport, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -316,7 +316,7 @@ func (UnimplementedHandler) BroadcastsReport(ctx context.Context, params Broadca
 // be sent is still answered with 200; only an unknown broadcast is a 404. Schedule and Send keep all
 // their own checks. Not send-class: over MCP no mcp:send.
 //
-// GET /broadcasts/{id}/review
+// GET /broadcasts/{broadcastId}/review
 func (UnimplementedHandler) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (r *BroadcastReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -342,7 +342,7 @@ func (UnimplementedHandler) BroadcastsReview(ctx context.Context, params Broadca
 // has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
 // still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
-// POST /broadcasts/{id}/schedule
+// POST /broadcasts/{broadcastId}/schedule
 func (UnimplementedHandler) BroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params BroadcastsScheduleParams) (r *BroadcastSummaryHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -352,7 +352,7 @@ func (UnimplementedHandler) BroadcastsSchedule(ctx context.Context, req *Schedul
 // Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
 // `If-Match`. An archived broadcast is a 409.
 //
-// POST /broadcasts/{id}/segment
+// POST /broadcasts/{broadcastId}/segment
 func (UnimplementedHandler) BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (r *BroadcastSummaryHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -367,7 +367,7 @@ func (UnimplementedHandler) BroadcastsSetSegment(ctx context.Context, req *SetBr
 // Test send. Through an Agent connection without mcp:send, only to the email address of the User the
 // Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
 //
-// POST /broadcasts/{id}/test-send
+// POST /broadcasts/{broadcastId}/test-send
 func (UnimplementedHandler) BroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params BroadcastsTestSendParams) (r BroadcastsTestSendRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -376,7 +376,7 @@ func (UnimplementedHandler) BroadcastsTestSend(ctx context.Context, req *TestSen
 //
 // Bring an archived broadcast back to the list, in the send state it had.
 //
-// POST /broadcasts/{id}/unarchive
+// POST /broadcasts/{broadcastId}/unarchive
 func (UnimplementedHandler) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (r *BroadcastSummaryHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -387,7 +387,7 @@ func (UnimplementedHandler) BroadcastsUnarchive(ctx context.Context, params Broa
 // scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
 // Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
-// POST /broadcasts/{id}/unschedule
+// POST /broadcasts/{broadcastId}/unschedule
 func (UnimplementedHandler) BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (r *BroadcastSummaryHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -399,7 +399,7 @@ func (UnimplementedHandler) BroadcastsUnschedule(ctx context.Context, params Bro
 // `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new
 // Revision.
 //
-// PATCH /broadcasts/{id}
+// PATCH /broadcasts/{broadcastId}
 func (UnimplementedHandler) BroadcastsUpdate(ctx context.Context, req *UpdateBroadcastInput, params BroadcastsUpdateParams) (r *BroadcastsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -408,7 +408,7 @@ func (UnimplementedHandler) BroadcastsUpdate(ctx context.Context, req *UpdateBro
 //
 // Delete one Captured message.
 //
-// DELETE /captured-messages/{id}
+// DELETE /captured-messages/{capturedMessageId}
 func (UnimplementedHandler) CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -426,7 +426,7 @@ func (UnimplementedHandler) CapturedMessagesDeleteAll(ctx context.Context) error
 //
 // Read one Captured message in full: headers, HTML, text and links.
 //
-// GET /captured-messages/{id}
+// GET /captured-messages/{capturedMessageId}
 func (UnimplementedHandler) CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (r *CapturedMessageResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -477,7 +477,7 @@ func (UnimplementedHandler) ConfirmationsCreate(ctx context.Context, req *Create
 //
 // Read a Confirmation by its id, the one a create answered.
 //
-// GET /confirmations/{id}
+// GET /confirmations/{confirmationId}
 func (UnimplementedHandler) ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (r *ConfirmationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -506,7 +506,7 @@ func (UnimplementedHandler) ConnectionsCatalog(ctx context.Context) (r *Provider
 //
 // Test saved account access without sending a message or changing settings.
 //
-// POST /connections/{id}/check
+// POST /connections/{connectionId}/check
 func (UnimplementedHandler) ConnectionsCheck(ctx context.Context, params ConnectionsCheckParams) (r *ConnectionCheck, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -526,7 +526,7 @@ func (UnimplementedHandler) ConnectionsCreate(ctx context.Context, req *CreateCo
 //
 // Remove an unused Connection and its authorization.
 //
-// DELETE /connections/{id}
+// DELETE /connections/{connectionId}
 func (UnimplementedHandler) ConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -535,7 +535,7 @@ func (UnimplementedHandler) ConnectionsDelete(ctx context.Context, params Connec
 //
 // List uses that must be moved or removed before deleting the Connection.
 //
-// GET /connections/{id}/dependencies
+// GET /connections/{connectionId}/dependencies
 func (UnimplementedHandler) ConnectionsDependencies(ctx context.Context, params ConnectionsDependenciesParams) (r *ConnectionDependencies, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -544,7 +544,7 @@ func (UnimplementedHandler) ConnectionsDependencies(ctx context.Context, params 
 //
 // Read a Connection's metadata.
 //
-// GET /connections/{id}
+// GET /connections/{connectionId}
 func (UnimplementedHandler) ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -553,7 +553,7 @@ func (UnimplementedHandler) ConnectionsGet(ctx context.Context, params Connectio
 //
 // Read the saved progress of this store's historical order import.
 //
-// GET /connections/{id}/order-import
+// GET /connections/{connectionId}/order-import
 func (UnimplementedHandler) ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -571,7 +571,7 @@ func (UnimplementedHandler) ConnectionsList(ctx context.Context, params Connecti
 //
 // Read a page of verified order deliveries for this Connection, newest first.
 //
-// GET /connections/{id}/order-events
+// GET /connections/{connectionId}/order-events
 func (UnimplementedHandler) ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (r *StoreOrderEventHistory, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -580,7 +580,7 @@ func (UnimplementedHandler) ConnectionsListStoreOrderEvents(ctx context.Context,
 //
 // Preview the fields in a page from the connected store.
 //
-// POST /connections/{id}/preview-customer-import
+// POST /connections/{connectionId}/preview-customer-import
 func (UnimplementedHandler) ConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsPreviewCustomerImportParams) (r *CustomerImportPreview, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -589,7 +589,7 @@ func (UnimplementedHandler) ConnectionsPreviewCustomerImport(ctx context.Context
 //
 // Requeue a store order delivery that exhausted its processing retries.
 //
-// POST /connections/{id}/order-events/{eventId}/retry
+// POST /connections/{connectionId}/order-events/{orderEventId}/retry
 func (UnimplementedHandler) ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) error {
 	return ht.ErrNotImplemented
 }
@@ -598,7 +598,7 @@ func (UnimplementedHandler) ConnectionsRetryStoreOrderEvent(ctx context.Context,
 //
 // Revoke the Provider authorization for a Connection after releasing its live subscription.
 //
-// POST /connections/{id}/revoke-oauth
+// POST /connections/{connectionId}/revoke-oauth
 func (UnimplementedHandler) ConnectionsRevokeOAuth(ctx context.Context, params ConnectionsRevokeOAuthParams) error {
 	return ht.ErrNotImplemented
 }
@@ -607,7 +607,7 @@ func (UnimplementedHandler) ConnectionsRevokeOAuth(ctx context.Context, params C
 //
 // Import one page of customers using the saved configuration.
 //
-// POST /connections/{id}/run-customer-import
+// POST /connections/{connectionId}/run-customer-import
 func (UnimplementedHandler) ConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -616,7 +616,7 @@ func (UnimplementedHandler) ConnectionsRunCustomerImport(ctx context.Context, re
 //
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
-// POST /connections/{id}/order-import
+// POST /connections/{connectionId}/order-import
 func (UnimplementedHandler) ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -625,7 +625,7 @@ func (UnimplementedHandler) ConnectionsRunOrderImport(ctx context.Context, param
 //
 // Read the sender choices authorized for this Connection and the selected use settings.
 //
-// POST /connections/{id}/sender-options
+// POST /connections/{connectionId}/sender-options
 func (UnimplementedHandler) ConnectionsSenderOptions(ctx context.Context, req *ConnectionOptionsInput, params ConnectionsSenderOptionsParams) (r *ConnectionOptionsPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -634,7 +634,7 @@ func (UnimplementedHandler) ConnectionsSenderOptions(ctx context.Context, req *C
 //
 // Save the import mode and the fields selected for manual import.
 //
-// POST /connections/{id}/set-customer-import
+// POST /connections/{connectionId}/set-customer-import
 func (UnimplementedHandler) ConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsSetCustomerImportParams) error {
 	return ht.ErrNotImplemented
 }
@@ -643,7 +643,7 @@ func (UnimplementedHandler) ConnectionsSetCustomerImport(ctx context.Context, re
 //
 // Register or release this Connection's live paid order subscription.
 //
-// POST /connections/{id}/set-order-subscription
+// POST /connections/{connectionId}/set-order-subscription
 func (UnimplementedHandler) ConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params ConnectionsSetOrderSubscriptionParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -652,7 +652,7 @@ func (UnimplementedHandler) ConnectionsSetOrderSubscription(ctx context.Context,
 //
 // Pause or resume all attached uses.
 //
-// POST /connections/{id}/set-pause
+// POST /connections/{connectionId}/set-pause
 func (UnimplementedHandler) ConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params ConnectionsSetPauseParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -662,7 +662,7 @@ func (UnimplementedHandler) ConnectionsSetPause(ctx context.Context, req *SetCon
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 // answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
-// PUT /connections/{id}
+// PUT /connections/{connectionId}
 func (UnimplementedHandler) ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -736,7 +736,7 @@ func (UnimplementedHandler) ContactsCreate(ctx context.Context, req *CreateConta
 // Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
 // its opt-outs survive. Requires the contacts:erase scope.
 //
-// DELETE /contacts/{id}
+// DELETE /contacts/{contactId}
 func (UnimplementedHandler) ContactsDelete(ctx context.Context, params ContactsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -745,7 +745,7 @@ func (UnimplementedHandler) ContactsDelete(ctx context.Context, params ContactsD
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
-// GET /contacts/{id}
+// GET /contacts/{contactId}
 func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetParams) (r *ContactsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -764,7 +764,7 @@ func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsLis
 // Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PATCH /contacts/{id}
+// PATCH /contacts/{contactId}
 func (UnimplementedHandler) ContactsUpdate(ctx context.Context, req *UpdateContactInput, params ContactsUpdateParams) (r *ContactsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -773,7 +773,7 @@ func (UnimplementedHandler) ContactsUpdate(ctx context.Context, req *UpdateConta
 //
 // Get a custom field by ID. The answer's `ETag` is its Revision.
 //
-// GET /custom-fields/{id}
+// GET /custom-fields/{customFieldId}
 func (UnimplementedHandler) CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (r *CustomFieldResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -792,7 +792,7 @@ func (UnimplementedHandler) CustomFieldsList(ctx context.Context, params CustomF
 // Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
 // it leaves out of the field's tests. Reads only.
 //
-// GET /custom-fields/{id}/unread-count
+// GET /custom-fields/{customFieldId}/unread-count
 func (UnimplementedHandler) CustomFieldsUnreadCount(ctx context.Context, params CustomFieldsUnreadCountParams) (r *CustomFieldUnreadCount, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -804,7 +804,7 @@ func (UnimplementedHandler) CustomFieldsUnreadCount(ctx context.Context, params 
 // Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an
 // operator the new type does not take (`usedBy` names them).
 //
-// PATCH /custom-fields/{id}
+// PATCH /custom-fields/{customFieldId}
 func (UnimplementedHandler) CustomFieldsUpdate(ctx context.Context, req *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (r *CustomFieldResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -851,9 +851,9 @@ func (UnimplementedHandler) EmailSchemaGet(ctx context.Context) (r *EmailSchemaR
 // EmailsSend implements Emails_send operation.
 //
 // Send a transactional email and answer `202` with the Message once the send is made, not queued: the
-// answer holds the delivery the provider's answer gave, and `GET /messages/{id}` reads it again as it
-// moves. The referenced Template's current content is rendered with the supplied variables at send
-// time. Respects the workspace Suppression list (a suppressed destination answers a Message with
+// answer holds the delivery the provider's answer gave, and `GET /messages/{messageId}` reads it again
+// as it moves. The referenced Template's current content is rendered with the supplied variables at
+// send time. Respects the workspace Suppression list (a suppressed destination answers a Message with
 // status `skipped` and `skippedReason` `suppressed`) but not marketing Unsubscribe — transactional
 // mail carries no sending source.
 //
@@ -888,7 +888,7 @@ func (UnimplementedHandler) EngagementTrackingCreate(ctx context.Context, req *R
 //
 // Read an Engagement tracking consent by its id, the one a create answered.
 //
-// GET /engagement-tracking-consents/{id}
+// GET /engagement-tracking-consents/{engagementTrackingConsentId}
 func (UnimplementedHandler) EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (r *EngagementTrackingConsentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -967,7 +967,7 @@ func (UnimplementedHandler) IntegrationsCreate(ctx context.Context, req *CreateI
 // email automation through the default, uses it (`usedBy` names them). A hook URL registered at the
 // Provider is released, best effort.
 //
-// DELETE /integrations/{id}
+// DELETE /integrations/{integrationId}
 func (UnimplementedHandler) IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -976,7 +976,7 @@ func (UnimplementedHandler) IntegrationsDelete(ctx context.Context, params Integ
 //
 // Get an integration by ID, deleted or not.
 //
-// GET /integrations/{id}
+// GET /integrations/{integrationId}
 func (UnimplementedHandler) IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (r *IntegrationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -996,7 +996,7 @@ func (UnimplementedHandler) IntegrationsList(ctx context.Context, params Integra
 // pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal
 // is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 //
-// POST /integrations/{id}/regenerate-key
+// POST /integrations/{integrationId}/regenerate-key
 func (UnimplementedHandler) IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (r *IntegrationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1005,7 +1005,7 @@ func (UnimplementedHandler) IntegrationsRegenerateKey(ctx context.Context, param
 //
 // Update an integration; a deleted one is read-only and answers 404.
 //
-// PATCH /integrations/{id}
+// PATCH /integrations/{integrationId}
 func (UnimplementedHandler) IntegrationsUpdate(ctx context.Context, req *UpdateIntegrationInput, params IntegrationsUpdateParams) (r *IntegrationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1014,7 +1014,7 @@ func (UnimplementedHandler) IntegrationsUpdate(ctx context.Context, req *UpdateI
 //
 // Read one Message with its current delivery state. A Message of another Workspace answers 404.
 //
-// GET /messages/{id}
+// GET /messages/{messageId}
 func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetParams) (r *MessageResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1057,7 +1057,7 @@ func (UnimplementedHandler) RulesCreate(ctx context.Context, req *CreateRuleInpu
 //
 // Deactivate a Rule: it stops firing. Needs the automations:write scope.
 //
-// POST /rules/{id}/deactivate
+// POST /rules/{ruleId}/deactivate
 func (UnimplementedHandler) RulesDeactivate(ctx context.Context, params RulesDeactivateParams) (r *RulesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1066,7 +1066,7 @@ func (UnimplementedHandler) RulesDeactivate(ctx context.Context, params RulesDea
 //
 // Delete a resource.
 //
-// DELETE /rules/{id}
+// DELETE /rules/{ruleId}
 func (UnimplementedHandler) RulesDelete(ctx context.Context, params RulesDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1076,7 +1076,7 @@ func (UnimplementedHandler) RulesDelete(ctx context.Context, params RulesDeleteP
 // Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
 // nothing. Needs the automations:read scope.
 //
-// POST /rules/{id}/dry-run
+// POST /rules/{ruleId}/dry-run
 func (UnimplementedHandler) RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (r *RuleDryRunResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1085,7 +1085,7 @@ func (UnimplementedHandler) RulesDryRun(ctx context.Context, req *DryRunRuleInpu
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
-// GET /rules/{id}
+// GET /rules/{ruleId}
 func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams) (r *RulesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1106,7 +1106,7 @@ func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParam
 // active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor
 // live version. Needs the automations:publish scope.
 //
-// POST /rules/{id}/publish
+// POST /rules/{ruleId}/publish
 func (UnimplementedHandler) RulesPublish(ctx context.Context, params RulesPublishParams) (r *RulesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1116,7 +1116,7 @@ func (UnimplementedHandler) RulesPublish(ctx context.Context, params RulesPublis
 // Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
 // no draft or nothing is live. Needs the automations:write scope.
 //
-// POST /rules/{id}/revert
+// POST /rules/{ruleId}/revert
 func (UnimplementedHandler) RulesRevert(ctx context.Context, params RulesRevertParams) (r *RulesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1129,7 +1129,7 @@ func (UnimplementedHandler) RulesRevert(ctx context.Context, params RulesRevertP
 // the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the
 // automations:read scope.
 //
-// GET /rules/{id}/review
+// GET /rules/{ruleId}/review
 func (UnimplementedHandler) RulesReview(ctx context.Context, params RulesReviewParams) (r *RuleDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1139,7 +1139,7 @@ func (UnimplementedHandler) RulesReview(ctx context.Context, params RulesReviewP
 // Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PATCH /rules/{id}
+// PATCH /rules/{ruleId}
 func (UnimplementedHandler) RulesUpdate(ctx context.Context, req *UpdateRuleInput, params RulesUpdateParams) (r *RulesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1180,7 +1180,7 @@ func (UnimplementedHandler) SegmentVersionsList(ctx context.Context, params Segm
 // Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
-// POST /segments/{id}/archive
+// POST /segments/{segmentId}/archive
 func (UnimplementedHandler) SegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (r *SegmentsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1198,7 +1198,7 @@ func (UnimplementedHandler) SegmentsCreate(ctx context.Context, req *CreateSegme
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
-// GET /segments/{id}
+// GET /segments/{segmentId}
 func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetParams) (r *SegmentsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1227,7 +1227,7 @@ func (UnimplementedHandler) SegmentsPreview(ctx context.Context, req *PreviewSeg
 //
 // Restore an archived resource.
 //
-// POST /segments/{id}/unarchive
+// POST /segments/{segmentId}/unarchive
 func (UnimplementedHandler) SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (r *SegmentsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1237,7 +1237,7 @@ func (UnimplementedHandler) SegmentsUnarchive(ctx context.Context, params Segmen
 // Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PATCH /segments/{id}
+// PATCH /segments/{segmentId}
 func (UnimplementedHandler) SegmentsUpdate(ctx context.Context, req *UpdateSegmentInput, params SegmentsUpdateParams) (r *SegmentsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1266,7 +1266,7 @@ func (UnimplementedHandler) SendingDomainsCreate(ctx context.Context, req *Creat
 // history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation
 // sends from it.
 //
-// DELETE /sending-domains/{id}
+// DELETE /sending-domains/{sendingDomainId}
 func (UnimplementedHandler) SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1275,7 +1275,7 @@ func (UnimplementedHandler) SendingDomainsDelete(ctx context.Context, params Sen
 //
 // Get a resource by ID.
 //
-// GET /sending-domains/{id}
+// GET /sending-domains/{sendingDomainId}
 func (UnimplementedHandler) SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (r *SendingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1295,7 +1295,7 @@ func (UnimplementedHandler) SendingDomainsList(ctx context.Context, params Sendi
 // and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
 // so the update names none and the answer carries no `ETag`.
 //
-// PATCH /sending-domains/{id}
+// PATCH /sending-domains/{sendingDomainId}
 func (UnimplementedHandler) SendingDomainsUpdate(ctx context.Context, req *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (r *SendingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1306,7 +1306,7 @@ func (UnimplementedHandler) SendingDomainsUpdate(ctx context.Context, req *Updat
 // `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked
 // again (404).
 //
-// POST /sending-domains/{id}/verify
+// POST /sending-domains/{sendingDomainId}/verify
 func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (r *SendingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1336,7 +1336,7 @@ func (UnimplementedHandler) SuppressionsCreate(ctx context.Context, req *CreateS
 //
 // Read a Suppression that stands by its id, the one a create answered.
 //
-// GET /suppressions/{id}
+// GET /suppressions/{suppressionId}
 func (UnimplementedHandler) SuppressionsGet(ctx context.Context, params SuppressionsGetParams) (r *SuppressionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1365,7 +1365,7 @@ func (UnimplementedHandler) TagsApply(ctx context.Context, req *ApplyTagInput, p
 // Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names
 // the users.
 //
-// DELETE /tags/{id}
+// DELETE /tags/{tagId}
 func (UnimplementedHandler) TagsDelete(ctx context.Context, params TagsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1421,7 +1421,7 @@ func (UnimplementedHandler) TemplatesCreate(ctx context.Context, req *CreateTemp
 //
 // Delete a resource.
 //
-// DELETE /templates/{id}
+// DELETE /templates/{templateId}
 func (UnimplementedHandler) TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1430,7 +1430,7 @@ func (UnimplementedHandler) TemplatesDelete(ctx context.Context, params Template
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
-// GET /templates/{id}
+// GET /templates/{templateId}
 func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGetParams) (r *TemplatesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1449,7 +1449,7 @@ func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesL
 // Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PATCH /templates/{id}
+// PATCH /templates/{templateId}
 func (UnimplementedHandler) TemplatesUpdate(ctx context.Context, req *UpdateTemplateInput, params TemplatesUpdateParams) (r *TemplatesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1459,7 +1459,7 @@ func (UnimplementedHandler) TemplatesUpdate(ctx context.Context, req *UpdateTemp
 // Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
-// POST /topics/{id}/archive
+// POST /topics/{topicId}/archive
 func (UnimplementedHandler) TopicsArchive(ctx context.Context, params TopicsArchiveParams) (r *TopicsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1477,7 +1477,7 @@ func (UnimplementedHandler) TopicsCreate(ctx context.Context, req *CreateTopicIn
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
-// GET /topics/{id}
+// GET /topics/{topicId}
 func (UnimplementedHandler) TopicsGet(ctx context.Context, params TopicsGetParams) (r *TopicsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1495,7 +1495,7 @@ func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListPar
 //
 // Restore an archived resource.
 //
-// POST /topics/{id}/unarchive
+// POST /topics/{topicId}/unarchive
 func (UnimplementedHandler) TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams) (r *TopicsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1505,7 +1505,7 @@ func (UnimplementedHandler) TopicsUnarchive(ctx context.Context, params TopicsUn
 // Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PATCH /topics/{id}
+// PATCH /topics/{topicId}
 func (UnimplementedHandler) TopicsUpdate(ctx context.Context, req *UpdateTopicInput, params TopicsUpdateParams) (r *TopicsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1527,7 +1527,7 @@ func (UnimplementedHandler) TrackingDomainsCreate(ctx context.Context, req *SetT
 //
 // Read a Tracking domain of the Workspace, with the records to publish.
 //
-// GET /tracking-domains/{id}
+// GET /tracking-domains/{trackingDomainId}
 func (UnimplementedHandler) TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (r *TrackingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1549,7 +1549,7 @@ func (UnimplementedHandler) TrackingDomainsList(ctx context.Context) (r *Trackin
 // replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on
 // it stop working.
 //
-// DELETE /tracking-domains/{id}
+// DELETE /tracking-domains/{trackingDomainId}
 func (UnimplementedHandler) TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1559,7 +1559,7 @@ func (UnimplementedHandler) TrackingDomainsRemove(ctx context.Context, params Tr
 // Check the host now and answer once the check is done: the Tracking domain as it left it. A
 // replacement that reaches `serving` becomes current. Verification is never set by the caller.
 //
-// POST /tracking-domains/{id}/verify
+// POST /tracking-domains/{trackingDomainId}/verify
 func (UnimplementedHandler) TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (r *TrackingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1583,7 +1583,7 @@ func (UnimplementedHandler) UnsubscribesCreate(ctx context.Context, req *CreateU
 //
 // Read an Unsubscribe by its id, the one a create answered.
 //
-// GET /unsubscribes/{id}
+// GET /unsubscribes/{unsubscribeId}
 func (UnimplementedHandler) UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (r *UnsubscribeResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1629,7 +1629,7 @@ func (UnimplementedHandler) WebhooksCreate(ctx context.Context, req *CreateWebho
 //
 // Delete a resource.
 //
-// DELETE /webhooks/{id}
+// DELETE /webhooks/{webhookId}
 func (UnimplementedHandler) WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1638,7 +1638,7 @@ func (UnimplementedHandler) WebhooksDelete(ctx context.Context, params WebhooksD
 //
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
-// GET /webhooks/{id}
+// GET /webhooks/{webhookId}
 func (UnimplementedHandler) WebhooksGet(ctx context.Context, params WebhooksGetParams) (r *WebhooksGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1657,7 +1657,7 @@ func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksLis
 // Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never
 // returned here: read it in the app. Needs the webhooks:regenerate scope.
 //
-// POST /webhooks/{id}/regenerate-secret
+// POST /webhooks/{webhookId}/regenerate-secret
 func (UnimplementedHandler) WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (r *WebhooksGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1667,7 +1667,7 @@ func (UnimplementedHandler) WebhooksRegenerateSecret(ctx context.Context, params
 // Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
 // Does not change the endpoint's failure state. Needs the webhooks:test scope.
 //
-// POST /webhooks/{id}/test
+// POST /webhooks/{webhookId}/test
 func (UnimplementedHandler) WebhooksTest(ctx context.Context, req *TestWebhookInput, params WebhooksTestParams) (r *WebhookTestResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1676,7 +1676,7 @@ func (UnimplementedHandler) WebhooksTest(ctx context.Context, req *TestWebhookIn
 //
 // Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
 //
-// PATCH /webhooks/{id}
+// PATCH /webhooks/{webhookId}
 func (UnimplementedHandler) WebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params WebhooksUpdateParams) (r *WebhooksGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }

@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 class EnrollmentsRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /automations/{automation-id}/enrollments
+    Builds and executes requests for operations under /automations/{automationId}/enrollments
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -30,7 +30,7 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", path_parameters)
     
     def by_enrollment_id(self,enrollment_id: str) -> WithEnrollmentItemRequestBuilder:
         """

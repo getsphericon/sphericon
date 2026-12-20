@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\CreateRuleInput;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\RuleList;
 use Sphericon\Generated\Models\RuleResource;
-use Sphericon\Generated\Rules\Item\ItemRequestBuilder;
+use Sphericon\Generated\Rules\Item\WithRuleItemRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /rules
@@ -21,13 +21,13 @@ class RulesRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.rules.item collection
-     * @param string $id Unique identifier
-     * @return ItemRequestBuilder
+     * @param string $ruleId Unique identifier
+     * @return WithRuleItemRequestBuilder
     */
-    public function byId(string $id): ItemRequestBuilder {
+    public function byRuleId(string $ruleId): WithRuleItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['%2Did'] = $id;
-        return new ItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['ruleId'] = $ruleId;
+        return new WithRuleItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

@@ -6,7 +6,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # One email the Workspace sent or tried to send: the record of a transactional send, which`POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the deliverydoes: `pending`, then `sent`, then `delivered` or `bounced`.
+      # One email the Workspace sent or tried to send: the record of a transactional send, which`POST /emails` answers and `GET /messages/{messageId}` reads again. Its `deliveryState` moves as the deliverydoes: `pending`, then `sent`, then `delivered` or `bounced`.
       class MessageResource
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel

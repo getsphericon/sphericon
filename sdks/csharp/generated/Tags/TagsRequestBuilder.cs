@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Tags
     {
         /// <summary>Gets an item from the Sphericon.Generated.tags.item collection</summary>
         /// <param name="position">The id of the tag</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Tags.Item.TagsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Tags.Item.TagsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Tags.Item.WithTagItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Tags.Item.WithTagItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Tags.Item.TagsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("tagId", position);
+                return new global::Sphericon.Generated.Tags.Item.WithTagItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

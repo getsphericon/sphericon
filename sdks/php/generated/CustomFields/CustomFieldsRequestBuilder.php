@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\CustomFields\Item\CustomFieldsItemRequestBuilder;
+use Sphericon\Generated\CustomFields\Item\WithCustomFieldItemRequestBuilder;
 use Sphericon\Generated\Models\CustomFieldList;
 use Sphericon\Generated\Models\ProblemDetails;
 
@@ -19,13 +19,13 @@ class CustomFieldsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.customFields.item collection
-     * @param string $id The id of the custom field
-     * @return CustomFieldsItemRequestBuilder
+     * @param string $customFieldId The id of the custom field
+     * @return WithCustomFieldItemRequestBuilder
     */
-    public function byId(string $id): CustomFieldsItemRequestBuilder {
+    public function byCustomFieldId(string $customFieldId): WithCustomFieldItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new CustomFieldsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['customFieldId'] = $customFieldId;
+        return new WithCustomFieldItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

@@ -45,7 +45,7 @@ func fieldByKey(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, key
 
 func updateField(c *siteapi.Client, workspace, id siteapi.EntityId, in *siteapi.SiteUpdateCustomFieldInput) (*siteapi.SiteCustomFieldResource, error) {
 	// test writes: the Custom field update is the operation under test: every caller asserts what it changes, its refusal or the revision it writes over
-	return c.SiteCustomFieldsUpdate(context.Background(), in, siteapi.SiteCustomFieldsUpdateParams{WorkspaceId: workspace, ID: id})
+	return c.SiteCustomFieldsUpdate(context.Background(), in, siteapi.SiteCustomFieldsUpdateParams{WorkspaceId: workspace, CustomFieldId: id})
 }
 
 // previewDuff counts Duff's Contacts that match the leaf.
@@ -187,10 +187,10 @@ func TestSiteCustomFieldGetReadsOneField(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	field := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "plan")
 
-	got, err := c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: field.ID})
+	got, err := c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), CustomFieldId: field.ID})
 	require.NoError(t, err)
 	assert.Equal(t, field, *got)
 
-	_, err = c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: field.ID})
+	_, err = c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), CustomFieldId: field.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

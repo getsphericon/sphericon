@@ -8,14 +8,14 @@ module Sphericon
     module Contacts
       module Item
         module Consent
-          # Builds and executes requests for operations under #contacts#{contact-id}#consent
+          # Builds and executes requests for operations under #contacts#{contactId}#consent
           class ConsentRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new ConsentRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/contacts/{contact%2Did}/consent")
+              super(path_parameters, request_adapter, "{+baseurl}/contacts/{contactId}/consent")
             end
 
             # Read a contact's consent on every Channel it has a Destination on: its email address, itsphone, and on Telegram the chat that fares best. Per Channel: the Channel state as a Broadcastmeets it, the Confirmation (when and how the Destination consented, with the wording, sourceand brand an import or the API brought), the Suppression that stands, every opt-out thatstands (the Sending source, when, how the person stopped, and the Broadcast or Automation ofthe message whose link or button they used), and the Engagement tracking consent of eachDestination. An opt-out of one Automation is listed though the state reads `may_receive`. EachChannel also gives the Consent history of every Destination whose consent facts are kept, theones the contact no longer holds (an email address an update replaced) included, in time order;a Channel the contact has no Destination on now but had one reads `none` with its history alone.Read this before recording an opt-out, so as not to record one that already stands.

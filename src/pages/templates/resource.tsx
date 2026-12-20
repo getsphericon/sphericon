@@ -137,7 +137,7 @@ export function TemplateEditPage() {
 function TemplateEdit() {
   const { t } = useTranslation()
   const { workspaceId, templateId } = templatesEditRoute.useParams()
-  const path = { workspaceId, id: templateId }
+  const path = { workspaceId, templateId }
   const { data } = useSuspenseQuery(siteTemplatesGetOptions({ path }))
   // The read Template is the form's values as it is; it is typed as the values its fields edit.
   const template: TemplateValues = data

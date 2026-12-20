@@ -115,7 +115,7 @@ test('archiving a segment calls archive and refreshes the list', async () => {
       return HttpResponse.json(page(listed, 2))
     }),
     handleSiteSegmentsArchive(({ params }) => {
-      archived.push(params.id)
+      archived.push(params.segmentId)
       listed = [TRIAL]
       return HttpResponse.json({ ...VIPS, archivedAt: '2026-01-01T00:00:00Z' })
     }),
@@ -180,7 +180,7 @@ test('the archived filter lists archived segments and restores one', async () =>
       return HttpResponse.json(page([{ ...VIPS, archivedAt: '2026-01-01T00:00:00Z' }]))
     }),
     handleSiteSegmentsUnarchive(({ params }) => {
-      restored.push(params.id)
+      restored.push(params.segmentId)
       return HttpResponse.json(VIPS)
     }),
   )

@@ -27,7 +27,7 @@ model SiteWebhookAttempt {
 @parentResource(SiteWorkspaceResource)
 model SiteWebhookEndpointResource {
   /** Unique identifier */
-  @key
+  @key("webhookId")
   id: EntityId;
 
   /** Destination URL events are POSTed to */

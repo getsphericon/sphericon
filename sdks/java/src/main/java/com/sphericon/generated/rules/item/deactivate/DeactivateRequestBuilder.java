@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /rules/{-id}/deactivate
+ * Builds and executes requests for operations under /rules/{ruleId}/deactivate
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class DeactivateRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class DeactivateRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public DeactivateRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/deactivate", pathParameters);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/deactivate", pathParameters);
     }
     /**
      * Instantiates a new {@link DeactivateRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class DeactivateRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public DeactivateRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/deactivate", rawUrl);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/deactivate", rawUrl);
     }
     /**
      * Deactivate a Rule: it stops firing. Needs the automations:write scope.

@@ -213,7 +213,7 @@ func TestARemovedJoinDomainAdmitsNobodyAndKeepsItsMembers(t *testing.T) {
 	early := signUp(t, env, "early@acme.com")
 
 	err := owner.SiteJoinDomainsRemove(t.Context(),
-		siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.JoinDomainVerifiedID)})
+		siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), JoinDomainId: testhelper.EID[siteapi.EntityId](fixtures.JoinDomainVerifiedID)})
 	require.NoError(t, err)
 	late := signUp(t, env, "late@acme.com")
 

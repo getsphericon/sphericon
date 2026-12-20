@@ -32,7 +32,7 @@ export function SegmentAudience({
   const labelOf = useEventActionLabel()
   const { formatDay, formatNumber, formatMoney } = useFormat()
   // A placeholder id or number only keys a query that skipToken never runs.
-  const segmentOptions = siteSegmentsGetOptions({ path: { workspaceId, id: chosen ?? '' } })
+  const segmentOptions = siteSegmentsGetOptions({ path: { workspaceId, segmentId: chosen ?? '' } })
   const segmentQuery = useQuery({
     ...segmentOptions,
     ...(chosen === null && { queryFn: skipToken }),

@@ -24,7 +24,7 @@ func heldForBounces(t *testing.T, env *testhelper.TestEnv) {
 }
 
 func continueParams(id int64) siteapi.SiteBroadcastsContinueParams {
-	return siteapi.SiteBroadcastsContinueParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)}
+	return siteapi.SiteBroadcastsContinueParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](id)}
 }
 
 // A member continues a Broadcast held for its bounces: the hold is lifted, the Broadcast keeps
@@ -33,7 +33,7 @@ func TestSiteContinueLiftsTheHoldForBouncesAndIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	heldForBounces(t, env)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	held, err := owner.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID)})
+	held, err := owner.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.HoldReasonHighBounces, held.HoldReason.Value)
 

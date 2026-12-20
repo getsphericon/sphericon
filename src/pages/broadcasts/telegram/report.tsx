@@ -37,7 +37,7 @@ export function TelegramBroadcastReportPage() {
 function TelegramBroadcastReport() {
   const { workspaceId, broadcastId } = telegramReportRoute.useParams()
   const broadcast = useSuspenseQuery(
-    siteTelegramBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    siteTelegramBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
   ).data
   return (
     <BroadcastReportView

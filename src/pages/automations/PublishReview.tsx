@@ -62,7 +62,7 @@ function Review({ automationId, data }: { automationId: string; data: SiteAutoma
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const { data: automation } = useSuspenseQuery(
-    siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
+    siteAutomationsGetOptions({ path: { workspaceId, automationId } }),
   )
   const steps = allSteps(editedFlow(automation).path)
   const topics = useTopicOptions(workspaceId)

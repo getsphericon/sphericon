@@ -8,14 +8,14 @@ module Sphericon
     module Rules
       module Item
         module DryRun
-          # Builds and executes requests for operations under #rules#{-id}#dry-run
+          # Builds and executes requests for operations under #rules#{ruleId}#dry-run
           class DryRunRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new DryRunRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/rules/{%2Did}/dry-run")
+              super(path_parameters, request_adapter, "{+baseurl}/rules/{ruleId}/dry-run")
             end
 
             # Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope.

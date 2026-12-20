@@ -26,14 +26,14 @@ namespace Sphericon.Generated.Unsubscribes
         }
         /// <summary>Gets an item from the Sphericon.Generated.unsubscribes.item collection</summary>
         /// <param name="position">The id of the unsubscribe</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Unsubscribes.Item.UnsubscribesItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Unsubscribes.Item.UnsubscribesItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Unsubscribes.Item.WithUnsubscribeItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Unsubscribes.Item.WithUnsubscribeItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Unsubscribes.Item.UnsubscribesItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("unsubscribeId", position);
+                return new global::Sphericon.Generated.Unsubscribes.Item.WithUnsubscribeItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

@@ -21,7 +21,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/automations/$auto
       preload(
         context.queryClient,
         siteAutomationsGetOptions({
-          path: { workspaceId: params.workspaceId, id: params.automationId },
+          path: { workspaceId: params.workspaceId, automationId: params.automationId },
         }),
       ),
       // The report's figures for its default period, which the page reads first.

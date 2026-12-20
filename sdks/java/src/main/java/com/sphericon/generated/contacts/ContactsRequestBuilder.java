@@ -12,7 +12,7 @@ import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.contacts.batch.BatchRequestBuilder;
 import com.sphericon.generated.contacts.erasures.ErasuresRequestBuilder;
 import com.sphericon.generated.contacts.exports.ExportsRequestBuilder;
-import com.sphericon.generated.contacts.item.ContactItemRequestBuilder;
+import com.sphericon.generated.contacts.item.WithContactItemRequestBuilder;
 import com.sphericon.generated.models.ContactList;
 import com.sphericon.generated.models.ContactResource;
 import com.sphericon.generated.models.CreateContactInput;
@@ -53,14 +53,14 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.contacts.item collection
      * @param contactId Unique identifier
-     * @return a {@link ContactItemRequestBuilder}
+     * @return a {@link WithContactItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public ContactItemRequestBuilder byContactId(@jakarta.annotation.Nonnull final String contactId) {
+    public WithContactItemRequestBuilder byContactId(@jakarta.annotation.Nonnull final String contactId) {
         Objects.requireNonNull(contactId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("contact%2Did", contactId);
-        return new ContactItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("contactId", contactId);
+        return new WithContactItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link ContactsRequestBuilder} and sets the default values.

@@ -31,7 +31,7 @@ func TestExternalDateTriggerRoundTrips(t *testing.T) {
 	require.NoError(t, err)
 	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, trialEnds)),
-	}, externalapi.AutomationsUpdateParams{ID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
+	}, externalapi.AutomationsUpdateParams{AutomationId: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
 	require.NoError(t, err)
 
 	createdTrigger := testhelper.JSONOf(t, &created.Response.Draft.Value.Trigger)
@@ -119,10 +119,10 @@ func TestExternalPublishingADateTriggerAnActiveRuleEnrollsIntoIsRefusedNamingThe
 	id := entityIDString(fixtures.AutomationJobsGreetingID)
 	_, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, birthdayTrigger)),
-	}, externalapi.AutomationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationJobsGreetingID))})
+	}, externalapi.AutomationsUpdateParams{AutomationId: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationJobsGreetingID))})
 	require.NoError(t, err)
 
-	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationJobsGreetingID))})
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationJobsGreetingID))})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, refused.Detail.Value, fixtures.RuleEnrollGreetingName)

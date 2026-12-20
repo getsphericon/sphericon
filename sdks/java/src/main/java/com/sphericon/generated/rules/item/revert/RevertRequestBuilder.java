@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /rules/{-id}/revert
+ * Builds and executes requests for operations under /rules/{ruleId}/revert
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RevertRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class RevertRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RevertRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/revert", pathParameters);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/revert", pathParameters);
     }
     /**
      * Instantiates a new {@link RevertRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class RevertRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RevertRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/revert", rawUrl);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/revert", rawUrl);
     }
     /**
      * Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope.

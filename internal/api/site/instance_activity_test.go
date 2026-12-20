@@ -47,7 +47,7 @@ func requireInternalContact(t *testing.T, reader *siteapi.Client, workspaceID in
 	assert.Empty(t, recorded.SubjectId, "the Internal Contact has no subject id")
 	id, linked := recorded.ContactId.Get()
 	require.True(t, linked)
-	projected, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ID: id})
+	projected, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ContactId: id})
 	require.NoError(t, err)
 	assert.Empty(t, projected.SubjectId.Or(""))
 	assert.Empty(t, projected.Email)
@@ -271,7 +271,7 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	assertActivityErased(t, env, globex, fixtures.GlobexID, &proof)
 	assertActivityErased(t, env, globex, fixtures.GlobexID, &created)
 	ordinary, err := fixtureDestination.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), ID: testhelper.EID[siteapi.EntityId](fixtures.ContactActivityOrdinaryID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactActivityOrdinaryID),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactActivityOrdinaryEmail, ordinary.Email)
@@ -361,7 +361,7 @@ func TestInstanceActivityKeepsTheUserAndOrdinaryAliasSeparate(t *testing.T) {
 			assertActivityErased(t, env, destination, fixtures.ActivityDestinationID, &proof)
 
 			preserved, err := destination.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), ID: siteapi.EntityId(upserted),
+				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), ContactId: siteapi.EntityId(upserted),
 			})
 			require.NoError(t, err)
 			assert.Equal(t, ordinaryAddress, preserved.Email)
@@ -396,7 +396,7 @@ func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
 	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ActivityDestinationID, apitokens.ScopeContactsWrite)).ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"private value"`)}),
-	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(id)))})
+	}, externalapi.ContactsUpdateParams{ContactId: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(id)))})
 	require.NoError(t, err)
 	recorded, err := destination.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), Action: siteapi.NewOptString(fieldAction), ContactId: siteapi.NewOptEntityId(id),
@@ -427,7 +427,7 @@ func assertActivityErased(t *testing.T, env *testhelper.TestEnv, reader *siteapi
 	id, linked := before.ContactId.Get()
 	require.True(t, linked)
 	_, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ID: id,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ContactId: id,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	left := env.ActivityEvents(t, reader, workspaceID, before.Action)
@@ -444,7 +444,7 @@ func TestContactErasureDeletesTheInstanceActivityFacts(t *testing.T) {
 	id, linked := created.ContactId.Get()
 	require.True(t, linked)
 
-	err = reader.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), ID: id})
+	err = reader.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), ContactId: id})
 	require.NoError(t, err)
 	assertActivityErased(t, env, reader, fixtures.ActivityDestinationID, &created)
 }

@@ -649,7 +649,7 @@ type Converter interface {
 	TelegramBroadcastContentToResource(source *ent.Broadcast) externalapi.TelegramBroadcastContent
 	// The SMS content of an SMS Broadcast, which its resource carries.
 	SmsBroadcastContentToResource(source *ent.Broadcast) externalapi.SmsBroadcastContent
-	// A Broadcast as `/broadcasts/{id}` answers it: its content is its Channel's.
+	// A Broadcast as `/broadcasts/{broadcastId}` answers it: its content is its Channel's.
 	// goverter:map . Content
 	// goverter:map . Schedule | nilSchedule
 	EmailBroadcastToResource(source *ent.Broadcast) externalapi.EmailBroadcastResource

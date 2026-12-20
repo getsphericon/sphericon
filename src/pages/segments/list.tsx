@@ -133,7 +133,9 @@ export function SegmentsListPage() {
                 {record.archivedAt ? (
                   <Menu.Item
                     leftSection={<IconArchiveOff size={16} />}
-                    onClick={() => restoreSegment.mutate({ path: { workspaceId, id: record.id } })}
+                    onClick={() =>
+                      restoreSegment.mutate({ path: { workspaceId, segmentId: record.id } })
+                    }
                   >
                     {t(($) => $.actions.unarchive)}
                   </Menu.Item>
@@ -149,7 +151,7 @@ export function SegmentsListPage() {
                     <Menu.Item
                       leftSection={<IconArchive size={16} />}
                       onClick={() =>
-                        archiveSegment.mutate({ path: { workspaceId, id: record.id } })
+                        archiveSegment.mutate({ path: { workspaceId, segmentId: record.id } })
                       }
                     >
                       {t(($) => $.actions.archive)}

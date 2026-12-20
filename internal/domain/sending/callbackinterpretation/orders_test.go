@@ -45,8 +45,8 @@ func TestTheOrderHookRefusesAResultOfAnotherKindOrAnotherCountOfOrders(t *testin
 				}))
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			store := siteapi.SiteConnectionsSetPauseParams{
-				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-				ID:          testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeSubscribedShopifyID),
+				WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+				ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeSubscribedShopifyID),
 			}
 			// test writes: the fixture store stays paused so that no other test's sweep of the subscribed stores
 			// reconciles it; resumed, it records an order the hook accepts, so the history below can show one.
@@ -67,7 +67,7 @@ func TestTheOrderHookRefusesAResultOfAnotherKindOrAnotherCountOfOrders(t *testin
 			require.NoError(t, json.Unmarshal(posted.Body.Bytes(), &problem))
 			require.Equal(t, "the request could not be read", problem.Detail)
 			history, err := owner.SiteConnectionsListStoreOrderEvents(t.Context(),
-				siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceId: store.WorkspaceId, ID: store.ID})
+				siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceId: store.WorkspaceId, ConnectionId: store.ConnectionId})
 			require.NoError(t, err)
 			require.Empty(t, history.Items)
 		})

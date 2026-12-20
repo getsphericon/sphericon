@@ -232,7 +232,7 @@ model SiteRuleDraftReview {
 @parentResource(SiteWorkspaceResource)
 model SiteRuleResource {
   /** Unique identifier */
-  @key
+  @key("ruleId")
   id: EntityId;
 
   ...SiteRuleFieldsAsIs;

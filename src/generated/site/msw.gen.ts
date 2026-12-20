@@ -1001,14 +1001,14 @@ export type HandleSiteIdentitiesUnlinkResponse = {
 };
 
 /**
- * Handler for the `DELETE /me/identities/{id}` operation.
+ * Handler for the `DELETE /me/identities/{identityId}` operation.
  */
 export function handleSiteIdentitiesUnlink(response?: HandleSiteIdentitiesUnlinkResponse | HttpResponseResolver<{
-  id: string;
+  identityId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/me/identities/:id`, info => {
+    identityId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/me/identities/:identityId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1225,14 +1225,14 @@ export type HandleSitePasskeysRemoveResponse = {
 };
 
 /**
- * Handler for the `DELETE /me/passkeys/{id}` operation.
+ * Handler for the `DELETE /me/passkeys/{passkeyId}` operation.
  */
 export function handleSitePasskeysRemove(response?: HandleSitePasskeysRemoveResponse | HttpResponseResolver<{
-  id: string;
+  passkeyId: string;
 }, SitePasskeysRemoveData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
-    id: string;
-  }, SitePasskeysRemoveData['body']>(`${options?.baseUrl ?? '*'}/me/passkeys/:id`, info => {
+    passkeyId: string;
+  }, SitePasskeysRemoveData['body']>(`${options?.baseUrl ?? '*'}/me/passkeys/:passkeyId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1256,14 +1256,14 @@ export type HandleSitePasskeysRenameResponse = {
 };
 
 /**
- * Handler for the `PATCH /me/passkeys/{id}` operation.
+ * Handler for the `PATCH /me/passkeys/{passkeyId}` operation.
  */
 export function handleSitePasskeysRename(response?: HandleSitePasskeysRenameResponse | HttpResponseResolver<{
-  id: string;
+  passkeyId: string;
 }, SitePasskeysRenameData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.patch<{
-    id: string;
-  }, SitePasskeysRenameData['body']>(`${options?.baseUrl ?? '*'}/me/passkeys/:id`, info => {
+    passkeyId: string;
+  }, SitePasskeysRenameData['body']>(`${options?.baseUrl ?? '*'}/me/passkeys/:passkeyId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1940,14 +1940,14 @@ export type HandleSiteWorkspacesRestoreResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/deleted/{id}/restore` operation.
+ * Handler for the `POST /workspaces/deleted/{deletedWorkspaceId}/restore` operation.
  */
 export function handleSiteWorkspacesRestore(response?: HandleSiteWorkspacesRestoreResponse | HttpResponseResolver<{
-  id: string;
+  deletedWorkspaceId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/deleted/:id/restore`, info => {
+    deletedWorkspaceId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/deleted/:deletedWorkspaceId/restore`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -2095,16 +2095,16 @@ export type HandleSiteAgentConnectionsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/agent-connections/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/agent-connections/{agentConnectionId}` operation.
  */
 export function handleSiteAgentConnectionsDelete(response?: HandleSiteAgentConnectionsDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  agentConnectionId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/agent-connections/:id`, info => {
+    agentConnectionId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/agent-connections/:agentConnectionId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -2868,6 +2868,138 @@ export function handleSiteAutomationsUnknownPath(response?: HandleSiteAutomation
   }, options);
 }
 
+export type HandleSiteAutomationsGetResponse = {
+  body: SiteAutomationsGetResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /workspaces/{workspaceId}/automations/{automationId}` operation.
+ */
+export function handleSiteAutomationsGet(response?: HandleSiteAutomationsGetResponse | HttpResponseResolver<{
+  workspaceId: string;
+  automationId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<{
+    workspaceId: string;
+    automationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:automationId`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteAutomationsUpdateResponse = {
+  body: SiteAutomationsUpdateResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `PUT /workspaces/{workspaceId}/automations/{automationId}` operation.
+ */
+export function handleSiteAutomationsUpdate(response?: HandleSiteAutomationsUpdateResponse | HttpResponseResolver<{
+  workspaceId: string;
+  automationId: string;
+}, SiteAutomationsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.put<{
+    workspaceId: string;
+    automationId: string;
+  }, SiteAutomationsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:automationId`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteAutomationsArchiveResponse = {
+  body: SiteAutomationsArchiveResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/archive` operation.
+ */
+export function handleSiteAutomationsArchive(response?: HandleSiteAutomationsArchiveResponse | HttpResponseResolver<{
+  workspaceId: string;
+  automationId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    automationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:automationId/archive`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteAutomationsDeactivateResponse = {
+  body: SiteAutomationsDeactivateResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/deactivate` operation.
+ */
+export function handleSiteAutomationsDeactivate(response?: HandleSiteAutomationsDeactivateResponse | HttpResponseResolver<{
+  workspaceId: string;
+  automationId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    automationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:automationId/deactivate`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
 export type HandleSiteEnrollmentsListResponse = {
   body: SiteEnrollmentsListResponses[200];
   status?: 200;
@@ -2936,6 +3068,72 @@ export function handleSiteEnrollmentsGet(response?: HandleSiteEnrollmentsGetResp
   }, options);
 }
 
+export type HandleSiteAutomationPathPreviewsPreviewResponse = {
+  body: SiteAutomationPathPreviewsPreviewResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/path-preview` operation.
+ */
+export function handleSiteAutomationPathPreviewsPreview(response?: HandleSiteAutomationPathPreviewsPreviewResponse | HttpResponseResolver<{
+  workspaceId: string;
+  automationId: string;
+}, SiteAutomationPathPreviewsPreviewData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    automationId: string;
+  }, SiteAutomationPathPreviewsPreviewData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:automationId/path-preview`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteAutomationsPublishResponse = {
+  body: SiteAutomationsPublishResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/publish` operation.
+ */
+export function handleSiteAutomationsPublish(response?: HandleSiteAutomationsPublishResponse | HttpResponseResolver<{
+  workspaceId: string;
+  automationId: string;
+}, SiteAutomationsPublishData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    automationId: string;
+  }, SiteAutomationsPublishData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:automationId/publish`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
 export type HandleSiteAutomationReportsGetResponse = {
   body: SiteAutomationReportsGetResponses[200];
   status?: 200;
@@ -2952,6 +3150,72 @@ export function handleSiteAutomationReportsGet(response?: HandleSiteAutomationRe
     workspaceId: string;
     automationId: string;
   }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:automationId/report`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteAutomationsRevertResponse = {
+  body: SiteAutomationsRevertResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/revert` operation.
+ */
+export function handleSiteAutomationsRevert(response?: HandleSiteAutomationsRevertResponse | HttpResponseResolver<{
+  workspaceId: string;
+  automationId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    automationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:automationId/revert`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteAutomationsReviewResponse = {
+  body: SiteAutomationsReviewResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /workspaces/{workspaceId}/automations/{automationId}/review` operation.
+ */
+export function handleSiteAutomationsReview(response?: HandleSiteAutomationsReviewResponse | HttpResponseResolver<{
+  workspaceId: string;
+  automationId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<{
+    workspaceId: string;
+    automationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:automationId/review`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -3002,286 +3266,22 @@ export function handleSiteSkippedEntriesList(response?: HandleSiteSkippedEntries
   }, options);
 }
 
-export type HandleSiteAutomationsGetResponse = {
-  body: SiteAutomationsGetResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `GET /workspaces/{workspaceId}/automations/{id}` operation.
- */
-export function handleSiteAutomationsGet(response?: HandleSiteAutomationsGetResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.get<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:id`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteAutomationsUpdateResponse = {
-  body: SiteAutomationsUpdateResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `PUT /workspaces/{workspaceId}/automations/{id}` operation.
- */
-export function handleSiteAutomationsUpdate(response?: HandleSiteAutomationsUpdateResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, SiteAutomationsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.put<{
-    workspaceId: string;
-    id: string;
-  }, SiteAutomationsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:id`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteAutomationsArchiveResponse = {
-  body: SiteAutomationsArchiveResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/archive` operation.
- */
-export function handleSiteAutomationsArchive(response?: HandleSiteAutomationsArchiveResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:id/archive`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteAutomationsDeactivateResponse = {
-  body: SiteAutomationsDeactivateResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/deactivate` operation.
- */
-export function handleSiteAutomationsDeactivate(response?: HandleSiteAutomationsDeactivateResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:id/deactivate`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteAutomationPathPreviewsPreviewResponse = {
-  body: SiteAutomationPathPreviewsPreviewResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/path-preview` operation.
- */
-export function handleSiteAutomationPathPreviewsPreview(response?: HandleSiteAutomationPathPreviewsPreviewResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, SiteAutomationPathPreviewsPreviewData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, SiteAutomationPathPreviewsPreviewData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:id/path-preview`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteAutomationsPublishResponse = {
-  body: SiteAutomationsPublishResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/publish` operation.
- */
-export function handleSiteAutomationsPublish(response?: HandleSiteAutomationsPublishResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, SiteAutomationsPublishData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, SiteAutomationsPublishData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:id/publish`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteAutomationsRevertResponse = {
-  body: SiteAutomationsRevertResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/revert` operation.
- */
-export function handleSiteAutomationsRevert(response?: HandleSiteAutomationsRevertResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:id/revert`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteAutomationsReviewResponse = {
-  body: SiteAutomationsReviewResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `GET /workspaces/{workspaceId}/automations/{id}/review` operation.
- */
-export function handleSiteAutomationsReview(response?: HandleSiteAutomationsReviewResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.get<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:id/review`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
 export type HandleSiteAutomationsUnarchiveResponse = {
   body: SiteAutomationsUnarchiveResponses[200];
   status?: 200;
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/unarchive` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/unarchive` operation.
  */
 export function handleSiteAutomationsUnarchive(response?: HandleSiteAutomationsUnarchiveResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  automationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:id/unarchive`, info => {
+    automationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/automations/:automationId/unarchive`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -3460,16 +3460,16 @@ export type HandleSiteEmailBroadcastsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/broadcasts/email/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/broadcasts/email/{broadcastId}` operation.
  */
 export function handleSiteEmailBroadcastsGet(response?: HandleSiteEmailBroadcastsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/email/:id`, info => {
+    broadcastId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/email/:broadcastId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -3493,16 +3493,16 @@ export type HandleSiteEmailBroadcastsUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/email/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/email/{broadcastId}` operation.
  */
 export function handleSiteEmailBroadcastsUpdate(response?: HandleSiteEmailBroadcastsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, SiteEmailBroadcastsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteEmailBroadcastsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/email/:id`, info => {
+    broadcastId: string;
+  }, SiteEmailBroadcastsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/email/:broadcastId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -3526,16 +3526,16 @@ export type HandleSiteEmailBroadcastsTestSendResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send` operation.
  */
 export function handleSiteEmailBroadcastsTestSend(response?: HandleSiteEmailBroadcastsTestSendResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, SiteEmailBroadcastsTestSendData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteEmailBroadcastsTestSendData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/email/:id/test-send`, info => {
+    broadcastId: string;
+  }, SiteEmailBroadcastsTestSendData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/email/:broadcastId/test-send`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -3621,16 +3621,16 @@ export type HandleSiteSmsBroadcastsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/broadcasts/sms/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}` operation.
  */
 export function handleSiteSmsBroadcastsGet(response?: HandleSiteSmsBroadcastsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/sms/:id`, info => {
+    broadcastId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/sms/:broadcastId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -3654,16 +3654,16 @@ export type HandleSiteSmsBroadcastsUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/sms/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}` operation.
  */
 export function handleSiteSmsBroadcastsUpdate(response?: HandleSiteSmsBroadcastsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, SiteSmsBroadcastsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteSmsBroadcastsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/sms/:id`, info => {
+    broadcastId: string;
+  }, SiteSmsBroadcastsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/sms/:broadcastId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -3687,16 +3687,16 @@ export type HandleSiteSmsBroadcastsTestSendResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send` operation.
  */
 export function handleSiteSmsBroadcastsTestSend(response?: HandleSiteSmsBroadcastsTestSendResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, SiteSmsBroadcastsTestSendData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteSmsBroadcastsTestSendData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/sms/:id/test-send`, info => {
+    broadcastId: string;
+  }, SiteSmsBroadcastsTestSendData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/sms/:broadcastId/test-send`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -3751,16 +3751,16 @@ export type HandleSiteTelegramBroadcastsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/broadcasts/telegram/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}` operation.
  */
 export function handleSiteTelegramBroadcastsGet(response?: HandleSiteTelegramBroadcastsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/telegram/:id`, info => {
+    broadcastId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/telegram/:broadcastId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -3784,16 +3784,148 @@ export type HandleSiteTelegramBroadcastsUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}` operation.
  */
 export function handleSiteTelegramBroadcastsUpdate(response?: HandleSiteTelegramBroadcastsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, SiteTelegramBroadcastsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteTelegramBroadcastsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/telegram/:id`, info => {
+    broadcastId: string;
+  }, SiteTelegramBroadcastsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/telegram/:broadcastId`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteBroadcastsGetResponse = {
+  body: SiteBroadcastsGetResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /workspaces/{workspaceId}/broadcasts/{broadcastId}` operation.
+ */
+export function handleSiteBroadcastsGet(response?: HandleSiteBroadcastsGetResponse | HttpResponseResolver<{
+  workspaceId: string;
+  broadcastId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<{
+    workspaceId: string;
+    broadcastId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:broadcastId`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteBroadcastsArchiveResponse = {
+  body: SiteBroadcastsArchiveResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/archive` operation.
+ */
+export function handleSiteBroadcastsArchive(response?: HandleSiteBroadcastsArchiveResponse | HttpResponseResolver<{
+  workspaceId: string;
+  broadcastId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    broadcastId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:broadcastId/archive`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteBroadcastsCancelResponse = {
+  body: SiteBroadcastsCancelResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel` operation.
+ */
+export function handleSiteBroadcastsCancel(response?: HandleSiteBroadcastsCancelResponse | HttpResponseResolver<{
+  workspaceId: string;
+  broadcastId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    broadcastId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:broadcastId/cancel`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteBroadcastsContinueResponse = {
+  body: SiteBroadcastsContinueResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/continue` operation.
+ */
+export function handleSiteBroadcastsContinue(response?: HandleSiteBroadcastsContinueResponse | HttpResponseResolver<{
+  workspaceId: string;
+  broadcastId: string;
+}, SiteBroadcastsContinueData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    broadcastId: string;
+  }, SiteBroadcastsContinueData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:broadcastId/continue`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -3844,154 +3976,22 @@ export function handleSiteBroadcastLinksList(response?: HandleSiteBroadcastLinks
   }, options);
 }
 
-export type HandleSiteBroadcastsGetResponse = {
-  body: SiteBroadcastsGetResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `GET /workspaces/{workspaceId}/broadcasts/{id}` operation.
- */
-export function handleSiteBroadcastsGet(response?: HandleSiteBroadcastsGetResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.get<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:id`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteBroadcastsArchiveResponse = {
-  body: SiteBroadcastsArchiveResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/archive` operation.
- */
-export function handleSiteBroadcastsArchive(response?: HandleSiteBroadcastsArchiveResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:id/archive`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteBroadcastsCancelResponse = {
-  body: SiteBroadcastsCancelResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/cancel` operation.
- */
-export function handleSiteBroadcastsCancel(response?: HandleSiteBroadcastsCancelResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:id/cancel`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteBroadcastsContinueResponse = {
-  body: SiteBroadcastsContinueResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/continue` operation.
- */
-export function handleSiteBroadcastsContinue(response?: HandleSiteBroadcastsContinueResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, SiteBroadcastsContinueData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, SiteBroadcastsContinueData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:id/continue`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
 export type HandleSiteBroadcastsReviewResponse = {
   body: SiteBroadcastsReviewResponses[200];
   status?: 200;
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/broadcasts/{id}/review` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review` operation.
  */
 export function handleSiteBroadcastsReview(response?: HandleSiteBroadcastsReviewResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:id/review`, info => {
+    broadcastId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:broadcastId/review`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4015,16 +4015,16 @@ export type HandleSiteBroadcastsScheduleResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/schedule` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule` operation.
  */
 export function handleSiteBroadcastsSchedule(response?: HandleSiteBroadcastsScheduleResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, SiteBroadcastsScheduleData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteBroadcastsScheduleData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:id/schedule`, info => {
+    broadcastId: string;
+  }, SiteBroadcastsScheduleData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:broadcastId/schedule`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4048,16 +4048,16 @@ export type HandleSiteBroadcastsSendResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/send` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send` operation.
  */
 export function handleSiteBroadcastsSend(response?: HandleSiteBroadcastsSendResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, SiteBroadcastsSendData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteBroadcastsSendData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:id/send`, info => {
+    broadcastId: string;
+  }, SiteBroadcastsSendData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:broadcastId/send`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4081,16 +4081,16 @@ export type HandleSiteBroadcastsUnarchiveResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive` operation.
  */
 export function handleSiteBroadcastsUnarchive(response?: HandleSiteBroadcastsUnarchiveResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  broadcastId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:id/unarchive`, info => {
+    broadcastId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/broadcasts/:broadcastId/unarchive`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4176,16 +4176,16 @@ export type HandleSiteCapturedMessagesDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/captured-messages/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/captured-messages/{capturedMessageId}` operation.
  */
 export function handleSiteCapturedMessagesDelete(response?: HandleSiteCapturedMessagesDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  capturedMessageId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/captured-messages/:id`, info => {
+    capturedMessageId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/captured-messages/:capturedMessageId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4209,16 +4209,16 @@ export type HandleSiteCapturedMessagesGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/captured-messages/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/captured-messages/{capturedMessageId}` operation.
  */
 export function handleSiteCapturedMessagesGet(response?: HandleSiteCapturedMessagesGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  capturedMessageId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/captured-messages/:id`, info => {
+    capturedMessageId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/captured-messages/:capturedMessageId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4490,16 +4490,16 @@ export type HandleSiteConnectionsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/connections/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/connections/{connectionId}` operation.
  */
 export function handleSiteConnectionsDelete(response?: HandleSiteConnectionsDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id`, info => {
+    connectionId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4523,16 +4523,16 @@ export type HandleSiteConnectionsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/connections/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/connections/{connectionId}` operation.
  */
 export function handleSiteConnectionsGet(response?: HandleSiteConnectionsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id`, info => {
+    connectionId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4556,16 +4556,16 @@ export type HandleSiteConnectionsUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/connections/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/connections/{connectionId}` operation.
  */
 export function handleSiteConnectionsUpdate(response?: HandleSiteConnectionsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, SiteConnectionsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteConnectionsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id`, info => {
+    connectionId: string;
+  }, SiteConnectionsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4589,16 +4589,16 @@ export type HandleSiteConnectionsCheckResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/check` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/check` operation.
  */
 export function handleSiteConnectionsCheck(response?: HandleSiteConnectionsCheckResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/check`, info => {
+    connectionId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/check`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4622,16 +4622,16 @@ export type HandleSiteConnectionsDependenciesResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/connections/{id}/dependencies` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies` operation.
  */
 export function handleSiteConnectionsDependencies(response?: HandleSiteConnectionsDependenciesResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/dependencies`, info => {
+    connectionId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/dependencies`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4655,16 +4655,16 @@ export type HandleSiteConnectionsListStoreOrderEventsResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/connections/{id}/order-events` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/connections/{connectionId}/order-events` operation.
  */
 export function handleSiteConnectionsListStoreOrderEvents(response?: HandleSiteConnectionsListStoreOrderEventsResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/order-events`, info => {
+    connectionId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/order-events`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4688,18 +4688,18 @@ export type HandleSiteConnectionsRetryStoreOrderEventResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry` operation.
  */
 export function handleSiteConnectionsRetryStoreOrderEvent(response?: HandleSiteConnectionsRetryStoreOrderEventResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
-  eventId: string;
+  connectionId: string;
+  orderEventId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-    eventId: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/order-events/:eventId/retry`, info => {
+    connectionId: string;
+    orderEventId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/order-events/:orderEventId/retry`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4723,16 +4723,16 @@ export type HandleSiteConnectionsGetOrderImportResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/connections/{id}/order-import` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/connections/{connectionId}/order-import` operation.
  */
 export function handleSiteConnectionsGetOrderImport(response?: HandleSiteConnectionsGetOrderImportResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/order-import`, info => {
+    connectionId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/order-import`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4756,16 +4756,16 @@ export type HandleSiteConnectionsRunOrderImportResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/order-import` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/order-import` operation.
  */
 export function handleSiteConnectionsRunOrderImport(response?: HandleSiteConnectionsRunOrderImportResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/order-import`, info => {
+    connectionId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/order-import`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4789,16 +4789,16 @@ export type HandleSiteConnectionsPreviewCustomerImportResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import` operation.
  */
 export function handleSiteConnectionsPreviewCustomerImport(response?: HandleSiteConnectionsPreviewCustomerImportResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, SiteConnectionsPreviewCustomerImportData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteConnectionsPreviewCustomerImportData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/preview-customer-import`, info => {
+    connectionId: string;
+  }, SiteConnectionsPreviewCustomerImportData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/preview-customer-import`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4822,16 +4822,16 @@ export type HandleSiteConnectionsRevokeOAuthResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/revoke-oauth` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth` operation.
  */
 export function handleSiteConnectionsRevokeOAuth(response?: HandleSiteConnectionsRevokeOAuthResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/revoke-oauth`, info => {
+    connectionId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/revoke-oauth`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4855,16 +4855,16 @@ export type HandleSiteConnectionsRunCustomerImportResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/run-customer-import` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/run-customer-import` operation.
  */
 export function handleSiteConnectionsRunCustomerImport(response?: HandleSiteConnectionsRunCustomerImportResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, SiteConnectionsRunCustomerImportData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteConnectionsRunCustomerImportData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/run-customer-import`, info => {
+    connectionId: string;
+  }, SiteConnectionsRunCustomerImportData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/run-customer-import`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4888,16 +4888,16 @@ export type HandleSiteConnectionsSenderOptionsResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/sender-options` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/sender-options` operation.
  */
 export function handleSiteConnectionsSenderOptions(response?: HandleSiteConnectionsSenderOptionsResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, SiteConnectionsSenderOptionsData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteConnectionsSenderOptionsData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/sender-options`, info => {
+    connectionId: string;
+  }, SiteConnectionsSenderOptionsData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/sender-options`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4921,16 +4921,16 @@ export type HandleSiteConnectionsSetCustomerImportResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/set-customer-import` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/set-customer-import` operation.
  */
 export function handleSiteConnectionsSetCustomerImport(response?: HandleSiteConnectionsSetCustomerImportResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, SiteConnectionsSetCustomerImportData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteConnectionsSetCustomerImportData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/set-customer-import`, info => {
+    connectionId: string;
+  }, SiteConnectionsSetCustomerImportData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/set-customer-import`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4954,16 +4954,16 @@ export type HandleSiteConnectionsSetOrderSubscriptionResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/set-order-subscription` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription` operation.
  */
 export function handleSiteConnectionsSetOrderSubscription(response?: HandleSiteConnectionsSetOrderSubscriptionResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, SiteConnectionsSetOrderSubscriptionData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteConnectionsSetOrderSubscriptionData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/set-order-subscription`, info => {
+    connectionId: string;
+  }, SiteConnectionsSetOrderSubscriptionData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/set-order-subscription`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -4987,16 +4987,16 @@ export type HandleSiteConnectionsSetPauseResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/set-pause` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/set-pause` operation.
  */
 export function handleSiteConnectionsSetPause(response?: HandleSiteConnectionsSetPauseResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  connectionId: string;
 }, SiteConnectionsSetPauseData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteConnectionsSetPauseData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:id/set-pause`, info => {
+    connectionId: string;
+  }, SiteConnectionsSetPauseData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/connections/:connectionId/set-pause`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -5528,6 +5528,105 @@ export function handleSiteContactsLookup(response?: HandleSiteContactsLookupResp
   }, options);
 }
 
+export type HandleSiteContactsDeleteResponse = {
+  body: SiteContactsDeleteResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `DELETE /workspaces/{workspaceId}/contacts/{contactId}` operation.
+ */
+export function handleSiteContactsDelete(response?: HandleSiteContactsDeleteResponse | HttpResponseResolver<{
+  workspaceId: string;
+  contactId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.delete<{
+    workspaceId: string;
+    contactId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:contactId`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteContactsGetResponse = {
+  body: SiteContactsGetResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /workspaces/{workspaceId}/contacts/{contactId}` operation.
+ */
+export function handleSiteContactsGet(response?: HandleSiteContactsGetResponse | HttpResponseResolver<{
+  workspaceId: string;
+  contactId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<{
+    workspaceId: string;
+    contactId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:contactId`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteContactsUpdateResponse = {
+  body: SiteContactsUpdateResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `PUT /workspaces/{workspaceId}/contacts/{contactId}` operation.
+ */
+export function handleSiteContactsUpdate(response?: HandleSiteContactsUpdateResponse | HttpResponseResolver<{
+  workspaceId: string;
+  contactId: string;
+}, SiteContactsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.put<{
+    workspaceId: string;
+    contactId: string;
+  }, SiteContactsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:contactId`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
 export type HandleSiteTelegramListBindingsResponse = {
   body: SiteTelegramListBindingsResponses[200];
   status?: 200;
@@ -5805,18 +5904,18 @@ export type HandleSiteTagsRemoveResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{name}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}` operation.
  */
 export function handleSiteTagsRemove(response?: HandleSiteTagsRemoveResponse | HttpResponseResolver<{
   workspaceId: string;
   contactId: string;
-  name: string;
+  tagId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
     contactId: string;
-    name: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:contactId/tags/:name`, info => {
+    tagId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:contactId/tags/:tagId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -5850,105 +5949,6 @@ export function handleSiteTelegramIssueStartLink(response?: HandleSiteTelegramIs
     workspaceId: string;
     contactId: string;
   }, SiteTelegramIssueStartLinkData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:contactId/telegram-start-links`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteContactsDeleteResponse = {
-  body: SiteContactsDeleteResponses[204];
-  status?: 204;
-};
-
-/**
- * Handler for the `DELETE /workspaces/{workspaceId}/contacts/{id}` operation.
- */
-export function handleSiteContactsDelete(response?: HandleSiteContactsDeleteResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.delete<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:id`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return new HttpResponse(body, { status: response?.status ?? 204 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteContactsGetResponse = {
-  body: SiteContactsGetResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `GET /workspaces/{workspaceId}/contacts/{id}` operation.
- */
-export function handleSiteContactsGet(response?: HandleSiteContactsGetResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.get<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:id`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteContactsUpdateResponse = {
-  body: SiteContactsUpdateResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `PUT /workspaces/{workspaceId}/contacts/{id}` operation.
- */
-export function handleSiteContactsUpdate(response?: HandleSiteContactsUpdateResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, SiteContactsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.put<{
-    workspaceId: string;
-    id: string;
-  }, SiteContactsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/contacts/:id`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -6096,16 +6096,16 @@ export type HandleSiteCustomFieldsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/custom-fields/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/custom-fields/{customFieldId}` operation.
  */
 export function handleSiteCustomFieldsGet(response?: HandleSiteCustomFieldsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  customFieldId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/custom-fields/:id`, info => {
+    customFieldId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/custom-fields/:customFieldId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -6129,16 +6129,16 @@ export type HandleSiteCustomFieldsUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/custom-fields/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/custom-fields/{customFieldId}` operation.
  */
 export function handleSiteCustomFieldsUpdate(response?: HandleSiteCustomFieldsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  customFieldId: string;
 }, SiteCustomFieldsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteCustomFieldsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/custom-fields/:id`, info => {
+    customFieldId: string;
+  }, SiteCustomFieldsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/custom-fields/:customFieldId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -6162,16 +6162,16 @@ export type HandleSiteCustomFieldsUnreadCountResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/custom-fields/{id}/unread-count` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count` operation.
  */
 export function handleSiteCustomFieldsUnreadCount(response?: HandleSiteCustomFieldsUnreadCountResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  customFieldId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/custom-fields/:id/unread-count`, info => {
+    customFieldId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/custom-fields/:customFieldId/unread-count`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7105,16 +7105,16 @@ export type HandleSiteIntegrationsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/integrations/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/integrations/{integrationId}` operation.
  */
 export function handleSiteIntegrationsDelete(response?: HandleSiteIntegrationsDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  integrationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:id`, info => {
+    integrationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:integrationId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7138,16 +7138,16 @@ export type HandleSiteIntegrationsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/integrations/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/integrations/{integrationId}` operation.
  */
 export function handleSiteIntegrationsGet(response?: HandleSiteIntegrationsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  integrationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:id`, info => {
+    integrationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:integrationId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7171,16 +7171,16 @@ export type HandleSiteIntegrationsUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/integrations/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/integrations/{integrationId}` operation.
  */
 export function handleSiteIntegrationsUpdate(response?: HandleSiteIntegrationsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  integrationId: string;
 }, SiteIntegrationsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteIntegrationsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:id`, info => {
+    integrationId: string;
+  }, SiteIntegrationsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:integrationId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7204,16 +7204,16 @@ export type HandleSiteIntegrationsSaveCredentialsResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/integrations/{id}/credentials` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/integrations/{integrationId}/credentials` operation.
  */
 export function handleSiteIntegrationsSaveCredentials(response?: HandleSiteIntegrationsSaveCredentialsResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  integrationId: string;
 }, SiteIntegrationsSaveCredentialsData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteIntegrationsSaveCredentialsData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:id/credentials`, info => {
+    integrationId: string;
+  }, SiteIntegrationsSaveCredentialsData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:integrationId/credentials`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7237,16 +7237,16 @@ export type HandleSiteIntegrationsRegenerateKeyResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key` operation.
  */
 export function handleSiteIntegrationsRegenerateKey(response?: HandleSiteIntegrationsRegenerateKeyResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  integrationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:id/regenerate-key`, info => {
+    integrationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:integrationId/regenerate-key`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7270,16 +7270,16 @@ export type HandleSiteIntegrationsTestSendResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/integrations/{id}/test-send` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/integrations/{integrationId}/test-send` operation.
  */
 export function handleSiteIntegrationsTestSend(response?: HandleSiteIntegrationsTestSendResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  integrationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:id/test-send`, info => {
+    integrationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/integrations/:integrationId/test-send`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7365,16 +7365,16 @@ export type HandleSiteInvitationsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/invitations/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/invitations/{invitationId}` operation.
  */
 export function handleSiteInvitationsDelete(response?: HandleSiteInvitationsDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  invitationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/invitations/:id`, info => {
+    invitationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/invitations/:invitationId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7398,16 +7398,16 @@ export type HandleSiteInvitationsResendResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/invitations/{id}/resend` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/invitations/{invitationId}/resend` operation.
  */
 export function handleSiteInvitationsResend(response?: HandleSiteInvitationsResendResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  invitationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/invitations/:id/resend`, info => {
+    invitationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/invitations/:invitationId/resend`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7493,16 +7493,16 @@ export type HandleSiteJoinDomainsRemoveResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/join-domains/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/join-domains/{joinDomainId}` operation.
  */
 export function handleSiteJoinDomainsRemove(response?: HandleSiteJoinDomainsRemoveResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  joinDomainId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/join-domains/:id`, info => {
+    joinDomainId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/join-domains/:joinDomainId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7526,16 +7526,16 @@ export type HandleSiteJoinDomainsVerifyResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/join-domains/{id}/verify` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/join-domains/{joinDomainId}/verify` operation.
  */
 export function handleSiteJoinDomainsVerify(response?: HandleSiteJoinDomainsVerifyResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  joinDomainId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/join-domains/:id/verify`, info => {
+    joinDomainId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/join-domains/:joinDomainId/verify`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7776,16 +7776,16 @@ export type HandleSiteMembershipsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/memberships/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/memberships/{membershipId}` operation.
  */
 export function handleSiteMembershipsDelete(response?: HandleSiteMembershipsDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  membershipId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/memberships/:id`, info => {
+    membershipId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/memberships/:membershipId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7809,16 +7809,16 @@ export type HandleSiteMembershipsUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/memberships/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/memberships/{membershipId}` operation.
  */
 export function handleSiteMembershipsUpdate(response?: HandleSiteMembershipsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  membershipId: string;
 }, SiteMembershipsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteMembershipsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/memberships/:id`, info => {
+    membershipId: string;
+  }, SiteMembershipsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/memberships/:membershipId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7842,16 +7842,16 @@ export type HandleSiteMembershipsDeactivateResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/memberships/{id}/deactivate` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/memberships/{membershipId}/deactivate` operation.
  */
 export function handleSiteMembershipsDeactivate(response?: HandleSiteMembershipsDeactivateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  membershipId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/memberships/:id/deactivate`, info => {
+    membershipId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/memberships/:membershipId/deactivate`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7875,16 +7875,16 @@ export type HandleSiteMembershipsReactivateResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/memberships/{id}/reactivate` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/memberships/{membershipId}/reactivate` operation.
  */
 export function handleSiteMembershipsReactivate(response?: HandleSiteMembershipsReactivateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  membershipId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/memberships/:id/reactivate`, info => {
+    membershipId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/memberships/:membershipId/reactivate`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -7908,16 +7908,16 @@ export type HandleSiteMembershipsResetSecondFactorResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor` operation.
  */
 export function handleSiteMembershipsResetSecondFactor(response?: HandleSiteMembershipsResetSecondFactorResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  membershipId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/memberships/:id/reset-second-factor`, info => {
+    membershipId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/memberships/:membershipId/reset-second-factor`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8003,16 +8003,16 @@ export type HandleSiteOnsiteFormsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}` operation.
  */
 export function handleSiteOnsiteFormsGet(response?: HandleSiteOnsiteFormsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  onsiteFormId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:id`, info => {
+    onsiteFormId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:onsiteFormId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8036,16 +8036,16 @@ export type HandleSiteOnsiteFormsUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/onsite-forms/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}` operation.
  */
 export function handleSiteOnsiteFormsUpdate(response?: HandleSiteOnsiteFormsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  onsiteFormId: string;
 }, SiteOnsiteFormsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteOnsiteFormsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:id`, info => {
+    onsiteFormId: string;
+  }, SiteOnsiteFormsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:onsiteFormId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8069,16 +8069,16 @@ export type HandleSiteOnsiteFormsArchiveResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/archive` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive` operation.
  */
 export function handleSiteOnsiteFormsArchive(response?: HandleSiteOnsiteFormsArchiveResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  onsiteFormId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:id/archive`, info => {
+    onsiteFormId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:onsiteFormId/archive`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8102,16 +8102,16 @@ export type HandleSiteOnsiteFormsDeactivateResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/deactivate` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate` operation.
  */
 export function handleSiteOnsiteFormsDeactivate(response?: HandleSiteOnsiteFormsDeactivateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  onsiteFormId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:id/deactivate`, info => {
+    onsiteFormId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:onsiteFormId/deactivate`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8135,16 +8135,16 @@ export type HandleSiteOnsiteFormsPreviewResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/preview` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview` operation.
  */
 export function handleSiteOnsiteFormsPreview(response?: HandleSiteOnsiteFormsPreviewResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  onsiteFormId: string;
 }, SiteOnsiteFormsPreviewData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteOnsiteFormsPreviewData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:id/preview`, info => {
+    onsiteFormId: string;
+  }, SiteOnsiteFormsPreviewData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:onsiteFormId/preview`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8168,16 +8168,16 @@ export type HandleSiteOnsiteFormsPublishResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/publish` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish` operation.
  */
 export function handleSiteOnsiteFormsPublish(response?: HandleSiteOnsiteFormsPublishResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  onsiteFormId: string;
 }, SiteOnsiteFormsPublishData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteOnsiteFormsPublishData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:id/publish`, info => {
+    onsiteFormId: string;
+  }, SiteOnsiteFormsPublishData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:onsiteFormId/publish`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8201,16 +8201,16 @@ export type HandleSiteOnsiteFormReportsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{id}/report` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report` operation.
  */
 export function handleSiteOnsiteFormReportsGet(response?: HandleSiteOnsiteFormReportsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  onsiteFormId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:id/report`, info => {
+    onsiteFormId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:onsiteFormId/report`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8234,16 +8234,16 @@ export type HandleSiteOnsiteFormsRevertResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/revert` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert` operation.
  */
 export function handleSiteOnsiteFormsRevert(response?: HandleSiteOnsiteFormsRevertResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  onsiteFormId: string;
 }, SiteOnsiteFormsRevertData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteOnsiteFormsRevertData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:id/revert`, info => {
+    onsiteFormId: string;
+  }, SiteOnsiteFormsRevertData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:onsiteFormId/revert`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8267,16 +8267,16 @@ export type HandleSiteOnsiteFormsReviewResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{id}/review` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review` operation.
  */
 export function handleSiteOnsiteFormsReview(response?: HandleSiteOnsiteFormsReviewResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  onsiteFormId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:id/review`, info => {
+    onsiteFormId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:onsiteFormId/review`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8300,16 +8300,16 @@ export type HandleSiteOnsiteFormsUnarchiveResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/unarchive` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive` operation.
  */
 export function handleSiteOnsiteFormsUnarchive(response?: HandleSiteOnsiteFormsUnarchiveResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  onsiteFormId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:id/unarchive`, info => {
+    onsiteFormId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/onsite-forms/:onsiteFormId/unarchive`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8426,16 +8426,16 @@ export type HandleSitePersonalTokensDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/personal-tokens/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/personal-tokens/{personalTokenId}` operation.
  */
 export function handleSitePersonalTokensDelete(response?: HandleSitePersonalTokensDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  personalTokenId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/personal-tokens/:id`, info => {
+    personalTokenId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/personal-tokens/:personalTokenId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8647,16 +8647,16 @@ export type HandleSiteRulesDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/rules/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/rules/{ruleId}` operation.
  */
 export function handleSiteRulesDelete(response?: HandleSiteRulesDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  ruleId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:id`, info => {
+    ruleId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:ruleId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8680,16 +8680,16 @@ export type HandleSiteRulesGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/rules/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/rules/{ruleId}` operation.
  */
 export function handleSiteRulesGet(response?: HandleSiteRulesGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  ruleId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:id`, info => {
+    ruleId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:ruleId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8713,16 +8713,16 @@ export type HandleSiteRulesUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/rules/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/rules/{ruleId}` operation.
  */
 export function handleSiteRulesUpdate(response?: HandleSiteRulesUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  ruleId: string;
 }, SiteRulesUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteRulesUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:id`, info => {
+    ruleId: string;
+  }, SiteRulesUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:ruleId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8746,16 +8746,16 @@ export type HandleSiteRulesDeactivateResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/rules/{id}/deactivate` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/rules/{ruleId}/deactivate` operation.
  */
 export function handleSiteRulesDeactivate(response?: HandleSiteRulesDeactivateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  ruleId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:id/deactivate`, info => {
+    ruleId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:ruleId/deactivate`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8779,115 +8779,16 @@ export type HandleSiteRulesDryRunResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/rules/{id}/dry-run` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/rules/{ruleId}/dry-run` operation.
  */
 export function handleSiteRulesDryRun(response?: HandleSiteRulesDryRunResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  ruleId: string;
 }, SiteRulesDryRunData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteRulesDryRunData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:id/dry-run`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteRulesPublishResponse = {
-  body: SiteRulesPublishResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/rules/{id}/publish` operation.
- */
-export function handleSiteRulesPublish(response?: HandleSiteRulesPublishResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, SiteRulesPublishData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, SiteRulesPublishData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:id/publish`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteRulesRevertResponse = {
-  body: SiteRulesRevertResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/rules/{id}/revert` operation.
- */
-export function handleSiteRulesRevert(response?: HandleSiteRulesRevertResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:id/revert`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteRulesReviewResponse = {
-  body: SiteRulesReviewResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `GET /workspaces/{workspaceId}/rules/{id}/review` operation.
- */
-export function handleSiteRulesReview(response?: HandleSiteRulesReviewResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.get<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:id/review`, info => {
+    ruleId: string;
+  }, SiteRulesDryRunData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:ruleId/dry-run`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -8921,6 +8822,105 @@ export function handleSiteRuleFiringsList(response?: HandleSiteRuleFiringsListRe
     workspaceId: string;
     ruleId: string;
   }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:ruleId/firings`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteRulesPublishResponse = {
+  body: SiteRulesPublishResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/rules/{ruleId}/publish` operation.
+ */
+export function handleSiteRulesPublish(response?: HandleSiteRulesPublishResponse | HttpResponseResolver<{
+  workspaceId: string;
+  ruleId: string;
+}, SiteRulesPublishData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    ruleId: string;
+  }, SiteRulesPublishData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:ruleId/publish`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteRulesRevertResponse = {
+  body: SiteRulesRevertResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/rules/{ruleId}/revert` operation.
+ */
+export function handleSiteRulesRevert(response?: HandleSiteRulesRevertResponse | HttpResponseResolver<{
+  workspaceId: string;
+  ruleId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    ruleId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:ruleId/revert`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteRulesReviewResponse = {
+  body: SiteRulesReviewResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /workspaces/{workspaceId}/rules/{ruleId}/review` operation.
+ */
+export function handleSiteRulesReview(response?: HandleSiteRulesReviewResponse | HttpResponseResolver<{
+  workspaceId: string;
+  ruleId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<{
+    workspaceId: string;
+    ruleId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/rules/:ruleId/review`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -9099,16 +9099,16 @@ export type HandleSiteSegmentsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/segments/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/segments/{segmentId}` operation.
  */
 export function handleSiteSegmentsGet(response?: HandleSiteSegmentsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  segmentId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/segments/:id`, info => {
+    segmentId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/segments/:segmentId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -9132,16 +9132,16 @@ export type HandleSiteSegmentsUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/segments/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/segments/{segmentId}` operation.
  */
 export function handleSiteSegmentsUpdate(response?: HandleSiteSegmentsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  segmentId: string;
 }, SiteSegmentsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteSegmentsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/segments/:id`, info => {
+    segmentId: string;
+  }, SiteSegmentsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/segments/:segmentId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -9165,49 +9165,16 @@ export type HandleSiteSegmentsArchiveResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/segments/{id}/archive` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/segments/{segmentId}/archive` operation.
  */
 export function handleSiteSegmentsArchive(response?: HandleSiteSegmentsArchiveResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  segmentId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/segments/:id/archive`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleSiteSegmentsUnarchiveResponse = {
-  body: SiteSegmentsUnarchiveResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /workspaces/{workspaceId}/segments/{id}/unarchive` operation.
- */
-export function handleSiteSegmentsUnarchive(response?: HandleSiteSegmentsUnarchiveResponse | HttpResponseResolver<{
-  workspaceId: string;
-  id: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<{
-    workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/segments/:id/unarchive`, info => {
+    segmentId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/segments/:segmentId/archive`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -9342,6 +9309,39 @@ export function handleSiteSegmentErasureOperationsStop(response?: HandleSiteSegm
     segmentId: string;
     erasureId: string;
   }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/segments/:segmentId/erasure/:erasureId/stop`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleSiteSegmentsUnarchiveResponse = {
+  body: SiteSegmentsUnarchiveResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /workspaces/{workspaceId}/segments/{segmentId}/unarchive` operation.
+ */
+export function handleSiteSegmentsUnarchive(response?: HandleSiteSegmentsUnarchiveResponse | HttpResponseResolver<{
+  workspaceId: string;
+  segmentId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    workspaceId: string;
+    segmentId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/segments/:segmentId/unarchive`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -9528,16 +9528,16 @@ export type HandleSiteSendingDomainsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/sending-domains/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/sending-domains/{sendingDomainId}` operation.
  */
 export function handleSiteSendingDomainsDelete(response?: HandleSiteSendingDomainsDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  sendingDomainId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/sending-domains/:id`, info => {
+    sendingDomainId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/sending-domains/:sendingDomainId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -9561,16 +9561,16 @@ export type HandleSiteSendingDomainsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/sending-domains/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/sending-domains/{sendingDomainId}` operation.
  */
 export function handleSiteSendingDomainsGet(response?: HandleSiteSendingDomainsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  sendingDomainId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/sending-domains/:id`, info => {
+    sendingDomainId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/sending-domains/:sendingDomainId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -9594,16 +9594,16 @@ export type HandleSiteSendingDomainsUpdateResponse = {
 };
 
 /**
- * Handler for the `PATCH /workspaces/{workspaceId}/sending-domains/{id}` operation.
+ * Handler for the `PATCH /workspaces/{workspaceId}/sending-domains/{sendingDomainId}` operation.
  */
 export function handleSiteSendingDomainsUpdate(response?: HandleSiteSendingDomainsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  sendingDomainId: string;
 }, SiteSendingDomainsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.patch<{
     workspaceId: string;
-    id: string;
-  }, SiteSendingDomainsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/sending-domains/:id`, info => {
+    sendingDomainId: string;
+  }, SiteSendingDomainsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/sending-domains/:sendingDomainId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -9627,16 +9627,16 @@ export type HandleSiteSendingDomainsVerifyResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/sending-domains/{id}/verify` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify` operation.
  */
 export function handleSiteSendingDomainsVerify(response?: HandleSiteSendingDomainsVerifyResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  sendingDomainId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/sending-domains/:id/verify`, info => {
+    sendingDomainId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/sending-domains/:sendingDomainId/verify`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -9877,16 +9877,16 @@ export type HandleSiteSuppressionsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/suppressions/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/suppressions/{suppressionId}` operation.
  */
 export function handleSiteSuppressionsDelete(response?: HandleSiteSuppressionsDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  suppressionId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/suppressions/:id`, info => {
+    suppressionId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/suppressions/:suppressionId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -9941,16 +9941,16 @@ export type HandleSiteTagsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/tags/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/tags/{tagId}` operation.
  */
 export function handleSiteTagsDelete(response?: HandleSiteTagsDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  tagId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/tags/:id`, info => {
+    tagId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/tags/:tagId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10067,16 +10067,16 @@ export type HandleSiteTemplatesDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/templates/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/templates/{templateId}` operation.
  */
 export function handleSiteTemplatesDelete(response?: HandleSiteTemplatesDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  templateId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/templates/:id`, info => {
+    templateId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/templates/:templateId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10100,16 +10100,16 @@ export type HandleSiteTemplatesGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/templates/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/templates/{templateId}` operation.
  */
 export function handleSiteTemplatesGet(response?: HandleSiteTemplatesGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  templateId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/templates/:id`, info => {
+    templateId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/templates/:templateId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10133,16 +10133,16 @@ export type HandleSiteTemplatesUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/templates/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/templates/{templateId}` operation.
  */
 export function handleSiteTemplatesUpdate(response?: HandleSiteTemplatesUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  templateId: string;
 }, SiteTemplatesUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteTemplatesUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/templates/:id`, info => {
+    templateId: string;
+  }, SiteTemplatesUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/templates/:templateId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10259,16 +10259,16 @@ export type HandleSiteTokensDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/tokens/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/tokens/{tokenId}` operation.
  */
 export function handleSiteTokensDelete(response?: HandleSiteTokensDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  tokenId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/tokens/:id`, info => {
+    tokenId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/tokens/:tokenId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10292,16 +10292,16 @@ export type HandleSiteTokensUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/tokens/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/tokens/{tokenId}` operation.
  */
 export function handleSiteTokensUpdate(response?: HandleSiteTokensUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  tokenId: string;
 }, SiteTokensUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteTokensUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/tokens/:id`, info => {
+    tokenId: string;
+  }, SiteTokensUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/tokens/:tokenId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10387,16 +10387,16 @@ export type HandleSiteTopicsGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/topics/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/topics/{topicId}` operation.
  */
 export function handleSiteTopicsGet(response?: HandleSiteTopicsGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  topicId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/topics/:id`, info => {
+    topicId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/topics/:topicId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10420,16 +10420,16 @@ export type HandleSiteTopicsUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/topics/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/topics/{topicId}` operation.
  */
 export function handleSiteTopicsUpdate(response?: HandleSiteTopicsUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  topicId: string;
 }, SiteTopicsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteTopicsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/topics/:id`, info => {
+    topicId: string;
+  }, SiteTopicsUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/topics/:topicId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10453,16 +10453,16 @@ export type HandleSiteTopicsArchiveResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/topics/{id}/archive` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/topics/{topicId}/archive` operation.
  */
 export function handleSiteTopicsArchive(response?: HandleSiteTopicsArchiveResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  topicId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/topics/:id/archive`, info => {
+    topicId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/topics/:topicId/archive`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10486,16 +10486,16 @@ export type HandleSiteTopicsUnarchiveResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/topics/{id}/unarchive` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/topics/{topicId}/unarchive` operation.
  */
 export function handleSiteTopicsUnarchive(response?: HandleSiteTopicsUnarchiveResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  topicId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/topics/:id/unarchive`, info => {
+    topicId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/topics/:topicId/unarchive`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10612,16 +10612,16 @@ export type HandleSiteTrackingDomainsRemoveResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/tracking-domains/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}` operation.
  */
 export function handleSiteTrackingDomainsRemove(response?: HandleSiteTrackingDomainsRemoveResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  trackingDomainId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/tracking-domains/:id`, info => {
+    trackingDomainId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/tracking-domains/:trackingDomainId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10645,16 +10645,16 @@ export type HandleSiteTrackingDomainsVerifyResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/tracking-domains/{id}/verify` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify` operation.
  */
 export function handleSiteTrackingDomainsVerify(response?: HandleSiteTrackingDomainsVerifyResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  trackingDomainId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/tracking-domains/:id/verify`, info => {
+    trackingDomainId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/tracking-domains/:trackingDomainId/verify`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10771,16 +10771,16 @@ export type HandleSiteWebhooksDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/webhooks/{id}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/webhooks/{webhookId}` operation.
  */
 export function handleSiteWebhooksDelete(response?: HandleSiteWebhooksDeleteResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  webhookId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/webhooks/:id`, info => {
+    webhookId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/webhooks/:webhookId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10804,16 +10804,16 @@ export type HandleSiteWebhooksGetResponse = {
 };
 
 /**
- * Handler for the `GET /workspaces/{workspaceId}/webhooks/{id}` operation.
+ * Handler for the `GET /workspaces/{workspaceId}/webhooks/{webhookId}` operation.
  */
 export function handleSiteWebhooksGet(response?: HandleSiteWebhooksGetResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  webhookId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/webhooks/:id`, info => {
+    webhookId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/webhooks/:webhookId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10837,16 +10837,16 @@ export type HandleSiteWebhooksUpdateResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/webhooks/{id}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/webhooks/{webhookId}` operation.
  */
 export function handleSiteWebhooksUpdate(response?: HandleSiteWebhooksUpdateResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  webhookId: string;
 }, SiteWebhooksUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    id: string;
-  }, SiteWebhooksUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/webhooks/:id`, info => {
+    webhookId: string;
+  }, SiteWebhooksUpdateData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/webhooks/:webhookId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10870,16 +10870,16 @@ export type HandleSiteWebhooksRegenerateSecretResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/webhooks/{id}/regenerate-secret` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret` operation.
  */
 export function handleSiteWebhooksRegenerateSecret(response?: HandleSiteWebhooksRegenerateSecretResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  webhookId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/webhooks/:id/regenerate-secret`, info => {
+    webhookId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/webhooks/:webhookId/regenerate-secret`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -10903,16 +10903,16 @@ export type HandleSiteWebhooksTestResponse = {
 };
 
 /**
- * Handler for the `POST /workspaces/{workspaceId}/webhooks/{id}/test` operation.
+ * Handler for the `POST /workspaces/{workspaceId}/webhooks/{webhookId}/test` operation.
  */
 export function handleSiteWebhooksTest(response?: HandleSiteWebhooksTestResponse | HttpResponseResolver<{
   workspaceId: string;
-  id: string;
+  webhookId: string;
 }, SiteWebhooksTestData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
     workspaceId: string;
-    id: string;
-  }, SiteWebhooksTestData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/webhooks/:id/test`, info => {
+    webhookId: string;
+  }, SiteWebhooksTestData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/webhooks/:webhookId/test`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -11072,7 +11072,7 @@ export type MswHandlerFactories = {
    */
   siteIdentitiesLink: typeof handleSiteIdentitiesLink;
   /**
-   * Handler for the `DELETE /me/identities/{id}` operation.
+   * Handler for the `DELETE /me/identities/{identityId}` operation.
    */
   siteIdentitiesUnlink: typeof handleSiteIdentitiesUnlink;
   /**
@@ -11104,11 +11104,11 @@ export type MswHandlerFactories = {
    */
   sitePasskeysFinishRegistration: typeof handleSitePasskeysFinishRegistration;
   /**
-   * Handler for the `DELETE /me/passkeys/{id}` operation.
+   * Handler for the `DELETE /me/passkeys/{passkeyId}` operation.
    */
   sitePasskeysRemove: typeof handleSitePasskeysRemove;
   /**
-   * Handler for the `PATCH /me/passkeys/{id}` operation.
+   * Handler for the `PATCH /me/passkeys/{passkeyId}` operation.
    */
   sitePasskeysRename: typeof handleSitePasskeysRename;
   /**
@@ -11204,7 +11204,7 @@ export type MswHandlerFactories = {
    */
   siteWorkspacesListDeleted: typeof handleSiteWorkspacesListDeleted;
   /**
-   * Handler for the `POST /workspaces/deleted/{id}/restore` operation.
+   * Handler for the `POST /workspaces/deleted/{deletedWorkspaceId}/restore` operation.
    */
   siteWorkspacesRestore: typeof handleSiteWorkspacesRestore;
   /**
@@ -11224,7 +11224,7 @@ export type MswHandlerFactories = {
    */
   siteAgentConnectionsList: typeof handleSiteAgentConnectionsList;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/agent-connections/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/agent-connections/{agentConnectionId}` operation.
    */
   siteAgentConnectionsDelete: typeof handleSiteAgentConnectionsDelete;
   /**
@@ -11324,6 +11324,22 @@ export type MswHandlerFactories = {
    */
   siteAutomationsUnknownPath: typeof handleSiteAutomationsUnknownPath;
   /**
+   * Handler for the `GET /workspaces/{workspaceId}/automations/{automationId}` operation.
+   */
+  siteAutomationsGet: typeof handleSiteAutomationsGet;
+  /**
+   * Handler for the `PUT /workspaces/{workspaceId}/automations/{automationId}` operation.
+   */
+  siteAutomationsUpdate: typeof handleSiteAutomationsUpdate;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/archive` operation.
+   */
+  siteAutomationsArchive: typeof handleSiteAutomationsArchive;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/deactivate` operation.
+   */
+  siteAutomationsDeactivate: typeof handleSiteAutomationsDeactivate;
+  /**
    * Handler for the `GET /workspaces/{workspaceId}/automations/{automationId}/enrollments` operation.
    */
   siteEnrollmentsList: typeof handleSiteEnrollmentsList;
@@ -11332,47 +11348,31 @@ export type MswHandlerFactories = {
    */
   siteEnrollmentsGet: typeof handleSiteEnrollmentsGet;
   /**
+   * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/path-preview` operation.
+   */
+  siteAutomationPathPreviewsPreview: typeof handleSiteAutomationPathPreviewsPreview;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/publish` operation.
+   */
+  siteAutomationsPublish: typeof handleSiteAutomationsPublish;
+  /**
    * Handler for the `GET /workspaces/{workspaceId}/automations/{automationId}/report` operation.
    */
   siteAutomationReportsGet: typeof handleSiteAutomationReportsGet;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/revert` operation.
+   */
+  siteAutomationsRevert: typeof handleSiteAutomationsRevert;
+  /**
+   * Handler for the `GET /workspaces/{workspaceId}/automations/{automationId}/review` operation.
+   */
+  siteAutomationsReview: typeof handleSiteAutomationsReview;
   /**
    * Handler for the `GET /workspaces/{workspaceId}/automations/{automationId}/skipped-entries` operation.
    */
   siteSkippedEntriesList: typeof handleSiteSkippedEntriesList;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/automations/{id}` operation.
-   */
-  siteAutomationsGet: typeof handleSiteAutomationsGet;
-  /**
-   * Handler for the `PUT /workspaces/{workspaceId}/automations/{id}` operation.
-   */
-  siteAutomationsUpdate: typeof handleSiteAutomationsUpdate;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/archive` operation.
-   */
-  siteAutomationsArchive: typeof handleSiteAutomationsArchive;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/deactivate` operation.
-   */
-  siteAutomationsDeactivate: typeof handleSiteAutomationsDeactivate;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/path-preview` operation.
-   */
-  siteAutomationPathPreviewsPreview: typeof handleSiteAutomationPathPreviewsPreview;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/publish` operation.
-   */
-  siteAutomationsPublish: typeof handleSiteAutomationsPublish;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/revert` operation.
-   */
-  siteAutomationsRevert: typeof handleSiteAutomationsRevert;
-  /**
-   * Handler for the `GET /workspaces/{workspaceId}/automations/{id}/review` operation.
-   */
-  siteAutomationsReview: typeof handleSiteAutomationsReview;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/automations/{id}/unarchive` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/automations/{automationId}/unarchive` operation.
    */
   siteAutomationsUnarchive: typeof handleSiteAutomationsUnarchive;
   /**
@@ -11396,15 +11396,15 @@ export type MswHandlerFactories = {
    */
   siteEmailBroadcastsCreate: typeof handleSiteEmailBroadcastsCreate;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/broadcasts/email/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/broadcasts/email/{broadcastId}` operation.
    */
   siteEmailBroadcastsGet: typeof handleSiteEmailBroadcastsGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/email/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/email/{broadcastId}` operation.
    */
   siteEmailBroadcastsUpdate: typeof handleSiteEmailBroadcastsUpdate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send` operation.
    */
   siteEmailBroadcastsTestSend: typeof handleSiteEmailBroadcastsTestSend;
   /**
@@ -11416,15 +11416,15 @@ export type MswHandlerFactories = {
    */
   siteSmsBroadcastsCreate: typeof handleSiteSmsBroadcastsCreate;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/broadcasts/sms/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}` operation.
    */
   siteSmsBroadcastsGet: typeof handleSiteSmsBroadcastsGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/sms/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}` operation.
    */
   siteSmsBroadcastsUpdate: typeof handleSiteSmsBroadcastsUpdate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send` operation.
    */
   siteSmsBroadcastsTestSend: typeof handleSiteSmsBroadcastsTestSend;
   /**
@@ -11432,47 +11432,47 @@ export type MswHandlerFactories = {
    */
   siteTelegramBroadcastsCreate: typeof handleSiteTelegramBroadcastsCreate;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/broadcasts/telegram/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}` operation.
    */
   siteTelegramBroadcastsGet: typeof handleSiteTelegramBroadcastsGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}` operation.
    */
   siteTelegramBroadcastsUpdate: typeof handleSiteTelegramBroadcastsUpdate;
+  /**
+   * Handler for the `GET /workspaces/{workspaceId}/broadcasts/{broadcastId}` operation.
+   */
+  siteBroadcastsGet: typeof handleSiteBroadcastsGet;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/archive` operation.
+   */
+  siteBroadcastsArchive: typeof handleSiteBroadcastsArchive;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel` operation.
+   */
+  siteBroadcastsCancel: typeof handleSiteBroadcastsCancel;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/continue` operation.
+   */
+  siteBroadcastsContinue: typeof handleSiteBroadcastsContinue;
   /**
    * Handler for the `GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/links` operation.
    */
   siteBroadcastLinksList: typeof handleSiteBroadcastLinksList;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/broadcasts/{id}` operation.
-   */
-  siteBroadcastsGet: typeof handleSiteBroadcastsGet;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/archive` operation.
-   */
-  siteBroadcastsArchive: typeof handleSiteBroadcastsArchive;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/cancel` operation.
-   */
-  siteBroadcastsCancel: typeof handleSiteBroadcastsCancel;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/continue` operation.
-   */
-  siteBroadcastsContinue: typeof handleSiteBroadcastsContinue;
-  /**
-   * Handler for the `GET /workspaces/{workspaceId}/broadcasts/{id}/review` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review` operation.
    */
   siteBroadcastsReview: typeof handleSiteBroadcastsReview;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/schedule` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule` operation.
    */
   siteBroadcastsSchedule: typeof handleSiteBroadcastsSchedule;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/send` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send` operation.
    */
   siteBroadcastsSend: typeof handleSiteBroadcastsSend;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive` operation.
    */
   siteBroadcastsUnarchive: typeof handleSiteBroadcastsUnarchive;
   /**
@@ -11484,11 +11484,11 @@ export type MswHandlerFactories = {
    */
   siteCapturedMessagesDeleteAll: typeof handleSiteCapturedMessagesDeleteAll;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/captured-messages/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/captured-messages/{capturedMessageId}` operation.
    */
   siteCapturedMessagesDelete: typeof handleSiteCapturedMessagesDelete;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/captured-messages/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/captured-messages/{capturedMessageId}` operation.
    */
   siteCapturedMessagesGet: typeof handleSiteCapturedMessagesGet;
   /**
@@ -11524,67 +11524,67 @@ export type MswHandlerFactories = {
    */
   siteConnectionsCreate: typeof handleSiteConnectionsCreate;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/connections/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/connections/{connectionId}` operation.
    */
   siteConnectionsDelete: typeof handleSiteConnectionsDelete;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/connections/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/connections/{connectionId}` operation.
    */
   siteConnectionsGet: typeof handleSiteConnectionsGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/connections/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/connections/{connectionId}` operation.
    */
   siteConnectionsUpdate: typeof handleSiteConnectionsUpdate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/check` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/check` operation.
    */
   siteConnectionsCheck: typeof handleSiteConnectionsCheck;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/connections/{id}/dependencies` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies` operation.
    */
   siteConnectionsDependencies: typeof handleSiteConnectionsDependencies;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/connections/{id}/order-events` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/connections/{connectionId}/order-events` operation.
    */
   siteConnectionsListStoreOrderEvents: typeof handleSiteConnectionsListStoreOrderEvents;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry` operation.
    */
   siteConnectionsRetryStoreOrderEvent: typeof handleSiteConnectionsRetryStoreOrderEvent;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/connections/{id}/order-import` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/connections/{connectionId}/order-import` operation.
    */
   siteConnectionsGetOrderImport: typeof handleSiteConnectionsGetOrderImport;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/order-import` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/order-import` operation.
    */
   siteConnectionsRunOrderImport: typeof handleSiteConnectionsRunOrderImport;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import` operation.
    */
   siteConnectionsPreviewCustomerImport: typeof handleSiteConnectionsPreviewCustomerImport;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/revoke-oauth` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth` operation.
    */
   siteConnectionsRevokeOAuth: typeof handleSiteConnectionsRevokeOAuth;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/run-customer-import` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/run-customer-import` operation.
    */
   siteConnectionsRunCustomerImport: typeof handleSiteConnectionsRunCustomerImport;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/sender-options` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/sender-options` operation.
    */
   siteConnectionsSenderOptions: typeof handleSiteConnectionsSenderOptions;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/set-customer-import` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/set-customer-import` operation.
    */
   siteConnectionsSetCustomerImport: typeof handleSiteConnectionsSetCustomerImport;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/set-order-subscription` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription` operation.
    */
   siteConnectionsSetOrderSubscription: typeof handleSiteConnectionsSetOrderSubscription;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/connections/{id}/set-pause` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/connections/{connectionId}/set-pause` operation.
    */
   siteConnectionsSetPause: typeof handleSiteConnectionsSetPause;
   /**
@@ -11652,6 +11652,18 @@ export type MswHandlerFactories = {
    */
   siteContactsLookup: typeof handleSiteContactsLookup;
   /**
+   * Handler for the `DELETE /workspaces/{workspaceId}/contacts/{contactId}` operation.
+   */
+  siteContactsDelete: typeof handleSiteContactsDelete;
+  /**
+   * Handler for the `GET /workspaces/{workspaceId}/contacts/{contactId}` operation.
+   */
+  siteContactsGet: typeof handleSiteContactsGet;
+  /**
+   * Handler for the `PUT /workspaces/{workspaceId}/contacts/{contactId}` operation.
+   */
+  siteContactsUpdate: typeof handleSiteContactsUpdate;
+  /**
    * Handler for the `GET /workspaces/{workspaceId}/contacts/{contactId}/bindings` operation.
    */
   siteTelegramListBindings: typeof handleSiteTelegramListBindings;
@@ -11684,25 +11696,13 @@ export type MswHandlerFactories = {
    */
   siteTagsApply: typeof handleSiteTagsApply;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{name}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}` operation.
    */
   siteTagsRemove: typeof handleSiteTagsRemove;
   /**
    * Handler for the `POST /workspaces/{workspaceId}/contacts/{contactId}/telegram-start-links` operation.
    */
   siteTelegramIssueStartLink: typeof handleSiteTelegramIssueStartLink;
-  /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/contacts/{id}` operation.
-   */
-  siteContactsDelete: typeof handleSiteContactsDelete;
-  /**
-   * Handler for the `GET /workspaces/{workspaceId}/contacts/{id}` operation.
-   */
-  siteContactsGet: typeof handleSiteContactsGet;
-  /**
-   * Handler for the `PUT /workspaces/{workspaceId}/contacts/{id}` operation.
-   */
-  siteContactsUpdate: typeof handleSiteContactsUpdate;
   /**
    * Handler for the `GET /workspaces/{workspaceId}/control-group` operation.
    */
@@ -11720,15 +11720,15 @@ export type MswHandlerFactories = {
    */
   siteCustomFieldsList: typeof handleSiteCustomFieldsList;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/custom-fields/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/custom-fields/{customFieldId}` operation.
    */
   siteCustomFieldsGet: typeof handleSiteCustomFieldsGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/custom-fields/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/custom-fields/{customFieldId}` operation.
    */
   siteCustomFieldsUpdate: typeof handleSiteCustomFieldsUpdate;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/custom-fields/{id}/unread-count` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count` operation.
    */
   siteCustomFieldsUnreadCount: typeof handleSiteCustomFieldsUnreadCount;
   /**
@@ -11844,27 +11844,27 @@ export type MswHandlerFactories = {
    */
   siteIntegrationsCreate: typeof handleSiteIntegrationsCreate;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/integrations/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/integrations/{integrationId}` operation.
    */
   siteIntegrationsDelete: typeof handleSiteIntegrationsDelete;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/integrations/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/integrations/{integrationId}` operation.
    */
   siteIntegrationsGet: typeof handleSiteIntegrationsGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/integrations/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/integrations/{integrationId}` operation.
    */
   siteIntegrationsUpdate: typeof handleSiteIntegrationsUpdate;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/integrations/{id}/credentials` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/integrations/{integrationId}/credentials` operation.
    */
   siteIntegrationsSaveCredentials: typeof handleSiteIntegrationsSaveCredentials;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key` operation.
    */
   siteIntegrationsRegenerateKey: typeof handleSiteIntegrationsRegenerateKey;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/integrations/{id}/test-send` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/integrations/{integrationId}/test-send` operation.
    */
   siteIntegrationsTestSend: typeof handleSiteIntegrationsTestSend;
   /**
@@ -11876,11 +11876,11 @@ export type MswHandlerFactories = {
    */
   siteInvitationsCreate: typeof handleSiteInvitationsCreate;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/invitations/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/invitations/{invitationId}` operation.
    */
   siteInvitationsDelete: typeof handleSiteInvitationsDelete;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/invitations/{id}/resend` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/invitations/{invitationId}/resend` operation.
    */
   siteInvitationsResend: typeof handleSiteInvitationsResend;
   /**
@@ -11892,11 +11892,11 @@ export type MswHandlerFactories = {
    */
   siteJoinDomainsAdd: typeof handleSiteJoinDomainsAdd;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/join-domains/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/join-domains/{joinDomainId}` operation.
    */
   siteJoinDomainsRemove: typeof handleSiteJoinDomainsRemove;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/join-domains/{id}/verify` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/join-domains/{joinDomainId}/verify` operation.
    */
   siteJoinDomainsVerify: typeof handleSiteJoinDomainsVerify;
   /**
@@ -11928,23 +11928,23 @@ export type MswHandlerFactories = {
    */
   siteMembershipsList: typeof handleSiteMembershipsList;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/memberships/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/memberships/{membershipId}` operation.
    */
   siteMembershipsDelete: typeof handleSiteMembershipsDelete;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/memberships/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/memberships/{membershipId}` operation.
    */
   siteMembershipsUpdate: typeof handleSiteMembershipsUpdate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/memberships/{id}/deactivate` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/memberships/{membershipId}/deactivate` operation.
    */
   siteMembershipsDeactivate: typeof handleSiteMembershipsDeactivate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/memberships/{id}/reactivate` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/memberships/{membershipId}/reactivate` operation.
    */
   siteMembershipsReactivate: typeof handleSiteMembershipsReactivate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor` operation.
    */
   siteMembershipsResetSecondFactor: typeof handleSiteMembershipsResetSecondFactor;
   /**
@@ -11956,43 +11956,43 @@ export type MswHandlerFactories = {
    */
   siteOnsiteFormsCreate: typeof handleSiteOnsiteFormsCreate;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}` operation.
    */
   siteOnsiteFormsGet: typeof handleSiteOnsiteFormsGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/onsite-forms/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}` operation.
    */
   siteOnsiteFormsUpdate: typeof handleSiteOnsiteFormsUpdate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/archive` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive` operation.
    */
   siteOnsiteFormsArchive: typeof handleSiteOnsiteFormsArchive;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/deactivate` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate` operation.
    */
   siteOnsiteFormsDeactivate: typeof handleSiteOnsiteFormsDeactivate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/preview` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview` operation.
    */
   siteOnsiteFormsPreview: typeof handleSiteOnsiteFormsPreview;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/publish` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish` operation.
    */
   siteOnsiteFormsPublish: typeof handleSiteOnsiteFormsPublish;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{id}/report` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report` operation.
    */
   siteOnsiteFormReportsGet: typeof handleSiteOnsiteFormReportsGet;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/revert` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert` operation.
    */
   siteOnsiteFormsRevert: typeof handleSiteOnsiteFormsRevert;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{id}/review` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review` operation.
    */
   siteOnsiteFormsReview: typeof handleSiteOnsiteFormsReview;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{id}/unarchive` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive` operation.
    */
   siteOnsiteFormsUnarchive: typeof handleSiteOnsiteFormsUnarchive;
   /**
@@ -12008,7 +12008,7 @@ export type MswHandlerFactories = {
    */
   sitePersonalTokensCreate: typeof handleSitePersonalTokensCreate;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/personal-tokens/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/personal-tokens/{personalTokenId}` operation.
    */
   sitePersonalTokensDelete: typeof handleSitePersonalTokensDelete;
   /**
@@ -12036,41 +12036,41 @@ export type MswHandlerFactories = {
    */
   siteRulesCreate: typeof handleSiteRulesCreate;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/rules/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/rules/{ruleId}` operation.
    */
   siteRulesDelete: typeof handleSiteRulesDelete;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/rules/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/rules/{ruleId}` operation.
    */
   siteRulesGet: typeof handleSiteRulesGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/rules/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/rules/{ruleId}` operation.
    */
   siteRulesUpdate: typeof handleSiteRulesUpdate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/rules/{id}/deactivate` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/rules/{ruleId}/deactivate` operation.
    */
   siteRulesDeactivate: typeof handleSiteRulesDeactivate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/rules/{id}/dry-run` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/rules/{ruleId}/dry-run` operation.
    */
   siteRulesDryRun: typeof handleSiteRulesDryRun;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/rules/{id}/publish` operation.
-   */
-  siteRulesPublish: typeof handleSiteRulesPublish;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/rules/{id}/revert` operation.
-   */
-  siteRulesRevert: typeof handleSiteRulesRevert;
-  /**
-   * Handler for the `GET /workspaces/{workspaceId}/rules/{id}/review` operation.
-   */
-  siteRulesReview: typeof handleSiteRulesReview;
   /**
    * Handler for the `GET /workspaces/{workspaceId}/rules/{ruleId}/firings` operation.
    */
   siteRuleFiringsList: typeof handleSiteRuleFiringsList;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/rules/{ruleId}/publish` operation.
+   */
+  siteRulesPublish: typeof handleSiteRulesPublish;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/rules/{ruleId}/revert` operation.
+   */
+  siteRulesRevert: typeof handleSiteRulesRevert;
+  /**
+   * Handler for the `GET /workspaces/{workspaceId}/rules/{ruleId}/review` operation.
+   */
+  siteRulesReview: typeof handleSiteRulesReview;
   /**
    * Handler for the `DELETE /workspaces/{workspaceId}/second-factor-requirement` operation.
    */
@@ -12092,21 +12092,17 @@ export type MswHandlerFactories = {
    */
   siteSegmentsPreview: typeof handleSiteSegmentsPreview;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/segments/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/segments/{segmentId}` operation.
    */
   siteSegmentsGet: typeof handleSiteSegmentsGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/segments/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/segments/{segmentId}` operation.
    */
   siteSegmentsUpdate: typeof handleSiteSegmentsUpdate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/segments/{id}/archive` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/segments/{segmentId}/archive` operation.
    */
   siteSegmentsArchive: typeof handleSiteSegmentsArchive;
-  /**
-   * Handler for the `POST /workspaces/{workspaceId}/segments/{id}/unarchive` operation.
-   */
-  siteSegmentsUnarchive: typeof handleSiteSegmentsUnarchive;
   /**
    * Handler for the `GET /workspaces/{workspaceId}/segments/{segmentId}/contacts` operation.
    */
@@ -12123,6 +12119,10 @@ export type MswHandlerFactories = {
    * Handler for the `POST /workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop` operation.
    */
   siteSegmentErasureOperationsStop: typeof handleSiteSegmentErasureOperationsStop;
+  /**
+   * Handler for the `POST /workspaces/{workspaceId}/segments/{segmentId}/unarchive` operation.
+   */
+  siteSegmentsUnarchive: typeof handleSiteSegmentsUnarchive;
   /**
    * Handler for the `GET /workspaces/{workspaceId}/segments/{segmentId}/uses` operation.
    */
@@ -12144,19 +12144,19 @@ export type MswHandlerFactories = {
    */
   siteSendingDomainsCreate: typeof handleSiteSendingDomainsCreate;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/sending-domains/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/sending-domains/{sendingDomainId}` operation.
    */
   siteSendingDomainsDelete: typeof handleSiteSendingDomainsDelete;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/sending-domains/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/sending-domains/{sendingDomainId}` operation.
    */
   siteSendingDomainsGet: typeof handleSiteSendingDomainsGet;
   /**
-   * Handler for the `PATCH /workspaces/{workspaceId}/sending-domains/{id}` operation.
+   * Handler for the `PATCH /workspaces/{workspaceId}/sending-domains/{sendingDomainId}` operation.
    */
   siteSendingDomainsUpdate: typeof handleSiteSendingDomainsUpdate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/sending-domains/{id}/verify` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify` operation.
    */
   siteSendingDomainsVerify: typeof handleSiteSendingDomainsVerify;
   /**
@@ -12188,7 +12188,7 @@ export type MswHandlerFactories = {
    */
   siteSuppressionsCreate: typeof handleSiteSuppressionsCreate;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/suppressions/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/suppressions/{suppressionId}` operation.
    */
   siteSuppressionsDelete: typeof handleSiteSuppressionsDelete;
   /**
@@ -12196,7 +12196,7 @@ export type MswHandlerFactories = {
    */
   siteTagsList: typeof handleSiteTagsList;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/tags/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/tags/{tagId}` operation.
    */
   siteTagsDelete: typeof handleSiteTagsDelete;
   /**
@@ -12212,15 +12212,15 @@ export type MswHandlerFactories = {
    */
   siteTemplatesCreate: typeof handleSiteTemplatesCreate;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/templates/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/templates/{templateId}` operation.
    */
   siteTemplatesDelete: typeof handleSiteTemplatesDelete;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/templates/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/templates/{templateId}` operation.
    */
   siteTemplatesGet: typeof handleSiteTemplatesGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/templates/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/templates/{templateId}` operation.
    */
   siteTemplatesUpdate: typeof handleSiteTemplatesUpdate;
   /**
@@ -12236,11 +12236,11 @@ export type MswHandlerFactories = {
    */
   siteTokensCreate: typeof handleSiteTokensCreate;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/tokens/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/tokens/{tokenId}` operation.
    */
   siteTokensDelete: typeof handleSiteTokensDelete;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/tokens/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/tokens/{tokenId}` operation.
    */
   siteTokensUpdate: typeof handleSiteTokensUpdate;
   /**
@@ -12252,19 +12252,19 @@ export type MswHandlerFactories = {
    */
   siteTopicsCreate: typeof handleSiteTopicsCreate;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/topics/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/topics/{topicId}` operation.
    */
   siteTopicsGet: typeof handleSiteTopicsGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/topics/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/topics/{topicId}` operation.
    */
   siteTopicsUpdate: typeof handleSiteTopicsUpdate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/topics/{id}/archive` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/topics/{topicId}/archive` operation.
    */
   siteTopicsArchive: typeof handleSiteTopicsArchive;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/topics/{id}/unarchive` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/topics/{topicId}/unarchive` operation.
    */
   siteTopicsUnarchive: typeof handleSiteTopicsUnarchive;
   /**
@@ -12280,11 +12280,11 @@ export type MswHandlerFactories = {
    */
   siteTrackingDomainsSet: typeof handleSiteTrackingDomainsSet;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/tracking-domains/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}` operation.
    */
   siteTrackingDomainsRemove: typeof handleSiteTrackingDomainsRemove;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/tracking-domains/{id}/verify` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify` operation.
    */
   siteTrackingDomainsVerify: typeof handleSiteTrackingDomainsVerify;
   /**
@@ -12300,23 +12300,23 @@ export type MswHandlerFactories = {
    */
   siteWebhooksCreate: typeof handleSiteWebhooksCreate;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/webhooks/{id}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/webhooks/{webhookId}` operation.
    */
   siteWebhooksDelete: typeof handleSiteWebhooksDelete;
   /**
-   * Handler for the `GET /workspaces/{workspaceId}/webhooks/{id}` operation.
+   * Handler for the `GET /workspaces/{workspaceId}/webhooks/{webhookId}` operation.
    */
   siteWebhooksGet: typeof handleSiteWebhooksGet;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/webhooks/{id}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/webhooks/{webhookId}` operation.
    */
   siteWebhooksUpdate: typeof handleSiteWebhooksUpdate;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/webhooks/{id}/regenerate-secret` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret` operation.
    */
   siteWebhooksRegenerateSecret: typeof handleSiteWebhooksRegenerateSecret;
   /**
-   * Handler for the `POST /workspaces/{workspaceId}/webhooks/{id}/test` operation.
+   * Handler for the `POST /workspaces/{workspaceId}/webhooks/{webhookId}/test` operation.
    */
   siteWebhooksTest: typeof handleSiteWebhooksTest;
 };
@@ -12434,18 +12434,18 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     siteAutomationEnrollmentTargetsList: wrap(handleSiteAutomationEnrollmentTargetsList),
     siteAutomationEnrollmentTargetsGet: wrap(handleSiteAutomationEnrollmentTargetsGet),
     siteAutomationsUnknownPath: wrap(handleSiteAutomationsUnknownPath),
-    siteEnrollmentsList: wrap(handleSiteEnrollmentsList),
-    siteEnrollmentsGet: wrap(handleSiteEnrollmentsGet),
-    siteAutomationReportsGet: wrap(handleSiteAutomationReportsGet),
-    siteSkippedEntriesList: wrap(handleSiteSkippedEntriesList),
     siteAutomationsGet: wrap(handleSiteAutomationsGet),
     siteAutomationsUpdate: wrap(handleSiteAutomationsUpdate),
     siteAutomationsArchive: wrap(handleSiteAutomationsArchive),
     siteAutomationsDeactivate: wrap(handleSiteAutomationsDeactivate),
+    siteEnrollmentsList: wrap(handleSiteEnrollmentsList),
+    siteEnrollmentsGet: wrap(handleSiteEnrollmentsGet),
     siteAutomationPathPreviewsPreview: wrap(handleSiteAutomationPathPreviewsPreview),
     siteAutomationsPublish: wrap(handleSiteAutomationsPublish),
+    siteAutomationReportsGet: wrap(handleSiteAutomationReportsGet),
     siteAutomationsRevert: wrap(handleSiteAutomationsRevert),
     siteAutomationsReview: wrap(handleSiteAutomationsReview),
+    siteSkippedEntriesList: wrap(handleSiteSkippedEntriesList),
     siteAutomationsUnarchive: wrap(handleSiteAutomationsUnarchive),
     siteBrandKitGet: wrap(handleSiteBrandKitGet),
     siteBrandKitSave: wrap(handleSiteBrandKitSave),
@@ -12463,11 +12463,11 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     siteTelegramBroadcastsCreate: wrap(handleSiteTelegramBroadcastsCreate),
     siteTelegramBroadcastsGet: wrap(handleSiteTelegramBroadcastsGet),
     siteTelegramBroadcastsUpdate: wrap(handleSiteTelegramBroadcastsUpdate),
-    siteBroadcastLinksList: wrap(handleSiteBroadcastLinksList),
     siteBroadcastsGet: wrap(handleSiteBroadcastsGet),
     siteBroadcastsArchive: wrap(handleSiteBroadcastsArchive),
     siteBroadcastsCancel: wrap(handleSiteBroadcastsCancel),
     siteBroadcastsContinue: wrap(handleSiteBroadcastsContinue),
+    siteBroadcastLinksList: wrap(handleSiteBroadcastLinksList),
     siteBroadcastsReview: wrap(handleSiteBroadcastsReview),
     siteBroadcastsSchedule: wrap(handleSiteBroadcastsSchedule),
     siteBroadcastsSend: wrap(handleSiteBroadcastsSend),
@@ -12516,6 +12516,9 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     siteContactsErase: wrap(handleSiteContactsErase),
     siteContactsExport: wrap(handleSiteContactsExport),
     siteContactsLookup: wrap(handleSiteContactsLookup),
+    siteContactsDelete: wrap(handleSiteContactsDelete),
+    siteContactsGet: wrap(handleSiteContactsGet),
+    siteContactsUpdate: wrap(handleSiteContactsUpdate),
     siteTelegramListBindings: wrap(handleSiteTelegramListBindings),
     siteConfirmationRequestsCreate: wrap(handleSiteConfirmationRequestsCreate),
     siteContactConsentsGet: wrap(handleSiteContactConsentsGet),
@@ -12526,9 +12529,6 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     siteTagsApply: wrap(handleSiteTagsApply),
     siteTagsRemove: wrap(handleSiteTagsRemove),
     siteTelegramIssueStartLink: wrap(handleSiteTelegramIssueStartLink),
-    siteContactsDelete: wrap(handleSiteContactsDelete),
-    siteContactsGet: wrap(handleSiteContactsGet),
-    siteContactsUpdate: wrap(handleSiteContactsUpdate),
     siteWorkspacesGetControlGroup: wrap(handleSiteWorkspacesGetControlGroup),
     siteWorkspacesUpdateControlGroup: wrap(handleSiteWorkspacesUpdateControlGroup),
     siteWorkspacesGetControlGroupReport: wrap(handleSiteWorkspacesGetControlGroupReport),
@@ -12617,10 +12617,10 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     siteRulesUpdate: wrap(handleSiteRulesUpdate),
     siteRulesDeactivate: wrap(handleSiteRulesDeactivate),
     siteRulesDryRun: wrap(handleSiteRulesDryRun),
+    siteRuleFiringsList: wrap(handleSiteRuleFiringsList),
     siteRulesPublish: wrap(handleSiteRulesPublish),
     siteRulesRevert: wrap(handleSiteRulesRevert),
     siteRulesReview: wrap(handleSiteRulesReview),
-    siteRuleFiringsList: wrap(handleSiteRuleFiringsList),
     siteWorkspacesLiftSecondFactorRequirement: wrap(handleSiteWorkspacesLiftSecondFactorRequirement),
     siteWorkspacesRequireSecondFactor: wrap(handleSiteWorkspacesRequireSecondFactor),
     siteSegmentsList: wrap(handleSiteSegmentsList),
@@ -12629,11 +12629,11 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     siteSegmentsGet: wrap(handleSiteSegmentsGet),
     siteSegmentsUpdate: wrap(handleSiteSegmentsUpdate),
     siteSegmentsArchive: wrap(handleSiteSegmentsArchive),
-    siteSegmentsUnarchive: wrap(handleSiteSegmentsUnarchive),
     siteSegmentContactsList: wrap(handleSiteSegmentContactsList),
     siteSegmentErasureOperationsGet: wrap(handleSiteSegmentErasureOperationsGet),
     siteSegmentErasureOperationsStart: wrap(handleSiteSegmentErasureOperationsStart),
     siteSegmentErasureOperationsStop: wrap(handleSiteSegmentErasureOperationsStop),
+    siteSegmentsUnarchive: wrap(handleSiteSegmentsUnarchive),
     siteSegmentUsesList: wrap(handleSiteSegmentUsesList),
     siteSegmentVersionsList: wrap(handleSiteSegmentVersionsList),
     siteSegmentVersionsGet: wrap(handleSiteSegmentVersionsGet),
@@ -12722,20 +12722,20 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
       invoke(pick.siteTelegramBroadcastsGet, overrides.siteTelegramBroadcastsGet),
       invoke(pick.siteTelegramBroadcastsUpdate, overrides.siteTelegramBroadcastsUpdate),
       invoke(pick.siteConnectionsLogo, overrides.siteConnectionsLogo),
-      invoke(pick.siteEnrollmentsList, overrides.siteEnrollmentsList),
-      invoke(pick.siteAutomationReportsGet, overrides.siteAutomationReportsGet),
-      invoke(pick.siteSkippedEntriesList, overrides.siteSkippedEntriesList),
       invoke(pick.siteAutomationsArchive, overrides.siteAutomationsArchive),
       invoke(pick.siteAutomationsDeactivate, overrides.siteAutomationsDeactivate),
+      invoke(pick.siteEnrollmentsList, overrides.siteEnrollmentsList),
       invoke(pick.siteAutomationPathPreviewsPreview, overrides.siteAutomationPathPreviewsPreview),
       invoke(pick.siteAutomationsPublish, overrides.siteAutomationsPublish),
+      invoke(pick.siteAutomationReportsGet, overrides.siteAutomationReportsGet),
       invoke(pick.siteAutomationsRevert, overrides.siteAutomationsRevert),
       invoke(pick.siteAutomationsReview, overrides.siteAutomationsReview),
+      invoke(pick.siteSkippedEntriesList, overrides.siteSkippedEntriesList),
       invoke(pick.siteAutomationsUnarchive, overrides.siteAutomationsUnarchive),
-      invoke(pick.siteBroadcastLinksList, overrides.siteBroadcastLinksList),
       invoke(pick.siteBroadcastsArchive, overrides.siteBroadcastsArchive),
       invoke(pick.siteBroadcastsCancel, overrides.siteBroadcastsCancel),
       invoke(pick.siteBroadcastsContinue, overrides.siteBroadcastsContinue),
+      invoke(pick.siteBroadcastLinksList, overrides.siteBroadcastLinksList),
       invoke(pick.siteBroadcastsReview, overrides.siteBroadcastsReview),
       invoke(pick.siteBroadcastsSchedule, overrides.siteBroadcastsSchedule),
       invoke(pick.siteBroadcastsSend, overrides.siteBroadcastsSend),
@@ -12786,15 +12786,15 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
       invoke(pick.siteOnsiteFormsUnarchive, overrides.siteOnsiteFormsUnarchive),
       invoke(pick.siteRulesDeactivate, overrides.siteRulesDeactivate),
       invoke(pick.siteRulesDryRun, overrides.siteRulesDryRun),
+      invoke(pick.siteRuleFiringsList, overrides.siteRuleFiringsList),
       invoke(pick.siteRulesPublish, overrides.siteRulesPublish),
       invoke(pick.siteRulesRevert, overrides.siteRulesRevert),
       invoke(pick.siteRulesReview, overrides.siteRulesReview),
-      invoke(pick.siteRuleFiringsList, overrides.siteRuleFiringsList),
       invoke(pick.siteSegmentsArchive, overrides.siteSegmentsArchive),
-      invoke(pick.siteSegmentsUnarchive, overrides.siteSegmentsUnarchive),
       invoke(pick.siteSegmentContactsList, overrides.siteSegmentContactsList),
       invoke(pick.siteSegmentErasureOperationsGet, overrides.siteSegmentErasureOperationsGet),
       invoke(pick.siteSegmentErasureOperationsStart, overrides.siteSegmentErasureOperationsStart),
+      invoke(pick.siteSegmentsUnarchive, overrides.siteSegmentsUnarchive),
       invoke(pick.siteSegmentUsesList, overrides.siteSegmentUsesList),
       invoke(pick.siteSegmentVersionsList, overrides.siteSegmentVersionsList),
       invoke(pick.siteSendingDomainsVerify, overrides.siteSendingDomainsVerify),

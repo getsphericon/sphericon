@@ -454,7 +454,7 @@ func TestSiteBrandKitLogoIsAnUploadedPicture(t *testing.T) {
 	require.NoError(t, err)
 	starter, ok := lo.Find(list.Items, func(tpl siteapi.SiteEmailTemplateResource) bool { return tpl.Name == "Welcome" })
 	require.True(t, ok, "the first save made the Welcome starter")
-	welcome, err := art.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID), ID: starter.ID})
+	welcome, err := art.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID), TemplateId: starter.ID})
 	require.NoError(t, err)
 	require.NotNil(t, welcome.Doc)
 	pictures := imageSources(t, welcome.Doc)
@@ -493,7 +493,7 @@ func TestSiteBrandKitStartersWarnOnlyOfAButtonWithoutAWebsite(t *testing.T) {
 
 			warned := map[string][]siteapi.LintCode{}
 			for _, id := range s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).IDsX(ctx) {
-				starter, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID), ID: testhelper.EID[siteapi.EntityId](id)})
+				starter, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID), TemplateId: testhelper.EID[siteapi.EntityId](id)})
 				require.NoError(t, err)
 				got := lo.Map(starter.Warnings, func(f siteapi.LintFinding, _ int) siteapi.LintCode { return f.Code })
 				warned[starter.Name] = got

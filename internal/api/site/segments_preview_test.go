@@ -120,7 +120,7 @@ func TestSiteSegmentsStoreAnEventCount(t *testing.T) {
 	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Opened twice", Condition: sent},
 		siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: created.ID})
 	require.NoError(t, err)
 	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Condition)
 
@@ -264,7 +264,7 @@ func TestSiteSegmentsStoreNumberAndMomentTests(t *testing.T) {
 	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Small and renewing", Condition: sent},
 		siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
 	require.NoError(t, err)
-	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID), ID: created.ID})
+	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID), SegmentId: created.ID})
 	require.NoError(t, err)
 	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Condition)
 
@@ -307,7 +307,7 @@ func TestSiteSegmentsCreateAndUpdateShareValidation(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(bad)},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.SegmentActiveID)})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(fixtures.SegmentActiveID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -331,7 +331,7 @@ func (r rawBody) Do(req *http.Request) (*http.Response, error) {
 func TestSiteSegmentsUpdateContractRejectsNullCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.SegmentActiveID)}
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(fixtures.SegmentActiveID)}
 	reader := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	stored, err := reader.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams(params))
 	require.NoError(t, err)

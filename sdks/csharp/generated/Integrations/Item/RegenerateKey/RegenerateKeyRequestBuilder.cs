@@ -12,7 +12,7 @@ using System;
 namespace Sphericon.Generated.Integrations.Item.RegenerateKey
 {
     /// <summary>
-    /// Builds and executes requests for operations under \integrations\{id}\regenerate-key
+    /// Builds and executes requests for operations under \integrations\{integrationId}\regenerate-key
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class RegenerateKeyRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Integrations.Item.RegenerateKey
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RegenerateKeyRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/integrations/{id}/regenerate-key", pathParameters)
+        public RegenerateKeyRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/integrations/{integrationId}/regenerate-key", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Integrations.Item.RegenerateKey
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RegenerateKeyRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/integrations/{id}/regenerate-key", rawUrl)
+        public RegenerateKeyRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/integrations/{integrationId}/regenerate-key", rawUrl)
         {
         }
         /// <summary>

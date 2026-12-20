@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/enrollments/{enrollmentId}/timeline
+ * Builds and executes requests for operations under /automations/{automationId}/enrollments/{enrollmentId}/timeline
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class TimelineRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class TimelineRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TimelineRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments/{enrollmentId}/timeline", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/enrollments/{enrollmentId}/timeline", pathParameters);
     }
     /**
      * Instantiates a new {@link TimelineRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class TimelineRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TimelineRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments/{enrollmentId}/timeline", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/enrollments/{enrollmentId}/timeline", rawUrl);
     }
     /**
      * Read an Enrollment&apos;s recorded path. Needs the automations:read scope.

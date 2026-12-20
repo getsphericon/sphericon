@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\RuleResource;
 
 /**
- * Builds and executes requests for operations under /rules/{-id}/publish
+ * Builds and executes requests for operations under /rules/{ruleId}/publish
 */
 class PublishRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class PublishRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{%2Did}/publish');
+        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{ruleId}/publish');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

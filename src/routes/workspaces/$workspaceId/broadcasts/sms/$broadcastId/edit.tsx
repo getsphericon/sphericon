@@ -11,7 +11,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/broadcasts/sms/$b
     await preloadFound(
       context.queryClient,
       siteSmsBroadcastsGetOptions({
-        path: { workspaceId: params.workspaceId, id: params.broadcastId },
+        path: { workspaceId: params.workspaceId, broadcastId: params.broadcastId },
       }),
     )
   },

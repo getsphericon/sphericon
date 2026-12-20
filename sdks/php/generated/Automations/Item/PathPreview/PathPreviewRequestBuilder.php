@@ -13,7 +13,7 @@ use Sphericon\Generated\Models\PathPreviewResult;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/path-preview
+ * Builds and executes requests for operations under /automations/{automationId}/path-preview
 */
 class PathPreviewRequestBuilder extends BaseRequestBuilder 
 {
@@ -23,7 +23,7 @@ class PathPreviewRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/path-preview');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automationId}/path-preview');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

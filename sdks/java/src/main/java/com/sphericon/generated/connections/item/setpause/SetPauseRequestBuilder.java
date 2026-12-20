@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /connections/{id}/set-pause
+ * Builds and executes requests for operations under /connections/{connectionId}/set-pause
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SetPauseRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class SetPauseRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SetPauseRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/set-pause", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/set-pause", pathParameters);
     }
     /**
      * Instantiates a new {@link SetPauseRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class SetPauseRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SetPauseRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/set-pause", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/set-pause", rawUrl);
     }
     /**
      * Pause or resume all attached uses.

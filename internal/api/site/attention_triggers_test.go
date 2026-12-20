@@ -53,11 +53,11 @@ func TestQuietTriggerHistoryFollowsThePublishedMatcher(t *testing.T) {
 		_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 			Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(action)),
 			Steps:   testhelper.SitePathEdit(siteapi.WaitStepInput{Seconds: 60}),
-		}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: hushed(), ID: id})
+		}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: hushed(), AutomationId: id})
 		require.NoError(t, err)
 		_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{
 			Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id))),
-		}, siteapi.SiteAutomationsPublishParams{WorkspaceId: hushed(), ID: id})
+		}, siteapi.SiteAutomationsPublishParams{WorkspaceId: hushed(), AutomationId: id})
 		require.NoError(t, err)
 	}
 

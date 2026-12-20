@@ -53,7 +53,7 @@ export function useAccountAccess({
       gcTime: 0,
       queryFn: async ({ signal }) => {
         const response = await siteConnectionsCheck({
-          path: { workspaceId, id: connectionId },
+          path: { workspaceId, connectionId },
           signal,
           throwOnError: true,
         })

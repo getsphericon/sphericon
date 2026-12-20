@@ -17,7 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/report
+ * Builds and executes requests for operations under /automations/{automationId}/report
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ReportRequestBuilder extends BaseRequestBuilder {
@@ -27,7 +27,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReportRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/report{?period,version}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/report{?period,version}", pathParameters);
     }
     /**
      * Instantiates a new {@link ReportRequestBuilder} and sets the default values.
@@ -35,7 +35,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReportRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/report{?period,version}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/report{?period,version}", rawUrl);
     }
     /**
      * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it, and each Split of a version (the live one by default) withits paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.

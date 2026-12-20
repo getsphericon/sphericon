@@ -55,7 +55,7 @@ function SegmentDetail() {
   const { workspaceId, segmentId } = segmentsDetailRoute.useParams()
   const { search } = segmentsDetailRoute.useSearch()
   const segmentQuery = useSuspenseQuery(
-    siteSegmentsGetOptions({ path: { workspaceId, id: segmentId } }),
+    siteSegmentsGetOptions({ path: { workspaceId, segmentId } }),
   )
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
@@ -66,7 +66,7 @@ function SegmentDetail() {
   // Archive is undone by Restore, so it acts at once and is not red (ADR 0100); an archived
   // Segment is read-only, and Restore is the one action of its page (docs/standards/ui.md,
   // "Page header").
-  const path = { workspaceId, id: segmentId }
+  const path = { workspaceId, segmentId }
   const archive = useResourceMutation({
     mutation: siteSegmentsArchiveMutation(),
     successMessage: t(($) => $.notifications.segmentArchived),

@@ -34,7 +34,7 @@ func TestPublishedRuleFiresOnceOnMatchingEmailReturn(t *testing.T) {
 		require.NoError(t, err)
 		// test writes: Publish arms the Rule under test before the recipient's return.
 		live, err := client.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision}, siteapi.SiteRulesPublishParams{
-			WorkspaceId: ws, ID: draft.ID,
+			WorkspaceId: ws, RuleId: draft.ID,
 		})
 		require.NoError(t, err)
 		return live

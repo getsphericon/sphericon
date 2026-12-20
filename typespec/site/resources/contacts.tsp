@@ -69,7 +69,7 @@ model SiteContactFieldsAsIs {
 @parentResource(SiteWorkspaceResource)
 model SiteContactResource {
   /** Unique identifier */
-  @key
+  @key("contactId")
   id: EntityId;
 
   /** The customer's own user id — an alias key. May be null. The tracker and /api write it */

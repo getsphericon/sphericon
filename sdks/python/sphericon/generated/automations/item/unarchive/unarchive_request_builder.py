@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class UnarchiveRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /automations/{automation-id}/unarchive
+    Builds and executes requests for operations under /automations/{automationId}/unarchive
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class UnarchiveRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/unarchive", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations/{automationId}/unarchive", path_parameters)
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[AutomationResource]:
         """

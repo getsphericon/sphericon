@@ -52,7 +52,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 	assert.Equal(t, siteapi.SiteSenderValues{"from": "hello@example.com"}, config.Values)
 	assert.Equal(t, connection, config.ConnectionId.Or(""))
 
-	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: created.ID})
+	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, created.Config, read.Config)
 	editable, ok := read.EditableSettings.Get()
@@ -64,7 +64,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
 			genericSender(connection, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "news@example.com"}),
 		)},
-	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: created.ID})
+	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, IntegrationId: created.ID})
 	require.NoError(t, err)
 	updatedConfig, ok := updated.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
@@ -88,7 +88,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 			Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
 				genericSender(connection, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": "+15555550100"}),
 			)},
-		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: created.ID})
+		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, IntegrationId: created.ID})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	})
 

@@ -47,11 +47,11 @@ func (w *Workspace) AddVerifiedSendingDomain() {
 		require.NoError(w.t, w.env.dns.PublishTXT(record.Host, record.Value))
 	}
 
-	_, err = w.api.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{ID: sd.ID})
+	_, err = w.api.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainId: sd.ID})
 	require.NoError(w.t, err, "verify sending domain") // 202: the check is a job; the poll below is the assertion
 
 	eventually(w.t, func() (bool, error) {
-		got, err := w.api.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{ID: sd.ID})
+		got, err := w.api.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{SendingDomainId: sd.ID})
 		return err == nil && got.Verified, err
 	}, "Sending domain %s never became verified", w.Domain)
 }

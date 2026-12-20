@@ -74,7 +74,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 	publish := func(revision siteapi.Revision) *siteapi.SiteAutomationResource {
 		t.Helper()
 		res, err := author.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: revision},
-			siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: draft.ID})
+			siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: draft.ID})
 		require.NoError(t, err)
 		return res
 	}
@@ -83,7 +83,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 	first := publish(draft.Revision)
 	require.Equal(t, draft.Draft.Value, first.Live.Value)
 	off, err := author.SiteAutomationsDeactivate(t.Context(), siteapi.SiteAutomationsDeactivateParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: draft.ID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: draft.ID,
 	})
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
@@ -98,7 +98,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 
 	edited, err := author.SiteAutomationsUpdate(t.Context(), &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed")),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: draft.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: draft.ID})
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
 	newestAt := clock.Now()

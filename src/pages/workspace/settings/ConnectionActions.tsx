@@ -46,7 +46,7 @@ export function ConnectionActions({
   const [checking, checkDialog] = useDisclosure()
   const entry = useProviderEntry(workspaceId, connection.providerId)
   const check = useMutation(siteConnectionsCheckMutation())
-  const runCheck = () => check.mutate({ path: { workspaceId, id: connection.id } })
+  const runCheck = () => check.mutate({ path: { workspaceId, connectionId: connection.id } })
   function closeCheck() {
     checkDialog.close()
     check.reset()

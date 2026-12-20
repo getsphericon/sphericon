@@ -121,34 +121,34 @@ namespace CustomFields {
   op list(...CursorQuery): RateLimited<CustomFieldList> | ApiProblem;
 
   /** Get a custom field by ID. The answer's `ETag` is its Revision */
-  @route("/{id}")
+  @route("/{customFieldId}")
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
   op get(
     /** The id of the custom field */
-    @path id: EntityId,
+    @path customFieldId: EntityId,
   ): ETagged<CustomFieldResource> | ApiProblem;
 
   /** Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them). */
-  @route("/{id}")
+  @route("/{customFieldId}")
   @patch
   @requiresScopes(#[ApiTokenScope.customFieldsWrite])
   @effect(Effect.change)
   op update(
     /** The id of the custom field */
-    @path id: EntityId,
+    @path customFieldId: EntityId,
 
     ...IfMatch,
     ...MergePatchBody<UpdateCustomFieldInput>,
   ): ETagged<CustomFieldResource> | ApiProblem;
 
   /** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
-  @route("/{id}/unread-count")
+  @route("/{customFieldId}/unread-count")
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
   op unreadCount(
     /** The id of the custom field */
-    @path id: EntityId,
+    @path customFieldId: EntityId,
 
     /** The candidate type */
     @query type: CustomFieldType,

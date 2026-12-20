@@ -12,7 +12,7 @@ import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.SetTrackingDomainInput;
 import com.sphericon.generated.models.TrackingDomainList;
 import com.sphericon.generated.models.TrackingDomainResource;
-import com.sphericon.generated.trackingdomains.item.TrackingDomainsItemRequestBuilder;
+import com.sphericon.generated.trackingdomains.item.WithTrackingDomainItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -24,15 +24,15 @@ import java.util.Objects;
 public class TrackingDomainsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.trackingDomains.item collection
-     * @param id The id of the Tracking domain
-     * @return a {@link TrackingDomainsItemRequestBuilder}
+     * @param trackingDomainId The id of the Tracking domain
+     * @return a {@link WithTrackingDomainItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public TrackingDomainsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithTrackingDomainItemRequestBuilder byTrackingDomainId(@jakarta.annotation.Nonnull final String trackingDomainId) {
+        Objects.requireNonNull(trackingDomainId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new TrackingDomainsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("trackingDomainId", trackingDomainId);
+        return new WithTrackingDomainItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link TrackingDomainsRequestBuilder} and sets the default values.

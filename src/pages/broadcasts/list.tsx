@@ -189,7 +189,7 @@ export function BroadcastsListPage() {
                     <Menu.Item
                       leftSection={<IconArchiveOff size={16} />}
                       onClick={() =>
-                        restoreBroadcast.mutate({ path: { workspaceId, id: record.id } })
+                        restoreBroadcast.mutate({ path: { workspaceId, broadcastId: record.id } })
                       }
                     >
                       {t(($) => $.actions.unarchive)}
@@ -198,7 +198,7 @@ export function BroadcastsListPage() {
                     <Menu.Item
                       leftSection={<IconArchive size={16} />}
                       onClick={() =>
-                        archiveBroadcast.mutate({ path: { workspaceId, id: record.id } })
+                        archiveBroadcast.mutate({ path: { workspaceId, broadcastId: record.id } })
                       }
                     >
                       {t(($) => $.actions.archive)}

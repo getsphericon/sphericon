@@ -652,8 +652,10 @@ namespace SiteWorkspaces {
    * erased, answers 409; an erased one has no Owner left to ask, so it answers 404.
    * Recorded as an Audit entry. */
   @post
-  @route("/deleted/{id}/restore")
-  op restore(@path id: EntityId): SiteWorkspaceResource | Problem;
+  @route("/deleted/{deletedWorkspaceId}/restore")
+  op restore(@path deletedWorkspaceId: EntityId):
+    | SiteWorkspaceResource
+    | Problem;
 
   /** Leave a Workspace (any Role): the caller's own Membership is removed at once, with no
    * Owner involved (Leaving, ADR 0050). 409 when the caller is the only Owner: another

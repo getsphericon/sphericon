@@ -45,7 +45,7 @@ func editSlackSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	// test writes: the Automation draft edit is the operation under test: every caller asserts the hosts the review lists or the publish confirms
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(steps...),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 }
 
@@ -97,7 +97,7 @@ func editRuleActions(t *testing.T, env *testhelper.TestEnv, id int64, actions ..
 	edit := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](id))
 	edit.Actions = lo.Map(actions, func(a siteapi.SiteRuleActionInput, _ int) siteapi.SiteRuleActionEdit { return actionEdit(a) })
 	// test writes: the Rule draft edit is the operation under test: both callers assert the host the review lists or the publish makes known
-	_, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+	_, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 }
 
@@ -131,7 +131,7 @@ func editWelcomeSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	// test writes: the Automation draft edit is the operation under test: the caller asserts the hosts the review lists for its SMS and Telegram steps
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(steps...),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 }
 
@@ -192,7 +192,7 @@ func TestPublishInTheAppMakesTheDraftsHostsKnown(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsPublish(ctx,
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 
 	known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewNewsApiID))
@@ -212,7 +212,7 @@ func TestPublishConfirmsOnlyTheHostsTheReviewListed(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsPublish(ctx,
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 
 	known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewSlackApiID))
@@ -245,7 +245,7 @@ func TestPublishByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 
 			// test writes: the external publish is the operation under test: which hosts it makes known
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).AutomationsPublish(ctx,
-				externalapi.AutomationsPublishParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, id))})
+				externalapi.AutomationsPublishParams{AutomationId: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, id))})
 			require.NoError(t, err)
 
 			known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewNewsApiID))
@@ -265,7 +265,7 @@ func TestPublishOfARuleInTheAppMakesItsHTTPHostKnown(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesPublish(ctx,
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, id))},
-		siteapi.SiteRulesPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteRulesPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 
 	known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewCrmShopID))

@@ -218,7 +218,7 @@ export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceReso
 
   const onRevoke = useDeleteResource({
     mutation: siteInvitationsDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, invitationId: id }),
     successMessage: t(($) => $.settings.members.revoked),
     errorTitle: t(($) => $.settings.members.revokeError),
     title: t(($) => $.settings.members.revokeConfirmTitle),
@@ -296,7 +296,9 @@ function InvitationsTable({
                 <RowActionsMenu>
                   <Menu.Item
                     leftSection={<IconSend size={16} />}
-                    onClick={() => resend.mutate({ path: { workspaceId, id: record.id } })}
+                    onClick={() =>
+                      resend.mutate({ path: { workspaceId, invitationId: record.id } })
+                    }
                   >
                     {t(($) => $.settings.members.resend)}
                   </Menu.Item>

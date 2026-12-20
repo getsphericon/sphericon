@@ -9,7 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Auth\Tokens\Bootstrap\BootstrapRequestBuilder;
-use Sphericon\Generated\Auth\Tokens\Item\TokensItemRequestBuilder;
+use Sphericon\Generated\Auth\Tokens\Item\WithTokenItemRequestBuilder;
 use Sphericon\Generated\Models\ApiTokenList;
 use Sphericon\Generated\Models\CreateApiTokenInput;
 use Sphericon\Generated\Models\CreateApiTokenResponse;
@@ -29,13 +29,13 @@ class TokensRequestBuilder extends BaseRequestBuilder
     
     /**
      * Gets an item from the Sphericon/Generated.auth.tokens.item collection
-     * @param string $id The id of the API token
-     * @return TokensItemRequestBuilder
+     * @param string $tokenId The id of the API token
+     * @return WithTokenItemRequestBuilder
     */
-    public function byId(string $id): TokensItemRequestBuilder {
+    public function byTokenId(string $tokenId): WithTokenItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new TokensItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['tokenId'] = $tokenId;
+        return new WithTokenItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

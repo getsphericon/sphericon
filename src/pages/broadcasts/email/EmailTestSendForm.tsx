@@ -22,7 +22,11 @@ type EmailTestSendValues = z.input<typeof zSiteTestSendEmailBroadcastInput>
 // author, so the address starts as the signed-in User's. The send answers the address it went out
 // from, or that a Test inbox captured it; the System sender's hint shows only when the System
 // sender made the send (ADR 0256).
-export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: string } }) {
+export function EmailTestSendForm({
+  path,
+}: {
+  path: { workspaceId: string; broadcastId: string }
+}) {
   const { t } = useTranslation()
   const me = useSuspenseQuery(siteUserGetMeOptions()).data
   const start: EmailTestSendValues = { email: me.email }

@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-// A Broadcast has one address, /api/broadcasts/{id}, whatever its Channel (ADR 0222): its create,
+// A Broadcast has one address, /api/broadcasts/{broadcastId}, whatever its Channel (ADR 0222): its create,
 // read and update take and answer a body that is a oneOf by `channel`, the update is a merge patch
 // conditional on If-Match, and so are Schedule and the Segment.
 

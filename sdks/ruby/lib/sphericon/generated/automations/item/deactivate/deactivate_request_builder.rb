@@ -8,14 +8,14 @@ module Sphericon
     module Automations
       module Item
         module Deactivate
-          # Builds and executes requests for operations under #automations#{automation-id}#deactivate
+          # Builds and executes requests for operations under #automations#{automationId}#deactivate
           class DeactivateRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new DeactivateRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/automations/{automation%2Did}/deactivate")
+              super(path_parameters, request_adapter, "{+baseurl}/automations/{automationId}/deactivate")
             end
 
             # Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.

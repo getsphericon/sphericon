@@ -32,7 +32,7 @@ func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateCo
 }
 
 func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsGetParams) (*externalapi.ContactsGetOKHeaders, error) {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.ContactId)
 
 	c, err := h.Contacts.Get(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
@@ -45,7 +45,7 @@ func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsG
 
 // ContactsUpdate applies a merge patch to the Contact the request's If-Match names (ADR 0222).
 func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateContactInput, params externalapi.ContactsUpdateParams) (*externalapi.ContactsGetOKHeaders, error) {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.ContactId)
 
 	in, err := inputs.ContactUpdate(req, params.IfMatch)
 	if err != nil {
@@ -69,7 +69,7 @@ func tokenRequester(ctx context.Context) contacterasure.Requester {
 // ContactsDelete is Erasure (ADR 0021): deleting a Contact removes its personal data.
 // It has its own scope, separate from contacts:write, because it is irreversible.
 func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.ContactsDeleteParams) error {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.ContactId)
 
 	err := h.Erasure.Erase(ctx, auth.TokenScoped(ctx), contacterasure.Identifier{ContactID: id},
 		tokenRequester(ctx))

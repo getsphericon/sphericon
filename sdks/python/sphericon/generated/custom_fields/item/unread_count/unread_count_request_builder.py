@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 class UnreadCountRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /custom-fields/{id}/unread-count
+    Builds and executes requests for operations under /custom-fields/{customFieldId}/unread-count
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -29,7 +29,7 @@ class UnreadCountRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/custom-fields/{id}/unread-count?type={type}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/custom-fields/{customFieldId}/unread-count?type={type}", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[UnreadCountRequestBuilderGetQueryParameters]] = None) -> Optional[CustomFieldUnreadCount]:
         """

@@ -2272,144 +2272,6 @@ export const siteAutomationsUnknownPathMutation = (options?: Partial<Options<Sit
   return mutationOptions;
 };
 
-export const siteEnrollmentsListQueryKey = (options: Options<SiteEnrollmentsListData>) => createQueryKey('siteEnrollmentsList', options, false, ['Site Automations']);
-
-/**
- * List an Automation's Enrollments, newest first
- */
-export const siteEnrollmentsListOptions = (options: Options<SiteEnrollmentsListData>) => queryOptions<SiteEnrollmentsListResponse, SiteEnrollmentsListError, SiteEnrollmentsListResponse, ReturnType<typeof siteEnrollmentsListQueryKey>>({
-  queryFn: async ({ queryKey, signal }) => {
-    const { data } = await siteEnrollmentsList({
-      ...options,
-      ...queryKey[0],
-      signal,
-      throwOnError: true
-    });
-    return data;
-  },
-  queryKey: siteEnrollmentsListQueryKey(options)
-});
-
-export const siteEnrollmentsListInfiniteQueryKey = (options: Options<SiteEnrollmentsListData>): QueryKey<Options<SiteEnrollmentsListData>> => createQueryKey('siteEnrollmentsList', options, true);
-
-/**
- * List an Automation's Enrollments, newest first
- */
-export const siteEnrollmentsListInfiniteOptions = (options: Options<SiteEnrollmentsListData>) => {
-  const opts = infiniteQueryOptions<SiteEnrollmentsListResponse, SiteEnrollmentsListError, InfiniteData<SiteEnrollmentsListResponse>, QueryKey<Options<SiteEnrollmentsListData>>, number | Pick<QueryKey<Options<SiteEnrollmentsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
-  // @ts-ignore
-  {
-    queryFn: async ({ pageParam, queryKey, signal }) => {
-      // @ts-ignore
-      const page: Pick<QueryKey<Options<SiteEnrollmentsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
-        query: {
-          page: pageParam
-        }
-      };
-      const params = createInfiniteParams(queryKey, page);
-      const { data } = await siteEnrollmentsList({
-        ...options,
-        ...params,
-        signal,
-        throwOnError: true
-      });
-      return data;
-    },
-    queryKey: siteEnrollmentsListInfiniteQueryKey(options)
-  });
-  return opts as Omit<typeof opts, 'initialData'>;
-};
-
-export const siteEnrollmentsGetQueryKey = (options: Options<SiteEnrollmentsGetData>) => createQueryKey('siteEnrollmentsGet', options, false, ['Site Automations']);
-
-/**
- * Get one Enrollment of an Automation
- */
-export const siteEnrollmentsGetOptions = (options: Options<SiteEnrollmentsGetData>) => queryOptions<SiteEnrollmentsGetResponse, SiteEnrollmentsGetError, SiteEnrollmentsGetResponse, ReturnType<typeof siteEnrollmentsGetQueryKey>>({
-  queryFn: async ({ queryKey, signal }) => {
-    const { data } = await siteEnrollmentsGet({
-      ...options,
-      ...queryKey[0],
-      signal,
-      throwOnError: true
-    });
-    return data;
-  },
-  queryKey: siteEnrollmentsGetQueryKey(options)
-});
-
-export const siteAutomationReportsGetQueryKey = (options: Options<SiteAutomationReportsGetData>) => createQueryKey('siteAutomationReportsGet', options, false, ['Site Automations']);
-
-/**
- * The opens and clicks of an automation's messages, with a count per clicked link, and its
- * results over a period. The engagement figures are the automation's whole history: opens come
- * from the `email.opened` Events and clicks from the click Events of every Channel
- * (`message.clicked`).
- * The results are read from its enrollments for the chosen period and the one before it.
- */
-export const siteAutomationReportsGetOptions = (options: Options<SiteAutomationReportsGetData>) => queryOptions<SiteAutomationReportsGetResponse, SiteAutomationReportsGetError, SiteAutomationReportsGetResponse, ReturnType<typeof siteAutomationReportsGetQueryKey>>({
-  queryFn: async ({ queryKey, signal }) => {
-    const { data } = await siteAutomationReportsGet({
-      ...options,
-      ...queryKey[0],
-      signal,
-      throwOnError: true
-    });
-    return data;
-  },
-  queryKey: siteAutomationReportsGetQueryKey(options)
-});
-
-export const siteSkippedEntriesListQueryKey = (options: Options<SiteSkippedEntriesListData>) => createQueryKey('siteSkippedEntriesList', options, false, ['Site Automations']);
-
-/**
- * List an automation's skipped entries, newest first: the entries its entry checks refused, each
- * with its reason
- */
-export const siteSkippedEntriesListOptions = (options: Options<SiteSkippedEntriesListData>) => queryOptions<SiteSkippedEntriesListResponse, SiteSkippedEntriesListError, SiteSkippedEntriesListResponse, ReturnType<typeof siteSkippedEntriesListQueryKey>>({
-  queryFn: async ({ queryKey, signal }) => {
-    const { data } = await siteSkippedEntriesList({
-      ...options,
-      ...queryKey[0],
-      signal,
-      throwOnError: true
-    });
-    return data;
-  },
-  queryKey: siteSkippedEntriesListQueryKey(options)
-});
-
-export const siteSkippedEntriesListInfiniteQueryKey = (options: Options<SiteSkippedEntriesListData>): QueryKey<Options<SiteSkippedEntriesListData>> => createQueryKey('siteSkippedEntriesList', options, true);
-
-/**
- * List an automation's skipped entries, newest first: the entries its entry checks refused, each
- * with its reason
- */
-export const siteSkippedEntriesListInfiniteOptions = (options: Options<SiteSkippedEntriesListData>) => {
-  const opts = infiniteQueryOptions<SiteSkippedEntriesListResponse, SiteSkippedEntriesListError, InfiniteData<SiteSkippedEntriesListResponse>, QueryKey<Options<SiteSkippedEntriesListData>>, number | Pick<QueryKey<Options<SiteSkippedEntriesListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
-  // @ts-ignore
-  {
-    queryFn: async ({ pageParam, queryKey, signal }) => {
-      // @ts-ignore
-      const page: Pick<QueryKey<Options<SiteSkippedEntriesListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
-        query: {
-          page: pageParam
-        }
-      };
-      const params = createInfiniteParams(queryKey, page);
-      const { data } = await siteSkippedEntriesList({
-        ...options,
-        ...params,
-        signal,
-        throwOnError: true
-      });
-      return data;
-    },
-    queryKey: siteSkippedEntriesListInfiniteQueryKey(options)
-  });
-  return opts as Omit<typeof opts, 'initialData'>;
-};
-
 export const siteAutomationsGetQueryKey = (options: Options<SiteAutomationsGetData>) => createQueryKey('siteAutomationsGet', options, false, ['Site Automations']);
 
 /**
@@ -2490,6 +2352,72 @@ export const siteAutomationsDeactivateMutation = (options?: Partial<Options<Site
   return mutationOptions;
 };
 
+export const siteEnrollmentsListQueryKey = (options: Options<SiteEnrollmentsListData>) => createQueryKey('siteEnrollmentsList', options, false, ['Site Automations']);
+
+/**
+ * List an Automation's Enrollments, newest first
+ */
+export const siteEnrollmentsListOptions = (options: Options<SiteEnrollmentsListData>) => queryOptions<SiteEnrollmentsListResponse, SiteEnrollmentsListError, SiteEnrollmentsListResponse, ReturnType<typeof siteEnrollmentsListQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await siteEnrollmentsList({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: siteEnrollmentsListQueryKey(options)
+});
+
+export const siteEnrollmentsListInfiniteQueryKey = (options: Options<SiteEnrollmentsListData>): QueryKey<Options<SiteEnrollmentsListData>> => createQueryKey('siteEnrollmentsList', options, true);
+
+/**
+ * List an Automation's Enrollments, newest first
+ */
+export const siteEnrollmentsListInfiniteOptions = (options: Options<SiteEnrollmentsListData>) => {
+  const opts = infiniteQueryOptions<SiteEnrollmentsListResponse, SiteEnrollmentsListError, InfiniteData<SiteEnrollmentsListResponse>, QueryKey<Options<SiteEnrollmentsListData>>, number | Pick<QueryKey<Options<SiteEnrollmentsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+  // @ts-ignore
+  {
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+      // @ts-ignore
+      const page: Pick<QueryKey<Options<SiteEnrollmentsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+        query: {
+          page: pageParam
+        }
+      };
+      const params = createInfiniteParams(queryKey, page);
+      const { data } = await siteEnrollmentsList({
+        ...options,
+        ...params,
+        signal,
+        throwOnError: true
+      });
+      return data;
+    },
+    queryKey: siteEnrollmentsListInfiniteQueryKey(options)
+  });
+  return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const siteEnrollmentsGetQueryKey = (options: Options<SiteEnrollmentsGetData>) => createQueryKey('siteEnrollmentsGet', options, false, ['Site Automations']);
+
+/**
+ * Get one Enrollment of an Automation
+ */
+export const siteEnrollmentsGetOptions = (options: Options<SiteEnrollmentsGetData>) => queryOptions<SiteEnrollmentsGetResponse, SiteEnrollmentsGetError, SiteEnrollmentsGetResponse, ReturnType<typeof siteEnrollmentsGetQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await siteEnrollmentsGet({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: siteEnrollmentsGetQueryKey(options)
+});
+
 export const siteAutomationPathPreviewsPreviewMutationKey = (options?: Partial<Options<SiteAutomationPathPreviewsPreviewData>>) => createMutationKey('siteAutomationPathPreviewsPreview', options, ['Site Automations']);
 
 /**
@@ -2541,6 +2469,28 @@ export const siteAutomationsPublishMutation = (options?: Partial<Options<SiteAut
   return mutationOptions;
 };
 
+export const siteAutomationReportsGetQueryKey = (options: Options<SiteAutomationReportsGetData>) => createQueryKey('siteAutomationReportsGet', options, false, ['Site Automations']);
+
+/**
+ * The opens and clicks of an automation's messages, with a count per clicked link, and its
+ * results over a period. The engagement figures are the automation's whole history: opens come
+ * from the `email.opened` Events and clicks from the click Events of every Channel
+ * (`message.clicked`).
+ * The results are read from its enrollments for the chosen period and the one before it.
+ */
+export const siteAutomationReportsGetOptions = (options: Options<SiteAutomationReportsGetData>) => queryOptions<SiteAutomationReportsGetResponse, SiteAutomationReportsGetError, SiteAutomationReportsGetResponse, ReturnType<typeof siteAutomationReportsGetQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await siteAutomationReportsGet({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: siteAutomationReportsGetQueryKey(options)
+});
+
 export const siteAutomationsRevertMutationKey = (options?: Partial<Options<SiteAutomationsRevertData>>) => createMutationKey('siteAutomationsRevert', options, ['Site Automations']);
 
 /**
@@ -2581,6 +2531,56 @@ export const siteAutomationsReviewOptions = (options: Options<SiteAutomationsRev
   },
   queryKey: siteAutomationsReviewQueryKey(options)
 });
+
+export const siteSkippedEntriesListQueryKey = (options: Options<SiteSkippedEntriesListData>) => createQueryKey('siteSkippedEntriesList', options, false, ['Site Automations']);
+
+/**
+ * List an automation's skipped entries, newest first: the entries its entry checks refused, each
+ * with its reason
+ */
+export const siteSkippedEntriesListOptions = (options: Options<SiteSkippedEntriesListData>) => queryOptions<SiteSkippedEntriesListResponse, SiteSkippedEntriesListError, SiteSkippedEntriesListResponse, ReturnType<typeof siteSkippedEntriesListQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await siteSkippedEntriesList({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: siteSkippedEntriesListQueryKey(options)
+});
+
+export const siteSkippedEntriesListInfiniteQueryKey = (options: Options<SiteSkippedEntriesListData>): QueryKey<Options<SiteSkippedEntriesListData>> => createQueryKey('siteSkippedEntriesList', options, true);
+
+/**
+ * List an automation's skipped entries, newest first: the entries its entry checks refused, each
+ * with its reason
+ */
+export const siteSkippedEntriesListInfiniteOptions = (options: Options<SiteSkippedEntriesListData>) => {
+  const opts = infiniteQueryOptions<SiteSkippedEntriesListResponse, SiteSkippedEntriesListError, InfiniteData<SiteSkippedEntriesListResponse>, QueryKey<Options<SiteSkippedEntriesListData>>, number | Pick<QueryKey<Options<SiteSkippedEntriesListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+  // @ts-ignore
+  {
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+      // @ts-ignore
+      const page: Pick<QueryKey<Options<SiteSkippedEntriesListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+        query: {
+          page: pageParam
+        }
+      };
+      const params = createInfiniteParams(queryKey, page);
+      const { data } = await siteSkippedEntriesList({
+        ...options,
+        ...params,
+        signal,
+        throwOnError: true
+      });
+      return data;
+    },
+    queryKey: siteSkippedEntriesListInfiniteQueryKey(options)
+  });
+  return opts as Omit<typeof opts, 'initialData'>;
+};
 
 export const siteAutomationsUnarchiveMutationKey = (options?: Partial<Options<SiteAutomationsUnarchiveData>>) => createMutationKey('siteAutomationsUnarchive', options, ['Site Automations']);
 
@@ -2981,26 +2981,6 @@ export const siteTelegramBroadcastsUpdateMutation = (options?: Partial<Options<S
   return mutationOptions;
 };
 
-export const siteBroadcastLinksListQueryKey = (options: Options<SiteBroadcastLinksListData>) => createQueryKey('siteBroadcastLinksList', options, false, ['Site Broadcasts']);
-
-/**
- * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
- * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
- * broadcast's stats counts each clicked message once.
- */
-export const siteBroadcastLinksListOptions = (options: Options<SiteBroadcastLinksListData>) => queryOptions<SiteBroadcastLinksListResponse, SiteBroadcastLinksListError, SiteBroadcastLinksListResponse, ReturnType<typeof siteBroadcastLinksListQueryKey>>({
-  queryFn: async ({ queryKey, signal }) => {
-    const { data } = await siteBroadcastLinksList({
-      ...options,
-      ...queryKey[0],
-      signal,
-      throwOnError: true
-    });
-    return data;
-  },
-  queryKey: siteBroadcastLinksListQueryKey(options)
-});
-
 export const siteBroadcastsGetQueryKey = (options: Options<SiteBroadcastsGetData>) => createQueryKey('siteBroadcastsGet', options, false, ['Site Broadcasts']);
 
 /**
@@ -3087,6 +3067,26 @@ export const siteBroadcastsContinueMutation = (options?: Partial<Options<SiteBro
   };
   return mutationOptions;
 };
+
+export const siteBroadcastLinksListQueryKey = (options: Options<SiteBroadcastLinksListData>) => createQueryKey('siteBroadcastLinksList', options, false, ['Site Broadcasts']);
+
+/**
+ * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
+ * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
+ * broadcast's stats counts each clicked message once.
+ */
+export const siteBroadcastLinksListOptions = (options: Options<SiteBroadcastLinksListData>) => queryOptions<SiteBroadcastLinksListResponse, SiteBroadcastLinksListError, SiteBroadcastLinksListResponse, ReturnType<typeof siteBroadcastLinksListQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await siteBroadcastLinksList({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: siteBroadcastLinksListQueryKey(options)
+});
 
 export const siteBroadcastsReviewQueryKey = (options: Options<SiteBroadcastsReviewData>) => createQueryKey('siteBroadcastsReview', options, false, ['Site Broadcasts']);
 
@@ -4149,6 +4149,64 @@ export const siteContactsLookupOptions = (options: Options<SiteContactsLookupDat
   queryKey: siteContactsLookupQueryKey(options)
 });
 
+export const siteContactsDeleteMutationKey = (options?: Partial<Options<SiteContactsDeleteData>>) => createMutationKey('siteContactsDelete', options, ['Site Contacts']);
+
+/**
+ * Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Owner or admin only.
+ */
+export const siteContactsDeleteMutation = (options?: Partial<Options<SiteContactsDeleteData>>): UseMutationOptions<SiteContactsDeleteResponse, SiteContactsDeleteError, Options<SiteContactsDeleteData>> => {
+  const mutationOptions: UseMutationOptions<SiteContactsDeleteResponse, SiteContactsDeleteError, Options<SiteContactsDeleteData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await siteContactsDelete({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: siteContactsDeleteMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const siteContactsGetQueryKey = (options: Options<SiteContactsGetData>) => createQueryKey('siteContactsGet', options, false, ['Site Contacts']);
+
+/**
+ * Get a resource by ID for the site UI
+ */
+export const siteContactsGetOptions = (options: Options<SiteContactsGetData>) => queryOptions<SiteContactsGetResponse, SiteContactsGetError, SiteContactsGetResponse, ReturnType<typeof siteContactsGetQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await siteContactsGet({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: siteContactsGetQueryKey(options)
+});
+
+export const siteContactsUpdateMutationKey = (options?: Partial<Options<SiteContactsUpdateData>>) => createMutationKey('siteContactsUpdate', options, ['Site Contacts']);
+
+/**
+ * Update a resource from the site UI
+ */
+export const siteContactsUpdateMutation = (options?: Partial<Options<SiteContactsUpdateData>>): UseMutationOptions<SiteContactsUpdateResponse, SiteContactsUpdateError, Options<SiteContactsUpdateData>> => {
+  const mutationOptions: UseMutationOptions<SiteContactsUpdateResponse, SiteContactsUpdateError, Options<SiteContactsUpdateData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await siteContactsUpdate({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: siteContactsUpdateMutationKey(options)
+  };
+  return mutationOptions;
+};
+
 export const siteTelegramListBindingsQueryKey = (options: Options<SiteTelegramListBindingsData>) => createQueryKey('siteTelegramListBindings', options, false, ['Site Telegram']);
 
 /**
@@ -4390,64 +4448,6 @@ export const siteTelegramIssueStartLinkMutation = (options?: Partial<Options<Sit
       return data;
     },
     mutationKey: siteTelegramIssueStartLinkMutationKey(options)
-  };
-  return mutationOptions;
-};
-
-export const siteContactsDeleteMutationKey = (options?: Partial<Options<SiteContactsDeleteData>>) => createMutationKey('siteContactsDelete', options, ['Site Contacts']);
-
-/**
- * Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Owner or admin only.
- */
-export const siteContactsDeleteMutation = (options?: Partial<Options<SiteContactsDeleteData>>): UseMutationOptions<SiteContactsDeleteResponse, SiteContactsDeleteError, Options<SiteContactsDeleteData>> => {
-  const mutationOptions: UseMutationOptions<SiteContactsDeleteResponse, SiteContactsDeleteError, Options<SiteContactsDeleteData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await siteContactsDelete({
-        ...options,
-        ...fnOptions,
-        throwOnError: true
-      });
-      return data;
-    },
-    mutationKey: siteContactsDeleteMutationKey(options)
-  };
-  return mutationOptions;
-};
-
-export const siteContactsGetQueryKey = (options: Options<SiteContactsGetData>) => createQueryKey('siteContactsGet', options, false, ['Site Contacts']);
-
-/**
- * Get a resource by ID for the site UI
- */
-export const siteContactsGetOptions = (options: Options<SiteContactsGetData>) => queryOptions<SiteContactsGetResponse, SiteContactsGetError, SiteContactsGetResponse, ReturnType<typeof siteContactsGetQueryKey>>({
-  queryFn: async ({ queryKey, signal }) => {
-    const { data } = await siteContactsGet({
-      ...options,
-      ...queryKey[0],
-      signal,
-      throwOnError: true
-    });
-    return data;
-  },
-  queryKey: siteContactsGetQueryKey(options)
-});
-
-export const siteContactsUpdateMutationKey = (options?: Partial<Options<SiteContactsUpdateData>>) => createMutationKey('siteContactsUpdate', options, ['Site Contacts']);
-
-/**
- * Update a resource from the site UI
- */
-export const siteContactsUpdateMutation = (options?: Partial<Options<SiteContactsUpdateData>>): UseMutationOptions<SiteContactsUpdateResponse, SiteContactsUpdateError, Options<SiteContactsUpdateData>> => {
-  const mutationOptions: UseMutationOptions<SiteContactsUpdateResponse, SiteContactsUpdateError, Options<SiteContactsUpdateData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await siteContactsUpdate({
-        ...options,
-        ...fnOptions,
-        throwOnError: true
-      });
-      return data;
-    },
-    mutationKey: siteContactsUpdateMutationKey(options)
   };
   return mutationOptions;
 };
@@ -6356,6 +6356,54 @@ export const siteRulesDryRunMutation = (options?: Partial<Options<SiteRulesDryRu
   return mutationOptions;
 };
 
+export const siteRuleFiringsListQueryKey = (options: Options<SiteRuleFiringsListData>) => createQueryKey('siteRuleFiringsList', options, false, ['Site Rules']);
+
+/**
+ * List a Rule's Firings, newest first
+ */
+export const siteRuleFiringsListOptions = (options: Options<SiteRuleFiringsListData>) => queryOptions<SiteRuleFiringsListResponse, SiteRuleFiringsListError, SiteRuleFiringsListResponse, ReturnType<typeof siteRuleFiringsListQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await siteRuleFiringsList({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: siteRuleFiringsListQueryKey(options)
+});
+
+export const siteRuleFiringsListInfiniteQueryKey = (options: Options<SiteRuleFiringsListData>): QueryKey<Options<SiteRuleFiringsListData>> => createQueryKey('siteRuleFiringsList', options, true);
+
+/**
+ * List a Rule's Firings, newest first
+ */
+export const siteRuleFiringsListInfiniteOptions = (options: Options<SiteRuleFiringsListData>) => {
+  const opts = infiniteQueryOptions<SiteRuleFiringsListResponse, SiteRuleFiringsListError, InfiniteData<SiteRuleFiringsListResponse>, QueryKey<Options<SiteRuleFiringsListData>>, number | Pick<QueryKey<Options<SiteRuleFiringsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+  // @ts-ignore
+  {
+    queryFn: async ({ pageParam, queryKey, signal }) => {
+      // @ts-ignore
+      const page: Pick<QueryKey<Options<SiteRuleFiringsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+        query: {
+          page: pageParam
+        }
+      };
+      const params = createInfiniteParams(queryKey, page);
+      const { data } = await siteRuleFiringsList({
+        ...options,
+        ...params,
+        signal,
+        throwOnError: true
+      });
+      return data;
+    },
+    queryKey: siteRuleFiringsListInfiniteQueryKey(options)
+  });
+  return opts as Omit<typeof opts, 'initialData'>;
+};
+
 export const siteRulesPublishMutationKey = (options?: Partial<Options<SiteRulesPublishData>>) => createMutationKey('siteRulesPublish', options, ['Site Rules']);
 
 /**
@@ -6416,54 +6464,6 @@ export const siteRulesReviewOptions = (options: Options<SiteRulesReviewData>) =>
   },
   queryKey: siteRulesReviewQueryKey(options)
 });
-
-export const siteRuleFiringsListQueryKey = (options: Options<SiteRuleFiringsListData>) => createQueryKey('siteRuleFiringsList', options, false, ['Site Rules']);
-
-/**
- * List a Rule's Firings, newest first
- */
-export const siteRuleFiringsListOptions = (options: Options<SiteRuleFiringsListData>) => queryOptions<SiteRuleFiringsListResponse, SiteRuleFiringsListError, SiteRuleFiringsListResponse, ReturnType<typeof siteRuleFiringsListQueryKey>>({
-  queryFn: async ({ queryKey, signal }) => {
-    const { data } = await siteRuleFiringsList({
-      ...options,
-      ...queryKey[0],
-      signal,
-      throwOnError: true
-    });
-    return data;
-  },
-  queryKey: siteRuleFiringsListQueryKey(options)
-});
-
-export const siteRuleFiringsListInfiniteQueryKey = (options: Options<SiteRuleFiringsListData>): QueryKey<Options<SiteRuleFiringsListData>> => createQueryKey('siteRuleFiringsList', options, true);
-
-/**
- * List a Rule's Firings, newest first
- */
-export const siteRuleFiringsListInfiniteOptions = (options: Options<SiteRuleFiringsListData>) => {
-  const opts = infiniteQueryOptions<SiteRuleFiringsListResponse, SiteRuleFiringsListError, InfiniteData<SiteRuleFiringsListResponse>, QueryKey<Options<SiteRuleFiringsListData>>, number | Pick<QueryKey<Options<SiteRuleFiringsListData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
-  // @ts-ignore
-  {
-    queryFn: async ({ pageParam, queryKey, signal }) => {
-      // @ts-ignore
-      const page: Pick<QueryKey<Options<SiteRuleFiringsListData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
-        query: {
-          page: pageParam
-        }
-      };
-      const params = createInfiniteParams(queryKey, page);
-      const { data } = await siteRuleFiringsList({
-        ...options,
-        ...params,
-        signal,
-        throwOnError: true
-      });
-      return data;
-    },
-    queryKey: siteRuleFiringsListInfiniteQueryKey(options)
-  });
-  return opts as Omit<typeof opts, 'initialData'>;
-};
 
 export const siteWorkspacesLiftSecondFactorRequirementMutationKey = (options?: Partial<Options<SiteWorkspacesLiftSecondFactorRequirementData>>) => createMutationKey('siteWorkspacesLiftSecondFactorRequirement', options, ['Site Workspaces']);
 
@@ -6674,26 +6674,6 @@ export const siteSegmentsArchiveMutation = (options?: Partial<Options<SiteSegmen
   return mutationOptions;
 };
 
-export const siteSegmentsUnarchiveMutationKey = (options?: Partial<Options<SiteSegmentsUnarchiveData>>) => createMutationKey('siteSegmentsUnarchive', options, ['Site Segments']);
-
-/**
- * Restore an archived resource
- */
-export const siteSegmentsUnarchiveMutation = (options?: Partial<Options<SiteSegmentsUnarchiveData>>): UseMutationOptions<SiteSegmentsUnarchiveResponse, SiteSegmentsUnarchiveError, Options<SiteSegmentsUnarchiveData>> => {
-  const mutationOptions: UseMutationOptions<SiteSegmentsUnarchiveResponse, SiteSegmentsUnarchiveError, Options<SiteSegmentsUnarchiveData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await siteSegmentsUnarchive({
-        ...options,
-        ...fnOptions,
-        throwOnError: true
-      });
-      return data;
-    },
-    mutationKey: siteSegmentsUnarchiveMutationKey(options)
-  };
-  return mutationOptions;
-};
-
 export const siteSegmentContactsListQueryKey = (options: Options<SiteSegmentContactsListData>) => createQueryKey('siteSegmentContactsList', options, false, ['Site Segments']);
 
 /**
@@ -6803,6 +6783,26 @@ export const siteSegmentErasureOperationsStopMutation = (options?: Partial<Optio
       return data;
     },
     mutationKey: siteSegmentErasureOperationsStopMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const siteSegmentsUnarchiveMutationKey = (options?: Partial<Options<SiteSegmentsUnarchiveData>>) => createMutationKey('siteSegmentsUnarchive', options, ['Site Segments']);
+
+/**
+ * Restore an archived resource
+ */
+export const siteSegmentsUnarchiveMutation = (options?: Partial<Options<SiteSegmentsUnarchiveData>>): UseMutationOptions<SiteSegmentsUnarchiveResponse, SiteSegmentsUnarchiveError, Options<SiteSegmentsUnarchiveData>> => {
+  const mutationOptions: UseMutationOptions<SiteSegmentsUnarchiveResponse, SiteSegmentsUnarchiveError, Options<SiteSegmentsUnarchiveData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await siteSegmentsUnarchive({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: siteSegmentsUnarchiveMutationKey(options)
   };
   return mutationOptions;
 };

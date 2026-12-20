@@ -30,7 +30,7 @@ const ExampleContact: ContactResource = #{
 @segment("contacts")
 model ContactResource {
   /** Unique identifier */
-  @key
+  @key("contactId")
   id: EntityId;
 
   /** The customer's own user id — an alias key. May be null. */

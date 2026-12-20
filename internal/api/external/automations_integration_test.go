@@ -38,7 +38,7 @@ func TestExternalAutomationStepsNameTheirIntegration(t *testing.T) {
 		Name: "x", Trigger: testhelper.ExternalTrigger("signup"), Steps: testhelper.ExternalPathEdit(emailStepVia(bad)),
 	}, externalapi.AutomationsCreateParams{})
 	_, refusedUpdate := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(emailStepVia(bad))},
-		externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(res.Response.ID)))})
+		externalapi.AutomationsUpdateParams{AutomationId: res.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(res.Response.ID)))})
 
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.EmailStepAutomationStepSum}, types)

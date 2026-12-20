@@ -170,7 +170,7 @@ const LOADED_CONTACT: SiteContactResource = {
 
 // Active detail query next to the edit page, so its invalidation is observable.
 function DetailProbe() {
-  useQuery(siteContactsGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
+  useQuery(siteContactsGetOptions({ path: { workspaceId: '101', contactId: testId(7) } }))
   return null
 }
 

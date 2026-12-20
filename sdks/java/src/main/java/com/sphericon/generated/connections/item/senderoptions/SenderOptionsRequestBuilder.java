@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /connections/{id}/sender-options
+ * Builds and executes requests for operations under /connections/{connectionId}/sender-options
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SenderOptionsRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class SenderOptionsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SenderOptionsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/sender-options", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/sender-options", pathParameters);
     }
     /**
      * Instantiates a new {@link SenderOptionsRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class SenderOptionsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SenderOptionsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/sender-options", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/sender-options", rawUrl);
     }
     /**
      * Read the sender choices authorized for this Connection and the selected use settings.

@@ -269,7 +269,7 @@ test('a draft has no Delete: archiving it calls archive and refreshes the list',
       return HttpResponse.json(page(listed, 2))
     }),
     handleSiteBroadcastsArchive(({ params }) => {
-      archived.push(params.id)
+      archived.push(params.broadcastId)
       listed = [HELD]
       return HttpResponse.json({ ...DRAFT, archivedAt: '2026-01-01T00:00:00Z' })
     }),
@@ -356,7 +356,7 @@ test('the archived filter lists archived broadcasts and restores one', async () 
       return HttpResponse.json(page([{ ...SENT, archivedAt: '2026-01-01T00:00:00Z' }]))
     }),
     handleSiteBroadcastsUnarchive(({ params }) => {
-      restored.push(params.id)
+      restored.push(params.broadcastId)
       return HttpResponse.json(SENT)
     }),
   )
@@ -380,7 +380,7 @@ test('archiving a sent broadcast calls archive and refreshes the list', async ()
       return HttpResponse.json(page([SENT]))
     }),
     handleSiteBroadcastsArchive(({ params }) => {
-      archived.push(params.id)
+      archived.push(params.broadcastId)
       return HttpResponse.json({ ...SENT, archivedAt: '2026-01-01T00:00:00Z' })
     }),
   )

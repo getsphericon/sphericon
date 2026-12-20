@@ -266,7 +266,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 		Name:          "Moved account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"region": "us", "apiKey": ""}),
 	}
-	updated, err := actor.SiteConnectionsUpdate(t.Context(), &update, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspaceID, ID: account.ID})
+	updated, err := actor.SiteConnectionsUpdate(t.Context(), &update, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspaceID, ConnectionId: account.ID})
 	require.NoError(t, err)
 	assert.Equal(t, update.Name, updated.Name)
 }

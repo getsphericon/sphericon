@@ -161,7 +161,7 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
     }),
     handleSiteConnectionsList({ body: [first, second] }),
     handleSiteConnectionsGet(({ params }) => {
-      expect(params.id).toBe(second.id)
+      expect(params.connectionId).toBe(second.id)
       return HttpResponse.json(second)
     }),
   )

@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from ..models.template_list import TemplateList
     from ..models.template_purpose import TemplatePurpose
     from ..models.template_resource import TemplateResource
-    from .item.templates_item_request_builder import TemplatesItemRequestBuilder
+    from .item.with_template_item_request_builder import WithTemplateItemRequestBuilder
 
 class TemplatesRequestBuilder(BaseRequestBuilder):
     """
@@ -34,19 +34,19 @@ class TemplatesRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/templates{?cursor,limit,purpose*}", path_parameters)
     
-    def by_id(self,id: str) -> TemplatesItemRequestBuilder:
+    def by_template_id(self,template_id: str) -> WithTemplateItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.templates.item collection
-        param id: Unique identifier
-        Returns: TemplatesItemRequestBuilder
+        param template_id: Unique identifier
+        Returns: WithTemplateItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.templates_item_request_builder import TemplatesItemRequestBuilder
+        if template_id is None:
+            raise TypeError("template_id cannot be null.")
+        from .item.with_template_item_request_builder import WithTemplateItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return TemplatesItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["templateId"] = template_id
+        return WithTemplateItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[TemplatesRequestBuilderGetQueryParameters]] = None) -> Optional[TemplateList]:
         """

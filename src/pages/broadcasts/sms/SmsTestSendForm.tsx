@@ -18,7 +18,7 @@ const NO_PHONE: SmsTestSendValues = { phone: '' }
 // An SMS Broadcast's test send form (ADR 0203, ADR 0210): the phone number the rendered text goes
 // to, validated by its schema and refused by the server at its field. The send answers nothing but
 // that it went.
-export function SmsTestSendForm({ path }: { path: { workspaceId: string; id: string } }) {
+export function SmsTestSendForm({ path }: { path: { workspaceId: string; broadcastId: string } }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: NO_PHONE,

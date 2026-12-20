@@ -58,7 +58,7 @@ func joinDomain(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, id int64) 
 
 func verifyJoinDomain(c *siteapi.Client, ws, id siteapi.EntityId) (*siteapi.SiteJoinDomainResource, error) {
 	// test writes: verifying the join domain is the operation under test: every caller asserts the claim it verifies, moves or refuses
-	return c.SiteJoinDomainsVerify(context.Background(), siteapi.SiteJoinDomainsVerifyParams{WorkspaceId: ws, ID: id})
+	return c.SiteJoinDomainsVerify(context.Background(), siteapi.SiteJoinDomainsVerifyParams{WorkspaceId: ws, JoinDomainId: id})
 }
 
 func TestJoinDomainsListShowsVerifiedAndPendingWithTheRecordToPublish(t *testing.T) {
@@ -93,7 +93,7 @@ func TestAMemberCannotManageJoinDomains(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	_, err = verifyJoinDomain(c, ws, id)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	err = c.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: ws, ID: id})
+	err = c.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: ws, JoinDomainId: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	stillThere := env.DB.Scoped(fixtures.AcmeID).JoinDomain().Query().Where(joindomain.ID(int64(fixtures.JoinDomainPendingID))).ExistX(ctx)
@@ -243,7 +243,7 @@ func TestJoinDomainsRemoveDeletesOnlyTheClaim(t *testing.T) {
 	claim := joinDomain(t, owner, ws, fixtures.JoinDomainPendingID)
 	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().Order(ent.Asc(membership.FieldID)).IDsX(ctx)
 
-	err := owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: ws, ID: claim.ID})
+	err := owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: ws, JoinDomainId: claim.ID})
 
 	require.NoError(t, err)
 	left := listJoinDomains(t, owner, ws)
@@ -251,9 +251,9 @@ func TestJoinDomainsRemoveDeletesOnlyTheClaim(t *testing.T) {
 	assert.False(t, still)
 	after := env.DB.Scoped(fixtures.AcmeID).Membership().Query().Order(ent.Asc(membership.FieldID)).IDsX(ctx)
 	assert.Equal(t, members, after, "removing a Join domain touches no Membership")
-	err = owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: ws, ID: claim.ID})
+	err = owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: ws, JoinDomainId: claim.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](fixtures.JoinDomainGlobexID)})
+	err = owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: ws, JoinDomainId: testhelper.EID[siteapi.EntityId](fixtures.JoinDomainGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "another Workspace's claim cannot be removed")
 }
 

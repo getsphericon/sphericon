@@ -19,7 +19,7 @@ func TestSiteBroadcastCancelEndsASendingBroadcast(t *testing.T) {
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.DispatchOwnerEmail)
 
-	b, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DispatchID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDispatchAID)})
+	b, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DispatchID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDispatchAID)})
 	require.NoError(t, err)
 	listed, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DispatchID),

@@ -8,14 +8,14 @@ module Sphericon
     module Automations
       module Item
         module PathPreview
-          # Builds and executes requests for operations under #automations#{automation-id}#path-preview
+          # Builds and executes requests for operations under #automations#{automationId}#path-preview
           class PathPreviewRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new PathPreviewRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/automations/{automation%2Did}/path-preview")
+              super(path_parameters, request_adapter, "{+baseurl}/automations/{automationId}/path-preview")
             end
 
             # Preview one Contact's path through a draft or live Automation without running it.

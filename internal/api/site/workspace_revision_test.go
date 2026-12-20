@@ -87,7 +87,7 @@ func TestSiteWorkspaceStandingLeavesTheWorkspace(t *testing.T) {
 	// test writes: the promotion of a new Owner takes the service feed position, which the test shows leaves the Workspace row as it was
 	_, err := owner.SiteMembershipsUpdate(ctx,
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleOwner},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeAdminMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), MembershipId: idStr(fixtures.AcmeAdminMembershipID)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	// test writes: the abuse warning mark is a standing write the test shows leaves the Workspace row untouched

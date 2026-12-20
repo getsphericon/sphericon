@@ -30,11 +30,11 @@ func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 	operations := map[string]func(id siteapi.EntityId) error{
 		"schedule": func(id siteapi.EntityId) error {
 			_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: revision(id), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-				siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), ID: id})
+				siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), BroadcastId: id})
 			return err
 		},
 		"send": func(id siteapi.EntityId) error {
-			_, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: revision(id)}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme(), ID: id})
+			_, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: revision(id)}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme(), BroadcastId: id})
 			return err
 		},
 	}
@@ -66,7 +66,7 @@ func TestSiteBroadcastReviewListsTheTextItsChannelCannotSend(t *testing.T) {
 	env.AcmeTwilio(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: acme(), ID: idStr(fixtures.BroadcastSmsBlankDraftID)})
+	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: acme(), BroadcastId: idStr(fixtures.BroadcastSmsBlankDraftID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{"/content/text"}, lo.Map(review.Refusals, func(r siteapi.ReviewRefusal, _ int) string { return r.Field.Value }))

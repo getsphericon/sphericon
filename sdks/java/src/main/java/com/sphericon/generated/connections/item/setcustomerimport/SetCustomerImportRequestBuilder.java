@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /connections/{id}/set-customer-import
+ * Builds and executes requests for operations under /connections/{connectionId}/set-customer-import
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SetCustomerImportRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class SetCustomerImportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SetCustomerImportRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/set-customer-import", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/set-customer-import", pathParameters);
     }
     /**
      * Instantiates a new {@link SetCustomerImportRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class SetCustomerImportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SetCustomerImportRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/set-customer-import", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/set-customer-import", rawUrl);
     }
     /**
      * Save the import mode and the fields selected for manual import.

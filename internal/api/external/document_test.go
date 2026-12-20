@@ -46,7 +46,7 @@ func TestExternalTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	assert.Equal(t, externalapi.HexColor(kit.Response.AccentColor), res.Response.Style.AccentColor, "a write without a style takes the Brand kit's")
 
 	// A read returns the content: an agent copies a Template by reading it and writing a new one.
-	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: res.Response.ID})
+	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateId: res.Response.ID})
 	require.NoError(t, err)
 	have, err := json.Marshal(read.Response.Doc)
 	require.NoError(t, err)
@@ -55,14 +55,14 @@ func TestExternalTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	same, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{
 		PreviewText: externalapi.NewOptPreviewText(externalapi.PreviewText(read.Response.PreviewText)),
 		Style:       externalapi.NewOptMessageStyleInput(externalapi.MessageStyleInput(read.Response.Style)), Doc: read.Response.Doc,
-	}, externalapi.TemplatesUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(int64(read.Response.Revision))})
+	}, externalapi.TemplatesUpdateParams{TemplateId: res.Response.ID, IfMatch: testhelper.ETag(int64(read.Response.Revision))})
 	require.NoError(t, err)
 	assert.Equal(t, read.Response.Revision, same.Response.Revision, "the same content again is no change")
 
 	// Saving another document renders the body again.
 	upd, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{
 		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Second")),
-	}, externalapi.TemplatesUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(int64(same.Response.Revision))})
+	}, externalapi.TemplatesUpdateParams{TemplateId: res.Response.ID, IfMatch: testhelper.ETag(int64(same.Response.Revision))})
 	require.NoError(t, err)
 	assert.Contains(t, upd.Response.Body, "Second")
 	assert.NotContains(t, upd.Response.Body, "Hello")
@@ -138,7 +138,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	assert.Equal(t, externalapi.HexColor(kit.Response.AccentColor), res.Response.Content.Style.AccentColor, "a write without a style takes the Brand kit's")
 
 	// An update of the subject alone renders the body again from the stored content.
-	params := externalapi.BroadcastsUpdateParams{ID: res.Response.ID, IfMatch: res.ETag}
+	params := externalapi.BroadcastsUpdateParams{BroadcastId: res.Response.ID, IfMatch: res.ETag}
 	// test writes: the update over /api is the operation under test: the Broadcast document it returns
 	renamed, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")})}, params)
 	require.NoError(t, err)
@@ -146,7 +146,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	assert.Equal(t, res.Response.Content.Style, renamed.Content.Style)
 
 	// An invalid document of a draft written in the editor is refused with every reason.
-	authored := externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastAuthoredID)), ID: entityIDString(fixtures.BroadcastAuthoredID)}
+	authored := externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastAuthoredID)), BroadcastId: entityIDString(fixtures.BroadcastAuthoredID)}
 	stored := *env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body
 	// test writes: 400 lists every reason and nothing is stored
 	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
@@ -188,7 +188,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	written := resendEmailStep(step)
 	written.Doc = testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Second"))
 	upd, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(written)},
-		externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(res.Response.ID)))})
+		externalapi.AutomationsUpdateParams{AutomationId: res.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(res.Response.ID)))})
 	require.NoError(t, err)
 	second := upd.Response.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, second.Body, "Second")
@@ -202,7 +202,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	again.ID = externalapi.NewOptStepId(upd.Response.Draft.Value.Steps.ID)
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		Steps: externalapi.NewOptAutomationPathInput(again),
-	}, externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(revision)})
+	}, externalapi.AutomationsUpdateParams{AutomationId: res.Response.ID, IfMatch: testhelper.ETag(revision)})
 	require.NoError(t, err)
 	after := env.AutomationRevision(ctx, t, testhelper.Key(res.Response.ID))
 	assert.Equal(t, revision, after)
@@ -212,7 +212,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	bad := resendEmailStep(second)
 	bad.Doc = testhelper.ExternalBlocks(t, `[{"type":"heading","props":{"level":4},"content":[]}]`)
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(bad)},
-		externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(revision)})
+		externalapi.AutomationsUpdateParams{AutomationId: res.Response.ID, IfMatch: testhelper.ETag(revision)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), fmt.Sprintf("step %s (email)", uuid.UUID(second.ID)))
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/doc/0/props/level")

@@ -26,7 +26,7 @@ import (
 func grantingReport(t *testing.T, env *testhelper.TestEnv, broadcastID int64) *externalapi.BroadcastReport {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GrantingID, apitokens.ScopeBroadcastsRead))
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](broadcastID)})
+	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: testhelper.EID[externalapi.EntityId](broadcastID)})
 	require.NoError(t, err)
 	return report
 }

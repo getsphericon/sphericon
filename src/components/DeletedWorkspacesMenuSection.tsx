@@ -44,7 +44,7 @@ export function DeletedWorkspacesMenuSection() {
           leftSection={<IconRestore size={16} />}
           aria-label={t(($) => $.userMenu.restore, { name: workspace.name })}
           disabled={restoreMutation.isPending}
-          onClick={() => restoreMutation.mutate({ path: { id: workspace.id } })}
+          onClick={() => restoreMutation.mutate({ path: { deletedWorkspaceId: workspace.id } })}
         >
           <Group gap="xs" wrap="nowrap">
             <Text size="sm">{workspace.name}</Text>

@@ -18,7 +18,7 @@ func TestSiteCapturedMessageIsReadInFullByAnyMember(t *testing.T) {
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	out, err := mary.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), CapturedMessageId: idStr(fixtures.CapturedMessageGlobexWelcomeID),
 	})
 	require.NoError(t, err)
 
@@ -48,13 +48,13 @@ func TestSiteCapturedMessageOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, read := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), CapturedMessageId: idStr(fixtures.CapturedMessageGlobexWelcomeID),
 	})
 	del := john.SiteCapturedMessagesDelete(t.Context(), siteapi.SiteCapturedMessagesDeleteParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), CapturedMessageId: idStr(fixtures.CapturedMessageGlobexWelcomeID),
 	})
 	_, foreign := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), CapturedMessageId: idStr(fixtures.CapturedMessageGlobexWelcomeID),
 	})
 
 	testhelper.SiteRefusal(t, read, http.StatusNotFound)
@@ -62,7 +62,7 @@ func TestSiteCapturedMessageOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	testhelper.SiteRefusal(t, foreign, http.StatusNotFound, "a non-member gets nothing")
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err := jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), CapturedMessageId: idStr(fixtures.CapturedMessageGlobexWelcomeID),
 	})
 	assert.NoError(t, err, "the message survived")
 }
@@ -71,7 +71,7 @@ func TestSiteCapturedMessageIsDeletedByAnyMember(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	params := siteapi.SiteCapturedMessagesDeleteParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), CapturedMessageId: idStr(fixtures.CapturedMessageGlobexWelcomeID),
 	}
 
 	out := mary.SiteCapturedMessagesDelete(t.Context(), params)

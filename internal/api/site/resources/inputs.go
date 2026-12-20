@@ -243,6 +243,7 @@ type Inputs interface {
 	PasskeyRename(source *siteapi.SitePasskeyRenameInput) passkeys.RenameInput
 	// The proof of identity comes from the session and the password typed, which the handler
 	// assigns.
+	// goverter:map PasskeyId ID
 	// goverter:ignore Proof
 	PasskeyRemove(source siteapi.SitePasskeysRemoveParams) passkeys.RemoveInput
 	// The proof of identity comes from the session and the password typed, which the handler
@@ -252,7 +253,7 @@ type Inputs interface {
 
 	// The restoring User, the actor the Audit log records and whether the session is strong come
 	// from the session, which the handler assigns.
-	// goverter:map ID WorkspaceID
+	// goverter:map DeletedWorkspaceId WorkspaceID
 	// goverter:ignore UserID Actor StrongSession
 	WorkspaceRestore(source siteapi.SiteWorkspacesRestoreParams) workspaceview.RestoreInput
 	// The creating User and whether the session is strong come from the session, which the

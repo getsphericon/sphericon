@@ -22,7 +22,7 @@ func TestSiteContactUpdateTakesTheContactAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactAliceID)}
+	get := siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: idStr(fixtures.ContactAliceID)}
 	read, err := c.SiteContactsGet(ctx, get)
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteUpdateContactInput](t, read)
@@ -45,7 +45,7 @@ func TestSiteContactUpdateRefusesAMemberTheContactDoesNotHave(t *testing.T) {
 		body["nickname"] = "Al"
 	}))
 	ctx := t.Context()
-	get := siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactAliceID)}
+	get := siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: idStr(fixtures.ContactAliceID)}
 	read, err := c.SiteContactsGet(ctx, get)
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteUpdateContactInput](t, read)
@@ -64,7 +64,7 @@ func TestSiteWebhookUpdateTakesTheWebhookAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteWebhooksGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.WebhookCodebasicsID)}
+	get := siteapi.SiteWebhooksGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)}
 	read, err := c.SiteWebhooksGet(ctx, get)
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteUpdateWebhookInput](t, read)
@@ -84,7 +84,7 @@ func TestSiteRuleUpdateTakesTheRuleAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteRulesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.RuleTagClickedID)}
+	get := siteapi.SiteRulesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: idStr(fixtures.RuleTagClickedID)}
 	read, err := c.SiteRulesGet(ctx, get)
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
@@ -104,7 +104,7 @@ func TestSiteAutomationUpdateTakesTheAutomationAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AutomationWelcomeSeriesID)}
+	get := siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(fixtures.AutomationWelcomeSeriesID)}
 	read, err := c.SiteAutomationsGet(ctx, get)
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteUpdateAutomationInput](t, read)
@@ -124,7 +124,7 @@ func TestSiteSegmentUpdateTakesTheSegmentAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.SegmentAllContactsAcmeID)}
+	get := siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(fixtures.SegmentAllContactsAcmeID)}
 	read, err := c.SiteSegmentsGet(ctx, get)
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteUpdateSegmentInput](t, read)
@@ -160,7 +160,7 @@ func TestSiteIntegrationUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.IntegrationAcmeSmtpLoginID)}
+	get := siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: idStr(fixtures.IntegrationAcmeSmtpLoginID)}
 	read, err := c.SiteIntegrationsGet(ctx, get)
 	require.NoError(t, err)
 	stored, err := env.Cipher.Decrypt(env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSmtpLoginID).ConfigEncrypted)
@@ -187,7 +187,7 @@ func TestSiteEmailBroadcastUpdateTakesTheBroadcastAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)}
+	get := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)}
 	read, err := c.SiteEmailBroadcastsGet(ctx, get)
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteUpdateEmailBroadcastInput](t, read)
@@ -387,7 +387,7 @@ func TestSiteTemplateUpdateTakesATemplateWrittenInTheEditorAsRead(t *testing.T) 
 		Name:    "Authored", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("First")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	get := siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID}
+	get := siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TemplateId: created.ID}
 	read, err := c.SiteTemplatesGet(ctx, get)
 	require.NoError(t, err)
 
@@ -418,7 +418,7 @@ func TestSiteTemplateUpdateTakesATemplateWithNoDocumentAsRead(t *testing.T) {
 		Name:    "Unwritten", Subject: siteapi.NewOptString("Hi"),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	get := siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID}
+	get := siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TemplateId: created.ID}
 	read, err := c.SiteTemplatesGet(ctx, get)
 	require.NoError(t, err)
 	require.Nil(t, read.Doc)
@@ -443,7 +443,7 @@ func TestSiteMembershipUpdateTakesTheMembershipAsRead(t *testing.T) {
 	body.Role = siteapi.SiteMembershipRoleAdmin
 
 	updated, err := c.SiteMembershipsUpdate(ctx, &body,
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: read.ID})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), MembershipId: read.ID})
 	require.NoError(t, err)
 
 	want := read
@@ -460,7 +460,7 @@ func TestSiteTokenUpdateTakesTheTokenAsRead(t *testing.T) {
 	body.Name = "Renamed"
 
 	updated, err := c.SiteTokensUpdate(ctx, &body,
-		siteapi.SiteTokensUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.ProductionTokenID)})
+		siteapi.SiteTokensUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TokenId: testhelper.EID[siteapi.EntityId](fixtures.ProductionTokenID)})
 	require.NoError(t, err)
 
 	want := read

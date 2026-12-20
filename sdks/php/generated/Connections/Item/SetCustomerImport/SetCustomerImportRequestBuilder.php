@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SetCustomerImportInput;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/set-customer-import
+ * Builds and executes requests for operations under /connections/{connectionId}/set-customer-import
 */
 class SetCustomerImportRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class SetCustomerImportRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/set-customer-import');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/set-customer-import');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

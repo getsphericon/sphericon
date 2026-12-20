@@ -164,7 +164,7 @@ export function BroadcastEditor({
   const { localTimeText } = useScheduleText()
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
-  const path = { workspaceId, id: broadcastId }
+  const path = { workspaceId, broadcastId }
   const queryClient = useQueryClient()
   const kind = useBroadcastKind(channel)
   const { report } = broadcastRoutes[channel]

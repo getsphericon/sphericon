@@ -95,9 +95,7 @@ export function SegmentEditPage() {
 // which has no Edit, instead of a form whose Save would answer 409.
 function SegmentEdit() {
   const { workspaceId, segmentId } = segmentsEditRoute.useParams()
-  const { data } = useSuspenseQuery(
-    siteSegmentsGetOptions({ path: { workspaceId, id: segmentId } }),
-  )
+  const { data } = useSuspenseQuery(siteSegmentsGetOptions({ path: { workspaceId, segmentId } }))
   if (data.archivedAt) {
     return <Navigate to={segmentsDetailRoute.to} params={{ workspaceId, segmentId }} replace />
   }
@@ -109,7 +107,7 @@ function SegmentEdit() {
 function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
   const { t } = useTranslation()
   const { workspaceId, segmentId } = segmentsEditRoute.useParams()
-  const path = { workspaceId, id: segmentId }
+  const path = { workspaceId, segmentId }
   // The read Segment is the form's values as it is; it is typed as the values its fields edit.
   const values: SegmentValues = segment
   const form = useAppForm({

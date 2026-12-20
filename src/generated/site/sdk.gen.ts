@@ -747,7 +747,7 @@ export const siteIdentitiesUnlink = <ThrowOnError extends boolean = false>(optio
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/me/identities/{id}',
+  url: '/me/identities/{identityId}',
   ...options
 });
 
@@ -928,7 +928,7 @@ export const sitePasskeysRemove = <ThrowOnError extends boolean = false>(options
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/me/passkeys/{id}',
+  url: '/me/passkeys/{passkeyId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -951,7 +951,7 @@ export const sitePasskeysRename = <ThrowOnError extends boolean = false>(options
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/me/passkeys/{id}',
+  url: '/me/passkeys/{passkeyId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -1408,7 +1408,7 @@ export const siteWorkspacesRestore = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/deleted/{id}/restore',
+  url: '/workspaces/deleted/{deletedWorkspaceId}/restore',
   ...options
 });
 
@@ -1505,7 +1505,7 @@ export const siteAgentConnectionsDelete = <ThrowOnError extends boolean = false>
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/agent-connections/{id}',
+  url: '/workspaces/{workspaceId}/agent-connections/{agentConnectionId}',
   ...options
 });
 
@@ -1960,6 +1960,84 @@ export const siteAutomationsUnknownPath = <ThrowOnError extends boolean = false>
 });
 
 /**
+ * Get a resource by ID for the site UI
+ */
+export const siteAutomationsGet = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsGetData, ThrowOnError>): RequestResult<SiteAutomationsGetResponses, SiteAutomationsGetErrors, ThrowOnError> => (options.client ?? client).get<SiteAutomationsGetResponses, SiteAutomationsGetErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteAutomationsGetPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/automations/{automationId}',
+  ...options
+});
+
+/**
+ * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived.
+ */
+export const siteAutomationsUpdate = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsUpdateData, ThrowOnError>): RequestResult<SiteAutomationsUpdateResponses, SiteAutomationsUpdateErrors, ThrowOnError> => (options.client ?? client).put<SiteAutomationsUpdateResponses, SiteAutomationsUpdateErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zSiteAutomationsUpdateBody,
+    path: zSiteAutomationsUpdatePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/automations/{automationId}',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and
+ * keeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active
+ * enrollments or an active rule enrolls contacts in it (`usedBy` names them).
+ */
+export const siteAutomationsArchive = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsArchiveData, ThrowOnError>): RequestResult<SiteAutomationsArchiveResponses, SiteAutomationsArchiveErrors, ThrowOnError> => (options.client ?? client).post<SiteAutomationsArchiveResponses, SiteAutomationsArchiveErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteAutomationsArchivePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/automations/{automationId}/archive',
+  ...options
+});
+
+/**
+ * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
+ */
+export const siteAutomationsDeactivate = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsDeactivateData, ThrowOnError>): RequestResult<SiteAutomationsDeactivateResponses, SiteAutomationsDeactivateErrors, ThrowOnError> => (options.client ?? client).post<SiteAutomationsDeactivateResponses, SiteAutomationsDeactivateErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteAutomationsDeactivatePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/automations/{automationId}/deactivate',
+  ...options
+});
+
+/**
  * List an Automation's Enrollments, newest first
  */
 export const siteEnrollmentsList = <ThrowOnError extends boolean = false>(options: Options<SiteEnrollmentsListData, ThrowOnError>): RequestResult<SiteEnrollmentsListResponses, SiteEnrollmentsListErrors, ThrowOnError> => (options.client ?? client).get<SiteEnrollmentsListResponses, SiteEnrollmentsListErrors, ThrowOnError>({
@@ -1996,125 +2074,6 @@ export const siteEnrollmentsGet = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * The opens and clicks of an automation's messages, with a count per clicked link, and its
- * results over a period. The engagement figures are the automation's whole history: opens come
- * from the `email.opened` Events and clicks from the click Events of every Channel
- * (`message.clicked`).
- * The results are read from its enrollments for the chosen period and the one before it.
- */
-export const siteAutomationReportsGet = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationReportsGetData, ThrowOnError>): RequestResult<SiteAutomationReportsGetResponses, SiteAutomationReportsGetErrors, ThrowOnError> => (options.client ?? client).get<SiteAutomationReportsGetResponses, SiteAutomationReportsGetErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteAutomationReportsGetPath,
-    query: zSiteAutomationReportsGetQuery.optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/automations/{automationId}/report',
-  ...options
-});
-
-/**
- * List an automation's skipped entries, newest first: the entries its entry checks refused, each
- * with its reason
- */
-export const siteSkippedEntriesList = <ThrowOnError extends boolean = false>(options: Options<SiteSkippedEntriesListData, ThrowOnError>): RequestResult<SiteSkippedEntriesListResponses, SiteSkippedEntriesListErrors, ThrowOnError> => (options.client ?? client).get<SiteSkippedEntriesListResponses, SiteSkippedEntriesListErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteSkippedEntriesListPath,
-    query: zSiteSkippedEntriesListQuery.optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/automations/{automationId}/skipped-entries',
-  ...options
-});
-
-/**
- * Get a resource by ID for the site UI
- */
-export const siteAutomationsGet = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsGetData, ThrowOnError>): RequestResult<SiteAutomationsGetResponses, SiteAutomationsGetErrors, ThrowOnError> => (options.client ?? client).get<SiteAutomationsGetResponses, SiteAutomationsGetErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteAutomationsGetPath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/automations/{id}',
-  ...options
-});
-
-/**
- * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived.
- */
-export const siteAutomationsUpdate = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsUpdateData, ThrowOnError>): RequestResult<SiteAutomationsUpdateResponses, SiteAutomationsUpdateErrors, ThrowOnError> => (options.client ?? client).put<SiteAutomationsUpdateResponses, SiteAutomationsUpdateErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: zSiteAutomationsUpdateBody,
-    path: zSiteAutomationsUpdatePath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/automations/{id}',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and
- * keeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active
- * enrollments or an active rule enrolls contacts in it (`usedBy` names them).
- */
-export const siteAutomationsArchive = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsArchiveData, ThrowOnError>): RequestResult<SiteAutomationsArchiveResponses, SiteAutomationsArchiveErrors, ThrowOnError> => (options.client ?? client).post<SiteAutomationsArchiveResponses, SiteAutomationsArchiveErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteAutomationsArchivePath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/automations/{id}/archive',
-  ...options
-});
-
-/**
- * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
- */
-export const siteAutomationsDeactivate = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsDeactivateData, ThrowOnError>): RequestResult<SiteAutomationsDeactivateResponses, SiteAutomationsDeactivateErrors, ThrowOnError> => (options.client ?? client).post<SiteAutomationsDeactivateResponses, SiteAutomationsDeactivateErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteAutomationsDeactivatePath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/automations/{id}/deactivate',
-  ...options
-});
-
-/**
  * Preview one Contact's path through a draft or live Automation without running it.
  */
 export const siteAutomationPathPreviewsPreview = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationPathPreviewsPreviewData, ThrowOnError>): RequestResult<SiteAutomationPathPreviewsPreviewResponses, SiteAutomationPathPreviewsPreviewErrors, ThrowOnError> => (options.client ?? client).post<SiteAutomationPathPreviewsPreviewResponses, SiteAutomationPathPreviewsPreviewErrors, ThrowOnError>({
@@ -2128,7 +2087,7 @@ export const siteAutomationPathPreviewsPreview = <ThrowOnError extends boolean =
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/automations/{id}/path-preview',
+  url: '/workspaces/{workspaceId}/automations/{automationId}/path-preview',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -2161,12 +2120,34 @@ export const siteAutomationsPublish = <ThrowOnError extends boolean = false>(opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/automations/{id}/publish',
+  url: '/workspaces/{workspaceId}/automations/{automationId}/publish',
   ...options,
   headers: {
     'Content-Type': 'application/json',
     ...options.headers
   }
+});
+
+/**
+ * The opens and clicks of an automation's messages, with a count per clicked link, and its
+ * results over a period. The engagement figures are the automation's whole history: opens come
+ * from the `email.opened` Events and clicks from the click Events of every Channel
+ * (`message.clicked`).
+ * The results are read from its enrollments for the chosen period and the one before it.
+ */
+export const siteAutomationReportsGet = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationReportsGetData, ThrowOnError>): RequestResult<SiteAutomationReportsGetResponses, SiteAutomationReportsGetErrors, ThrowOnError> => (options.client ?? client).get<SiteAutomationReportsGetResponses, SiteAutomationReportsGetErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteAutomationReportsGetPath,
+    query: zSiteAutomationReportsGetQuery.optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/automations/{automationId}/report',
+  ...options
 });
 
 /**
@@ -2183,7 +2164,7 @@ export const siteAutomationsRevert = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/automations/{id}/revert',
+  url: '/workspaces/{workspaceId}/automations/{automationId}/revert',
   ...options
 });
 
@@ -2204,7 +2185,26 @@ export const siteAutomationsReview = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/automations/{id}/review',
+  url: '/workspaces/{workspaceId}/automations/{automationId}/review',
+  ...options
+});
+
+/**
+ * List an automation's skipped entries, newest first: the entries its entry checks refused, each
+ * with its reason
+ */
+export const siteSkippedEntriesList = <ThrowOnError extends boolean = false>(options: Options<SiteSkippedEntriesListData, ThrowOnError>): RequestResult<SiteSkippedEntriesListResponses, SiteSkippedEntriesListErrors, ThrowOnError> => (options.client ?? client).get<SiteSkippedEntriesListResponses, SiteSkippedEntriesListErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteSkippedEntriesListPath,
+    query: zSiteSkippedEntriesListQuery.optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/automations/{automationId}/skipped-entries',
   ...options
 });
 
@@ -2222,7 +2222,7 @@ export const siteAutomationsUnarchive = <ThrowOnError extends boolean = false>(o
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/automations/{id}/unarchive',
+  url: '/workspaces/{workspaceId}/automations/{automationId}/unarchive',
   ...options
 });
 
@@ -2343,7 +2343,7 @@ export const siteEmailBroadcastsGet = <ThrowOnError extends boolean = false>(opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/email/{id}',
+  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}',
   ...options
 });
 
@@ -2361,7 +2361,7 @@ export const siteEmailBroadcastsUpdate = <ThrowOnError extends boolean = false>(
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/email/{id}',
+  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -2389,7 +2389,7 @@ export const siteEmailBroadcastsTestSend = <ThrowOnError extends boolean = false
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/email/{id}/test-send',
+  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -2459,7 +2459,7 @@ export const siteSmsBroadcastsGet = <ThrowOnError extends boolean = false>(optio
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{id}',
+  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}',
   ...options
 });
 
@@ -2477,7 +2477,7 @@ export const siteSmsBroadcastsUpdate = <ThrowOnError extends boolean = false>(op
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{id}',
+  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -2501,7 +2501,7 @@ export const siteSmsBroadcastsTestSend = <ThrowOnError extends boolean = false>(
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{id}/test-send',
+  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -2545,7 +2545,7 @@ export const siteTelegramBroadcastsGet = <ThrowOnError extends boolean = false>(
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/telegram/{id}',
+  url: '/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}',
   ...options
 });
 
@@ -2563,7 +2563,92 @@ export const siteTelegramBroadcastsUpdate = <ThrowOnError extends boolean = fals
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/telegram/{id}',
+  url: '/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
+ */
+export const siteBroadcastsGet = <ThrowOnError extends boolean = false>(options: Options<SiteBroadcastsGetData, ThrowOnError>): RequestResult<SiteBroadcastsGetResponses, SiteBroadcastsGetErrors, ThrowOnError> => (options.client ?? client).get<SiteBroadcastsGetResponses, SiteBroadcastsGetErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteBroadcastsGetPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}',
+  ...options
+});
+
+/**
+ * Archive a draft, sent, failed or cancelled broadcast: it leaves the list, keeps its report, tracking and
+ * figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot
+ * be archived (409). Archiving an archived broadcast changes nothing.
+ */
+export const siteBroadcastsArchive = <ThrowOnError extends boolean = false>(options: Options<SiteBroadcastsArchiveData, ThrowOnError>): RequestResult<SiteBroadcastsArchiveResponses, SiteBroadcastsArchiveErrors, ThrowOnError> => (options.client ?? client).post<SiteBroadcastsArchiveResponses, SiteBroadcastsArchiveErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteBroadcastsArchivePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/archive',
+  ...options
+});
+
+/**
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without
+ * a message gets one afterwards. A message already handed to the provider goes out, since a
+ * provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held
+ * broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409.
+ */
+export const siteBroadcastsCancel = <ThrowOnError extends boolean = false>(options: Options<SiteBroadcastsCancelData, ThrowOnError>): RequestResult<SiteBroadcastsCancelResponses, SiteBroadcastsCancelErrors, ThrowOnError> => (options.client ?? client).post<SiteBroadcastsCancelResponses, SiteBroadcastsCancelErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteBroadcastsCancelPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel',
+  ...options
+});
+
+/**
+ * Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals
+ * (`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in
+ * the Audit log, and wakes the existing pending recipients. The broadcast is never held for
+ * that reason again. A stale revision or a broadcast without an applicable hold returns 409.
+ * Continue is available in the console.
+ */
+export const siteBroadcastsContinue = <ThrowOnError extends boolean = false>(options: Options<SiteBroadcastsContinueData, ThrowOnError>): RequestResult<SiteBroadcastsContinueResponses, SiteBroadcastsContinueErrors, ThrowOnError> => (options.client ?? client).post<SiteBroadcastsContinueResponses, SiteBroadcastsContinueErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zSiteBroadcastsContinueBody,
+    path: zSiteBroadcastsContinuePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/continue',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -2592,91 +2677,6 @@ export const siteBroadcastLinksList = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
- */
-export const siteBroadcastsGet = <ThrowOnError extends boolean = false>(options: Options<SiteBroadcastsGetData, ThrowOnError>): RequestResult<SiteBroadcastsGetResponses, SiteBroadcastsGetErrors, ThrowOnError> => (options.client ?? client).get<SiteBroadcastsGetResponses, SiteBroadcastsGetErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteBroadcastsGetPath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/broadcasts/{id}',
-  ...options
-});
-
-/**
- * Archive a draft, sent, failed or cancelled broadcast: it leaves the list, keeps its report, tracking and
- * figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot
- * be archived (409). Archiving an archived broadcast changes nothing.
- */
-export const siteBroadcastsArchive = <ThrowOnError extends boolean = false>(options: Options<SiteBroadcastsArchiveData, ThrowOnError>): RequestResult<SiteBroadcastsArchiveResponses, SiteBroadcastsArchiveErrors, ThrowOnError> => (options.client ?? client).post<SiteBroadcastsArchiveResponses, SiteBroadcastsArchiveErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteBroadcastsArchivePath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/archive',
-  ...options
-});
-
-/**
- * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without
- * a message gets one afterwards. A message already handed to the provider goes out, since a
- * provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held
- * broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409.
- */
-export const siteBroadcastsCancel = <ThrowOnError extends boolean = false>(options: Options<SiteBroadcastsCancelData, ThrowOnError>): RequestResult<SiteBroadcastsCancelResponses, SiteBroadcastsCancelErrors, ThrowOnError> => (options.client ?? client).post<SiteBroadcastsCancelResponses, SiteBroadcastsCancelErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteBroadcastsCancelPath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/cancel',
-  ...options
-});
-
-/**
- * Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals
- * (`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in
- * the Audit log, and wakes the existing pending recipients. The broadcast is never held for
- * that reason again. A stale revision or a broadcast without an applicable hold returns 409.
- * Continue is available in the console.
- */
-export const siteBroadcastsContinue = <ThrowOnError extends boolean = false>(options: Options<SiteBroadcastsContinueData, ThrowOnError>): RequestResult<SiteBroadcastsContinueResponses, SiteBroadcastsContinueErrors, ThrowOnError> => (options.client ?? client).post<SiteBroadcastsContinueResponses, SiteBroadcastsContinueErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: zSiteBroadcastsContinueBody,
-    path: zSiteBroadcastsContinuePath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/continue',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
  * What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
@@ -2695,7 +2695,7 @@ export const siteBroadcastsReview = <ThrowOnError extends boolean = false>(optio
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/review',
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/review',
   ...options
 });
 
@@ -2713,7 +2713,7 @@ export const siteBroadcastsSchedule = <ThrowOnError extends boolean = false>(opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/schedule',
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -2735,7 +2735,7 @@ export const siteBroadcastsSend = <ThrowOnError extends boolean = false>(options
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/send',
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/send',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -2757,7 +2757,7 @@ export const siteBroadcastsUnarchive = <ThrowOnError extends boolean = false>(op
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/unarchive',
+  url: '/workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive',
   ...options
 });
 
@@ -2811,7 +2811,7 @@ export const siteCapturedMessagesDelete = <ThrowOnError extends boolean = false>
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/captured-messages/{id}',
+  url: '/workspaces/{workspaceId}/captured-messages/{capturedMessageId}',
   ...options
 });
 
@@ -2829,7 +2829,7 @@ export const siteCapturedMessagesGet = <ThrowOnError extends boolean = false>(op
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/captured-messages/{id}',
+  url: '/workspaces/{workspaceId}/captured-messages/{capturedMessageId}',
   ...options
 });
 
@@ -3018,7 +3018,7 @@ export const siteConnectionsDelete = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}',
   ...options
 });
 
@@ -3036,7 +3036,7 @@ export const siteConnectionsGet = <ThrowOnError extends boolean = false>(options
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}',
   ...options
 });
 
@@ -3054,7 +3054,7 @@ export const siteConnectionsUpdate = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -3076,7 +3076,7 @@ export const siteConnectionsCheck = <ThrowOnError extends boolean = false>(optio
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/check',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/check',
   ...options
 });
 
@@ -3094,7 +3094,7 @@ export const siteConnectionsDependencies = <ThrowOnError extends boolean = false
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/dependencies',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/dependencies',
   ...options
 });
 
@@ -3112,7 +3112,7 @@ export const siteConnectionsListStoreOrderEvents = <ThrowOnError extends boolean
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/order-events',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/order-events',
   ...options
 });
 
@@ -3130,7 +3130,7 @@ export const siteConnectionsRetryStoreOrderEvent = <ThrowOnError extends boolean
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry',
   ...options
 });
 
@@ -3148,7 +3148,7 @@ export const siteConnectionsGetOrderImport = <ThrowOnError extends boolean = fal
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/order-import',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/order-import',
   ...options
 });
 
@@ -3166,7 +3166,7 @@ export const siteConnectionsRunOrderImport = <ThrowOnError extends boolean = fal
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/order-import',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/order-import',
   ...options
 });
 
@@ -3184,7 +3184,7 @@ export const siteConnectionsPreviewCustomerImport = <ThrowOnError extends boolea
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/preview-customer-import',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -3203,7 +3203,7 @@ export const siteConnectionsRevokeOAuth = <ThrowOnError extends boolean = false>
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/revoke-oauth',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth',
   ...options
 });
 
@@ -3221,7 +3221,7 @@ export const siteConnectionsRunCustomerImport = <ThrowOnError extends boolean = 
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/run-customer-import',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/run-customer-import',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -3243,7 +3243,7 @@ export const siteConnectionsSenderOptions = <ThrowOnError extends boolean = fals
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/sender-options',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/sender-options',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -3265,7 +3265,7 @@ export const siteConnectionsSetCustomerImport = <ThrowOnError extends boolean = 
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/set-customer-import',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/set-customer-import',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -3287,7 +3287,7 @@ export const siteConnectionsSetOrderSubscription = <ThrowOnError extends boolean
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/set-order-subscription',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -3309,7 +3309,7 @@ export const siteConnectionsSetPause = <ThrowOnError extends boolean = false>(op
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/connections/{id}/set-pause',
+  url: '/workspaces/{workspaceId}/connections/{connectionId}/set-pause',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -3659,6 +3659,64 @@ export const siteContactsLookup = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Owner or admin only.
+ */
+export const siteContactsDelete = <ThrowOnError extends boolean = false>(options: Options<SiteContactsDeleteData, ThrowOnError>): RequestResult<SiteContactsDeleteResponses, SiteContactsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<SiteContactsDeleteResponses, SiteContactsDeleteErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteContactsDeletePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/contacts/{contactId}',
+  ...options
+});
+
+/**
+ * Get a resource by ID for the site UI
+ */
+export const siteContactsGet = <ThrowOnError extends boolean = false>(options: Options<SiteContactsGetData, ThrowOnError>): RequestResult<SiteContactsGetResponses, SiteContactsGetErrors, ThrowOnError> => (options.client ?? client).get<SiteContactsGetResponses, SiteContactsGetErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteContactsGetPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/contacts/{contactId}',
+  ...options
+});
+
+/**
+ * Update a resource from the site UI
+ */
+export const siteContactsUpdate = <ThrowOnError extends boolean = false>(options: Options<SiteContactsUpdateData, ThrowOnError>): RequestResult<SiteContactsUpdateResponses, SiteContactsUpdateErrors, ThrowOnError> => (options.client ?? client).put<SiteContactsUpdateResponses, SiteContactsUpdateErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zSiteContactsUpdateBody,
+    path: zSiteContactsUpdatePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/contacts/{contactId}',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
  * List the Telegram chats a contact is reached through
  */
 export const siteTelegramListBindings = <ThrowOnError extends boolean = false>(options: Options<SiteTelegramListBindingsData, ThrowOnError>): RequestResult<SiteTelegramListBindingsResponses, SiteTelegramListBindingsErrors, ThrowOnError> => (options.client ?? client).get<SiteTelegramListBindingsResponses, SiteTelegramListBindingsErrors, ThrowOnError>({
@@ -3853,7 +3911,7 @@ export const siteTagsRemove = <ThrowOnError extends boolean = false>(options: Op
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/contacts/{contactId}/tags/{name}',
+  url: '/workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}',
   ...options
 });
 
@@ -3872,64 +3930,6 @@ export const siteTelegramIssueStartLink = <ThrowOnError extends boolean = false>
       type: 'apiKey'
     }],
   url: '/workspaces/{workspaceId}/contacts/{contactId}/telegram-start-links',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Owner or admin only.
- */
-export const siteContactsDelete = <ThrowOnError extends boolean = false>(options: Options<SiteContactsDeleteData, ThrowOnError>): RequestResult<SiteContactsDeleteResponses, SiteContactsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<SiteContactsDeleteResponses, SiteContactsDeleteErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteContactsDeletePath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/contacts/{id}',
-  ...options
-});
-
-/**
- * Get a resource by ID for the site UI
- */
-export const siteContactsGet = <ThrowOnError extends boolean = false>(options: Options<SiteContactsGetData, ThrowOnError>): RequestResult<SiteContactsGetResponses, SiteContactsGetErrors, ThrowOnError> => (options.client ?? client).get<SiteContactsGetResponses, SiteContactsGetErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteContactsGetPath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/contacts/{id}',
-  ...options
-});
-
-/**
- * Update a resource from the site UI
- */
-export const siteContactsUpdate = <ThrowOnError extends boolean = false>(options: Options<SiteContactsUpdateData, ThrowOnError>): RequestResult<SiteContactsUpdateResponses, SiteContactsUpdateErrors, ThrowOnError> => (options.client ?? client).put<SiteContactsUpdateResponses, SiteContactsUpdateErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: zSiteContactsUpdateBody,
-    path: zSiteContactsUpdatePath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/contacts/{id}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -4035,7 +4035,7 @@ export const siteCustomFieldsGet = <ThrowOnError extends boolean = false>(option
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/custom-fields/{id}',
+  url: '/workspaces/{workspaceId}/custom-fields/{customFieldId}',
   ...options
 });
 
@@ -4053,7 +4053,7 @@ export const siteCustomFieldsUpdate = <ThrowOnError extends boolean = false>(opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/custom-fields/{id}',
+  url: '/workspaces/{workspaceId}/custom-fields/{customFieldId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -4075,7 +4075,7 @@ export const siteCustomFieldsUnreadCount = <ThrowOnError extends boolean = false
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/custom-fields/{id}/unread-count',
+  url: '/workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count',
   ...options
 });
 
@@ -4652,7 +4652,7 @@ export const siteIntegrationsDelete = <ThrowOnError extends boolean = false>(opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/integrations/{id}',
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}',
   ...options
 });
 
@@ -4670,7 +4670,7 @@ export const siteIntegrationsGet = <ThrowOnError extends boolean = false>(option
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/integrations/{id}',
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}',
   ...options
 });
 
@@ -4688,7 +4688,7 @@ export const siteIntegrationsUpdate = <ThrowOnError extends boolean = false>(opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/integrations/{id}',
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -4710,7 +4710,7 @@ export const siteIntegrationsSaveCredentials = <ThrowOnError extends boolean = f
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/integrations/{id}/credentials',
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}/credentials',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -4732,7 +4732,7 @@ export const siteIntegrationsRegenerateKey = <ThrowOnError extends boolean = fal
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/integrations/{id}/regenerate-key',
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key',
   ...options
 });
 
@@ -4750,7 +4750,7 @@ export const siteIntegrationsTestSend = <ThrowOnError extends boolean = false>(o
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/integrations/{id}/test-send',
+  url: '/workspaces/{workspaceId}/integrations/{integrationId}/test-send',
   ...options
 });
 
@@ -4810,7 +4810,7 @@ export const siteInvitationsDelete = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/invitations/{id}',
+  url: '/workspaces/{workspaceId}/invitations/{invitationId}',
   ...options
 });
 
@@ -4829,7 +4829,7 @@ export const siteInvitationsResend = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/invitations/{id}/resend',
+  url: '/workspaces/{workspaceId}/invitations/{invitationId}/resend',
   ...options
 });
 
@@ -4889,7 +4889,7 @@ export const siteJoinDomainsRemove = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/join-domains/{id}',
+  url: '/workspaces/{workspaceId}/join-domains/{joinDomainId}',
   ...options
 });
 
@@ -4910,7 +4910,7 @@ export const siteJoinDomainsVerify = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/join-domains/{id}/verify',
+  url: '/workspaces/{workspaceId}/join-domains/{joinDomainId}/verify',
   ...options
 });
 
@@ -5070,7 +5070,7 @@ export const siteMembershipsDelete = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/memberships/{id}',
+  url: '/workspaces/{workspaceId}/memberships/{membershipId}',
   ...options
 });
 
@@ -5088,7 +5088,7 @@ export const siteMembershipsUpdate = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/memberships/{id}',
+  url: '/workspaces/{workspaceId}/memberships/{membershipId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -5113,7 +5113,7 @@ export const siteMembershipsDeactivate = <ThrowOnError extends boolean = false>(
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/memberships/{id}/deactivate',
+  url: '/workspaces/{workspaceId}/memberships/{membershipId}/deactivate',
   ...options
 });
 
@@ -5133,7 +5133,7 @@ export const siteMembershipsReactivate = <ThrowOnError extends boolean = false>(
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/memberships/{id}/reactivate',
+  url: '/workspaces/{workspaceId}/memberships/{membershipId}/reactivate',
   ...options
 });
 
@@ -5156,7 +5156,7 @@ export const siteMembershipsResetSecondFactor = <ThrowOnError extends boolean = 
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/memberships/{id}/reset-second-factor',
+  url: '/workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor',
   ...options
 });
 
@@ -5214,7 +5214,7 @@ export const siteOnsiteFormsGet = <ThrowOnError extends boolean = false>(options
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}',
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}',
   ...options
 });
 
@@ -5232,7 +5232,7 @@ export const siteOnsiteFormsUpdate = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}',
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -5254,7 +5254,7 @@ export const siteOnsiteFormsArchive = <ThrowOnError extends boolean = false>(opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/archive',
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive',
   ...options
 });
 
@@ -5272,7 +5272,7 @@ export const siteOnsiteFormsDeactivate = <ThrowOnError extends boolean = false>(
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/deactivate',
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate',
   ...options
 });
 
@@ -5290,7 +5290,7 @@ export const siteOnsiteFormsPreview = <ThrowOnError extends boolean = false>(opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/preview',
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -5312,7 +5312,7 @@ export const siteOnsiteFormsPublish = <ThrowOnError extends boolean = false>(opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/publish',
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -5331,7 +5331,7 @@ export const siteOnsiteFormReportsGet = <ThrowOnError extends boolean = false>(o
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/report',
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report',
   ...options
 });
 
@@ -5349,7 +5349,7 @@ export const siteOnsiteFormsRevert = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/revert',
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -5371,7 +5371,7 @@ export const siteOnsiteFormsReview = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/review',
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review',
   ...options
 });
 
@@ -5389,7 +5389,7 @@ export const siteOnsiteFormsUnarchive = <ThrowOnError extends boolean = false>(o
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/onsite-forms/{id}/unarchive',
+  url: '/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive',
   ...options
 });
 
@@ -5470,7 +5470,7 @@ export const sitePersonalTokensDelete = <ThrowOnError extends boolean = false>(o
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/personal-tokens/{id}',
+  url: '/workspaces/{workspaceId}/personal-tokens/{personalTokenId}',
   ...options
 });
 
@@ -5608,7 +5608,7 @@ export const siteRulesDelete = <ThrowOnError extends boolean = false>(options: O
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/rules/{id}',
+  url: '/workspaces/{workspaceId}/rules/{ruleId}',
   ...options
 });
 
@@ -5626,7 +5626,7 @@ export const siteRulesGet = <ThrowOnError extends boolean = false>(options: Opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/rules/{id}',
+  url: '/workspaces/{workspaceId}/rules/{ruleId}',
   ...options
 });
 
@@ -5644,7 +5644,7 @@ export const siteRulesUpdate = <ThrowOnError extends boolean = false>(options: O
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/rules/{id}',
+  url: '/workspaces/{workspaceId}/rules/{ruleId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -5666,7 +5666,7 @@ export const siteRulesDeactivate = <ThrowOnError extends boolean = false>(option
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/rules/{id}/deactivate',
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/deactivate',
   ...options
 });
 
@@ -5684,12 +5684,30 @@ export const siteRulesDryRun = <ThrowOnError extends boolean = false>(options: O
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/rules/{id}/dry-run',
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/dry-run',
   ...options,
   headers: {
     'Content-Type': 'application/json',
     ...options.headers
   }
+});
+
+/**
+ * List a Rule's Firings, newest first
+ */
+export const siteRuleFiringsList = <ThrowOnError extends boolean = false>(options: Options<SiteRuleFiringsListData, ThrowOnError>): RequestResult<SiteRuleFiringsListResponses, SiteRuleFiringsListErrors, ThrowOnError> => (options.client ?? client).get<SiteRuleFiringsListResponses, SiteRuleFiringsListErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteRuleFiringsListPath,
+    query: zSiteRuleFiringsListQuery.optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/firings',
+  ...options
 });
 
 /**
@@ -5706,7 +5724,7 @@ export const siteRulesPublish = <ThrowOnError extends boolean = false>(options: 
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/rules/{id}/publish',
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/publish',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -5728,7 +5746,7 @@ export const siteRulesRevert = <ThrowOnError extends boolean = false>(options: O
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/rules/{id}/revert',
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/revert',
   ...options
 });
 
@@ -5749,25 +5767,7 @@ export const siteRulesReview = <ThrowOnError extends boolean = false>(options: O
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/rules/{id}/review',
-  ...options
-});
-
-/**
- * List a Rule's Firings, newest first
- */
-export const siteRuleFiringsList = <ThrowOnError extends boolean = false>(options: Options<SiteRuleFiringsListData, ThrowOnError>): RequestResult<SiteRuleFiringsListResponses, SiteRuleFiringsListErrors, ThrowOnError> => (options.client ?? client).get<SiteRuleFiringsListResponses, SiteRuleFiringsListErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteRuleFiringsListPath,
-    query: zSiteRuleFiringsListQuery.optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/rules/{ruleId}/firings',
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/review',
   ...options
 });
 
@@ -5892,7 +5892,7 @@ export const siteSegmentsGet = <ThrowOnError extends boolean = false>(options: O
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/segments/{id}',
+  url: '/workspaces/{workspaceId}/segments/{segmentId}',
   ...options
 });
 
@@ -5910,7 +5910,7 @@ export const siteSegmentsUpdate = <ThrowOnError extends boolean = false>(options
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/segments/{id}',
+  url: '/workspaces/{workspaceId}/segments/{segmentId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -5932,25 +5932,7 @@ export const siteSegmentsArchive = <ThrowOnError extends boolean = false>(option
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/segments/{id}/archive',
-  ...options
-});
-
-/**
- * Restore an archived resource
- */
-export const siteSegmentsUnarchive = <ThrowOnError extends boolean = false>(options: Options<SiteSegmentsUnarchiveData, ThrowOnError>): RequestResult<SiteSegmentsUnarchiveResponses, SiteSegmentsUnarchiveErrors, ThrowOnError> => (options.client ?? client).post<SiteSegmentsUnarchiveResponses, SiteSegmentsUnarchiveErrors, ThrowOnError>({
-  requestValidator: async (data) => await z.object({
-    body: z.never().optional(),
-    path: zSiteSegmentsUnarchivePath,
-    query: z.never().optional()
-  }).parseAsync(data),
-  security: [{
-      in: 'cookie',
-      name: 'JWT',
-      type: 'apiKey'
-    }],
-  url: '/workspaces/{workspaceId}/segments/{id}/unarchive',
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/archive',
   ...options
 });
 
@@ -6031,6 +6013,24 @@ export const siteSegmentErasureOperationsStop = <ThrowOnError extends boolean = 
       type: 'apiKey'
     }],
   url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop',
+  ...options
+});
+
+/**
+ * Restore an archived resource
+ */
+export const siteSegmentsUnarchive = <ThrowOnError extends boolean = false>(options: Options<SiteSegmentsUnarchiveData, ThrowOnError>): RequestResult<SiteSegmentsUnarchiveResponses, SiteSegmentsUnarchiveErrors, ThrowOnError> => (options.client ?? client).post<SiteSegmentsUnarchiveResponses, SiteSegmentsUnarchiveErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zSiteSegmentsUnarchivePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/unarchive',
   ...options
 });
 
@@ -6143,7 +6143,7 @@ export const siteSendingDomainsDelete = <ThrowOnError extends boolean = false>(o
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/sending-domains/{id}',
+  url: '/workspaces/{workspaceId}/sending-domains/{sendingDomainId}',
   ...options
 });
 
@@ -6161,7 +6161,7 @@ export const siteSendingDomainsGet = <ThrowOnError extends boolean = false>(opti
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/sending-domains/{id}',
+  url: '/workspaces/{workspaceId}/sending-domains/{sendingDomainId}',
   ...options
 });
 
@@ -6179,7 +6179,7 @@ export const siteSendingDomainsUpdate = <ThrowOnError extends boolean = false>(o
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/sending-domains/{id}',
+  url: '/workspaces/{workspaceId}/sending-domains/{sendingDomainId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -6203,7 +6203,7 @@ export const siteSendingDomainsVerify = <ThrowOnError extends boolean = false>(o
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/sending-domains/{id}/verify',
+  url: '/workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify',
   ...options
 });
 
@@ -6370,7 +6370,7 @@ export const siteSuppressionsDelete = <ThrowOnError extends boolean = false>(opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/suppressions/{id}',
+  url: '/workspaces/{workspaceId}/suppressions/{suppressionId}',
   ...options
 });
 
@@ -6406,7 +6406,7 @@ export const siteTagsDelete = <ThrowOnError extends boolean = false>(options: Op
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/tags/{id}',
+  url: '/workspaces/{workspaceId}/tags/{tagId}',
   ...options
 });
 
@@ -6489,7 +6489,7 @@ export const siteTemplatesDelete = <ThrowOnError extends boolean = false>(option
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/templates/{id}',
+  url: '/workspaces/{workspaceId}/templates/{templateId}',
   ...options
 });
 
@@ -6507,7 +6507,7 @@ export const siteTemplatesGet = <ThrowOnError extends boolean = false>(options: 
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/templates/{id}',
+  url: '/workspaces/{workspaceId}/templates/{templateId}',
   ...options
 });
 
@@ -6525,7 +6525,7 @@ export const siteTemplatesUpdate = <ThrowOnError extends boolean = false>(option
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/templates/{id}',
+  url: '/workspaces/{workspaceId}/templates/{templateId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -6611,7 +6611,7 @@ export const siteTokensDelete = <ThrowOnError extends boolean = false>(options: 
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/tokens/{id}',
+  url: '/workspaces/{workspaceId}/tokens/{tokenId}',
   ...options
 });
 
@@ -6629,7 +6629,7 @@ export const siteTokensUpdate = <ThrowOnError extends boolean = false>(options: 
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/tokens/{id}',
+  url: '/workspaces/{workspaceId}/tokens/{tokenId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -6691,7 +6691,7 @@ export const siteTopicsGet = <ThrowOnError extends boolean = false>(options: Opt
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/topics/{id}',
+  url: '/workspaces/{workspaceId}/topics/{topicId}',
   ...options
 });
 
@@ -6709,7 +6709,7 @@ export const siteTopicsUpdate = <ThrowOnError extends boolean = false>(options: 
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/topics/{id}',
+  url: '/workspaces/{workspaceId}/topics/{topicId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -6731,7 +6731,7 @@ export const siteTopicsArchive = <ThrowOnError extends boolean = false>(options:
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/topics/{id}/archive',
+  url: '/workspaces/{workspaceId}/topics/{topicId}/archive',
   ...options
 });
 
@@ -6749,7 +6749,7 @@ export const siteTopicsUnarchive = <ThrowOnError extends boolean = false>(option
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/topics/{id}/unarchive',
+  url: '/workspaces/{workspaceId}/topics/{topicId}/unarchive',
   ...options
 });
 
@@ -6829,7 +6829,7 @@ export const siteTrackingDomainsRemove = <ThrowOnError extends boolean = false>(
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/tracking-domains/{id}',
+  url: '/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}',
   ...options
 });
 
@@ -6847,7 +6847,7 @@ export const siteTrackingDomainsVerify = <ThrowOnError extends boolean = false>(
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/tracking-domains/{id}/verify',
+  url: '/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify',
   ...options
 });
 
@@ -6923,7 +6923,7 @@ export const siteWebhooksDelete = <ThrowOnError extends boolean = false>(options
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/webhooks/{id}',
+  url: '/workspaces/{workspaceId}/webhooks/{webhookId}',
   ...options
 });
 
@@ -6941,7 +6941,7 @@ export const siteWebhooksGet = <ThrowOnError extends boolean = false>(options: O
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/webhooks/{id}',
+  url: '/workspaces/{workspaceId}/webhooks/{webhookId}',
   ...options
 });
 
@@ -6959,7 +6959,7 @@ export const siteWebhooksUpdate = <ThrowOnError extends boolean = false>(options
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/webhooks/{id}',
+  url: '/workspaces/{workspaceId}/webhooks/{webhookId}',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -6981,7 +6981,7 @@ export const siteWebhooksRegenerateSecret = <ThrowOnError extends boolean = fals
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/webhooks/{id}/regenerate-secret',
+  url: '/workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret',
   ...options
 });
 
@@ -6999,7 +6999,7 @@ export const siteWebhooksTest = <ThrowOnError extends boolean = false>(options: 
       name: 'JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/webhooks/{id}/test',
+  url: '/workspaces/{workspaceId}/webhooks/{webhookId}/test',
   ...options,
   headers: {
     'Content-Type': 'application/json',

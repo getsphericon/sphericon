@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ContactConsent;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /contacts/{contact-id}/consent
+ * Builds and executes requests for operations under /contacts/{contactId}/consent
 */
 class ConsentRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class ConsentRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contact%2Did}/consent');
+        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contactId}/consent');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

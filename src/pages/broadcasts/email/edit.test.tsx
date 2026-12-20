@@ -705,7 +705,7 @@ test('Send now waits for a pending Save, then delivers what it saved', async () 
       return HttpResponse.json({ ...broadcast('draft'), name: 'Launch, edited' })
     }),
     handleSiteBroadcastsSend(({ params }) => {
-      sent.push(params.id)
+      sent.push(params.broadcastId)
       return HttpResponse.json(broadcastSummary({ sendState: 'sending' }))
     }),
   )
@@ -932,7 +932,7 @@ test('a saved audience outside the first page survives search, paging and an unr
             [VIP_SEGMENT.id, VIP_SEGMENT],
             [recentBirthday.id, recentBirthday],
           ]),
-          params.id,
+          params.segmentId,
         ),
       ),
     ),
@@ -1486,7 +1486,7 @@ test('every Send now and Schedule confirmation reads the review again', async ()
   serveDraft()
   worker.use(
     handleSiteBroadcastsReview(({ params }) => {
-      reviewed.push(params.id)
+      reviewed.push(params.broadcastId)
       return HttpResponse.json(REVIEW)
     }),
   )
@@ -1613,7 +1613,7 @@ test('Schedule without a time asks for one and schedules nothing', async () => {
   serveDraft()
   worker.use(
     handleSiteBroadcastsReview(({ params }) => {
-      reviewed.push(params.id)
+      reviewed.push(params.broadcastId)
       return HttpResponse.json(REVIEW)
     }),
   )

@@ -32,7 +32,7 @@ export function TagsListPage() {
 
   const deleteTag = useDeleteResource({
     mutation: siteTagsDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, tagId: id }),
     successMessage: t(($) => $.notifications.tagDeleted),
     errorTitle: t(($) => $.alerts.tagDeleteErrorTitle),
     consequence: t(($) => $.confirmations.deleteTag),

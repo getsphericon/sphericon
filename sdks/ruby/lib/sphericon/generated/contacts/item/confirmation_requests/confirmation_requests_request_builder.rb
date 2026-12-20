@@ -8,14 +8,14 @@ module Sphericon
     module Contacts
       module Item
         module ConfirmationRequests
-          # Builds and executes requests for operations under #contacts#{contact-id}#confirmation-requests
+          # Builds and executes requests for operations under #contacts#{contactId}#confirmation-requests
           class ConfirmationRequestsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new ConfirmationRequestsRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/contacts/{contact%2Did}/confirmation-requests")
+              super(path_parameters, request_adapter, "{+baseurl}/contacts/{contactId}/confirmation-requests")
             end
 
             # Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it issent by a job through the Workspace's confirmation email, whose link records a Confirmation withprovenance `double_opt_in` when the person presses Confirm. An address that already holds aConfirmation gets no mail and the answer is `confirmed` (200). 409 `confirmation_email_required`while the Workspace has no confirmation email set up; 409 when the address opted out ofeverything or is suppressed, naming which: soliciting a person who left is itself a violation,and only the person returns, through a form or the Preference page. 400 when the contact has noemail address. At most 3 confirmation emails reach an address in 24 hours, whoever asks: afourth is a 429 with `Retry-After`. It works whether or not the Workspace requires confirmedopt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.

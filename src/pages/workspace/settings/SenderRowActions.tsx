@@ -76,7 +76,7 @@ export function SenderRowActions({
         {canManage && hasTestSend(sender) ? (
           <Menu.Item
             leftSection={<IconMailCheck size={16} />}
-            onClick={() => testSend.mutate({ path: { workspaceId, id: sender.id } })}
+            onClick={() => testSend.mutate({ path: { workspaceId, integrationId: sender.id } })}
           >
             {t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)}
           </Menu.Item>
@@ -90,7 +90,7 @@ export function SenderRowActions({
               leftSection={<IconPower size={16} />}
               onClick={() =>
                 toggle.mutate({
-                  path: { workspaceId, id: sender.id },
+                  path: { workspaceId, integrationId: sender.id },
                   body: { enabled: !sender.enabled },
                 })
               }

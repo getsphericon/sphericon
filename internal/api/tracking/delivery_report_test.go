@@ -21,7 +21,7 @@ func broadcastStats(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBroa
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		ID:          testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID),
+		BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID),
 	})
 	require.NoError(t, err)
 	b := res
@@ -42,7 +42,7 @@ func TestExternalBroadcastReportCountsTheDeliveryResult(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
 
-	res, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentID)})
+	res, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentID)})
 	require.NoError(t, err)
 	r := res
 	assert.EqualValues(t, 3, r.DeliveredCount.Value)

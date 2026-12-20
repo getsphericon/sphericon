@@ -45,7 +45,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	require.NoError(t, err)
 	// test writes: publishing starts the observation interval under test.
 	published, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: draft.ID})
 	require.NoError(t, err)
 
 	require.True(t, published.SegmentObservation.Set)
@@ -106,7 +106,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	afterGap := enrollments()
 	afterGapContacts := lo.Map(afterGap, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
 	assert.Equal(t, []siteapi.EntityId{bob}, afterGapContacts)
-	live, err := actor.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: draft.ID})
+	live, err := actor.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: draft.ID})
 	require.NoError(t, err)
 	require.True(t, live.SegmentObservation.Set)
 	assert.True(t, live.SegmentObservation.Value.GapAt.Set)
@@ -126,14 +126,14 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	require.NoError(t, people.RemoveTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, tagName))
 	tick()
 	// test writes: deactivation opens the interval whose entries must be ignored.
-	off, err := actor.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: ws, ID: draft.ID})
+	off, err := actor.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: ws, AutomationId: draft.ID})
 	require.NoError(t, err)
 	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactAliceID, tagName)
 	// test writes: Liam must be outside the Segment at the second activation.
 	require.NoError(t, people.RemoveTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactLiamID, tagName))
 	// test writes: republishing sets the baseline against which the first sweep is checked.
 	rearmed, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: off.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: draft.ID})
 	require.NoError(t, err)
 	require.True(t, rearmed.SegmentObservation.Set)
 	assert.False(t, rearmed.SegmentObservation.Value.ObservedAt.Set)
@@ -179,7 +179,7 @@ func TestSegmentObservationSurvivesARenameAndBeginsSilentlyOnANewVersion(t *test
 	require.NoError(t, err)
 	// test writes: publishing starts the observation
 	published, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: draft.ID})
 	require.NoError(t, err)
 	tick := func() {
 		t.Helper()
@@ -198,11 +198,11 @@ func TestSegmentObservationSurvivesARenameAndBeginsSilentlyOnANewVersion(t *test
 		// test writes: a draft saved from the live version
 		edited, err := actor.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 			Revision: jx.Raw(strconv.FormatInt(int64(from), 10)), Trigger: siteapi.NewOptAutomationTriggerInput(selected),
-		}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, ID: draft.ID})
+		}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, AutomationId: draft.ID})
 		require.NoError(t, err)
 		// test writes: publishing again is the pin under test
 		out, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: edited.Revision},
-			siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
+			siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: draft.ID})
 		require.NoError(t, err)
 		return *out
 	}
@@ -213,7 +213,7 @@ func TestSegmentObservationSurvivesARenameAndBeginsSilentlyOnANewVersion(t *test
 	// A rename makes no version: publishing again keeps the observation, so what it saw stands.
 	// test writes: a new Segment version is the change under test
 	_, err = actor.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed audience")},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, ID: source.ID})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: source.ID})
 	require.NoError(t, err)
 	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactBobID, oldTag)
 	tick()
@@ -230,7 +230,7 @@ func TestSegmentObservationSurvivesARenameAndBeginsSilentlyOnANewVersion(t *test
 	_, err = actor.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"pinned version two","operator":"has"}]}`)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, ID: source.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: source.ID})
 	require.NoError(t, err)
 	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactAliceID, newTag)
 	adopted := republish(kept.Revision)

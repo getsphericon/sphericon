@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/webhooks_item_request_builder"
+require_relative "./item/with_webhook_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #webhooks
       class WebhooksRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.webhooks.item collection
-        # @param id Unique identifier
-        # @return a webhooks_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param webhook_id Unique identifier
+        # @return a with_webhook_item_request_builder
+        def by_webhook_id(webhook_id)
+          raise StandardError, "webhook_id cannot be null" if webhook_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Webhooks::Item::WebhooksItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["webhookId"] = webhook_id
+          Sphericon::Generated::Webhooks::Item::WithWebhookItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new WebhooksRequestBuilder and sets the default values.

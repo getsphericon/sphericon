@@ -51,7 +51,7 @@ func createSMSBroadcastIn(t *testing.T, c *siteapi.Client, workspace siteapi.Ent
 // smsRead reads the SMS Broadcast id of Acme through SMS's endpoint.
 func smsRead(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteSmsBroadcastResource, error) {
 	t.Helper()
-	return c.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: acme(), ID: idStr(id)})
+	return c.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: acme(), BroadcastId: idStr(id)})
 }
 
 // An SMS Broadcast's read holds SMS's fields only: no email editor's version or lint warnings, and
@@ -87,12 +87,12 @@ func TestSiteSMSEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	body := testhelper.SiteSMSEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSmsDraftID, nil)
 	save := func(id int64) error {
-		_, err := c.SiteSmsBroadcastsUpdate(ctx, body, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: acme(), ID: idStr(id)})
+		_, err := c.SiteSmsBroadcastsUpdate(ctx, body, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: acme(), BroadcastId: idStr(id)})
 		return err
 	}
 	testSend := func(id int64) error {
 		return c.SiteSmsBroadcastsTestSend(ctx, &siteapi.SiteTestSendSmsBroadcastInput{Phone: "+14155550199"},
-			siteapi.SiteSmsBroadcastsTestSendParams{WorkspaceId: acme(), ID: idStr(id)})
+			siteapi.SiteSmsBroadcastsTestSendParams{WorkspaceId: acme(), BroadcastId: idStr(id)})
 	}
 
 	for _, tc := range []struct {
@@ -108,7 +108,7 @@ func TestSiteSMSEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) { testhelper.SiteRefusal(t, tc.call(), http.StatusNotFound) })
 	}
-	email, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: acme(), ID: idStr(fixtures.BroadcastDraftID)})
+	email, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: acme(), BroadcastId: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name(fixtures.BroadcastDraftName), email.Name, "the email draft is left as it was")
 	mails := env.CustomerMail.Messages()
@@ -121,7 +121,7 @@ func TestSiteSMSEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 func TestSiteSMSReadFindsAnArchivedBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := c.SiteBroadcastsArchive(t.Context(), siteapi.SiteBroadcastsArchiveParams{WorkspaceId: acme(), ID: idStr(fixtures.BroadcastSmsSentID)})
+	_, err := c.SiteBroadcastsArchive(t.Context(), siteapi.SiteBroadcastsArchiveParams{WorkspaceId: acme(), BroadcastId: idStr(fixtures.BroadcastSmsSentID)})
 	require.NoError(t, err)
 
 	read, err := smsRead(t, c, fixtures.BroadcastSmsSentID)
@@ -139,11 +139,11 @@ func TestSiteSMSBroadcastToASegmentTextsTheConfirmedNumbersAndReportsItsFigures(
 	c := env.SiteActor(t, fixtures.KrustyOwnerKentEmail)
 	made := createSMSBroadcastIn(t, c, testhelper.EID[siteapi.EntityId](fixtures.KrustyID), account, "Hi {{ first_name }}, 20% off today", idStr(fixtures.SegmentKrustyBayAreaID))
 
-	_, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(made.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.KrustyID), ID: made.ID})
+	_, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(made.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.KrustyID), BroadcastId: made.ID})
 	require.NoError(t, err)
 
 	env.DeliverQueuedBroadcasts(t)
-	read, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.KrustyID), ID: made.ID})
+	read, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.KrustyID), BroadcastId: made.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Hi {{ first_name }}, 20% off today", made.Content.Text)
@@ -182,7 +182,7 @@ func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testi
 	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	testSend := func(phone string) error {
 		return c.SiteSmsBroadcastsTestSend(ctx, &siteapi.SiteTestSendSmsBroadcastInput{Phone: phone},
-			siteapi.SiteSmsBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: idStr(fixtures.BroadcastLacunaSmsStopID)})
+			siteapi.SiteSmsBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), BroadcastId: idStr(fixtures.BroadcastLacunaSmsStopID)})
 	}
 	err := testSend("+1 (415) 555-0199")
 	require.NoError(t, err)
@@ -213,7 +213,7 @@ func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *tes
 	draft := idStr(fixtures.BroadcastSmsDraftID)
 	testSend := func() error {
 		return c.SiteSmsBroadcastsTestSend(ctx, &siteapi.SiteTestSendSmsBroadcastInput{Phone: "+14155550199"},
-			siteapi.SiteSmsBroadcastsTestSendParams{WorkspaceId: acme(), ID: draft})
+			siteapi.SiteSmsBroadcastsTestSendParams{WorkspaceId: acme(), BroadcastId: draft})
 	}
 
 	env.Twilio.RefuseNextSend(twiliotest.NotMobile)
@@ -221,7 +221,7 @@ func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *tes
 	env.Twilio.RefuseNextSend(twiliotest.AccountNotActive)
 	refusedAccount := testSend()
 	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draft))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), ID: draft})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), BroadcastId: draft})
 
 	refused := testhelper.SiteRefusal(t, deadNumber, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "not a valid mobile number (error 21614)")
@@ -237,12 +237,12 @@ func TestSiteSMSBroadcastSaveRefusesATextOverTheLengthLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	draft := siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: acme(), ID: idStr(fixtures.BroadcastSmsDraftID)}
+	draft := siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: acme(), BroadcastId: idStr(fixtures.BroadcastSmsDraftID)}
 
 	_, created := c.SiteSmsBroadcastsCreate(ctx, &siteapi.SiteCreateSmsBroadcastInput{Name: "Long", Content: testhelper.SiteSMSContent(strings.Repeat("a", 1601))},
 		siteapi.SiteSmsBroadcastsCreateParams{WorkspaceId: acme()})
 	text := func(text string) *siteapi.SiteUpdateSmsBroadcastInput {
-		return testhelper.SiteSMSEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(draft.ID), func(in *siteapi.SiteUpdateSmsBroadcastInput) { in.Content.Text = text })
+		return testhelper.SiteSMSEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(draft.BroadcastId), func(in *siteapi.SiteUpdateSmsBroadcastInput) { in.Content.Text = text })
 	}
 	_, fits := c.SiteSmsBroadcastsUpdate(ctx, text(strings.Repeat("я", 700)), draft)
 	_, edited := c.SiteSmsBroadcastsUpdate(ctx, text(strings.Repeat("я", 701)), draft)
@@ -271,7 +271,7 @@ func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 	b := createSMSBroadcast(t, c, account, text)
 	_, err = c.SiteSmsBroadcastsUpdate(ctx, testhelper.SiteSMSEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(b.ID), func(in *siteapi.SiteUpdateSmsBroadcastInput) {
 		in.Content.LinkTracking = false
-	}), siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: acme(), ID: b.ID})
+	}), siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: acme(), BroadcastId: b.ID})
 
 	acme, found := lo.Find(spaces, func(w siteapi.SiteWorkspaceResource) bool {
 		return w.ID == acme()
@@ -291,7 +291,7 @@ func TestSiteSMSBroadcastScheduleRefusesABlankText(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	schedule := func(id int64) error {
 		_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(id)))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), ID: idStr(id)})
+			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), BroadcastId: idStr(id)})
 		return err
 	}
 

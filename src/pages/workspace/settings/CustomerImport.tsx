@@ -32,7 +32,7 @@ export function CustomerImport({
   const [settings, setSettings] = useState<CustomerImportSettings>()
   const [fields, setFields] = useState<CustomerImportField[]>([])
   const [nextPreview, setNextPreview] = useState('')
-  const path = { workspaceId, id: connectionId }
+  const path = { workspaceId, connectionId }
   const errorTitle = t(($) => $.settings.customerImport.error)
   const preview = useResourceMutation({
     mutation: siteConnectionsPreviewCustomerImportMutation(),
@@ -95,7 +95,7 @@ function CustomerImportSettingsForm({
   initial: CustomerImportSettings
   onSaved: (settings: CustomerImportSettings) => void
   fields: CustomerImportField[]
-  path: { workspaceId: string; id: string }
+  path: { workspaceId: string; connectionId: string }
   previewBusy: boolean
   loadMore: (() => void) | undefined
 }) {

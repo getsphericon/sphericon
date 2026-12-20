@@ -39,7 +39,7 @@ function CapturedMessage() {
   const navigate = capturedMessageRoute.useNavigate()
 
   const message = useSuspenseQuery(
-    siteCapturedMessagesGetOptions({ path: { workspaceId, id: messageId } }),
+    siteCapturedMessagesGetOptions({ path: { workspaceId, capturedMessageId: messageId } }),
   ).data
   const kind = useResourceKind('capturedMessage')
   const confirm = useConfirmation()
@@ -62,7 +62,8 @@ function CapturedMessage() {
               confirm({
                 title: t(($) => $.capturedMessages.deleteTitle),
                 description: t(($) => $.capturedMessages.deleteDescription),
-                onConfirm: () => deleteMessage.mutate({ path: { workspaceId, id: message.id } }),
+                onConfirm: () =>
+                  deleteMessage.mutate({ path: { workspaceId, capturedMessageId: message.id } }),
               })
             }
           >

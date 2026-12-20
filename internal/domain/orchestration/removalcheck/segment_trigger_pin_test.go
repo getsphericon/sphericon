@@ -42,11 +42,11 @@ func TestATagThePinnedVersionOfASegmentTriggerNamesIsRefusedNamingTheAutomation(
 	require.NoError(t, err)
 	// test writes: publishing is what pins a version
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: draft.ID})
 	require.NoError(t, err)
 	// test writes: saving version 2 moves the Segment past the pin
 	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(*conditionOf("pinned-after"))},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, ID: source.ID})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: source.ID})
 	require.NoError(t, err)
 
 	check := func(tag string) error {

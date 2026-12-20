@@ -28,7 +28,7 @@ func TestSiteAutomationExitAndGoalEventsWriteTheDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AutomationPaymentRecoveryID)}
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(fixtures.AutomationPaymentRecoveryID)}
 	cancelled := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("cancelled"))
 	paid := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("paid"))
 
@@ -137,7 +137,7 @@ func TestSiteScopedUnsubscribeExitRoundTrips(t *testing.T) {
 
 	// test writes: publishing carries the scoped exit into the live version.
 	published, err := c.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: created.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: created.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, AutomationId: created.ID})
 	require.NoError(t, err)
 	require.False(t, published.Live.Null)
 	liveExits := testhelper.JSONOfEach(t, published.Live.Value.ExitEvents)

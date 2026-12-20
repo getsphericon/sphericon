@@ -468,7 +468,7 @@ func TestAProviderSignInFromTheLinkOfADeactivatedMemberIsRefused(t *testing.T) {
 	joined := acmeMembersNamed(acmeMembers(t, owner), newcomer.Email)
 	require.Equal(t, []memberFacts{linkJoiner(newcomer.Email)}, membershipFacts(joined))
 	// test writes: the Deactivation is the state under test
-	_, err := owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acmeID, ID: joined[0].ID})
+	_, err := owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acmeID, MembershipId: joined[0].ID})
 	require.NoError(t, err)
 
 	resp := signInFromJoinLink(t, fake, env.NewRedirectBrowser(t), newcomer, token)

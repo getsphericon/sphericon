@@ -29,7 +29,7 @@ func TestMCPKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 
-	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	got := call(t, s, "automations_get", map[string]any{"automationId": made.ID})
 
 	require.False(t, got.IsError, got.Text)
 	var read struct {

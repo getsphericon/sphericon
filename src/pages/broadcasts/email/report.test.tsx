@@ -294,7 +294,7 @@ test('cancels a sending broadcast after a confirmation that names the unsent', a
     ),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
     handleSiteBroadcastsCancel(({ params }) => {
-      cancelled.push(params.id)
+      cancelled.push(params.broadcastId)
       return HttpResponse.json(
         broadcastSummary({ id: BROADCAST.id, sendState: 'cancelled', unsent: 41 }),
       )
@@ -333,7 +333,7 @@ test('continues a broadcast held for its bounces after a confirmation', async ()
     ),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
     handleSiteBroadcastsContinue(async ({ params, request }) => {
-      continued.push([params.id, await request.json()])
+      continued.push([params.broadcastId, await request.json()])
       return HttpResponse.json(broadcastSummary({ id: BROADCAST.id, sendState: 'sending' }))
     }),
   )
@@ -646,12 +646,12 @@ test('the broadcast actions menu archives a sent broadcast and restores it', asy
     handleSiteEmailBroadcastsGet(() => HttpResponse.json(current)),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
     handleSiteBroadcastsArchive(({ params }) => {
-      calls.push(`archive ${params.id}`)
+      calls.push(`archive ${params.broadcastId}`)
       current = { ...current, archivedAt: TIMESTAMPS.updatedAt }
       return HttpResponse.json(current)
     }),
     handleSiteBroadcastsUnarchive(({ params }) => {
-      calls.push(`restore ${params.id}`)
+      calls.push(`restore ${params.broadcastId}`)
       current = { ...current, archivedAt: null }
       return HttpResponse.json(current)
     }),

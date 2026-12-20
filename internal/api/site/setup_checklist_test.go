@@ -173,7 +173,7 @@ func TestSiteSetupChecklistCompletesOnTransactionalAcceptance(t *testing.T) {
 	assert.Equal(t, completed, checklist.CompletedAt)
 
 	domain, err := owner.SiteSendingDomainsVerify(t.Context(), siteapi.SiteSendingDomainsVerifyParams{
-		WorkspaceId: acme(), ID: idStr(fixtures.SendingDomainCodebasicsID),
+		WorkspaceId: acme(), SendingDomainId: idStr(fixtures.SendingDomainCodebasicsID),
 	})
 	require.NoError(t, err)
 	assert.False(t, domain.Verified, "the sender lost verification")
@@ -202,13 +202,13 @@ func TestSiteSetupChecklistStaysCompleteAfterDeliveryBounce(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	draft := idStr(fixtures.BroadcastDraftOnPostmarkID)
-	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: acme(), ID: draft}
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: acme(), BroadcastId: draft}
 	broadcast, err := owner.SiteEmailBroadcastsGet(ctx, params)
 	require.NoError(t, err)
 	// test writes: the fixture already uses the Postmark sender. Its accepted send completes setup.
 	_, err = owner.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{
 		Revision: broadcast.Revision,
-	}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme(), ID: draft})
+	}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme(), BroadcastId: draft})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
 	completed := readSetupChecklist(t, owner, acme()).CompletedAt
@@ -236,13 +236,13 @@ func TestSiteSetupChecklistCompletesOnTelegramBroadcastAcceptance(t *testing.T) 
 	workspace := idStr(fixtures.LacunaID)
 	draft := idStr(fixtures.BroadcastLacunaTelegramHelloID)
 	before, err := owner.SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{
-		WorkspaceId: workspace, ID: draft,
+		WorkspaceId: workspace, BroadcastId: draft,
 	})
 	require.NoError(t, err)
 
 	_, err = owner.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{
 		Revision: before.Revision,
-	}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, ID: draft})
+	}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, BroadcastId: draft})
 	require.NoError(t, err)
 	queued := readSetupChecklist(t, owner, workspace)
 	assert.True(t, queued.CompletedAt.Null, "queued Broadcasts do not complete setup")
@@ -250,7 +250,7 @@ func TestSiteSetupChecklistCompletesOnTelegramBroadcastAcceptance(t *testing.T) 
 	env.DeliverQueuedBroadcasts(t)
 
 	sent, err := owner.SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{
-		WorkspaceId: workspace, ID: draft,
+		WorkspaceId: workspace, BroadcastId: draft,
 	})
 	require.NoError(t, err)
 	require.EqualValues(t, 4, sent.Stats.SentCount)

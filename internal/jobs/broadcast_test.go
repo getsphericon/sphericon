@@ -400,7 +400,7 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 				ConnectionId: siteapi.NewOptEntityId(connection.ID), Values: siteapi.SiteSenderValues{"from": "hello@codebasics.dev", "fromName": "CodeBasics"},
 			},
 		)},
-	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
+	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, IntegrationId: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)
 
 	resumed := env.DeliverQueuedBroadcastsThrough(t, mod)

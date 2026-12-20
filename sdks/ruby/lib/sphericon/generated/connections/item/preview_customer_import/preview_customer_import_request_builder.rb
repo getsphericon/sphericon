@@ -8,14 +8,14 @@ module Sphericon
     module Connections
       module Item
         module PreviewCustomerImport
-          # Builds and executes requests for operations under #connections#{id}#preview-customer-import
+          # Builds and executes requests for operations under #connections#{connectionId}#preview-customer-import
           class PreviewCustomerImportRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new PreviewCustomerImportRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/connections/{id}/preview-customer-import")
+              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/preview-customer-import")
             end
 
             # Preview the fields in a page from the connected store.

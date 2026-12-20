@@ -68,13 +68,13 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
       <Button
         variant="default"
         size="xs"
-        loading={unlink.isPending && unlink.variables.path.id === identity.id}
+        loading={unlink.isPending && unlink.variables.path.identityId === identity.id}
         onClick={() =>
           confirm({
             title: t(($) => $.signin.linked.disconnectTitle, { name: identity.displayName }),
             description: t(($) => $.signin.linked.disconnectDescription),
             confirmLabel: t(($) => $.signin.linked.disconnect),
-            onConfirm: () => unlink.mutate({ path: { id: identity.id } }),
+            onConfirm: () => unlink.mutate({ path: { identityId: identity.id } }),
           })
         }
       >

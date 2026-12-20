@@ -65,7 +65,7 @@ func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing
 				return siteapi.AutomationHttpHeaderInput{Name: h.Name, Value: siteapi.NewOptString(h.Value)}
 			}),
 		})},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: res.ID})
 	require.NoError(t, err)
 	assert.True(t, updated.Draft.Value.Steps.Steps[0].OneOf.HttpStep.HasSecret)
 
@@ -178,6 +178,6 @@ func TestSiteAutomationRefusesInfrastructureEventsAsTrigger(t *testing.T) {
 	}
 
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(systemevent.EmailBounced))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AutomationWinBackID)})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(fixtures.AutomationWinBackID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

@@ -15,7 +15,7 @@ import (
 )
 
 func deactivateParams(workspace, membership int64) siteapi.SiteMembershipsDeactivateParams {
-	return siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace), ID: idStr(membership)}
+	return siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace), MembershipId: idStr(membership)}
 }
 
 // Deactivating a member (ADR 0318) keeps their Membership, lists it after the active ones and takes
@@ -48,7 +48,7 @@ func TestDeactivatingAMemberTakesTheirAccessAndReactivationReturnsIt(t *testing.
 
 	// A Deactivated member's Role cannot be changed.
 	_, err = owner.SiteMembershipsUpdate(t.Context(), &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, ID: idStr(fixtures.AcmeMemberMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, MembershipId: idStr(fixtures.AcmeMemberMembershipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	reactivated, err := owner.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams(deactivateParams(fixtures.AcmeID, fixtures.AcmeMemberMembershipID)))

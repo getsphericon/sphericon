@@ -74,7 +74,7 @@ func TestSiteSenderHookFollowsTheSender(t *testing.T) {
 	assert.Equal(t, expected, received)
 
 	// test writes: regenerating the key moves the hook and keeps the secret.
-	regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, ID: row.ID})
+	regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, IntegrationId: row.ID})
 	require.NoError(t, err)
 	expected = append(expected, call(register, regenerated.HookUrl, false))
 	assert.Equal(t, expected, hooks.Received())
@@ -83,7 +83,7 @@ func TestSiteSenderHookFollowsTheSender(t *testing.T) {
 		t.Helper()
 		// test writes: the enabled flag is the operation under test.
 		_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(enabled)},
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: row.ID})
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: row.ID})
 		require.NoError(t, err)
 	}
 	update(false)

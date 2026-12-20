@@ -192,7 +192,7 @@ function TestSend({
     <Button
       {...headerControl}
       loading={test.isPending}
-      onClick={() => test.mutate({ path: { workspaceId, id: sender.id } })}
+      onClick={() => test.mutate({ path: { workspaceId, integrationId: sender.id } })}
     >
       {t(($) => $.settings.sendingProviders.setup.sendTestFrom, { name: sender.name })}
     </Button>

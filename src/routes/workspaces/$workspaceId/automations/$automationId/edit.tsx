@@ -21,7 +21,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/automations/$auto
       preload(
         context.queryClient,
         siteAutomationsGetOptions({
-          path: { workspaceId: params.workspaceId, id: params.automationId },
+          path: { workspaceId: params.workspaceId, automationId: params.automationId },
         }),
       ),
       // The Brand kit's style is what a new email step is written in (ADR 0218).

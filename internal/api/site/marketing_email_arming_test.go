@@ -119,7 +119,7 @@ func scheduleConfirmingEmail(t *testing.T, env *testhelper.TestEnv, at time.Time
 		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
 		Schedule: testhelper.SiteMoment(at.Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID), ID: idStr(id),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID), BroadcastId: idStr(id),
 	})
 	require.NoError(t, err)
 }

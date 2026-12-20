@@ -12,7 +12,7 @@ using System;
 namespace Sphericon.Generated.Connections.Item.SetOrderSubscription
 {
     /// <summary>
-    /// Builds and executes requests for operations under \connections\{id}\set-order-subscription
+    /// Builds and executes requests for operations under \connections\{connectionId}\set-order-subscription
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SetOrderSubscriptionRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Connections.Item.SetOrderSubscription
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SetOrderSubscriptionRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{id}/set-order-subscription", pathParameters)
+        public SetOrderSubscriptionRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/set-order-subscription", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Connections.Item.SetOrderSubscription
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SetOrderSubscriptionRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{id}/set-order-subscription", rawUrl)
+        public SetOrderSubscriptionRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/set-order-subscription", rawUrl)
         {
         }
         /// <summary>

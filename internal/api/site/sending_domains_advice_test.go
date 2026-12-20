@@ -25,8 +25,8 @@ func TestSiteSendingDomainRecommendsSeparateMarketingDomain(t *testing.T) {
 	clock.Set(now.Add(-2 * time.Hour))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteSendingDomainsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		ID:          testhelper.EID[siteapi.EntityId](fixtures.SendingDomainVerifiedID),
+		WorkspaceId:     testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		SendingDomainId: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainVerifiedID),
 	}
 
 	advice := func() bool {
@@ -69,10 +69,10 @@ func TestSiteSendingDomainRecommendsSeparateMarketingDomain(t *testing.T) {
 	broadcastID := testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnSesID)
 	// test writes: the Broadcast must still send while the advice is visible.
 	_, err = actor.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(revision)},
-		siteapi.SiteBroadcastsSendParams{WorkspaceId: params.WorkspaceId, ID: broadcastID})
+		siteapi.SiteBroadcastsSendParams{WorkspaceId: params.WorkspaceId, BroadcastId: broadcastID})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
-	sent, err := actor.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: params.WorkspaceId, ID: broadcastID})
+	sent, err := actor.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: params.WorkspaceId, BroadcastId: broadcastID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateSent, sent.SendState)
 	assert.Contains(t, testhelper.MailRecipients(env.CustomerMail.Messages()), fixtures.ContactAliceEmail)

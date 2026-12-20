@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class SkippedEntriesRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /automations/{automation-id}/skipped-entries
+    Builds and executes requests for operations under /automations/{automationId}/skipped-entries
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class SkippedEntriesRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/skipped-entries{?contactId,cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations/{automationId}/skipped-entries{?contactId,cursor,limit}", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[SkippedEntriesRequestBuilderGetQueryParameters]] = None) -> Optional[SkippedEntryList]:
         """

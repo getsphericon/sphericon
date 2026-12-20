@@ -47,7 +47,7 @@ export function CustomFieldEditModal({ id, onClose }: { id: string | null; onClo
 function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
-  const path = { workspaceId, id }
+  const path = { workspaceId, customFieldId: id }
   const { data } = useSuspenseQuery(siteCustomFieldsGetOptions({ path }))
   // The read field is the form's values as it is; it is typed as the values its fields edit.
   const values: CustomFieldValues = data
@@ -126,7 +126,7 @@ function UnreadCount({
   path,
   type,
 }: {
-  path: { workspaceId: string; id: string }
+  path: { workspaceId: string; customFieldId: string }
   type: CustomFieldType
 }) {
   const { t } = useTranslation()

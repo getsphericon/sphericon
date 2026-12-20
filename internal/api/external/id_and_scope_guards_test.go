@@ -29,123 +29,123 @@ func resourceGuardCases() []guardCase {
 	ctx := context.Background()
 	return []guardCase{
 		{"AutomationsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: id})
+			_, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationId: id})
 			return err
 		}},
 		{"AutomationsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{}, externalapi.AutomationsUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
+			_, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{}, externalapi.AutomationsUpdateParams{AutomationId: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"AutomationsArchive", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: id})
+			_, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationId: id})
 			return err
 		}},
 		{"AutomationsPublish", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
+			_, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"AutomationsDeactivate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{ID: id})
+			_, err := c.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{AutomationId: id})
 			return err
 		}},
 		{"BroadcastsEmailGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: id})
+			_, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsEmailUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: the update over /api is the operation under test: a foreign or malformed id and a missing scope are refused
-			_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), ID: id})
+			_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsEmailTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: the test send over /api is the operation under test: a foreign or malformed id and a missing scope are refused
-			_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@example.com"}, externalapi.BroadcastsTestSendParams{ID: id})
+			_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@example.com"}, externalapi.BroadcastsTestSendParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsSmsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := testhelper.GetSMSBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: id})
+			_, err := testhelper.GetSMSBroadcast(ctx, c, externalapi.BroadcastsGetParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsSmsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: the update over /api is the operation under test: a foreign or malformed id and a missing scope are refused
-			_, err := testhelper.UpdateSMSBroadcast(ctx, c, &externalapi.UpdateSmsBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), ID: id})
+			_, err := testhelper.UpdateSMSBroadcast(ctx, c, &externalapi.UpdateSmsBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsSmsTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: the test send over /api is the operation under test: a foreign or malformed id and a missing scope are refused
-			return testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"}, externalapi.BroadcastsTestSendParams{ID: id})
+			return testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"}, externalapi.BroadcastsTestSendParams{BroadcastId: id})
 		}},
 		{"BroadcastsTelegramGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: id})
+			_, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.BroadcastsGetParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsTelegramUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: the update over /api is the operation under test: a foreign or malformed id and a missing scope are refused
-			_, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), ID: id})
+			_, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: id})
+			_, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsSetSegment", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), ID: id})
+			_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsSchedule", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), ID: id})
+			_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsUnschedule", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: id})
+			_, err := c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsCancel", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.BroadcastsCancel(ctx, externalapi.BroadcastsCancelParams{ID: id})
+			_, err := c.BroadcastsCancel(ctx, externalapi.BroadcastsCancelParams{BroadcastId: id})
 			return err
 		}},
 		{"BroadcastsReport", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: id})
+			_, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastId: id})
 			return err
 		}},
 		{"ContactsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.ContactsGet(ctx, externalapi.ContactsGetParams{ID: id})
+			_, err := c.ContactsGet(ctx, externalapi.ContactsGetParams{ContactId: id})
 			return err
 		}},
 		{"ContactsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{}, externalapi.ContactsUpdateParams{ID: id, IfMatch: testhelper.ETag(1)})
+			_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{}, externalapi.ContactsUpdateParams{ContactId: id, IfMatch: testhelper.ETag(1)})
 			return err
 		}},
 		{"ContactsDelete", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			return c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: id})
+			return c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: id})
 		}},
 		{"SegmentsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: id})
+			_, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentId: id})
 			return err
 		}},
 		{"SegmentsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{}, externalapi.SegmentsUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
+			_, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{}, externalapi.SegmentsUpdateParams{SegmentId: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"SegmentsArchive", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{ID: id})
+			_, err := c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{SegmentId: id})
 			return err
 		}},
 		{"SegmentsUnarchive", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.SegmentsUnarchive(ctx, externalapi.SegmentsUnarchiveParams{ID: id})
+			_, err := c.SegmentsUnarchive(ctx, externalapi.SegmentsUnarchiveParams{SegmentId: id})
 			return err
 		}},
 		{"TagsListForContact", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -162,30 +162,30 @@ func resourceGuardCases() []guardCase {
 			return c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, TagId: testhelper.EID[externalapi.EntityId](1)})
 		}},
 		{"TemplatesGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: id})
+			_, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateId: id})
 			return err
 		}},
 		{"TemplatesUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{}, externalapi.TemplatesUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
+			_, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{}, externalapi.TemplatesUpdateParams{TemplateId: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"TemplatesDelete", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			return c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: id})
+			return c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{TemplateId: id})
 		}},
 		{"WebhooksGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: id})
+			_, err := c.WebhooksGet(ctx, externalapi.WebhooksGetParams{WebhookId: id})
 			return err
 		}},
 		{"WebhooksUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{}, externalapi.WebhooksUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
+			_, err := c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{}, externalapi.WebhooksUpdateParams{WebhookId: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"WebhooksDelete", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			return c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: id})
+			return c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{WebhookId: id})
 		}},
 	}
 }
@@ -237,22 +237,22 @@ func topicGuardCases() []guardCase {
 	ctx := context.Background()
 	return []guardCase{
 		{"TopicsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.TopicsGet(ctx, externalapi.TopicsGetParams{ID: id})
+			_, err := c.TopicsGet(ctx, externalapi.TopicsGetParams{TopicId: id})
 			return err
 		}},
 		{"TopicsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{}, externalapi.TopicsUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
+			_, err := c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{}, externalapi.TopicsUpdateParams{TopicId: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"TopicsArchive", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{ID: id})
+			_, err := c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{TopicId: id})
 			return err
 		}},
 		{"TopicsUnarchive", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{ID: id})
+			_, err := c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicId: id})
 			return err
 		}},
 	}

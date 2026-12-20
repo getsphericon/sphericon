@@ -123,7 +123,7 @@ export function AutomationsListPage() {
   // unpublished changes offers both. An automation is archived, never deleted (ADR 0100), and
   // Archive is undone by Restore, so no action is red; an archived one is read-only until then.
   const rowActions = (record: SiteAutomationResource) => {
-    const path = { workspaceId, id: record.id }
+    const path = { workspaceId, automationId: record.id }
     const params = { workspaceId, automationId: record.id }
     const reportLink = (
       <MenuItemLink

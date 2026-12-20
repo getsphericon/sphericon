@@ -9,7 +9,7 @@ module Sphericon
     module Automations
       module Item
         module Enrollments
-          # Builds and executes requests for operations under #automations#{automation-id}#enrollments
+          # Builds and executes requests for operations under #automations#{automationId}#enrollments
           class EnrollmentsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Gets an item from the Sphericon::Generated.automations.item.enrollments.item collection
             # @param enrollment_id The id of the Enrollment to read
@@ -27,7 +27,7 @@ module Sphericon
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}")
+              super(path_parameters, request_adapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}")
             end
 
             # List an Automation's Enrollments, newest first. Needs the enrollments:read scope.

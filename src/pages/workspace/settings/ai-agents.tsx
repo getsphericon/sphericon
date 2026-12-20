@@ -78,7 +78,7 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
   const { data: records } = useSuspenseQuery(listOptions)
   const revoke = useDeleteResource({
     mutation: siteAgentConnectionsDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, agentConnectionId: id }),
     errorTitle: t(($) => $.settings.agentConnections.revokeError),
     title: t(($) => $.settings.agentConnections.revokeConfirmTitle),
     consequence: t(($) => $.settings.agentConnections.revokeConfirmDescription),

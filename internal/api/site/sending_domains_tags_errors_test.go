@@ -44,27 +44,27 @@ func TestSiteSendingDomainsErrorBranches(t *testing.T) {
 	assert.Equal(t, "sel1", stored.DkimSelector)
 
 	// Get.
-	_, err = c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: foreign, ID: known})
+	_, err = c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: foreign, SendingDomainId: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: acme, ID: foreignID})
+	_, err = c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: acme, SendingDomainId: foreignID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: acme, ID: known})
+	_, err = c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: acme, SendingDomainId: known})
 	require.NoError(t, err)
 
 	// Verify.
-	_, err = c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: foreign, ID: known})
+	_, err = c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: foreign, SendingDomainId: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: acme, ID: missing})
+	_, err = c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: acme, SendingDomainId: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: acme, ID: foreignID})
+	_, err = c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: acme, SendingDomainId: foreignID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	// Archive and unarchive.
-	err = c.SiteSendingDomainsDelete(ctx, siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: foreign, ID: known})
+	err = c.SiteSendingDomainsDelete(ctx, siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: foreign, SendingDomainId: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteSendingDomainsDelete(ctx, siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: acme, ID: foreignID})
+	err = c.SiteSendingDomainsDelete(ctx, siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: acme, SendingDomainId: foreignID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteSendingDomainsDelete(ctx, siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: acme, ID: known})
+	err = c.SiteSendingDomainsDelete(ctx, siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: acme, SendingDomainId: known})
 	require.NoError(t, err)
 	archived, err := env.Unscoped.SendingDomain.Query().Where(sendingdomain.ID(fixtures.SendingDomainUnverifiedID), sendingdomain.DiscardedAtNotNil()).Exist(ctx)
 	require.NoError(t, err)
@@ -99,18 +99,18 @@ func TestSiteTagsErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	// Applying then removing a tag round-trips through the contact's tag list.
-	_, err = c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "round-trip"}, siteapi.SiteTagsApplyParams{WorkspaceId: acme, ContactId: alice})
+	roundTrip, err := c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "round-trip"}, siteapi.SiteTagsApplyParams{WorkspaceId: acme, ContactId: alice})
 	require.NoError(t, err)
 	listed, err := c.SiteTagsListForContact(ctx, siteapi.SiteTagsListForContactParams{WorkspaceId: acme, ContactId: alice})
 	require.NoError(t, err)
 	assert.Contains(t, siteTagNames(listed.Items), "round-trip")
 
 	// Removing.
-	err = c.SiteTagsRemove(ctx, siteapi.SiteTagsRemoveParams{WorkspaceId: foreign, ContactId: alice, Name: "round-trip"})
+	err = c.SiteTagsRemove(ctx, siteapi.SiteTagsRemoveParams{WorkspaceId: foreign, ContactId: alice, TagId: roundTrip.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteTagsRemove(ctx, siteapi.SiteTagsRemoveParams{WorkspaceId: acme, ContactId: missing, Name: "round-trip"})
+	err = c.SiteTagsRemove(ctx, siteapi.SiteTagsRemoveParams{WorkspaceId: acme, ContactId: missing, TagId: roundTrip.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteTagsRemove(ctx, siteapi.SiteTagsRemoveParams{WorkspaceId: acme, ContactId: alice, Name: "round-trip"})
+	err = c.SiteTagsRemove(ctx, siteapi.SiteTagsRemoveParams{WorkspaceId: acme, ContactId: alice, TagId: roundTrip.ID})
 	require.NoError(t, err)
 	after, err := c.SiteTagsListForContact(ctx, siteapi.SiteTagsListForContactParams{WorkspaceId: acme, ContactId: alice})
 	require.NoError(t, err)

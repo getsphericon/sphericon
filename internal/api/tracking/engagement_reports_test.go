@@ -73,10 +73,10 @@ func TestABroadcastsFiguresReportItsUntrackedCount(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	owner := env.SiteActor(t, fixtures.MailUntrackedOwnerEmail)
-	site, err := owner.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MailUntrackedID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastMailUntrackedID)})
+	site, err := owner.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MailUntrackedID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastMailUntrackedID)})
 	require.NoError(t, err)
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailUntrackedID, apitokens.ScopeBroadcastsRead))
-	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastMailUntrackedID)})
+	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastMailUntrackedID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.FigureConfidenceLow, site.Stats.OpenedCount.Confidence)
@@ -98,7 +98,7 @@ func TestABroadcastsOpenedAndClickedAreCountedOverItsTrackedMessages(t *testing.
 	env := testhelper.Setup(t)
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UmbrellaID, apitokens.ScopeBroadcastsRead))
 
-	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastUmbrellaTrackingMixID)})
+	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastUmbrellaTrackingMixID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(3), report.SentCount)

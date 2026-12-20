@@ -25,7 +25,7 @@ export function usePublishReview() {
         ? t(($) => $.rules.publishReview.resumeTitle)
         : t(($) => $.rules.publishReview.title),
     review: (request: PublishRequest) =>
-      siteRulesReviewOptions({ path: { workspaceId, id: request.ruleId } }),
+      siteRulesReviewOptions({ path: { workspaceId, ruleId: request.ruleId } }),
     errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
     render: (request, snapshot, close) => (
       <PublishReview

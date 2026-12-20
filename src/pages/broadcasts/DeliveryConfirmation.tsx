@@ -145,7 +145,7 @@ export function DeliveryConfirmation({
 function Review({ broadcastId }: { broadcastId: string }) {
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteBroadcastsReviewOptions({ path: { workspaceId, id: broadcastId } }),
+    siteBroadcastsReviewOptions({ path: { workspaceId, broadcastId } }),
   )
   return (
     <ReviewBlock authors={data.authors} segmentAuthor={data.segmentAuthor} hosts={data.hosts} />

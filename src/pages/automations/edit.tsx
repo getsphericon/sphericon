@@ -31,7 +31,7 @@ function AutomationEdit() {
   // The Brand kit gives a new email step its style (ADR 0218), as it does a new Template.
   const [{ data: automation }, { data: kit }] = useSuspenseQueries({
     queries: [
-      siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
+      siteAutomationsGetOptions({ path: { workspaceId, automationId } }),
       siteBrandKitGetOptions({ path: { workspaceId } }),
     ],
   })

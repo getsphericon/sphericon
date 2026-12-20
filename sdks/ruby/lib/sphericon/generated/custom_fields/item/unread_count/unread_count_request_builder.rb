@@ -8,14 +8,14 @@ module Sphericon
     module CustomFields
       module Item
         module UnreadCount
-          # Builds and executes requests for operations under #custom-fields#{id}#unread-count
+          # Builds and executes requests for operations under #custom-fields#{customFieldId}#unread-count
           class UnreadCountRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new UnreadCountRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/custom-fields/{id}/unread-count?type={type}")
+              super(path_parameters, request_adapter, "{+baseurl}/custom-fields/{customFieldId}/unread-count?type={type}")
             end
 
             # Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.

@@ -46,7 +46,7 @@ func editCalls(t *testing.T, c *externalapi.Client, a *externalapi.AutomationRes
 	t.Helper()
 	// test writes: editing the saved Automation through /api is the operation under test: both callers assert the refusal of a step name another step holds
 	return testhelper.ResponseOf(c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(steps...)},
-		externalapi.AutomationsUpdateParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
+		externalapi.AutomationsUpdateParams{AutomationId: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
 }
 
 // An HTTP step's name is its Step's for the Automation's life (ADR 0161): renaming it, giving two of
@@ -63,7 +63,7 @@ func TestExternalAutomationRefusesAnHTTPStepNameThatIsNotItsOwn(t *testing.T) {
 	a, err := saveCalls(t, c, call(couponCallID, "coupon"))
 	require.NoError(t, err)
 	_, renamed := editCalls(t, c, a, call(couponCallID, "voucher"))
-	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
+	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
 	require.NoError(t, err)
 	_, reused := editCalls(t, c, &published.Response, call(loyaltyCallID, "coupon"))
 

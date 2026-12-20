@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ConnectionDependencies;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/dependencies
+ * Builds and executes requests for operations under /connections/{connectionId}/dependencies
 */
 class DependenciesRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class DependenciesRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/dependencies');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/dependencies');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

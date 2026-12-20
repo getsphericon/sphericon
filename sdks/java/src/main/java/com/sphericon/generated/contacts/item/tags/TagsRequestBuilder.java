@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /contacts/{contact-id}/tags
+ * Builds and executes requests for operations under /contacts/{contactId}/tags
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class TagsRequestBuilder extends BaseRequestBuilder {
@@ -41,7 +41,7 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TagsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/tags{?cursor,limit}", pathParameters);
+        super(requestAdapter, "{+baseurl}/contacts/{contactId}/tags{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link TagsRequestBuilder} and sets the default values.
@@ -49,7 +49,7 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TagsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/tags{?cursor,limit}", rawUrl);
+        super(requestAdapter, "{+baseurl}/contacts/{contactId}/tags{?cursor,limit}", rawUrl);
     }
     /**
      * List the tags a contact has

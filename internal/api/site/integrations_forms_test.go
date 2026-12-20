@@ -32,7 +32,7 @@ func readInto(t *testing.T, row *siteapi.SiteIntegrationResource, in json.Unmars
 
 func getIntegration(t *testing.T, c *siteapi.Client, workspace, id siteapi.EntityId) *siteapi.SiteIntegrationResource {
 	t.Helper()
-	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: id})
+	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: id})
 	require.NoError(t, err)
 	return row
 }
@@ -50,7 +50,7 @@ func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	in.Name = siteapi.NewOptName("Renamed relay")
 	in.MaxPerSecond = siteapi.NewOptNilMaxPerSecond(5)
 	updated, err := c.SiteIntegrationsUpdate(t.Context(), &in,
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: read.ID})
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: read.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Renamed relay", updated.Name)

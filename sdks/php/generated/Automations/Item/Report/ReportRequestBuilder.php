@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\AutomationReport;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/report
+ * Builds and executes requests for operations under /automations/{automationId}/report
 */
 class ReportRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class ReportRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/report{?period,version}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automationId}/report{?period,version}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

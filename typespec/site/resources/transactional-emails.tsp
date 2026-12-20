@@ -34,7 +34,7 @@ enum SiteTransactionalEmailChannel {
 @parentResource(SiteWorkspaceResource)
 model SiteTransactionalEmailResource {
   /** Unique identifier */
-  @key
+  @key("transactionalEmailId")
   id: EntityId;
 
   /** The channel this send went out on */

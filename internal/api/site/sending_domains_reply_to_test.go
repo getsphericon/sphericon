@@ -31,7 +31,7 @@ func TestSiteSendingDomainsDefaultReplyTo(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, plain.DefaultReplyTo.IsNull(), "none unless set")
 
-	params := siteapi.SiteSendingDomainsUpdateParams{WorkspaceId: workspaceID, ID: created.ID}
+	params := siteapi.SiteSendingDomainsUpdateParams{WorkspaceId: workspaceID, SendingDomainId: created.ID}
 	changed, err := c.SiteSendingDomainsUpdate(ctx, &siteapi.UpdateSiteSendingDomainInput{
 		DefaultReplyTo: siteapi.NewOptNilEmailAddress("team@example.com"),
 	}, params)
@@ -61,7 +61,7 @@ func TestSiteSendingDomainsRefuseAnInvalidDefaultReplyTo(t *testing.T) {
 	for _, bad := range []string{"not an address", "Help Desk <help@example.com>", "a@example.com, b@example.com"} {
 		_, err := c.SiteSendingDomainsUpdate(ctx, &siteapi.UpdateSiteSendingDomainInput{
 			DefaultReplyTo: siteapi.NewOptNilEmailAddress(siteapi.EmailAddress(bad)),
-		}, siteapi.SiteSendingDomainsUpdateParams{WorkspaceId: workspaceID, ID: id})
+		}, siteapi.SiteSendingDomainsUpdateParams{WorkspaceId: workspaceID, SendingDomainId: id})
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest, "%q", bad)
 		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/defaultReplyTo", "the problem names the field: %q", bad)
 	}
@@ -72,7 +72,7 @@ func TestSiteSendingDomainsDefaultReplyToLeavesAVerifiedDomainVerified(t *testin
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteSendingDomainsUpdateParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainVerifiedID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SendingDomainId: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainVerifiedID),
 	}
 	before, err := c.SiteSendingDomainsGet(t.Context(), siteapi.SiteSendingDomainsGetParams(params))
 	require.NoError(t, err)
@@ -96,7 +96,7 @@ func TestSiteSendingDomainsDefaultReplyToOfAnotherWorkspacesDomainIsNotReachable
 	_, err := c.SiteSendingDomainsUpdate(t.Context(), &siteapi.UpdateSiteSendingDomainInput{
 		DefaultReplyTo: siteapi.NewOptNilEmailAddress("steal@example.com"),
 	}, siteapi.SiteSendingDomainsUpdateParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainGlobexID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SendingDomainId: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainGlobexID),
 	})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -109,7 +109,7 @@ func TestSiteSendingDomainsDefaultReplyToNeedsAnOwnerOrAdmin(t *testing.T) {
 	_, err := member.SiteSendingDomainsUpdate(t.Context(), &siteapi.UpdateSiteSendingDomainInput{
 		DefaultReplyTo: siteapi.NewOptNilEmailAddress("a@example.com"),
 	}, siteapi.SiteSendingDomainsUpdateParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainUnverifiedID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SendingDomainId: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainUnverifiedID),
 	})
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)

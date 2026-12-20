@@ -63,7 +63,7 @@ test('revoking an agent connection asks first, then removes it', async () => {
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteAgentConnectionsList({ body: [agentConnection] }),
     handleSiteAgentConnectionsDelete(({ params }) => {
-      revoked.push(params.id)
+      revoked.push(params.agentConnectionId)
       return new HttpResponse(null, { status: 204 })
     }),
   )

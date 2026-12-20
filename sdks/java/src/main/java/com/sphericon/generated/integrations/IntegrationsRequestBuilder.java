@@ -9,7 +9,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.integrations.item.IntegrationsItemRequestBuilder;
+import com.sphericon.generated.integrations.item.WithIntegrationItemRequestBuilder;
 import com.sphericon.generated.models.CreateIntegrationInput;
 import com.sphericon.generated.models.IntegrationList;
 import com.sphericon.generated.models.IntegrationResource;
@@ -25,15 +25,15 @@ import java.util.Objects;
 public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.integrations.item collection
-     * @param id Unique identifier
-     * @return a {@link IntegrationsItemRequestBuilder}
+     * @param integrationId Unique identifier
+     * @return a {@link WithIntegrationItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public IntegrationsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithIntegrationItemRequestBuilder byIntegrationId(@jakarta.annotation.Nonnull final String integrationId) {
+        Objects.requireNonNull(integrationId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new IntegrationsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("integrationId", integrationId);
+        return new WithIntegrationItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link IntegrationsRequestBuilder} and sets the default values.

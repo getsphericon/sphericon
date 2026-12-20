@@ -2552,13 +2552,13 @@
         }
       }
     },
-    "/me/identities/{id}": {
+    "/me/identities/{identityId}": {
       "delete": {
         "operationId": "SiteIdentities_unlink",
         "description": "Unlink an identity. 409 when it would leave the User no way to sign in (no password\nand no other identity). Every other session ends; the acting one continues under the\ncookie set here.",
         "parameters": [
           {
-            "name": "id",
+            "name": "identityId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3076,13 +3076,13 @@
         }
       }
     },
-    "/me/passkeys/{id}": {
+    "/me/passkeys/{passkeyId}": {
       "patch": {
         "operationId": "SitePasskeys_rename",
         "description": "Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's,\n400 for a name that is empty or longer than 100 characters.",
         "parameters": [
           {
-            "name": "id",
+            "name": "passkeyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3153,7 +3153,7 @@
         "description": "Remove a Passkey of the authenticated User, proving the password (or a fresh provider\nlogin). It no longer signs anyone in, every other session ends, the acting one continues\nunder the cookie set here and the owner is mailed. 403 on a wrong password (it feeds the\nLogin throttle: 429 while its delay runs), 404 for an unknown Passkey or another User's,\n409 when it is the last way the User can sign in: no password, no Linked identity and no\nother Passkey.",
         "parameters": [
           {
-            "name": "id",
+            "name": "passkeyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -4680,13 +4680,13 @@
         "tags": ["Site Workspaces"]
       }
     },
-    "/workspaces/deleted/{id}/restore": {
+    "/workspaces/deleted/{deletedWorkspaceId}/restore": {
       "post": {
         "operationId": "SiteWorkspaces_restore",
         "description": "Restore a Workspace in its deletion window (Owner only). It removes only the\npending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted\nWorkspace is not exposed to anyone but its Owners, so a caller who is not an Owner\ngets 404 as for an unknown one. A Workspace past its window, or already being\nerased, answers 409; an erased one has no Owner left to ask, so it answers 404.\nRecorded as an Audit entry.",
         "parameters": [
           {
-            "name": "id",
+            "name": "deletedWorkspaceId",
             "in": "path",
             "required": true,
             "schema": {
@@ -5005,7 +5005,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/agent-connections/{id}": {
+    "/workspaces/{workspaceId}/agent-connections/{agentConnectionId}": {
       "delete": {
         "operationId": "SiteAgentConnections_delete",
         "description": "Revoke an Agent connection: the caller's own, or anyone's with members:manage",
@@ -5014,7 +5014,7 @@
             "$ref": "#/components/parameters/SiteAgentConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteAgentConnectionResourceKey.id"
+            "$ref": "#/components/parameters/SiteAgentConnectionResourceKey.agentConnectionId"
           }
         ],
         "responses": {
@@ -6955,6 +6955,262 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/automations/{automationId}": {
+      "get": {
+        "operationId": "SiteAutomations_get",
+        "description": "Get a resource by ID for the site UI",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteAutomations_update",
+        "description": "Update an automation: its name, and its definition written to the draft. 409 when the automation is archived.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateAutomationInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/automations/{automationId}/archive": {
+      "post": {
+        "operationId": "SiteAutomations_archive",
+        "description": "Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and\nkeeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active\nenrollments or an active rule enrolls contacts in it (`usedBy` names them).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/automations/{automationId}/deactivate": {
+      "post": {
+        "operationId": "SiteAutomations_deactivate",
+        "description": "Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/automations/{automationId}/enrollments": {
       "get": {
         "operationId": "SiteEnrollments_list",
@@ -7174,6 +7430,160 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/automations/{automationId}/path-preview": {
+      "post": {
+        "operationId": "SiteAutomationPathPreviews_preview",
+        "description": "Preview one Contact's path through a draft or live Automation without running it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "automationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathPreviewResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathPreviewInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/automations/{automationId}/publish": {
+      "post": {
+        "operationId": "SiteAutomations_publish",
+        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 409 with neither, and 409 when any send step of\nthe version going live sends through an integration that cannot send (disabled, archived, of\nanother channel, or no default for the step's channel): a draft may name such an integration,\nonly publishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156), and\n409 consent_statement_required when a Workspace of a `saas` Instance that does not require\nconfirmed opt-in has no Consent statement (ADR 0268), and\n409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):\na step has none of its own, so it is its integration's, and the detail names the integration\nand the From. A step through a test inbox is never refused; a publish that changes nothing is\nnot checked again.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/automations/{automationId}/report": {
       "get": {
         "operationId": "SiteAutomationReports_get",
@@ -7225,6 +7635,130 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AutomationReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/automations/{automationId}/revert": {
+      "post": {
+        "operationId": "SiteAutomations_revert",
+        "description": "Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/automations/{automationId}/review": {
+      "get": {
+        "operationId": "SiteAutomations_review",
+        "description": "What publishing the automation would approve (ADR 0132): every author of a change to its draft\nsince it was last published, every host its messages reach and the host of every HTTP step URL\nthe draft adds, and the revision that was read on. Publish does not need it read, but it is\nrefused as Publish would refuse the draft, with the same problem and field (ADR 0203).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAutomationDraftReview"
                 }
               }
             }
@@ -7387,541 +7921,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/automations/{id}": {
-      "get": {
-        "operationId": "SiteAutomations_get",
-        "description": "Get a resource by ID for the site UI",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteAutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Automations"],
-        "x-required-permissions": []
-      },
-      "put": {
-        "operationId": "SiteAutomations_update",
-        "description": "Update an automation: its name, and its definition written to the draft. 409 when the automation is archived.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteAutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Automations"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteUpdateAutomationInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/automations/{id}/archive": {
-      "post": {
-        "operationId": "SiteAutomations_archive",
-        "description": "Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and\nkeeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active\nenrollments or an active rule enrolls contacts in it (`usedBy` names them).",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteAutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Automations"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/automations/{id}/deactivate": {
-      "post": {
-        "operationId": "SiteAutomations_deactivate",
-        "description": "Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteAutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Automations"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/automations/{id}/path-preview": {
-      "post": {
-        "operationId": "SiteAutomationPathPreviews_preview",
-        "description": "Preview one Contact's path through a draft or live Automation without running it.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PathPreviewResult"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Automations"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PathPreviewInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/automations/{id}/publish": {
-      "post": {
-        "operationId": "SiteAutomations_publish",
-        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 409 with neither, and 409 when any send step of\nthe version going live sends through an integration that cannot send (disabled, archived, of\nanother channel, or no default for the step's channel): a draft may name such an integration,\nonly publishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156), and\n409 consent_statement_required when a Workspace of a `saas` Instance that does not require\nconfirmed opt-in has no Consent statement (ADR 0268), and\n409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):\na step has none of its own, so it is its integration's, and the detail names the integration\nand the From. A step through a test inbox is never refused; a publish that changes nothing is\nnot checked again.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteAutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Automations"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/automations/{id}/revert": {
-      "post": {
-        "operationId": "SiteAutomations_revert",
-        "description": "Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteAutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Automations"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/automations/{id}/review": {
-      "get": {
-        "operationId": "SiteAutomations_review",
-        "description": "What publishing the automation would approve (ADR 0132): every author of a change to its draft\nsince it was last published, every host its messages reach and the host of every HTTP step URL\nthe draft adds, and the revision that was read on. Publish does not need it read, but it is\nrefused as Publish would refuse the draft, with the same problem and field (ADR 0203).",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteAutomationDraftReview"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Automations"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/automations/{id}/unarchive": {
+    "/workspaces/{workspaceId}/automations/{automationId}/unarchive": {
       "post": {
         "operationId": "SiteAutomations_unarchive",
         "description": "Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll again",
@@ -7930,7 +7930,7 @@
             "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteAutomationResourceKey.id"
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
           }
         ],
         "responses": {
@@ -8371,7 +8371,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/broadcasts/email/{id}": {
+    "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}": {
       "get": {
         "operationId": "SiteEmailBroadcasts_get",
         "description": "Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft",
@@ -8385,7 +8385,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "broadcastId",
             "in": "path",
             "required": true,
             "schema": {
@@ -8455,7 +8455,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "broadcastId",
             "in": "path",
             "required": true,
             "schema": {
@@ -8523,7 +8523,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/broadcasts/email/{id}/test-send": {
+    "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send": {
       "post": {
         "operationId": "SiteEmailBroadcasts_testSend",
         "description": "Send a one-off rendered preview of an email broadcast to the address given, through the\nbroadcast's Integration, with sample merge data. It is the mail a send of the broadcast makes:\nthe unsubscribe footer, the one-click header, the wrapped links and the open pixel, every token\ninert (ADR 0256). It skips Send-eligibility and leaves no message and no figure, and the answer\nnames the `sender` that made it. While the Workspace has no verified Sending domain the preview goes from the\nSystem sender and only to the asking User's own address (ADR 0041): another address is refused\nwith 400, the System sender's caps answer 429.",
@@ -8537,7 +8537,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "broadcastId",
             "in": "path",
             "required": true,
             "schema": {
@@ -8748,7 +8748,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/broadcasts/sms/{id}": {
+    "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}": {
       "get": {
         "operationId": "SiteSmsBroadcasts_get",
         "description": "Read an SMS broadcast, its progress included while it is sending",
@@ -8762,7 +8762,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "broadcastId",
             "in": "path",
             "required": true,
             "schema": {
@@ -8832,7 +8832,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "broadcastId",
             "in": "path",
             "required": true,
             "schema": {
@@ -8900,7 +8900,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/broadcasts/sms/{id}/test-send": {
+    "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send": {
       "post": {
         "operationId": "SiteSmsBroadcasts_testSend",
         "description": "Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's\nIntegration, with sample merge data. It skips Send-eligibility and leaves no message and no\nfigure.",
@@ -8914,7 +8914,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "broadcastId",
             "in": "path",
             "required": true,
             "schema": {
@@ -9049,7 +9049,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/broadcasts/telegram/{id}": {
+    "/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}": {
       "get": {
         "operationId": "SiteTelegramBroadcasts_get",
         "description": "Read a Telegram broadcast, its progress included while it is sending",
@@ -9063,7 +9063,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "broadcastId",
             "in": "path",
             "required": true,
             "schema": {
@@ -9133,7 +9133,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "broadcastId",
             "in": "path",
             "required": true,
             "schema": {
@@ -9194,6 +9194,264 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SiteUpdateTelegramBroadcastInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcasts/{broadcastId}": {
+      "get": {
+        "operationId": "SiteBroadcasts_get",
+        "description": "Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcasts/{broadcastId}/archive": {
+      "post": {
+        "operationId": "SiteBroadcasts_archive",
+        "description": "Archive a draft, sent, failed or cancelled broadcast: it leaves the list, keeps its report, tracking and\nfigures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot\nbe archived (409). Archiving an archived broadcast changes nothing.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel": {
+      "post": {
+        "operationId": "SiteBroadcasts_cancel",
+        "description": "Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without\na message gets one afterwards. A message already handed to the provider goes out, since a\nprovider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held\nbroadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcasts/{broadcastId}/continue": {
+      "post": {
+        "operationId": "SiteBroadcasts_continue",
+        "description": "Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals\n(`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in\nthe Audit log, and wakes the existing pending recipients. The broadcast is never held for\nthat reason again. A stale revision or a broadcast without an applicable hold returns 409.\nContinue is available in the console.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInput"
               }
             }
           }
@@ -9273,265 +9531,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/broadcasts/{id}": {
-      "get": {
-        "operationId": "SiteBroadcasts_get",
-        "description": "Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteBroadcastSummary"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Broadcasts"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/broadcasts/{id}/archive": {
-      "post": {
-        "operationId": "SiteBroadcasts_archive",
-        "description": "Archive a draft, sent, failed or cancelled broadcast: it leaves the list, keeps its report, tracking and\nfigures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot\nbe archived (409). Archiving an archived broadcast changes nothing.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteBroadcastSummary"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Broadcasts"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/broadcasts/{id}/cancel": {
-      "post": {
-        "operationId": "SiteBroadcasts_cancel",
-        "description": "Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without\na message gets one afterwards. A message already handed to the provider goes out, since a\nprovider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held\nbroadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteBroadcastSummary"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Broadcasts"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/broadcasts/{id}/continue": {
-      "post": {
-        "operationId": "SiteBroadcasts_continue",
-        "description": "Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals\n(`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in\nthe Audit log, and wakes the existing pending recipients. The broadcast is never held for\nthat reason again. A stale revision or a broadcast without an applicable hold returns 409.\nContinue is available in the console.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteBroadcastSummary"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Broadcasts"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/broadcasts/{id}/review": {
+    "/workspaces/{workspaceId}/broadcasts/{broadcastId}/review": {
       "get": {
         "operationId": "SiteBroadcasts_review",
         "description": "What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a\nchange to it since it was last scheduled or sent, and the revision that was read on, the\n`recipients` it would take now (absent while no audience is chosen) and every reason Schedule\nwould refuse it in `refusals`, each with the code Schedule refuses with and the field at fault\n(`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that\ncannot be sent is still answered with 200; only an unknown broadcast is a 404.",
@@ -9540,7 +9540,7 @@
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.id"
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
           }
         ],
         "responses": {
@@ -9593,7 +9593,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/broadcasts/{id}/schedule": {
+    "/workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule": {
       "post": {
         "operationId": "SiteBroadcasts_schedule",
         "description": "Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).",
@@ -9602,7 +9602,7 @@
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.id"
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
           }
         ],
         "responses": {
@@ -9665,7 +9665,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/broadcasts/{id}/send": {
+    "/workspaces/{workspaceId}/broadcasts/{broadcastId}/send": {
       "post": {
         "operationId": "SiteBroadcasts_send",
         "description": "Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).",
@@ -9674,7 +9674,7 @@
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.id"
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
           }
         ],
         "responses": {
@@ -9737,7 +9737,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/broadcasts/{id}/unarchive": {
+    "/workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive": {
       "post": {
         "operationId": "SiteBroadcasts_unarchive",
         "description": "Bring an archived broadcast back to the list, in the send state it had",
@@ -9746,7 +9746,7 @@
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.id"
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
           }
         ],
         "responses": {
@@ -9950,7 +9950,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/captured-messages/{id}": {
+    "/workspaces/{workspaceId}/captured-messages/{capturedMessageId}": {
       "get": {
         "operationId": "SiteCapturedMessages_get",
         "description": "Read one Captured message in full: headers, HTML, text and links. Every member may read.",
@@ -9959,7 +9959,7 @@
             "$ref": "#/components/parameters/SiteCapturedMessageResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteCapturedMessageResourceKey.id"
+            "$ref": "#/components/parameters/SiteCapturedMessageResourceKey.capturedMessageId"
           }
         ],
         "responses": {
@@ -10019,7 +10019,7 @@
             "$ref": "#/components/parameters/SiteCapturedMessageResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteCapturedMessageResourceKey.id"
+            "$ref": "#/components/parameters/SiteCapturedMessageResourceKey.capturedMessageId"
           }
         ],
         "responses": {
@@ -10624,7 +10624,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}": {
+    "/workspaces/{workspaceId}/connections/{connectionId}": {
       "get": {
         "operationId": "SiteConnections_get",
         "description": "Read a Connection's metadata.",
@@ -10633,7 +10633,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -10693,7 +10693,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -10763,7 +10763,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -10809,7 +10809,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/check": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/check": {
       "post": {
         "operationId": "SiteConnections_check",
         "description": "Test saved account access without sending a message or changing settings.",
@@ -10818,7 +10818,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -10871,7 +10871,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/dependencies": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/dependencies": {
       "get": {
         "operationId": "SiteConnections_dependencies",
         "description": "List affected uses and explain what currently blocks deletion.",
@@ -10880,7 +10880,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -10933,7 +10933,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/order-events": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/order-events": {
       "get": {
         "operationId": "SiteConnections_listStoreOrderEvents",
         "description": "Read a page of verified order deliveries for this Connection, newest first.",
@@ -10942,7 +10942,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           },
           {
             "name": "before",
@@ -11004,7 +11004,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/order-events/{orderEventId}/retry": {
       "post": {
         "operationId": "SiteConnections_retryStoreOrderEvent",
         "description": "Requeue a store order delivery that exhausted its processing retries.",
@@ -11013,10 +11013,10 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           },
           {
-            "name": "eventId",
+            "name": "orderEventId",
             "in": "path",
             "required": true,
             "schema": {
@@ -11067,7 +11067,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/order-import": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/order-import": {
       "get": {
         "operationId": "SiteConnections_getOrderImport",
         "description": "Read the saved progress of this store's historical order import.",
@@ -11076,7 +11076,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -11136,7 +11136,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -11189,7 +11189,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/preview-customer-import": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/preview-customer-import": {
       "post": {
         "operationId": "SiteConnections_previewCustomerImport",
         "description": "Preview the fields in a page from the connected store.",
@@ -11198,7 +11198,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -11261,7 +11261,7 @@
         "x-required-permissions": ["integrations:manage", "contacts:import"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/revoke-oauth": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/revoke-oauth": {
       "post": {
         "operationId": "SiteConnections_revokeOAuth",
         "parameters": [
@@ -11269,7 +11269,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -11315,7 +11315,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/run-customer-import": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/run-customer-import": {
       "post": {
         "operationId": "SiteConnections_runCustomerImport",
         "description": "Import one page of customers using the saved configuration.",
@@ -11324,7 +11324,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -11387,7 +11387,7 @@
         "x-required-permissions": ["integrations:manage", "contacts:import"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/sender-options": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/sender-options": {
       "post": {
         "operationId": "SiteConnections_senderOptions",
         "description": "Read the sender choices authorized for this Connection and the selected use settings.",
@@ -11396,7 +11396,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -11459,7 +11459,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/set-customer-import": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/set-customer-import": {
       "post": {
         "operationId": "SiteConnections_setCustomerImport",
         "description": "Save the import mode and the fields selected for manual import.",
@@ -11468,7 +11468,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -11524,7 +11524,7 @@
         "x-required-permissions": ["integrations:manage", "contacts:import"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/set-order-subscription": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/set-order-subscription": {
       "post": {
         "operationId": "SiteConnections_setOrderSubscription",
         "description": "Register or release this Connection's live paid order subscription.",
@@ -11533,7 +11533,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -11596,7 +11596,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/set-pause": {
+    "/workspaces/{workspaceId}/connections/{connectionId}/set-pause": {
       "post": {
         "operationId": "SiteConnections_setPause",
         "description": "Pause or resume all attached uses.",
@@ -11605,7 +11605,7 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           }
         ],
         "responses": {
@@ -12922,6 +12922,191 @@
         "x-required-permissions": ["contacts:erase"]
       }
     },
+    "/workspaces/{workspaceId}/contacts/{contactId}": {
+      "get": {
+        "operationId": "SiteContacts_get",
+        "description": "Get a resource by ID for the site UI",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContactResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteContacts_update",
+        "description": "Update a resource from the site UI",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContactResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateContactInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      },
+      "delete": {
+        "operationId": "SiteContacts_delete",
+        "description": "Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Owner or admin only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
+        "x-required-permissions": ["contacts:erase"]
+      }
+    },
     "/workspaces/{workspaceId}/contacts/{contactId}/bindings": {
       "get": {
         "operationId": "SiteTelegram_listBindings",
@@ -13579,7 +13764,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/contacts/{contactId}/tags/{name}": {
+    "/workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}": {
       "delete": {
         "operationId": "SiteTags_remove",
         "description": "Remove a tag from a contact. Idempotent; the tag stays in the catalogue.",
@@ -13601,11 +13786,11 @@
             }
           },
           {
-            "name": "name",
+            "name": "tagId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -13732,191 +13917,6 @@
           }
         },
         "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/contacts/{id}": {
-      "get": {
-        "operationId": "SiteContacts_get",
-        "description": "Get a resource by ID for the site UI",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteContactResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Contacts"],
-        "x-required-permissions": []
-      },
-      "put": {
-        "operationId": "SiteContacts_update",
-        "description": "Update a resource from the site UI",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteContactResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Contacts"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteUpdateContactInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": []
-      },
-      "delete": {
-        "operationId": "SiteContacts_delete",
-        "description": "Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Owner or admin only.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactResourceKey.id"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful."
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Contacts"],
-        "x-required-permissions": ["contacts:erase"]
       }
     },
     "/workspaces/{workspaceId}/control-group": {
@@ -14209,7 +14209,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/custom-fields/{id}": {
+    "/workspaces/{workspaceId}/custom-fields/{customFieldId}": {
       "get": {
         "operationId": "SiteCustomFields_get",
         "description": "Get one custom field definition: what its editor opens with and reloads",
@@ -14218,7 +14218,7 @@
             "$ref": "#/components/parameters/SiteCustomFieldResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteCustomFieldResourceKey.id"
+            "$ref": "#/components/parameters/SiteCustomFieldResourceKey.customFieldId"
           }
         ],
         "responses": {
@@ -14278,7 +14278,7 @@
             "$ref": "#/components/parameters/SiteCustomFieldResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteCustomFieldResourceKey.id"
+            "$ref": "#/components/parameters/SiteCustomFieldResourceKey.customFieldId"
           }
         ],
         "responses": {
@@ -14341,7 +14341,7 @@
         "x-required-permissions": ["custom_fields:manage"]
       }
     },
-    "/workspaces/{workspaceId}/custom-fields/{id}/unread-count": {
+    "/workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count": {
       "get": {
         "operationId": "SiteCustomFields_unreadCount",
         "description": "Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.",
@@ -14350,7 +14350,7 @@
             "$ref": "#/components/parameters/SiteCustomFieldResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteCustomFieldResourceKey.id"
+            "$ref": "#/components/parameters/SiteCustomFieldResourceKey.customFieldId"
           },
           {
             "name": "type",
@@ -16554,7 +16554,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/integrations/{id}": {
+    "/workspaces/{workspaceId}/integrations/{integrationId}": {
       "get": {
         "operationId": "SiteIntegrations_get",
         "description": "Get an integration by id, deleted or not",
@@ -16563,7 +16563,7 @@
             "$ref": "#/components/parameters/SiteIntegrationResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteIntegrationResourceKey.id"
+            "$ref": "#/components/parameters/SiteIntegrationResourceKey.integrationId"
           }
         ],
         "responses": {
@@ -16623,7 +16623,7 @@
             "$ref": "#/components/parameters/SiteIntegrationResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteIntegrationResourceKey.id"
+            "$ref": "#/components/parameters/SiteIntegrationResourceKey.integrationId"
           }
         ],
         "responses": {
@@ -16693,7 +16693,7 @@
             "$ref": "#/components/parameters/SiteIntegrationResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteIntegrationResourceKey.id"
+            "$ref": "#/components/parameters/SiteIntegrationResourceKey.integrationId"
           }
         ],
         "responses": {
@@ -16739,7 +16739,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/integrations/{id}/credentials": {
+    "/workspaces/{workspaceId}/integrations/{integrationId}/credentials": {
       "put": {
         "operationId": "SiteIntegrations_saveCredentials",
         "description": "Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. A deleted integration answers 404. Owners and admins only.",
@@ -16748,7 +16748,7 @@
             "$ref": "#/components/parameters/SiteIntegrationResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteIntegrationResourceKey.id"
+            "$ref": "#/components/parameters/SiteIntegrationResourceKey.integrationId"
           }
         ],
         "responses": {
@@ -16811,7 +16811,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/integrations/{id}/regenerate-key": {
+    "/workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key": {
       "post": {
         "operationId": "SiteIntegrations_regenerateKey",
         "description": "Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only.",
@@ -16820,7 +16820,7 @@
             "$ref": "#/components/parameters/SiteIntegrationResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteIntegrationResourceKey.id"
+            "$ref": "#/components/parameters/SiteIntegrationResourceKey.integrationId"
           }
         ],
         "responses": {
@@ -16873,7 +16873,7 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/integrations/{id}/test-send": {
+    "/workspaces/{workspaceId}/integrations/{integrationId}/test-send": {
       "post": {
         "operationId": "SiteIntegrations_testSend",
         "description": "Send a test email to the signed-in User through this Integration. The result identifies any System sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup.",
@@ -16882,7 +16882,7 @@
             "$ref": "#/components/parameters/SiteIntegrationResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteIntegrationResourceKey.id"
+            "$ref": "#/components/parameters/SiteIntegrationResourceKey.integrationId"
           }
         ],
         "responses": {
@@ -17064,7 +17064,7 @@
         "x-required-permissions": ["members:manage"]
       }
     },
-    "/workspaces/{workspaceId}/invitations/{id}": {
+    "/workspaces/{workspaceId}/invitations/{invitationId}": {
       "delete": {
         "operationId": "SiteInvitations_delete",
         "description": "Revoke a pending invitation",
@@ -17073,7 +17073,7 @@
             "$ref": "#/components/parameters/SiteInvitationResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteInvitationResourceKey.id"
+            "$ref": "#/components/parameters/SiteInvitationResourceKey.invitationId"
           }
         ],
         "responses": {
@@ -17119,7 +17119,7 @@
         "x-required-permissions": ["members:manage"]
       }
     },
-    "/workspaces/{workspaceId}/invitations/{id}/resend": {
+    "/workspaces/{workspaceId}/invitations/{invitationId}/resend": {
       "post": {
         "operationId": "SiteInvitations_resend",
         "description": "Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned\nonce. It counts against the daily limit as an invite does (409 past it).",
@@ -17128,7 +17128,7 @@
             "$ref": "#/components/parameters/SiteInvitationResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteInvitationResourceKey.id"
+            "$ref": "#/components/parameters/SiteInvitationResourceKey.invitationId"
           }
         ],
         "responses": {
@@ -17320,7 +17320,7 @@
         "x-required-permissions": ["join_domains:manage"]
       }
     },
-    "/workspaces/{workspaceId}/join-domains/{id}": {
+    "/workspaces/{workspaceId}/join-domains/{joinDomainId}": {
       "delete": {
         "operationId": "SiteJoinDomains_remove",
         "description": "Remove a Join domain (owner and admin only): only the claim goes, no Membership is touched.",
@@ -17334,7 +17334,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "joinDomainId",
             "in": "path",
             "required": true,
             "schema": {
@@ -17385,7 +17385,7 @@
         "x-required-permissions": ["join_domains:manage"]
       }
     },
-    "/workspaces/{workspaceId}/join-domains/{id}/verify": {
+    "/workspaces/{workspaceId}/join-domains/{joinDomainId}/verify": {
       "post": {
         "operationId": "SiteJoinDomains_verify",
         "description": "Check the TXT record now (owner and admin only) and verify the domain when it is published. A\ndomain another Workspace has verified is re-checked at that Workspace first: 409 while\nits record is still published, otherwise the domain moves here. 400 when the record is\nnot found, 409 when a concurrent check changed the domain first.",
@@ -17399,7 +17399,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "joinDomainId",
             "in": "path",
             "required": true,
             "schema": {
@@ -17997,7 +17997,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/memberships/{id}": {
+    "/workspaces/{workspaceId}/memberships/{membershipId}": {
       "put": {
         "operationId": "SiteMemberships_update",
         "description": "Change a member's role (owner/admin only; owner-only to grant owner)",
@@ -18006,7 +18006,7 @@
             "$ref": "#/components/parameters/SiteMembershipResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteMembershipResourceKey.id"
+            "$ref": "#/components/parameters/SiteMembershipResourceKey.membershipId"
           }
         ],
         "responses": {
@@ -18076,7 +18076,7 @@
             "$ref": "#/components/parameters/SiteMembershipResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteMembershipResourceKey.id"
+            "$ref": "#/components/parameters/SiteMembershipResourceKey.membershipId"
           }
         ],
         "responses": {
@@ -18122,7 +18122,7 @@
         "x-required-permissions": ["members:manage"]
       }
     },
-    "/workspaces/{workspaceId}/memberships/{id}/deactivate": {
+    "/workspaces/{workspaceId}/memberships/{membershipId}/deactivate": {
       "post": {
         "operationId": "SiteMemberships_deactivate",
         "description": "Deactivate a member (ADR 0318): they lose access at once, their Personal tokens and Agent connections in the\nWorkspace are revoked, and they stay listed as Deactivated until a Reactivation or Delete for good. Owner/admin\nonly; owner-only for an owner; the last owner cannot be deactivated (409). Takes no body. 409 when the member is\nalready Deactivated.",
@@ -18131,7 +18131,7 @@
             "$ref": "#/components/parameters/SiteMembershipResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteMembershipResourceKey.id"
+            "$ref": "#/components/parameters/SiteMembershipResourceKey.membershipId"
           }
         ],
         "responses": {
@@ -18184,7 +18184,7 @@
         "x-required-permissions": ["members:manage"]
       }
     },
-    "/workspaces/{workspaceId}/memberships/{id}/reactivate": {
+    "/workspaces/{workspaceId}/memberships/{membershipId}/reactivate": {
       "post": {
         "operationId": "SiteMemberships_reactivate",
         "description": "Reactivate a Deactivated member with the Role they had (ADR 0318); the tokens and connections revoked at\ndeactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body. 409 when the member is\nnot Deactivated.",
@@ -18193,7 +18193,7 @@
             "$ref": "#/components/parameters/SiteMembershipResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteMembershipResourceKey.id"
+            "$ref": "#/components/parameters/SiteMembershipResourceKey.membershipId"
           }
         ],
         "responses": {
@@ -18246,7 +18246,7 @@
         "x-required-permissions": ["members:manage"]
       }
     },
-    "/workspaces/{workspaceId}/memberships/{id}/reset-second-factor": {
+    "/workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor": {
       "post": {
         "operationId": "SiteMemberships_resetSecondFactor",
         "description": "Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same right in\nevery other Workspace of the member: clears an active or pending factor, its Recovery codes and Passkeys, ends\nevery session of theirs, records the reset in each of their Workspaces and mails them. The acting session is\nuntouched. 409 when the member has neither an active or pending Second factor nor a Passkey; 400 when the\nmember is the caller (who disables their own with a password and a code), or belongs to another Workspace where\nthe caller may not reset it (the refusal names no Workspace).",
@@ -18255,7 +18255,7 @@
             "$ref": "#/components/parameters/SiteMembershipResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteMembershipResourceKey.id"
+            "$ref": "#/components/parameters/SiteMembershipResourceKey.membershipId"
           }
         ],
         "responses": {
@@ -18470,7 +18470,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/onsite-forms/{id}": {
+    "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}": {
       "get": {
         "operationId": "SiteOnsiteForms_get",
         "description": "Read the form's activity and editable definition, including for archived forms.",
@@ -18479,7 +18479,7 @@
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
           }
         ],
         "responses": {
@@ -18539,7 +18539,7 @@
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
           }
         ],
         "responses": {
@@ -18602,7 +18602,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/archive": {
+    "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive": {
       "post": {
         "operationId": "SiteOnsiteForms_archive",
         "description": "Archive the form and stop accepting submissions from all versions immediately.",
@@ -18611,7 +18611,7 @@
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
           }
         ],
         "responses": {
@@ -18664,7 +18664,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/deactivate": {
+    "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate": {
       "post": {
         "operationId": "SiteOnsiteForms_deactivate",
         "description": "Stop showing the form. Visitors have one hour to finish the version already on screen.",
@@ -18673,7 +18673,7 @@
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
           }
         ],
         "responses": {
@@ -18726,7 +18726,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/preview": {
+    "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview": {
       "post": {
         "operationId": "SiteOnsiteForms_preview",
         "description": "Issue a temporary preview of the saved revision.",
@@ -18735,7 +18735,7 @@
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
           }
         ],
         "responses": {
@@ -18798,7 +18798,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/publish": {
+    "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish": {
       "post": {
         "operationId": "SiteOnsiteForms_publish",
         "description": "Make the approved definition live.",
@@ -18807,7 +18807,7 @@
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
           }
         ],
         "responses": {
@@ -18870,7 +18870,7 @@
         "x-required-permissions": ["onsite_forms:publish"]
       }
     },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/report": {
+    "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report": {
       "get": {
         "operationId": "SiteOnsiteFormReports_get",
         "parameters": [
@@ -18883,7 +18883,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "onsiteFormId",
             "in": "path",
             "required": true,
             "schema": {
@@ -18941,7 +18941,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/revert": {
+    "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert": {
       "post": {
         "operationId": "SiteOnsiteForms_revert",
         "description": "Drop the named draft and its approvals while keeping the live version.",
@@ -18950,7 +18950,7 @@
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
           }
         ],
         "responses": {
@@ -19013,7 +19013,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/review": {
+    "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review": {
       "get": {
         "operationId": "SiteOnsiteForms_review",
         "description": "Review a saved draft or the live version that would be reactivated.",
@@ -19022,7 +19022,7 @@
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
           }
         ],
         "responses": {
@@ -19075,7 +19075,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/unarchive": {
+    "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive": {
       "post": {
         "operationId": "SiteOnsiteForms_unarchive",
         "description": "Restore the form as inactive. Previously closed versions remain closed.",
@@ -19084,7 +19084,7 @@
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
           }
         ],
         "responses": {
@@ -19333,7 +19333,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/personal-tokens/{id}": {
+    "/workspaces/{workspaceId}/personal-tokens/{personalTokenId}": {
       "delete": {
         "operationId": "SitePersonalTokens_delete",
         "description": "Revoke a Personal token: the caller's own, or anyone's with members:manage",
@@ -19342,7 +19342,7 @@
             "$ref": "#/components/parameters/SitePersonalTokenResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SitePersonalTokenResourceKey.id"
+            "$ref": "#/components/parameters/SitePersonalTokenResourceKey.personalTokenId"
           }
         ],
         "responses": {
@@ -19877,7 +19877,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/rules/{id}": {
+    "/workspaces/{workspaceId}/rules/{ruleId}": {
       "get": {
         "operationId": "SiteRules_get",
         "description": "Get a resource by ID for the site UI",
@@ -19886,7 +19886,7 @@
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.id"
+            "$ref": "#/components/parameters/SiteRuleResourceKey.ruleId"
           }
         ],
         "responses": {
@@ -19946,7 +19946,7 @@
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.id"
+            "$ref": "#/components/parameters/SiteRuleResourceKey.ruleId"
           }
         ],
         "responses": {
@@ -20016,7 +20016,7 @@
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.id"
+            "$ref": "#/components/parameters/SiteRuleResourceKey.ruleId"
           }
         ],
         "responses": {
@@ -20062,7 +20062,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/rules/{id}/deactivate": {
+    "/workspaces/{workspaceId}/rules/{ruleId}/deactivate": {
       "post": {
         "operationId": "SiteRules_deactivate",
         "description": "Deactivate a Rule: it stops firing",
@@ -20071,7 +20071,7 @@
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.id"
+            "$ref": "#/components/parameters/SiteRuleResourceKey.ruleId"
           }
         ],
         "responses": {
@@ -20124,7 +20124,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/rules/{id}/dry-run": {
+    "/workspaces/{workspaceId}/rules/{ruleId}/dry-run": {
       "post": {
         "operationId": "SiteRules_dryRun",
         "description": "Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing.",
@@ -20133,7 +20133,7 @@
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.id"
+            "$ref": "#/components/parameters/SiteRuleResourceKey.ruleId"
           }
         ],
         "responses": {
@@ -20193,202 +20193,6 @@
             }
           }
         },
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/rules/{id}/publish": {
-      "post": {
-        "operationId": "SiteRules_publish",
-        "description": "Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteRuleResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Rules"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/rules/{id}/revert": {
-      "post": {
-        "operationId": "SiteRules_revert",
-        "description": "Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteRuleResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Rules"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/rules/{id}/review": {
-      "get": {
-        "operationId": "SiteRules_review",
-        "description": "What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it\nwas last published, the host of every HTTP Action URL the draft adds, and the revision that was\nread on. Publish does not need it read, but it is refused as Publish would refuse the draft, with\nthe same problem and field (ADR 0203).",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteRuleResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteRuleDraftReview"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Rules"],
         "x-required-permissions": []
       }
     },
@@ -20478,6 +20282,202 @@
                     }
                   },
                   "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Rules"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/rules/{ruleId}/publish": {
+      "post": {
+        "operationId": "SiteRules_publish",
+        "description": "Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteRuleResourceKey.ruleId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteRuleResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Rules"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/rules/{ruleId}/revert": {
+      "post": {
+        "operationId": "SiteRules_revert",
+        "description": "Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteRuleResourceKey.ruleId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteRuleResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Rules"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/rules/{ruleId}/review": {
+      "get": {
+        "operationId": "SiteRules_review",
+        "description": "What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it\nwas last published, the host of every HTTP Action URL the draft adds, and the revision that was\nread on. Publish does not need it read, but it is refused as Publish would refuse the draft, with\nthe same problem and field (ADR 0203).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteRuleResourceKey.ruleId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteRuleDraftReview"
                 }
               }
             }
@@ -20896,7 +20896,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/segments/{id}": {
+    "/workspaces/{workspaceId}/segments/{segmentId}": {
       "get": {
         "operationId": "SiteSegments_get",
         "description": "Get a resource by ID for the site UI",
@@ -20905,7 +20905,7 @@
             "$ref": "#/components/parameters/SiteSegmentResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteSegmentResourceKey.id"
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.segmentId"
           }
         ],
         "responses": {
@@ -20965,7 +20965,7 @@
             "$ref": "#/components/parameters/SiteSegmentResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteSegmentResourceKey.id"
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.segmentId"
           }
         ],
         "responses": {
@@ -21028,7 +21028,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/segments/{id}/archive": {
+    "/workspaces/{workspaceId}/segments/{segmentId}/archive": {
       "post": {
         "operationId": "SiteSegments_archive",
         "description": "Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.",
@@ -21037,69 +21037,7 @@
             "$ref": "#/components/parameters/SiteSegmentResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteSegmentResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteSegmentResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Segments"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/segments/{id}/unarchive": {
-      "post": {
-        "operationId": "SiteSegments_unarchive",
-        "description": "Restore an archived resource",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteSegmentResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteSegmentResourceKey.id"
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.segmentId"
           }
         ],
         "responses": {
@@ -21488,6 +21426,68 @@
         },
         "tags": ["Site Segments"],
         "x-required-permissions": ["contacts:erase"]
+      }
+    },
+    "/workspaces/{workspaceId}/segments/{segmentId}/unarchive": {
+      "post": {
+        "operationId": "SiteSegments_unarchive",
+        "description": "Restore an archived resource",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.segmentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSegmentResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Segments"],
+        "x-required-permissions": []
       }
     },
     "/workspaces/{workspaceId}/segments/{segmentId}/uses": {
@@ -21945,7 +21945,7 @@
         "x-required-permissions": ["sending_domains:manage"]
       }
     },
-    "/workspaces/{workspaceId}/sending-domains/{id}": {
+    "/workspaces/{workspaceId}/sending-domains/{sendingDomainId}": {
       "get": {
         "operationId": "SiteSendingDomains_get",
         "description": "Get a sending domain by ID for the site UI, deleted or not",
@@ -21954,7 +21954,7 @@
             "$ref": "#/components/parameters/SendingDomainResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SendingDomainResourceKey.id"
+            "$ref": "#/components/parameters/SendingDomainResourceKey.sendingDomainId"
           }
         ],
         "responses": {
@@ -22014,7 +22014,7 @@
             "$ref": "#/components/parameters/SendingDomainResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SendingDomainResourceKey.id"
+            "$ref": "#/components/parameters/SendingDomainResourceKey.sendingDomainId"
           }
         ],
         "responses": {
@@ -22084,7 +22084,7 @@
             "$ref": "#/components/parameters/SendingDomainResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SendingDomainResourceKey.id"
+            "$ref": "#/components/parameters/SendingDomainResourceKey.sendingDomainId"
           }
         ],
         "responses": {
@@ -22130,7 +22130,7 @@
         "x-required-permissions": ["sending_domains:manage"]
       }
     },
-    "/workspaces/{workspaceId}/sending-domains/{id}/verify": {
+    "/workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify": {
       "post": {
         "operationId": "SiteSendingDomains_verify",
         "description": "Re-check the DNS now and answer once the check is done: `verified` and `lastCheckedAt` of\nthe returned domain are the outcome; a deleted domain is never checked again (404). Owners and\nadmins only.",
@@ -22139,7 +22139,7 @@
             "$ref": "#/components/parameters/SendingDomainResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SendingDomainResourceKey.id"
+            "$ref": "#/components/parameters/SendingDomainResourceKey.sendingDomainId"
           }
         ],
         "responses": {
@@ -22692,7 +22692,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/suppressions/{id}": {
+    "/workspaces/{workspaceId}/suppressions/{suppressionId}": {
       "delete": {
         "operationId": "SiteSuppressions_delete",
         "description": "Lift a suppression: the row stays with its lift time and the address can receive mail again.\nLifting one that is already lifted is a 404. Owners and admins only.",
@@ -22701,7 +22701,7 @@
             "$ref": "#/components/parameters/SiteSuppressionResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteSuppressionResourceKey.id"
+            "$ref": "#/components/parameters/SiteSuppressionResourceKey.suppressionId"
           }
         ],
         "responses": {
@@ -22851,7 +22851,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/tags/{id}": {
+    "/workspaces/{workspaceId}/tags/{tagId}": {
       "delete": {
         "operationId": "SiteTags_delete",
         "description": "Delete a tag from the catalogue, unless a segment rule or an automation step names it",
@@ -22865,7 +22865,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "tagId",
             "in": "path",
             "required": true,
             "schema": {
@@ -23159,7 +23159,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/templates/{id}": {
+    "/workspaces/{workspaceId}/templates/{templateId}": {
       "get": {
         "operationId": "SiteTemplates_get",
         "description": "Get a resource by ID for the site UI",
@@ -23168,7 +23168,7 @@
             "$ref": "#/components/parameters/SiteEmailTemplateResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteEmailTemplateResourceKey.id"
+            "$ref": "#/components/parameters/SiteEmailTemplateResourceKey.templateId"
           }
         ],
         "responses": {
@@ -23228,7 +23228,7 @@
             "$ref": "#/components/parameters/SiteEmailTemplateResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteEmailTemplateResourceKey.id"
+            "$ref": "#/components/parameters/SiteEmailTemplateResourceKey.templateId"
           }
         ],
         "responses": {
@@ -23298,7 +23298,7 @@
             "$ref": "#/components/parameters/SiteEmailTemplateResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteEmailTemplateResourceKey.id"
+            "$ref": "#/components/parameters/SiteEmailTemplateResourceKey.templateId"
           }
         ],
         "responses": {
@@ -23547,7 +23547,7 @@
         "x-required-permissions": ["tokens:manage"]
       }
     },
-    "/workspaces/{workspaceId}/tokens/{id}": {
+    "/workspaces/{workspaceId}/tokens/{tokenId}": {
       "put": {
         "operationId": "SiteTokens_update",
         "description": "Rename an active API token. Owners and admins only.",
@@ -23556,7 +23556,7 @@
             "$ref": "#/components/parameters/SiteApiTokenResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteApiTokenResourceKey.id"
+            "$ref": "#/components/parameters/SiteApiTokenResourceKey.tokenId"
           }
         ],
         "responses": {
@@ -23626,7 +23626,7 @@
             "$ref": "#/components/parameters/SiteApiTokenResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteApiTokenResourceKey.id"
+            "$ref": "#/components/parameters/SiteApiTokenResourceKey.tokenId"
           }
         ],
         "responses": {
@@ -23841,7 +23841,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/topics/{id}": {
+    "/workspaces/{workspaceId}/topics/{topicId}": {
       "get": {
         "operationId": "SiteTopics_get",
         "description": "Get a resource by ID for the site UI",
@@ -23850,7 +23850,7 @@
             "$ref": "#/components/parameters/SiteTopicResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteTopicResourceKey.id"
+            "$ref": "#/components/parameters/SiteTopicResourceKey.topicId"
           }
         ],
         "responses": {
@@ -23910,7 +23910,7 @@
             "$ref": "#/components/parameters/SiteTopicResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteTopicResourceKey.id"
+            "$ref": "#/components/parameters/SiteTopicResourceKey.topicId"
           }
         ],
         "responses": {
@@ -23973,7 +23973,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/topics/{id}/archive": {
+    "/workspaces/{workspaceId}/topics/{topicId}/archive": {
       "post": {
         "operationId": "SiteTopics_archive",
         "description": "Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.",
@@ -23982,7 +23982,7 @@
             "$ref": "#/components/parameters/SiteTopicResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteTopicResourceKey.id"
+            "$ref": "#/components/parameters/SiteTopicResourceKey.topicId"
           }
         ],
         "responses": {
@@ -24035,7 +24035,7 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/topics/{id}/unarchive": {
+    "/workspaces/{workspaceId}/topics/{topicId}/unarchive": {
       "post": {
         "operationId": "SiteTopics_unarchive",
         "description": "Restore an archived resource",
@@ -24044,7 +24044,7 @@
             "$ref": "#/components/parameters/SiteTopicResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteTopicResourceKey.id"
+            "$ref": "#/components/parameters/SiteTopicResourceKey.topicId"
           }
         ],
         "responses": {
@@ -24310,7 +24310,7 @@
         "x-required-permissions": ["tracking_domains:manage"]
       }
     },
-    "/workspaces/{workspaceId}/tracking-domains/{id}": {
+    "/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}": {
       "delete": {
         "operationId": "SiteTrackingDomains_remove",
         "description": "Remove a Tracking domain by its rotation state (owner and admin only). The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.",
@@ -24324,7 +24324,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "trackingDomainId",
             "in": "path",
             "required": true,
             "schema": {
@@ -24375,7 +24375,7 @@
         "x-required-permissions": ["tracking_domains:manage"]
       }
     },
-    "/workspaces/{workspaceId}/tracking-domains/{id}/verify": {
+    "/workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify": {
       "post": {
         "operationId": "SiteTrackingDomains_verify",
         "description": "Check the host now (owner and admin only) and answer once the check is done: the Tracking domain as it left it. A replacement that reaches `serving` becomes current.",
@@ -24389,7 +24389,7 @@
             }
           },
           {
-            "name": "id",
+            "name": "trackingDomainId",
             "in": "path",
             "required": true,
             "schema": {
@@ -24738,7 +24738,7 @@
         "x-required-permissions": ["webhooks:manage"]
       }
     },
-    "/workspaces/{workspaceId}/webhooks/{id}": {
+    "/workspaces/{workspaceId}/webhooks/{webhookId}": {
       "get": {
         "operationId": "SiteWebhooks_get",
         "description": "Get a webhook endpoint by ID. Owners and admins only.",
@@ -24747,7 +24747,7 @@
             "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.id"
+            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.webhookId"
           }
         ],
         "responses": {
@@ -24807,7 +24807,7 @@
             "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.id"
+            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.webhookId"
           }
         ],
         "responses": {
@@ -24877,7 +24877,7 @@
             "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.id"
+            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.webhookId"
           }
         ],
         "responses": {
@@ -24923,7 +24923,7 @@
         "x-required-permissions": ["webhooks:manage"]
       }
     },
-    "/workspaces/{workspaceId}/webhooks/{id}/regenerate-secret": {
+    "/workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret": {
       "post": {
         "operationId": "SiteWebhooks_regenerateSecret",
         "description": "Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only.",
@@ -24932,7 +24932,7 @@
             "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.id"
+            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.webhookId"
           }
         ],
         "responses": {
@@ -24985,7 +24985,7 @@
         "x-required-permissions": ["webhooks:manage"]
       }
     },
-    "/workspaces/{workspaceId}/webhooks/{id}/test": {
+    "/workspaces/{workspaceId}/webhooks/{webhookId}/test": {
       "post": {
         "operationId": "SiteWebhooks_test",
         "description": "Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Owners and admins only.",
@@ -24994,7 +24994,7 @@
             "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.id"
+            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.webhookId"
           }
         ],
         "responses": {
@@ -25165,8 +25165,8 @@
         },
         "explode": false
       },
-      "ConnectionResourceKey.id": {
-        "name": "id",
+      "ConnectionResourceKey.connectionId": {
+        "name": "connectionId",
         "in": "path",
         "required": true,
         "schema": {
@@ -25218,8 +25218,8 @@
         },
         "explode": false
       },
-      "SendingDomainResourceKey.id": {
-        "name": "id",
+      "SendingDomainResourceKey.sendingDomainId": {
+        "name": "sendingDomainId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25245,8 +25245,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SiteAgentConnectionResourceKey.id": {
-        "name": "id",
+      "SiteAgentConnectionResourceKey.agentConnectionId": {
+        "name": "agentConnectionId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25272,8 +25272,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SiteApiTokenResourceKey.id": {
-        "name": "id",
+      "SiteApiTokenResourceKey.tokenId": {
+        "name": "tokenId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25299,8 +25299,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SiteAutomationResourceKey.id": {
-        "name": "id",
+      "SiteAutomationResourceKey.automationId": {
+        "name": "automationId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25388,8 +25388,8 @@
           }
         }
       },
-      "SiteBroadcastSummaryKey.id": {
-        "name": "id",
+      "SiteBroadcastSummaryKey.broadcastId": {
+        "name": "broadcastId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25470,8 +25470,8 @@
           }
         }
       },
-      "SiteCapturedMessageResourceKey.id": {
-        "name": "id",
+      "SiteCapturedMessageResourceKey.capturedMessageId": {
+        "name": "capturedMessageId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25497,8 +25497,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SiteContactResourceKey.id": {
-        "name": "id",
+      "SiteContactResourceKey.contactId": {
+        "name": "contactId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25606,8 +25606,8 @@
           }
         }
       },
-      "SiteCustomFieldResourceKey.id": {
-        "name": "id",
+      "SiteCustomFieldResourceKey.customFieldId": {
+        "name": "customFieldId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25633,8 +25633,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SiteEmailTemplateResourceKey.id": {
-        "name": "id",
+      "SiteEmailTemplateResourceKey.templateId": {
+        "name": "templateId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25669,8 +25669,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SiteIntegrationResourceKey.id": {
-        "name": "id",
+      "SiteIntegrationResourceKey.integrationId": {
+        "name": "integrationId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25696,8 +25696,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SiteInvitationResourceKey.id": {
-        "name": "id",
+      "SiteInvitationResourceKey.invitationId": {
+        "name": "invitationId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25733,8 +25733,8 @@
         },
         "explode": false
       },
-      "SiteMembershipResourceKey.id": {
-        "name": "id",
+      "SiteMembershipResourceKey.membershipId": {
+        "name": "membershipId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25760,8 +25760,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SiteOnsiteFormResourceKey.id": {
-        "name": "id",
+      "SiteOnsiteFormResourceKey.onsiteFormId": {
+        "name": "onsiteFormId",
         "in": "path",
         "required": true,
         "schema": {
@@ -25786,8 +25786,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SitePersonalTokenResourceKey.id": {
-        "name": "id",
+      "SitePersonalTokenResourceKey.personalTokenId": {
+        "name": "personalTokenId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25813,8 +25813,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SiteRuleResourceKey.id": {
-        "name": "id",
+      "SiteRuleResourceKey.ruleId": {
+        "name": "ruleId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25882,8 +25882,8 @@
           }
         }
       },
-      "SiteSegmentResourceKey.id": {
-        "name": "id",
+      "SiteSegmentResourceKey.segmentId": {
+        "name": "segmentId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25919,8 +25919,8 @@
         },
         "explode": false
       },
-      "SiteSuppressionResourceKey.id": {
-        "name": "id",
+      "SiteSuppressionResourceKey.suppressionId": {
+        "name": "suppressionId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -25968,8 +25968,8 @@
         },
         "explode": false
       },
-      "SiteTopicResourceKey.id": {
-        "name": "id",
+      "SiteTopicResourceKey.topicId": {
+        "name": "topicId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -26004,8 +26004,8 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
-      "SiteWebhookEndpointResourceKey.id": {
-        "name": "id",
+      "SiteWebhookEndpointResourceKey.webhookId": {
+        "name": "webhookId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -47550,7 +47550,7 @@
             "description": "The delivery figures every Channel reports; its Channel's own read adds the rest"
           }
         },
-        "description": "A broadcast of any Channel, as the list, its shared read and every operation every Channel shares\nanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without\nits content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers."
+        "description": "A broadcast of any Channel, as the list, its shared read and every operation every Channel shares\nanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without\nits content, which its Channel's own read (`/broadcasts/<channel>/{broadcastId}`) answers."
       },
       "SiteBroadcastsOrder": {
         "type": "string",

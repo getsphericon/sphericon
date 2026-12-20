@@ -8,14 +8,14 @@ module Sphericon
     module Connections
       module Item
         module SetCustomerImport
-          # Builds and executes requests for operations under #connections#{id}#set-customer-import
+          # Builds and executes requests for operations under #connections#{connectionId}#set-customer-import
           class SetCustomerImportRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new SetCustomerImportRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/connections/{id}/set-customer-import")
+              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/set-customer-import")
             end
 
             # Save the import mode and the fields selected for manual import.

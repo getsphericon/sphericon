@@ -23,7 +23,7 @@ import (
 // broadcastRevenue reads an email Broadcast's Revenue on email's own read.
 func broadcastRevenue(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, id int64) siteapi.MessageRevenue {
 	t.Helper()
-	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: ws, ID: idStr(id)})
+	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: ws, BroadcastId: idStr(id)})
 	require.NoError(t, err)
 	return res.Stats.Revenue
 }

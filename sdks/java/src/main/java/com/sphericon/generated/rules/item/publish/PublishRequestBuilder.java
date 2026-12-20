@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /rules/{-id}/publish
+ * Builds and executes requests for operations under /rules/{ruleId}/publish
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class PublishRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class PublishRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public PublishRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/publish", pathParameters);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/publish", pathParameters);
     }
     /**
      * Instantiates a new {@link PublishRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class PublishRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public PublishRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/publish", rawUrl);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/publish", rawUrl);
     }
     /**
      * Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope.

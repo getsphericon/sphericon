@@ -61,7 +61,7 @@ function ListProbe() {
 }
 
 function DetailProbe() {
-  useQuery(siteTemplatesGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
+  useQuery(siteTemplatesGetOptions({ path: { workspaceId: '101', templateId: testId(7) } }))
   return null
 }
 

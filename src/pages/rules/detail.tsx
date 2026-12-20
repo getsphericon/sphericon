@@ -60,9 +60,7 @@ function RuleDetail() {
   const pageNavigate = rulesDetailRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId, ruleId } = rulesDetailRoute.useParams()
-  const { data: rule } = useSuspenseQuery(
-    siteRulesGetOptions({ path: { workspaceId, id: ruleId } }),
-  )
+  const { data: rule } = useSuspenseQuery(siteRulesGetOptions({ path: { workspaceId, ruleId } }))
   const kind = useResourceKind('rule')
   const sortedEvents = useSortedEventActions()
   const events = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
@@ -82,13 +80,13 @@ function RuleDetail() {
   // A deleted Rule stays on this page, shown as deleted with its Firings (ADR 0098).
   const deleteRule = useDeleteResource({
     mutation: siteRulesDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, ruleId: id }),
     successMessage: t(($) => $.notifications.ruleDeleted),
     errorTitle: t(($) => $.alerts.ruleDeleteErrorTitle),
     consequence: t(($) => $.confirmations.deleteRule),
   })
 
-  const path = { workspaceId, id: ruleId }
+  const path = { workspaceId, ruleId }
   // Publish asks first, with the review of the draft (ADR 0132).
   const publishReview = usePublishReview()
 
@@ -99,7 +97,7 @@ function RuleDetail() {
         {/* A deleted Rule is kept for its Firings and changes no more (ADR 0098). */}
         {rule.discardedAt ? null : (
           <DraftControls
-            workspaceId={workspaceId}
+            pathOf={(id) => ({ workspaceId, ruleId: id })}
             resource={rule}
             {...ruleDraftActions(t)}
             beforePublish={(publish) => publishReview.review({ ruleId, publish })}

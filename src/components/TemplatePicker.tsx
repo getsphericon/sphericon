@@ -44,7 +44,7 @@ export function TemplatePicker({ written, onCopied }: TemplatePickerProps) {
     mutation: {
       mutationFn: async (id: string) =>
         queryClient.query({
-          ...siteTemplatesGetOptions({ path: { workspaceId, id } }),
+          ...siteTemplatesGetOptions({ path: { workspaceId, templateId: id } }),
           staleTime: 0,
         }),
     },

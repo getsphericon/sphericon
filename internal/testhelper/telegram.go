@@ -22,14 +22,14 @@ import (
 // replaces the one of the sender's own account and never opens a second one.
 func SaveTelegramToken(t *testing.T, c *siteapi.Client, workspace, sender siteapi.EntityId, token string) (*siteapi.ConnectionResource, error) {
 	t.Helper()
-	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: sender})
+	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: sender})
 	require.NoError(t, err)
 	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
 	// test writes: the sender uses the newly saved credentials.
 	return c.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{
 		Name: siteapi.Name(row.Name), Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"token": token}),
-	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ID: cfg.ConnectionId.Value})
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ConnectionId: cfg.ConnectionId.Value})
 }
 
 // TelegramBot is a fixture Telegram Integration and its bot, as the fake Bot API
@@ -239,7 +239,7 @@ func (env *TestEnv) fixtureTelegram(t *testing.T, owner string, workspace, integ
 func (env *TestEnv) fixtureIntegration(t *testing.T, owner string, workspace, id int64) *siteapi.SiteIntegrationResource {
 	t.Helper()
 	row, err := env.SiteActor(t, owner).SiteIntegrationsGet(t.Context(),
-		siteapi.SiteIntegrationsGetParams{WorkspaceId: EID[siteapi.EntityId](workspace), ID: EID[siteapi.EntityId](id)})
+		siteapi.SiteIntegrationsGetParams{WorkspaceId: EID[siteapi.EntityId](workspace), IntegrationId: EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return row
 }

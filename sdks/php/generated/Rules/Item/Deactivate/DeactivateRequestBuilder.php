@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\RuleResource;
 
 /**
- * Builds and executes requests for operations under /rules/{-id}/deactivate
+ * Builds and executes requests for operations under /rules/{ruleId}/deactivate
 */
 class DeactivateRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class DeactivateRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{%2Did}/deactivate');
+        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{ruleId}/deactivate');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

@@ -6,7 +6,7 @@ namespace Sphericon;
 // An email Broadcast's own contract (ADR 0210): its resource, create, update and figures, and its
 // Test send.
 // What every Channel shares (Send, Schedule, Cancel, the review, archiving) stays on
-// `/broadcasts/{id}`.
+// `/broadcasts/{broadcastId}`.
 
 /**
  * The delivery figures of an email broadcast: those every Channel reports, and the opens,
@@ -101,19 +101,19 @@ interface SiteEmailBroadcasts {
 
   /** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
   @get
-  @route("/{id}")
+  @route("/{broadcastId}")
   @requiresPermissions(#[])
-  get(@path workspaceId: EntityId, @path id: EntityId):
+  get(@path workspaceId: EntityId, @path broadcastId: EntityId):
     | SiteEmailBroadcastResource
     | Problem;
 
   /** Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
   @put
-  @route("/{id}")
+  @route("/{broadcastId}")
   @requiresPermissions(#[])
   update(
     @path workspaceId: EntityId,
-    @path id: EntityId,
+    @path broadcastId: EntityId,
     @body body: SiteUpdateEmailBroadcastInput,
   ): SiteEmailBroadcastResource | Problem;
 
@@ -127,11 +127,11 @@ interface SiteEmailBroadcasts {
    * with 400, the System sender's caps answer 429.
    */
   @post
-  @route("/{id}/test-send")
+  @route("/{broadcastId}/test-send")
   @requiresPermissions(#[])
   testSend(
     @path workspaceId: EntityId,
-    @path id: EntityId,
+    @path broadcastId: EntityId,
     @body body: SiteTestSendEmailBroadcastInput,
   ): TestSendEmailBroadcastResult | Problem;
 }

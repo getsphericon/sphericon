@@ -61,7 +61,9 @@ function LoadedSegmentTriggerControl({
       query: { pageSize: maxPageSize(zSiteSegmentsListQuery), ...(query && { search: query }) },
     }),
   )
-  const sourceOptions = siteSegmentsGetOptions({ path: { workspaceId, id: segment?.id ?? '' } })
+  const sourceOptions = siteSegmentsGetOptions({
+    path: { workspaceId, segmentId: segment?.id ?? '' },
+  })
   // Nothing is chosen yet: the placeholder id only keys the query, which skipToken never runs.
   const source = useQuery({ ...sourceOptions, ...(!segment && { queryFn: skipToken }) })
   const options = segmentOptions(segments.data.items, segment, source.data)

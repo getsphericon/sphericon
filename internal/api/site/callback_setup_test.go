@@ -174,23 +174,23 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 
 	// A new hook key moves a registered sender first; a manual or a callback-less sender is left alone.
 	before := capable.held("ALPHA")
-	moved, err := f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: f.workspace, ID: registered.ID})
+	moved, err := f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: f.workspace, IntegrationId: registered.ID})
 	require.NoError(t, err)
 	require.NotEqual(t, registered.HookUrl, moved.HookUrl)
 	assert.Equal(t, moved.HookUrl, capable.held("SENDER1"))
 	state = callbackSetupOf(t, moved)
 	assert.Equal(t, siteapi.CallbackSetupRegistered, state)
-	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: f.workspace, ID: none.ID})
+	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: f.workspace, IntegrationId: none.ID})
 	require.NoError(t, err)
 	assert.Equal(t, before, capable.held("ALPHA"))
 
 	// A move the Provider refuses keeps the old key.
 	capable.answer("SENDER1", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS})
-	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: f.workspace, ID: registered.ID})
+	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: f.workspace, IntegrationId: registered.ID})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/connectionId")
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors)["/config/connectionId"][0], "Fixture SMS vonage")
-	kept, err := f.owner.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: f.workspace, ID: registered.ID})
+	kept, err := f.owner.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: f.workspace, IntegrationId: registered.ID})
 	require.NoError(t, err)
 	assert.Equal(t, moved.HookUrl, kept.HookUrl)
 }

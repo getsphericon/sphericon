@@ -71950,7 +71950,7 @@ func NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(v LocalTimeScheduleI
 
 // A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
 // answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without its
-// content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+// content, which its Channel's own read (`/broadcasts/<channel>/{broadcastId}`) answers.
 // Ref: #/components/schemas/SiteBroadcastSummary
 type SiteBroadcastSummary struct {
 	// Unique identifier.

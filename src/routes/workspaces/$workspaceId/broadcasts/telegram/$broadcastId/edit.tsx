@@ -13,7 +13,7 @@ export const Route = createFileRoute(
     await preloadFound(
       context.queryClient,
       siteTelegramBroadcastsGetOptions({
-        path: { workspaceId: params.workspaceId, id: params.broadcastId },
+        path: { workspaceId: params.workspaceId, broadcastId: params.broadcastId },
       }),
     )
   },

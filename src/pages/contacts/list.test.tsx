@@ -183,7 +183,7 @@ test('a row erases its contact after a confirmation that names it, and the list 
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:erase'] })] }),
     handleSiteContactsList({ body: page([ALICE]) }),
     handleSiteContactsDelete(({ params }) => {
-      erased.push(params.id)
+      erased.push(params.contactId)
       return new HttpResponse(null, { status: 204 })
     }),
   )

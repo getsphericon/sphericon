@@ -253,7 +253,7 @@ func TestATestSendsBounceMovesNoRate(t *testing.T) {
 			// test writes: the test send produces the mail whose metadata the Postmark hook is asserted to recognize
 			_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 				&siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
-				siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnPostmarkID)})
+				siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnPostmarkID)})
 			require.NoError(t, err)
 			sent := env.CustomerMail.Messages()
 			recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })
