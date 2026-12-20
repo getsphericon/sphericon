@@ -23,8 +23,8 @@ var ErrNoProvider = errors.New("no default provider configured")
 // ErrUnusableConfig means an Integration whose stored row builds no sender: its configuration does
 // not decrypt under the Instance's key, or the catalog refuses to build it (Catalog.Build: the
 // provider cannot read it, or the provider is not in the catalog). The Integration sends nothing
-// until it is configured again; a caller that only reads what it would send (the email lint's From)
-// takes it for none.
+// until it is configured again: its Send route is held (holdreason.NoIntegration), and a caller that
+// only reads what it would send (the email lint's From) takes it for none.
 var ErrUnusableConfig = errors.New("integration configuration builds no sender")
 
 // Resolver turns a workspace's stored integration into a live sender. It is the

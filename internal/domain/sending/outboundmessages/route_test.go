@@ -185,10 +185,9 @@ func TestTheRouteOfAnIntegrationWhoseConfigBuildsNoSenderIsHeld(t *testing.T) {
 
 	setup, err := m.SetupSenders(t.Context(), acme(env))
 	require.NoError(t, err)
-	email := lo.Filter(setup, func(sender outboundmessages.SetupSender, _ int) bool { return sender.Channel == channels.Email })
-	require.NotEmpty(t, email)
-	holds := lo.Map(email, func(sender outboundmessages.SetupSender, _ int) holdreason.Reason {
-		return lo.FromPtr(sender.RouteHold)
+	sender, ok := lo.Find(setup, func(sender outboundmessages.SetupSender) bool {
+		return sender.ID == fixtures.IntegrationAcmeDefaultID
 	})
-	assert.Equal(t, []holdreason.Reason{holdreason.NoIntegration}, lo.Uniq(holds), "every email sender shows the hold")
+	require.True(t, ok, "Acme's default email Integration is listed")
+	assert.Equal(t, new(holdreason.NoIntegration), sender.RouteHold)
 }
