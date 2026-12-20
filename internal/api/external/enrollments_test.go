@@ -69,11 +69,11 @@ func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
 		assert.Equal(t, entityIDString(fixtures.AutomationWelcomeSeriesID), e.AutomationId)
 	}
 
-	// Another Workspace's Automation, and an Enrollment of a different Automation, are not found.
+	// Another Workspace's Automation, and another Workspace's Enrollment, are not found.
 	_, err = c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentId: entityIDString(fixtures.AutomationRunHTTPFailedID),
+		EnrollmentId: entityIDString(fixtures.AutomationRunErasableID),
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }

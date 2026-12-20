@@ -340,7 +340,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "enrollment not found", want: "enrollment not found",
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteEnrollmentsGet(t.Context(), siteapi.SiteEnrollmentsGetParams{EnrollmentId: testhelper.EID[siteapi.EntityId](missing)}))
+				return refusalOf(c.SiteEnrollmentsGet(t.Context(), siteapi.SiteEnrollmentsGetParams{WorkspaceId: ws, EnrollmentId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
 				return refusalOf(c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{EnrollmentId: testhelper.EID[externalapi.EntityId](missing)}))
