@@ -2940,8 +2940,7 @@ var (
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "provider", Type: field.TypeEnum, Enums: []string{"smtp", "ses", "telegram", "sms", "generic"}},
 		{Name: "config_encrypted", Type: field.TypeString},
-		{Name: "inbound_adapter", Type: field.TypeEnum, Nullable: true, Enums: []string{"ses", "postmark", "mailgun", "telegram"}},
-		{Name: "inbound_form", Type: field.TypeEnum, Nullable: true, Enums: []string{"sns", "eventPublishing"}},
+		{Name: "inbound_adapter", Type: field.TypeString, Nullable: true},
 		{Name: "inbound_settings_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "ingest_key", Type: field.TypeString, Unique: true},
 		{Name: "enabled", Type: field.TypeBool},
@@ -2959,13 +2958,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "integrations_connections_integrations",
-				Columns:    []*schema.Column{IntegrationsColumns[17]},
+				Columns:    []*schema.Column{IntegrationsColumns[16]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "integrations_workspaces_integrations",
-				Columns:    []*schema.Column{IntegrationsColumns[18]},
+				Columns:    []*schema.Column{IntegrationsColumns[17]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2974,17 +2973,17 @@ var (
 			{
 				Name:    "integration_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationsColumns[18], IntegrationsColumns[17]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[16]},
 			},
 			{
 				Name:    "integration_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationsColumns[18], IntegrationsColumns[1], IntegrationsColumns[0]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[1], IntegrationsColumns[0]},
 			},
 			{
 				Name:    "integration_workspace_id_channel",
 				Unique:  true,
-				Columns: []*schema.Column{IntegrationsColumns[18], IntegrationsColumns[6]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "is_default AND discarded_at IS NULL",
 				},

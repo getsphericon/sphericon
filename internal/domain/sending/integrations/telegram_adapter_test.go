@@ -25,8 +25,8 @@ func TestATelegramIntegrationReadsWithTheTelegramAdapter(t *testing.T) {
 
 	require.NoError(t, err)
 	require.NotNil(t, view.Inbound)
-	assert.Equal(t, inboundadapter.Telegram, view.Inbound.Settings.Adapter())
-	assert.Equal(t, []inbound.SecretName{inbound.SecretNameSecret}, view.Inbound.SecretsSet)
+	assert.Equal(t, inboundadapter.Adapter("telegram"), view.Inbound.Settings.Adapter)
+	assert.Equal(t, []string{"secret"}, view.Inbound.SecretsSet)
 }
 
 // An edit that sends the adapter back as it read it changes nothing: the secret token stays the
@@ -36,20 +36,20 @@ func TestATelegramIntegrationKeepsItsSecretWhenItsAdapterIsSentBack(t *testing.T
 	mod := testhelper.Module[*integrations.Module](env)
 
 	view, err := edit(t, env, fixtures.IntegrationAcmeTelegramID, integrations.UpdateInput{
-		Inbound: patch.Set[inbound.Settings](inbound.TelegramSettings{}),
+		Inbound: patch.Set[inbound.Input](inbound.Input{Adapter: "telegram"}),
 	})
 
 	require.NoError(t, err)
 	settings, err := mod.InboundSettings(view.Row)
 	require.NoError(t, err)
-	assert.Equal(t, inbound.TelegramSettings{Secret: inbound.NewSecret("fixture-acme-webhook-secret")}, settings)
+	assert.Equal(t, inbound.NewSecret("fixture-acme-webhook-secret"), settings.Secrets["secret"])
 }
 
 func TestATelegramIntegrationTakesNoOtherAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := edit(t, env, fixtures.IntegrationAcmeTelegramID, integrations.UpdateInput{
-		Inbound: patch.Set[inbound.Settings](inbound.SESSettings{Form: inbound.SESSNSForm{Topic: "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}}),
+		Inbound: patch.Set[inbound.Input](inbound.Input{Adapter: inboundadapter.SNS, Values: map[string]string{"topic": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}}),
 	})
 
 	field, text := refusal(t, err)
@@ -60,7 +60,7 @@ func TestATelegramIntegrationTakesNoOtherAdapter(t *testing.T) {
 func TestATelegramIntegrationKeepsItsAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := edit(t, env, fixtures.IntegrationAcmeTelegramID, integrations.UpdateInput{Inbound: patch.Clear[inbound.Settings]()})
+	_, err := edit(t, env, fixtures.IntegrationAcmeTelegramID, integrations.UpdateInput{Inbound: patch.Clear[inbound.Input]()})
 
 	field, text := refusal(t, err)
 	assert.Equal(t, "inbound", field)
@@ -74,7 +74,7 @@ func TestATelegramIntegrationIsCreatedNamingNoAdapterOtherThanItsOwn(t *testing.
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name:    "Bot",
 		Config:  integrations.ConfigInput{Telegram: &integrations.TelegramConfig{}},
-		Inbound: inbound.PostmarkSettings{User: "hook", Secret: inbound.NewSecret("feedback-secret")},
+		Inbound: inbound.Input{Adapter: inboundadapter.Postmark, Values: map[string]string{"user": "hook", "password": "feedback-secret"}},
 	})
 
 	field, text := refusal(t, err)
@@ -86,7 +86,7 @@ func TestNoOtherIntegrationTakesTheTelegramAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := edit(t, env, fixtures.IntegrationAcmeDefaultID, integrations.UpdateInput{
-		Inbound: patch.Set[inbound.Settings](inbound.TelegramSettings{}),
+		Inbound: patch.Set[inbound.Input](inbound.Input{Adapter: "telegram"}),
 	})
 
 	field, text := refusal(t, err)

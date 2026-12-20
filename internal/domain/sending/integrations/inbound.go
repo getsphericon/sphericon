@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // The inbound side of an Integration (ADR 0254): its own hook key, and, in adapter.go, the Inbound
@@ -50,35 +51,30 @@ func (m *Module) hookURL(key string) string {
 type inboundSide struct {
 	apply   bool
 	adapter *inboundadapter.Adapter
-	form    *inboundadapter.Form
 	sealed  *string
 }
 
 // inboundChange is the inbound part of a write: the Inbound adapter with its settings, and
 // whether the retiring secret of every rotating pair is dropped.
 type inboundChange struct {
-	adapter       patch.Field[inbound.Settings]
+	adapter       patch.Field[inbound.Input]
 	retireSecrets bool
-	// adapterRule is the rule of the Integration's provider.
-	adapterRule adapterRule
+	// provider is the Provider of the Integration, whose manifest lists the adapters it takes.
+	provider providers.ID
 }
 
 // sealInbound validates a write's Inbound adapter against the stored one and returns what to store.
 // Changing the adapter carries nothing over: no secret of the old one is valid for the new, so its
 // settings must be given in full. Within one a secret that is blank keeps its stored value, and a new
 // value rotates it: the old current value stays accepted, as the retiring one, until retired.
-func (m *Module) sealInbound(row *ent.Integration, in inboundChange) (inboundSide, error) {
-	if settings, set := in.adapter.Get(); set {
-		sealed, err := m.sealAdapter(in.adapterRule, row, settings, in.retireSecrets)
+func (m *Module) sealInbound(ctx context.Context, row *ent.Integration, in inboundChange) (inboundSide, error) {
+	if input, set := in.adapter.Get(); set {
+		sealed, err := m.sealAdapter(ctx, in.provider, row, input, in.retireSecrets)
 		if err != nil {
 			return inboundSide{}, err
 		}
-		adapter := settings.Adapter()
-		var form *inboundadapter.Form
-		if name, has := settings.FormName(); has {
-			form = &name
-		}
-		return inboundSide{apply: true, adapter: &adapter, form: form, sealed: &sealed}, nil
+		adapter := input.Adapter
+		return inboundSide{apply: true, adapter: &adapter, sealed: &sealed}, nil
 	}
 	if row == nil || row.InboundAdapter == nil {
 		return inboundSide{}, nil
@@ -91,7 +87,7 @@ func (m *Module) sealInbound(row *ent.Integration, in inboundChange) (inboundSid
 		if err != nil || !ok {
 			return inboundSide{}, err
 		}
-		return inboundSide{apply: true, adapter: row.InboundAdapter, form: row.InboundForm, sealed: &sealed}, nil
+		return inboundSide{apply: true, adapter: row.InboundAdapter, sealed: &sealed}, nil
 	}
 	return inboundSide{}, nil
 }

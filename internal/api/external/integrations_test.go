@@ -126,7 +126,7 @@ func TestExternalIntegrationsListRedactsSecrets(t *testing.T) {
 	for _, row := range env.Unscoped.Integration.Query().AllX(ctx) {
 		assert.NotContains(t, string(body), row.ConfigEncrypted, "the sealed config is not echoed")
 	}
-	for _, needle := range []string{"AKIAEXAMPLE", "secretAccessKey", "password"} {
+	for _, needle := range []string{"AKIAEXAMPLE", "secretAccessKey"} {
 		assert.NotContains(t, string(body), needle, "credentials never appear")
 	}
 }

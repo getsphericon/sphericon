@@ -6,7 +6,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -26,15 +25,15 @@ func (m *Module) connectTelegramWebhook(ctx context.Context, s *ent.Scoped, c co
 	if err := m.claimTelegram(ctx, s, 0, token); err != nil {
 		return err
 	}
-	hook, ok := c.settings.(inbound.TelegramSettings)
-	if !ok {
+	secret := c.settings.Values[telegramSecret]
+	if c.settings.Adapter != telegramAdapter || secret == "" {
 		return errors.New("a Telegram Integration is created with the webhook settings the app generated")
 	}
 	drop, err := m.prepareTelegramWebhook(ctx, s, c, token)
 	if err != nil {
 		return err
 	}
-	if err := m.setTelegramWebhook(ctx, token, *c.key, hook.Secret.Current, drop); err != nil {
+	if err := m.setTelegramWebhook(ctx, token, *c.key, secret, drop); err != nil {
 		if c.setup != nil {
 			refused, ok := errors.AsType[*messaging.TelegramError](err)
 			c.setup.remoteRefused = errors.Is(err, messaging.ErrTelegramUnauthorized) || (ok && refused.Code >= 400 && refused.Code < 500)

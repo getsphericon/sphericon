@@ -2,7 +2,6 @@
 
 namespace Sphericon\Generated\Models;
 
-use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
 use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
 use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
@@ -11,9 +10,9 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
+ * The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
 */
-class InboundInput implements AdditionalDataHolder, BackedModel, Parsable 
+class InboundInput implements BackedModel, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -25,7 +24,6 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
-        $this->setAdditionalData([]);
     }
 
     /**
@@ -38,28 +36,15 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the adapter property value. The adapter property
-     * @return InboundInput_adapter|null
+     * Gets the adapter property value. The adapter's name, as the Provider's manifest in the provider catalog lists it
+     * @return string|null
     */
-    public function getAdapter(): ?InboundInput_adapter {
+    public function getAdapter(): ?string {
         $val = $this->getBackingStore()->get('adapter');
-        if (is_null($val) || $val instanceof InboundInput_adapter) {
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'adapter'");
-    }
-
-    /**
-     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-     * @return array<string, mixed>|null
-    */
-    public function getAdditionalData(): ?array {
-        $val = $this->getBackingStore()->get('additionalData');
-        if (is_null($val) || is_array($val)) {
-            /** @var array<string, mixed>|null $val */
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
     }
 
     /**
@@ -77,60 +62,21 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'adapter' => fn(ParseNode $n) => $o->setAdapter($n->getEnumValue(InboundInput_adapter::class)),
-            'form' => fn(ParseNode $n) => $o->setForm($n->getObjectValue([SesFormInput::class, 'createFromDiscriminatorValue'])),
-            'secret' => fn(ParseNode $n) => $o->setSecret($n->getStringValue()),
-            'signingKey' => fn(ParseNode $n) => $o->setSigningKey($n->getStringValue()),
-            'user' => fn(ParseNode $n) => $o->setUser($n->getStringValue()),
+            'adapter' => fn(ParseNode $n) => $o->setAdapter($n->getStringValue()),
+            'values' => fn(ParseNode $n) => $o->setValues($n->getObjectValue([InboundValues::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
-     * Gets the form property value. The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over
-     * @return SesFormInput|null
+     * Gets the values property value. The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly`
+     * @return InboundValues|null
     */
-    public function getForm(): ?SesFormInput {
-        $val = $this->getBackingStore()->get('form');
-        if (is_null($val) || $val instanceof SesFormInput) {
+    public function getValues(): ?InboundValues {
+        $val = $this->getBackingStore()->get('values');
+        if (is_null($val) || $val instanceof InboundValues) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'form'");
-    }
-
-    /**
-     * Gets the secret property value. The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-     * @return string|null
-    */
-    public function getSecret(): ?string {
-        $val = $this->getBackingStore()->get('secret');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'secret'");
-    }
-
-    /**
-     * Gets the signingKey property value. The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-     * @return string|null
-    */
-    public function getSigningKey(): ?string {
-        $val = $this->getBackingStore()->get('signingKey');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'signingKey'");
-    }
-
-    /**
-     * Gets the user property value. The basic auth user name set in the webhook URL
-     * @return string|null
-    */
-    public function getUser(): ?string {
-        $val = $this->getBackingStore()->get('user');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'user'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'values'");
     }
 
     /**
@@ -138,28 +84,16 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeEnumValue('adapter', $this->getAdapter());
-        $writer->writeObjectValue('form', $this->getForm());
-        $writer->writeStringValue('secret', $this->getSecret());
-        $writer->writeStringValue('signingKey', $this->getSigningKey());
-        $writer->writeStringValue('user', $this->getUser());
-        $writer->writeAdditionalData($this->getAdditionalData());
+        $writer->writeStringValue('adapter', $this->getAdapter());
+        $writer->writeObjectValue('values', $this->getValues());
     }
 
     /**
-     * Sets the adapter property value. The adapter property
-     * @param InboundInput_adapter|null $value Value to set for the adapter property.
+     * Sets the adapter property value. The adapter's name, as the Provider's manifest in the provider catalog lists it
+     * @param string|null $value Value to set for the adapter property.
     */
-    public function setAdapter(?InboundInput_adapter $value): void {
+    public function setAdapter(?string $value): void {
         $this->getBackingStore()->set('adapter', $value);
-    }
-
-    /**
-     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-     * @param array<string,mixed> $value Value to set for the AdditionalData property.
-    */
-    public function setAdditionalData(?array $value): void {
-        $this->getBackingStore()->set('additionalData', $value);
     }
 
     /**
@@ -171,35 +105,11 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the form property value. The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over
-     * @param SesFormInput|null $value Value to set for the form property.
+     * Sets the values property value. The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly`
+     * @param InboundValues|null $value Value to set for the values property.
     */
-    public function setForm(?SesFormInput $value): void {
-        $this->getBackingStore()->set('form', $value);
-    }
-
-    /**
-     * Sets the secret property value. The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-     * @param string|null $value Value to set for the secret property.
-    */
-    public function setSecret(?string $value): void {
-        $this->getBackingStore()->set('secret', $value);
-    }
-
-    /**
-     * Sets the signingKey property value. The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-     * @param string|null $value Value to set for the signingKey property.
-    */
-    public function setSigningKey(?string $value): void {
-        $this->getBackingStore()->set('signingKey', $value);
-    }
-
-    /**
-     * Sets the user property value. The basic auth user name set in the webhook URL
-     * @param string|null $value Value to set for the user property.
-    */
-    public function setUser(?string $value): void {
-        $this->getBackingStore()->set('user', $value);
+    public function setValues(?InboundValues $value): void {
+        $this->getBackingStore()->set('values', $value);
     }
 
 }

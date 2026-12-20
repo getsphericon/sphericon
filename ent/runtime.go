@@ -1405,19 +1405,19 @@ func init() {
 	// integration.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	integration.NameValidator = integrationDescName.Validators[0].(func(string) error)
 	// integrationDescIngestKey is the schema descriptor for ingest_key field.
-	integrationDescIngestKey := integrationFields[9].Descriptor()
+	integrationDescIngestKey := integrationFields[8].Descriptor()
 	// integration.IngestKeyValidator is a validator for the "ingest_key" field. It is called by the builders before save.
 	integration.IngestKeyValidator = integrationDescIngestKey.Validators[0].(func(string) error)
 	// integrationDescIsDefault is the schema descriptor for is_default field.
-	integrationDescIsDefault := integrationFields[11].Descriptor()
+	integrationDescIsDefault := integrationFields[10].Descriptor()
 	// integration.DefaultIsDefault holds the default value on creation for the is_default field.
 	integration.DefaultIsDefault = integrationDescIsDefault.Default.(bool)
 	// integrationDescMaxPerSecond is the schema descriptor for max_per_second field.
-	integrationDescMaxPerSecond := integrationFields[12].Descriptor()
+	integrationDescMaxPerSecond := integrationFields[11].Descriptor()
 	// integration.MaxPerSecondValidator is a validator for the "max_per_second" field. It is called by the builders before save.
 	integration.MaxPerSecondValidator = integrationDescMaxPerSecond.Validators[0].(func(int) error)
 	// integrationDescMaxPerDay is the schema descriptor for max_per_day field.
-	integrationDescMaxPerDay := integrationFields[13].Descriptor()
+	integrationDescMaxPerDay := integrationFields[12].Descriptor()
 	// integration.MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
 	integration.MaxPerDayValidator = integrationDescMaxPerDay.Validators[0].(func(int) error)
 	integrationproviderstateMixin := schema.IntegrationProviderState{}.Mixin()

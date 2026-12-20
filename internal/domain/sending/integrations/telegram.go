@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -54,9 +55,16 @@ type RedactedTelegram struct {
 // telegramSettings are the settings of the telegram adapter: the webhook's secret token, which
 // sphericon generates and never shows. rand.Text is base32, within what Telegram takes
 // ([A-Za-z0-9_-]).
-func telegramSettings() inbound.Settings {
-	return inbound.TelegramSettings{Secret: inbound.NewSecret(rand.Text() + rand.Text())}
+func telegramSettings() inbound.Input {
+	return inbound.Input{Adapter: telegramAdapter, Values: map[string]string{telegramSecret: rand.Text() + rand.Text()}}
 }
+
+// telegramAdapter is the one Inbound adapter a Telegram bot's updates are read with, and
+// telegramSecret the field of it that holds the webhook's secret token.
+const (
+	telegramAdapter inboundadapter.Adapter = "telegram"
+	telegramSecret                         = "secret"
+)
 
 // holdsWebhook reports whether an Integration in this state holds its bot's webhook: enabled and
 // kept.
@@ -394,8 +402,7 @@ func (m *Module) secretOf(row *ent.Integration) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	hook, _ := settings.(inbound.TelegramSettings)
-	return hook.Secret.Current, nil
+	return settings.Secrets[telegramSecret].Current, nil
 }
 
 // reconnect registers a stored Telegram Integration's bot at the hook of key: the webhook of a

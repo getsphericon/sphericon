@@ -178,8 +178,8 @@ chooses, since the Workspace's own picture hosts belong to sending, above conten
 `linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `templateuse` (the Templates a Transactional send used, ADR 0132), `mailboxproviders` (the
 Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with three packages
 placed by the same rule: `inbound`, the seam of the Inbound adapters that read an Integration's callbacks
-(the facts and the `Adapter` interface, with one subpackage per
-adapter and `inbound/builtin`, their registry; ADR 0254), and `callbackinterpretation` (the Callback
+(an adapter's settings, the request, and the `handler` that passes a callback to its Provider's
+adapter and reads the facts back, with the `emailcallback` and `smscallback` readers; ADR 0254, ADR 0319), and `callbackinterpretation` (the Callback
 interpretation, which has no table: what the facts an adapter parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending
 domain are `sendingdomains`' own. Its raw-client holders are `callbackinterpretation`, `capturedmessages`, `connections` (its compatibility check, secrets, order sync and withdrawal), `frequencycap`, `holds`,
 `integrations`, `mailboxproviders`, `outboundmessages/engagement`, `privaterelayranges`, `providerlimit`, `reputation`, `sendingdomains`, `trackingdomains` and `trackinghostchanges`,

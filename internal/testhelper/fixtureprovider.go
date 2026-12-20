@@ -2,6 +2,7 @@ package testhelper
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -35,6 +36,40 @@ func (fixtureSendingProvider) CheckConnection(_ context.Context, req *integratio
 		report.Warnings = []*integrationv1.CheckWarning{{Code: integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND, Property: "apiKey"}}
 	}
 	return report, nil
+}
+
+// FixtureHookSignatureHeader is the header the made-up Provider's `fixture-hook` adapter reads its
+// secret from, and FixtureHookDestination the address every verified callback reports as a hard
+// bounce.
+const (
+	FixtureHookSignatureHeader = "X-Fixture-Signature"
+	FixtureHookDestination     = "alice@example.com"
+)
+
+// VerifyCallback is the `fixture-hook` adapter: a callback whose signature header is the adapter's
+// secret reports a hard bounce of FixtureHookDestination, any other is unauthentic.
+func (fixtureSendingProvider) VerifyCallback(_ context.Context, req *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
+	if req.GetSettings()["adapter"] != "fixture-hook" {
+		return &integrationv1.VerifyCallbackResponse{Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED}, nil
+	}
+	secret := req.GetCredentials()["secret"]
+	for _, header := range req.GetHeaders() {
+		if !strings.EqualFold(header.GetName(), FixtureHookSignatureHeader) {
+			continue
+		}
+		for _, value := range header.GetValues() {
+			if secret != "" && string(value) == secret {
+				return &integrationv1.VerifyCallbackResponse{
+					Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,
+					Result: &integrationv1.VerifyCallbackResponse_Notices{Notices: &integrationv1.DeliveryNotices{Notices: []*integrationv1.DeliveryNotice{{
+						EventId: "fixture-event-1", Status: integrationv1.DeliveryStatus_DELIVERY_STATUS_BOUNCED, Destination: FixtureHookDestination,
+						Email: &integrationv1.EmailDeliveryDetails{HardBounce: true, SendingDomain: "codebasics.dev"},
+					}}}},
+				}, nil
+			}
+		}
+	}
+	return &integrationv1.VerifyCallbackResponse{Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNAUTHENTIC}, nil
 }
 
 func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
