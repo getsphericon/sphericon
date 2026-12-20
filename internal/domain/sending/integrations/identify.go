@@ -23,7 +23,12 @@ const identifyTimeout = 30 * time.Second
 // token: a username typed by hand could name another bot than the one the token opens, so the
 // adapter is asked, whatever the sender's write carries. A sender of any other Channel has none.
 func (m *Module) identifySender(ctx context.Context, s *ent.Scoped, in GenericConfig, use providercatalog.SenderUse, values map[string]string) error {
-	if in.Channel != channels.Telegram {
+	switch in.Channel {
+	case channels.Email, channels.SMS:
+		return nil
+	case channels.Telegram:
+	}
+	if !hasReadOnlyField(use.Schema) {
 		return nil
 	}
 	account, err := m.senderAccount(ctx, s, in)
@@ -46,6 +51,17 @@ func (m *Module) identifySender(ctx context.Context, s *ent.Scoped, in GenericCo
 		}
 	}
 	return nil
+}
+
+// hasReadOnlyField reports whether the use schema has a field only the Provider fills: a schema with
+// none asks nothing of the bot, so the adapter is not called.
+func hasReadOnlyField(schema *providercatalog.Schema) bool {
+	for _, field := range schema.Properties {
+		if field.ReadOnly {
+			return true
+		}
+	}
+	return false
 }
 
 // senderAccount is the account a sender is written for: the one its own transaction inserts, or the

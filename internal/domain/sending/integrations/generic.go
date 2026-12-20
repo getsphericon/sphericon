@@ -54,6 +54,7 @@ type RedactedGeneric struct {
 type genericStored struct {
 	// StoredProvider is the Provider the sender is of, which the messaging catalog reads too.
 	messaging.StoredProvider
+
 	Channel channels.Channel  `json:"channel"`
 	Values  map[string]string `json:"values"`
 	Address string            `json:"address"`
@@ -140,8 +141,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 	case channels.SMS, channels.Telegram:
 	}
 	stored := genericStored{
-		StoredProvider: messaging.StoredProvider{ProviderID: in.ProviderID},
-		Channel:        in.Channel, Values: values, Address: use.Schema.Address(values), DisplayName: use.DisplayName,
+		ProviderID: in.ProviderID, Channel: in.Channel, Values: values, Address: use.Schema.Address(values), DisplayName: use.DisplayName,
 	}
 	if in.ConnectionID != nil {
 		stored.Warnings = m.settingWarnings(ctx, s, *in.ConnectionID, use.Schema, values)

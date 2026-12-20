@@ -26,6 +26,7 @@ var ownerControls = MemberControls{ChangeAuthorization: true, SetPause: true, De
 // refused sender leaves no account behind.
 type PreparedAccount struct {
 	preparedCreate
+
 	managed  bool
 	controls MemberControls
 	// authorization is what the sender is checked against while the account is not saved yet.
@@ -53,6 +54,7 @@ func (m *Module) PrepareAccount(ctx context.Context, input CreateInput) (*Prepar
 // ManagedInput is an account an operator provisions for a Workspace, with what its managers may do.
 type ManagedInput struct {
 	CreateInput
+
 	Controls MemberControls
 }
 

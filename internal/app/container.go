@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -462,6 +463,12 @@ var infraPackage = do.Package(
 			auth, err := accounts.Authorize(ctx, s, id, true)
 			if errors.Is(err, connections.ErrNotFound) {
 				return messaging.AccountAuthorization{}, messaging.ErrNoProvider
+			}
+			// An account of a Provider that is not installed, or that this version cannot set up, opens
+			// no sender: its senders build none, as one whose stored config does not build, and are
+			// held for it rather than failing every read of the Workspace's senders.
+			if errors.Is(err, providercatalog.ErrSetupUnsupported) {
+				return messaging.AccountAuthorization{}, fmt.Errorf("%w: %w", messaging.ErrUnusableConfig, err)
 			}
 			if err != nil {
 				return messaging.AccountAuthorization{}, err
@@ -1198,7 +1205,10 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		hooks := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
+		hooks, ok := do.MustInvoke[providerexec.Executor](i).(providerexec.HookConfigurer)
+		if !ok {
+			return nil, errors.New("the provider executor registers no hooks: it does not implement HookConfigurer")
+		}
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
 			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*providercatalog.Module](i), hooks), nil
 	}),
