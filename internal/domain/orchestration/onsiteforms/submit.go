@@ -80,6 +80,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	if !m.verifyProof(s, in.Filling, in.Proof) {
 		return ErrProof
 	}
+	admission := m.contacts.EmailAdmission(ctx, in.Email)
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		now := m.now()
 		form, version, err := submissionVersion(ctx, l.Scope(), in.ID, in.Version, now)
@@ -102,7 +103,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 			}
 			var figures Figures
 			figures.Submits = 1
-			if err := m.recordFillingIn(ctx, l.Scope(), version.Content, in, ev, &figures); err != nil {
+			if err := m.recordFillingIn(ctx, l.Scope(), version.Content, in, admission, ev, &figures); err != nil {
 				return false, err
 			}
 			if ev.VisitorID != "" {
@@ -116,7 +117,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	})
 }
 
-func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, in Submission, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
+func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, in Submission, admission contacts.EmailAdmission, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
 	answers, err := content.Answers()
 	if err != nil {
 		return err
@@ -159,6 +160,10 @@ func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, conten
 			// Returning an error rolls back the receipt reservation so the same filling can retry.
 			return &EmailTypoError{SuggestedEmail: suggestion}
 		}
+	}
+	// A refusal rolls back the receipt reservation too, so the filling can retry with another address.
+	if err := m.contacts.AdmitEmailIn(ctx, s, admission); err != nil {
+		return err
 	}
 	input := contacts.UpsertInput{Email: new(email.String()), Claimed: true}
 	if firstName != "" {
