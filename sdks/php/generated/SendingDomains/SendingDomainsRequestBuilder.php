@@ -29,7 +29,7 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
     
     /**
      * Gets an item from the Sphericon/Generated.sendingDomains.item collection
-     * @param string $sendingDomainId Unique identifier
+     * @param string $sendingDomainId The Sending domain ID.
      * @return WithSendingDomainItemRequestBuilder
     */
     public function bySendingDomainId(string $sendingDomainId): WithSendingDomainItemRequestBuilder {

@@ -12,7 +12,7 @@ using System;
 namespace Sphericon.Generated.Connections.Item.SetPause
 {
     /// <summary>
-    /// Builds and executes requests for operations under \connections\{id}\set-pause
+    /// Builds and executes requests for operations under \connections\{connectionId}\set-pause
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SetPauseRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Connections.Item.SetPause
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SetPauseRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{id}/set-pause", pathParameters)
+        public SetPauseRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/set-pause", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Connections.Item.SetPause
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SetPauseRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{id}/set-pause", rawUrl)
+        public SetPauseRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/set-pause", rawUrl)
         {
         }
         /// <summary>

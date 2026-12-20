@@ -8,14 +8,14 @@ module Sphericon
     module Connections
       module Item
         module SetOrderSubscription
-          # Builds and executes requests for operations under #connections#{id}#set-order-subscription
+          # Builds and executes requests for operations under #connections#{connectionId}#set-order-subscription
           class SetOrderSubscriptionRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new SetOrderSubscriptionRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/connections/{id}/set-order-subscription")
+              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/set-order-subscription")
             end
 
             # Register or release this Connection's live paid order subscription.

@@ -12,7 +12,7 @@ using System;
 namespace Sphericon.Generated.Segments.Item.Uses
 {
     /// <summary>
-    /// Builds and executes requests for operations under \segments\{-id}\uses
+    /// Builds and executes requests for operations under \segments\{segmentId}\uses
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UsesRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Segments.Item.Uses
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UsesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/segments/{%2Did}/uses", pathParameters)
+        public UsesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/segments/{segmentId}/uses", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Segments.Item.Uses
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UsesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/segments/{%2Did}/uses", rawUrl)
+        public UsesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/segments/{segmentId}/uses", rawUrl)
         {
         }
         /// <summary>

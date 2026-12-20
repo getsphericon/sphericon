@@ -33,7 +33,7 @@ type Invoker interface {
 	//
 	// Clear a hold by its key. Idempotent: clearing a missing hold succeeds with `changed` false.
 	//
-	// DELETE /workspaces/{workspaceId}/holds/{key}
+	// DELETE /workspaces/{workspaceId}/holds/{holdKey}
 	ServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams) (*HoldClearResult, error)
 	// ServiceHoldsList invokes ServiceHolds_list operation.
 	//
@@ -47,7 +47,7 @@ type Invoker interface {
 	// same hold twice changes nothing and says so (`changed` false); renewing with a different expiry is a
 	// change.
 	//
-	// PUT /workspaces/{workspaceId}/holds/{key}
+	// PUT /workspaces/{workspaceId}/holds/{holdKey}
 	ServiceHoldsSet(ctx context.Context, request *HoldInput, params ServiceHoldsSetParams) (*HoldSetResult, error)
 	// ServiceIdentityGet invokes ServiceIdentity_get operation.
 	//
@@ -147,7 +147,7 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 //
 // Clear a hold by its key. Idempotent: clearing a missing hold succeeds with `changed` false.
 //
-// DELETE /workspaces/{workspaceId}/holds/{key}
+// DELETE /workspaces/{workspaceId}/holds/{holdKey}
 func (c *Client) ServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams) (*HoldClearResult, error) {
 	res, err := c.sendServiceHoldsClear(ctx, params)
 	return res, err
@@ -157,7 +157,7 @@ func (c *Client) sendServiceHoldsClear(ctx context.Context, params ServiceHoldsC
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceHolds_clear"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{key}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{holdKey}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -215,14 +215,14 @@ func (c *Client) sendServiceHoldsClear(ctx context.Context, params ServiceHoldsC
 	}
 	pathParts[2] = "/holds/"
 	{
-		// Encode "key" parameter.
+		// Encode "holdKey" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "key",
+			Param:   "holdKey",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Key))
+			return e.EncodeValue(conv.StringToString(params.HoldKey))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -437,7 +437,7 @@ func (c *Client) sendServiceHoldsList(ctx context.Context, params ServiceHoldsLi
 // same hold twice changes nothing and says so (`changed` false); renewing with a different expiry is a
 // change.
 //
-// PUT /workspaces/{workspaceId}/holds/{key}
+// PUT /workspaces/{workspaceId}/holds/{holdKey}
 func (c *Client) ServiceHoldsSet(ctx context.Context, request *HoldInput, params ServiceHoldsSetParams) (*HoldSetResult, error) {
 	res, err := c.sendServiceHoldsSet(ctx, request, params)
 	return res, err
@@ -447,7 +447,7 @@ func (c *Client) sendServiceHoldsSet(ctx context.Context, request *HoldInput, pa
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceHolds_set"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{key}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{holdKey}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -505,14 +505,14 @@ func (c *Client) sendServiceHoldsSet(ctx context.Context, request *HoldInput, pa
 	}
 	pathParts[2] = "/holds/"
 	{
-		// Encode "key" parameter.
+		// Encode "holdKey" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "key",
+			Param:   "holdKey",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Key))
+			return e.EncodeValue(conv.StringToString(params.HoldKey))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}

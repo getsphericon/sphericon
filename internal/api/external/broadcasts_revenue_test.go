@@ -19,7 +19,7 @@ func TestTheBroadcastReportCarriesItsOrdersRevenueAndRevenuePerRecipient(t *test
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PennantID, apitokens.ScopeBroadcastsRead))
 
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastPennantOfferID)})
+	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: entityIDString(fixtures.BroadcastPennantOfferID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.NewNilCurrencyCode("USD"), report.Revenue.ReportingCurrency)
@@ -38,7 +38,7 @@ func TestTheBroadcastReportCarriesItsOrdersRevenueAndRevenuePerRecipient(t *test
 func TestADefaultsWithdrawalTakesACreditedTextOutOfTheReportsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PennantID, apitokens.ScopeBroadcastsRead))
-	params := externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastPennantTwoOrdersID)}
+	params := externalapi.BroadcastsReportParams{BroadcastId: entityIDString(fixtures.BroadcastPennantTwoOrdersID)}
 	before, err := c.BroadcastsReport(t.Context(), params)
 	require.NoError(t, err)
 	require.EqualValues(t, 4, before.RevenuePerRecipient.TrackedMessages, "all four texts are tracked before the withdrawal")

@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from .batch.batch_request_builder import BatchRequestBuilder
     from .erasures.erasures_request_builder import ErasuresRequestBuilder
     from .exports.exports_request_builder import ExportsRequestBuilder
-    from .item.contact_item_request_builder import ContactItemRequestBuilder
+    from .item.with_contact_item_request_builder import WithContactItemRequestBuilder
 
 class ContactsRequestBuilder(BaseRequestBuilder):
     """
@@ -36,19 +36,19 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/contacts{?cursor,limit}", path_parameters)
     
-    def by_contact_id(self,contact_id: str) -> ContactItemRequestBuilder:
+    def by_contact_id(self,contact_id: str) -> WithContactItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.contacts.item collection
         param contact_id: Unique identifier
-        Returns: ContactItemRequestBuilder
+        Returns: WithContactItemRequestBuilder
         """
         if contact_id is None:
             raise TypeError("contact_id cannot be null.")
-        from .item.contact_item_request_builder import ContactItemRequestBuilder
+        from .item.with_contact_item_request_builder import WithContactItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["contact%2Did"] = contact_id
-        return ContactItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["contactId"] = contact_id
+        return WithContactItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> Optional[ContactList]:
         """

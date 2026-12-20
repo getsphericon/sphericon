@@ -12,7 +12,7 @@ using System;
 namespace Sphericon.Generated.Contacts.Item.TelegramStartLinks
 {
     /// <summary>
-    /// Builds and executes requests for operations under \contacts\{contact-id}\telegram-start-links
+    /// Builds and executes requests for operations under \contacts\{contactId}\telegram-start-links
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class TelegramStartLinksRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Contacts.Item.TelegramStartLinks
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public TelegramStartLinksRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/telegram-start-links", pathParameters)
+        public TelegramStartLinksRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/contacts/{contactId}/telegram-start-links", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Contacts.Item.TelegramStartLinks
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public TelegramStartLinksRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/telegram-start-links", rawUrl)
+        public TelegramStartLinksRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/contacts/{contactId}/telegram-start-links", rawUrl)
         {
         }
         /// <summary>

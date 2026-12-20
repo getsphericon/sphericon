@@ -27,10 +27,10 @@ func sendTransactional(t *testing.T, env *testhelper.TestEnv, id int64) {
 // renameSubject reads the Template id through s and writes a new subject on the revision it read.
 func renameSubject(t *testing.T, s *mcp.ClientSession, id int64) toolReply {
 	t.Helper()
-	read := call(t, s, "templates_get", map[string]any{"id": testhelper.ID(id)})
+	read := call(t, s, "templates_get", map[string]any{"templateId": testhelper.ID(id)})
 	require.False(t, read.IsError, read.Text)
 	revision := decode(t, read.Text)["revision"].(float64)
-	return call(t, s, "templates_update", map[string]any{"id": testhelper.ID(id), "ifMatch": testhelper.ETag(int64(revision)), "subject": "Changed by an agent"})
+	return call(t, s, "templates_update", map[string]any{"templateId": testhelper.ID(id), "ifMatch": testhelper.ETag(int64(revision)), "subject": "Changed by an agent"})
 }
 
 // A Template a Transactional send referenced is send-class over MCP (ADR 0132): an Agent connection without

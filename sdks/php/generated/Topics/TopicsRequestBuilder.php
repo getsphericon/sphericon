@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\CreateTopicInput;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\TopicList;
 use Sphericon\Generated\Models\TopicResource;
-use Sphericon\Generated\Topics\Item\TopicsItemRequestBuilder;
+use Sphericon\Generated\Topics\Item\WithTopicItemRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /topics
@@ -21,13 +21,13 @@ class TopicsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.topics.item collection
-     * @param string $id Unique identifier
-     * @return TopicsItemRequestBuilder
+     * @param string $topicId Unique identifier
+     * @return WithTopicItemRequestBuilder
     */
-    public function byId(string $id): TopicsItemRequestBuilder {
+    public function byTopicId(string $topicId): WithTopicItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new TopicsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['topicId'] = $topicId;
+        return new WithTopicItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

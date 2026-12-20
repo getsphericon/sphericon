@@ -40,11 +40,21 @@ export type FieldProblem = {
   detail: string;
 };
 
-export type FormAudienceInput = {
+/**
+ * A Visitor's Tracker consent is granted: the personal audiences of these versions are resolved.
+ */
+export type FormAudienceGrantInput = {
   key: string;
   visitorId: string;
-  granted: boolean;
   versions: Array<EntityId>;
+};
+
+/**
+ * A Visitor's Tracker consent is refused: no personal audience is resolved.
+ */
+export type FormAudienceRefusalInput = {
+  key: string;
+  visitorId: string;
 };
 
 export type FormCacheHeaders = {
@@ -98,10 +108,6 @@ export type FormDisplayRules = {
    * Days to wait when closeFrequency is afterDays. Defaults to seven days.
    */
   closeFrequencyDays?: number;
-};
-
-export type FormEmailTypo = {
-  suggestedEmail: EmailAddress;
 };
 
 /**
@@ -171,6 +177,18 @@ export type FormResponseContext = {
   entryReferrer?: string;
   entryCampaign?: FormEntryCampaign;
 };
+
+export type FormSubmission = {
+  outcome: FormSubmissionOutcome;
+  /**
+   * Set with `emailSuggestion`: the address the visitor may review and confirm.
+   */
+  suggestedEmail?: EmailAddress;
+};
+
+export const FormSubmissionOutcome = { ACCEPTED: 'accepted', EMAIL_SUGGESTION: 'emailSuggestion' } as const;
+
+export type FormSubmissionOutcome = typeof FormSubmissionOutcome[keyof typeof FormSubmissionOutcome];
 
 export type FormSubmitInput = {
   /**
@@ -588,14 +606,14 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
  */
 export type VersionNumber = number;
 
-export type FormAudienceReadData = {
-  body: FormAudienceInput;
+export type FormAudienceGrantCreateData = {
+  body: FormAudienceGrantInput;
   path?: never;
   query?: never;
-  url: '/audience';
+  url: '/audience-grants';
 };
 
-export type FormAudienceReadErrors = {
+export type FormAudienceGrantCreateErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -607,16 +625,46 @@ export type FormAudienceReadErrors = {
   default: ProblemDetails;
 };
 
-export type FormAudienceReadError = FormAudienceReadErrors[keyof FormAudienceReadErrors];
+export type FormAudienceGrantCreateError = FormAudienceGrantCreateErrors[keyof FormAudienceGrantCreateErrors];
 
-export type FormAudienceReadResponses = {
+export type FormAudienceGrantCreateResponses = {
   /**
    * The request has succeeded.
    */
   200: Array<EntityId>;
 };
 
-export type FormAudienceReadResponse = FormAudienceReadResponses[keyof FormAudienceReadResponses];
+export type FormAudienceGrantCreateResponse = FormAudienceGrantCreateResponses[keyof FormAudienceGrantCreateResponses];
+
+export type FormAudienceRefusalCreateData = {
+  body: FormAudienceRefusalInput;
+  path?: never;
+  query?: never;
+  url: '/audience-refusals';
+};
+
+export type FormAudienceRefusalCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type FormAudienceRefusalCreateError = FormAudienceRefusalCreateErrors[keyof FormAudienceRefusalCreateErrors];
+
+export type FormAudienceRefusalCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<EntityId>;
+};
+
+export type FormAudienceRefusalCreateResponse = FormAudienceRefusalCreateResponses[keyof FormAudienceRefusalCreateResponses];
 
 export type FormChallengeCreateData = {
   body?: never;
@@ -755,14 +803,14 @@ export type FormPreviewReadResponses = {
 
 export type FormPreviewReadResponse = FormPreviewReadResponses[keyof FormPreviewReadResponses];
 
-export type FormSubmitCreateData = {
+export type FormSubmissionCreateData = {
   body: FormSubmitInput;
   path?: never;
   query?: never;
-  url: '/submit';
+  url: '/submissions';
 };
 
-export type FormSubmitCreateErrors = {
+export type FormSubmissionCreateErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -774,17 +822,13 @@ export type FormSubmitCreateErrors = {
   default: ProblemDetails;
 };
 
-export type FormSubmitCreateError = FormSubmitCreateErrors[keyof FormSubmitCreateErrors];
+export type FormSubmissionCreateError = FormSubmissionCreateErrors[keyof FormSubmissionCreateErrors];
 
-export type FormSubmitCreateResponses = {
+export type FormSubmissionCreateResponses = {
   /**
    * The request has succeeded.
    */
-  200: FormEmailTypo;
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
+  200: FormSubmission;
 };
 
-export type FormSubmitCreateResponse = FormSubmitCreateResponses[keyof FormSubmitCreateResponses];
+export type FormSubmissionCreateResponse = FormSubmissionCreateResponses[keyof FormSubmissionCreateResponses];

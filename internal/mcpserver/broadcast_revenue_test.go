@@ -19,7 +19,7 @@ func TestAnAgentReadsABroadcastsRevenuePerRecipientWithItsBasis(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PennantID, apitokens.ScopeBroadcastsRead))
 
-	res := call(t, s, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastPennantOfferID)})
+	res := call(t, s, "broadcasts_report", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastPennantOfferID)})
 
 	require.False(t, res.IsError, res.Text)
 	report := decode(t, res.Text)
@@ -37,7 +37,7 @@ func TestAnAgentReadsABroadcastsRevenuePerRecipientWithItsBasis(t *testing.T) {
 func TestAnAgentReadsAWithdrawnTextOutOfABroadcastsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PennantID, apitokens.ScopeBroadcastsRead))
-	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastPennantTwoOrdersID)}
+	args := map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastPennantTwoOrdersID)}
 	beforeRes := call(t, s, "broadcasts_report", args)
 	require.False(t, beforeRes.IsError, beforeRes.Text)
 	before := object(t, decode(t, beforeRes.Text), "revenuePerRecipient")

@@ -8,14 +8,14 @@ module Sphericon
     module Rules
       module Item
         module Review
-          # Builds and executes requests for operations under #rules#{-id}#review
+          # Builds and executes requests for operations under #rules#{ruleId}#review
           class ReviewRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new ReviewRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/rules/{%2Did}/review")
+              super(path_parameters, request_adapter, "{+baseurl}/rules/{ruleId}/review")
             end
 
             # Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, the host of every HTTP Action URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope.

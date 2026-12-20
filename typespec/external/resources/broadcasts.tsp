@@ -40,14 +40,14 @@ model BroadcastLifecycle {
 /**
  * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
  * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
- * its content, which `GET /broadcasts/{id}` answers.
+ * its content, which `GET /broadcasts/{broadcastId}` answers.
  */
 @resource("broadcasts")
 @segment("broadcasts")
 @example(EXAMPLE_BROADCAST_SUMMARY)
 model BroadcastSummary {
   /** Unique identifier */
-  @key
+  @key("broadcastId")
   id: EntityId;
 
   /** Internal broadcast name */
@@ -77,7 +77,7 @@ model BroadcastSummary {
   stats: BroadcastFigures;
 }
 
-/** A broadcast as `/broadcasts/{id}` reads and writes it: what every Channel has, and its content in the shape of its Channel */
+/** A broadcast as `/broadcasts/{broadcastId}` reads and writes it: what every Channel has, and its content in the shape of its Channel */
 model BroadcastOf<Content> {
   /** Unique identifier */
   id: EntityId;
@@ -124,7 +124,7 @@ model TelegramBroadcastResource {
   ...BroadcastOf<TelegramBroadcastContent>;
 }
 
-/** A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{id}`, and its `content` is its Channel's */
+/** A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{broadcastId}`, and its `content` is its Channel's */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
 union BroadcastResource {
   email: EmailBroadcastResource,

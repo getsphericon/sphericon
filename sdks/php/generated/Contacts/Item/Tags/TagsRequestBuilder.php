@@ -15,7 +15,7 @@ use Sphericon\Generated\Models\TagList;
 use Sphericon\Generated\Models\TagResource;
 
 /**
- * Builds and executes requests for operations under /contacts/{contact-id}/tags
+ * Builds and executes requests for operations under /contacts/{contactId}/tags
 */
 class TagsRequestBuilder extends BaseRequestBuilder 
 {
@@ -36,7 +36,7 @@ class TagsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contact%2Did}/tags{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contactId}/tags{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

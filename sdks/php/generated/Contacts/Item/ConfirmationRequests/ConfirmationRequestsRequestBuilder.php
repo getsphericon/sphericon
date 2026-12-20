@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ConfirmationRequestResult;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /contacts/{contact-id}/confirmation-requests
+ * Builds and executes requests for operations under /contacts/{contactId}/confirmation-requests
 */
 class ConfirmationRequestsRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class ConfirmationRequestsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contact%2Did}/confirmation-requests');
+        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contactId}/confirmation-requests');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

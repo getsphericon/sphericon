@@ -212,10 +212,10 @@ func TestHookRedeliveryHasTheEffectOfOnce(t *testing.T) {
 func updateIntegration(t *testing.T, c *externalapi.Client, id int64, update *externalapi.UpdateIntegrationInput) *externalapi.IntegrationResource {
 	t.Helper()
 	// An edit names the ETag of the read it was made on (ADR 0222), so the client reads the Integration first.
-	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](id)})
+	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{IntegrationId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 	// test writes: callers assert its response, the hook's answer, or its Audit entry
-	out, err := c.IntegrationsUpdate(t.Context(), update, externalapi.IntegrationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: read.ETag})
+	out, err := c.IntegrationsUpdate(t.Context(), update, externalapi.IntegrationsUpdateParams{IntegrationId: testhelper.EID[externalapi.EntityId](id), IfMatch: read.ETag})
 	require.NoError(t, err)
 	return &out.Response
 }
@@ -272,7 +272,7 @@ func TestRegeneratingTheKeyInvalidatesTheOldURL(t *testing.T) {
 	old := fixtures.IntegrationAcmeGenericAIngestKey
 
 	// test writes: regenerating the key is the operation under test: the old URL stops working
-	got, err := c.IntegrationsRegenerateKey(t.Context(), externalapi.IntegrationsRegenerateKeyParams{ID: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)})
+	got, err := c.IntegrationsRegenerateKey(t.Context(), externalapi.IntegrationsRegenerateKeyParams{IntegrationId: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
 	hookURL := got.Response.HookUrl
 	require.Contains(t, hookURL, "/hooks/omik_", hookURL)
@@ -296,7 +296,7 @@ func TestIntegrationInboundSettingsAreValidatedByTheAdapter(t *testing.T) {
 		"an adapter the provider does not take": {Inbound: externalapi.NewOptNilInboundInput(externalapi.InboundInput{Adapter: "telegram", Values: externalapi.InboundValues{}})},
 	} {
 		// test writes: the update the adapter refuses is the operation whose refusal is asserted
-		_, err := c.IntegrationsUpdate(t.Context(), &in, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(id)))})
+		_, err := c.IntegrationsUpdate(t.Context(), &in, externalapi.IntegrationsUpdateParams{IntegrationId: id, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(id)))})
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 	}
 }
@@ -317,7 +317,7 @@ func TestChoosingAnAdapterAgainNeedsItsSettingsInFull(t *testing.T) {
 
 	// test writes: choosing the removed adapter again without its secret is refused with 400
 	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Inbound: feedbackInput("")},
-		externalapi.IntegrationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id))})
+		externalapi.IntegrationsUpdateParams{IntegrationId: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(secretA)})
@@ -362,7 +362,7 @@ func TestEveryReadOfAnIntegrationCarriesItsHookURL(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
 
-	got, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)})
+	got, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{IntegrationId: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
 	assert.True(t, strings.HasSuffix(got.Response.HookUrl, "/hooks/"+fixtures.IntegrationAcmeGenericAIngestKey), got.Response.HookUrl)
 	assert.Equal(t, "eventPublishing", got.Response.Inbound.Value.Adapter, "the Integration reads with SES event publishing")

@@ -19,7 +19,7 @@ func TestExternalDeletesRefusedWhileLiveWorkUsesTheRow(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeIntegrationsWrite, apitokens.ScopeSendingDomainsWrite)
 
-	err := c.TagsDelete(ctx, externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TagVipID)})
+	err := c.TagsDelete(ctx, externalapi.TagsDeleteParams{TagId: testhelper.EID[externalapi.EntityId](fixtures.TagVipID)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	names := map[externalapi.UsedByKind][]string{}
 	for _, u := range refused.UsedBy {
@@ -30,7 +30,7 @@ func TestExternalDeletesRefusedWhileLiveWorkUsesTheRow(t *testing.T) {
 		externalapi.UsedByKindRule:       {fixtures.RuleVipOnlyName, fixtures.RuleMultiTriggerName},
 	}, names)
 
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
+	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
 	integrationRefused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.NotEmpty(t, integrationRefused.UsedBy)
 
@@ -38,6 +38,6 @@ func TestExternalDeletesRefusedWhileLiveWorkUsesTheRow(t *testing.T) {
 	domainRefused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.NotEmpty(t, domainRefused.UsedBy)
 
-	err = c.TagsDelete(ctx, externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TagUnusedID)})
+	err = c.TagsDelete(ctx, externalapi.TagsDeleteParams{TagId: testhelper.EID[externalapi.EntityId](fixtures.TagUnusedID)})
 	require.NoError(t, err)
 }

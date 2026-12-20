@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Integrations
     {
         /// <summary>Gets an item from the Sphericon.Generated.integrations.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Integrations.Item.IntegrationsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Integrations.Item.IntegrationsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Integrations.Item.WithIntegrationItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Integrations.Item.WithIntegrationItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Integrations.Item.IntegrationsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("integrationId", position);
+                return new global::Sphericon.Generated.Integrations.Item.WithIntegrationItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

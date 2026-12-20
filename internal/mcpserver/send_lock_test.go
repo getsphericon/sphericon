@@ -120,7 +120,7 @@ func TestACustomFieldChangedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t
 			write := halcyonWriter(t, env, c.scopes)
 
 			write("contacts_update", map[string]any{
-				"id": testhelper.ID(fixtures.ContactHalcyonIdaID), "ifMatch": testhelper.ETag(1), "customFields": map[string]any{"mood": "sunny"},
+				"contactId": testhelper.ID(fixtures.ContactHalcyonIdaID), "ifMatch": testhelper.ETag(1), "customFields": map[string]any{"mood": "sunny"},
 			})
 			reactTo(t, env)
 			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnFieldChangedID, c.allowed)

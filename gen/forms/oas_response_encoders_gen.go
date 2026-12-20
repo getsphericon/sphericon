@@ -14,7 +14,24 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-func encodeFormAudienceReadResponse(response []EntityId, w http.ResponseWriter, span trace.Span) error {
+func encodeFormAudienceGrantCreateResponse(response []EntityId, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	e.ArrStart()
+	for _, elem := range response {
+		elem.Encode(e)
+	}
+	e.ArrEnd()
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeFormAudienceRefusalCreateResponse(response []EntityId, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -233,28 +250,17 @@ func encodeFormPreviewReadResponse(response *FormPreviewContent, w http.Response
 	return nil
 }
 
-func encodeFormSubmitCreateResponse(response FormSubmitCreateRes, w http.ResponseWriter, span trace.Span) error {
-	switch response := response.(type) {
-	case *FormEmailTypo:
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.WriteHeader(200)
+func encodeFormSubmissionCreateResponse(response *FormSubmission, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
 
-		e := new(jx.Encoder)
-		response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	case *FormSubmitCreateNoContent:
-		w.WriteHeader(204)
-
-		return nil
-
-	default:
-		return errors.Errorf("unexpected response type: %T", response)
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
 	}
+
+	return nil
 }
 
 func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {

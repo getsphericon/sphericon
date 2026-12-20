@@ -20,7 +20,7 @@ func TestAnAgentReadsAnAutomationsPeriodsBySendCohort(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.CartwheelID, apitokens.ScopeAutomationsRead))
 
-	res := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(fixtures.AutomationCartwheelCartLastWeekID), "period": "7d"})
+	res := call(t, s, "automations_report", map[string]any{"automationId": testhelper.ID(fixtures.AutomationCartwheelCartLastWeekID), "period": "7d"})
 
 	require.False(t, res.IsError, res.Text)
 	results := object(t, decode(t, res.Text), "results")

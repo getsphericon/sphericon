@@ -11,7 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.TagList;
-import com.sphericon.generated.tags.item.TagsItemRequestBuilder;
+import com.sphericon.generated.tags.item.WithTagItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,15 +23,15 @@ import java.util.Objects;
 public class TagsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.tags.item collection
-     * @param id The id of the tag
-     * @return a {@link TagsItemRequestBuilder}
+     * @param tagId The id of the tag
+     * @return a {@link WithTagItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public TagsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithTagItemRequestBuilder byTagId(@jakarta.annotation.Nonnull final String tagId) {
+        Objects.requireNonNull(tagId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new TagsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("tagId", tagId);
+        return new WithTagItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link TagsRequestBuilder} and sets the default values.

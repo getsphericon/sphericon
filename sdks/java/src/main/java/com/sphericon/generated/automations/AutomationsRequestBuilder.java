@@ -10,7 +10,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.automations.dryrunhttpstep.DryRunHttpStepRequestBuilder;
-import com.sphericon.generated.automations.item.AutomationItemRequestBuilder;
+import com.sphericon.generated.automations.item.WithAutomationItemRequestBuilder;
 import com.sphericon.generated.models.AutomationList;
 import com.sphericon.generated.models.AutomationResource;
 import com.sphericon.generated.models.CreateAutomationInput;
@@ -35,14 +35,14 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.automations.item collection
      * @param automationId Unique identifier
-     * @return a {@link AutomationItemRequestBuilder}
+     * @return a {@link WithAutomationItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public AutomationItemRequestBuilder byAutomationId(@jakarta.annotation.Nonnull final String automationId) {
+    public WithAutomationItemRequestBuilder byAutomationId(@jakarta.annotation.Nonnull final String automationId) {
         Objects.requireNonNull(automationId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("automation%2Did", automationId);
-        return new AutomationItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("automationId", automationId);
+        return new WithAutomationItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link AutomationsRequestBuilder} and sets the default values.

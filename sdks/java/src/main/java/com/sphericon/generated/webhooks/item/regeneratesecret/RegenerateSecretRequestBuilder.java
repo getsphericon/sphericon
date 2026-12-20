@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /webhooks/{id}/regenerate-secret
+ * Builds and executes requests for operations under /webhooks/{webhookId}/regenerate-secret
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RegenerateSecretRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class RegenerateSecretRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RegenerateSecretRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/webhooks/{id}/regenerate-secret", pathParameters);
+        super(requestAdapter, "{+baseurl}/webhooks/{webhookId}/regenerate-secret", pathParameters);
     }
     /**
      * Instantiates a new {@link RegenerateSecretRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class RegenerateSecretRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RegenerateSecretRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/webhooks/{id}/regenerate-secret", rawUrl);
+        super(requestAdapter, "{+baseurl}/webhooks/{webhookId}/regenerate-secret", rawUrl);
     }
     /**
      * Replace the endpoint&apos;s signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.

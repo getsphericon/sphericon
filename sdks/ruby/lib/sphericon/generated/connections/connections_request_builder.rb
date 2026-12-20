@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/connections_item_request_builder"
+require_relative "./item/with_connection_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #connections
       class ConnectionsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.connections.item collection
-        # @param id The Connection ID.
-        # @return a connections_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param connection_id The Connection ID.
+        # @return a with_connection_item_request_builder
+        def by_connection_id(connection_id)
+          raise StandardError, "connection_id cannot be null" if connection_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Connections::Item::ConnectionsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["connectionId"] = connection_id
+          Sphericon::Generated::Connections::Item::WithConnectionItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new ConnectionsRequestBuilder and sets the default values.

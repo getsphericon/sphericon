@@ -4183,17 +4183,17 @@ func (s *Server) handleStaffInstanceSetTelemetryRequest(args [0]string, argsEsca
 //
 // Invalidate an invitation and any activation in progress.
 //
-// DELETE /invitations/{id}
+// DELETE /invitations/{invitationId}
 func (s *Server) handleStaffInvitationsCancelRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/invitations/{id}"
+	r.Pattern = "/invitations/{invitationId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInvitations_cancel"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/invitations/{id}"),
+		semconv.HTTPRouteKey.String("/invitations/{invitationId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -4329,9 +4329,9 @@ func (s *Server) handleStaffInvitationsCancelRequest(args [1]string, argsEscaped
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "invitationId",
 					In:   "path",
-				}: params.ID,
+				}: params.InvitationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -4782,17 +4782,17 @@ func (s *Server) handleStaffInvitationsListRequest(args [0]string, argsEscaped b
 //
 // Replace an unconsumed invitation's link, keeping the address and initial permissions.
 //
-// POST /invitations/{id}/reissue
+// POST /invitations/{invitationId}/reissue
 func (s *Server) handleStaffInvitationsReissueRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/invitations/{id}/reissue"
+	r.Pattern = "/invitations/{invitationId}/reissue"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInvitations_reissue"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/invitations/{id}/reissue"),
+		semconv.HTTPRouteKey.String("/invitations/{invitationId}/reissue"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -4928,9 +4928,9 @@ func (s *Server) handleStaffInvitationsReissueRequest(args [1]string, argsEscape
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "invitationId",
 					In:   "path",
-				}: params.ID,
+				}: params.InvitationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -4985,17 +4985,17 @@ func (s *Server) handleStaffInvitationsReissueRequest(args [1]string, argsEscape
 
 // handleStaffJobsCancelRequest handles StaffJobs_cancel operation.
 //
-// POST /job-queue/jobs/{id}/cancel
+// POST /job-queue/jobs/{jobId}/cancel
 func (s *Server) handleStaffJobsCancelRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/job-queue/jobs/{id}/cancel"
+	r.Pattern = "/job-queue/jobs/{jobId}/cancel"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_cancel"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/job-queue/jobs/{id}/cancel"),
+		semconv.HTTPRouteKey.String("/job-queue/jobs/{jobId}/cancel"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -5131,9 +5131,9 @@ func (s *Server) handleStaffJobsCancelRequest(args [1]string, argsEscaped bool, 
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "jobId",
 					In:   "path",
-				}: params.ID,
+				}: params.JobId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -5188,17 +5188,17 @@ func (s *Server) handleStaffJobsCancelRequest(args [1]string, argsEscaped bool, 
 
 // handleStaffJobsDeleteRequest handles StaffJobs_delete operation.
 //
-// DELETE /job-queue/jobs/{id}
+// DELETE /job-queue/jobs/{jobId}
 func (s *Server) handleStaffJobsDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/job-queue/jobs/{id}"
+	r.Pattern = "/job-queue/jobs/{jobId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/job-queue/jobs/{id}"),
+		semconv.HTTPRouteKey.String("/job-queue/jobs/{jobId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -5334,9 +5334,9 @@ func (s *Server) handleStaffJobsDeleteRequest(args [1]string, argsEscaped bool, 
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "jobId",
 					In:   "path",
-				}: params.ID,
+				}: params.JobId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -5391,17 +5391,17 @@ func (s *Server) handleStaffJobsDeleteRequest(args [1]string, argsEscaped bool, 
 
 // handleStaffJobsGetRequest handles StaffJobs_get operation.
 //
-// GET /job-queue/jobs/{id}
+// GET /job-queue/jobs/{jobId}
 func (s *Server) handleStaffJobsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/job-queue/jobs/{id}"
+	r.Pattern = "/job-queue/jobs/{jobId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/job-queue/jobs/{id}"),
+		semconv.HTTPRouteKey.String("/job-queue/jobs/{jobId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -5537,9 +5537,9 @@ func (s *Server) handleStaffJobsGetRequest(args [1]string, argsEscaped bool, w h
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "jobId",
 					In:   "path",
-				}: params.ID,
+				}: params.JobId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -5994,17 +5994,17 @@ func (s *Server) handleStaffJobsListQueuesRequest(args [0]string, argsEscaped bo
 
 // handleStaffJobsPauseQueueRequest handles StaffJobs_pauseQueue operation.
 //
-// PUT /job-queue/queues/{name}/pause
+// PUT /job-queue/queues/{queueName}/pause
 func (s *Server) handleStaffJobsPauseQueueRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/job-queue/queues/{name}/pause"
+	r.Pattern = "/job-queue/queues/{queueName}/pause"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_pauseQueue"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/job-queue/queues/{name}/pause"),
+		semconv.HTTPRouteKey.String("/job-queue/queues/{queueName}/pause"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -6140,9 +6140,9 @@ func (s *Server) handleStaffJobsPauseQueueRequest(args [1]string, argsEscaped bo
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "name",
+					Name: "queueName",
 					In:   "path",
-				}: params.Name,
+				}: params.QueueName,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -6197,17 +6197,17 @@ func (s *Server) handleStaffJobsPauseQueueRequest(args [1]string, argsEscaped bo
 
 // handleStaffJobsResumeQueueRequest handles StaffJobs_resumeQueue operation.
 //
-// PUT /job-queue/queues/{name}/resume
+// PUT /job-queue/queues/{queueName}/resume
 func (s *Server) handleStaffJobsResumeQueueRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/job-queue/queues/{name}/resume"
+	r.Pattern = "/job-queue/queues/{queueName}/resume"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_resumeQueue"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/job-queue/queues/{name}/resume"),
+		semconv.HTTPRouteKey.String("/job-queue/queues/{queueName}/resume"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -6343,9 +6343,9 @@ func (s *Server) handleStaffJobsResumeQueueRequest(args [1]string, argsEscaped b
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "name",
+					Name: "queueName",
 					In:   "path",
-				}: params.Name,
+				}: params.QueueName,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -6400,17 +6400,17 @@ func (s *Server) handleStaffJobsResumeQueueRequest(args [1]string, argsEscaped b
 
 // handleStaffJobsRetryRequest handles StaffJobs_retry operation.
 //
-// POST /job-queue/jobs/{id}/retry
+// POST /job-queue/jobs/{jobId}/retry
 func (s *Server) handleStaffJobsRetryRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/job-queue/jobs/{id}/retry"
+	r.Pattern = "/job-queue/jobs/{jobId}/retry"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_retry"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/job-queue/jobs/{id}/retry"),
+		semconv.HTTPRouteKey.String("/job-queue/jobs/{jobId}/retry"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -6546,9 +6546,9 @@ func (s *Server) handleStaffJobsRetryRequest(args [1]string, argsEscaped bool, w
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "jobId",
 					In:   "path",
-				}: params.ID,
+				}: params.JobId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -7393,17 +7393,17 @@ func (s *Server) handleStaffMeStartAuthenticatorReplacementRequest(args [0]strin
 //
 // Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.
 //
-// POST /members/{id}/disable
+// POST /members/{memberId}/disable
 func (s *Server) handleStaffMembersDisableRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/members/{id}/disable"
+	r.Pattern = "/members/{memberId}/disable"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMembers_disable"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/members/{id}/disable"),
+		semconv.HTTPRouteKey.String("/members/{memberId}/disable"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -7539,9 +7539,9 @@ func (s *Server) handleStaffMembersDisableRequest(args [1]string, argsEscaped bo
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "memberId",
 					In:   "path",
-				}: params.ID,
+				}: params.MemberId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -7598,17 +7598,17 @@ func (s *Server) handleStaffMembersDisableRequest(args [1]string, argsEscaped bo
 //
 // Grant a permission the actor currently holds. Requires a recent TOTP confirmation.
 //
-// PUT /members/{id}/grants/{permission}
+// PUT /members/{memberId}/grants/{permission}
 func (s *Server) handleStaffMembersGrantRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/members/{id}/grants/{permission}"
+	r.Pattern = "/members/{memberId}/grants/{permission}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMembers_grant"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/members/{id}/grants/{permission}"),
+		semconv.HTTPRouteKey.String("/members/{memberId}/grants/{permission}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -7744,9 +7744,9 @@ func (s *Server) handleStaffMembersGrantRequest(args [2]string, argsEscaped bool
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "memberId",
 					In:   "path",
-				}: params.ID,
+				}: params.MemberId,
 				{
 					Name: "permission",
 					In:   "path",
@@ -7996,17 +7996,17 @@ func (s *Server) handleStaffMembersListRequest(args [0]string, argsEscaped bool,
 //
 // Revoke a permission. Existing sessions lose it on their next request.
 //
-// DELETE /members/{id}/grants/{permission}
+// DELETE /members/{memberId}/grants/{permission}
 func (s *Server) handleStaffMembersRevokeRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/members/{id}/grants/{permission}"
+	r.Pattern = "/members/{memberId}/grants/{permission}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMembers_revoke"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/members/{id}/grants/{permission}"),
+		semconv.HTTPRouteKey.String("/members/{memberId}/grants/{permission}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -8142,9 +8142,9 @@ func (s *Server) handleStaffMembersRevokeRequest(args [2]string, argsEscaped boo
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "memberId",
 					In:   "path",
-				}: params.ID,
+				}: params.MemberId,
 				{
 					Name: "permission",
 					In:   "path",
@@ -8414,17 +8414,17 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 // nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 // unmarked.
 //
-// DELETE /signup-items/{id}
+// DELETE /signup-items/{signupItemId}
 func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/signup-items/{id}"
+	r.Pattern = "/signup-items/{signupItemId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/signup-items/{id}"),
+		semconv.HTTPRouteKey.String("/signup-items/{signupItemId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -8560,9 +8560,9 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "signupItemId",
 					In:   "path",
-				}: params.ID,
+				}: params.SignupItemId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -8619,17 +8619,17 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 //
 // One Sign-up item, a deleted one too.
 //
-// GET /signup-items/{id}
+// GET /signup-items/{signupItemId}
 func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/signup-items/{id}"
+	r.Pattern = "/signup-items/{signupItemId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/signup-items/{id}"),
+		semconv.HTTPRouteKey.String("/signup-items/{signupItemId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -8765,9 +8765,9 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "signupItemId",
 					In:   "path",
-				}: params.ID,
+				}: params.SignupItemId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9014,17 +9014,17 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 // Every published version of the item's Legal document with who published it and when, the latest
 // first.
 //
-// GET /signup-items/{id}/versions
+// GET /signup-items/{signupItemId}/versions
 func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/signup-items/{id}/versions"
+	r.Pattern = "/signup-items/{signupItemId}/versions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_listVersions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/signup-items/{id}/versions"),
+		semconv.HTTPRouteKey.String("/signup-items/{signupItemId}/versions"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -9160,9 +9160,9 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "signupItemId",
 					In:   "path",
-				}: params.ID,
+				}: params.SignupItemId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9221,17 +9221,17 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 // before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
 // blank is refused (400), a label the item already has (409); a deleted item is not found.
 //
-// POST /signup-items/{id}/versions
+// POST /signup-items/{signupItemId}/versions
 func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/signup-items/{id}/versions"
+	r.Pattern = "/signup-items/{signupItemId}/versions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/signup-items/{id}/versions"),
+		semconv.HTTPRouteKey.String("/signup-items/{signupItemId}/versions"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -9383,9 +9383,9 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "signupItemId",
 					In:   "path",
-				}: params.ID,
+				}: params.SignupItemId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9649,17 +9649,17 @@ func (s *Server) handleStaffSignupItemsReorderRequest(args [0]string, argsEscape
 // Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 // until it is published. A deleted item is not found.
 //
-// PUT /signup-items/{id}/draft
+// PUT /signup-items/{signupItemId}/draft
 func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/signup-items/{id}/draft"
+	r.Pattern = "/signup-items/{signupItemId}/draft"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_saveDraft"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/signup-items/{id}/draft"),
+		semconv.HTTPRouteKey.String("/signup-items/{signupItemId}/draft"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -9811,9 +9811,9 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "signupItemId",
 					In:   "path",
-				}: params.ID,
+				}: params.SignupItemId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9871,17 +9871,17 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 // Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 // consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
-// PATCH /signup-items/{id}
+// PATCH /signup-items/{signupItemId}
 func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/signup-items/{id}"
+	r.Pattern = "/signup-items/{signupItemId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/signup-items/{id}"),
+		semconv.HTTPRouteKey.String("/signup-items/{signupItemId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -10033,9 +10033,9 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "id",
+					Name: "signupItemId",
 					In:   "path",
-				}: params.ID,
+				}: params.SignupItemId,
 			},
 			ParamsStruct: params,
 			Raw:          r,

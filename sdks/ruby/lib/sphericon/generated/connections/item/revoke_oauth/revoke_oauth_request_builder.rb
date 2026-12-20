@@ -8,14 +8,14 @@ module Sphericon
     module Connections
       module Item
         module RevokeOauth
-          # Builds and executes requests for operations under #connections#{id}#revoke-oauth
+          # Builds and executes requests for operations under #connections#{connectionId}#revoke-oauth
           class RevokeOauthRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new RevokeOauthRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/connections/{id}/revoke-oauth")
+              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/revoke-oauth")
             end
 
             # Revoke the Provider authorization for a Connection after releasing its live subscription.

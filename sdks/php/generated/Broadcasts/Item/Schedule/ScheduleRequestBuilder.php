@@ -13,7 +13,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\ScheduleBroadcastInput;
 
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/schedule
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/schedule
 */
 class ScheduleRequestBuilder extends BaseRequestBuilder 
 {
@@ -23,7 +23,7 @@ class ScheduleRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/broadcasts/{id}/schedule');
+        parent::__construct($requestAdapter, [], '{+baseurl}/broadcasts/{broadcastId}/schedule');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

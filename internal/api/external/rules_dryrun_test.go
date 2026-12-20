@@ -20,7 +20,7 @@ func TestExternalRulesDryRunNeedsOnlyTheReadScopeAndWritesNothing(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-	params := externalapi.RulesDryRunParams{ID: entityIDString(fixtures.RuleTagClickedID)}
+	params := externalapi.RulesDryRunParams{RuleId: entityIDString(fixtures.RuleTagClickedID)}
 	body := &externalapi.DryRunRuleInput{EventId: entityIDString(fixtures.EventRuleClickLiamID)}
 
 	res, err := reader.RulesDryRun(ctx, body, params)

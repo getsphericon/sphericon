@@ -73,7 +73,7 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 	_, err = env.ExternalAnchor(t).ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"` + secret + `"`)}),
-	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(id)))})
+	}, externalapi.ContactsUpdateParams{ContactId: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(id)))})
 	require.NoError(t, err)
 	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: id})
 	require.NoError(t, err)

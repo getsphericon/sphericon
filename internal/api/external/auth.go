@@ -53,7 +53,7 @@ func (h *Handlers) AuthTokensBootstrap(ctx context.Context, req *externalapi.Cre
 
 // AuthTokensGet reads one API token of the Workspace, never its secret.
 func (h *Handlers) AuthTokensGet(ctx context.Context, params externalapi.AuthTokensGetParams) (*externalapi.ApiTokenInfo, error) {
-	token, err := h.Tokens.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	token, err := h.Tokens.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TokenId))
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +62,7 @@ func (h *Handlers) AuthTokensGet(ctx context.Context, params externalapi.AuthTok
 }
 
 func (h *Handlers) AuthTokensDelete(ctx context.Context, params externalapi.AuthTokensDeleteParams) error {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.TokenId)
 
 	err := h.Tokens.Revoke(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {

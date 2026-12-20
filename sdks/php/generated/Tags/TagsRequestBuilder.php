@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\TagList;
-use Sphericon\Generated\Tags\Item\TagsItemRequestBuilder;
+use Sphericon\Generated\Tags\Item\WithTagItemRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /tags
@@ -19,13 +19,13 @@ class TagsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.tags.item collection
-     * @param string $id The id of the tag
-     * @return TagsItemRequestBuilder
+     * @param string $tagId The id of the tag
+     * @return WithTagItemRequestBuilder
     */
-    public function byId(string $id): TagsItemRequestBuilder {
+    public function byTagId(string $tagId): WithTagItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new TagsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['tagId'] = $tagId;
+        return new WithTagItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

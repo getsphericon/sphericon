@@ -9,7 +9,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.engagementtrackingconsents.item.EngagementTrackingConsentsItemRequestBuilder;
+import com.sphericon.generated.engagementtrackingconsents.item.WithEngagementTrackingConsentItemRequestBuilder;
 import com.sphericon.generated.models.EngagementTrackingConsentList;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.RecordedEngagementTrackingConsent;
@@ -25,15 +25,15 @@ import java.util.Objects;
 public class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.engagementTrackingConsents.item collection
-     * @param id The id of the engagement tracking consent
-     * @return a {@link EngagementTrackingConsentsItemRequestBuilder}
+     * @param engagementTrackingConsentId The id of the engagement tracking consent
+     * @return a {@link WithEngagementTrackingConsentItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public EngagementTrackingConsentsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithEngagementTrackingConsentItemRequestBuilder byEngagementTrackingConsentId(@jakarta.annotation.Nonnull final String engagementTrackingConsentId) {
+        Objects.requireNonNull(engagementTrackingConsentId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new EngagementTrackingConsentsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("engagementTrackingConsentId", engagementTrackingConsentId);
+        return new WithEngagementTrackingConsentItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link EngagementTrackingConsentsRequestBuilder} and sets the default values.

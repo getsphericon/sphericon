@@ -33,27 +33,27 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 	return c.ResponseWriter
 }
 
-// handleFormAudienceReadRequest handles formAudienceRead operation.
+// handleFormAudienceGrantCreateRequest handles formAudienceGrantCreate operation.
 //
 // Resolve eligible forms for this Visitor and the versions the browser received.
 //
-// POST /audience
-func (s *Server) handleFormAudienceReadRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /audience-grants
+func (s *Server) handleFormAudienceGrantCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/audience"
+	r.Pattern = "/audience-grants"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("formAudienceRead"),
+		otelogen.OperationID("formAudienceGrantCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/audience"),
+		semconv.HTTPRouteKey.String("/audience-grants"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), FormAudienceReadOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), FormAudienceGrantCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -108,13 +108,13 @@ func (s *Server) handleFormAudienceReadRequest(args [0]string, argsEscaped bool,
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: FormAudienceReadOperation,
-			ID:   "formAudienceRead",
+			Name: FormAudienceGrantCreateOperation,
+			ID:   "formAudienceGrantCreate",
 		}
 	)
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeFormAudienceReadRequest(r)
+	request, rawBody, close, err := s.decodeFormAudienceGrantCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -135,9 +135,9 @@ func (s *Server) handleFormAudienceReadRequest(args [0]string, argsEscaped bool,
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    FormAudienceReadOperation,
+			OperationName:    FormAudienceGrantCreateOperation,
 			OperationSummary: "",
-			OperationID:      "formAudienceRead",
+			OperationID:      "formAudienceGrantCreate",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -146,7 +146,7 @@ func (s *Server) handleFormAudienceReadRequest(args [0]string, argsEscaped bool,
 		}
 
 		type (
-			Request  = *FormAudienceInput
+			Request  = *FormAudienceGrantInput
 			Params   = struct{}
 			Response = []EntityId
 		)
@@ -159,12 +159,12 @@ func (s *Server) handleFormAudienceReadRequest(args [0]string, argsEscaped bool,
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.FormAudienceRead(ctx, request)
+				response, err = s.h.FormAudienceGrantCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.FormAudienceRead(ctx, request)
+		response, err = s.h.FormAudienceGrantCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -183,7 +183,166 @@ func (s *Server) handleFormAudienceReadRequest(args [0]string, argsEscaped bool,
 		return
 	}
 
-	if err := encodeFormAudienceReadResponse(response, w, span); err != nil {
+	if err := encodeFormAudienceGrantCreateResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleFormAudienceRefusalCreateRequest handles formAudienceRefusalCreate operation.
+//
+// Record that the Visitor refused Tracker consent; the answer holds no personal audience.
+//
+// POST /audience-refusals
+func (s *Server) handleFormAudienceRefusalCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/audience-refusals"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("formAudienceRefusalCreate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/audience-refusals"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), FormAudienceRefusalCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: FormAudienceRefusalCreateOperation,
+			ID:   "formAudienceRefusalCreate",
+		}
+	)
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeFormAudienceRefusalCreateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response []EntityId
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    FormAudienceRefusalCreateOperation,
+			OperationSummary: "",
+			OperationID:      "formAudienceRefusalCreate",
+			Body:             request,
+			RawBody:          rawBody,
+			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
+			Raw:              r,
+		}
+
+		type (
+			Request  = *FormAudienceRefusalInput
+			Params   = struct{}
+			Response = []EntityId
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			nil,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.FormAudienceRefusalCreate(ctx, request)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.FormAudienceRefusalCreate(ctx, request)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeFormAudienceRefusalCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -856,29 +1015,29 @@ func (s *Server) handleFormPreviewReadRequest(args [0]string, argsEscaped bool, 
 	}
 }
 
-// handleFormSubmitCreateRequest handles formSubmitCreate operation.
+// handleFormSubmissionCreateRequest handles formSubmissionCreate operation.
 //
-// Accept answers against the displayed version once per filling, offer an email suggestion, or refuse
-// the email as typed with a field error (an address new to the Workspace at a domain that cannot
-// receive mail).
+// Accept answers against the displayed version once per filling, or offer an email suggestion (the
+// outcome of one `200`), or refuse the email as typed with a field error (an address new to the
+// Workspace at a domain that cannot receive mail).
 //
-// POST /submit
-func (s *Server) handleFormSubmitCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /submissions
+func (s *Server) handleFormSubmissionCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/submit"
+	r.Pattern = "/submissions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("formSubmitCreate"),
+		otelogen.OperationID("formSubmissionCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/submit"),
+		semconv.HTTPRouteKey.String("/submissions"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), FormSubmitCreateOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), FormSubmissionCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -933,13 +1092,13 @@ func (s *Server) handleFormSubmitCreateRequest(args [0]string, argsEscaped bool,
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: FormSubmitCreateOperation,
-			ID:   "formSubmitCreate",
+			Name: FormSubmissionCreateOperation,
+			ID:   "formSubmissionCreate",
 		}
 	)
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeFormSubmitCreateRequest(r)
+	request, rawBody, close, err := s.decodeFormSubmissionCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -956,13 +1115,13 @@ func (s *Server) handleFormSubmitCreateRequest(args [0]string, argsEscaped bool,
 		}
 	}()
 
-	var response FormSubmitCreateRes
+	var response *FormSubmission
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    FormSubmitCreateOperation,
+			OperationName:    FormSubmissionCreateOperation,
 			OperationSummary: "",
-			OperationID:      "formSubmitCreate",
+			OperationID:      "formSubmissionCreate",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -973,7 +1132,7 @@ func (s *Server) handleFormSubmitCreateRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = *FormSubmitInput
 			Params   = struct{}
-			Response = FormSubmitCreateRes
+			Response = *FormSubmission
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -984,12 +1143,12 @@ func (s *Server) handleFormSubmitCreateRequest(args [0]string, argsEscaped bool,
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.FormSubmitCreate(ctx, request)
+				response, err = s.h.FormSubmissionCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.FormSubmitCreate(ctx, request)
+		response, err = s.h.FormSubmissionCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -1008,7 +1167,7 @@ func (s *Server) handleFormSubmitCreateRequest(args [0]string, argsEscaped bool,
 		return
 	}
 
-	if err := encodeFormSubmitCreateResponse(response, w, span); err != nil {
+	if err := encodeFormSubmissionCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

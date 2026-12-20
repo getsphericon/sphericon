@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.integration_list import IntegrationList
     from ..models.integration_resource import IntegrationResource
     from ..models.problem_details import ProblemDetails
-    from .item.integrations_item_request_builder import IntegrationsItemRequestBuilder
+    from .item.with_integration_item_request_builder import WithIntegrationItemRequestBuilder
 
 class IntegrationsRequestBuilder(BaseRequestBuilder):
     """
@@ -33,19 +33,19 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/integrations{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> IntegrationsItemRequestBuilder:
+    def by_integration_id(self,integration_id: str) -> WithIntegrationItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.integrations.item collection
-        param id: Unique identifier
-        Returns: IntegrationsItemRequestBuilder
+        param integration_id: Unique identifier
+        Returns: WithIntegrationItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.integrations_item_request_builder import IntegrationsItemRequestBuilder
+        if integration_id is None:
+            raise TypeError("integration_id cannot be null.")
+        from .item.with_integration_item_request_builder import WithIntegrationItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return IntegrationsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["integrationId"] = integration_id
+        return WithIntegrationItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[IntegrationsRequestBuilderGetQueryParameters]] = None) -> Optional[IntegrationList]:
         """

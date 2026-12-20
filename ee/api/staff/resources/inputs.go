@@ -38,6 +38,7 @@ type StaffInputs interface {
 	// goverter:ignore By Key
 	SetHold(source *staffeeapi.HoldInput) workspaceoversight.SetStaffHoldInput
 	HoldSet(source *staffeeapi.HoldInput) holds.Input
+	// goverter:map HoldKey Key
 	// goverter:ignore By
 	ClearHold(source staffeeapi.StaffWorkspacesClearHoldParams) workspaceoversight.ClearStaffHoldInput
 
@@ -138,6 +139,7 @@ type ServiceInputs interface {
 	// goverter:map . Hold
 	// goverter:ignore Credential Key
 	SetHold(source *serviceapi.HoldInput) workspaceoversight.SetHoldInput
+	// goverter:map HoldKey Key
 	// goverter:ignore Credential
 	ClearHold(source serviceapi.ServiceHoldsClearParams) workspaceoversight.ClearHoldInput
 }

@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\CreateSuppressionInput;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SuppressionList;
 use Sphericon\Generated\Models\SuppressionResource;
-use Sphericon\Generated\Suppressions\Item\SuppressionsItemRequestBuilder;
+use Sphericon\Generated\Suppressions\Item\WithSuppressionItemRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /suppressions
@@ -21,13 +21,13 @@ class SuppressionsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.suppressions.item collection
-     * @param string $id The id of the suppression
-     * @return SuppressionsItemRequestBuilder
+     * @param string $suppressionId The id of the suppression
+     * @return WithSuppressionItemRequestBuilder
     */
-    public function byId(string $id): SuppressionsItemRequestBuilder {
+    public function bySuppressionId(string $suppressionId): WithSuppressionItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new SuppressionsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['suppressionId'] = $suppressionId;
+        return new WithSuppressionItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

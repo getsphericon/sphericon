@@ -90,8 +90,8 @@ test('the installed tracker previews drafts and live forms without affecting the
       })
     }),
     http.get('/forms/challenge', submit),
-    http.post('/forms/submit', submit),
-    http.post('/forms/audience', tracked),
+    http.post('/forms/submissions', submit),
+    http.post('/forms/audience-grants', tracked),
     http.post('/collect/*', tracked),
   )
 

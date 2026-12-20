@@ -15,9 +15,9 @@ func TestMCPPathPreviewUsesAutomationsReadAndWrapsRenderedContent(t *testing.T) 
 	env := testhelper.Setup(t)
 	session := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
 	res := call(t, session, "automations_path_preview", map[string]any{
-		"id":        testhelper.ID(fixtures.AutomationJobsEmailsThenTagID),
-		"contactId": testhelper.ID(fixtures.ContactUnsubscribedEverythingID),
-		"version":   "live",
+		"automationId": testhelper.ID(fixtures.AutomationJobsEmailsThenTagID),
+		"contactId":    testhelper.ID(fixtures.ContactUnsubscribedEverythingID),
+		"version":      "live",
 	})
 
 	require.False(t, res.IsError, res.Text)

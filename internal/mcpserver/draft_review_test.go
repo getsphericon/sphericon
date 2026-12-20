@@ -21,14 +21,14 @@ func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testi
 	bearer := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	s := env.MCPClient(t, bearer)
 	id := testhelper.ID(fixtures.AutomationWelcomeSeriesID)
-	read := call(t, s, "automations_get", map[string]any{"id": id})
+	read := call(t, s, "automations_get", map[string]any{"automationId": id})
 	require.False(t, read.IsError, read.Text)
 	edited := call(t, s, "automations_update", map[string]any{
-		"id": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup_by_agent"}},
+		"automationId": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup_by_agent"}},
 	})
 	require.False(t, edited.IsError, edited.Text)
 
-	res := call(t, s, "automations_review", map[string]any{"id": id})
+	res := call(t, s, "automations_review", map[string]any{"automationId": id})
 
 	require.False(t, res.IsError, res.Text)
 	review := decode(t, res.Text)
@@ -36,7 +36,7 @@ func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testi
 	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
-	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
+	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{AutomationId: testhelper.EID[externalapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
 		siteapi.SiteAutomationsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
@@ -54,14 +54,14 @@ func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	bearer := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	s := env.MCPClient(t, bearer)
 	id := testhelper.ID(fixtures.RuleTagClickedID)
-	read := call(t, s, "rules_get", map[string]any{"id": id})
+	read := call(t, s, "rules_get", map[string]any{"ruleId": id})
 	require.False(t, read.IsError, read.Text)
 	edited := call(t, s, "rules_update", map[string]any{
-		"id": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "triggerEvents": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "rule_click"}}, map[string]any{"selection": map[string]any{"kind": "customer", "action": "rule_by_agent"}}},
+		"ruleId": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "triggerEvents": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "rule_click"}}, map[string]any{"selection": map[string]any{"kind": "customer", "action": "rule_by_agent"}}},
 	})
 	require.False(t, edited.IsError, edited.Text)
 
-	res := call(t, s, "rules_review", map[string]any{"id": id})
+	res := call(t, s, "rules_review", map[string]any{"ruleId": id})
 
 	require.False(t, res.IsError, res.Text)
 	review := decode(t, res.Text)
@@ -69,7 +69,7 @@ func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
-	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{ID: testhelper.EID[externalapi.EntityId](fixtures.RuleTagClickedID)})
+	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{RuleId: testhelper.EID[externalapi.EntityId](fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
 		siteapi.SiteRulesReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)})
@@ -89,7 +89,7 @@ func TestTheHostOfAnAddedHTTPActionReachesAnAgentWithoutItsURL(t *testing.T) {
 	id := int64(fixtures.RuleHTTPDraftReviewID)
 	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
 
-	res := call(t, s, "rules_review", map[string]any{"id": testhelper.ID(id)})
+	res := call(t, s, "rules_review", map[string]any{"ruleId": testhelper.ID(id)})
 
 	require.False(t, res.IsError, res.Text)
 	raw := res.Text

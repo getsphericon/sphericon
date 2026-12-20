@@ -43,7 +43,7 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 
 			// test writes: the update over /api is the operation under test: the guards refuse the request
 			_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName(externalapi.Name(name))},
-				externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
+				externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), BroadcastId: draftBroadcast})
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
 			assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
@@ -61,7 +61,7 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 
 	// test writes: a refusal naming no cause, nothing sent, and the draft stays a draft
 	_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
-		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
+		externalapi.BroadcastsTestSendParams{BroadcastId: draftBroadcast})
 	failed := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, failed.Detail.Value, "check the integration's settings")
 	assert.NotContains(t, failed.Detail.Value, "smtp unavailable", "the refusal names no cause")
@@ -74,7 +74,7 @@ func TestExternalBroadcastReportCarriesTheHoldReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UnroutedID, apitokens.ScopeBroadcastsRead))
 
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastUnroutedNewsletterID)})
+	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: entityIDString(fixtures.BroadcastUnroutedNewsletterID)})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.HoldReasonUnverifiedDomain, report.HoldReason.Value)
 }

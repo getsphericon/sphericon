@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\CreateWebhookInput;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\WebhookList;
 use Sphericon\Generated\Models\WebhookResource;
-use Sphericon\Generated\Webhooks\Item\WebhooksItemRequestBuilder;
+use Sphericon\Generated\Webhooks\Item\WithWebhookItemRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /webhooks
@@ -21,13 +21,13 @@ class WebhooksRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.webhooks.item collection
-     * @param string $id Unique identifier
-     * @return WebhooksItemRequestBuilder
+     * @param string $webhookId Unique identifier
+     * @return WithWebhookItemRequestBuilder
     */
-    public function byId(string $id): WebhooksItemRequestBuilder {
+    public function byWebhookId(string $webhookId): WithWebhookItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new WebhooksItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['webhookId'] = $webhookId;
+        return new WithWebhookItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.recorded_engagement_tracking_consent import RecordedEngagementTrackingConsent
     from ..models.record_engagement_tracking_input import RecordEngagementTrackingInput
-    from .item.engagement_tracking_consents_item_request_builder import EngagementTrackingConsentsItemRequestBuilder
+    from .item.with_engagement_tracking_consent_item_request_builder import WithEngagementTrackingConsentItemRequestBuilder
 
 class EngagementTrackingConsentsRequestBuilder(BaseRequestBuilder):
     """
@@ -33,19 +33,19 @@ class EngagementTrackingConsentsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/engagement-tracking-consents{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> EngagementTrackingConsentsItemRequestBuilder:
+    def by_engagement_tracking_consent_id(self,engagement_tracking_consent_id: str) -> WithEngagementTrackingConsentItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.engagementTrackingConsents.item collection
-        param id: The id of the engagement tracking consent
-        Returns: EngagementTrackingConsentsItemRequestBuilder
+        param engagement_tracking_consent_id: The id of the engagement tracking consent
+        Returns: WithEngagementTrackingConsentItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.engagement_tracking_consents_item_request_builder import EngagementTrackingConsentsItemRequestBuilder
+        if engagement_tracking_consent_id is None:
+            raise TypeError("engagement_tracking_consent_id cannot be null.")
+        from .item.with_engagement_tracking_consent_item_request_builder import WithEngagementTrackingConsentItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return EngagementTrackingConsentsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["engagementTrackingConsentId"] = engagement_tracking_consent_id
+        return WithEngagementTrackingConsentItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[EngagementTrackingConsentsRequestBuilderGetQueryParameters]] = None) -> Optional[EngagementTrackingConsentList]:
         """

@@ -8,12 +8,18 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
-	// FormAudienceRead implements formAudienceRead operation.
+	// FormAudienceGrantCreate implements formAudienceGrantCreate operation.
 	//
 	// Resolve eligible forms for this Visitor and the versions the browser received.
 	//
-	// POST /audience
-	FormAudienceRead(ctx context.Context, req *FormAudienceInput) ([]EntityId, error)
+	// POST /audience-grants
+	FormAudienceGrantCreate(ctx context.Context, req *FormAudienceGrantInput) ([]EntityId, error)
+	// FormAudienceRefusalCreate implements formAudienceRefusalCreate operation.
+	//
+	// Record that the Visitor refused Tracker consent; the answer holds no personal audience.
+	//
+	// POST /audience-refusals
+	FormAudienceRefusalCreate(ctx context.Context, req *FormAudienceRefusalInput) ([]EntityId, error)
 	// FormChallengeCreate implements formChallengeCreate operation.
 	//
 	// Issue a signed ALTCHA challenge for a filling of one version of a form.
@@ -38,14 +44,14 @@ type Handler interface {
 	//
 	// POST /preview
 	FormPreviewRead(ctx context.Context, req *FormPreviewInput) (*FormPreviewContent, error)
-	// FormSubmitCreate implements formSubmitCreate operation.
+	// FormSubmissionCreate implements formSubmissionCreate operation.
 	//
-	// Accept answers against the displayed version once per filling, offer an email suggestion, or refuse
-	// the email as typed with a field error (an address new to the Workspace at a domain that cannot
-	// receive mail).
+	// Accept answers against the displayed version once per filling, or offer an email suggestion (the
+	// outcome of one `200`), or refuse the email as typed with a field error (an address new to the
+	// Workspace at a domain that cannot receive mail).
 	//
-	// POST /submit
-	FormSubmitCreate(ctx context.Context, req *FormSubmitInput) (FormSubmitCreateRes, error)
+	// POST /submissions
+	FormSubmissionCreate(ctx context.Context, req *FormSubmitInput) (*FormSubmission, error)
 	// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 	//
 	// Used for common default response.

@@ -9,7 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Automations\DryRunHttpStep\DryRunHttpStepRequestBuilder;
-use Sphericon\Generated\Automations\Item\AutomationItemRequestBuilder;
+use Sphericon\Generated\Automations\Item\WithAutomationItemRequestBuilder;
 use Sphericon\Generated\Models\AutomationList;
 use Sphericon\Generated\Models\AutomationResource;
 use Sphericon\Generated\Models\CreateAutomationInput;
@@ -30,12 +30,12 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     /**
      * Gets an item from the Sphericon/Generated.automations.item collection
      * @param string $automationId Unique identifier
-     * @return AutomationItemRequestBuilder
+     * @return WithAutomationItemRequestBuilder
     */
-    public function byAutomationId(string $automationId): AutomationItemRequestBuilder {
+    public function byAutomationId(string $automationId): WithAutomationItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['automation%2Did'] = $automationId;
-        return new AutomationItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['automationId'] = $automationId;
+        return new WithAutomationItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

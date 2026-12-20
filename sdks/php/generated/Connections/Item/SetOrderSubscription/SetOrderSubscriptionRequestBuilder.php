@@ -13,7 +13,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SetOrderSubscriptionInput;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/set-order-subscription
+ * Builds and executes requests for operations under /connections/{connectionId}/set-order-subscription
 */
 class SetOrderSubscriptionRequestBuilder extends BaseRequestBuilder 
 {
@@ -23,7 +23,7 @@ class SetOrderSubscriptionRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/set-order-subscription');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/set-order-subscription');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

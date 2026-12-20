@@ -14,16 +14,19 @@ var (
 	rn1AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn5AllowedHeaders = map[string]string{
-		"GET": "If-None-Match",
+	rn3AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
 	}
 	rn7AllowedHeaders = map[string]string{
 		"GET": "If-None-Match",
 	}
-	rn8AllowedHeaders = map[string]string{
+	rn9AllowedHeaders = map[string]string{
+		"GET": "If-None-Match",
+	}
+	rn10AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn9AllowedHeaders = map[string]string{
+	rn11AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 )
@@ -78,29 +81,68 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 			switch elem[0] {
-			case 'a': // Prefix: "audience"
+			case 'a': // Prefix: "audience-"
 
-				if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
+				if l := len("audience-"); len(elem) >= l && elem[0:l] == "audience-" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					// Leaf node.
-					switch r.Method {
-					case "POST":
-						s.handleFormAudienceReadRequest([0]string{}, elemIsEscaped, w, r)
-					default:
-						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "POST",
-							allowedHeaders: rn1AllowedHeaders,
-							acceptPost:     "application/json",
-							acceptPatch:    "",
-						})
+					break
+				}
+				switch elem[0] {
+				case 'g': // Prefix: "grants"
+
+					if l := len("grants"); len(elem) >= l && elem[0:l] == "grants" {
+						elem = elem[l:]
+					} else {
+						break
 					}
 
-					return
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "POST":
+							s.handleFormAudienceGrantCreateRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "POST",
+								allowedHeaders: rn1AllowedHeaders,
+								acceptPost:     "application/json",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+
+				case 'r': // Prefix: "refusals"
+
+					if l := len("refusals"); len(elem) >= l && elem[0:l] == "refusals" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "POST":
+							s.handleFormAudienceRefusalCreateRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "POST",
+								allowedHeaders: rn3AllowedHeaders,
+								acceptPost:     "application/json",
+								acceptPatch:    "",
+							})
+						}
+
+						return
+					}
+
 				}
 
 			case 'c': // Prefix: "c"
@@ -168,7 +210,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn5AllowedHeaders,
+									allowedHeaders: rn7AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -193,7 +235,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET",
-									allowedHeaders: rn7AllowedHeaders,
+									allowedHeaders: rn9AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "",
 								})
@@ -222,7 +264,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "POST",
-							allowedHeaders: rn8AllowedHeaders,
+							allowedHeaders: rn10AllowedHeaders,
 							acceptPost:     "application/json",
 							acceptPatch:    "",
 						})
@@ -231,9 +273,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 
-			case 's': // Prefix: "submit"
+			case 's': // Prefix: "submissions"
 
-				if l := len("submit"); len(elem) >= l && elem[0:l] == "submit" {
+				if l := len("submissions"); len(elem) >= l && elem[0:l] == "submissions" {
 					elem = elem[l:]
 				} else {
 					break
@@ -243,11 +285,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					// Leaf node.
 					switch r.Method {
 					case "POST":
-						s.handleFormSubmitCreateRequest([0]string{}, elemIsEscaped, w, r)
+						s.handleFormSubmissionCreateRequest([0]string{}, elemIsEscaped, w, r)
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "POST",
-							allowedHeaders: rn9AllowedHeaders,
+							allowedHeaders: rn11AllowedHeaders,
 							acceptPost:     "application/json",
 							acceptPatch:    "",
 						})
@@ -356,29 +398,68 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 				break
 			}
 			switch elem[0] {
-			case 'a': // Prefix: "audience"
+			case 'a': // Prefix: "audience-"
 
-				if l := len("audience"); len(elem) >= l && elem[0:l] == "audience" {
+				if l := len("audience-"); len(elem) >= l && elem[0:l] == "audience-" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
 				if len(elem) == 0 {
-					// Leaf node.
-					switch method {
-					case "POST":
-						r.name = FormAudienceReadOperation
-						r.summary = ""
-						r.operationID = "formAudienceRead"
-						r.operationGroup = ""
-						r.pathPattern = "/audience"
-						r.args = args
-						r.count = 0
-						return r, true
-					default:
-						return
+					break
+				}
+				switch elem[0] {
+				case 'g': // Prefix: "grants"
+
+					if l := len("grants"); len(elem) >= l && elem[0:l] == "grants" {
+						elem = elem[l:]
+					} else {
+						break
 					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "POST":
+							r.name = FormAudienceGrantCreateOperation
+							r.summary = ""
+							r.operationID = "formAudienceGrantCreate"
+							r.operationGroup = ""
+							r.pathPattern = "/audience-grants"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+
+				case 'r': // Prefix: "refusals"
+
+					if l := len("refusals"); len(elem) >= l && elem[0:l] == "refusals" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "POST":
+							r.name = FormAudienceRefusalCreateOperation
+							r.summary = ""
+							r.operationID = "formAudienceRefusalCreate"
+							r.operationGroup = ""
+							r.pathPattern = "/audience-refusals"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+
 				}
 
 			case 'c': // Prefix: "c"
@@ -509,9 +590,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					}
 				}
 
-			case 's': // Prefix: "submit"
+			case 's': // Prefix: "submissions"
 
-				if l := len("submit"); len(elem) >= l && elem[0:l] == "submit" {
+				if l := len("submissions"); len(elem) >= l && elem[0:l] == "submissions" {
 					elem = elem[l:]
 				} else {
 					break
@@ -521,11 +602,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					// Leaf node.
 					switch method {
 					case "POST":
-						r.name = FormSubmitCreateOperation
+						r.name = FormSubmissionCreateOperation
 						r.summary = ""
-						r.operationID = "formSubmitCreate"
+						r.operationID = "formSubmissionCreate"
 						r.operationGroup = ""
-						r.pathPattern = "/submit"
+						r.pathPattern = "/submissions"
 						r.args = args
 						r.count = 0
 						return r, true

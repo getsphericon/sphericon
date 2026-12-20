@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\CreateUnsubscribeInput;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UnsubscribeList;
 use Sphericon\Generated\Models\UnsubscribeResource;
-use Sphericon\Generated\Unsubscribes\Item\UnsubscribesItemRequestBuilder;
+use Sphericon\Generated\Unsubscribes\Item\WithUnsubscribeItemRequestBuilder;
 use Sphericon\Generated\Unsubscribes\Lift\LiftRequestBuilder;
 
 /**
@@ -29,13 +29,13 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
     
     /**
      * Gets an item from the Sphericon/Generated.unsubscribes.item collection
-     * @param string $id The id of the unsubscribe
-     * @return UnsubscribesItemRequestBuilder
+     * @param string $unsubscribeId The id of the unsubscribe
+     * @return WithUnsubscribeItemRequestBuilder
     */
-    public function byId(string $id): UnsubscribesItemRequestBuilder {
+    public function byUnsubscribeId(string $unsubscribeId): WithUnsubscribeItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new UnsubscribesItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['unsubscribeId'] = $unsubscribeId;
+        return new WithUnsubscribeItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

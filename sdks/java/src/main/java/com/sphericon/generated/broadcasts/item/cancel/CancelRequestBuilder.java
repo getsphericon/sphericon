@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/cancel
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/cancel
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CancelRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class CancelRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public CancelRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/cancel", pathParameters);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/cancel", pathParameters);
     }
     /**
      * Instantiates a new {@link CancelRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class CancelRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public CancelRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/cancel", rawUrl);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/cancel", rawUrl);
     }
     /**
      * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.

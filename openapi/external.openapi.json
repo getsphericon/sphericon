@@ -780,13 +780,13 @@
         }
       }
     },
-    "/auth/tokens/{id}": {
+    "/auth/tokens/{tokenId}": {
       "get": {
         "operationId": "Auth_tokensGet",
         "description": "Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret",
         "parameters": [
           {
-            "name": "id",
+            "name": "tokenId",
             "in": "path",
             "required": true,
             "description": "The id of the API token",
@@ -889,7 +889,7 @@
         "description": "Revoke and delete an API token of the Workspace by id",
         "parameters": [
           {
-            "name": "id",
+            "name": "tokenId",
             "in": "path",
             "required": true,
             "description": "The id of the API token",
@@ -1324,6 +1324,438 @@
         "x-required-scopes": ["automations:write", "contacts:read"]
       }
     },
+    "/automations/{automationId}": {
+      "get": {
+        "operationId": "Automations_get",
+        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AutomationResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Automations"],
+        "x-required-scopes": ["automations:read"]
+      },
+      "patch": {
+        "operationId": "Automations_update",
+        "description": "Update an Automation draft. Sending a Segment Trigger also requires segments:read.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AutomationResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Automations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAutomationInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["automations:write"]
+      }
+    },
+    "/automations/{automationId}/archive": {
+      "post": {
+        "operationId": "Automations_archive",
+        "description": "Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or an active rule enrolls contacts in it (`usedBy` names them).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/AutomationResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Automations"],
+        "x-effect": "change",
+        "x-required-scopes": ["automations:write"]
+      }
+    },
+    "/automations/{automationId}/deactivate": {
+      "post": {
+        "operationId": "Automations_deactivate",
+        "description": "Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/AutomationResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Automations"],
+        "x-effect": "change",
+        "x-required-scopes": ["automations:write"]
+      }
+    },
     "/automations/{automationId}/enrollments": {
       "get": {
         "operationId": "Enrollments_list",
@@ -1682,6 +2114,556 @@
         "x-required-scopes": ["automations:read"]
       }
     },
+    "/automations/{automationId}/path-preview": {
+      "post": {
+        "operationId": "AutomationPathPreviews_preview",
+        "description": "Preview one Contact's path through a draft or live Automation without running it.",
+        "parameters": [
+          {
+            "name": "automationId",
+            "in": "path",
+            "required": true,
+            "description": "The Automation whose version to preview.",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathPreviewResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Automations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathPreviewInput"
+              }
+            }
+          }
+        },
+        "x-mcp": {
+          "name": "automations_path_preview"
+        },
+        "x-effect": "read",
+        "x-required-scopes": ["automations:read"]
+      }
+    },
+    "/automations/{automationId}/publish": {
+      "post": {
+        "operationId": "Automations_publish",
+        "description": "Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/AutomationResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Automations"],
+        "x-effect": "send",
+        "x-required-scopes": ["automations:publish"]
+      }
+    },
+    "/automations/{automationId}/report": {
+      "get": {
+        "operationId": "Automations_report",
+        "description": "Read the report: the engagement of the automation's emails over its whole history, the orders\nand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,\ngoal_reached, exited and failed enrollments, their average duration and the revenue credited),\neach with the period just before it, and each Split of a version (the live one by default) with\nits paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AutomationResourceKey"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "description": "The period the results are read over (defaults to 30d)",
+            "schema": {
+              "$ref": "#/components/schemas/AutomationReportPeriod",
+              "default": "30d"
+            },
+            "explode": false
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "description": "The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Automations"],
+        "x-required-scopes": ["automations:read"]
+      }
+    },
+    "/automations/{automationId}/revert": {
+      "post": {
+        "operationId": "Automations_revert",
+        "description": "Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/AutomationResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Automations"],
+        "x-effect": "change",
+        "x-required-scopes": ["automations:write"]
+      }
+    },
+    "/automations/{automationId}/review": {
+      "get": {
+        "operationId": "Automations_review",
+        "description": "Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AutomationResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationDraftReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Automations"],
+        "x-required-scopes": ["automations:read"]
+      }
+    },
     "/automations/{automationId}/skipped-entries": {
       "get": {
         "operationId": "SkippedEntries_list",
@@ -1821,989 +2803,7 @@
         }
       }
     },
-    "/automations/{id}": {
-      "get": {
-        "operationId": "Automations_get",
-        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/AutomationResourceKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Automations"],
-        "x-required-scopes": ["automations:read"]
-      },
-      "patch": {
-        "operationId": "Automations_update",
-        "description": "Update an Automation draft. Sending a Segment Trigger also requires segments:read.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/AutomationResourceKey"
-          },
-          {
-            "$ref": "#/components/parameters/IfMatch"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Automations"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/merge-patch+json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateAutomationInput"
-              }
-            }
-          }
-        },
-        "x-effect": "change",
-        "x-required-scopes": ["automations:write"]
-      }
-    },
-    "/automations/{id}/archive": {
-      "post": {
-        "operationId": "Automations_archive",
-        "description": "Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or an active rule enrolls contacts in it (`usedBy` names them).",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
-          },
-          {
-            "$ref": "#/components/parameters/AutomationResourceKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Automations"],
-        "x-effect": "change",
-        "x-required-scopes": ["automations:write"]
-      }
-    },
-    "/automations/{id}/deactivate": {
-      "post": {
-        "operationId": "Automations_deactivate",
-        "description": "Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
-          },
-          {
-            "$ref": "#/components/parameters/AutomationResourceKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Automations"],
-        "x-effect": "change",
-        "x-required-scopes": ["automations:write"]
-      }
-    },
-    "/automations/{id}/path-preview": {
-      "post": {
-        "operationId": "AutomationPathPreviews_preview",
-        "description": "Preview one Contact's path through a draft or live Automation without running it.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "The Automation whose version to preview.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PathPreviewResult"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Automations"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PathPreviewInput"
-              }
-            }
-          }
-        },
-        "x-mcp": {
-          "name": "automations_path_preview"
-        },
-        "x-effect": "read",
-        "x-required-scopes": ["automations:read"]
-      }
-    },
-    "/automations/{id}/publish": {
-      "post": {
-        "operationId": "Automations_publish",
-        "description": "Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
-          },
-          {
-            "$ref": "#/components/parameters/AutomationResourceKey"
-          },
-          {
-            "$ref": "#/components/parameters/IfMatch"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Automations"],
-        "x-effect": "send",
-        "x-required-scopes": ["automations:publish"]
-      }
-    },
-    "/automations/{id}/report": {
-      "get": {
-        "operationId": "Automations_report",
-        "description": "Read the report: the engagement of the automation's emails over its whole history, the orders\nand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,\ngoal_reached, exited and failed enrollments, their average duration and the revenue credited),\neach with the period just before it, and each Split of a version (the live one by default) with\nits paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/AutomationResourceKey"
-          },
-          {
-            "name": "period",
-            "in": "query",
-            "required": false,
-            "description": "The period the results are read over (defaults to 30d)",
-            "schema": {
-              "$ref": "#/components/schemas/AutomationReportPeriod",
-              "default": "30d"
-            },
-            "explode": false
-          },
-          {
-            "name": "version",
-            "in": "query",
-            "required": false,
-            "description": "The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "explode": false
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AutomationReport"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Automations"],
-        "x-required-scopes": ["automations:read"]
-      }
-    },
-    "/automations/{id}/revert": {
-      "post": {
-        "operationId": "Automations_revert",
-        "description": "Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
-          },
-          {
-            "$ref": "#/components/parameters/AutomationResourceKey"
-          },
-          {
-            "$ref": "#/components/parameters/IfMatch"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AutomationResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Automations"],
-        "x-effect": "change",
-        "x-required-scopes": ["automations:write"]
-      }
-    },
-    "/automations/{id}/review": {
-      "get": {
-        "operationId": "Automations_review",
-        "description": "Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/AutomationResourceKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AutomationDraftReview"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Automations"],
-        "x-required-scopes": ["automations:read"]
-      }
-    },
-    "/automations/{id}/unarchive": {
+    "/automations/{automationId}/unarchive": {
       "post": {
         "operationId": "Automations_unarchive",
         "description": "Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll again",
@@ -3254,7 +3254,7 @@
         "x-required-scopes": ["broadcasts:write"]
       }
     },
-    "/broadcasts/{id}": {
+    "/broadcasts/{broadcastId}": {
       "get": {
         "operationId": "Broadcasts_get",
         "description": "Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision",
@@ -3472,7 +3472,7 @@
         "x-required-scopes": ["broadcasts:write"]
       }
     },
-    "/broadcasts/{id}/archive": {
+    "/broadcasts/{broadcastId}/archive": {
       "post": {
         "operationId": "Broadcasts_archive",
         "description": "Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.",
@@ -3579,7 +3579,7 @@
         "x-required-scopes": ["broadcasts:write"]
       }
     },
-    "/broadcasts/{id}/cancel": {
+    "/broadcasts/{broadcastId}/cancel": {
       "post": {
         "operationId": "Broadcasts_cancel",
         "description": "Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.",
@@ -3686,7 +3686,7 @@
         "x-required-scopes": ["broadcasts:write"]
       }
     },
-    "/broadcasts/{id}/report": {
+    "/broadcasts/{broadcastId}/report": {
       "get": {
         "operationId": "Broadcasts_report",
         "description": "Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient",
@@ -3782,7 +3782,7 @@
         "x-required-scopes": ["broadcasts:read"]
       }
     },
-    "/broadcasts/{id}/review": {
+    "/broadcasts/{broadcastId}/review": {
       "get": {
         "operationId": "Broadcasts_review",
         "description": "Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Schedule and Send keep all their own checks. Not send-class: over MCP no mcp:send.",
@@ -3878,7 +3878,7 @@
         "x-required-scopes": ["broadcasts:read"]
       }
     },
-    "/broadcasts/{id}/schedule": {
+    "/broadcasts/{broadcastId}/schedule": {
       "post": {
         "operationId": "Broadcasts_schedule",
         "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
@@ -3998,7 +3998,7 @@
         "x-required-scopes": ["broadcasts:send"]
       }
     },
-    "/broadcasts/{id}/segment": {
+    "/broadcasts/{broadcastId}/segment": {
       "post": {
         "operationId": "Broadcasts_setSegment",
         "description": "Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.",
@@ -4118,7 +4118,7 @@
         "x-required-scopes": ["broadcasts:write"]
       }
     },
-    "/broadcasts/{id}/test-send": {
+    "/broadcasts/{broadcastId}/test-send": {
       "post": {
         "operationId": "Broadcasts_testSend",
         "description": "Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Email is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that made it and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).",
@@ -4261,7 +4261,7 @@
         "x-required-scopes": ["broadcasts:write"]
       }
     },
-    "/broadcasts/{id}/unarchive": {
+    "/broadcasts/{broadcastId}/unarchive": {
       "post": {
         "operationId": "Broadcasts_unarchive",
         "description": "Bring an archived broadcast back to the list, in the send state it had",
@@ -4368,7 +4368,7 @@
         "x-required-scopes": ["broadcasts:write"]
       }
     },
-    "/broadcasts/{id}/unschedule": {
+    "/broadcasts/{broadcastId}/unschedule": {
       "post": {
         "operationId": "Broadcasts_unschedule",
         "description": "Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
@@ -4679,7 +4679,7 @@
         }
       }
     },
-    "/captured-messages/{id}": {
+    "/captured-messages/{capturedMessageId}": {
       "get": {
         "operationId": "CapturedMessages_get",
         "description": "Read one Captured message in full: headers, HTML, text and links",
@@ -5092,13 +5092,13 @@
         "x-required-scopes": ["contacts:read"]
       }
     },
-    "/confirmations/{id}": {
+    "/confirmations/{confirmationId}": {
       "get": {
         "operationId": "Confirmations_get",
         "description": "Read a Confirmation by its id, the one a create answered",
         "parameters": [
           {
-            "name": "id",
+            "name": "confirmationId",
             "in": "path",
             "required": true,
             "description": "The id of the confirmation",
@@ -5423,13 +5423,13 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{id}": {
+    "/connections/{connectionId}": {
       "get": {
         "operationId": "Connections_get",
         "description": "Read a Connection's metadata.",
         "parameters": [
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -5529,7 +5529,7 @@
         "description": "Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.",
         "parameters": [
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -5640,7 +5640,7 @@
         "description": "Remove an unused Connection and its authorization.",
         "parameters": [
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -5730,13 +5730,13 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{id}/check": {
+    "/connections/{connectionId}/check": {
       "post": {
         "operationId": "Connections_check",
         "description": "Test saved account access without sending a message or changing settings.",
         "parameters": [
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -5833,13 +5833,13 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{id}/dependencies": {
+    "/connections/{connectionId}/dependencies": {
       "get": {
         "operationId": "Connections_dependencies",
         "description": "List uses that must be moved or removed before deleting the Connection.",
         "parameters": [
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -5935,13 +5935,13 @@
         "x-required-scopes": ["integrations:read"]
       }
     },
-    "/connections/{id}/order-events": {
+    "/connections/{connectionId}/order-events": {
       "get": {
         "operationId": "Connections_listStoreOrderEvents",
         "description": "Read a page of verified order deliveries for this Connection, newest first.",
         "parameters": [
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -6047,7 +6047,7 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{id}/order-events/{eventId}/retry": {
+    "/connections/{connectionId}/order-events/{orderEventId}/retry": {
       "post": {
         "operationId": "Connections_retryStoreOrderEvent",
         "description": "Requeue a store order delivery that exhausted its processing retries.",
@@ -6056,7 +6056,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -6065,7 +6065,7 @@
             }
           },
           {
-            "name": "eventId",
+            "name": "orderEventId",
             "in": "path",
             "required": true,
             "description": "The failed order delivery ID.",
@@ -6155,13 +6155,13 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{id}/order-import": {
+    "/connections/{connectionId}/order-import": {
       "get": {
         "operationId": "Connections_getOrderImport",
         "description": "Read the saved progress of this store's historical order import.",
         "parameters": [
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -6264,7 +6264,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -6361,13 +6361,13 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{id}/preview-customer-import": {
+    "/connections/{connectionId}/preview-customer-import": {
       "post": {
         "operationId": "Connections_previewCustomerImport",
         "description": "Preview the fields in a page from the connected store.",
         "parameters": [
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -6474,7 +6474,7 @@
         "x-required-scopes": ["integrations:write", "contacts:import"]
       }
     },
-    "/connections/{id}/revoke-oauth": {
+    "/connections/{connectionId}/revoke-oauth": {
       "post": {
         "operationId": "Connections_revokeOAuth",
         "description": "Revoke the Provider authorization for a Connection after releasing its live subscription.",
@@ -6483,7 +6483,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -6576,7 +6576,7 @@
         }
       }
     },
-    "/connections/{id}/run-customer-import": {
+    "/connections/{connectionId}/run-customer-import": {
       "post": {
         "operationId": "Connections_runCustomerImport",
         "description": "Import one page of customers using the saved configuration.",
@@ -6585,7 +6585,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -6692,13 +6692,13 @@
         "x-required-scopes": ["integrations:write", "contacts:import"]
       }
     },
-    "/connections/{id}/sender-options": {
+    "/connections/{connectionId}/sender-options": {
       "post": {
         "operationId": "Connections_senderOptions",
         "description": "Read the sender choices authorized for this Connection and the selected use settings.",
         "parameters": [
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -6805,7 +6805,7 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{id}/set-customer-import": {
+    "/connections/{connectionId}/set-customer-import": {
       "post": {
         "operationId": "Connections_setCustomerImport",
         "description": "Save the import mode and the fields selected for manual import.",
@@ -6814,7 +6814,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -6914,7 +6914,7 @@
         "x-required-scopes": ["integrations:write", "contacts:import"]
       }
     },
-    "/connections/{id}/set-order-subscription": {
+    "/connections/{connectionId}/set-order-subscription": {
       "post": {
         "operationId": "Connections_setOrderSubscription",
         "description": "Register or release this Connection's live paid order subscription.",
@@ -6923,7 +6923,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -7030,7 +7030,7 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{id}/set-pause": {
+    "/connections/{connectionId}/set-pause": {
       "post": {
         "operationId": "Connections_setPause",
         "description": "Pause or resume all attached uses.",
@@ -7039,7 +7039,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "id",
+            "name": "connectionId",
             "in": "path",
             "required": true,
             "description": "The Connection ID.",
@@ -7698,6 +7698,312 @@
         "x-effect": "read",
         "x-required-permissions": ["contacts:erase"],
         "x-required-scopes": ["contacts:export"]
+      }
+    },
+    "/contacts/{contactId}": {
+      "get": {
+        "operationId": "Contacts_get",
+        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ContactResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Contacts"],
+        "x-required-scopes": ["contacts:read"]
+      },
+      "patch": {
+        "operationId": "Contacts_update",
+        "description": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ContactResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Contacts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContactInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["contacts:write"]
+      },
+      "delete": {
+        "operationId": "Contacts_delete",
+        "description": "Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Requires the contacts:erase scope.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ContactResourceKey"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Contacts"],
+        "x-effect": "remove",
+        "x-required-scopes": ["contacts:erase"]
       }
     },
     "/contacts/{contactId}/confirmation-requests": {
@@ -8412,312 +8718,6 @@
         "x-required-scopes": ["contacts:write"]
       }
     },
-    "/contacts/{id}": {
-      "get": {
-        "operationId": "Contacts_get",
-        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ContactResourceKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ContactResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Contacts"],
-        "x-required-scopes": ["contacts:read"]
-      },
-      "patch": {
-        "operationId": "Contacts_update",
-        "description": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ContactResourceKey"
-          },
-          {
-            "$ref": "#/components/parameters/IfMatch"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ContactResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Contacts"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/merge-patch+json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateContactInput"
-              }
-            }
-          }
-        },
-        "x-effect": "change",
-        "x-required-scopes": ["contacts:write"]
-      },
-      "delete": {
-        "operationId": "Contacts_delete",
-        "description": "Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Requires the contacts:erase scope.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ContactResourceKey"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "A `204` that declares the API's headers",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Contacts"],
-        "x-effect": "remove",
-        "x-required-scopes": ["contacts:erase"]
-      }
-    },
     "/custom-fields": {
       "get": {
         "operationId": "CustomFields_list",
@@ -8838,13 +8838,13 @@
         }
       }
     },
-    "/custom-fields/{id}": {
+    "/custom-fields/{customFieldId}": {
       "get": {
         "operationId": "CustomFields_get",
         "description": "Get a custom field by ID. The answer's `ETag` is its Revision",
         "parameters": [
           {
-            "name": "id",
+            "name": "customFieldId",
             "in": "path",
             "required": true,
             "description": "The id of the custom field",
@@ -8951,7 +8951,7 @@
         "description": "Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).",
         "parameters": [
           {
-            "name": "id",
+            "name": "customFieldId",
             "in": "path",
             "required": true,
             "description": "The id of the custom field",
@@ -9068,13 +9068,13 @@
         "x-required-scopes": ["custom_fields:write"]
       }
     },
-    "/custom-fields/{id}/unread-count": {
+    "/custom-fields/{customFieldId}/unread-count": {
       "get": {
         "operationId": "CustomFields_unreadCount",
         "description": "Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.",
         "parameters": [
           {
-            "name": "id",
+            "name": "customFieldId",
             "in": "path",
             "required": true,
             "description": "The id of the custom field",
@@ -9286,7 +9286,7 @@
     "/emails": {
       "post": {
         "operationId": "Emails_send",
-        "description": "Send a transactional email and answer `202` with the Message once the send is made, not\nqueued: the answer holds the delivery the provider's answer gave, and `GET /messages/{id}`\nreads it again as it moves. The referenced Template's current\ncontent is rendered with the supplied variables at send time. Respects the workspace\nSuppression list (a suppressed destination answers a Message with status `skipped` and\n`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries no\nsending source.\n\nSupply an `Idempotency-Key` to make retries safe: a repeated key answers with the Message\nthe first request made (its recorded answer, or its current state when the answer was lost\nafter the send) and sends no second email, a key whose first request is still in flight\nreturns `409`, and a key repeated with a different body returns `422`. A request without a\nkey sends each time.\n\nA provider that did not take the message answers `503`: nothing was sent and the send is not\nqueued, so send it again; the key is freed for that retry.",
+        "description": "Send a transactional email and answer `202` with the Message once the send is made, not\nqueued: the answer holds the delivery the provider's answer gave, and `GET /messages/{messageId}`\nreads it again as it moves. The referenced Template's current\ncontent is rendered with the supplied variables at send time. Respects the workspace\nSuppression list (a suppressed destination answers a Message with status `skipped` and\n`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries no\nsending source.\n\nSupply an `Idempotency-Key` to make retries safe: a repeated key answers with the Message\nthe first request made (its recorded answer, or its current state when the answer was lost\nafter the send) and sends no second email, a key whose first request is still in flight\nreturns `409`, and a key repeated with a different body returns `422`. A request without a\nkey sends each time.\n\nA provider that did not take the message answers `503`: nothing was sent and the send is not\nqueued, so send it again; the key is freed for that retry.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -9820,13 +9820,13 @@
         "x-required-scopes": ["contacts:read"]
       }
     },
-    "/engagement-tracking-consents/{id}": {
+    "/engagement-tracking-consents/{engagementTrackingConsentId}": {
       "get": {
         "operationId": "EngagementTracking_get",
         "description": "Read an Engagement tracking consent by its id, the one a create answered",
         "parameters": [
           {
-            "name": "id",
+            "name": "engagementTrackingConsentId",
             "in": "path",
             "required": true,
             "description": "The id of the engagement tracking consent",
@@ -10391,7 +10391,7 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/integrations/{id}": {
+    "/integrations/{integrationId}": {
       "get": {
         "operationId": "Integrations_get",
         "description": "Get an integration by ID, deleted or not",
@@ -10697,7 +10697,7 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/integrations/{id}/regenerate-key": {
+    "/integrations/{integrationId}/regenerate-key": {
       "post": {
         "operationId": "Integrations_regenerateKey",
         "description": "Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.",
@@ -10807,7 +10807,7 @@
         }
       }
     },
-    "/messages/{id}": {
+    "/messages/{messageId}": {
       "get": {
         "operationId": "Messages_get",
         "description": "Read one Message with its current delivery state. A Message of another Workspace answers 404.",
@@ -11341,7 +11341,7 @@
         "x-required-scopes": ["automations:write"]
       }
     },
-    "/rules/{id}": {
+    "/rules/{ruleId}": {
       "get": {
         "operationId": "Rules_get",
         "description": "Get a resource by ID. The answer's `ETag` is its Revision",
@@ -11647,7 +11647,7 @@
         "x-required-scopes": ["automations:write"]
       }
     },
-    "/rules/{id}/deactivate": {
+    "/rules/{ruleId}/deactivate": {
       "post": {
         "operationId": "Rules_deactivate",
         "description": "Deactivate a Rule: it stops firing. Needs the automations:write scope.",
@@ -11754,7 +11754,7 @@
         "x-required-scopes": ["automations:write"]
       }
     },
-    "/rules/{id}/dry-run": {
+    "/rules/{ruleId}/dry-run": {
       "post": {
         "operationId": "Rules_dryRun",
         "description": "Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope.",
@@ -11861,7 +11861,133 @@
         "x-required-scopes": ["automations:read"]
       }
     },
-    "/rules/{id}/publish": {
+    "/rules/{ruleId}/firings": {
+      "get": {
+        "operationId": "RuleFirings_list",
+        "description": "List a Rule's Firings, newest first. Needs the automations:read scope.",
+        "parameters": [
+          {
+            "name": "ruleId",
+            "in": "path",
+            "required": true,
+            "description": "The id of the Rule whose Firings are listed",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleFiringList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Rules"],
+        "x-required-scopes": ["automations:read"]
+      }
+    },
+    "/rules/{ruleId}/publish": {
       "post": {
         "operationId": "Rules_publish",
         "description": "Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope.",
@@ -11971,7 +12097,7 @@
         "x-required-scopes": ["automations:publish"]
       }
     },
-    "/rules/{id}/revert": {
+    "/rules/{ruleId}/revert": {
       "post": {
         "operationId": "Rules_revert",
         "description": "Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope.",
@@ -12081,7 +12207,7 @@
         "x-required-scopes": ["automations:write"]
       }
     },
-    "/rules/{id}/review": {
+    "/rules/{ruleId}/review": {
       "get": {
         "operationId": "Rules_review",
         "description": "Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, the host of every HTTP Action URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope.",
@@ -12127,132 +12253,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RuleDraftReview"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Rules"],
-        "x-required-scopes": ["automations:read"]
-      }
-    },
-    "/rules/{ruleId}/firings": {
-      "get": {
-        "operationId": "RuleFirings_list",
-        "description": "List a Rule's Firings, newest first. Needs the automations:read scope.",
-        "parameters": [
-          {
-            "name": "ruleId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the Rule whose Firings are listed",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 25
-            },
-            "explode": false
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RuleFiringList"
                 }
               }
             }
@@ -12645,7 +12645,7 @@
         "x-required-scopes": ["segments:read"]
       }
     },
-    "/segments/{id}": {
+    "/segments/{segmentId}": {
       "get": {
         "operationId": "Segments_get",
         "description": "Get a resource by ID. The answer's `ETag` is its Revision",
@@ -12863,7 +12863,7 @@
         "x-required-scopes": ["segments:write"]
       }
     },
-    "/segments/{id}/archive": {
+    "/segments/{segmentId}/archive": {
       "post": {
         "operationId": "Segments_archive",
         "description": "Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.",
@@ -12970,7 +12970,7 @@
         "x-required-scopes": ["segments:write"]
       }
     },
-    "/segments/{id}/unarchive": {
+    "/segments/{segmentId}/unarchive": {
       "post": {
         "operationId": "Segments_unarchive",
         "description": "Restore an archived resource",
@@ -13765,7 +13765,13 @@
         "description": "Get a resource by ID",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SendingDomainResourceKey"
+            "name": "sendingDomainId",
+            "in": "path",
+            "required": true,
+            "description": "The Sending domain ID.",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
           }
         ],
         "responses": {
@@ -13859,7 +13865,13 @@
         "description": "Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision, so the update names none and the answer carries no `ETag`",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SendingDomainResourceKey"
+            "name": "sendingDomainId",
+            "in": "path",
+            "required": true,
+            "description": "The Sending domain ID.",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
           }
         ],
         "responses": {
@@ -13964,7 +13976,13 @@
         "description": "Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SendingDomainResourceKey"
+            "name": "sendingDomainId",
+            "in": "path",
+            "required": true,
+            "description": "The Sending domain ID.",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
           }
         ],
         "responses": {
@@ -14057,7 +14075,13 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "$ref": "#/components/parameters/SendingDomainResourceKey"
+            "name": "sendingDomainId",
+            "in": "path",
+            "required": true,
+            "description": "The Sending domain ID.",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
           }
         ],
         "responses": {
@@ -14377,13 +14401,13 @@
         "x-required-scopes": ["contacts:read"]
       }
     },
-    "/suppressions/{id}": {
+    "/suppressions/{suppressionId}": {
       "get": {
         "operationId": "Suppressions_get",
         "description": "Read a Suppression that stands by its id, the one a create answered",
         "parameters": [
           {
-            "name": "id",
+            "name": "suppressionId",
             "in": "path",
             "required": true,
             "description": "The id of the suppression",
@@ -14596,13 +14620,13 @@
         "x-required-scopes": ["contacts:read"]
       }
     },
-    "/tags/{id}": {
+    "/tags/{tagId}": {
       "delete": {
         "operationId": "Tags_delete",
         "description": "Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users.",
         "parameters": [
           {
-            "name": "id",
+            "name": "tagId",
             "in": "path",
             "required": true,
             "description": "The id of the tag",
@@ -14931,7 +14955,7 @@
         "x-required-scopes": ["templates:write"]
       }
     },
-    "/templates/{id}": {
+    "/templates/{templateId}": {
       "get": {
         "operationId": "Templates_get",
         "description": "Get a resource by ID. The answer's `ETag` is its Revision",
@@ -15476,7 +15500,7 @@
         "x-required-scopes": ["topics:write"]
       }
     },
-    "/topics/{id}": {
+    "/topics/{topicId}": {
       "get": {
         "operationId": "Topics_get",
         "description": "Get a resource by ID. The answer's `ETag` is its Revision",
@@ -15694,7 +15718,7 @@
         "x-required-scopes": ["topics:write"]
       }
     },
-    "/topics/{id}/archive": {
+    "/topics/{topicId}/archive": {
       "post": {
         "operationId": "Topics_archive",
         "description": "Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.",
@@ -15801,7 +15825,7 @@
         "x-required-scopes": ["topics:write"]
       }
     },
-    "/topics/{id}/unarchive": {
+    "/topics/{topicId}/unarchive": {
       "post": {
         "operationId": "Topics_unarchive",
         "description": "Restore an archived resource",
@@ -16112,13 +16136,13 @@
         "x-required-scopes": ["tracking_domains:write"]
       }
     },
-    "/tracking-domains/{id}": {
+    "/tracking-domains/{trackingDomainId}": {
       "get": {
         "operationId": "TrackingDomains_get",
         "description": "Read a Tracking domain of the Workspace, with the records to publish",
         "parameters": [
           {
-            "name": "id",
+            "name": "trackingDomainId",
             "in": "path",
             "required": true,
             "description": "The id of the Tracking domain",
@@ -16218,7 +16242,7 @@
         "description": "Remove a Tracking domain by its role. The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.",
         "parameters": [
           {
-            "name": "id",
+            "name": "trackingDomainId",
             "in": "path",
             "required": true,
             "description": "The id of the Tracking domain to remove",
@@ -16311,7 +16335,7 @@
         }
       }
     },
-    "/tracking-domains/{id}/verify": {
+    "/tracking-domains/{trackingDomainId}/verify": {
       "post": {
         "operationId": "TrackingDomains_verify",
         "description": "Check the host now and answer once the check is done: the Tracking domain as it left it. A replacement that reaches `serving` becomes current. Verification is never set by the caller.",
@@ -16320,7 +16344,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "id",
+            "name": "trackingDomainId",
             "in": "path",
             "required": true,
             "description": "The id of the Tracking domain to check",
@@ -16756,13 +16780,13 @@
         }
       }
     },
-    "/unsubscribes/{id}": {
+    "/unsubscribes/{unsubscribeId}": {
       "get": {
         "operationId": "Unsubscribes_get",
         "description": "Read an Unsubscribe by its id, the one a create answered",
         "parameters": [
           {
-            "name": "id",
+            "name": "unsubscribeId",
             "in": "path",
             "required": true,
             "description": "The id of the unsubscribe",
@@ -17094,7 +17118,7 @@
         "x-required-scopes": ["webhooks:write"]
       }
     },
-    "/webhooks/{id}": {
+    "/webhooks/{webhookId}": {
       "get": {
         "operationId": "Webhooks_get",
         "description": "Get a resource by ID. The answer's `ETag` is its Revision",
@@ -17400,7 +17424,7 @@
         "x-required-scopes": ["webhooks:write"]
       }
     },
-    "/webhooks/{id}/regenerate-secret": {
+    "/webhooks/{webhookId}/regenerate-secret": {
       "post": {
         "operationId": "Webhooks_regenerateSecret",
         "description": "Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.",
@@ -17507,7 +17531,7 @@
         "x-required-scopes": ["webhooks:regenerate"]
       }
     },
-    "/webhooks/{id}/test": {
+    "/webhooks/{webhookId}/test": {
       "post": {
         "operationId": "Webhooks_test",
         "description": "Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.",
@@ -18009,7 +18033,7 @@
         "explode": false
       },
       "AutomationResourceKey": {
-        "name": "id",
+        "name": "automationId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -18028,7 +18052,7 @@
         "explode": false
       },
       "BroadcastSummaryKey": {
-        "name": "id",
+        "name": "broadcastId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -18057,7 +18081,7 @@
         "explode": false
       },
       "CapturedMessageResourceKey": {
-        "name": "id",
+        "name": "capturedMessageId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -18066,7 +18090,7 @@
         }
       },
       "ContactResourceKey": {
-        "name": "id",
+        "name": "contactId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -18095,7 +18119,7 @@
         }
       },
       "IntegrationResourceKey": {
-        "name": "id",
+        "name": "integrationId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -18104,7 +18128,7 @@
         }
       },
       "MessageResourceKey": {
-        "name": "id",
+        "name": "messageId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -18113,7 +18137,7 @@
         }
       },
       "RuleResourceKey": {
-        "name": "id",
+        "name": "ruleId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -18122,16 +18146,7 @@
         }
       },
       "SegmentResourceKey": {
-        "name": "id",
-        "in": "path",
-        "required": true,
-        "description": "Unique identifier",
-        "schema": {
-          "$ref": "#/components/schemas/EntityId"
-        }
-      },
-      "SendingDomainResourceKey": {
-        "name": "sendingDomainId",
+        "name": "segmentId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -18140,7 +18155,7 @@
         }
       },
       "TemplateResourceKey": {
-        "name": "id",
+        "name": "templateId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -18161,7 +18176,7 @@
         }
       },
       "TopicResourceKey": {
-        "name": "id",
+        "name": "topicId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -18170,7 +18185,7 @@
         }
       },
       "WebhookResourceKey": {
-        "name": "id",
+        "name": "webhookId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -24087,7 +24102,7 @@
             "telegram": "#/components/schemas/TelegramBroadcastResource"
           }
         },
-        "description": "A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{id}`, and its `content` is its Channel's"
+        "description": "A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{broadcastId}`, and its `content` is its Channel's"
       },
       "BroadcastReview": {
         "type": "object",
@@ -24367,7 +24382,7 @@
             "description": "The delivery figures every Channel reports; the report adds the rest"
           }
         },
-        "description": "A broadcast of any Channel, as the list, its shared read and every operation every Channel shares\nanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without\nits content, which `GET /broadcasts/{id}` answers.",
+        "description": "A broadcast of any Channel, as the list, its shared read and every operation every Channel shares\nanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without\nits content, which `GET /broadcasts/{broadcastId}` answers.",
         "examples": [
           {
             "id": "bc_01HZX3K8M2Q7V4N9P5R6T1WYAB",
@@ -37826,7 +37841,7 @@
             "description": "When the provider first reported the message bounced"
           }
         },
-        "description": "One email the Workspace sent or tried to send: the record of a transactional send, which\n`POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the delivery\ndoes: `pending`, then `sent`, then `delivered` or `bounced`.",
+        "description": "One email the Workspace sent or tried to send: the record of a transactional send, which\n`POST /emails` answers and `GET /messages/{messageId}` reads again. Its `deliveryState` moves as the delivery\ndoes: `pending`, then `sent`, then `delivered` or `bounced`.",
         "examples": [
           {
             "id": "8101",

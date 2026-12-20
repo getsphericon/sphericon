@@ -16,7 +16,7 @@ module Sphericon
         end
 
         # Gets an item from the Sphericon::Generated.sendingDomains.item collection
-        # @param sending_domain_id Unique identifier
+        # @param sending_domain_id The Sending domain ID.
         # @return a with_sending_domain_item_request_builder
         def by_sending_domain_id(sending_domain_id)
           raise StandardError, "sending_domain_id cannot be null" if sending_domain_id.nil?

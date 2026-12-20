@@ -13,7 +13,7 @@ import com.sphericon.generated.models.CreateSuppressionInput;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.SuppressionList;
 import com.sphericon.generated.models.SuppressionResource;
-import com.sphericon.generated.suppressions.item.SuppressionsItemRequestBuilder;
+import com.sphericon.generated.suppressions.item.WithSuppressionItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,15 +25,15 @@ import java.util.Objects;
 public class SuppressionsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.suppressions.item collection
-     * @param id The id of the suppression
-     * @return a {@link SuppressionsItemRequestBuilder}
+     * @param suppressionId The id of the suppression
+     * @return a {@link WithSuppressionItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public SuppressionsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithSuppressionItemRequestBuilder bySuppressionId(@jakarta.annotation.Nonnull final String suppressionId) {
+        Objects.requireNonNull(suppressionId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new SuppressionsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("suppressionId", suppressionId);
+        return new WithSuppressionItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link SuppressionsRequestBuilder} and sets the default values.

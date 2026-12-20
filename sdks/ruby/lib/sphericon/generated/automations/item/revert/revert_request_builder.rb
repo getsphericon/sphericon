@@ -8,14 +8,14 @@ module Sphericon
     module Automations
       module Item
         module Revert
-          # Builds and executes requests for operations under #automations#{automation-id}#revert
+          # Builds and executes requests for operations under #automations#{automationId}#revert
           class RevertRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new RevertRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/automations/{automation%2Did}/revert")
+              super(path_parameters, request_adapter, "{+baseurl}/automations/{automationId}/revert")
             end
 
             # Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.

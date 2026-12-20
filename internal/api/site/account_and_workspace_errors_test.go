@@ -30,7 +30,7 @@ func TestSiteContactsReadTheCustomFieldsTheAPIWrites(t *testing.T) {
 	// test writes: the external API's update is the write the site API's read is compared before and after: the new value
 	_, err = api.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": []byte(`"platinum"`)}),
-	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(idStr(fixtures.ContactLiamID)), IfMatch: testhelper.ETag(int64(res.Revision))})
+	}, externalapi.ContactsUpdateParams{ContactId: externalapi.EntityId(idStr(fixtures.ContactLiamID)), IfMatch: testhelper.ETag(int64(res.Revision))})
 	require.NoError(t, err)
 	upd, err := c.SiteContactsGet(ctx, params)
 	require.NoError(t, err)

@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class DeactivateRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /rules/{-id}/deactivate
+    Builds and executes requests for operations under /rules/{ruleId}/deactivate
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class DeactivateRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/rules/{%2Did}/deactivate", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/rules/{ruleId}/deactivate", path_parameters)
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RuleResource]:
         """

@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/skipped-entries
+ * Builds and executes requests for operations under /automations/{automationId}/skipped-entries
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SkippedEntriesRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class SkippedEntriesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SkippedEntriesRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/skipped-entries{?contactId,cursor,limit}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/skipped-entries{?contactId,cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link SkippedEntriesRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class SkippedEntriesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SkippedEntriesRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/skipped-entries{?contactId,cursor,limit}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/skipped-entries{?contactId,cursor,limit}", rawUrl);
     }
     /**
      * List an automation&apos;s skipped entries, newest first: the entries its entry checks refused, eachwith its reason. Needs the automations:read scope.

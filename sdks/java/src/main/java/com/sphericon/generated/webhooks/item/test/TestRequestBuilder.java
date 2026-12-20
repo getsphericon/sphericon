@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /webhooks/{id}/test
+ * Builds and executes requests for operations under /webhooks/{webhookId}/test
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class TestRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class TestRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TestRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/webhooks/{id}/test", pathParameters);
+        super(requestAdapter, "{+baseurl}/webhooks/{webhookId}/test", pathParameters);
     }
     /**
      * Instantiates a new {@link TestRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class TestRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TestRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/webhooks/{id}/test", rawUrl);
+        super(requestAdapter, "{+baseurl}/webhooks/{webhookId}/test", rawUrl);
     }
     /**
      * Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope.

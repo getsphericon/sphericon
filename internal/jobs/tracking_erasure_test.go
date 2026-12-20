@@ -37,7 +37,7 @@ func eraseIn(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64
 	t.Helper()
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsErase))
 	// test writes: the Erasure of the Contact through /api is the operation under test in every caller: no click, queued job or Event may name its number or user afterwards
-	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](contactID)}))
+	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](contactID)}))
 }
 
 // queuedNaming is the queued jobs whose args name destination: the event jobs whose event names it

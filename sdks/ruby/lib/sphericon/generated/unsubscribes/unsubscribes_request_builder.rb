@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/unsubscribes_item_request_builder"
+require_relative "./item/with_unsubscribe_item_request_builder"
 require_relative "./lift/lift_request_builder"
 
 module Sphericon
@@ -16,14 +16,14 @@ module Sphericon
         end
 
         # Gets an item from the Sphericon::Generated.unsubscribes.item collection
-        # @param id The id of the unsubscribe
-        # @return a unsubscribes_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param unsubscribe_id The id of the unsubscribe
+        # @return a with_unsubscribe_item_request_builder
+        def by_unsubscribe_id(unsubscribe_id)
+          raise StandardError, "unsubscribe_id cannot be null" if unsubscribe_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Unsubscribes::Item::UnsubscribesItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["unsubscribeId"] = unsubscribe_id
+          Sphericon::Generated::Unsubscribes::Item::WithUnsubscribeItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new UnsubscribesRequestBuilder and sets the default values.

@@ -56,7 +56,7 @@ func TestExternalAutomationKeepsABranchesTree(t *testing.T) {
 		]}],
 		"otherwise":{"id":"`+otherwiseID+`","steps":[{"type":"wait","seconds":5}]}}`)
 	require.NoError(t, err)
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
 	require.NoError(t, err)
 
 	steps := got.Response.Draft.Value.Steps.Steps
@@ -232,7 +232,7 @@ func publishBranch(t *testing.T, env *testhelper.TestEnv, doc string) error {
 	a, err := saveBranch(t, c, doc)
 	require.NoError(t, err)
 	// test writes: publishing the branch Automation through /api is the operation under test: both callers assert the refusal (or its absence) for the missing unknown path
-	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: a.ID, IfMatch: testhelper.ETag(env.AutomationRevision(t.Context(), t, testhelper.Key(a.ID)))})
+	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationId: a.ID, IfMatch: testhelper.ETag(env.AutomationRevision(t.Context(), t, testhelper.Key(a.ID)))})
 	return err
 }
 

@@ -36,7 +36,7 @@ func (h *Handlers) SkippedEntriesList(ctx context.Context, params externalapi.Sk
 }
 
 func (h *Handlers) AutomationPathPreviewsPreview(ctx context.Context, req *externalapi.PathPreviewInput, params externalapi.AutomationPathPreviewsPreviewParams) (*externalapi.PathPreviewResult, error) {
-	result, err := h.Automations.PathPreview(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), resources.PreviewAutomation(inputs, req))
+	result, err := h.Automations.PathPreview(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationId), resources.PreviewAutomation(inputs, req))
 	if err != nil {
 		return nil, err
 	}

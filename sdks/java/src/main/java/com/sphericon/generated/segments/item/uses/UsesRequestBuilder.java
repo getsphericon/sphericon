@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /segments/{-id}/uses
+ * Builds and executes requests for operations under /segments/{segmentId}/uses
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class UsesRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class UsesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public UsesRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments/{%2Did}/uses", pathParameters);
+        super(requestAdapter, "{+baseurl}/segments/{segmentId}/uses", pathParameters);
     }
     /**
      * Instantiates a new {@link UsesRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class UsesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public UsesRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments/{%2Did}/uses", rawUrl);
+        super(requestAdapter, "{+baseurl}/segments/{segmentId}/uses", rawUrl);
     }
     /**
      * List where a segment is used: the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs the segments:read scope.

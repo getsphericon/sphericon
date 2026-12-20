@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 class VersionsRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /segments/{-id}/versions
+    Builds and executes requests for operations under /segments/{segmentId}/versions
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -29,7 +29,7 @@ class VersionsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/segments/{%2Did}/versions{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/segments/{segmentId}/versions{?cursor,limit}", path_parameters)
     
     def by_number(self,number: int) -> WithNumberItemRequestBuilder:
         """

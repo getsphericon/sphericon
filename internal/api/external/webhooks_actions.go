@@ -12,7 +12,7 @@ import (
 // WebhooksRegenerateSecret replaces the endpoint's signing secret. The new secret is
 // not part of the response: the external API never returns it.
 func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params externalapi.WebhooksRegenerateSecretParams) (*externalapi.WebhooksGetOKHeaders, error) {
-	e, err := h.Webhooks.RegenerateSecret(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	e, err := h.Webhooks.RegenerateSecret(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.WebhookId))
 	if err != nil {
 		return nil, err
 	}
@@ -29,7 +29,7 @@ func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params external
 func (h *Handlers) WebhooksTest(ctx context.Context, req *externalapi.TestWebhookInput, params externalapi.WebhooksTestParams) (*externalapi.WebhookTestResult, error) {
 	in := inputs.WebhookTest(req)
 	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
-	res, err := h.Webhooks.TestSend(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
+	res, err := h.Webhooks.TestSend(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.WebhookId), in)
 	if err != nil {
 		return nil, err
 	}

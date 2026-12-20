@@ -77,7 +77,7 @@ function TitleForm({ item }: { item: StaffSignupItemResource }) {
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: typeof form.state.values) {
-    await mutation.mutateAsync({ path: { id: item.id }, body })
+    await mutation.mutateAsync({ path: { signupItemId: item.id }, body })
   }
 
   return (
@@ -128,7 +128,7 @@ function DeleteItem({ item }: { item: StaffSignupItemResource }) {
           description: t(($) => $.console.signupItem.deleteDescription),
           confirmLabel: t(($) => $.console.signupItem.delete),
           typedName: item.key,
-          onConfirm: () => mutation.mutate({ path: { id: item.id } }),
+          onConfirm: () => mutation.mutate({ path: { signupItemId: item.id } }),
         })
       }
     >
@@ -153,7 +153,7 @@ function VersionHistory({ itemId }: { itemId: string }) {
 
 function VersionTable({ itemId }: { itemId: string }) {
   const { t } = useTranslation()
-  const options = staffSignupItemsListVersionsOptions({ path: { id: itemId } })
+  const options = staffSignupItemsListVersionsOptions({ path: { signupItemId: itemId } })
   const versions = useSuspenseQuery(options).data.items
   return (
     <DataTable
@@ -196,7 +196,7 @@ function MailingsSwitch({ item }: { item: StaffSignupItemResource }) {
         disabled={mutation.isPending}
         onChange={(event) =>
           mutation.mutate({
-            path: { id: item.id },
+            path: { signupItemId: item.id },
             body: { mailingsConsent: event.currentTarget.checked },
           })
         }
@@ -228,7 +228,7 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
     onDone: (updated) => form.reset({ draft: updated.draft }),
   })
   async function save(body: typeof form.state.values) {
-    await mutation.mutateAsync({ path: { id: item.id }, body })
+    await mutation.mutateAsync({ path: { signupItemId: item.id }, body })
   }
   const markdown = useSelector(form.store, (state) => state.values.draft)
   // isDirty stays once the text changed, even when it is typed back; this follows the values.
@@ -293,7 +293,7 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
     onDone: () => form.reset(),
   })
   async function save(body: typeof form.state.values) {
-    await mutation.mutateAsync({ path: { id: item.id }, body })
+    await mutation.mutateAsync({ path: { signupItemId: item.id }, body })
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>
@@ -346,7 +346,7 @@ export function ConsoleSignupItemPage() {
 function ConsoleSignupItem() {
   const { t } = useTranslation()
   const { itemId } = consoleSignupItemRoute.useParams()
-  const item = useSuspenseQuery(staffSignupItemsGetOptions({ path: { id: itemId } })).data
+  const item = useSuspenseQuery(staffSignupItemsGetOptions({ path: { signupItemId: itemId } })).data
   const deleted = item.discardedAt !== undefined
   const canEdit = useStaffAccess()(StaffPermission.SIGNUP_ITEMS_WRITE) && !deleted
   // An item is said by its own kind ("Notice"), as a Broadcast is by its Channel.

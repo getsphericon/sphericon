@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /contacts/{contact-id}/tags/{tagId}
+ * Builds and executes requests for operations under /contacts/{contactId}/tags/{tagId}
 */
 class WithTagItemRequestBuilder extends BaseRequestBuilder 
 {
@@ -21,7 +21,7 @@ class WithTagItemRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contact%2Did}/tags/{tagId}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contactId}/tags/{tagId}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

@@ -20,7 +20,7 @@ func TestTheAutomationReportCarriesItsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CartwheelID, apitokens.ScopeAutomationsRead))
 
-	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationCartwheelCartID)})
+	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: entityIDString(fixtures.AutomationCartwheelCartID)})
 
 	require.NoError(t, err)
 	assert.EqualValues(t, 2000, report.Revenue.Amount)
@@ -38,7 +38,7 @@ func TestTheAutomationReportCarriesItsRevenuePerRecipient(t *testing.T) {
 func TestADefaultsWithdrawalTakesACreditedTextOutOfTheAutomationReportsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CartwheelID, apitokens.ScopeAutomationsRead))
-	params := externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationCartwheelCartTwoOrdersID)}
+	params := externalapi.AutomationsReportParams{AutomationId: entityIDString(fixtures.AutomationCartwheelCartTwoOrdersID)}
 	before, err := c.AutomationsReport(t.Context(), params)
 	require.NoError(t, err)
 	require.EqualValues(t, 4, before.RevenuePerRecipient.TrackedMessages, "all four texts are tracked before the withdrawal")

@@ -13,7 +13,7 @@ namespace Sphericon;
 @example(automationExample)
 model AutomationResource {
   /** Unique identifier */
-  @key
+  @key("automationId")
   id: EntityId;
 
   /** Automation name */
@@ -179,7 +179,7 @@ const automationExample: AutomationResource = #{
   updatedAt: "2026-03-14T09:30:00Z",
 };
 
-@route("/automations/{id}/path-preview")
+@route("/automations/{automationId}/path-preview")
 @tag("Automations")
 namespace AutomationPathPreviews {
   /** Preview one Contact's path through a draft or live Automation without running it. */
@@ -189,7 +189,7 @@ namespace AutomationPathPreviews {
   @mcp(#{ name: "automations_path_preview" })
   op preview(
     /** The Automation whose version to preview. */
-    @path id: EntityId,
+    @path automationId: EntityId,
 
     @body input: PathPreviewInput,
   ): RateLimited<PathPreviewResult> | ApiProblem;

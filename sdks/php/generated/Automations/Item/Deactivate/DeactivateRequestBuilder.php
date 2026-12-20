@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\AutomationResource;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/deactivate
+ * Builds and executes requests for operations under /automations/{automationId}/deactivate
 */
 class DeactivateRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class DeactivateRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/deactivate');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automationId}/deactivate');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

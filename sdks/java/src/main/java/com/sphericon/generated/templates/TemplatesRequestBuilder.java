@@ -14,7 +14,7 @@ import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.TemplateList;
 import com.sphericon.generated.models.TemplatePurpose;
 import com.sphericon.generated.models.TemplateResource;
-import com.sphericon.generated.templates.item.TemplatesItemRequestBuilder;
+import com.sphericon.generated.templates.item.WithTemplateItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,15 +26,15 @@ import java.util.Objects;
 public class TemplatesRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.templates.item collection
-     * @param id Unique identifier
-     * @return a {@link TemplatesItemRequestBuilder}
+     * @param templateId Unique identifier
+     * @return a {@link WithTemplateItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public TemplatesItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithTemplateItemRequestBuilder byTemplateId(@jakarta.annotation.Nonnull final String templateId) {
+        Objects.requireNonNull(templateId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new TemplatesItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("templateId", templateId);
+        return new WithTemplateItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link TemplatesRequestBuilder} and sets the default values.

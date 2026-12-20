@@ -9,7 +9,7 @@ module Sphericon
     module Contacts
       module Item
         module Tags
-          # Builds and executes requests for operations under #contacts#{contact-id}#tags
+          # Builds and executes requests for operations under #contacts#{contactId}#tags
           class TagsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Gets an item from the Sphericon::Generated.contacts.item.tags.item collection
             # @param tag_id The id of the tag to remove from the contact
@@ -27,7 +27,7 @@ module Sphericon
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/contacts/{contact%2Did}/tags{?cursor,limit}")
+              super(path_parameters, request_adapter, "{+baseurl}/contacts/{contactId}/tags{?cursor,limit}")
             end
 
             # List the tags a contact has

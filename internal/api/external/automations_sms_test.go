@@ -40,10 +40,10 @@ func TestExternalAnSMSStepIsPublishedAndKeepsItsIntegrationInUse(t *testing.T) {
 	assert.Equal(t, externalapi.EntityId(twilio), step.IntegrationId.Value)
 	assert.True(t, step.LinkTracking, "links are tracked unless the step turns it off")
 
-	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: a.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(a.Response.ID)))})
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: a.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(a.Response.ID)))})
 	require.NoError(t, err)
 
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: externalapi.EntityId(twilio)})
+	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: externalapi.EntityId(twilio)})
 	users := usersOfRefusal(t, err)
 	cart := lo.Map(automationUsers(users, testhelper.Key(a.Response.ID)), func(u externalapi.UsedBy, _ int) string { return u.Name })
 	assert.Equal(t, []string{"Cart reminder"}, cart, "the live SMS step sends through it")
@@ -66,6 +66,6 @@ func TestExternalAnSMSStepWithNoTextIsRefusedAtPublish(t *testing.T) {
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: a.Response.ID, IfMatch: testhelper.ETag(int64(a.Response.Revision))})
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: a.Response.ID, IfMatch: testhelper.ETag(int64(a.Response.Revision))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }

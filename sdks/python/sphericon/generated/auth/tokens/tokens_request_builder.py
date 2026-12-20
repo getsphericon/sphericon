@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from ...models.create_api_token_response import CreateApiTokenResponse
     from ...models.problem_details import ProblemDetails
     from .bootstrap.bootstrap_request_builder import BootstrapRequestBuilder
-    from .item.tokens_item_request_builder import TokensItemRequestBuilder
+    from .item.with_token_item_request_builder import WithTokenItemRequestBuilder
 
 class TokensRequestBuilder(BaseRequestBuilder):
     """
@@ -34,19 +34,19 @@ class TokensRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/auth/tokens{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> TokensItemRequestBuilder:
+    def by_token_id(self,token_id: str) -> WithTokenItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.auth.tokens.item collection
-        param id: The id of the API token
-        Returns: TokensItemRequestBuilder
+        param token_id: The id of the API token
+        Returns: WithTokenItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.tokens_item_request_builder import TokensItemRequestBuilder
+        if token_id is None:
+            raise TypeError("token_id cannot be null.")
+        from .item.with_token_item_request_builder import WithTokenItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return TokensItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["tokenId"] = token_id
+        return WithTokenItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[TokensRequestBuilderGetQueryParameters]] = None) -> Optional[ApiTokenList]:
         """

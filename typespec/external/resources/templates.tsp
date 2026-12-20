@@ -39,7 +39,7 @@ const ExampleTemplate: TemplateResource = #{
 @segment("templates")
 model TemplateResource {
   /** Unique identifier */
-  @key
+  @key("templateId")
   id: EntityId;
 
   /** Template name */

@@ -37,7 +37,7 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
     def by_sending_domain_id(self,sending_domain_id: str) -> WithSendingDomainItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.sendingDomains.item collection
-        param sending_domain_id: Unique identifier
+        param sending_domain_id: The Sending domain ID.
         Returns: WithSendingDomainItemRequestBuilder
         """
         if sending_domain_id is None:

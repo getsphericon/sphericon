@@ -33,7 +33,7 @@ func TestMCPReportGivesEachForkPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.ForkingID, apitokens.ScopeAutomationsRead))
 
-	res := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(fixtures.AutomationForkingID)})
+	res := call(t, s, "automations_report", map[string]any{"automationId": testhelper.ID(fixtures.AutomationForkingID)})
 
 	require.False(t, res.IsError, res.Text)
 	paths := decode(t, res.Text)["paths"]

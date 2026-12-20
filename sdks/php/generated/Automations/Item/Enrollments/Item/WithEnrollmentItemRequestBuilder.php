@@ -13,7 +13,7 @@ use Sphericon\Generated\Models\EnrollmentResource;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/enrollments/{enrollmentId}
+ * Builds and executes requests for operations under /automations/{automationId}/enrollments/{enrollmentId}
 */
 class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder 
 {
@@ -30,7 +30,7 @@ class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/enrollments/{enrollmentId}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automationId}/enrollments/{enrollmentId}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

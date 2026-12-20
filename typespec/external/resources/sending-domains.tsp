@@ -23,6 +23,8 @@ model UpdateSendingDomainInput {
 @example(#{ items: #[ExampleSendingDomain], nextCursor: null })
 model SendingDomainList is CursorPage<SendingDomainResource>;
 
+// The by-id operations are routed by hand: `SendingDomainResource` is shared with /site, whose key is
+// renamed by its own change, so `@key` cannot name `sendingDomainId` for /api alone.
 @tag("Sending domains")
 interface SendingDomains {
   /** List resources with pagination */
@@ -50,40 +52,46 @@ interface SendingDomains {
   /** Get a resource by ID */
   @readsResource(SendingDomainResource)
   @get
-  @autoRoute
+  @route("/sending-domains/{sendingDomainId}")
   @requiresScopes(#[ApiTokenScope.sendingDomainsRead])
-  get(...ResourceParameters<SendingDomainResource>):
-    | RateLimited<SendingDomainResource>
-    | ApiProblem;
+  get(
+    /** The Sending domain ID. */
+    @path sendingDomainId: EntityId,
+  ): RateLimited<SendingDomainResource> | ApiProblem;
 
   /** Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision, so the update names none and the answer carries no `ETag` */
   @updatesResource(SendingDomainResource)
   @patch
-  @autoRoute
+  @route("/sending-domains/{sendingDomainId}")
   @requiresScopes(#[ApiTokenScope.sendingDomainsWrite])
   @effect(Effect.change)
   update(
-    ...ResourceParameters<SendingDomainResource>,
+    /** The Sending domain ID. */
+    @path sendingDomainId: EntityId,
+
     ...MergePatchBody<UpdateSendingDomainInput>,
   ): RateLimited<SendingDomainResource> | ApiProblem;
 
   /** Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it. */
   @deletesResource(SendingDomainResource)
   @delete
-  @autoRoute
+  @route("/sending-domains/{sendingDomainId}")
   @requiresScopes(#[ApiTokenScope.sendingDomainsWrite])
   @effect(Effect.remove)
-  delete(...ResourceParameters<SendingDomainResource>):
-    | NoContentRateLimited
-    | ApiProblem;
+  delete(
+    /** The Sending domain ID. */
+    @path sendingDomainId: EntityId,
+  ): NoContentRateLimited | ApiProblem;
 
   /** Run a live DNS check now and answer once it is done: the domain as the check left it (`verified`, `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked again (404). */
-  @action("verify")
-  @autoRoute
+  @post
+  @route("/sending-domains/{sendingDomainId}/verify")
   @requiresScopes(#[ApiTokenScope.sendingDomainsWrite])
   @effect(Effect.change)
   verify(
     ...IdempotencyKeyHeader,
-    ...ResourceParameters<SendingDomainResource>,
+
+    /** The Sending domain ID. */
+    @path sendingDomainId: EntityId,
   ): RateLimited<SendingDomainResource> | ApiProblem;
 }

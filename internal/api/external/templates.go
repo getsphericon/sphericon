@@ -29,7 +29,7 @@ func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateT
 }
 
 func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.TemplatesGetParams) (*externalapi.TemplatesGetOKHeaders, error) {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.TemplateId)
 
 	scoped := auth.TokenScoped(ctx)
 	tpl, err := h.Templates.Get(ctx, scoped, id)
@@ -41,7 +41,7 @@ func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.Template
 }
 
 func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateTemplateInput, params externalapi.TemplatesUpdateParams) (*externalapi.TemplatesGetOKHeaders, error) {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.TemplateId)
 
 	scoped := auth.TokenScoped(ctx)
 	in, err := inputs.TemplateUpdate(req, params.IfMatch)
@@ -57,7 +57,7 @@ func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateT
 }
 
 func (h *Handlers) TemplatesDelete(ctx context.Context, params externalapi.TemplatesDeleteParams) error {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.TemplateId)
 
 	scoped := auth.TokenScoped(ctx)
 	err := h.Templates.Delete(ctx, scoped, id)

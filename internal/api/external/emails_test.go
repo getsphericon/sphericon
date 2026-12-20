@@ -294,7 +294,7 @@ func TestExternalMessagesGetFollowsTheDeliveryOfASend(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, externalapi.MessageDeliveryStateSent, sent.DeliveryState)
 
-	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: sent.ID})
 	require.NoError(t, err)
 	assert.Equal(t, sent.ID, read.ID)
 	assert.Equal(t, externalapi.MessageDeliveryStateSent, read.DeliveryState)
@@ -311,9 +311,9 @@ func TestExternalMessagesGetFollowsTheDeliveryAndTheBounce(t *testing.T) {
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailedID, apitokens.ScopeMessagesRead))
 	ctx := t.Context()
 
-	delivered, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: entityIDString(fixtures.OutboundMessageMailedDeliveredID)})
+	delivered, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: entityIDString(fixtures.OutboundMessageMailedDeliveredID)})
 	require.NoError(t, err)
-	bounced, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: entityIDString(fixtures.OutboundMessageMailedBouncedID)})
+	bounced, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: entityIDString(fixtures.OutboundMessageMailedBouncedID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, externalapi.MessageDeliveryStateDelivered, delivered.DeliveryState, "its status moved with the delivery")
@@ -332,7 +332,7 @@ func TestExternalMessagesGetReadsASkippedSendWithItsReason(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 
-	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: sent.ID})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, read.DeliveryState)
 	assert.Equal(t, externalapi.SkippedReasonSuppressed, read.SkippedReason.Value)
@@ -349,11 +349,11 @@ func TestExternalMessagesGetOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	require.NoError(t, err)
 
 	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeMessagesRead))
-	_, err = globex.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	_, err = globex.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: sent.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	sender := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
-	_, err = sender.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	_, err = sender.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: sent.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 

@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/custom_fields_item_request_builder"
+require_relative "./item/with_custom_field_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #custom-fields
       class CustomFieldsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.customFields.item collection
-        # @param id The id of the custom field
-        # @return a custom_fields_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param custom_field_id The id of the custom field
+        # @return a with_custom_field_item_request_builder
+        def by_custom_field_id(custom_field_id)
+          raise StandardError, "custom_field_id cannot be null" if custom_field_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::CustomFields::Item::CustomFieldsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["customFieldId"] = custom_field_id
+          Sphericon::Generated::CustomFields::Item::WithCustomFieldItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new CustomFieldsRequestBuilder and sets the default values.

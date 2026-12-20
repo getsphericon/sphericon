@@ -20,7 +20,7 @@ func TestExternalPublishingAnAutomationFromAnUnverifiedFromIsRefused(t *testing.
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LapsedID, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish))
 
-	_, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: entityIDString(fixtures.AutomationLapsedWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationLapsedWinBackID))})
+	_, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: entityIDString(fixtures.AutomationLapsedWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationLapsedWinBackID))})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodeUnverifiedFrom, refused.Code)
@@ -42,8 +42,8 @@ func TestExternalPublishingAnAutomationIsAcceptedThroughAVerifiedDomainAndTheTes
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	verified, verifiedErr := acme.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: entityIDString(fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID))})
-	kept, keptErr := globex.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
+	verified, verifiedErr := acme.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: entityIDString(fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID))})
+	kept, keptErr := globex.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
 
 	require.NoError(t, verifiedErr)
 	require.NoError(t, keptErr)
@@ -63,18 +63,18 @@ func TestExternalPublishingAnAutomationWithANameOnlyItsWorkspaceSeesIsRefused(t 
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: created.Response.ID, IfMatch: created.ETag})
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: created.Response.ID, IfMatch: created.ETag})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/publicName")
 
-	params := externalapi.AutomationsUpdateParams{ID: created.Response.ID, IfMatch: created.ETag}
+	params := externalapi.AutomationsUpdateParams{AutomationId: created.Response.ID, IfMatch: created.ETag}
 	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		PublicName: externalapi.NewOptNilName("  Welcome messages  "),
 	}, params)
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.NewNilName("Welcome messages"), updated.Response.PublicName)
 
-	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: created.Response.ID, IfMatch: updated.ETag})
+	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: created.Response.ID, IfMatch: updated.ETag})
 	require.NoError(t, err)
 	require.False(t, published.Response.Live.Null)
 
@@ -105,11 +105,11 @@ func TestExternalPublishingAnAutomationWithoutSendStepsAllowsAnUnsetPublicName(t
 		Name: "Apply a tag later", Trigger: testhelper.ExternalTrigger("signup"),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: created.Response.ID, IfMatch: created.ETag})
+	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: created.Response.ID, IfMatch: created.ETag})
 	require.NoError(t, err)
 	assert.True(t, published.Response.PublicName.Null)
 
-	params := externalapi.AutomationsUpdateParams{ID: created.Response.ID, IfMatch: published.ETag}
+	params := externalapi.AutomationsUpdateParams{AutomationId: created.Response.ID, IfMatch: published.ETag}
 	named, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		PublicName: externalapi.NewOptNilName("Welcome messages"),
 	}, params)

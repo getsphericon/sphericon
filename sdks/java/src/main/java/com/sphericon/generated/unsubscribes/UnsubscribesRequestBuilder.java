@@ -13,7 +13,7 @@ import com.sphericon.generated.models.CreateUnsubscribeInput;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UnsubscribeList;
 import com.sphericon.generated.models.UnsubscribeResource;
-import com.sphericon.generated.unsubscribes.item.UnsubscribesItemRequestBuilder;
+import com.sphericon.generated.unsubscribes.item.WithUnsubscribeItemRequestBuilder;
 import com.sphericon.generated.unsubscribes.lift.LiftRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
@@ -34,15 +34,15 @@ public class UnsubscribesRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Gets an item from the com.sphericon.generated.unsubscribes.item collection
-     * @param id The id of the unsubscribe
-     * @return a {@link UnsubscribesItemRequestBuilder}
+     * @param unsubscribeId The id of the unsubscribe
+     * @return a {@link WithUnsubscribeItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public UnsubscribesItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithUnsubscribeItemRequestBuilder byUnsubscribeId(@jakarta.annotation.Nonnull final String unsubscribeId) {
+        Objects.requireNonNull(unsubscribeId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new UnsubscribesItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("unsubscribeId", unsubscribeId);
+        return new WithUnsubscribeItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link UnsubscribesRequestBuilder} and sets the default values.

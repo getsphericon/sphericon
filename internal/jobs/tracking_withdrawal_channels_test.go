@@ -148,7 +148,7 @@ func TestAnErasureBeforeTheReachBackLeavesNothingTheRefusalDeletes(t *testing.T)
 	trackingIn(t, env, fixtures.LumenID, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLumenBeaPhone, externalapi.EngagementTrackingStateDenied)
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LumenID, apitokens.ScopeContactsErase))
 	// test writes: the Erasure before the reach-back ran is the operation under test: what the refusal deletes must be gone all the same (ADR 0113)
-	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactLumenBeaID)}))
+	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactLumenBeaID)}))
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
 	after := lumenSMSStats(t, env, fixtures.BroadcastLumenSmsFollowedID)

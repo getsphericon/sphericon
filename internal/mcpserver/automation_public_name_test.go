@@ -35,7 +35,7 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/publicName")
 	mcpRefusal := call(t, agent, "automations_publish", map[string]any{
-		"id": draft.ID, "ifMatch": testhelper.ETag(int64(draft.Revision)),
+		"automationId": draft.ID, "ifMatch": testhelper.ETag(int64(draft.Revision)),
 	})
 	require.True(t, mcpRefusal.IsError, mcpRefusal.Text)
 	assert.Contains(t, mcpRefusal.Text, "publicName")
@@ -46,7 +46,7 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: draft.ID})
 	require.NoError(t, err)
 	published := call(t, agent, "automations_publish", map[string]any{
-		"id": draft.ID, "ifMatch": testhelper.ETag(int64(named.Revision)),
+		"automationId": draft.ID, "ifMatch": testhelper.ETag(int64(named.Revision)),
 	})
 	require.False(t, published.IsError, published.Text)
 	resource := decode(t, published.Text)

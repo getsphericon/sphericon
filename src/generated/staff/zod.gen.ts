@@ -905,7 +905,7 @@ export const zStaffInvitationsCreateBody = zStaffInvitationInput;
 export const zStaffInvitationsCreateResponse = zStaffInvitationIssued;
 
 export const zStaffInvitationsCancelPath = z.object({
-  id: zEntityId
+  invitationId: zEntityId
 });
 
 /**
@@ -914,7 +914,7 @@ export const zStaffInvitationsCancelPath = z.object({
 export const zStaffInvitationsCancelResponse = z.void();
 
 export const zStaffInvitationsReissuePath = z.object({
-  id: zEntityId
+  invitationId: zEntityId
 });
 
 /**
@@ -934,7 +934,7 @@ export const zStaffJobsListQuery = z.object({
 export const zStaffJobsListResponse = zStaffJobList;
 
 export const zStaffJobsDeletePath = z.object({
-  id: zEntityId
+  jobId: zEntityId
 });
 
 /**
@@ -943,7 +943,7 @@ export const zStaffJobsDeletePath = z.object({
 export const zStaffJobsDeleteResponse = z.void();
 
 export const zStaffJobsGetPath = z.object({
-  id: zEntityId
+  jobId: zEntityId
 });
 
 /**
@@ -952,7 +952,7 @@ export const zStaffJobsGetPath = z.object({
 export const zStaffJobsGetResponse = zStaffJob;
 
 export const zStaffJobsCancelPath = z.object({
-  id: zEntityId
+  jobId: zEntityId
 });
 
 /**
@@ -961,7 +961,7 @@ export const zStaffJobsCancelPath = z.object({
 export const zStaffJobsCancelResponse = z.void();
 
 export const zStaffJobsRetryPath = z.object({
-  id: zEntityId
+  jobId: zEntityId
 });
 
 /**
@@ -975,7 +975,7 @@ export const zStaffJobsRetryResponse = z.void();
 export const zStaffJobsListQueuesResponse = zStaffJobQueueList;
 
 export const zStaffJobsPauseQueuePath = z.object({
-  name: z.string()
+  queueName: z.string()
 });
 
 /**
@@ -984,7 +984,7 @@ export const zStaffJobsPauseQueuePath = z.object({
 export const zStaffJobsPauseQueueResponse = z.void();
 
 export const zStaffJobsResumeQueuePath = z.object({
-  name: z.string()
+  queueName: z.string()
 });
 
 /**
@@ -1022,7 +1022,7 @@ export const zStaffMeChangePasswordResponse = z.void();
 export const zStaffMembersListResponse = zStaffMemberList;
 
 export const zStaffMembersDisablePath = z.object({
-  id: zEntityId
+  memberId: zEntityId
 });
 
 /**
@@ -1031,7 +1031,7 @@ export const zStaffMembersDisablePath = z.object({
 export const zStaffMembersDisableResponse = z.void();
 
 export const zStaffMembersRevokePath = z.object({
-  id: zEntityId,
+  memberId: zEntityId,
   permission: zStaffPermission
 });
 
@@ -1041,7 +1041,7 @@ export const zStaffMembersRevokePath = z.object({
 export const zStaffMembersRevokeResponse = z.void();
 
 export const zStaffMembersGrantPath = z.object({
-  id: zEntityId,
+  memberId: zEntityId,
   permission: zStaffPermission
 });
 
@@ -1070,7 +1070,7 @@ export const zStaffSignupItemsReorderBody = zStaffSignupItemOrder;
 export const zStaffSignupItemsReorderResponse = zStaffSignupItemList;
 
 export const zStaffSignupItemsDeletePath = z.object({
-  id: zEntityId
+  signupItemId: zEntityId
 });
 
 /**
@@ -1079,7 +1079,7 @@ export const zStaffSignupItemsDeletePath = z.object({
 export const zStaffSignupItemsDeleteResponse = z.void();
 
 export const zStaffSignupItemsGetPath = z.object({
-  id: zEntityId
+  signupItemId: zEntityId
 });
 
 /**
@@ -1090,7 +1090,7 @@ export const zStaffSignupItemsGetResponse = zStaffSignupItemResource;
 export const zStaffSignupItemsUpdateBody = zStaffSignupItemUpdate;
 
 export const zStaffSignupItemsUpdatePath = z.object({
-  id: zEntityId
+  signupItemId: zEntityId
 });
 
 /**
@@ -1101,7 +1101,7 @@ export const zStaffSignupItemsUpdateResponse = zStaffSignupItemResource;
 export const zStaffSignupItemsSaveDraftBody = zStaffLegalDocumentDraftInput;
 
 export const zStaffSignupItemsSaveDraftPath = z.object({
-  id: zEntityId
+  signupItemId: zEntityId
 });
 
 /**
@@ -1110,7 +1110,7 @@ export const zStaffSignupItemsSaveDraftPath = z.object({
 export const zStaffSignupItemsSaveDraftResponse = zStaffSignupItemResource;
 
 export const zStaffSignupItemsListVersionsPath = z.object({
-  id: zEntityId
+  signupItemId: zEntityId
 });
 
 /**
@@ -1121,7 +1121,7 @@ export const zStaffSignupItemsListVersionsResponse = zStaffLegalDocumentVersionL
 export const zStaffSignupItemsPublishBody = zStaffLegalDocumentPublishInput;
 
 export const zStaffSignupItemsPublishPath = z.object({
-  id: zEntityId
+  signupItemId: zEntityId
 });
 
 /**

@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/item_request_builder"
+require_relative "./item/with_rule_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #rules
       class RulesRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.rules.item collection
-        # @param id Unique identifier
-        # @return a item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param rule_id Unique identifier
+        # @return a with_rule_item_request_builder
+        def by_rule_id(rule_id)
+          raise StandardError, "rule_id cannot be null" if rule_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["%2Did"] = id
-          Sphericon::Generated::Rules::Item::ItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["ruleId"] = rule_id
+          Sphericon::Generated::Rules::Item::WithRuleItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new RulesRequestBuilder and sets the default values.

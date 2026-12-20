@@ -8,14 +8,14 @@ module Sphericon
     module Webhooks
       module Item
         module Test
-          # Builds and executes requests for operations under #webhooks#{id}#test
+          # Builds and executes requests for operations under #webhooks#{webhookId}#test
           class TestRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new TestRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/webhooks/{id}/test")
+              super(path_parameters, request_adapter, "{+baseurl}/webhooks/{webhookId}/test")
             end
 
             # Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.

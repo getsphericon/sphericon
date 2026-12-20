@@ -41,7 +41,7 @@ func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, 
 	// test writes: callers assert the authors the rename adds, or that the review names only the last writer of the Segment after it
 	_, err := env.ExternalWithToken(t, bearer).SegmentsUpdate(t.Context(),
 		&externalapi.UpdateSegmentInput{Name: externalapi.NewOptName(externalapi.Name(name))},
-		externalapi.SegmentsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(int64(revision))})
+		externalapi.SegmentsUpdateParams{SegmentId: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(int64(revision))})
 	require.NoError(t, err)
 }
 
@@ -96,7 +96,7 @@ func TestASegmentListsTheAgentConnectionAndTheUserThatWroteIt(t *testing.T) {
 	require.True(t, found)
 	assert.Equal(t, want, shownList(listed.Authors), "the list shows them too")
 
-	api, err := env.ExternalWithToken(t, agent).SegmentsGet(t.Context(), externalapi.SegmentsGetParams{ID: testhelper.EID[externalapi.EntityId](id)})
+	api, err := env.ExternalWithToken(t, agent).SegmentsGet(t.Context(), externalapi.SegmentsGetParams{SegmentId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 	apiKinds := lo.Map(api.Response.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
 	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindAgentConnection, externalapi.AuthorKindUser}, apiKinds, "/api reads the same")

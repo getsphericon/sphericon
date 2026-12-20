@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/captured_messages_item_request_builder"
+require_relative "./item/with_captured_message_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #captured-messages
       class CapturedMessagesRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.capturedMessages.item collection
-        # @param id Unique identifier
-        # @return a captured_messages_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param captured_message_id Unique identifier
+        # @return a with_captured_message_item_request_builder
+        def by_captured_message_id(captured_message_id)
+          raise StandardError, "captured_message_id cannot be null" if captured_message_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::CapturedMessages::Item::CapturedMessagesItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["capturedMessageId"] = captured_message_id
+          Sphericon::Generated::CapturedMessages::Item::WithCapturedMessageItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new CapturedMessagesRequestBuilder and sets the default values.

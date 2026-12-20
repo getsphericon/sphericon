@@ -53,12 +53,12 @@ func TestMCPDiscoversAndWritesARuleListCondition(t *testing.T) {
 		]}}}
 	]}`)
 	refused := call(t, session, "rules_update", map[string]any{
-		"id": id, "ifMatch": testhelper.ETag(revision), "condition": nested,
+		"ruleId": id, "ifMatch": testhelper.ETag(revision), "condition": nested,
 	})
 	require.True(t, refused.IsError, refused.Text)
 	assert.Contains(t, refused.Text, "/condition/entries/0/test/filter/entries/0/entries/0/test")
 
-	read := call(t, session, "rules_get", map[string]any{"id": id})
+	read := call(t, session, "rules_get", map[string]any{"ruleId": id})
 	require.False(t, read.IsError, read.Text)
 	saved := decode(t, read.Text)
 	savedDraft := object(t, saved, "draft")

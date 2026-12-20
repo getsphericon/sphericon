@@ -89,15 +89,15 @@ namespace StaffInvitations {
 
   /** Invalidate an invitation and any activation in progress. */
   @delete
-  @route("/{id}")
+  @route("/{invitationId}")
   @requiresStaffPermissions(#[StaffPermission.staffInvitationsCancel])
-  op cancel(@path id: EntityId): NoContentResponse | Problem;
+  op cancel(@path invitationId: EntityId): NoContentResponse | Problem;
 
   /** Replace an unconsumed invitation's link, keeping the address and initial permissions. */
   @post
-  @route("/{id}/reissue")
+  @route("/{invitationId}/reissue")
   @requiresStaffPermissions(#[StaffPermission.staffInvitationsCreate])
-  op reissue(@path id: EntityId): StaffInvitationIssued | Problem;
+  op reissue(@path invitationId: EntityId): StaffInvitationIssued | Problem;
 }
 
 @route("/auth/activation")

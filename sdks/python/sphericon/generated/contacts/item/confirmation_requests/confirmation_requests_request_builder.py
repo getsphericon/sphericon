@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class ConfirmationRequestsRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /contacts/{contact-id}/confirmation-requests
+    Builds and executes requests for operations under /contacts/{contactId}/confirmation-requests
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class ConfirmationRequestsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/contacts/{contact%2Did}/confirmation-requests", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/contacts/{contactId}/confirmation-requests", path_parameters)
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConfirmationRequestResult]:
         """

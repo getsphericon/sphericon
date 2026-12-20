@@ -34,7 +34,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Gets an item from the com.sphericon.generated.sendingDomains.item collection
-     * @param sendingDomainId Unique identifier
+     * @param sendingDomainId The Sending domain ID.
      * @return a {@link WithSendingDomainItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull

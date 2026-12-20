@@ -45,7 +45,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return refusalOf(c.SiteRulesGet(t.Context(), siteapi.SiteRulesGetParams{WorkspaceId: ws, RuleId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.RulesGet(t.Context(), externalapi.RulesGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return refusalOf(c.RulesGet(t.Context(), externalapi.RulesGetParams{RuleId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{
@@ -67,7 +67,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return refusalOf(c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: ws, SegmentId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return refusalOf(c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{SegmentId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{
@@ -76,7 +76,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return refusalOf(c.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return refusalOf(c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{
@@ -123,7 +123,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API delete of an unknown tag is refused with "tag not found"
-				return c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)})
+				return c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{TagId: testhelper.EID[externalapi.EntityId](missing)})
 			},
 		},
 		{
@@ -132,7 +132,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return refusalOf(c.SiteWebhooksGet(t.Context(), siteapi.SiteWebhooksGetParams{WorkspaceId: ws, WebhookId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return refusalOf(c.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{WebhookId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{
@@ -156,7 +156,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API test of a webhook with a blank event type is refused with "Choose a valid event and applicable Channels"
-				return refusalOf(c.WebhooksTest(t.Context(), &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, externalapi.WebhooksTestParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return refusalOf(c.WebhooksTest(t.Context(), &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, externalapi.WebhooksTestParams{WebhookId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{
@@ -165,7 +165,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return refusalOf(c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: ws, IntegrationId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return refusalOf(c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{IntegrationId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 	}
@@ -249,7 +249,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return refusalOf(c.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: ws, ContactId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return refusalOf(c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ContactId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{
@@ -272,7 +272,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API delete of an unknown contact is refused with "contact not found"
-				return c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)})
+				return c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](missing)})
 			},
 		},
 		{
@@ -314,7 +314,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return refusalOf(c.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: ws, CapturedMessageId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return refusalOf(c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{
@@ -325,7 +325,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API delete of an unknown token is refused with "token not found"
-				return c.AuthTokensDelete(t.Context(), externalapi.AuthTokensDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)})
+				return c.AuthTokensDelete(t.Context(), externalapi.AuthTokensDeleteParams{TokenId: testhelper.EID[externalapi.EntityId](missing)})
 			},
 		},
 		{

@@ -228,7 +228,7 @@ func TestPublishNamesEverySMSStepMissingItsUnsubscribeTag(t *testing.T) {
 	require.NoError(t, err)
 
 	// test writes: Publish refuses the draft and identifies each SMS step missing its unsubscribe tag.
-	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: draft.Response.ID, IfMatch: draft.ETag})
+	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationId: draft.Response.ID, IfMatch: draft.ETag})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	fields := testhelper.FieldDetails(refused.Errors)
 	assert.ElementsMatch(t, []string{"/steps/steps/0/text", "/steps/steps/1/text", "/steps/steps/3/text"}, lo.Keys(fields))
@@ -254,7 +254,7 @@ func publishSMSAutomation(t *testing.T, actor *externalapi.Client, step external
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 	// test writes: Publish activates the SMS step that the worker sends.
-	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: draft.Response.ID, IfMatch: draft.ETag})
+	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationId: draft.Response.ID, IfMatch: draft.ETag})
 	require.NoError(t, err)
 	return draft.Response.ID
 }
@@ -372,7 +372,7 @@ func assertVonageBroadcastDelivery(t *testing.T, env *testhelper.TestEnv, id int
 func assertVonageAutomationDelivery(t *testing.T, env *testhelper.TestEnv, actor *externalapi.Client, id externalapi.EntityId, route siteapi.EntityId, unavailable bool) {
 	t.Helper()
 	if unavailable {
-		figures, err := actor.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: id})
+		figures, err := actor.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: id})
 		require.NoError(t, err)
 		assert.EqualValues(t, 1, figures.Results.Current.Entered)
 		assert.Zero(t, figures.Results.Current.Completed)

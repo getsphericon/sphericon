@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/tracking_domains_item_request_builder"
+require_relative "./item/with_tracking_domain_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #tracking-domains
       class TrackingDomainsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.trackingDomains.item collection
-        # @param id The id of the Tracking domain
-        # @return a tracking_domains_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param tracking_domain_id The id of the Tracking domain
+        # @return a with_tracking_domain_item_request_builder
+        def by_tracking_domain_id(tracking_domain_id)
+          raise StandardError, "tracking_domain_id cannot be null" if tracking_domain_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::TrackingDomains::Item::TrackingDomainsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["trackingDomainId"] = tracking_domain_id
+          Sphericon::Generated::TrackingDomains::Item::WithTrackingDomainItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new TrackingDomainsRequestBuilder and sets the default values.

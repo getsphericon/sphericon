@@ -26,14 +26,14 @@ namespace Sphericon.Generated.Auth.Tokens
         }
         /// <summary>Gets an item from the Sphericon.Generated.auth.tokens.item collection</summary>
         /// <param name="position">The id of the API token</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Auth.Tokens.Item.TokensItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Auth.Tokens.Item.TokensItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Auth.Tokens.Item.WithTokenItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Auth.Tokens.Item.WithTokenItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Auth.Tokens.Item.TokensItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("tokenId", position);
+                return new global::Sphericon.Generated.Auth.Tokens.Item.WithTokenItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

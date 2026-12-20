@@ -23,9 +23,9 @@ func TestAutomationChannelReportAgreesAcrossSurfaces(t *testing.T) {
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LedgerID), AutomationId: siteapi.EntityId(id),
 	})
 	require.NoError(t, err)
-	external, err := env.ExternalWithToken(t, token).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(id)})
+	external, err := env.ExternalWithToken(t, token).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: externalapi.EntityId(id)})
 	require.NoError(t, err)
-	mcp := call(t, env.MCPClient(t, token), "automations_report", map[string]any{"id": id})
+	mcp := call(t, env.MCPClient(t, token), "automations_report", map[string]any{"automationId": id})
 	require.False(t, mcp.IsError, mcp.Text)
 
 	// The newest definition has only an Email Step. Send history keeps the other Channels.
@@ -76,7 +76,7 @@ func TestAutomationChannelReportLeavesOutUnusedChannels(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.CartwheelID, apitokens.ScopeAutomationsRead))
 
-	got := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(fixtures.AutomationCartwheelCartID)})
+	got := call(t, s, "automations_report", map[string]any{"automationId": testhelper.ID(fixtures.AutomationCartwheelCartID)})
 
 	require.False(t, got.IsError, got.Text)
 	raw, err := json.Marshal(decode(t, got.Text)["channels"])

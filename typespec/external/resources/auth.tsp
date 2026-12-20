@@ -74,21 +74,21 @@ namespace Auth {
 
   /** Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret */
   @get
-  @route("/tokens/{id}")
+  @route("/tokens/{tokenId}")
   @requiresScopes(#[ApiTokenScope.tokensRead])
   op tokensGet(
     /** The id of the API token */
-    @path id: EntityId,
+    @path tokenId: EntityId,
   ): RateLimited<ApiTokenInfo> | ApiProblem;
 
   /** Revoke and delete an API token of the Workspace by id */
   @delete
-  @route("/tokens/{id}")
+  @route("/tokens/{tokenId}")
   @requiresScopes(#[ApiTokenScope.tokensWrite])
   @effect(Effect.remove)
   op tokensDelete(
     /** The id of the API token */
-    @path id: EntityId,
+    @path tokenId: EntityId,
   ): NoContentRateLimited | ApiProblem;
 
   /** Read the API token the call is made with: its name, scopes and when it was last used */

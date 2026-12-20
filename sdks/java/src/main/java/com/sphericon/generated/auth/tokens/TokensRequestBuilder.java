@@ -10,7 +10,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.auth.tokens.bootstrap.BootstrapRequestBuilder;
-import com.sphericon.generated.auth.tokens.item.TokensItemRequestBuilder;
+import com.sphericon.generated.auth.tokens.item.WithTokenItemRequestBuilder;
 import com.sphericon.generated.models.ApiTokenList;
 import com.sphericon.generated.models.CreateApiTokenInput;
 import com.sphericon.generated.models.CreateApiTokenResponse;
@@ -34,15 +34,15 @@ public class TokensRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Gets an item from the com.sphericon.generated.auth.tokens.item collection
-     * @param id The id of the API token
-     * @return a {@link TokensItemRequestBuilder}
+     * @param tokenId The id of the API token
+     * @return a {@link WithTokenItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public TokensItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithTokenItemRequestBuilder byTokenId(@jakarta.annotation.Nonnull final String tokenId) {
+        Objects.requireNonNull(tokenId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new TokensItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("tokenId", tokenId);
+        return new WithTokenItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link TokensRequestBuilder} and sets the default values.

@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 class SetPauseRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /connections/{id}/set-pause
+    Builds and executes requests for operations under /connections/{connectionId}/set-pause
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -29,7 +29,7 @@ class SetPauseRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections/{id}/set-pause", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/set-pause", path_parameters)
     
     async def post(self,body: SetConnectionPauseInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConnectionResource]:
         """

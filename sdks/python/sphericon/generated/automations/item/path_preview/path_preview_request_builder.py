@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 class PathPreviewRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /automations/{automation-id}/path-preview
+    Builds and executes requests for operations under /automations/{automationId}/path-preview
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -29,7 +29,7 @@ class PathPreviewRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/path-preview", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations/{automationId}/path-preview", path_parameters)
     
     async def post(self,body: PathPreviewInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[PathPreviewResult]:
         """

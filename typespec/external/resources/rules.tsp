@@ -14,7 +14,7 @@ namespace Sphericon;
 @example(ruleExample)
 model RuleResource {
   /** Unique identifier */
-  @key
+  @key("ruleId")
   id: EntityId;
 
   /** Rule name */

@@ -16,7 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.captured_message_list import CapturedMessageList
     from ..models.problem_details import ProblemDetails
-    from .item.captured_messages_item_request_builder import CapturedMessagesItemRequestBuilder
+    from .item.with_captured_message_item_request_builder import WithCapturedMessageItemRequestBuilder
 
 class CapturedMessagesRequestBuilder(BaseRequestBuilder):
     """
@@ -31,19 +31,19 @@ class CapturedMessagesRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/captured-messages{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> CapturedMessagesItemRequestBuilder:
+    def by_captured_message_id(self,captured_message_id: str) -> WithCapturedMessageItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.capturedMessages.item collection
-        param id: Unique identifier
-        Returns: CapturedMessagesItemRequestBuilder
+        param captured_message_id: Unique identifier
+        Returns: WithCapturedMessageItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.captured_messages_item_request_builder import CapturedMessagesItemRequestBuilder
+        if captured_message_id is None:
+            raise TypeError("captured_message_id cannot be null.")
+        from .item.with_captured_message_item_request_builder import WithCapturedMessageItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return CapturedMessagesItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["capturedMessageId"] = captured_message_id
+        return WithCapturedMessageItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def delete(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
         """

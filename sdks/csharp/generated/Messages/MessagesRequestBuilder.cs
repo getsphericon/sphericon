@@ -17,14 +17,14 @@ namespace Sphericon.Generated.Messages
     {
         /// <summary>Gets an item from the Sphericon.Generated.messages.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Messages.Item.MessagesItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Messages.Item.MessagesItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Messages.Item.WithMessageItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Messages.Item.WithMessageItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Messages.Item.MessagesItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("messageId", position);
+                return new global::Sphericon.Generated.Messages.Item.WithMessageItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

@@ -10,14 +10,14 @@ module Sphericon
     module Broadcasts
       module Item
         module Unarchive
-          # Builds and executes requests for operations under #broadcasts#{id}#unarchive
+          # Builds and executes requests for operations under #broadcasts#{broadcastId}#unarchive
           class UnarchiveRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new UnarchiveRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{id}/unarchive")
+              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{broadcastId}/unarchive")
             end
 
             # Bring an archived broadcast back to the list, in the send state it had

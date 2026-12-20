@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/integrations_item_request_builder"
+require_relative "./item/with_integration_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #integrations
       class IntegrationsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.integrations.item collection
-        # @param id Unique identifier
-        # @return a integrations_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param integration_id Unique identifier
+        # @return a with_integration_item_request_builder
+        def by_integration_id(integration_id)
+          raise StandardError, "integration_id cannot be null" if integration_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Integrations::Item::IntegrationsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["integrationId"] = integration_id
+          Sphericon::Generated::Integrations::Item::WithIntegrationItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new IntegrationsRequestBuilder and sets the default values.

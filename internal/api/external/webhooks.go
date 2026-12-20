@@ -48,7 +48,7 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 }
 
 func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksGetParams) (*externalapi.WebhooksGetOKHeaders, error) {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.WebhookId)
 
 	e, err := h.Webhooks.Get(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
@@ -63,7 +63,7 @@ func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksG
 }
 
 func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWebhookInput, params externalapi.WebhooksUpdateParams) (*externalapi.WebhooksGetOKHeaders, error) {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.WebhookId)
 
 	in, err := inputs.WebhookUpdate(req, params.IfMatch)
 	if err != nil {
@@ -83,7 +83,7 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 }
 
 func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.WebhooksDeleteParams) error {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.WebhookId)
 
 	err := h.Webhooks.Delete(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {

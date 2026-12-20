@@ -8,14 +8,14 @@ module Sphericon
     module Connections
       module Item
         module SetPause
-          # Builds and executes requests for operations under #connections#{id}#set-pause
+          # Builds and executes requests for operations under #connections#{connectionId}#set-pause
           class SetPauseRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new SetPauseRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/connections/{id}/set-pause")
+              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/set-pause")
             end
 
             # Pause or resume all attached uses.
