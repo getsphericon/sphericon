@@ -396,7 +396,7 @@ func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
 	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ActivityDestinationID, apitokens.ScopeContactsWrite)).ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"private value"`)}),
-	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(id)))})
+	}, externalapi.ContactsUpdateParams{ContactId: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(id)))})
 	require.NoError(t, err)
 	recorded, err := destination.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), Action: siteapi.NewOptString(fieldAction), ContactId: siteapi.NewOptEntityId(id),

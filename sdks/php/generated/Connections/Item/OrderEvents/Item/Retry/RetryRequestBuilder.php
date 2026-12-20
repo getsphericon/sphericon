@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/order-events/{eventId}/retry
+ * Builds and executes requests for operations under /connections/{connectionId}/order-events/{orderEventId}/retry
 */
 class RetryRequestBuilder extends BaseRequestBuilder 
 {
@@ -21,7 +21,7 @@ class RetryRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/order-events/{eventId}/retry');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/order-events/{orderEventId}/retry');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

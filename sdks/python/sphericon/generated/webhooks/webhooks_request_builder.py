@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.webhook_list import WebhookList
     from ..models.webhook_resource import WebhookResource
-    from .item.webhooks_item_request_builder import WebhooksItemRequestBuilder
+    from .item.with_webhook_item_request_builder import WithWebhookItemRequestBuilder
 
 class WebhooksRequestBuilder(BaseRequestBuilder):
     """
@@ -33,19 +33,19 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/webhooks{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> WebhooksItemRequestBuilder:
+    def by_webhook_id(self,webhook_id: str) -> WithWebhookItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.webhooks.item collection
-        param id: Unique identifier
-        Returns: WebhooksItemRequestBuilder
+        param webhook_id: Unique identifier
+        Returns: WithWebhookItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.webhooks_item_request_builder import WebhooksItemRequestBuilder
+        if webhook_id is None:
+            raise TypeError("webhook_id cannot be null.")
+        from .item.with_webhook_item_request_builder import WithWebhookItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return WebhooksItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["webhookId"] = webhook_id
+        return WithWebhookItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[WebhooksRequestBuilderGetQueryParameters]] = None) -> Optional[WebhookList]:
         """

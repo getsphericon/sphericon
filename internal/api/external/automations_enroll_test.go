@@ -42,7 +42,7 @@ func TestExternalAutomationKeepsAnEnrollStep(t *testing.T) {
 	created, err := saveEnroll(t, c, target)
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
 
 	require.NoError(t, err)
 	steps := got.Response.Draft.Value.Steps.Steps
@@ -101,7 +101,7 @@ func TestExternalAutomationKeepsASetFieldAndANotifyStepAndRefusesAnUnknownField(
 	}, externalapi.AutomationsCreateParams{}))
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
 
 	require.NoError(t, err)
 	steps := got.Response.Draft.Value.Steps.Steps
@@ -151,7 +151,7 @@ func TestExternalAutomationKeepsASetFieldStepOfAnHTTPResponse(t *testing.T) {
 	// test writes: saving the Steps through /api is the operation under test
 	created, err := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), body(call, setField("shop")), externalapi.AutomationsCreateParams{}))
 	require.NoError(t, err)
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
 	require.NoError(t, err)
 	_, refused := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), body(setField("shop"), call), externalapi.AutomationsCreateParams{}))
 
@@ -186,7 +186,7 @@ func TestExternalAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingN
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(wait, setField("purchase"))),
 	}, externalapi.AutomationsCreateParams{}))
 	require.NoError(t, err)
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
 	require.NoError(t, err)
 	_, refused := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Names no wait", Trigger: testhelper.ExternalTrigger("demo.requested"),

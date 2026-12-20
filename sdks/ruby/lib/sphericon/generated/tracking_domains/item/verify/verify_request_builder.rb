@@ -8,14 +8,14 @@ module Sphericon
     module TrackingDomains
       module Item
         module Verify
-          # Builds and executes requests for operations under #tracking-domains#{id}#verify
+          # Builds and executes requests for operations under #tracking-domains#{trackingDomainId}#verify
           class VerifyRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new VerifyRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/tracking-domains/{id}/verify")
+              super(path_parameters, request_adapter, "{+baseurl}/tracking-domains/{trackingDomainId}/verify")
             end
 
             # Check the host now and answer once the check is done: the Tracking domain as it left it. A replacement that reaches `serving` becomes current. Verification is never set by the caller.

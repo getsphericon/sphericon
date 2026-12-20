@@ -52,7 +52,7 @@ func TestExternalAutomationKeepsAWaitUntil(t *testing.T) {
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.Response.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.Response.ID})
 
 	require.NoError(t, err)
 	steps := got.Response.Draft.Value.Steps.Steps

@@ -8,24 +8,24 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Connections\Item\OrderEvents\Item\WithEventItemRequestBuilder;
+use Sphericon\Generated\Connections\Item\OrderEvents\Item\WithOrderEventItemRequestBuilder;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\StoreOrderEventHistory;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/order-events
+ * Builds and executes requests for operations under /connections/{connectionId}/order-events
 */
 class OrderEventsRequestBuilder extends BaseRequestBuilder 
 {
     /**
      * Gets an item from the Sphericon/Generated.connections.item.orderEvents.item collection
-     * @param string $eventId The failed order delivery ID.
-     * @return WithEventItemRequestBuilder
+     * @param string $orderEventId The failed order delivery ID.
+     * @return WithOrderEventItemRequestBuilder
     */
-    public function byEventId(string $eventId): WithEventItemRequestBuilder {
+    public function byOrderEventId(string $orderEventId): WithOrderEventItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['eventId'] = $eventId;
-        return new WithEventItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['orderEventId'] = $orderEventId;
+        return new WithOrderEventItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**
@@ -34,7 +34,7 @@ class OrderEventsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/order-events{?before}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/order-events{?before}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

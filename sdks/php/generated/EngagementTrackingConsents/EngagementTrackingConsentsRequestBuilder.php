@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\EngagementTrackingConsents\Item\EngagementTrackingConsentsItemRequestBuilder;
+use Sphericon\Generated\EngagementTrackingConsents\Item\WithEngagementTrackingConsentItemRequestBuilder;
 use Sphericon\Generated\Models\EngagementTrackingConsentList;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\RecordedEngagementTrackingConsent;
@@ -21,13 +21,13 @@ class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.engagementTrackingConsents.item collection
-     * @param string $id The id of the engagement tracking consent
-     * @return EngagementTrackingConsentsItemRequestBuilder
+     * @param string $engagementTrackingConsentId The id of the engagement tracking consent
+     * @return WithEngagementTrackingConsentItemRequestBuilder
     */
-    public function byId(string $id): EngagementTrackingConsentsItemRequestBuilder {
+    public function byEngagementTrackingConsentId(string $engagementTrackingConsentId): WithEngagementTrackingConsentItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new EngagementTrackingConsentsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['engagementTrackingConsentId'] = $engagementTrackingConsentId;
+        return new WithEngagementTrackingConsentItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

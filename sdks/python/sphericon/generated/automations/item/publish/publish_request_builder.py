@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class PublishRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /automations/{automation-id}/publish
+    Builds and executes requests for operations under /automations/{automationId}/publish
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class PublishRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/publish", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations/{automationId}/publish", path_parameters)
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[AutomationResource]:
         """

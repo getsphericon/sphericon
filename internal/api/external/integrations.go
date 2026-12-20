@@ -45,7 +45,7 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 
 // IntegrationsGet returns one Integration with secrets redacted.
 func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.IntegrationsGetParams) (*externalapi.IntegrationsGetOKHeaders, error) {
-	v, err := h.Integrations.View(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	v, err := h.Integrations.View(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationId))
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.Integrations.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
+	v, err := h.Integrations.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationId), in)
 	if err != nil {
 		return nil, err
 	}
@@ -79,7 +79,7 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 // IntegrationsRegenerateKey gives the Integration a new hook key: the old hook URL stops
 // working at once. Hidden from MCP, because it breaks a working URL and needs a person.
 func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externalapi.IntegrationsRegenerateKeyParams) (*externalapi.IntegrationsGetOKHeaders, error) {
-	v, err := h.Integrations.RegenerateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	v, err := h.Integrations.RegenerateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationId))
 	if err != nil {
 		return nil, err
 	}
@@ -94,5 +94,5 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up
 // the default, unless live work uses it (409).
 func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) error {
-	return h.IntegrationDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	return h.IntegrationDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationId))
 }

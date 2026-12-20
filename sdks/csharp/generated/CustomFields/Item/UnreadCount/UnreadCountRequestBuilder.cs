@@ -12,7 +12,7 @@ using System;
 namespace Sphericon.Generated.CustomFields.Item.UnreadCount
 {
     /// <summary>
-    /// Builds and executes requests for operations under \custom-fields\{id}\unread-count
+    /// Builds and executes requests for operations under \custom-fields\{customFieldId}\unread-count
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UnreadCountRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.CustomFields.Item.UnreadCount
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UnreadCountRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/custom-fields/{id}/unread-count?type={type}", pathParameters)
+        public UnreadCountRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/custom-fields/{customFieldId}/unread-count?type={type}", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.CustomFields.Item.UnreadCount
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public UnreadCountRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/custom-fields/{id}/unread-count?type={type}", rawUrl)
+        public UnreadCountRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/custom-fields/{customFieldId}/unread-count?type={type}", rawUrl)
         {
         }
         /// <summary>

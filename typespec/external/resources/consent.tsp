@@ -181,11 +181,11 @@ namespace Suppressions {
 
   /** Read a Suppression that stands by its id, the one a create answered */
   @get
-  @route("/{id}")
+  @route("/{suppressionId}")
   @requiresScopes(#[ApiTokenScope.contactsRead])
   op get(
     /** The id of the suppression */
-    @path id: EntityId,
+    @path suppressionId: EntityId,
   ): RateLimited<SuppressionResource> | ApiProblem;
 }
 
@@ -236,11 +236,11 @@ namespace Unsubscribes {
 
   /** Read an Unsubscribe by its id, the one a create answered */
   @get
-  @route("/{id}")
+  @route("/{unsubscribeId}")
   @requiresScopes(#[ApiTokenScope.contactsRead])
   op get(
     /** The id of the unsubscribe */
-    @path id: EntityId,
+    @path unsubscribeId: EntityId,
   ): RateLimited<UnsubscribeResource> | ApiProblem;
 }
 
@@ -317,11 +317,11 @@ namespace Confirmations {
 
   /** Read a Confirmation by its id, the one a create answered */
   @get
-  @route("/{id}")
+  @route("/{confirmationId}")
   @requiresScopes(#[ApiTokenScope.contactsRead])
   op get(
     /** The id of the confirmation */
-    @path id: EntityId,
+    @path confirmationId: EntityId,
   ): RateLimited<ConfirmationResource> | ApiProblem;
 }
 
@@ -481,12 +481,12 @@ namespace EngagementTracking {
     | ApiProblem;
 
   /** Read an Engagement tracking consent by its id, the one a create answered */
-  @route("/engagement-tracking-consents/{id}")
+  @route("/engagement-tracking-consents/{engagementTrackingConsentId}")
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
   op get(
     /** The id of the engagement tracking consent */
-    @path id: EntityId,
+    @path engagementTrackingConsentId: EntityId,
   ): RateLimited<EngagementTrackingConsentResource> | ApiProblem;
 }
 

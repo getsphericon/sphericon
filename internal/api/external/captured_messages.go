@@ -24,7 +24,7 @@ func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.
 
 // CapturedMessagesGet returns one Captured message in full.
 func (h *Handlers) CapturedMessagesGet(ctx context.Context, params externalapi.CapturedMessagesGetParams) (*externalapi.CapturedMessageResource, error) {
-	row, err := h.CapturedMessages.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	row, err := h.CapturedMessages.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CapturedMessageId))
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +34,7 @@ func (h *Handlers) CapturedMessagesGet(ctx context.Context, params externalapi.C
 
 // CapturedMessagesDelete deletes one Captured message.
 func (h *Handlers) CapturedMessagesDelete(ctx context.Context, params externalapi.CapturedMessagesDeleteParams) error {
-	err := h.CapturedMessages.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	err := h.CapturedMessages.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CapturedMessageId))
 	if err != nil {
 		return err
 	}

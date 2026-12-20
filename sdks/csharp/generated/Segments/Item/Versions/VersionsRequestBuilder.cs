@@ -13,7 +13,7 @@ using System;
 namespace Sphericon.Generated.Segments.Item.Versions
 {
     /// <summary>
-    /// Builds and executes requests for operations under \segments\{-id}\versions
+    /// Builds and executes requests for operations under \segments\{segmentId}\versions
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class VersionsRequestBuilder : BaseRequestBuilder
@@ -48,7 +48,7 @@ namespace Sphericon.Generated.Segments.Item.Versions
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public VersionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/segments/{%2Did}/versions{?cursor,limit}", pathParameters)
+        public VersionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/segments/{segmentId}/versions{?cursor,limit}", pathParameters)
         {
         }
         /// <summary>
@@ -56,7 +56,7 @@ namespace Sphericon.Generated.Segments.Item.Versions
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public VersionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/segments/{%2Did}/versions{?cursor,limit}", rawUrl)
+        public VersionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/segments/{segmentId}/versions{?cursor,limit}", rawUrl)
         {
         }
         /// <summary>

@@ -11,7 +11,7 @@ namespace Sphericon;
 @example(segmentExample)
 model SegmentResource {
   /** Unique identifier */
-  @key
+  @key("segmentId")
   id: EntityId;
 
   /** Segment name */

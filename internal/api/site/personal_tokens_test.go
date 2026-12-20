@@ -269,7 +269,7 @@ func TestAPersonalTokenActsAsItsUser(t *testing.T) {
 	// test writes: the update with the personal token is the operation under test: it acts as its User
 	_, err := env.ExternalWithToken(t, melsToken).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID))))})
+		externalapi.ContactsUpdateParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID))))})
 	require.NoError(t, err)
 
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) bool {

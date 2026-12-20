@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/test-send
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/test-send
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class TestSendRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TestSendRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/test-send", pathParameters);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/test-send", pathParameters);
     }
     /**
      * Instantiates a new {@link TestSendRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TestSendRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/test-send", rawUrl);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/test-send", rawUrl);
     }
     /**
      * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that made it and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).

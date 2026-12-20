@@ -12,7 +12,7 @@ using System;
 namespace Sphericon.Generated.Webhooks.Item.RegenerateSecret
 {
     /// <summary>
-    /// Builds and executes requests for operations under \webhooks\{id}\regenerate-secret
+    /// Builds and executes requests for operations under \webhooks\{webhookId}\regenerate-secret
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class RegenerateSecretRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Webhooks.Item.RegenerateSecret
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RegenerateSecretRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/webhooks/{id}/regenerate-secret", pathParameters)
+        public RegenerateSecretRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/webhooks/{webhookId}/regenerate-secret", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Webhooks.Item.RegenerateSecret
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RegenerateSecretRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/webhooks/{id}/regenerate-secret", rawUrl)
+        public RegenerateSecretRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/webhooks/{webhookId}/regenerate-secret", rawUrl)
         {
         }
         /// <summary>

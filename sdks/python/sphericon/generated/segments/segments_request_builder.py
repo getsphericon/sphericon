@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.segment_list import SegmentList
     from ..models.segment_resource import SegmentResource
-    from .item.item_request_builder import ItemRequestBuilder
+    from .item.with_segment_item_request_builder import WithSegmentItemRequestBuilder
     from .preview.preview_request_builder import PreviewRequestBuilder
 
 class SegmentsRequestBuilder(BaseRequestBuilder):
@@ -34,19 +34,19 @@ class SegmentsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/segments{?archived,cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> ItemRequestBuilder:
+    def by_segment_id(self,segment_id: str) -> WithSegmentItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.segments.item collection
-        param id: Unique identifier
-        Returns: ItemRequestBuilder
+        param segment_id: Unique identifier
+        Returns: WithSegmentItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.item_request_builder import ItemRequestBuilder
+        if segment_id is None:
+            raise TypeError("segment_id cannot be null.")
+        from .item.with_segment_item_request_builder import WithSegmentItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["%2Did"] = id
-        return ItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["segmentId"] = segment_id
+        return WithSegmentItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[SegmentsRequestBuilderGetQueryParameters]] = None) -> Optional[SegmentList]:
         """

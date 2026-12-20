@@ -13,7 +13,7 @@ using System;
 namespace Sphericon.Generated.Automations.Item.Enrollments
 {
     /// <summary>
-    /// Builds and executes requests for operations under \automations\{automation-id}\enrollments
+    /// Builds and executes requests for operations under \automations\{automationId}\enrollments
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EnrollmentsRequestBuilder : BaseRequestBuilder
@@ -35,7 +35,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EnrollmentsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", pathParameters)
+        public EnrollmentsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", pathParameters)
         {
         }
         /// <summary>
@@ -43,7 +43,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EnrollmentsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", rawUrl)
+        public EnrollmentsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", rawUrl)
         {
         }
         /// <summary>

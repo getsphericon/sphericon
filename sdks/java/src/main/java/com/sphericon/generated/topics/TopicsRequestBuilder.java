@@ -13,7 +13,7 @@ import com.sphericon.generated.models.CreateTopicInput;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.TopicList;
 import com.sphericon.generated.models.TopicResource;
-import com.sphericon.generated.topics.item.TopicsItemRequestBuilder;
+import com.sphericon.generated.topics.item.WithTopicItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,15 +25,15 @@ import java.util.Objects;
 public class TopicsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.topics.item collection
-     * @param id Unique identifier
-     * @return a {@link TopicsItemRequestBuilder}
+     * @param topicId Unique identifier
+     * @return a {@link WithTopicItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public TopicsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithTopicItemRequestBuilder byTopicId(@jakarta.annotation.Nonnull final String topicId) {
+        Objects.requireNonNull(topicId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new TopicsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("topicId", topicId);
+        return new WithTopicItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link TopicsRequestBuilder} and sets the default values.

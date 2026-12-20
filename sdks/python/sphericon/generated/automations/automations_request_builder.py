@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from ..models.create_automation_input import CreateAutomationInput
     from ..models.problem_details import ProblemDetails
     from .dry_run_http_step.dry_run_http_step_request_builder import DryRunHttpStepRequestBuilder
-    from .item.automation_item_request_builder import AutomationItemRequestBuilder
+    from .item.with_automation_item_request_builder import WithAutomationItemRequestBuilder
 
 class AutomationsRequestBuilder(BaseRequestBuilder):
     """
@@ -34,19 +34,19 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/automations{?archived,cursor,limit}", path_parameters)
     
-    def by_automation_id(self,automation_id: str) -> AutomationItemRequestBuilder:
+    def by_automation_id(self,automation_id: str) -> WithAutomationItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.automations.item collection
         param automation_id: Unique identifier
-        Returns: AutomationItemRequestBuilder
+        Returns: WithAutomationItemRequestBuilder
         """
         if automation_id is None:
             raise TypeError("automation_id cannot be null.")
-        from .item.automation_item_request_builder import AutomationItemRequestBuilder
+        from .item.with_automation_item_request_builder import WithAutomationItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["automation%2Did"] = automation_id
-        return AutomationItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["automationId"] = automation_id
+        return WithAutomationItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[AutomationsRequestBuilderGetQueryParameters]] = None) -> Optional[AutomationList]:
         """

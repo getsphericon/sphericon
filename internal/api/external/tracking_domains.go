@@ -34,7 +34,7 @@ func (h *Handlers) TrackingDomainsCreate(ctx context.Context, req *externalapi.S
 
 // TrackingDomainsGet reads one Tracking domain of the Workspace with the records to publish.
 func (h *Handlers) TrackingDomainsGet(ctx context.Context, params externalapi.TrackingDomainsGetParams) (*externalapi.TrackingDomainResource, error) {
-	d, err := h.TrackingDomains.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	d, err := h.TrackingDomains.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TrackingDomainId))
 	if err != nil {
 		return nil, err
 	}
@@ -44,7 +44,7 @@ func (h *Handlers) TrackingDomainsGet(ctx context.Context, params externalapi.Tr
 
 // TrackingDomainsVerify checks a Tracking domain now.
 func (h *Handlers) TrackingDomainsVerify(ctx context.Context, params externalapi.TrackingDomainsVerifyParams) (*externalapi.TrackingDomainResource, error) {
-	d, err := h.TrackingDomains.Verify(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	d, err := h.TrackingDomains.Verify(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TrackingDomainId))
 	if err != nil {
 		return nil, err
 	}
@@ -54,5 +54,5 @@ func (h *Handlers) TrackingDomainsVerify(ctx context.Context, params externalapi
 
 // TrackingDomainsRemove removes a Tracking domain by its role.
 func (h *Handlers) TrackingDomainsRemove(ctx context.Context, params externalapi.TrackingDomainsRemoveParams) error {
-	return h.TrackingDomains.Remove(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	return h.TrackingDomains.Remove(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TrackingDomainId))
 }

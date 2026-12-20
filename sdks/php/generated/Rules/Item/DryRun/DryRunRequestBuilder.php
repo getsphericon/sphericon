@@ -13,7 +13,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\RuleDryRunResource;
 
 /**
- * Builds and executes requests for operations under /rules/{-id}/dry-run
+ * Builds and executes requests for operations under /rules/{ruleId}/dry-run
 */
 class DryRunRequestBuilder extends BaseRequestBuilder 
 {
@@ -23,7 +23,7 @@ class DryRunRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{%2Did}/dry-run');
+        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{ruleId}/dry-run');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

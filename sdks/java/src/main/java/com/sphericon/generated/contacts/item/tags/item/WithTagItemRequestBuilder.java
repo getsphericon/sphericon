@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /contacts/{contact-id}/tags/{tagId}
+ * Builds and executes requests for operations under /contacts/{contactId}/tags/{tagId}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithTagItemRequestBuilder extends BaseRequestBuilder {
@@ -24,7 +24,7 @@ public class WithTagItemRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public WithTagItemRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/tags/{tagId}", pathParameters);
+        super(requestAdapter, "{+baseurl}/contacts/{contactId}/tags/{tagId}", pathParameters);
     }
     /**
      * Instantiates a new {@link WithTagItemRequestBuilder} and sets the default values.
@@ -32,7 +32,7 @@ public class WithTagItemRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public WithTagItemRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/tags/{tagId}", rawUrl);
+        super(requestAdapter, "{+baseurl}/contacts/{contactId}/tags/{tagId}", rawUrl);
     }
     /**
      * Remove a tag from a contact by the tag&apos;s id. Idempotent for a tag the contact does not have; the tag stays in the catalogue. A tag the Workspace does not hold is 404.

@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 class ScheduleRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /broadcasts/{id}/schedule
+    Builds and executes requests for operations under /broadcasts/{broadcastId}/schedule
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -29,7 +29,7 @@ class ScheduleRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/broadcasts/{id}/schedule", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/broadcasts/{broadcastId}/schedule", path_parameters)
     
     async def post(self,body: ScheduleBroadcastInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastSummary]:
         """

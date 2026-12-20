@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.suppression_list import SuppressionList
     from ..models.suppression_resource import SuppressionResource
-    from .item.suppressions_item_request_builder import SuppressionsItemRequestBuilder
+    from .item.with_suppression_item_request_builder import WithSuppressionItemRequestBuilder
 
 class SuppressionsRequestBuilder(BaseRequestBuilder):
     """
@@ -33,19 +33,19 @@ class SuppressionsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/suppressions{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> SuppressionsItemRequestBuilder:
+    def by_suppression_id(self,suppression_id: str) -> WithSuppressionItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.suppressions.item collection
-        param id: The id of the suppression
-        Returns: SuppressionsItemRequestBuilder
+        param suppression_id: The id of the suppression
+        Returns: WithSuppressionItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.suppressions_item_request_builder import SuppressionsItemRequestBuilder
+        if suppression_id is None:
+            raise TypeError("suppression_id cannot be null.")
+        from .item.with_suppression_item_request_builder import WithSuppressionItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return SuppressionsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["suppressionId"] = suppression_id
+        return WithSuppressionItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[SuppressionsRequestBuilderGetQueryParameters]] = None) -> Optional[SuppressionList]:
         """

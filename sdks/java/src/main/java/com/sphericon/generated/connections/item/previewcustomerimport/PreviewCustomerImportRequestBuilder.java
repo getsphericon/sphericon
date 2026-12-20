@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /connections/{id}/preview-customer-import
+ * Builds and executes requests for operations under /connections/{connectionId}/preview-customer-import
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class PreviewCustomerImportRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class PreviewCustomerImportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public PreviewCustomerImportRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/preview-customer-import", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/preview-customer-import", pathParameters);
     }
     /**
      * Instantiates a new {@link PreviewCustomerImportRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class PreviewCustomerImportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public PreviewCustomerImportRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/preview-customer-import", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/preview-customer-import", rawUrl);
     }
     /**
      * Preview the fields in a page from the connected store.

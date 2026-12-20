@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/engagement_tracking_consents_item_request_builder"
+require_relative "./item/with_engagement_tracking_consent_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #engagement-tracking-consents
       class EngagementTrackingConsentsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.engagementTrackingConsents.item collection
-        # @param id The id of the engagement tracking consent
-        # @return a engagement_tracking_consents_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param engagement_tracking_consent_id The id of the engagement tracking consent
+        # @return a with_engagement_tracking_consent_item_request_builder
+        def by_engagement_tracking_consent_id(engagement_tracking_consent_id)
+          raise StandardError, "engagement_tracking_consent_id cannot be null" if engagement_tracking_consent_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::EngagementTrackingConsents::Item::EngagementTrackingConsentsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["engagementTrackingConsentId"] = engagement_tracking_consent_id
+          Sphericon::Generated::EngagementTrackingConsents::Item::WithEngagementTrackingConsentItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new EngagementTrackingConsentsRequestBuilder and sets the default values.

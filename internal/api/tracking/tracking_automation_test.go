@@ -160,7 +160,7 @@ func TestAnOpen500DaysOldCountsInItsAutomationsReport(t *testing.T) {
 	clock.Advance(500 * 24 * time.Hour)
 	site := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
 	external, err := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).
-		AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
+		AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: testhelper.EID[externalapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 
 	siteEmail := automationEmailFigures(t, site)

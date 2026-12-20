@@ -9,7 +9,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.capturedmessages.item.CapturedMessagesItemRequestBuilder;
+import com.sphericon.generated.capturedmessages.item.WithCapturedMessageItemRequestBuilder;
 import com.sphericon.generated.models.CapturedMessageList;
 import com.sphericon.generated.models.ProblemDetails;
 import java.util.Collection;
@@ -23,15 +23,15 @@ import java.util.Objects;
 public class CapturedMessagesRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.capturedMessages.item collection
-     * @param id Unique identifier
-     * @return a {@link CapturedMessagesItemRequestBuilder}
+     * @param capturedMessageId Unique identifier
+     * @return a {@link WithCapturedMessageItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public CapturedMessagesItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithCapturedMessageItemRequestBuilder byCapturedMessageId(@jakarta.annotation.Nonnull final String capturedMessageId) {
+        Objects.requireNonNull(capturedMessageId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new CapturedMessagesItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("capturedMessageId", capturedMessageId);
+        return new WithCapturedMessageItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link CapturedMessagesRequestBuilder} and sets the default values.

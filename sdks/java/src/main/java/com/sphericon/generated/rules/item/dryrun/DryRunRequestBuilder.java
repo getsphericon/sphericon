@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /rules/{-id}/dry-run
+ * Builds and executes requests for operations under /rules/{ruleId}/dry-run
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class DryRunRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class DryRunRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public DryRunRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/dry-run", pathParameters);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/dry-run", pathParameters);
     }
     /**
      * Instantiates a new {@link DryRunRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class DryRunRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public DryRunRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/dry-run", rawUrl);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/dry-run", rawUrl);
     }
     /**
      * Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope.

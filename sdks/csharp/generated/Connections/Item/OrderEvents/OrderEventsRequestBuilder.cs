@@ -13,21 +13,21 @@ using System;
 namespace Sphericon.Generated.Connections.Item.OrderEvents
 {
     /// <summary>
-    /// Builds and executes requests for operations under \connections\{id}\order-events
+    /// Builds and executes requests for operations under \connections\{connectionId}\order-events
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class OrderEventsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Sphericon.Generated.connections.item.orderEvents.item collection</summary>
         /// <param name="position">The failed order delivery ID.</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Connections.Item.OrderEvents.Item.WithEventItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Connections.Item.OrderEvents.Item.WithEventItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Connections.Item.OrderEvents.Item.WithOrderEventItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Connections.Item.OrderEvents.Item.WithOrderEventItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("eventId", position);
-                return new global::Sphericon.Generated.Connections.Item.OrderEvents.Item.WithEventItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("orderEventId", position);
+                return new global::Sphericon.Generated.Connections.Item.OrderEvents.Item.WithOrderEventItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>
@@ -35,7 +35,7 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public OrderEventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{id}/order-events{?before}", pathParameters)
+        public OrderEventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", pathParameters)
         {
         }
         /// <summary>
@@ -43,7 +43,7 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public OrderEventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{id}/order-events{?before}", rawUrl)
+        public OrderEventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", rawUrl)
         {
         }
         /// <summary>

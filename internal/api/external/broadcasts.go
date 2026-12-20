@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// A Broadcast over /api (ADR 0016, ADR 0222): one address, /broadcasts/{id}, whatever its Channel.
+// A Broadcast over /api (ADR 0016, ADR 0222): one address, /broadcasts/{broadcastId}, whatever its Channel.
 // Its create, read and update take and answer a body that is a oneOf by `channel`; the list and its
 // summary, archiving, its Segment, Schedule, Cancel, the review and the report are the same for
 // every Channel.
@@ -50,7 +50,7 @@ func (h *Handlers) BroadcastsCreate(ctx context.Context, req *externalapi.Create
 
 // BroadcastsGet reads a Broadcast of any Channel, its content in its Channel's shape.
 func (h *Handlers) BroadcastsGet(ctx context.Context, params externalapi.BroadcastsGetParams) (*externalapi.BroadcastsGetOKHeaders, error) {
-	b, err := h.Broadcasts.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	b, err := h.Broadcasts.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId))
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ func (h *Handlers) BroadcastsUpdate(ctx context.Context, req *externalapi.Update
 	if err != nil {
 		return nil, err
 	}
-	b, err := h.Broadcasts.UpdateAs(ctx, auth.TokenScoped(ctx), broadcasts.OnChannel{Channel: channel, ID: resources.EntityKey(params.ID)}, in)
+	b, err := h.Broadcasts.UpdateAs(ctx, auth.TokenScoped(ctx), broadcasts.OnChannel{Channel: channel, ID: resources.EntityKey(params.BroadcastId)}, in)
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +83,7 @@ func (h *Handlers) BroadcastsTestSend(ctx context.Context, req *externalapi.Test
 	case externalapi.TestSendSmsBroadcastInputTestSendBroadcastInputSum:
 		to := inputs.SMSTestAddress(&sum.TestSendSmsBroadcastInput)
 		to.EmailOnly = auth.SendLocked(auth.GetTokenAuth(ctx))
-		if err := h.Broadcasts.SendSMSTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), to); err != nil {
+		if err := h.Broadcasts.SendSMSTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId), to); err != nil {
 			return nil, err
 		}
 		return &externalapi.BroadcastsTestSendNoContent{}, nil
@@ -93,7 +93,7 @@ func (h *Handlers) BroadcastsTestSend(ctx context.Context, req *externalapi.Test
 	}
 	to := inputs.EmailTestAddress(&req.OneOf.TestSendEmailBroadcastInput)
 	to.OnlyTo = auth.SendLockedTo(auth.GetTokenAuth(ctx))
-	res, err := h.Broadcasts.SendEmailTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), to)
+	res, err := h.Broadcasts.SendEmailTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId), to)
 	if err != nil {
 		return nil, err
 	}
@@ -103,12 +103,12 @@ func (h *Handlers) BroadcastsTestSend(ctx context.Context, req *externalapi.Test
 
 // BroadcastsArchive archives a draft, sent or failed broadcast (ADR 0100).
 func (h *Handlers) BroadcastsArchive(ctx context.Context, params externalapi.BroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	return summarized(h.BroadcastViews.Archive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)))
+	return summarized(h.BroadcastViews.Archive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId)))
 }
 
 // BroadcastsUnarchive brings an archived broadcast back to the list.
 func (h *Handlers) BroadcastsUnarchive(ctx context.Context, params externalapi.BroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	return summarized(h.BroadcastViews.Unarchive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)))
+	return summarized(h.BroadcastViews.Unarchive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId)))
 }
 
 // BroadcastsSetSegment points a draft at a Segment, on the Revision the request's If-Match names.
@@ -117,7 +117,7 @@ func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.Se
 	if err != nil {
 		return nil, err
 	}
-	return summarized(h.BroadcastViews.SetSegment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in))
+	return summarized(h.BroadcastViews.SetSegment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId), in))
 }
 
 // BroadcastsSchedule and BroadcastsUnschedule are send-class (ADR 0016, "Send is a
@@ -128,25 +128,25 @@ func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.Sche
 	if err != nil {
 		return nil, err
 	}
-	return summarized(h.BroadcastViews.ScheduleAt(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in))
+	return summarized(h.BroadcastViews.ScheduleAt(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId), in))
 }
 
 func (h *Handlers) BroadcastsUnschedule(ctx context.Context, params externalapi.BroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	return summarized(h.BroadcastViews.Unschedule(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)))
+	return summarized(h.BroadcastViews.Unschedule(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId)))
 }
 
 // BroadcastsCancel ends a sending broadcast (ADR 0150) and answers it with the recipients it left
 // unsent. It only narrows reach, so it is authoring (broadcasts:write), not send-class: a token, or
 // an Agent connection without mcp:send, that cannot send can still stop a send.
 func (h *Handlers) BroadcastsCancel(ctx context.Context, params externalapi.BroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	return summarized(h.BroadcastViews.Cancel(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)))
+	return summarized(h.BroadcastViews.Cancel(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId)))
 }
 
 // BroadcastsReview reads what scheduling or sending the Broadcast would approve (ADR 0132): its
 // authors since it was last scheduled or sent, its Segment's last author and the hosts its message
 // reaches. An authoring read, never send-class.
 func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.BroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
-	r, err := h.Broadcasts.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	r, err := h.Broadcasts.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId))
 	if err != nil {
 		return nil, err
 	}
@@ -155,7 +155,7 @@ func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.Broa
 }
 
 func (h *Handlers) BroadcastsReport(ctx context.Context, params externalapi.BroadcastsReportParams) (*externalapi.BroadcastReport, error) {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.BroadcastId)
 	r, err := h.Broadcasts.Report(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
 		return nil, err

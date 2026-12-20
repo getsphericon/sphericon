@@ -136,7 +136,7 @@ func TestAScheduleByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 			// test writes: the external schedule call is the operation under test: which hosts it makes known
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).BroadcastsSchedule(ctx,
 				&externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-				externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, id)))), ID: testhelper.EID[externalapi.EntityId](id)})
+				externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, id)))), BroadcastId: testhelper.EID[externalapi.EntityId](id)})
 			require.NoError(t, err)
 
 			review := reviewOf(t, env, id)

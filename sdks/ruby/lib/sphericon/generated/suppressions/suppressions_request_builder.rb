@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/suppressions_item_request_builder"
+require_relative "./item/with_suppression_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #suppressions
       class SuppressionsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.suppressions.item collection
-        # @param id The id of the suppression
-        # @return a suppressions_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param suppression_id The id of the suppression
+        # @return a with_suppression_item_request_builder
+        def by_suppression_id(suppression_id)
+          raise StandardError, "suppression_id cannot be null" if suppression_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Suppressions::Item::SuppressionsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["suppressionId"] = suppression_id
+          Sphericon::Generated::Suppressions::Item::WithSuppressionItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new SuppressionsRequestBuilder and sets the default values.

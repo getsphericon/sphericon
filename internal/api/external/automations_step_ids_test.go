@@ -103,7 +103,7 @@ func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	resent.ID = externalapi.NewOptStepId(first.ID)
 	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		Steps: externalapi.NewOptAutomationPathInput(resent),
-	}, externalapi.AutomationsUpdateParams{ID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
+	}, externalapi.AutomationsUpdateParams{AutomationId: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
 	require.NoError(t, err)
 
 	second := updated.Response.Draft.Value.Steps

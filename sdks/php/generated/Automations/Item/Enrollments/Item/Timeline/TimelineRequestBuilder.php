@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\EnrollmentTimeline;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/enrollments/{enrollmentId}/timeline
+ * Builds and executes requests for operations under /automations/{automationId}/enrollments/{enrollmentId}/timeline
 */
 class TimelineRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class TimelineRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/enrollments/{enrollmentId}/timeline');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automationId}/enrollments/{enrollmentId}/timeline');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

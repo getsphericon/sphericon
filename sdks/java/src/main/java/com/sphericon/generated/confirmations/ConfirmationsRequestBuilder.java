@@ -9,7 +9,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.confirmations.item.ConfirmationsItemRequestBuilder;
+import com.sphericon.generated.confirmations.item.WithConfirmationItemRequestBuilder;
 import com.sphericon.generated.models.ConfirmationList;
 import com.sphericon.generated.models.ConfirmationResource;
 import com.sphericon.generated.models.CreateConfirmationInput;
@@ -25,15 +25,15 @@ import java.util.Objects;
 public class ConfirmationsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.confirmations.item collection
-     * @param id The id of the confirmation
-     * @return a {@link ConfirmationsItemRequestBuilder}
+     * @param confirmationId The id of the confirmation
+     * @return a {@link WithConfirmationItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public ConfirmationsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithConfirmationItemRequestBuilder byConfirmationId(@jakarta.annotation.Nonnull final String confirmationId) {
+        Objects.requireNonNull(confirmationId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new ConfirmationsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("confirmationId", confirmationId);
+        return new WithConfirmationItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link ConfirmationsRequestBuilder} and sets the default values.

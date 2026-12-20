@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Suppressions
     {
         /// <summary>Gets an item from the Sphericon.Generated.suppressions.item collection</summary>
         /// <param name="position">The id of the suppression</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Suppressions.Item.SuppressionsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Suppressions.Item.SuppressionsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Suppressions.Item.WithSuppressionItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Suppressions.Item.WithSuppressionItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Suppressions.Item.SuppressionsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("suppressionId", position);
+                return new global::Sphericon.Generated.Suppressions.Item.WithSuppressionItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

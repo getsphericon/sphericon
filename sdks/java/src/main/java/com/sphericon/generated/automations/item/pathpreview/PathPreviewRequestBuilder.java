@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/path-preview
+ * Builds and executes requests for operations under /automations/{automationId}/path-preview
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class PathPreviewRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class PathPreviewRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public PathPreviewRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/path-preview", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/path-preview", pathParameters);
     }
     /**
      * Instantiates a new {@link PathPreviewRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class PathPreviewRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public PathPreviewRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/path-preview", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/path-preview", rawUrl);
     }
     /**
      * Preview one Contact&apos;s path through a draft or live Automation without running it.

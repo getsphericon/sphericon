@@ -8,14 +8,14 @@ module Sphericon
     module Webhooks
       module Item
         module RegenerateSecret
-          # Builds and executes requests for operations under #webhooks#{id}#regenerate-secret
+          # Builds and executes requests for operations under #webhooks#{webhookId}#regenerate-secret
           class RegenerateSecretRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new RegenerateSecretRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/webhooks/{id}/regenerate-secret")
+              super(path_parameters, request_adapter, "{+baseurl}/webhooks/{webhookId}/regenerate-secret")
             end
 
             # Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.

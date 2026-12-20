@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/report
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/report
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ReportRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReportRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/report", pathParameters);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/report", pathParameters);
     }
     /**
      * Instantiates a new {@link ReportRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReportRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/report", rawUrl);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/report", rawUrl);
     }
     /**
      * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient

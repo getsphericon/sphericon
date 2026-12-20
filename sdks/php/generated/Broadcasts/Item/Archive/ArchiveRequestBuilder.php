@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\BroadcastSummary;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/archive
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/archive
 */
 class ArchiveRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class ArchiveRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/broadcasts/{id}/archive');
+        parent::__construct($requestAdapter, [], '{+baseurl}/broadcasts/{broadcastId}/archive');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

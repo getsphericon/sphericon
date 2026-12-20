@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\AutomationDraftReview;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/review
+ * Builds and executes requests for operations under /automations/{automationId}/review
 */
 class ReviewRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class ReviewRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/review');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automationId}/review');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

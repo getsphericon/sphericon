@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class VerifyRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /sending-domains/{id}/verify
+    Builds and executes requests for operations under /sending-domains/{sendingDomainId}/verify
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class VerifyRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/sending-domains/{id}/verify", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/sending-domains/{sendingDomainId}/verify", path_parameters)
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SendingDomainResource]:
         """

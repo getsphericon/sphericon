@@ -14724,8 +14724,8 @@ func (s *BroadcastReportHeaders) SetResponse(val BroadcastReport) {
 	s.Response = val
 }
 
-// A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{id}`, and
-// its `content` is its Channel's.
+// A broadcast of any Channel, by its `channel` (ADR 0222): it has one address,
+// `/broadcasts/{broadcastId}`, and its `content` is its Channel's.
 // Ref: #/components/schemas/BroadcastResource
 type BroadcastResource struct {
 	OneOf BroadcastResourceSum
@@ -15321,7 +15321,7 @@ func (s *BroadcastSendState) UnmarshalText(data []byte) error {
 
 // A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
 // answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without its
-// content, which `GET /broadcasts/{id}` answers.
+// content, which `GET /broadcasts/{broadcastId}` answers.
 // Ref: #/components/schemas/BroadcastSummary
 type BroadcastSummary struct {
 	// Unique identifier.
@@ -37397,7 +37397,7 @@ func (s *MessageEngagement) UnmarshalText(data []byte) error {
 }
 
 // One email the Workspace sent or tried to send: the record of a transactional send, which
-// `POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the
+// `POST /emails` answers and `GET /messages/{messageId}` reads again. Its `deliveryState` moves as the
 // delivery does: `pending`, then `sent`, then `delivered` or `bounced`.
 // Ref: #/components/schemas/MessageResource
 type MessageResource struct {

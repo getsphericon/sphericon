@@ -20,14 +20,14 @@ namespace Sphericon.Generated.EngagementTrackingConsents
     {
         /// <summary>Gets an item from the Sphericon.Generated.engagementTrackingConsents.item collection</summary>
         /// <param name="position">The id of the engagement tracking consent</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.EngagementTrackingConsents.Item.EngagementTrackingConsentsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.EngagementTrackingConsents.Item.EngagementTrackingConsentsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.EngagementTrackingConsents.Item.WithEngagementTrackingConsentItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.EngagementTrackingConsents.Item.WithEngagementTrackingConsentItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.EngagementTrackingConsents.Item.EngagementTrackingConsentsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("engagementTrackingConsentId", position);
+                return new global::Sphericon.Generated.EngagementTrackingConsents.Item.WithEngagementTrackingConsentItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

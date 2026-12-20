@@ -64,13 +64,13 @@ namespace Tags {
   ): RateLimited<TagResource> | ApiProblem;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users. */
-  @route("/tags/{id}")
+  @route("/tags/{tagId}")
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.remove)
   op delete(
     /** The id of the tag */
-    @path id: EntityId,
+    @path tagId: EntityId,
   ): NoContentRateLimited | ApiProblem;
 
   /** Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag stays in the catalogue. A tag the Workspace does not hold is 404. */

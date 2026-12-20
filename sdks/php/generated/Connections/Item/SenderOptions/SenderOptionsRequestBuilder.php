@@ -13,7 +13,7 @@ use Sphericon\Generated\Models\ConnectionOptionsPage;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/sender-options
+ * Builds and executes requests for operations under /connections/{connectionId}/sender-options
 */
 class SenderOptionsRequestBuilder extends BaseRequestBuilder 
 {
@@ -23,7 +23,7 @@ class SenderOptionsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/sender-options');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/sender-options');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

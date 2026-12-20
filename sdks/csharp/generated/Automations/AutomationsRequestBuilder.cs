@@ -26,14 +26,14 @@ namespace Sphericon.Generated.Automations
         }
         /// <summary>Gets an item from the Sphericon.Generated.automations.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Automations.Item.AutomationItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Automations.Item.AutomationItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Automations.Item.WithAutomationItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Automations.Item.WithAutomationItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("automation%2Did", position);
-                return new global::Sphericon.Generated.Automations.Item.AutomationItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("automationId", position);
+                return new global::Sphericon.Generated.Automations.Item.WithAutomationItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

@@ -45,7 +45,7 @@ func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 	revision := templateOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), fixtures.TemplateAuthoredID).Revision
 	// test writes: the agent's Template update is the edit whose author the template lists
 	edited, err := api.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("An agent's subject")},
-		externalapi.TemplatesUpdateParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TemplateAuthoredID), IfMatch: testhelper.ETag(int64(revision))})
+		externalapi.TemplatesUpdateParams{TemplateId: testhelper.EID[externalapi.EntityId](fixtures.TemplateAuthoredID), IfMatch: testhelper.ETag(int64(revision))})
 	require.NoError(t, err)
 	// test writes: the schedule of a Broadcast between the Agent connection's edit and the User's: the Template lists the authors of both, as nothing approves a Template
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{

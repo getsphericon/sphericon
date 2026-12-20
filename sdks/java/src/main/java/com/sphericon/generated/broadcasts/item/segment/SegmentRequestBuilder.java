@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/segment
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/segment
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SegmentRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SegmentRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/segment", pathParameters);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/segment", pathParameters);
     }
     /**
      * Instantiates a new {@link SegmentRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SegmentRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/segment", rawUrl);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/segment", rawUrl);
     }
     /**
      * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.

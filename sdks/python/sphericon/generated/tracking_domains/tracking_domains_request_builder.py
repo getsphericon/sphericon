@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.set_tracking_domain_input import SetTrackingDomainInput
     from ..models.tracking_domain_list import TrackingDomainList
     from ..models.tracking_domain_resource import TrackingDomainResource
-    from .item.tracking_domains_item_request_builder import TrackingDomainsItemRequestBuilder
+    from .item.with_tracking_domain_item_request_builder import WithTrackingDomainItemRequestBuilder
 
 class TrackingDomainsRequestBuilder(BaseRequestBuilder):
     """
@@ -33,19 +33,19 @@ class TrackingDomainsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/tracking-domains", path_parameters)
     
-    def by_id(self,id: str) -> TrackingDomainsItemRequestBuilder:
+    def by_tracking_domain_id(self,tracking_domain_id: str) -> WithTrackingDomainItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.trackingDomains.item collection
-        param id: The id of the Tracking domain
-        Returns: TrackingDomainsItemRequestBuilder
+        param tracking_domain_id: The id of the Tracking domain
+        Returns: WithTrackingDomainItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.tracking_domains_item_request_builder import TrackingDomainsItemRequestBuilder
+        if tracking_domain_id is None:
+            raise TypeError("tracking_domain_id cannot be null.")
+        from .item.with_tracking_domain_item_request_builder import WithTrackingDomainItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return TrackingDomainsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["trackingDomainId"] = tracking_domain_id
+        return WithTrackingDomainItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[TrackingDomainList]:
         """

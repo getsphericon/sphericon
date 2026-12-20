@@ -9,7 +9,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.connections.item.ConnectionsItemRequestBuilder;
+import com.sphericon.generated.connections.item.WithConnectionItemRequestBuilder;
 import com.sphericon.generated.models.ConnectionList;
 import com.sphericon.generated.models.ConnectionResource;
 import com.sphericon.generated.models.CreateConnectionInput;
@@ -25,15 +25,15 @@ import java.util.Objects;
 public class ConnectionsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.connections.item collection
-     * @param id The Connection ID.
-     * @return a {@link ConnectionsItemRequestBuilder}
+     * @param connectionId The Connection ID.
+     * @return a {@link WithConnectionItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public ConnectionsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithConnectionItemRequestBuilder byConnectionId(@jakarta.annotation.Nonnull final String connectionId) {
+        Objects.requireNonNull(connectionId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new ConnectionsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("connectionId", connectionId);
+        return new WithConnectionItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link ConnectionsRequestBuilder} and sets the default values.

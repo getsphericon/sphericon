@@ -17,7 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /custom-fields/{id}/unread-count
+ * Builds and executes requests for operations under /custom-fields/{customFieldId}/unread-count
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class UnreadCountRequestBuilder extends BaseRequestBuilder {
@@ -27,7 +27,7 @@ public class UnreadCountRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public UnreadCountRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/custom-fields/{id}/unread-count?type={type}", pathParameters);
+        super(requestAdapter, "{+baseurl}/custom-fields/{customFieldId}/unread-count?type={type}", pathParameters);
     }
     /**
      * Instantiates a new {@link UnreadCountRequestBuilder} and sets the default values.
@@ -35,7 +35,7 @@ public class UnreadCountRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public UnreadCountRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/custom-fields/{id}/unread-count?type={type}", rawUrl);
+        super(requestAdapter, "{+baseurl}/custom-fields/{customFieldId}/unread-count?type={type}", rawUrl);
     }
     /**
      * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field&apos;s tests. Reads only.

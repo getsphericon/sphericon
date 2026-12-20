@@ -37,7 +37,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: ext(missing)})
+				_, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: ext(missing)})
 				return err
 			},
 		},
@@ -54,7 +54,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API edit of the sent broadcast is refused with "only draft broadcasts can be changed"
 				_, err := testhelper.UpdateEmailBroadcast(t.Context(), c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("x")},
-					externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), ID: ext(fixtures.BroadcastSentID)})
+					externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: ext(fixtures.BroadcastSentID)})
 				return err
 			},
 		},
@@ -69,7 +69,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API schedule of the sent broadcast is refused with "only draft or scheduled broadcasts can be sent or scheduled"
 				_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(at)},
-					externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), ID: ext(fixtures.BroadcastSentID)})
+					externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: ext(fixtures.BroadcastSentID)})
 				return err
 			},
 		},
@@ -82,7 +82,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API archive of the scheduled broadcast is refused with "a scheduled or sending broadcast cannot be archived"
-				_, err := c.BroadcastsArchive(t.Context(), externalapi.BroadcastsArchiveParams{ID: ext(fixtures.BroadcastScheduledID)})
+				_, err := c.BroadcastsArchive(t.Context(), externalapi.BroadcastsArchiveParams{BroadcastId: ext(fixtures.BroadcastScheduledID)})
 				return err
 			},
 		},
@@ -114,7 +114,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API set of an unknown segment on a broadcast is refused with "segment not found"
 				_, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](missing)},
-					externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), ID: ext(fixtures.BroadcastDraftID)})
+					externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: ext(fixtures.BroadcastDraftID)})
 				return err
 			},
 		},
@@ -151,7 +151,7 @@ func TestBroadcastNotScheduledReadsWithoutAPrefix(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: the unschedule of a draft is refused with "only scheduled broadcasts can be unscheduled"
 	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(),
-		externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
+		externalapi.BroadcastsUnscheduleParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
 	detail := problemDetail(t, err)
 	assert.Equal(t, "only scheduled broadcasts can be unscheduled", detail)
 }
@@ -164,7 +164,7 @@ func TestBroadcastNotSendingReadsTheSameOnBothSurfaces(t *testing.T) {
 		siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
 	// test writes: the API cancel of a draft is refused with "only a sending broadcast can be cancelled"
 	_, apiErr := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite).BroadcastsCancel(t.Context(),
-		externalapi.BroadcastsCancelParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
+		externalapi.BroadcastsCancelParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
 
 	siteDetail := problemDetail(t, siteErr)
 	assert.Equal(t, "only a sending broadcast can be cancelled", siteDetail)
@@ -189,7 +189,7 @@ func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := c.TemplatesGet(t.Context(), externalapi.TemplatesGetParams{ID: testhelper.EID[externalapi.EntityId](missing)})
+				_, err := c.TemplatesGet(t.Context(), externalapi.TemplatesGetParams{TemplateId: testhelper.EID[externalapi.EntityId](missing)})
 				return err
 			},
 		},

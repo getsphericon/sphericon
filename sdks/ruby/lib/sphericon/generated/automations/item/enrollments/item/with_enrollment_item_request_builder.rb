@@ -10,7 +10,7 @@ module Sphericon
       module Item
         module Enrollments
           module Item
-            # Builds and executes requests for operations under #automations#{automation-id}#enrollments#{enrollmentId}
+            # Builds and executes requests for operations under #automations#{automationId}#enrollments#{enrollmentId}
             class WithEnrollmentItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
               # The timeline property
               def timeline
@@ -22,7 +22,7 @@ module Sphericon
               # @param request_adapter The request adapter to use to execute the requests.
               # @return a void
               def initialize(path_parameters, request_adapter)
-                super(path_parameters, request_adapter, "{+baseurl}/automations/{automation%2Did}/enrollments/{enrollmentId}")
+                super(path_parameters, request_adapter, "{+baseurl}/automations/{automationId}/enrollments/{enrollmentId}")
               end
 
               # Get one Enrollment of an Automation. Needs the enrollments:read scope.

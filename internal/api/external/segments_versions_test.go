@@ -37,13 +37,13 @@ func TestExternalSegmentVersions(t *testing.T) {
 	segment := created.Response
 	changed, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{
 		Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, extVersionSecond)),
-	}, externalapi.SegmentsUpdateParams{ID: segment.ID, IfMatch: testhelper.ETag(int64(segment.Revision))})
+	}, externalapi.SegmentsUpdateParams{SegmentId: segment.ID, IfMatch: testhelper.ETag(int64(segment.Revision))})
 	require.NoError(t, err)
 	renamed, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Renamed")},
-		externalapi.SegmentsUpdateParams{ID: segment.ID, IfMatch: testhelper.ETag(int64(changed.Response.Revision))})
+		externalapi.SegmentsUpdateParams{SegmentId: segment.ID, IfMatch: testhelper.ETag(int64(changed.Response.Revision))})
 	require.NoError(t, err)
 	_, stale := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Stale")},
-		externalapi.SegmentsUpdateParams{ID: segment.ID, IfMatch: testhelper.ETag(int64(segment.Revision))})
+		externalapi.SegmentsUpdateParams{SegmentId: segment.ID, IfMatch: testhelper.ETag(int64(segment.Revision))})
 
 	list, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentId: segment.ID, Limit: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)

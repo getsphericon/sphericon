@@ -35,7 +35,7 @@ func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int6
 	// test writes: the rename over the external API is the edit whose author the review lists
 	_, err := testhelper.UpdateEmailBroadcast(t.Context(), env.ExternalWithToken(t, bearer),
 		&externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName(externalapi.Name(name))},
-		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), ID: testhelper.EID[externalapi.EntityId](id)})
+		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), BroadcastId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 }
 
@@ -138,7 +138,7 @@ func TestScheduleApprovesTheAuthorsSoFar(t *testing.T) {
 	assert.Empty(t, afterSchedule.Authors)
 
 	// test writes: the unschedule is the step the schedule's approval of the authors is checked against
-	_, err = env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](id)})
+	_, err = env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{BroadcastId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 	afterUnschedule := reviewOf(t, env, id)
 	assert.Empty(t, afterUnschedule.Authors)
@@ -237,7 +237,7 @@ func TestTheReviewListsEveryRefusalTheSameOnBothSurfaces(t *testing.T) {
 	require.NoError(t, err)
 
 	site := reviewOf(t, env, id)
-	api, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: testhelper.EID[externalapi.EntityId](id)})
+	api, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{BroadcastId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 	_, scheduleErr := john.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: site.Revision, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})

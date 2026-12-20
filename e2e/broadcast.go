@@ -56,14 +56,14 @@ func (w *Workspace) activate(id, segment externalapi.EntityId) {
 	ctx := w.t.Context()
 	// Each write names the revision it was made on (ADR 0119): the draft as read, then as the
 	// segment change left it.
-	read, err := w.api.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: id})
+	read, err := w.api.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{BroadcastId: id})
 	draft := ok[externalapi.BroadcastsGetOKHeaders](w.t, "read broadcast", read, err)
 	aud, err := w.api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: segment},
-		externalapi.BroadcastsSetSegmentParams{IfMatch: draft.ETag, ID: id})
+		externalapi.BroadcastsSetSegmentParams{IfMatch: draft.ETag, BroadcastId: id})
 	targeted := ok[externalapi.BroadcastSummaryHeaders](w.t, "set segment", aud, err)
 
 	sched, err := w.api.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: externalapi.BroadcastScheduleInput{OneOf: externalapi.NewMomentScheduleInputBroadcastScheduleInputSum(externalapi.MomentScheduleInput{Kind: externalapi.MomentScheduleInputKindMoment, At: externalapi.Timestamp(w.env.now())})}},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(targeted.Response.Revision)), ID: id})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(targeted.Response.Revision)), BroadcastId: id})
 	ok[externalapi.BroadcastSummaryHeaders](w.t, "schedule broadcast", sched, err)
 }
 

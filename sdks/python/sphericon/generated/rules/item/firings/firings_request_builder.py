@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class FiringsRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /rules/{-id}/firings
+    Builds and executes requests for operations under /rules/{ruleId}/firings
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class FiringsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/rules/{%2Did}/firings{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/rules/{ruleId}/firings{?cursor,limit}", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[FiringsRequestBuilderGetQueryParameters]] = None) -> Optional[RuleFiringList]:
         """

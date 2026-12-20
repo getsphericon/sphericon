@@ -3,7 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./dry_run_http_step/dry_run_http_step_request_builder"
-require_relative "./item/automation_item_request_builder"
+require_relative "./item/with_automation_item_request_builder"
 
 module Sphericon
   module Generated
@@ -17,13 +17,13 @@ module Sphericon
 
         # Gets an item from the Sphericon::Generated.automations.item collection
         # @param automation_id Unique identifier
-        # @return a automation_item_request_builder
+        # @return a with_automation_item_request_builder
         def by_automation_id(automation_id)
           raise StandardError, "automation_id cannot be null" if automation_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["automation%2Did"] = automation_id
-          Sphericon::Generated::Automations::Item::AutomationItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["automationId"] = automation_id
+          Sphericon::Generated::Automations::Item::WithAutomationItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new AutomationsRequestBuilder and sets the default values.

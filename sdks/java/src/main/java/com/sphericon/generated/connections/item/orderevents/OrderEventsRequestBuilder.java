@@ -9,7 +9,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.connections.item.orderevents.item.WithEventItemRequestBuilder;
+import com.sphericon.generated.connections.item.orderevents.item.WithOrderEventItemRequestBuilder;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.StoreOrderEventHistory;
 import java.util.Collection;
@@ -17,21 +17,21 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /connections/{id}/order-events
+ * Builds and executes requests for operations under /connections/{connectionId}/order-events
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class OrderEventsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.connections.item.orderEvents.item collection
-     * @param eventId The failed order delivery ID.
-     * @return a {@link WithEventItemRequestBuilder}
+     * @param orderEventId The failed order delivery ID.
+     * @return a {@link WithOrderEventItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public WithEventItemRequestBuilder byEventId(@jakarta.annotation.Nonnull final String eventId) {
-        Objects.requireNonNull(eventId);
+    public WithOrderEventItemRequestBuilder byOrderEventId(@jakarta.annotation.Nonnull final String orderEventId) {
+        Objects.requireNonNull(orderEventId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("eventId", eventId);
-        return new WithEventItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("orderEventId", orderEventId);
+        return new WithOrderEventItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link OrderEventsRequestBuilder} and sets the default values.
@@ -39,7 +39,7 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public OrderEventsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/order-events{?before}", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", pathParameters);
     }
     /**
      * Instantiates a new {@link OrderEventsRequestBuilder} and sets the default values.
@@ -47,7 +47,7 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public OrderEventsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/order-events{?before}", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", rawUrl);
     }
     /**
      * Read a page of verified order deliveries for this Connection, newest first.

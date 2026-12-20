@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/deactivate
+ * Builds and executes requests for operations under /automations/{automationId}/deactivate
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class DeactivateRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class DeactivateRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public DeactivateRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/deactivate", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/deactivate", pathParameters);
     }
     /**
      * Instantiates a new {@link DeactivateRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class DeactivateRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public DeactivateRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/deactivate", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/deactivate", rawUrl);
     }
     /**
      * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.

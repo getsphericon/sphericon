@@ -52,11 +52,11 @@ func TestTheConsentReadOfAContactWithoutAnAddressGivesThePastHistoryAlone(t *tes
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VantageID, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite))
 	id := entityIDString(fixtures.VantageReachableID)
-	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ID: id})
+	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ContactId: id})
 	require.NoError(t, err)
 	_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 		Email: externalapi.OptNilEmailAddress{Set: true, Null: true},
-	}, externalapi.ContactsUpdateParams{ID: id, IfMatch: read.ETag})
+	}, externalapi.ContactsUpdateParams{ContactId: id, IfMatch: read.ETag})
 	require.NoError(t, err)
 
 	email := channelOf(t, consentOf(t, c, fixtures.VantageReachableID), externalapi.ChannelStateChannelEmail)

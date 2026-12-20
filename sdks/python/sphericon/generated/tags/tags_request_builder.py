@@ -16,7 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.tag_list import TagList
-    from .item.tags_item_request_builder import TagsItemRequestBuilder
+    from .item.with_tag_item_request_builder import WithTagItemRequestBuilder
 
 class TagsRequestBuilder(BaseRequestBuilder):
     """
@@ -31,19 +31,19 @@ class TagsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/tags{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> TagsItemRequestBuilder:
+    def by_tag_id(self,tag_id: str) -> WithTagItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.tags.item collection
-        param id: The id of the tag
-        Returns: TagsItemRequestBuilder
+        param tag_id: The id of the tag
+        Returns: WithTagItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.tags_item_request_builder import TagsItemRequestBuilder
+        if tag_id is None:
+            raise TypeError("tag_id cannot be null.")
+        from .item.with_tag_item_request_builder import WithTagItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return TagsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["tagId"] = tag_id
+        return WithTagItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[TagsRequestBuilderGetQueryParameters]] = None) -> Optional[TagList]:
         """

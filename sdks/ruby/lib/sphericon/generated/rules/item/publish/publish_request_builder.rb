@@ -8,14 +8,14 @@ module Sphericon
     module Rules
       module Item
         module Publish
-          # Builds and executes requests for operations under #rules#{-id}#publish
+          # Builds and executes requests for operations under #rules#{ruleId}#publish
           class PublishRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new PublishRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/rules/{%2Did}/publish")
+              super(path_parameters, request_adapter, "{+baseurl}/rules/{ruleId}/publish")
             end
 
             # Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope.

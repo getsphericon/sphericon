@@ -25,7 +25,7 @@ const ExampleWebhook: WebhookResource = #{
 @segment("webhooks")
 model WebhookResource {
   /** Unique identifier */
-  @key
+  @key("webhookId")
   id: EntityId;
 
   /** Destination URL events are POSTed to */

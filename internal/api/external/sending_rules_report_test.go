@@ -36,7 +36,7 @@ func TestExternalBroadcastReportCountsTheSkippedByReasonAndTheWaitingByCause(t *
 	ctx := t.Context()
 
 	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CeilingID, apitokens.ScopeBroadcastsRead))
-	report, err := reader.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastCeilingACID)})
+	report, err := reader.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastId: entityIDString(fixtures.BroadcastCeilingACID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, skippedBy(map[externalapi.SkippedReason]int32{externalapi.SkippedReasonSuppressed: 1}), report.SkippedByReason)
@@ -49,7 +49,7 @@ func TestExternalBroadcastReportCountsTheSkippedByReasonAndTheWaitingByCause(t *
 func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := automationReport(t, env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.HoldingID, apitokens.ScopeAutomationsRead)), externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationHoldingID)})
+	report := automationReport(t, env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.HoldingID, apitokens.ScopeAutomationsRead)), externalapi.AutomationsReportParams{AutomationId: entityIDString(fixtures.AutomationHoldingID)})
 	noOpens := externalapi.OpenCount{Confidence: externalapi.FigureConfidenceLow}
 
 	assert.Equal(t, []externalapi.AutomationStepFigures{{

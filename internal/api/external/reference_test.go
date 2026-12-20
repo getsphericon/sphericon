@@ -70,7 +70,7 @@ func TestExternalCustomFieldsUpdateNeedsTheWriteScope(t *testing.T) {
 	plan, found := lo.Find(list.Items, func(f externalapi.CustomFieldResource) bool { return f.Key == "plan" })
 	require.True(t, found)
 	rename := &externalapi.UpdateCustomFieldInput{Name: externalapi.NewOptName("Subscription plan")}
-	params := externalapi.CustomFieldsUpdateParams{ID: plan.ID, IfMatch: testhelper.ETag(int64(plan.Revision))}
+	params := externalapi.CustomFieldsUpdateParams{CustomFieldId: plan.ID, IfMatch: testhelper.ETag(int64(plan.Revision))}
 
 	_, err = env.ExternalScoped(t, apitokens.ScopeCustomFieldsRead).CustomFieldsUpdate(ctx, rename, params)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)

@@ -12,7 +12,7 @@ using System;
 namespace Sphericon.Generated.Rules.Item.Firings
 {
     /// <summary>
-    /// Builds and executes requests for operations under \rules\{-id}\firings
+    /// Builds and executes requests for operations under \rules\{ruleId}\firings
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class FiringsRequestBuilder : BaseRequestBuilder
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Rules.Item.Firings
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public FiringsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/rules/{%2Did}/firings{?cursor,limit}", pathParameters)
+        public FiringsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?cursor,limit}", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Rules.Item.Firings
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public FiringsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/rules/{%2Did}/firings{?cursor,limit}", rawUrl)
+        public FiringsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?cursor,limit}", rawUrl)
         {
         }
         /// <summary>

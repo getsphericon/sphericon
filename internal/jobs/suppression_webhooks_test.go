@@ -68,7 +68,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, first.ID, repeated.ID)
 
-	lookup := externalapi.SuppressionsGetParams{ID: externalapi.EntityId(first.ID)}
+	lookup := externalapi.SuppressionsGetParams{SuppressionId: externalapi.EntityId(first.ID)}
 	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRead).SuppressionsGet(ctx, lookup)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	reader := env.ExternalScoped(t, apitokens.ScopeContactsRead)

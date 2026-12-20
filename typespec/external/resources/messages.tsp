@@ -25,7 +25,7 @@ enum MessageDeliveryState {
 
 /**
  * One email the Workspace sent or tried to send: the record of a transactional send, which
- * `POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the delivery
+ * `POST /emails` answers and `GET /messages/{messageId}` reads again. Its `deliveryState` moves as the delivery
  * does: `pending`, then `sent`, then `delivered` or `bounced`.
  */
 @example(#{
@@ -45,7 +45,7 @@ enum MessageDeliveryState {
 @segment("messages")
 model MessageResource {
   /** Unique identifier */
-  @key
+  @key("messageId")
   id: EntityId;
 
   /** The delivery channel */

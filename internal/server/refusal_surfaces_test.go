@@ -82,7 +82,7 @@ func TestARemovalOfARowInUseAnswers409AlikeOnBothSurfaces(t *testing.T) {
 	err := siteClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.TagVipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	// test writes: the API delete of the VIP tag a rule uses is refused with 409 and its usedBy
-	err = extClient.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TagVipID)})
+	err = extClient.TagsDelete(t.Context(), externalapi.TagsDeleteParams{TagId: testhelper.EID[externalapi.EntityId](fixtures.TagVipID)})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
 	assert.Equal(t, http.StatusConflict, site.status)
@@ -183,7 +183,7 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
-				_, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: testhelper.EID[externalapi.EntityId](missing)})
+				_, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateId: testhelper.EID[externalapi.EntityId](missing)})
 				return err
 			},
 			status: http.StatusNotFound,
@@ -202,7 +202,7 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 			ext: func(ctx context.Context, c *externalapi.Client) error {
 				// test writes: the API edit of the sent broadcast is refused with 409 invalid_state
 				_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("x")},
-					externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentID)})
+					externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentID)})
 				return err
 			},
 			status: http.StatusConflict,
@@ -339,7 +339,7 @@ func TestAHeldTestSendAnswers400AlikeOnBothSurfaces(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	// test writes: the API test send of the Frozen draft is refused with 400 "sending is suspended for this workspace"
 	_, err = testhelper.TestSendEmailBroadcast(t.Context(), extClient, &externalapi.TestSendEmailBroadcastInput{Email: fixtures.FrozenOwnerEmail},
-		externalapi.BroadcastsTestSendParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastFrozenDraftID)})
+		externalapi.BroadcastsTestSendParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastFrozenDraftID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	want := `{"code":"invalid_request","status":400,"title":"Bad Request","detail":"the message was not sent: sending is suspended for this workspace"}`

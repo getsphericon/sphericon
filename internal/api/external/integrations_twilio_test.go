@@ -47,7 +47,7 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	assert.Equal(t, row.Response.HookUrl, env.Twilio.Webhooks(number).Inbound)
 	assert.Equal(t, externalapi.NewNilInt32(10), row.Response.ProviderLimit.PerSecond.Limit)
 
-	read, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: row.Response.ID})
+	read, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: row.Response.ID})
 	require.NoError(t, err)
 	cfg, ok := read.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
@@ -58,10 +58,10 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	assert.NotContains(t, serialized, account.AuthToken)
 
 	// test writes: the Integration prevents deleting the Connection until the sender is archived.
-	deleteConnection := externalapi.ConnectionsDeleteParams{ID: connection.Response.ID}
+	deleteConnection := externalapi.ConnectionsDeleteParams{ConnectionId: connection.Response.ID}
 	testhelper.ExternalRefusal(t, c.ConnectionsDelete(ctx, deleteConnection), http.StatusConflict)
 	// test writes: deleting the sender releases that dependency.
-	require.NoError(t, c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: row.Response.ID}))
+	require.NoError(t, c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: row.Response.ID}))
 	// test writes: the Connection is now unused and can be removed.
 	require.NoError(t, c.ConnectionsDelete(ctx, deleteConnection))
 }

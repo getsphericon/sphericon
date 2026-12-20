@@ -61,7 +61,7 @@ func (w *Workspace) publishAutomation(kind string, in *externalapi.CreateAutomat
 	res, err := w.api.AutomationsCreate(ctx, in, externalapi.AutomationsCreateParams{})
 	created := ok[externalapi.AutomationResourceHeaders](w.t, "create "+kind+" automation", res, err)
 	// Publishing is conditional on the ETag the Automation was created with (ADR 0222).
-	published, err := w.api.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: created.Response.ID, IfMatch: created.ETag})
+	published, err := w.api.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: created.Response.ID, IfMatch: created.ETag})
 	got := ok[externalapi.AutomationsGetOKHeaders](w.t, "publish "+kind+" automation", published, err).Response
 	require.Equal(w.t, externalapi.AutomationActivityStateActive, got.ActivityState)
 	return got.ID
@@ -140,7 +140,7 @@ func (w *Workspace) ownerMembershipID() externalapi.EntityId {
 // System sender words it.
 func (w *Workspace) NoticeSubject(automation externalapi.EntityId) string {
 	w.t.Helper()
-	got, err := w.api.AutomationsGet(w.t.Context(), externalapi.AutomationsGetParams{ID: automation})
+	got, err := w.api.AutomationsGet(w.t.Context(), externalapi.AutomationsGetParams{AutomationId: automation})
 	require.NoError(w.t, err)
 	return fmt.Sprintf("%s: the automation %q has news for you", w.Name, got.Response.Name)
 }
@@ -166,7 +166,7 @@ func (w *Workspace) ImportContactWithField(email, key, value string) externalapi
 // value; "" when it holds none.
 func (w *Workspace) ContactField(contact externalapi.EntityId, key string) string {
 	w.t.Helper()
-	got, err := w.api.ContactsGet(w.t.Context(), externalapi.ContactsGetParams{ID: contact})
+	got, err := w.api.ContactsGet(w.t.Context(), externalapi.ContactsGetParams{ContactId: contact})
 	require.NoError(w.t, err)
 	return string(got.Response.CustomFields.Value[key])
 }

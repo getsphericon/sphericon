@@ -8,14 +8,14 @@ module Sphericon
     module Automations
       module Item
         module Report
-          # Builds and executes requests for operations under #automations#{automation-id}#report
+          # Builds and executes requests for operations under #automations#{automationId}#report
           class ReportRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new ReportRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/automations/{automation%2Did}/report{?period,version}")
+              super(path_parameters, request_adapter, "{+baseurl}/automations/{automationId}/report{?period,version}")
             end
 
             # Read the report: the engagement of the automation's emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it, and each Split of a version (the live one by default) withits paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.

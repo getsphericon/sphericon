@@ -13,7 +13,7 @@ use Sphericon\Generated\Models\TestWebhookInput;
 use Sphericon\Generated\Models\WebhookTestResult;
 
 /**
- * Builds and executes requests for operations under /webhooks/{id}/test
+ * Builds and executes requests for operations under /webhooks/{webhookId}/test
 */
 class TestRequestBuilder extends BaseRequestBuilder 
 {
@@ -23,7 +23,7 @@ class TestRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/webhooks/{id}/test');
+        parent::__construct($requestAdapter, [], '{+baseurl}/webhooks/{webhookId}/test');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

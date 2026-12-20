@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ConnectionCheck;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/check
+ * Builds and executes requests for operations under /connections/{connectionId}/check
 */
 class CheckRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class CheckRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/check');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/check');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.rule_list import RuleList
     from ..models.rule_resource import RuleResource
-    from .item.item_request_builder import ItemRequestBuilder
+    from .item.with_rule_item_request_builder import WithRuleItemRequestBuilder
 
 class RulesRequestBuilder(BaseRequestBuilder):
     """
@@ -33,19 +33,19 @@ class RulesRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/rules{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> ItemRequestBuilder:
+    def by_rule_id(self,rule_id: str) -> WithRuleItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.rules.item collection
-        param id: Unique identifier
-        Returns: ItemRequestBuilder
+        param rule_id: Unique identifier
+        Returns: WithRuleItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.item_request_builder import ItemRequestBuilder
+        if rule_id is None:
+            raise TypeError("rule_id cannot be null.")
+        from .item.with_rule_item_request_builder import WithRuleItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["%2Did"] = id
-        return ItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["ruleId"] = rule_id
+        return WithRuleItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[RulesRequestBuilderGetQueryParameters]] = None) -> Optional[RuleList]:
         """

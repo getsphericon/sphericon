@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/confirmations_item_request_builder"
+require_relative "./item/with_confirmation_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #confirmations
       class ConfirmationsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.confirmations.item collection
-        # @param id The id of the confirmation
-        # @return a confirmations_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param confirmation_id The id of the confirmation
+        # @return a with_confirmation_item_request_builder
+        def by_confirmation_id(confirmation_id)
+          raise StandardError, "confirmation_id cannot be null" if confirmation_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Confirmations::Item::ConfirmationsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["confirmationId"] = confirmation_id
+          Sphericon::Generated::Confirmations::Item::WithConfirmationItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new ConfirmationsRequestBuilder and sets the default values.

@@ -25,7 +25,7 @@ func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransact
 // MessagesGet reads a Message with the status its delivery has reached; a Message of another
 // Workspace is not found.
 func (h *Handlers) MessagesGet(ctx context.Context, params externalapi.MessagesGetParams) (*externalapi.MessageResource, error) {
-	msg, err := h.Outbound.Message(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	msg, err := h.Outbound.Message(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.MessageId))
 	if err != nil {
 		return nil, err
 	}

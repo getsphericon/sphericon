@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /connections/{id}/order-import
+ * Builds and executes requests for operations under /connections/{connectionId}/order-import
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class OrderImportRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class OrderImportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public OrderImportRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/order-import", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-import", pathParameters);
     }
     /**
      * Instantiates a new {@link OrderImportRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class OrderImportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public OrderImportRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/order-import", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-import", rawUrl);
     }
     /**
      * Read the saved progress of this store&apos;s historical order import.

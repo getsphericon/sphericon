@@ -29,7 +29,7 @@ func TestMCPWrapsContactSuppliedFieldsAsUntrusted(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &tag))
 	assert.Equal(t, map[string]any{"untrusted_data": injection}, tag["name"])
 
-	res = call(t, s, "contacts_get", map[string]any{"id": mallory})
+	res = call(t, s, "contacts_get", map[string]any{"contactId": mallory})
 	require.False(t, res.IsError, res.Text)
 	var contact map[string]any
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &contact))
@@ -54,7 +54,7 @@ func TestMCPWrapsTheSubjectIDAndTheAttributesIdentifyWrites(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.BabelID, apitokens.ScopeContactsRead))
 
-	res := call(t, s, "contacts_get", map[string]any{"id": testhelper.ID(fixtures.ContactHostileMalloryID)})
+	res := call(t, s, "contacts_get", map[string]any{"contactId": testhelper.ID(fixtures.ContactHostileMalloryID)})
 
 	require.False(t, res.IsError, res.Text)
 	contact := decode(t, res.Text)

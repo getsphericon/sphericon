@@ -13,7 +13,7 @@ use Sphericon\Generated\Models\CustomerImportPreview;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/preview-customer-import
+ * Builds and executes requests for operations under /connections/{connectionId}/preview-customer-import
 */
 class PreviewCustomerImportRequestBuilder extends BaseRequestBuilder 
 {
@@ -23,7 +23,7 @@ class PreviewCustomerImportRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/preview-customer-import');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/preview-customer-import');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

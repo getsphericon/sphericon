@@ -8,14 +8,14 @@ module Sphericon
     module Segments
       module Item
         module Uses
-          # Builds and executes requests for operations under #segments#{-id}#uses
+          # Builds and executes requests for operations under #segments#{segmentId}#uses
           class UsesRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new UsesRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/segments/{%2Did}/uses")
+              super(path_parameters, request_adapter, "{+baseurl}/segments/{segmentId}/uses")
             end
 
             # List where a segment is used: the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs the segments:read scope.

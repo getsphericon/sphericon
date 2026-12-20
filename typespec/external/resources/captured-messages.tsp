@@ -79,7 +79,7 @@ model CapturedMessageSummary {
 @segment("captured-messages")
 model CapturedMessageResource {
   /** Unique identifier */
-  @key
+  @key("capturedMessageId")
   id: EntityId;
 
   ...CapturedMessageFields;

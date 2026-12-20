@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/enrollments
+ * Builds and executes requests for operations under /automations/{automationId}/enrollments
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
@@ -40,7 +40,7 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public EnrollmentsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", pathParameters);
     }
     /**
      * Instantiates a new {@link EnrollmentsRequestBuilder} and sets the default values.
@@ -48,7 +48,7 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public EnrollmentsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", rawUrl);
     }
     /**
      * List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.

@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /connections/{id}/revoke-oauth
+ * Builds and executes requests for operations under /connections/{connectionId}/revoke-oauth
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RevokeOauthRequestBuilder extends BaseRequestBuilder {
@@ -24,7 +24,7 @@ public class RevokeOauthRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RevokeOauthRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/revoke-oauth", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/revoke-oauth", pathParameters);
     }
     /**
      * Instantiates a new {@link RevokeOauthRequestBuilder} and sets the default values.
@@ -32,7 +32,7 @@ public class RevokeOauthRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RevokeOauthRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/revoke-oauth", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/revoke-oauth", rawUrl);
     }
     /**
      * Revoke the Provider authorization for a Connection after releasing its live subscription.

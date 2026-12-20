@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/schedule
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/schedule
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ScheduleRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class ScheduleRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ScheduleRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/schedule", pathParameters);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/schedule", pathParameters);
     }
     /**
      * Instantiates a new {@link ScheduleRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class ScheduleRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ScheduleRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/schedule", rawUrl);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/schedule", rawUrl);
     }
     /**
      * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment&apos;s latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration&apos;s) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: &quot;moment&quot;, at}`) or a local time reached in each recipient&apos;s time zone (`{kind: &quot;localTime&quot;, date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC12, each recipient is sent at the time in its own zone (its Contact&apos;s, else the Workspace&apos;s, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.

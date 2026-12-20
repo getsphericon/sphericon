@@ -34,7 +34,7 @@ func TestExternalPathPreviewShowsTheSendEligibilityVerdict(t *testing.T) {
 	got, err := reader.AutomationPathPreviewsPreview(t.Context(), &externalapi.PathPreviewInput{
 		ContactId: entityIDString(fixtures.ContactUnsubscribedEverythingID),
 		Version:   externalapi.PathPreviewVersionLive,
-	}, externalapi.AutomationPathPreviewsPreviewParams{ID: entityIDString(fixtures.AutomationJobsEmailsThenTagID)})
+	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationId: entityIDString(fixtures.AutomationJobsEmailsThenTagID)})
 
 	require.NoError(t, err)
 	require.NotEmpty(t, got.Steps)
@@ -69,7 +69,7 @@ func TestExternalPathPreviewMakesNoHTTPCallAndWritesNothing(t *testing.T) {
 	got, err := reader.AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{
 		ContactId: entityIDString(fixtures.ContactAliceID),
 		Version:   externalapi.PathPreviewVersionLive,
-	}, externalapi.AutomationPathPreviewsPreviewParams{ID: entityIDString(fixtures.AutomationNotifySlackID)})
+	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationId: entityIDString(fixtures.AutomationNotifySlackID)})
 	require.NoError(t, err)
 	httpStep, found := lo.Find(got.Steps, func(step externalapi.PathPreviewStep) bool { return step.Kind == externalapi.AutomationStepKindHTTP })
 	require.True(t, found)
@@ -124,7 +124,7 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	contact := int64(fixtures.ContactUnsubscribedEverythingID)
 	preview, err := reader.AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{
 		ContactId: entityIDString(contact), Version: externalapi.PathPreviewVersionDraft,
-	}, externalapi.AutomationPathPreviewsPreviewParams{ID: id})
+	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationId: id})
 	require.NoError(t, err)
 	previewKinds := lo.Map(preview.Steps, func(step externalapi.PathPreviewStep, _ int) externalapi.AutomationStepKind { return step.Kind })
 	require.Equal(t, []externalapi.AutomationStepKind{externalapi.AutomationStepKindEmail, externalapi.AutomationStepKindSetField, externalapi.AutomationStepKindBranch, externalapi.AutomationStepKindSplit}, previewKinds)
@@ -137,7 +137,7 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 
 	// test writes: publish and execute the same version to observe the real Branch and Split.
 	_, err = writer.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{
-		ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id))),
+		AutomationId: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id))),
 	})
 	require.NoError(t, err)
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {

@@ -4,7 +4,7 @@ namespace Sphericon\Generated\Messages;
 
 use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
-use Sphericon\Generated\Messages\Item\MessagesItemRequestBuilder;
+use Sphericon\Generated\Messages\Item\WithMessageItemRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /messages
@@ -13,13 +13,13 @@ class MessagesRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.messages.item collection
-     * @param string $id Unique identifier
-     * @return MessagesItemRequestBuilder
+     * @param string $messageId Unique identifier
+     * @return WithMessageItemRequestBuilder
     */
-    public function byId(string $id): MessagesItemRequestBuilder {
+    public function byMessageId(string $messageId): WithMessageItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new MessagesItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['messageId'] = $messageId;
+        return new WithMessageItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

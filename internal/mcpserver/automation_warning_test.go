@@ -50,7 +50,7 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	id := int64(fixtures.AutomationWinBackID)
 	// test writes: exercise the MCP draft update and its returned structural warnings.
 	draft := call(t, agent, "automations_update", map[string]any{
-		"id": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
+		"automationId": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
 		"trigger":    map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": action}},
 		"exitEvents": []any{}, "goalEvent": nil,
 		"steps": map[string]any{"steps": []any{
@@ -71,12 +71,12 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id),
 	})
 	require.NoError(t, err)
-	read, err := api.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: testhelper.EID[externalapi.EntityId](id)})
+	read, err := api.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 	assert.Equal(t, siteWarnings, siteRead.Draft.Value.StructuralWarnings)
 	assert.Equal(t, apiWarnings, read.Response.Draft.Value.StructuralWarnings)
 
-	review := call(t, agent, "automations_review", map[string]any{"id": testhelper.ID(id)})
+	review := call(t, agent, "automations_review", map[string]any{"automationId": testhelper.ID(id)})
 	require.False(t, review.IsError, review.Text)
 	reviewRead := decode(t, review.Text)
 	assert.Equal(t, expected, reviewRead["structuralWarnings"])
@@ -85,14 +85,14 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	})
 	require.NoError(t, err)
 	assert.Equal(t, siteWarnings, siteReview.StructuralWarnings)
-	apiReview, err := api.AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{ID: testhelper.EID[externalapi.EntityId](id)})
+	apiReview, err := api.AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{AutomationId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 	assert.Equal(t, apiWarnings, apiReview.StructuralWarnings)
 
 	publisher := env.ScopedBearer(t, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend)
 	// test writes: exercise MCP Publish with a warning-only definition.
 	published := call(t, env.MCPClient(t, publisher), "automations_publish", map[string]any{
-		"id": testhelper.ID(id), "ifMatch": testhelper.ETag(int64(got["revision"].(float64))),
+		"automationId": testhelper.ID(id), "ifMatch": testhelper.ETag(int64(got["revision"].(float64))),
 	})
 	require.False(t, published.IsError, published.Text)
 	publishedRead := decode(t, published.Text)
@@ -107,7 +107,7 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	assert.Equal(t, siteWarnings, sitePublished.Live.Value.StructuralWarnings)
 	// test writes: exercise external Publish with a warning-only definition.
 	apiPublished, err := env.ExternalWithToken(t, publisher).AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{
-		ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(int64(sitePublished.Revision)),
+		AutomationId: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(int64(sitePublished.Revision)),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, apiWarnings, apiPublished.Response.Live.Value.StructuralWarnings)
@@ -148,7 +148,7 @@ func TestPurchaseEndingWarningsFollowDraftEdits(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			exits := append([]any{}, tc.exits...)
 			edited := call(t, agent, "automations_update", map[string]any{
-				"id": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
+				"automationId": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
 				"trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": tc.trigger}}, "exitEvents": exits, "goalEvent": tc.goal,
 			})
 			require.False(t, edited.IsError, edited.Text)
@@ -212,7 +212,7 @@ func TestSendBeforeWaitWarningsFollowPaths(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			edited := call(t, agent, "automations_update", map[string]any{
-				"id": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
+				"automationId": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
 				"trigger":    map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": tc.action}},
 				"exitEvents": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "Order Completed"}}},
 				"steps":      map[string]any{"steps": tc.steps},
@@ -260,7 +260,7 @@ func TestRepeatOrderWarningFollowsEntrySettings(t *testing.T) {
 			trigger := map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": tc.action}}
 			maps.Copy(trigger, tc.settings)
 			edited := call(t, agent, "automations_update", map[string]any{
-				"id": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
+				"automationId": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
 				"trigger": trigger,
 				"steps":   map[string]any{"steps": tc.steps},
 			})

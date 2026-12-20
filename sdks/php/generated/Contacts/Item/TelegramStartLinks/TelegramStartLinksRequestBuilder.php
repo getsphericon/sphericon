@@ -13,7 +13,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\TelegramStartLinkResource;
 
 /**
- * Builds and executes requests for operations under /contacts/{contact-id}/telegram-start-links
+ * Builds and executes requests for operations under /contacts/{contactId}/telegram-start-links
 */
 class TelegramStartLinksRequestBuilder extends BaseRequestBuilder 
 {
@@ -23,7 +23,7 @@ class TelegramStartLinksRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contact%2Did}/telegram-start-links');
+        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contactId}/telegram-start-links');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

@@ -3,7 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
 require_relative "./bootstrap/bootstrap_request_builder"
-require_relative "./item/tokens_item_request_builder"
+require_relative "./item/with_token_item_request_builder"
 
 module Sphericon
   module Generated
@@ -17,14 +17,14 @@ module Sphericon
           end
 
           # Gets an item from the Sphericon::Generated.auth.tokens.item collection
-          # @param id The id of the API token
-          # @return a tokens_item_request_builder
-          def by_id(id)
-            raise StandardError, "id cannot be null" if id.nil?
+          # @param token_id The id of the API token
+          # @return a with_token_item_request_builder
+          def by_token_id(token_id)
+            raise StandardError, "token_id cannot be null" if token_id.nil?
 
             url_tpl_params = @path_parameters.clone
-            url_tpl_params["id"] = id
-            Sphericon::Generated::Auth::Tokens::Item::TokensItemRequestBuilder.new(url_tpl_params, @request_adapter)
+            url_tpl_params["tokenId"] = token_id
+            Sphericon::Generated::Auth::Tokens::Item::WithTokenItemRequestBuilder.new(url_tpl_params, @request_adapter)
           end
 
           # Instantiates a new TokensRequestBuilder and sets the default values.

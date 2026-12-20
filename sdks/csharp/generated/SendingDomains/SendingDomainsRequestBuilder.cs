@@ -25,15 +25,15 @@ namespace Sphericon.Generated.SendingDomains
             get => new global::Sphericon.Generated.SendingDomains.Rates.RatesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the Sphericon.Generated.sendingDomains.item collection</summary>
-        /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.SendingDomains.Item.SendingDomainsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.SendingDomains.Item.SendingDomainsItemRequestBuilder this[string position]
+        /// <param name="position">The Sending domain ID.</param>
+        /// <returns>A <see cref="global::Sphericon.Generated.SendingDomains.Item.WithSendingDomainItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.SendingDomains.Item.WithSendingDomainItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.SendingDomains.Item.SendingDomainsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("sendingDomainId", position);
+                return new global::Sphericon.Generated.SendingDomains.Item.WithSendingDomainItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

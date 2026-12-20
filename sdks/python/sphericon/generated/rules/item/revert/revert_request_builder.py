@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class RevertRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /rules/{-id}/revert
+    Builds and executes requests for operations under /rules/{ruleId}/revert
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class RevertRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/rules/{%2Did}/revert", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/rules/{ruleId}/revert", path_parameters)
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RuleResource]:
         """

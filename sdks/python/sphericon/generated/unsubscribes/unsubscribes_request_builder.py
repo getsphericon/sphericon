@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.unsubscribe_list import UnsubscribeList
     from ..models.unsubscribe_resource import UnsubscribeResource
-    from .item.unsubscribes_item_request_builder import UnsubscribesItemRequestBuilder
+    from .item.with_unsubscribe_item_request_builder import WithUnsubscribeItemRequestBuilder
     from .lift.lift_request_builder import LiftRequestBuilder
 
 class UnsubscribesRequestBuilder(BaseRequestBuilder):
@@ -34,19 +34,19 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/unsubscribes{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> UnsubscribesItemRequestBuilder:
+    def by_unsubscribe_id(self,unsubscribe_id: str) -> WithUnsubscribeItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.unsubscribes.item collection
-        param id: The id of the unsubscribe
-        Returns: UnsubscribesItemRequestBuilder
+        param unsubscribe_id: The id of the unsubscribe
+        Returns: WithUnsubscribeItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.unsubscribes_item_request_builder import UnsubscribesItemRequestBuilder
+        if unsubscribe_id is None:
+            raise TypeError("unsubscribe_id cannot be null.")
+        from .item.with_unsubscribe_item_request_builder import WithUnsubscribeItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return UnsubscribesItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["unsubscribeId"] = unsubscribe_id
+        return WithUnsubscribeItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[UnsubscribesRequestBuilderGetQueryParameters]] = None) -> Optional[UnsubscribeList]:
         """
