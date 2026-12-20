@@ -3,19 +3,20 @@
 //
 // Seams for the other slices:
 //   - NewPolicy builds one named limiter; Policy.Allow checks a key and, on a
-//     rejection, answers the 429 itself (headers, problem body, metric, log);
+//     rejection, answers the 429 itself (headers, the problem body its Answer renders, metric,
+//     log);
 //   - Rejected is the policy-named metric + warn log for callers that render the
 //     429 their own way (e.g. a typed error from an ogen security handler);
-//   - WriteProblem renders the 429 body;
+//   - Answer renders the 429 body: the layer that owns the Problem (internal/api/problem) hands
+//     it in, since this package sits below it;
 //   - Exchange is the request's writer and request, carried in the context by
 //     Middleware, for code that only receives a ctx (the ogen security handlers):
 //     it charges the Workspace budget and the failed-authentication limit and
-//     reports a *LimitedError that the error handler renders with WriteProblem.
+//     reports a *LimitedError that the error handler renders.
 package ratelimit
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"math"
 	"net/http"
@@ -32,7 +33,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // Policy names. They are the `policy` label of ratelimit_rejected_total, so they
@@ -85,7 +85,7 @@ type Policy struct {
 
 // LimitedError is a rejection by a Policy. The 429 headers are already on the
 // response writer and the rejection is counted and logged; whoever receives it
-// only has to render the body with WriteProblem.
+// only has to render the body.
 type LimitedError struct{ Policy string }
 
 func (e *LimitedError) Error() string { return "rate limit exceeded: " + e.Policy }
@@ -99,14 +99,18 @@ func NewPolicy(name string, limit int, window time.Duration) *Policy {
 	return &Policy{name: name, limit: limit, window: window, rl: httprate.NewRateLimiter(limit, window)}
 }
 
+// Answer renders the 429 body of a rejected request on w, whose headers (Retry-After, RateLimit,
+// RateLimit-Policy, CORS) are already set and kept.
+type Answer func(ctx context.Context, w http.ResponseWriter)
+
 // Allow counts one request against key and reports whether it may proceed. On a
 // rejection it has already answered 429 (RateLimit, RateLimit-Policy and Retry-After
 // headers, problem body), counted and logged it, and the caller must stop.
-func (p *Policy) Allow(w http.ResponseWriter, r *http.Request, key string) bool {
+func (p *Policy) Allow(w http.ResponseWriter, r *http.Request, key string, answer Answer) bool {
 	if p.Reject(w, r, key) == nil {
 		return true
 	}
-	WriteProblem(r.Context(), w)
+	answer(r.Context(), w)
 	return false
 }
 
@@ -250,26 +254,6 @@ func Rejected(ctx context.Context, policy string) {
 		counter.Add(ctx, 1, metric.WithAttributes(attribute.String("policy", policy)))
 	}
 	slog.WarnContext(ctx, "rate limit exceeded", "policy", policy, "ip", clientip.FromContext(ctx))
-}
-
-// WriteProblem renders the RFC 9457 429 body, with the catalog's `rate_limited` as its code. Headers already on w (Retry-After,
-// RateLimit, RateLimit-Policy, CORS) are kept; the Retry-After seconds are repeated in the body
-// as retryAfter, so a client that only sees the body can show the wait.
-func WriteProblem(ctx context.Context, w http.ResponseWriter) {
-	w.Header().Set("Content-Type", "application/problem+json")
-	w.WriteHeader(http.StatusTooManyRequests)
-	body := map[string]any{
-		"code":   validation.CodeRateLimited,
-		"status": http.StatusTooManyRequests,
-		"title":  http.StatusText(http.StatusTooManyRequests),
-		"detail": "rate limit exceeded, retry later",
-	}
-	if secs, err := strconv.Atoi(w.Header().Get("Retry-After")); err == nil {
-		body["retryAfter"] = secs
-	}
-	if err := json.NewEncoder(w).Encode(body); err != nil {
-		slog.WarnContext(ctx, "write json response", "error", err)
-	}
 }
 
 // Limiter holds every policy built from the configured limits.
@@ -456,41 +440,43 @@ func (l *Limiter) RecordsTracking(r *http.Request) bool {
 // Middleware applies the policy of the request's route. It sits after the client
 // address middleware (the key is clientip, never a raw header) and before timeout.
 // No policy matches the operational endpoints (probes, metrics, provider hooks).
-func (l *Limiter) Middleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx := context.WithValue(r.Context(), exchangeKey{}, &Exchange{w: w, r: r, limiter: l})
-		r = r.WithContext(ctx)
-		ip := ipOf(ctx)
-		limit, route := limitedRoute(r)
-		switch limit {
-		case RouteLimitForgotPassword:
-			if !l.forgotIP.Allow(w, r, ip) {
+func (l *Limiter) Middleware(answer Answer) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := context.WithValue(r.Context(), exchangeKey{}, &Exchange{w: w, r: r, limiter: l})
+			r = r.WithContext(ctx)
+			ip := ipOf(ctx)
+			limit, route := limitedRoute(r)
+			switch limit {
+			case RouteLimitForgotPassword:
+				if !l.forgotIP.Allow(w, r, ip, answer) {
+					return
+				}
+			case RouteLimitSignup:
+				if !l.signupIP.Allow(w, r, ip, answer) {
+					return
+				}
+			case RouteLimitLogin:
+				// The per-IP login cap spans accounts (password spraying) and every login step; the
+				// per-account delay follows in the operations, which know the address.
+				if !l.loginIP.Allow(w, r, "login|"+ip, answer) {
+					return
+				}
+			case RouteLimitHuman:
+				// One bucket per IP and route.
+				if !l.human.Allow(w, r, ip+"|"+route, answer) {
+					return
+				}
+			}
+			// The per-IP /collect budget needs no credential, so it is applied up front (CORS has
+			// already answered preflights); the Workspace budget follows the collect key in the
+			// security handler.
+			if collectBudgetPath(r.URL.Path) && !l.collectIP.Allow(w, r, ip, answer) {
 				return
 			}
-		case RouteLimitSignup:
-			if !l.signupIP.Allow(w, r, ip) {
-				return
-			}
-		case RouteLimitLogin:
-			// The per-IP login cap spans accounts (password spraying) and every login step; the
-			// per-account delay follows in the operations, which know the address.
-			if !l.loginIP.Allow(w, r, "login|"+ip) {
-				return
-			}
-		case RouteLimitHuman:
-			// One bucket per IP and route.
-			if !l.human.Allow(w, r, ip+"|"+route) {
-				return
-			}
-		}
-		// The per-IP /collect budget needs no credential, so it is applied up front (CORS has
-		// already answered preflights); the Workspace budget follows the collect key in the
-		// security handler.
-		if collectBudgetPath(r.URL.Path) && !l.collectIP.Allow(w, r, ip) {
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 func collectBudgetPath(path string) bool {
