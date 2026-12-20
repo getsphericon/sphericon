@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
@@ -121,6 +122,27 @@ func TestAnIntegrationOnlyADraftSendsThroughPasses(t *testing.T) {
 // read from the sender the resolver builds for it.
 func TestASendingDomainIsRefusedThroughTheFromOfTheIntegrationASendGoesThrough(t *testing.T) {
 	env := testhelper.Setup(t)
+
+	refused := underLock(t, env, fixtures.MeridianID, func(s *ent.WorkspaceLocked) error {
+		return testhelper.Module[*removalcheck.Module](env).SendingDomain(t.Context(), s, fixtures.SendingDomainMeridianRelayDomain)
+	})
+
+	assert.Equal(t, &liveuse.Error{What: liveuse.SubjectSendingDomain, Users: []liveuse.User{
+		{Kind: liveuse.Broadcast, ID: fixtures.BroadcastMeridianViaRelayID, Name: fixtures.BroadcastMeridianViaRelayName},
+		{Kind: liveuse.Automation, ID: fixtures.AutomationMeridianViaRelayID, Name: fixtures.AutomationMeridianViaRelayName},
+	}}, refused)
+}
+
+// A paused account builds no sender, yet the sends through its Integration go out from its From once
+// it resumes: the stored From holds the domain all the same.
+func TestASendingDomainIsRefusedThroughTheFromOfAnIntegrationWhoseAccountIsPaused(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.MeridianID)
+	relay, err := s.Integration().Get(t.Context(), fixtures.IntegrationMeridianRelayID)
+	require.NoError(t, err)
+	// test writes: the account the relay sends through, paused
+	_, err = testhelper.Module[*connections.Module](env).SetPaused(t.Context(), s, *relay.ConnectionID, true)
+	require.NoError(t, err)
 
 	refused := underLock(t, env, fixtures.MeridianID, func(s *ent.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).SendingDomain(t.Context(), s, fixtures.SendingDomainMeridianRelayDomain)

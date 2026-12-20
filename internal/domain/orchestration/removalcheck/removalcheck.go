@@ -20,6 +20,7 @@ package removalcheck
 
 import (
 	"context"
+	"errors"
 	"slices"
 
 	"github.com/samber/lo"
@@ -31,15 +32,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms/onsiteformsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Module is the Removal check. Every call receives the scope of the transaction the removal runs
 // in, under the Workspace's lock (ADR 0099).
 type Module struct {
 	senders     *messaging.Resolver
+	stored      *integrations.Module
 	segments    *segmentsuse.Module
 	automations *automationsuse.Module
 	rules       *rulesuse.Module
@@ -48,11 +52,12 @@ type Module struct {
 }
 
 // New builds the Removal check over the resolver a send builds its sender with: a Sending domain's
-// check reads from it the From an Integration sends with. It builds the readers itself, since
-// easement lets no other package import them.
-func New(senders *messaging.Resolver) *Module {
+// check reads from it the From an Integration sends with, and from the Integrations the From one
+// keeps while its account cannot send (fromOf). It builds the readers itself, since easement lets
+// no other package import them.
+func New(senders *messaging.Resolver, stored *integrations.Module) *Module {
 	return &Module{
-		senders: senders, segments: segmentsuse.New(), automations: automationsuse.New(), rules: rulesuse.New(),
+		senders: senders, stored: stored, segments: segmentsuse.New(), automations: automationsuse.New(), rules: rulesuse.New(),
 		broadcasts: broadcastsuse.New(), forms: onsiteformsuse.New(),
 	}
 }
@@ -171,27 +176,53 @@ func (m *Module) SendingDomain(ctx context.Context, l *ent.WorkspaceLocked, doma
 	if err != nil {
 		return err
 	}
-	senders := map[int64]messaging.EmailSender{}
+	fromOfIntegration := map[int64]emailaddress.Address{}
 	var onDomain []liveuse.Send
 	for _, send := range sends {
 		switch send.Channel {
 		case channels.Email:
-			var sender messaging.EmailSender
-			if send.Integration != nil {
-				if sender = senders[send.Integration.ID]; sender == nil {
-					if sender, err = m.senders.EmailSender(ctx, l.Scope(), send.Integration); err != nil {
+			from := send.From
+			if from == "" && send.Integration != nil {
+				var known bool
+				if from, known = fromOfIntegration[send.Integration.ID]; !known {
+					if from, err = m.fromOf(ctx, l.Scope(), send.Integration); err != nil {
 						return err
 					}
-					senders[send.Integration.ID] = sender
+					fromOfIntegration[send.Integration.ID] = from
 				}
 			}
-			if from, _ := messaging.EffectiveFrom(sender, send.From, ""); from.Domain() == domain {
+			if from.Domain() == domain {
 				onDomain = append(onDomain, send)
 			}
 		case channels.SMS, channels.Telegram: // These sends do not use a sending domain.
 		}
 	}
 	return refusal(liveuse.SubjectSendingDomain, liveuse.SendUsers(onDomain))
+}
+
+// fromOf is the From the Integration sends a message that names none with: the default of the sender
+// a send builds (messaging.EffectiveFrom). An account that cannot authorize a send now, paused or
+// gone (messaging.ErrNoProvider), builds no sender, yet the Integration's sends go out from the
+// address it keeps once the account is back, so that address is its From. A configuration that
+// builds no sender (messaging.ErrUnusableConfig) sends nothing until it is saved again, with a From
+// of that save: it has none.
+func (m *Module) fromOf(ctx context.Context, s *ent.Scoped, row *ent.Integration) (emailaddress.Address, error) {
+	sender, err := m.senders.EmailSender(ctx, s, row)
+	if errors.Is(err, messaging.ErrNoProvider) {
+		cfg, err := m.stored.Redact(row)
+		if err != nil || cfg.Generic == nil {
+			return "", err
+		}
+		return emailaddress.Address(cfg.Generic.Address), nil
+	}
+	if errors.Is(err, messaging.ErrUnusableConfig) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	from, _ := messaging.EffectiveFrom(sender, "", "")
+	return from, nil
 }
 
 // PostalAddress checks that no Live use sends marketing email (ADR 0099, ADR 0156), whose footer
