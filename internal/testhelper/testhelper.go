@@ -53,7 +53,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
-	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -86,6 +85,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
+	"github.com/getsphericon/sphericon/internal/usecase/eventsending"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -734,10 +734,10 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewTrackingWithdrawalWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewWithdrawUngrantedWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewInstanceActivityEventWorker(do.MustInvoke[*instanceactivity.UseCase](injector)))
-		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(client, do.MustInvoke[*events.Bus](injector), do.MustInvoke[*noticedelivery.Module](injector), systemSender))
+		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*events.Bus](injector), do.MustInvoke[*eventsending.UseCase](injector), systemSender))
 		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
 		add(tb, p, txDB, cfg, jobs.NewDeliverWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector), mathrand.Float64))
-		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(client, do.MustInvoke[*events.Bus](injector), edition.Webhooks(jobs.NewWebhookDispatcher(do.MustInvoke[*events.Bus](injector)))))
+		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(client, do.MustInvoke[*events.Bus](injector), edition.Webhooks(jobs.NewWebhookDispatcher(do.MustInvoke[*eventsending.UseCase](injector)))))
 		add(tb, p, txDB, cfg, jobs.NewEvaluateTriggerWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))
 		// The Steps of the Enrollments the trigger makes, so a test follows a chain of Automations
 		// through the jobs that carry it.

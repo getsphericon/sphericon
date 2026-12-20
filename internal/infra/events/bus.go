@@ -27,8 +27,6 @@ type Bus struct {
 	// client is the application's client, whose transactions are the application's (db.Tx).
 	client *ent.Client
 	jobs   JobQueue
-	// share reads a Contact under FOR SHARE (UseContactShare).
-	share ContactShare
 	// consumers are the consumers every Publish inserts jobs for (UseConsumers).
 	consumers   []Consumer
 	subscribers []Subscriber

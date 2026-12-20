@@ -163,6 +163,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
+	"github.com/getsphericon/sphericon/internal/usecase/eventsending"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -511,7 +512,6 @@ var infraPackage = do.Package(
 		clock := do.MustInvoke[Clock](i)
 		bus := events.New(do.MustInvoke[*ent.Client](i), clock, do.MustInvoke[*events.Registry](i))
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
-		bus.UseContactShare(contactlock.New().Shared)
 		unsubs := unsubscribes.New(bus)
 		confs := confirmations.New(bus, unsubs, clock)
 		stops := channelstop.New(bus, confs, unsubs, clock)
@@ -585,7 +585,7 @@ var infraPackage = do.Package(
 			PreferenceRequests:    do.MustInvoke[*preferencerequests.Module](i),
 			Images:                do.MustInvoke[*images.Module](i),
 			SystemSender:          do.MustInvoke[SystemSender](i).EmailSender,
-			Notices:               do.MustInvoke[*noticedelivery.Module](i),
+			EventSending:          do.MustInvoke[*eventsending.UseCase](i),
 			Staff:                 do.MustInvoke[*staffmembers.Module](i),
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
@@ -842,7 +842,7 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*noticedelivery.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		return noticedelivery.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i), do.MustInvoke[*workspaces.Module](i),
-			do.MustInvoke[*signinprovider.Providers](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*events.Bus](i), noticedelivery.Config{
+			do.MustInvoke[*signinprovider.Providers](i), do.MustInvoke[*memberships.Module](i), noticedelivery.Config{
 				AppURL:         cfg.AppURL,
 				Support:        cfg.SupportEmail,
 				TrackingTarget: do.MustInvoke[*trackingdomains.Module](i).Target(),
@@ -1370,6 +1370,9 @@ var instancePackage = do.Package(
 var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*messageobservation.UseCase, error) {
 		return messageobservation.New(do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*eventsending.UseCase, error) {
+		return eventsending.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*noticedelivery.Module](i), contactlock.New(), webhookendpoints.NewSubscriptions()), nil
 	}),
 	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
 		return orderrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil

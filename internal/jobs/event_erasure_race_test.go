@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -18,13 +17,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/usecase/eventsending"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // A consumer that sends an event's data outward from its envelope alone, without loading the Contact,
 // is left running by an Erasure (river never deletes a running job). These tests pin what it does
 // next: nothing, whichever of the Erasure and the consumer takes the Contact first
-// (events.Bus.WithinPresentContactEnqueueTx).
+// (eventsending.UseCase).
 
 // webhooksJobOf publishes the creation of Alice and returns the webhooks job the publish queued, as a
 // worker holds it when it runs.
@@ -69,7 +69,7 @@ func consumers() []consumer {
 			job: func(t *testing.T, env *testhelper.TestEnv) func() error {
 				t.Helper()
 				job := webhooksJobOf(t, env)
-				worker := jobs.NewWebhookEventWorker(env.DB, env.Bus, jobs.NewWebhookDispatcher(env.Bus))
+				worker := jobs.NewWebhookEventWorker(env.DB, env.Bus, jobs.NewWebhookDispatcher(testhelper.Module[*eventsending.UseCase](env)))
 				return func() error { return worker.Work(t.Context(), job) }
 			},
 			left: func(t *testing.T, env *testhelper.TestEnv) []string {
@@ -85,7 +85,7 @@ func consumers() []consumer {
 			job: func(t *testing.T, env *testhelper.TestEnv) func() error {
 				t.Helper()
 				job := noticeJobOf(t, env)
-				worker := jobs.NewNoticeEventWorker(env.DB, env.Bus, testhelper.Module[*noticedelivery.Module](env), env.SystemMail)
+				worker := jobs.NewNoticeEventWorker(env.Unscoped, env.Bus, testhelper.Module[*eventsending.UseCase](env), env.SystemMail)
 				return func() error { return worker.Work(t.Context(), job) }
 			},
 			left: func(t *testing.T, env *testhelper.TestEnv) []string {

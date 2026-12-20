@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/eventsending"
 )
 
 // DeliverWebhookArgs is one delivery attempt of an event to one endpoint. river
@@ -74,43 +75,27 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 	return riverResult(x)
 }
 
-// NewWebhookDispatcher is the dispatcher that queues the deliveries of an event in a transaction of
-// the bus, held on the Contact the event names (events.Bus.WithinPresentContactEnqueueTx).
-func NewWebhookDispatcher(bus *events.Bus) events.WebhookDispatcher {
-	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions(), bus: bus}
+// NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the send
+// use case, which holds the transaction they are queued in (eventsending.UseCase.QueueWebhooks).
+func NewWebhookDispatcher(sending *eventsending.UseCase) events.WebhookDispatcher {
+	return webhookDispatcher{sending: sending}
 }
 
 type webhookDispatcher struct {
-	subscriptions *webhookendpoints.Subscriptions
-	bus           *events.Bus
+	sending *eventsending.UseCase
 }
 
-// Dispatch fans a domain event out to every endpoint of the workspace that receives it
-// (webhookendpoints.Subscriptions), queueing one delivery job each in one transaction, and none for
-// an event whose Contact is gone. The scope comes from the caller (the webhooks consumer, which
-// scopes to the event's Workspace).
+// Dispatch fans a domain event out to every endpoint of the workspace that receives it, queueing one
+// delivery job each in one transaction, and none for an event whose Contact is gone. The scope
+// comes from the caller (the webhooks consumer, which scopes to the event's Workspace).
 func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) error {
-	return d.bus.WithinPresentContactEnqueueTx(ctx, s, delivery.ContactID, func(ts *ent.Scoped, q events.Enqueuer) error {
-		endpoints, err := d.subscriptions.Subscribed(ctx, ts, delivery)
-		if err != nil || len(endpoints) == 0 {
-			return err
+	return d.sending.QueueWebhooks(ctx, s, delivery, func(e *ent.WebhookEndpoint, body []byte) river.JobArgs {
+		return DeliverWebhookArgs{
+			WorkspaceID: e.WorkspaceID,
+			EndpointID:  e.ID,
+			EventName:   delivery.Name,
+			DeliveryID:  delivery.ID,
+			Body:        body,
 		}
-		body, err := delivery.Body(ctx)
-		if err != nil {
-			return err
-		}
-		for _, e := range endpoints {
-			err := q.Enqueue(ctx, DeliverWebhookArgs{
-				WorkspaceID: e.WorkspaceID,
-				EndpointID:  e.ID,
-				EventName:   delivery.Name,
-				DeliveryID:  delivery.ID,
-				Body:        body,
-			}, nil)
-			if err != nil {
-				return err
-			}
-		}
-		return nil
 	})
 }
