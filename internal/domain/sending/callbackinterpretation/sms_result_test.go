@@ -16,7 +16,7 @@ import (
 // verifiedAs is a provider registry whose verified callback carries the response the test sets, as
 // an executor that returns a kind of result the SMS hook does not accept.
 type verifiedAs struct {
-	providerexec.Executor
+	*providerexec.Registry
 
 	response *integrationv1.VerifyCallbackResponse
 }
@@ -38,7 +38,7 @@ func TestAnSmsHookRefusesAResultOfAKindItDoesNotAccept(t *testing.T) {
 			response.Outcome = integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED
 			registry := providerexec.NewRegistry()
 			require.NoError(t, registry.Register(twilio.New(nil, "")))
-			env := testhelper.Setup(t, testhelper.WithProviderExecutor(verifiedAs{Executor: registry, response: response}))
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(verifiedAs{Registry: registry, response: response}))
 			sms := env.AcmeTwilio(t)
 
 			posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,

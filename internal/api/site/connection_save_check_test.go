@@ -20,7 +20,7 @@ import (
 // verdictExecutor is a Provider registry whose connection check answers by the secret it is given:
 // "wrong-secret" is refused, and any other secret gets the verdict the test sets.
 type verdictExecutor struct {
-	providerexec.Executor
+	*providerexec.Registry
 
 	verdict func() (*integrationv1.CheckConnectionResponse, error)
 	checked []string
@@ -44,7 +44,7 @@ func newVerdictExecutor(t *testing.T) *verdictExecutor {
 	t.Helper()
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{}, "")))
-	return &verdictExecutor{Executor: registry}
+	return &verdictExecutor{Registry: registry}
 }
 
 func answer(access integrationv1.CheckState, issue integrationv1.CheckIssue) func() (*integrationv1.CheckConnectionResponse, error) {
