@@ -1237,9 +1237,10 @@ var sendingPackage = do.Package(
 // Webhooks.
 var orchestrationPackage = do.Package(
 	// The Removal check every removal of a row others may hold runs first (ADR 0049, ADR 0099); it
-	// reads the From an Integration sends with from the resolver a send builds its sender with.
+	// reads the From an Integration sends with from the resolver a send builds its sender with, and
+	// the one an Integration keeps from the Integrations while its account cannot send.
 	do.Lazy(func(i do.Injector) (*removalcheck.Module, error) {
-		return removalcheck.New(do.MustInvoke[*messaging.Resolver](i)), nil
+		return removalcheck.New(do.MustInvoke[*messaging.Resolver](i), do.MustInvoke[*integrations.Module](i)), nil
 	}),
 	// The Needs attention observation: the items the webhooks diff.
 	do.Lazy(func(i do.Injector) (*attentionobservation.Module, error) {
