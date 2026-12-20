@@ -18,8 +18,8 @@ import (
 )
 
 const (
-	passkeyLoginBeginPath  = "/site/auth/passkey"
-	passkeyLoginFinishPath = "/site/auth/passkey/finish"
+	passkeyLoginBeginPath  = "/site/session/passkey-challenge"
+	passkeyLoginFinishPath = "/site/session/passkey"
 )
 
 // passkeyLoginCall is one request of a Passkey login: anonymous, with the ceremony cookie when set.

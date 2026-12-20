@@ -5,6 +5,8 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/ogen-go/ogen/ogenerrors"
+
 	"github.com/getsphericon/sphericon/sdks/go/generated"
 )
 
@@ -12,6 +14,12 @@ type workspaceToken string
 
 func (token workspaceToken) BearerAuth(context.Context, generated.OperationName) (generated.BearerAuth, error) {
 	return generated.BearerAuth{Token: string(token)}, nil
+}
+
+// BootstrapTokenAuth sends nothing: the client acts with a Workspace API token, and the first
+// token's bootstrap token belongs to no Workspace yet.
+func (workspaceToken) BootstrapTokenAuth(context.Context, generated.OperationName) (generated.BootstrapTokenAuth, error) {
+	return generated.BootstrapTokenAuth{}, ogenerrors.ErrSkipClientSecurity
 }
 
 // HTTPClient sends a request: *http.Client is one.

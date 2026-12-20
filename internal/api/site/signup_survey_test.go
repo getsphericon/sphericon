@@ -34,7 +34,7 @@ func surveyOn(t *testing.T, opts ...testhelper.Option) *testhelper.TestEnv {
 func signUpForSurvey(t *testing.T, env *testhelper.TestEnv) *siteapi.Client {
 	t.Helper()
 	// test writes: the sign-up is the operation under test: every caller asserts the survey it owes
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(),
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(),
 		&siteapi.SiteSignUpInput{Name: "Newcomer", Email: surveyEmail, Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers()})
 	require.NoError(t, err)
 	return env.SiteActor(t, surveyEmail)

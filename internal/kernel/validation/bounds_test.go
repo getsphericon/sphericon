@@ -26,9 +26,9 @@ func TestLengthCountsCharactersAndNamesTheField(t *testing.T) {
 }
 
 func TestMinLengthRefusesOnlyAValueTooShort(t *testing.T) {
-	require.NoError(t, validation.MinLength("host", strings.Repeat("a", 1000), 1))
+	require.NoError(t, validation.MinLength(fieldname.Host, strings.Repeat("a", 1000), 1))
 
-	err := validation.MinLength("host", "", 1)
+	err := validation.MinLength(fieldname.Host, "", 1)
 	require.ErrorIs(t, err, validation.ErrTooShort)
 	refusal, ok := errors.AsType[*validation.RefusalError](err)
 	require.True(t, ok)

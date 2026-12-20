@@ -8,7 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteDeletedWorkspaceResource } from '../../generated/site/types.gen.ts'
 import { Route as deleteRoute } from '../../routes/delete-account.tsx'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'

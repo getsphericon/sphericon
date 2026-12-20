@@ -72,7 +72,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 		return nil, err
 	}
 	if prepared.identity == "" {
-		return prepared.save(ctx, s)
+		return saveAccount(ctx, s, prepared)
 	}
 	// An account that is its Provider's only sender holds its identity across the Instance: the check
 	// and the write take the one lock of that identity, so two Workspaces cannot both pass it.
@@ -85,7 +85,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 			return err
 		}
 		var err error
-		row, err = prepared.save(ctx, ts)
+		row, err = saveAccount(ctx, ts, prepared)
 		return err
 	})
 	return row, err
@@ -137,7 +137,7 @@ func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (prepared
 	return prepared, nil
 }
 
-func (p preparedCreate) save(ctx context.Context, s *ent.Scoped) (*ent.Connection, error) {
+func saveAccount(ctx context.Context, s *ent.Scoped, p preparedCreate) (*ent.Connection, error) {
 	return s.Connection().Create().
 		SetOrderSubscriptionState(ordersubscription.Inactive).SetCustomerImportMode(customerimportmode.Disabled).SetName(p.name).SetProviderID(p.provider).
 		SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).
@@ -200,6 +200,9 @@ var oauthMetadataFields = append(slices.Clone(metadataFields),
 type Details struct {
 	Connection    *ent.Connection
 	OAuthMetadata *OAuthMetadata
+	// NeedsAttention is set by the use case that reads the account's senders (senderattention): the
+	// account holds none of what says so.
+	NeedsAttention bool
 }
 
 // GetWithOAuthMetadata reads the Connection and the last recorded grant from the same row.

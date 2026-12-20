@@ -72,7 +72,7 @@ func TestAProviderSigninThatCreatesAUserOnASelfHostedInstanceJoinsTheWorkspaceOf
 
 func TestAProviderLinkOfAnAddressNeverProvenJoinsTheUser(t *testing.T) {
 	env, fake := githubEnv(t, testhelper.WithConfig(verificationOff))
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Colleague", Email: siteapi.EmailAddress(colleague.Email), Password: siteapi.NewOptString(joinerPassword),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
@@ -112,8 +112,8 @@ func changeEmail(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, to st
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	// test writes: the email change and its confirmation are the proof under test: every caller asserts whether the confirmed address joins the domain Workspace
-	_, err = env.SiteAnonymous(t).SiteAuthConfirmEmailChange(t.Context(),
-		&siteapi.SiteConfirmEmailChangeInput{Token: tokenFromEmail(t, body)}, siteapi.SiteAuthConfirmEmailChangeParams{})
+	_, err = env.SiteAnonymous(t).SiteAuthEmailChangeConfirmationsCreate(t.Context(),
+		&siteapi.SiteConfirmEmailChangeInput{Token: tokenFromEmail(t, body)}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
 	require.NoError(t, err)
 }
 
@@ -244,17 +244,17 @@ func resetPassword(t *testing.T, env *testhelper.TestEnv, email string) {
 	t.Helper()
 	c := env.SiteAnonymous(t)
 	// test writes: the password reset is the proof under test: every caller asserts whether the proven address joins and what the reset keeps of the account
-	err := c.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: siteapi.EmailAddress(email)})
+	err := c.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: siteapi.EmailAddress(email)})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	// test writes: the password reset is the proof under test: every caller asserts whether the proven address joins and what the reset keeps of the account
-	err = c.SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"})
+	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"})
 	require.NoError(t, err)
 }
 
 func TestAResetLinkThatProvesAnAddressNeverProvenJoinsTheUser(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(verificationOff))
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Colleague", Email: siteapi.EmailAddress(colleague.Email), Password: siteapi.NewOptString(joinerPassword),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})

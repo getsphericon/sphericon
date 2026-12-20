@@ -39,7 +39,7 @@ func TestAccessAndConfigEntitiesAreAuditedWithoutSecrets(t *testing.T) {
 	require.NoError(t, err)
 	hookResp := hook
 
-	token, err := c.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{Name: "audited", Scopes: []siteapi.ApiTokenScope{"contacts:read"}},
+	token, err := c.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{Name: "audited", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead}},
 		siteapi.SiteTokensCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	tokenResp := token

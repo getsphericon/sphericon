@@ -28,7 +28,7 @@ from sphericon import connect
 
 async def main():
     async with connect("https://example.com/api", os.environ["SPHERICON_API_TOKEN"]) as client:
-        token = await client.auth.me.get()
+        token = await client.me.get()
         print(token.name)
 
 asyncio.run(main())

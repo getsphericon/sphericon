@@ -1,6 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { siteConnectionsCheckQueryKey } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { siteConnectionsCheck } from '../../../generated/site/sdk.gen.ts'
 import type {
   ConnectionCheck,
@@ -35,30 +36,21 @@ export function useAccountAccess({
 }) {
   const { t } = useTranslation()
   const notify = useNotify()
+  const request = { path: { workspaceId, connectionId } }
   const check = useQuery(
     queryOptions({
-      // Hand-written because the contract has the check as a POST, so the generated client offers
-      // it as a mutation, which is not read when a page opens. The settings version describes the schema and
-      // can stay the same across a credential change. The access form rechecks after a save.
-      // A bot can acquire a new webhook on an edit. Key the check by its revision without
-      // storing the webhook URL in the cache key.
-      queryKey: [
-        'sending-account-check',
-        workspaceId,
-        connectionId,
-        settingsVersion,
-        bot?.id,
-        bot?.revision,
-      ],
-      gcTime: 0,
+      // The generated key names the check, followed by what its answer depends on beyond the
+      // request: the settings version describes the schema and can stay the same across a
+      // credential change (the access form rechecks after a save), and a bot can acquire a new
+      // webhook on an edit, so the check is keyed by its revision without storing the webhook URL in
+      // the cache key. The generated options read their request back from a key of one element, so
+      // the query calls the SDK itself, as oneShotTokenQuery does.
+      queryKey: [...siteConnectionsCheckQueryKey(request), settingsVersion, bot?.id, bot?.revision],
       queryFn: async ({ signal }) => {
-        const response = await siteConnectionsCheck({
-          path: { workspaceId, connectionId },
-          signal,
-          throwOnError: true,
-        })
-        return response.data
+        const { data } = await siteConnectionsCheck({ ...request, signal, throwOnError: true })
+        return data
       },
+      gcTime: 0,
       enabled: canCheck,
       staleTime: 'static',
       retry: false,

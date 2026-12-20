@@ -14,31 +14,31 @@ import (
 // page, with the signed value it asks for under param (the reference of a pending sign-up held for
 // the Sign-up items, ADR 0062, or the second-factor challenge) and the page the flow began from. No
 // session starts, and the spent flow cookie is cleared.
-func (h *Handlers) signinHeld(flow signinprovider.Flow, page applink.Link, param, value string) *siteapi.SiteAuthSigninCallbackFound {
+func (h *Handlers) signinHeld(flow signinprovider.Flow, page applink.Link, param, value string) *siteapi.SiteAuthSignInProviderCallbackFound {
 	next := url.Values{param: {value}}
 	if flow.ReturnTo != "" {
 		next.Set("redirect", flow.ReturnTo)
 	}
-	return &siteapi.SiteAuthSigninCallbackFound{
+	return &siteapi.SiteAuthSignInProviderCallbackFound{
 		Location:  page.With(next).String(),
 		SetCookie: siteapi.NewOptString(h.Sessions.ClearedSigninFlow().String()),
 	}
 }
 
-// SiteAuthSigninPending shows the screen of a pending sign-up who the provider proved.
-func (h *Handlers) SiteAuthSigninPending(ctx context.Context, params siteapi.SiteAuthSigninPendingParams) (*siteapi.SitePendingSignup, error) {
-	pending, err := h.Links.PendingSignup(ctx, params.Token)
+// SiteAuthPendingSignUpGet shows the screen of a pending sign-up who the provider proved.
+func (h *Handlers) SiteAuthPendingSignUpGet(ctx context.Context, params siteapi.SiteAuthPendingSignUpGetParams) (*siteapi.SitePendingSignup, error) {
+	pending, err := h.Links.PendingSignup(ctx, params.Reference)
 	if err != nil {
 		return nil, err
 	}
 	return mapper.PendingSignupToResource(pending, h.Signin), nil
 }
 
-// SiteAuthSigninPendingSubmit completes a pending sign-up with the answers to the Sign-up items
+// SiteAuthPendingSignUpAccept completes a pending sign-up with the answers to the Sign-up items
 // (ADR 0062): the Sign-up module resolves the reference, checks the answers as the provider
 // screen's, creates the User and what comes with it in one transaction and records the login, and
 // the session starts as at the end of a provider sign-in, at the time of that sign-in.
-func (h *Handlers) SiteAuthSigninPendingSubmit(ctx context.Context, req *siteapi.SiteSigninPendingSubmitInput) (*siteapi.SiteAuthSigninPendingSubmitNoContent, error) {
+func (h *Handlers) SiteAuthPendingSignUpAccept(ctx context.Context, req *siteapi.SiteSigninPendingSubmitInput) (*siteapi.SiteAuthPendingSignUpAcceptNoContent, error) {
 	done, err := h.SignUp.CompletePendingSignup(ctx, req.Token, inputs.SignupAnswers(req.SignupItems))
 	if err != nil {
 		return nil, err
@@ -47,12 +47,12 @@ func (h *Handlers) SiteAuthSigninPendingSubmit(ctx context.Context, req *siteapi
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteAuthSigninPendingSubmitNoContent{SetCookie: cookie.String()}, nil
+	return &siteapi.SiteAuthPendingSignUpAcceptNoContent{SetCookie: cookie.String()}, nil
 }
 
-// SiteAuthSigninPendingDecline deletes a pending sign-up: nothing is created. A reference that
+// SiteAuthPendingSignUpDecline deletes a pending sign-up: nothing is created. A reference that
 // names nothing open any more is declined already.
-func (h *Handlers) SiteAuthSigninPendingDecline(ctx context.Context, req *siteapi.SiteSigninPendingDeclineInput) error {
+func (h *Handlers) SiteAuthPendingSignUpDecline(ctx context.Context, req *siteapi.SiteSigninPendingDeclineInput) error {
 	return h.Links.DeclinePendingSignup(ctx, req.Token)
 }
 

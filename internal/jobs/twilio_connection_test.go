@@ -77,15 +77,19 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			require.NoError(t, registry.Register(twilio.New(fixture.Client(), fixture.URL)))
 			env := setupSMSExecutor(t, registry, mode == "grpc", false, twilio.ID)
 			ctx := t.Context()
-			createConnection := func(actor *siteapi.Client, scope siteapi.EntityId) siteapi.EntityId {
+			// The account is saved with its first sender, the number route.
+			createConnection := func(actor *siteapi.Client, scope siteapi.EntityId) (siteapi.EntityId, error) {
 				t.Helper()
 				// test writes: authorize the Twilio account used by both routes under test.
 				row, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 					Name: "Twilio fixture", ProviderId: twilio.ID,
 					Authorization: siteapi.ConnectionSettings{"accountSid": accountSID, "authToken": authToken},
+					Sender:        firstSenderOf(twilio.ID, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": sender, "senderKind": "number"}),
 				}, siteapi.SiteConnectionsCreateParams{WorkspaceId: scope})
-				require.NoError(t, err)
-				return row.ID
+				if err != nil {
+					return "", err
+				}
+				return row.ID, nil
 			}
 			createSender := func(actor *siteapi.Client, scope, account siteapi.EntityId, kind string, from string) (*siteapi.SiteIntegrationResource, error) {
 				t.Helper()
@@ -98,9 +102,9 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			}
 			actor := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 			workspace := testhelper.EID[siteapi.EntityId](fixtures.LacunaID)
-			account := createConnection(actor, workspace)
-			route, err := createSender(actor, workspace, account, "number", sender)
+			account, err := createConnection(actor, workspace)
 			require.NoError(t, err)
+			route := senderOfAccount(t.Context(), t, actor, workspace, account)
 			serviceRoute, err := createSender(actor, workspace, account, "service", serviceID)
 			require.NoError(t, err)
 
@@ -118,7 +122,7 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 
 			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 			otherWorkspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-			_, err = createSender(other, otherWorkspace, createConnection(other, otherWorkspace), "number", sender)
+			_, err = createConnection(other, otherWorkspace)
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 			assert.NotContains(t, err.Error(), route.Name)
 

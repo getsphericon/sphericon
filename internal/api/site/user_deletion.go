@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 )
 
 // SiteUserDeleteUser deletes the caller's own User at once (User deletion, ADR 0050): the use
@@ -14,15 +13,9 @@ import (
 // transaction. The handler answers a running Login throttle delay with the 429 and clears the
 // session cookie.
 func (h *Handlers) SiteUserDeleteUser(ctx context.Context, req *siteapi.SiteDeleteUserInput) (*siteapi.SiteUserDeleteUserNoContent, error) {
-	userID := auth.GetSiteAuth(ctx).User.ID
-	err := h.UserDeletion.Delete(ctx, userdeletion.Request{
-		UserID:   userID,
-		Email:    string(req.Email),
-		Password: req.CurrentPassword.Or(""),
-		Token:    req.Token.Or(""),
-		Code:     req.Code.Or(""),
-	})
-	if err != nil {
+	in := inputs.UserDeletion(req)
+	in.UserID = auth.GetSiteAuth(ctx).User.ID
+	if err := h.UserDeletion.Delete(ctx, in); err != nil {
 		return nil, err
 	}
 	return &siteapi.SiteUserDeleteUserNoContent{SetCookie: h.Sessions.Cleared().String()}, nil

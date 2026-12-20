@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteAuthSigninProviders,
+  handleSiteAuthSignInProvidersList,
   handleSiteIdentitiesLink,
   handleSiteIdentitiesList,
   handleSiteIdentitiesUnlink,
@@ -46,7 +46,7 @@ function serve(identities: SiteLinkedIdentities) {
         identityProofFresh: false,
       },
     }),
-    handleSiteAuthSigninProviders({ body: GOOGLE }),
+    handleSiteAuthSignInProvidersList({ body: GOOGLE }),
     handleSiteIdentitiesList({ body: identities }),
   )
 }

@@ -3,12 +3,11 @@ package site
 import (
 	"context"
 
-	"github.com/samber/lo"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -19,7 +18,7 @@ func (h *Handlers) SiteWorkspacesList(ctx context.Context) ([]siteapi.SiteWorksp
 	if err != nil {
 		return nil, err
 	}
-	return lo.Map(views, func(v workspaceview.View, _ int) siteapi.SiteWorkspaceResource { return h.workspaceResource(v) }), nil
+	return mapper.WorkspacesToResources(views, h.instanceValues()), nil
 }
 
 // workspaceResource maps the Workspace summary as the member of the View sees it (ADR 0239): by
@@ -347,5 +346,5 @@ func (h *Handlers) SiteWorkspacesGetControlGroupReport(ctx context.Context, _ si
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.ControlGroupReport{Periods: mapper.ControlGroupPeriodsToResource(periods)}, nil
+	return mapper.ControlGroupReportPage(pagination.Whole(periods)), nil
 }

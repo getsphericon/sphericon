@@ -5,7 +5,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsource"
-	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -59,33 +58,4 @@ func inputTrust(serverOnly bool) inputtrust.State {
 		return inputtrust.ServerOnly
 	}
 	return inputtrust.Claim
-}
-
-// InputRef identifies an input on the platform in the request path.
-type InputRef struct {
-	Platform Platform
-	InputID  int64
-}
-
-// RenameInput changes the display name while preserving the input's identity.
-func (m *Module) RenameInput(ctx context.Context, s *ent.Scoped, ref InputRef, name string) (InputView, error) {
-	name, err := validation.Name(name)
-	if err != nil {
-		return InputView{}, err
-	}
-	var out InputView
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
-		ts := l.Scope()
-		input, err := findInput(ctx, ts, ref.Platform, ref.InputID, m.now())
-		if err != nil {
-			return err
-		}
-		if err := ts.EventSourceInput().UpdateOneID(input.ID).Where(eventsourceinput.ArchivedAtIsNil()).SetName(name).Exec(ctx); err != nil {
-			return db.NotFoundAs(err, errArchived)
-		}
-		input.Name = name
-		out = inputView(input)
-		return nil
-	})
-	return out, err
 }

@@ -20,44 +20,44 @@ type Handler interface {
 	//
 	// GET /audit-entries
 	AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryList, error)
-	// AuthMeGet implements Auth_meGet operation.
-	//
-	// Read the API token the call is made with: its name, scopes and when it was last used.
-	//
-	// GET /auth/me
-	AuthMeGet(ctx context.Context) (*ApiTokenInfo, error)
-	// AuthTokensBootstrap implements Auth_tokensBootstrap operation.
+	// AuthInitialTokensCreate implements Auth_initialTokensCreate operation.
 	//
 	// Create the first API token of a Workspace from its one-time bootstrap token, without any other
 	// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
 	// none.
 	//
-	// POST /auth/tokens/bootstrap
-	AuthTokensBootstrap(ctx context.Context, req *CreateApiTokenInput, params AuthTokensBootstrapParams) (*CreateApiTokenResponseHeaders, error)
+	// POST /initial-tokens
+	AuthInitialTokensCreate(ctx context.Context, req *CreateApiTokenInput) (*CreateApiTokenResponseHeaders, error)
+	// AuthMeGet implements Auth_meGet operation.
+	//
+	// Read the API token the call is made with: its name, scopes and when it was last used.
+	//
+	// GET /me
+	AuthMeGet(ctx context.Context) (*ApiTokenInfo, error)
 	// AuthTokensCreate implements Auth_tokensCreate operation.
 	//
 	// Create an API token for the Workspace; its secret is shown once, in this answer.
 	//
-	// POST /auth/tokens
+	// POST /tokens
 	AuthTokensCreate(ctx context.Context, req *CreateApiTokenInput, params AuthTokensCreateParams) (*CreateApiTokenResponseHeaders, error)
 	// AuthTokensDelete implements Auth_tokensDelete operation.
 	//
 	// Revoke and delete an API token of the Workspace by id.
 	//
-	// DELETE /auth/tokens/{tokenId}
+	// DELETE /tokens/{tokenId}
 	AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error
 	// AuthTokensGet implements Auth_tokensGet operation.
 	//
 	// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
 	// its secret.
 	//
-	// GET /auth/tokens/{tokenId}
+	// GET /tokens/{tokenId}
 	AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*ApiTokenInfo, error)
 	// AuthTokensList implements Auth_tokensList operation.
 	//
 	// List the Workspace's API tokens, newest first, a page at a time.
 	//
-	// GET /auth/tokens
+	// GET /tokens
 	AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenList, error)
 	// AutomationPathPreviewsPreview implements AutomationPathPreviews_preview operation.
 	//

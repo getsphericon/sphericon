@@ -95,7 +95,7 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 	_, ee := h.consoles(t)
 
 	// test writes: the sign-up is the operation under test: the first Workspace it creates takes the default Send cap
-	_, err := h.env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := h.env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString("grace-password-1"),
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})

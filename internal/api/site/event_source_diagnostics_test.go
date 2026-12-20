@@ -89,14 +89,14 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 	assert.WithinDuration(t, now, time.Time(latest.KeyLastUsedAt.Value), 0)
 
 	// test writes: renaming is the operation under test, and diagnostics retain the input.
-	renamed, err := admin.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Backend renamed"},
-		siteapi.SiteEventSourcesRenameInputParams{WorkspaceId: acme(), Platform: "segment", InputId: backend.Resource.InputId})
+	renamed, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Backend renamed"},
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: acme(), InputId: backend.Resource.InputId})
 	require.NoError(t, err)
-	got := list(member, acme(), renamed.InputId)
+	got := list(member, acme(), renamed.Resource.InputId)
 	outcomes := make([]siteapi.SiteTrackingOutcome, 0, len(got))
 	reasons := make([]string, 0, len(got))
 	for _, row := range got {
-		assert.Equal(t, renamed.InputId, row.InputId.Value)
+		assert.Equal(t, renamed.Resource.InputId, row.InputId.Value)
 		assert.Equal(t, "segment", row.Source)
 		outcomes = append(outcomes, row.Outcome)
 		reasons = append(reasons, row.Reason)
@@ -116,6 +116,6 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 	websiteRows := list(member, acme(), website.Resource.InputId)
 	assert.Equal(t, []string{string(siteapi.SiteTrackingOutcomeAccepted), string(siteapi.SiteTrackingOutcomeAccepted)}, attemptOutcomes(websiteRows))
 	outside := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	foreign := list(outside, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), renamed.InputId)
+	foreign := list(outside, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), renamed.Resource.InputId)
 	assert.Empty(t, foreign)
 }

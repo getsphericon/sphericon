@@ -2,10 +2,11 @@ package jobs_test
 
 import (
 	"encoding/json"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/providers/vonage"
@@ -112,15 +113,11 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 		ProviderId:    "vonage",
 		Name:          "Workspace SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "workspace-key", "apiSecret": "fixture-secret"},
+		Sender:        smsFirstSender("vonage", "LacunaOps"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	// test writes: enable the explicit route contrasted with the managed default.
-	override, err = actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-			smsSender("vonage", account.ID, siteapi.SiteSenderValues{"from": "LacunaOps"}),
-		)},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
-	require.NoError(t, err)
+	// The explicit route contrasted with the managed default is the account's first sender.
+	override = senderOfAccount(t.Context(), t, actor, workspace, account.ID)
 	assert.True(t, managed.IsDefault)
 	assert.False(t, override.IsDefault)
 	assert.NotEqual(t, managed.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""), override.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""))

@@ -41,10 +41,10 @@ func (h *Handlers) AuthTokensCreate(ctx context.Context, req *externalapi.Create
 	return mintedResponse(minted), nil
 }
 
-// AuthTokensBootstrap mints the Instance's first token, which no caller token can mint yet: the
+// AuthInitialTokensCreate mints the Instance's first token, which no caller token can mint yet: the
 // request presents the bootstrap token instead (apitokens.Module.Bootstrap).
-func (h *Handlers) AuthTokensBootstrap(ctx context.Context, req *externalapi.CreateApiTokenInput, params externalapi.AuthTokensBootstrapParams) (*externalapi.CreateApiTokenResponseHeaders, error) {
-	minted, err := h.Tokens.Bootstrap(ctx, params.XBootstrapToken, inputs.ApiTokenCreate(req))
+func (h *Handlers) AuthInitialTokensCreate(ctx context.Context, req *externalapi.CreateApiTokenInput) (*externalapi.CreateApiTokenResponseHeaders, error) {
+	minted, err := h.Tokens.Bootstrap(ctx, auth.BootstrapToken(ctx), inputs.ApiTokenCreate(req))
 	if err != nil {
 		return nil, err
 	}

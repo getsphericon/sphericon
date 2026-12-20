@@ -5461,8 +5461,15 @@ export const zSiteEventReference = z.object({
   name: z.string()
 });
 
-export const zSiteEventSourceInputName = z.strictObject({
+export const zSiteEventSourceInputName = z.object({
   name: zEventSourceInputLabel
+});
+
+/**
+ * A replacement of an input's Key: the new Key takes over and the previous one keeps working for its overlap.
+ */
+export const zSiteEventSourceKeyRotation = z.object({
+  id: zEntityId
 });
 
 /**
@@ -5606,7 +5613,7 @@ export const zSiteLoginInput = z.strictObject({
 /**
  * What a login granted (ADR 0020). `session`: the session cookie is set.
  * `challenge`: the password was right but the User has a Second factor; no session
- * exists yet, and the `challenge` goes with a code to `/auth/second-factor`.
+ * exists yet, and the `challenge` goes with a code to `/session/second-factor`.
  */
 export const zSiteLoginOutcome = z.enum(['session', 'challenge']);
 
@@ -6907,7 +6914,7 @@ export const zSiteSetupSender = z.object({
 });
 
 /**
- * Why a provider sign-in did not start a session. The callback redirects to `/login` with
+ * Why a provider sign-in did not start a session. The callback redirects to `/sign-in` with
  * one of these as the `error` query parameter, and the SPA renders it through i18n.
  */
 export const zSiteSigninError = z.enum([
@@ -7216,9 +7223,10 @@ export const zSiteUpdateEmailBroadcastInput = z.strictObject({
 });
 
 /**
- * Change an Event source: today, whether it is declared to receive only from server-side sources
+ * Replace an input's name and its server-only declaration.
  */
 export const zSiteUpdateEventSourceInput = z.strictObject({
+  name: zEventSourceInputLabel,
   serverOnly: z.boolean()
 });
 
@@ -9998,9 +10006,21 @@ export const zSiteEmailTemplateResource = z.object({
 });
 
 /**
+ * One Key of an input: safe metadata only, never the secret.
+ */
+export const zSiteEventSourceKeyResource = z.object({
+  id: zEntityId,
+  prefix: z.string(),
+  issuedAt: zTimestamp,
+  expiresAt: zTimestamp.nullable(),
+  lastUsedAt: zTimestamp.nullable()
+});
+
+/**
  * The predecessor during a Key rotation.
  */
 export const zSiteEventSourcePreviousKey = z.object({
+  id: zEntityId,
   prefix: z.string(),
   issuedAt: zTimestamp,
   expiresAt: zTimestamp,
@@ -14102,6 +14122,55 @@ export const zSiteEmailTemplateResourceParentKey = zEntityId;
 export const zSiteEventResourceParentKey = zEntityId;
 
 /**
+ * Stable identifier of the input
+ */
+export const zSiteEventSourceKeyResourceKeyInputId = zEntityId;
+
+/**
+ * Unique identifier
+ */
+export const zSiteEventSourceKeyResourceKeyKeyId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteEventSourceKeyResourceKeyWorkspaceId = zEntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export const zSiteEventSourceKeyResourceParentKeyInputId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteEventSourceKeyResourceParentKeyWorkspaceId = zEntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export const zSiteEventSourceKeyRotationParentKeyInputId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteEventSourceKeyRotationParentKeyWorkspaceId = zEntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export const zSiteEventSourceResourceKeyInputId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteEventSourceResourceKeyWorkspaceId = zEntityId;
+
+/**
  * Unique identifier
  */
 export const zSiteIntegrationResourceKeyIntegrationId = zEntityId;
@@ -14314,136 +14383,6 @@ export const zSiteWebhookEndpointResourceKeyWorkspaceId = zEntityId;
  */
 export const zSiteWebhookEndpointResourceParentKey = zEntityId;
 
-export const zSiteAuthConfirmEmailChangeBody = zSiteConfirmEmailChangeInput;
-
-export const zSiteAuthForgotPasswordBody = zSiteForgotPasswordInput;
-
-export const zSiteAuthLoginBody = zSiteLoginInput;
-
-/**
- * The request has succeeded.
- */
-export const zSiteAuthLoginResponse = zSiteLoginResult;
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteAuthLogoutResponse = z.void();
-
-/**
- * The request has succeeded.
- */
-export const zSitePasskeyLoginBeginResponse = zSitePasskeyLoginBegun;
-
-export const zSitePasskeyLoginFinishBody = zSitePasskeyLoginInput;
-
-/**
- * The request has succeeded.
- */
-export const zSitePasskeyLoginFinishResponse = zSiteLoginResult;
-
-export const zSiteAuthResendVerificationBody = zSiteResendVerificationInput;
-
-/**
- * The request has been accepted for processing, but processing has not yet completed.
- */
-export const zSiteAuthResendVerificationResponse = zSiteVerificationRequestAccepted;
-
-export const zSiteAuthResetPasswordBody = zSiteResetPasswordInput;
-
-export const zSiteAuthSecondFactorBody = zSiteLoginSecondFactorInput;
-
-/**
- * The request has succeeded.
- */
-export const zSiteAuthSecondFactorResponse = zSiteLoginResult;
-
-export const zSiteAuthSignUpBody = zSiteSignUpInput;
-
-/**
- * The request has been accepted for processing, but processing has not yet completed.
- */
-export const zSiteAuthSignUpResponse = zSiteVerificationRequestAccepted;
-
-export const zSiteAuthSigninNotMeBody = zSiteSigninNotMeInput;
-
-export const zSiteAuthSigninPendingQuery = z.object({
-  token: z.string()
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteAuthSigninPendingResponse = zSitePendingSignup;
-
-export const zSiteAuthSigninPendingSubmitBody = zSiteSigninPendingSubmitInput;
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteAuthSigninPendingSubmitResponse = z.void();
-
-export const zSiteAuthSigninPendingDeclineBody = zSiteSigninPendingDeclineInput;
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteAuthSigninPendingDeclineResponse = z.void();
-
-/**
- * The request has succeeded.
- */
-export const zSiteAuthSigninProvidersResponse = zSiteSigninProviders;
-
-export const zSiteAuthSigninCallbackPath = z.object({
-  provider: z.string()
-});
-
-export const zSiteAuthSigninCallbackQuery = z.object({
-  code: z.string().exactOptional(),
-  state: z.string().exactOptional(),
-  error: z.string().exactOptional()
-});
-
-/**
- * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
- * status is the response's and the body's `status`, and `code` tells apart the answers a client
- * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
- * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
- * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
- */
-export const zSiteAuthSigninCallbackResponse = zProblemDetails;
-
-export const zSiteAuthSigninStartPath = z.object({
-  provider: z.string()
-});
-
-export const zSiteAuthSigninStartQuery = z.object({
-  return_to: z.string().exactOptional(),
-  invitation: z.string().exactOptional(),
-  join: z.string().exactOptional()
-});
-
-/**
- * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
- * status is the response's and the body's `status`, and `code` tells apart the answers a client
- * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
- * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
- * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
- */
-export const zSiteAuthSigninStartResponse = zProblemDetails;
-
-export const zSiteAuthUndoEmailChangeBody = zSiteUndoEmailChangeInput;
-
-export const zSiteAuthVerifyEmailBody = zSiteVerifyEmailInput;
-
-/**
- * The request has succeeded.
- */
-export const zSiteAuthVerifyEmailResponse = zSiteVerifyEmailResult;
-
 export const zSitePublicConfirmationsReadPath = z.object({
   token: z.string()
 });
@@ -14470,6 +14409,17 @@ export const zSitePublicConfirmationsRenewPath = z.object({
  * The request has been accepted for processing, but processing has not yet completed.
  */
 export const zSitePublicConfirmationsRenewResponse = zConfirmationRequestResult;
+
+export const zSiteAuthEmailChangeConfirmationsCreateBody = zSiteConfirmEmailChangeInput;
+
+export const zSiteAuthEmailChangeReversalsCreateBody = zSiteUndoEmailChangeInput;
+
+export const zSiteAuthEmailVerificationsCreateBody = zSiteVerifyEmailInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthEmailVerificationsCreateResponse = zSiteVerifyEmailResult;
 
 /**
  * The request has succeeded.
@@ -14517,6 +14467,8 @@ export const zSiteLegalDocumentsGetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteLegalDocumentsGetResponse = zSiteLegalDocument;
+
+export const zSiteAuthLinkedIdentityRevocationsCreateBody = zSiteSigninNotMeInput;
 
 /**
  * The request has succeeded.
@@ -14692,6 +14644,33 @@ export const zSiteOAuthDecideBody = zSiteOAuthDecisionInput;
  */
 export const zSiteOAuthDecideResponse = zSiteOAuthDecisionResult;
 
+export const zSiteAuthPasswordUpdateBody = zSiteResetPasswordInput;
+
+export const zSiteAuthPasswordResetsCreateBody = zSiteForgotPasswordInput;
+
+export const zSiteAuthPendingSignUpGetQuery = z.object({
+  reference: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthPendingSignUpGetResponse = zSitePendingSignup;
+
+export const zSiteAuthPendingSignUpAcceptBody = zSiteSigninPendingSubmitInput;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteAuthPendingSignUpAcceptResponse = z.void();
+
+export const zSiteAuthPendingSignUpDeclineBody = zSiteSigninPendingDeclineInput;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteAuthPendingSignUpDeclineResponse = z.void();
+
 /**
  * The request has succeeded.
  */
@@ -14779,9 +14758,99 @@ export const zSitePublicPreferencesReturnToSourceResponse = zSitePreferenceResul
 export const zSiteSchemaApplyMigrationsResponse = z.void();
 
 /**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteAuthSessionDeleteResponse = z.void();
+
+export const zSiteAuthSessionCreateBody = zSiteLoginInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthSessionCreateResponse = zSiteLoginResult;
+
+export const zSiteAuthSessionPasskeyCreateBody = zSitePasskeyLoginInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthSessionPasskeyCreateResponse = zSiteLoginResult;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthSessionPasskeyChallengeCreateResponse = zSitePasskeyLoginBegun;
+
+export const zSiteAuthSessionSecondFactorCreateBody = zSiteLoginSecondFactorInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthSessionSecondFactorCreateResponse = zSiteLoginResult;
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAuthSignInProvidersListResponse = zSiteSigninProviders;
+
+export const zSiteAuthSignInProviderAuthorizationGetPath = z.object({
+  provider: z.string()
+});
+
+export const zSiteAuthSignInProviderAuthorizationGetQuery = z.object({
+  return_to: z.string().exactOptional(),
+  invitation: z.string().exactOptional(),
+  join: z.string().exactOptional()
+});
+
+/**
+ * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+ * status is the response's and the body's `status`, and `code` tells apart the answers a client
+ * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+ */
+export const zSiteAuthSignInProviderAuthorizationGetResponse = zProblemDetails;
+
+export const zSiteAuthSignInProviderCallbackPath = z.object({
+  provider: z.string()
+});
+
+export const zSiteAuthSignInProviderCallbackQuery = z.object({
+  code: z.string().exactOptional(),
+  state: z.string().exactOptional(),
+  error: z.string().exactOptional()
+});
+
+/**
+ * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+ * status is the response's and the body's `status`, and `code` tells apart the answers a client
+ * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+ */
+export const zSiteAuthSignInProviderCallbackResponse = zProblemDetails;
+
+export const zSiteAuthSignUpsCreateBody = zSiteSignUpInput;
+
+/**
+ * The request has been accepted for processing, but processing has not yet completed.
+ */
+export const zSiteAuthSignUpsCreateResponse = zSiteVerificationRequestAccepted;
+
+/**
  * The request has succeeded.
  */
 export const zSiteLegalDocumentsSignupItemsResponse = zSiteSignupItemList;
+
+export const zSiteAuthVerificationEmailsCreateBody = zSiteResendVerificationInput;
+
+/**
+ * The request has been accepted for processing, but processing has not yet completed.
+ */
+export const zSiteAuthVerificationEmailsCreateResponse = zSiteVerificationRequestAccepted;
 
 /**
  * The request has succeeded.
@@ -16330,6 +16399,109 @@ export const zSiteEnrollmentsGetPath = z.object({
  */
 export const zSiteEnrollmentsGetResponse = zEnrollmentResource;
 
+export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
+
+export const zSiteEventSourcesUpdatePath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEventSourcesUpdateResponse = zSiteEventSourceTrustResponse;
+
+export const zSiteEventSourcesArchivePath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesArchiveResponse = z.void();
+
+export const zSiteEventSourcesDisablePath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesDisableResponse = z.void();
+
+export const zSiteEventSourcesEnablePath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesEnableResponse = z.void();
+
+export const zSiteEventSourcesRotateKeyPath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteEventSourcesRotateKeyResponse = zSiteEventSourceKeyResponse;
+
+export const zSiteEventSourcesRevokeKeysPath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesRevokeKeysResponse = z.void();
+
+export const zSiteEventSourcesListKeysPath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEventSourcesListKeysResponse = z.array(zSiteEventSourceKeyResource);
+
+export const zSiteEventSourcesIssueKeyPath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteEventSourcesIssueKeyResponse = zSiteEventSourceKeyResponse;
+
+export const zSiteEventSourcesRetireKeyPath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId,
+  keyId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesRetireKeyResponse = z.void();
+
+export const zSiteEventSourcesUnarchivePath = z.object({
+  workspaceId: zEntityId,
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesUnarchiveResponse = z.void();
+
 export const zSiteEventSourcesListPath = z.object({
   workspaceId: zEntityId
 });
@@ -16350,120 +16522,6 @@ export const zSiteEventSourcesAddInputPath = z.object({
  * The request has succeeded and a new resource has been created as a result.
  */
 export const zSiteEventSourcesAddInputResponse = zSiteEventSourceKeyResponse;
-
-export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
-
-export const zSiteEventSourcesUpdatePath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteEventSourcesUpdateResponse = zSiteEventSourceTrustResponse;
-
-export const zSiteEventSourcesArchivePath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesArchiveResponse = z.void();
-
-export const zSiteEventSourcesDisablePath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesDisableResponse = z.void();
-
-export const zSiteEventSourcesEnablePath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesEnableResponse = z.void();
-
-export const zSiteEventSourcesRevokeKeyPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesRevokeKeyResponse = z.void();
-
-export const zSiteEventSourcesReissueKeyPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * The request has succeeded and a new resource has been created as a result.
- */
-export const zSiteEventSourcesReissueKeyResponse = zSiteEventSourceKeyResponse;
-
-export const zSiteEventSourcesRetirePreviousKeyPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesRetirePreviousKeyResponse = z.void();
-
-export const zSiteEventSourcesRotateKeyPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * The request has succeeded and a new resource has been created as a result.
- */
-export const zSiteEventSourcesRotateKeyResponse = zSiteEventSourceKeyResponse;
-
-export const zSiteEventSourcesRenameInputBody = zSiteEventSourceInputName;
-
-export const zSiteEventSourcesRenameInputPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteEventSourcesRenameInputResponse = zSiteEventSourceResource;
-
-export const zSiteEventSourcesUnarchivePath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string(),
-  inputId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesUnarchiveResponse = z.void();
 
 export const zSiteEventsListPath = z.object({
   workspaceId: zEntityId

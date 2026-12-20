@@ -136,11 +136,11 @@ func (m *Module) HookProviders(ctx context.Context) (map[providers.ID]bool, erro
 
 // SendingName is the display name of the Provider when it sends: its manifest gives a use schema for
 // a sending Capability. A Provider that is not installed, or sends nothing (a store, an event
-// source), says ok false.
-func (m *Module) SendingName(ctx context.Context, provider providers.ID) (name string, ok bool, err error) {
+// source), has no name: it is blank.
+func (m *Module) SendingName(ctx context.Context, provider providers.ID) (string, error) {
 	entries, err := m.entries(ctx, false)
 	if err != nil {
-		return "", false, err
+		return "", err
 	}
 	for i := range entries {
 		if entries[i].ProviderID != provider {
@@ -148,11 +148,11 @@ func (m *Module) SendingName(ctx context.Context, provider providers.ID) (name s
 		}
 		for _, channel := range channels.All() {
 			if capability, ok := SenderCapability(channel); ok && entries[i].UseSchemas[capability] != "" {
-				return entries[i].DisplayName, true, nil
+				return entries[i].DisplayName, nil
 			}
 		}
 	}
-	return "", false, nil
+	return "", nil
 }
 
 // BuiltInProviders are the Providers whose manifest says they are the app's own: a sender of one has

@@ -32,13 +32,16 @@ func TestTimeOfDayRefusesAMalformedLocalTimeAndKeepsTheWeekdayErrors(t *testing.
 	require.ErrorIs(t, err, localcalendar.ErrWeekday)
 }
 
+// momentField is a field the parser is given: the tests do not depend on a field of the contract.
+const momentField = "scheduledAt"
+
 func TestMomentRefusesAValueOfAnotherShapeOnItsField(t *testing.T) {
 	for _, value := range []string{"2027-01-15", "2027-01-15T24:00", "2027-02-30T09:30"} {
-		_, err := validation.ParseMoment("scheduledAt", value, time.UTC)
+		_, err := validation.ParseMoment(momentField, value, time.UTC)
 
 		require.ErrorIs(t, err, validation.ErrPatternMismatch, value)
 	}
-	at, err := validation.ParseMoment("scheduledAt", "2027-01-15T09:30", time.UTC)
+	at, err := validation.ParseMoment(momentField, "2027-01-15T09:30", time.UTC)
 	require.NoError(t, err)
 	assert.Equal(t, 9, at.Hour())
 }

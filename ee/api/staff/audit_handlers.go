@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // StaffWorkspaceAuditList is a page of one Workspace's Audit log, newest first. An
@@ -16,7 +15,5 @@ func (h *Handlers) StaffWorkspaceAuditList(ctx context.Context, params staffeeap
 	if err != nil {
 		return nil, err
 	}
-	out := &staffeeapi.StaffAuditEntryList{Items: staffMapper.AuditEntriesToResources(page.Entries)}
-	out.NextCursor = convert.NilNonZero[staffeeapi.NilString](page.Next)
-	return out, nil
+	return staffMapper.AuditEntryList(page), nil
 }

@@ -16,7 +16,6 @@ import com.microsoft.kiota.store.BackingStoreFactory;
 import com.microsoft.kiota.store.BackingStoreFactorySingleton;
 import com.sphericon.generated.attention.AttentionRequestBuilder;
 import com.sphericon.generated.auditentries.AuditEntriesRequestBuilder;
-import com.sphericon.generated.auth.AuthRequestBuilder;
 import com.sphericon.generated.automations.AutomationsRequestBuilder;
 import com.sphericon.generated.brandkit.BrandKitRequestBuilder;
 import com.sphericon.generated.broadcasts.BroadcastsRequestBuilder;
@@ -34,7 +33,9 @@ import com.sphericon.generated.engagementtrackingrefusals.EngagementTrackingRefu
 import com.sphericon.generated.enrollments.EnrollmentsRequestBuilder;
 import com.sphericon.generated.events.EventsRequestBuilder;
 import com.sphericon.generated.httpsteppreviews.HttpStepPreviewsRequestBuilder;
+import com.sphericon.generated.initialtokens.InitialTokensRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
+import com.sphericon.generated.me.MeRequestBuilder;
 import com.sphericon.generated.messages.MessagesRequestBuilder;
 import com.sphericon.generated.orderevents.OrderEventsRequestBuilder;
 import com.sphericon.generated.preferencelinks.PreferenceLinksRequestBuilder;
@@ -45,6 +46,7 @@ import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
 import com.sphericon.generated.suppressions.SuppressionsRequestBuilder;
 import com.sphericon.generated.tags.TagsRequestBuilder;
 import com.sphericon.generated.templates.TemplatesRequestBuilder;
+import com.sphericon.generated.tokens.TokensRequestBuilder;
 import com.sphericon.generated.topics.TopicsRequestBuilder;
 import com.sphericon.generated.trackingdomains.TrackingDomainsRequestBuilder;
 import com.sphericon.generated.unsubscribes.UnsubscribesRequestBuilder;
@@ -72,14 +74,6 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public AuditEntriesRequestBuilder auditEntries() {
         return new AuditEntriesRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The auth property
-     * @return a {@link AuthRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public AuthRequestBuilder auth() {
-        return new AuthRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The automations property
@@ -218,12 +212,28 @@ public class ApiClient extends BaseRequestBuilder {
         return new HttpStepPreviewsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The initialTokens property
+     * @return a {@link InitialTokensRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public InitialTokensRequestBuilder initialTokens() {
+        return new InitialTokensRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The integrations property
      * @return a {@link IntegrationsRequestBuilder}
      */
     @jakarta.annotation.Nonnull
     public IntegrationsRequestBuilder integrations() {
         return new IntegrationsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The me property
+     * @return a {@link MeRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public MeRequestBuilder me() {
+        return new MeRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The messages property
@@ -304,6 +314,14 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public TemplatesRequestBuilder templates() {
         return new TemplatesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The tokens property
+     * @return a {@link TokensRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public TokensRequestBuilder tokens() {
+        return new TokensRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The topics property

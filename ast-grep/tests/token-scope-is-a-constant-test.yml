@@ -5,6 +5,14 @@ valid:
     	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
     	_ = c
     }
+  - |
+    func TestScopes(t *testing.T) {
+    	assert.Equal(t, []siteapi.GrantableScope{siteapi.GrantableScopeContactsRead}, got)
+    }
+  - |
+    func TestWire(t *testing.T) {
+    	assert.Equal(t, []string{"contacts:read"}, got)
+    }
 invalid:
   - |
     func TestReads(t *testing.T) {
@@ -15,4 +23,12 @@ invalid:
     func TestReads(t *testing.T) {
     	bearer := env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeContactsRead, "events:read")
     	_ = bearer
+    }
+  - |
+    func TestScopes(t *testing.T) {
+    	assert.Equal(t, []siteapi.GrantableScope{"contacts:read"}, got)
+    }
+  - |
+    func TestScopes(t *testing.T) {
+    	assert.Equal(t, []servicecredentials.Scope{"usage:read", "holds:write"}, got)
     }

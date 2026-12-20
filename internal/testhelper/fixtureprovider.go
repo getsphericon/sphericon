@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -175,12 +176,14 @@ const FixtureHookedProviderID = "fixture-hooked"
 
 // FixtureHookCall is one ConfigureHook call the made-up hooked Provider received.
 type FixtureHookCall struct {
-	Action   integrationv1.HookAction
-	URL      string
-	Secret   string
-	APIKey   string
-	Discard  bool
-	Username string
+	Action integrationv1.HookAction
+	// Capability is the Capability of the sender the call is for.
+	Capability integrationv1.Capability
+	URL        string
+	Secret     string
+	APIKey     string
+	Discard    bool
+	Username   string
 }
 
 // FixtureHookRecorder is the calls the made-up hooked Provider received, in order.
@@ -202,7 +205,7 @@ func (p fixtureHookedProvider) ConfigureHook(_ context.Context, req *integration
 	p.recorder.mu.Lock()
 	defer p.recorder.mu.Unlock()
 	p.recorder.calls = append(p.recorder.calls, FixtureHookCall{
-		Action: req.GetAction(), URL: req.GetUrl(), Secret: req.GetSecret(), APIKey: req.GetCredentials()["apiKey"],
+		Action: req.GetAction(), Capability: req.GetCapability(), URL: req.GetUrl(), Secret: req.GetSecret(), APIKey: req.GetCredentials()["apiKey"],
 		Discard: req.GetDiscardPending(), Username: req.GetSettings()["username"],
 	})
 	return &integrationv1.ConfigureHookResponse{Registered: req.GetAction() == integrationv1.HookAction_HOOK_ACTION_REGISTER}, nil
@@ -239,4 +242,85 @@ func FixtureHookedExecutor(t *testing.T) (providerexec.Executor, *FixtureHookRec
 		t.Fatal(err)
 	}
 	return integrationstest.Remote(t, registry), recorder
+}
+
+// FixtureSMSHookProviderID is the id of the made-up SMS Provider that points its senders' callbacks
+// at the app's hook URL: its sender is an exclusive resource of its account, and it declares both
+// the hook operation and callback setup.
+const FixtureSMSHookProviderID = "fixture-sms-hook"
+
+type fixtureSMSHookProvider struct {
+	recorder *FixtureHookRecorder
+	legacy   *atomic.Int32
+}
+
+func (fixtureSMSHookProvider) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	return &integrationv1.CheckConnectionResponse{
+		Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE,
+		Features: []*integrationv1.FeatureCheck{
+			{Capability: integrationv1.Capability_CAPABILITY_SMS_SEND, Availability: integrationv1.CheckState_CHECK_STATE_AVAILABLE},
+		},
+	}, nil
+}
+
+// ListOptions offers the number the sender names, the way a Provider lists the numbers of an account.
+func (fixtureSMSHookProvider) ListOptions(_ context.Context, req *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
+	if req.GetSelectedValue() == "" {
+		return &integrationv1.ListOptionsResponse{}, nil
+	}
+	return &integrationv1.ListOptionsResponse{Options: []*integrationv1.ResourceOption{{Value: req.GetSelectedValue(), Label: req.GetSelectedValue()}}}, nil
+}
+
+func (p fixtureSMSHookProvider) ConfigureHook(_ context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
+	p.recorder.mu.Lock()
+	defer p.recorder.mu.Unlock()
+	p.recorder.calls = append(p.recorder.calls, FixtureHookCall{
+		Action: req.GetAction(), Capability: req.GetCapability(), URL: req.GetUrl(), Secret: req.GetSecret(),
+		APIKey: req.GetCredentials()["apiKey"], Discard: req.GetDiscardPending(), Username: req.GetSettings()["from"],
+	})
+	return &integrationv1.ConfigureHookResponse{Registered: req.GetAction() == integrationv1.HookAction_HOOK_ACTION_REGISTER}, nil
+}
+
+// ConfigureSMSCallback is the operation the hook operation replaced: it counts a call so that a test
+// sees the app never asks for it.
+func (p fixtureSMSHookProvider) ConfigureSMSCallback(context.Context, *integrationv1.ConfigureSMSCallbackRequest) (*integrationv1.ConfigureSMSCallbackResponse, error) {
+	p.legacy.Add(1)
+	return &integrationv1.ConfigureSMSCallbackResponse{Registered: true}, nil
+}
+
+func (fixtureSMSHookProvider) ReadSMSCallback(context.Context, *integrationv1.ReadSMSCallbackRequest) (*integrationv1.ReadSMSCallbackResponse, error) {
+	return &integrationv1.ReadSMSCallbackResponse{}, nil
+}
+
+func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {
+	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"`
+	return &integrationv1.ProviderManifest{
+		ProviderId: FixtureSMSHookProviderID, DisplayName: "Fixture SMS Hook", SettingsVersion: 1,
+		Description:       "A made-up SMS Provider that registers its senders' callbacks.",
+		Maturity:          integrationv1.Maturity_MATURITY_STABLE,
+		SendersPerAccount: integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_MANY,
+		AccountNoun:       "workspace", AccountNounPlural: "workspaces",
+		Capabilities: []integrationv1.Capability{
+			integrationv1.Capability_CAPABILITY_SMS_SEND,
+			integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP,
+			integrationv1.Capability_CAPABILITY_HOOK_SETUP,
+		},
+		AccountSchemaJson: `{` + draft + `,"required":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true}}}`,
+		UseSchemasJson: map[string]string{
+			integrationv1.Capability_CAPABILITY_SMS_SEND.String(): `{` + draft + `,"additionalProperties":false,"required":["from"],"x-identity":["from"],"properties":{"from":{"type":"string","title":"From number","x-options":{"source":"senders","exclusive":true}}}}`,
+		},
+	}
+}
+
+// FixtureSMSHookExecutor registers the made-up SMS hook Provider in a fresh registry, the only one the
+// Instance then knows. It returns the recorder of its ConfigureHook calls and the count of
+// ConfigureSMSCallback calls it received. Pass the executor to WithProviderExecutor.
+func FixtureSMSHookExecutor(t *testing.T) (providerexec.Executor, *FixtureHookRecorder, *atomic.Int32) {
+	t.Helper()
+	recorder, legacy := &FixtureHookRecorder{}, &atomic.Int32{}
+	registry := providerexec.NewRegistry()
+	if err := registry.Register(fixtureSMSHookProvider{recorder: recorder, legacy: legacy}); err != nil {
+		t.Fatal(err)
+	}
+	return integrationstest.Remote(t, registry), recorder, legacy
 }

@@ -3,7 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { QueryKey } from '@tanstack/react-query'
 
 import type { Route as forgotPasswordRoute } from '../routes/forgot-password.tsx'
-import { Route as loginRoute } from '../routes/login.tsx'
+import { Route as loginRoute } from '../routes/sign-in.tsx'
 import { oneShotTokenQuery } from '../utils/oneShotToken.ts'
 import { CenteredLayout } from './CenteredLayout.tsx'
 import { PageHeader } from './PageHeader.tsx'

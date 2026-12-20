@@ -14,6 +14,34 @@ snapshots:
         style: secondary
         start: 286
         end: 299
+  "func (h *Handlers) SiteAttentionList(ctx context.Context) (*siteapi.SiteAttentionList, error) {\n\titems, err := h.Attention.List(ctx, workspaceScope(ctx))\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &siteapi.SiteAttentionList{Items: mapper.AttentionItemsToResources(items)}, nil\n}\n":
+    labels:
+      - source: 'siteapi.SiteAttentionList{Items: mapper.AttentionItemsToResources(items)}'
+        style: primary
+        start: 201
+        end: 274
+      - source: 'Items: mapper.AttentionItemsToResources(items)'
+        style: secondary
+        start: 227
+        end: 273
+      - source: 'Items: mapper.AttentionItemsToResources(items)'
+        style: secondary
+        start: 227
+        end: 273
+  "func (h *Handlers) SiteAuditList(ctx context.Context, params siteapi.SiteAuditListParams) (*siteapi.AuditEntryList, error) {\n\tout := &siteapi.AuditEntryList{Items: mapper.AuditEntriesToResources(page.Entries)}\n\tout.NextCursor = convert.NilNonZero[siteapi.NilString](page.Next)\n\treturn out, nil\n}\n":
+    labels:
+      - source: 'siteapi.AuditEntryList{Items: mapper.AuditEntriesToResources(page.Entries)}'
+        style: primary
+        start: 134
+        end: 209
+      - source: 'Items: mapper.AuditEntriesToResources(page.Entries)'
+        style: secondary
+        start: 157
+        end: 208
+      - source: 'Items: mapper.AuditEntriesToResources(page.Entries)'
+        style: secondary
+        start: 157
+        end: 208
   "func (h *Handlers) SiteContactsList(ctx context.Context, params siteapi.SiteContactsListParams) (siteapi.SiteContactsListRes, error) {\n\tpage, err := h.contacts.List(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize), contacts.Filter{})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &siteapi.SiteContactsListOK{\n\t\tItems:      mapper.ContactsToResources(page.Items),\n\t\tPage:       narrow.Int32(page.Page),\n\t\tPageSize:   narrow.Int32(page.PageSize),\n\t\tTotalItems: narrow.Int32(page.TotalItems),\n\t\tTotalPages: narrow.Int32(page.TotalPages),\n\t}, nil\n}\n":
     labels:
       - source: |-
@@ -27,14 +55,28 @@ snapshots:
         style: primary
         start: 308
         end: 564
-      - source: 'TotalPages: narrow.Int32(page.TotalPages)'
+      - source: 'Items:      mapper.ContactsToResources(page.Items)'
         style: secondary
-        start: 519
-        end: 560
-      - source: 'TotalPages: narrow.Int32(page.TotalPages)'
+        start: 338
+        end: 388
+      - source: 'Items:      mapper.ContactsToResources(page.Items)'
         style: secondary
-        start: 519
-        end: 560
+        start: 338
+        end: 388
+  "func (h *ServiceHandlers) ServiceHoldsList(ctx context.Context) (*serviceapi.HoldList, error) {\n\treturn &serviceapi.HoldList{Items: serviceMapper.HoldsToResources(rows)}, nil\n}\n":
+    labels:
+      - source: 'serviceapi.HoldList{Items: serviceMapper.HoldsToResources(rows)}'
+        style: primary
+        start: 105
+        end: 169
+      - source: 'Items: serviceMapper.HoldsToResources(rows)'
+        style: secondary
+        start: 125
+        end: 168
+      - source: 'Items: serviceMapper.HoldsToResources(rows)'
+        style: secondary
+        start: 125
+        end: 168
   "func (h *ServiceHandlers) ServiceWorkspaceFeedList(ctx context.Context, params serviceapi.ServiceWorkspaceFeedListParams) (serviceapi.ServiceWorkspaceFeedListRes, error) {\n\tpage, err := h.module.WorkspaceFeed(ctx, params.Cursor.Or(\"\"), int(params.Limit.Value))\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tout := &serviceapi.ServiceWorkspaceFeedPage{\n\t\tItems:      make([]serviceapi.ServiceWorkspaceResource, len(page.Items)),\n\t\tNextCursor: page.NextCursor,\n\t\tHasMore:    page.HasMore,\n\t}\n\tfor i, e := range page.Items {\n\t\tout.Items[i] = serviceMapper.WorkspaceToResource(e.Workspace)\n\t}\n\treturn out, nil\n}\n":
     labels:
       - source: |-

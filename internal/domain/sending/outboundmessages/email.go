@@ -45,7 +45,7 @@ func (EmailContent) Channel() channels.Channel { return channels.Email }
 // else the email Channel's default, enabled or not (integrations.Routes.Through): own when the message names
 // one, else the Integration's configured From (messaging.EffectiveFrom). It is "" when there is none
 // to read: no such Integration, one whose sender cannot be built from its configuration
-// (messaging.ErrUnusableConfig: it sends nothing, and the send says so), or one whose messages never
+// (messaging.ErrUnusableConfig: it sends nothing, and its Send route is held), or one whose messages never
 // leave sphericon (a Test inbox), whose default From reaches no one. The email lint reads it as the
 // message's sender (ADR 0188), and a configuration the lint cannot read never fails the save it runs
 // in; any other failure to build the sender is the error.

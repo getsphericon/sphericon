@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -20,8 +21,6 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 	ctx := t.Context()
 	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-	before, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: acme})
-	require.NoError(t, err)
 
 	names := []siteapi.Name{"Production account", "Testing account"}
 	createdIDs := make([]siteapi.EntityId, 0, len(names))
@@ -30,6 +29,7 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 			ProviderId:    "vonage",
 			Name:          name,
 			Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+			Sender:        smsFirstSender("vonage"),
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 		require.NoError(t, err)
 		createdIDs = append(createdIDs, created.ID)
@@ -70,7 +70,11 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 
 	after, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: acme})
 	require.NoError(t, err)
-	assert.Equal(t, before, after)
+	accountsOfSenders := lo.Map(after, func(row siteapi.SiteIntegrationResource, _ int) siteapi.EntityId {
+		return row.Config.OneOf.SiteGenericConfig.ConnectionId.Or("")
+	})
+	sendingAccounts := lo.Intersect(accountsOfSenders, createdIDs)
+	assert.ElementsMatch(t, createdIDs, sendingAccounts, "each account is saved with its first sender")
 }
 
 func connectionIDs(rows []siteapi.ConnectionResource) []siteapi.EntityId {
@@ -90,30 +94,18 @@ func TestSiteConnectionRemovalRequiresMovingItsSenders(t *testing.T) {
 		ProviderId:    "vonage",
 		Name:          "SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        smsFirstSenderFrom("vonage", "Globex"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
+	sender := senderOfAccount(t.Context(), t, owner, workspace, account.ID)
 
 	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ConnectionId: account.ID}
 	remove := siteapi.SiteConnectionsDeleteParams(dependencyParams)
-	deps, err := owner.SiteConnectionsDependencies(ctx, dependencyParams)
-	require.NoError(t, err)
-	assert.True(t, deps.DeleteBlockedBy.Null)
-
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	deps, err = member.SiteConnectionsDependencies(ctx, dependencyParams)
-	require.NoError(t, err)
-	assert.True(t, deps.DeleteBlockedBy.Null)
 	testhelper.SiteRefusal(t, member.SiteConnectionsDelete(ctx, remove), http.StatusForbidden)
 
-	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-			smsSender("vonage", account.ID, siteapi.SiteSenderValues{"from": "Globex"}),
-		)},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
-	require.NoError(t, err)
-
 	testhelper.SiteRefusal(t, owner.SiteConnectionsDelete(ctx, remove), http.StatusConflict)
-	deps, err = owner.SiteConnectionsDependencies(ctx, dependencyParams)
+	deps, err := owner.SiteConnectionsDependencies(ctx, dependencyParams)
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.ConnectionSender{{ID: sender.ID, Name: siteapi.Name(sender.Name)}}, deps.Senders)
 

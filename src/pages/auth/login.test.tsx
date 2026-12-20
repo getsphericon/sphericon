@@ -3,16 +3,16 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test, vi } from 'vitest'
 
 import {
-  handleSiteAuthLogin,
-  handleSiteAuthResendVerification,
-  handleSiteAuthSecondFactor,
-  handleSitePasskeyLoginBegin,
-  handleSitePasskeyLoginFinish,
+  handleSiteAuthSessionCreate,
+  handleSiteAuthVerificationEmailsCreate,
+  handleSiteAuthSessionSecondFactorCreate,
+  handleSiteAuthSessionPasskeyChallengeCreate,
+  handleSiteAuthSessionPasskeyCreate,
   handleSiteUserGetMe,
 } from '../../generated/site/msw.gen.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
-import { Route as loginRoute } from '../../routes/login.tsx'
-import { Route as secondFactorRoute } from '../../routes/login_/second-factor.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
+import { Route as secondFactorRoute } from '../../routes/sign-in_/second-factor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { idle } from '../../test/queryClients.ts'
@@ -72,7 +72,7 @@ const NEXT = '/oauth/consent'
 async function renderLogin() {
   return renderWithRouter(<LoginPage />, {
     ...LOGIN,
-    initialPath: `/login?redirect=${encodeURIComponent(NEXT)}`,
+    initialPath: `/sign-in?redirect=${encodeURIComponent(NEXT)}`,
   })
 }
 
@@ -104,7 +104,7 @@ beforeEach(() => {
 })
 
 test('navigates home after a successful login', async () => {
-  worker.use(handleSiteAuthLogin({ body: { outcome: 'session' } }))
+  worker.use(handleSiteAuthSessionCreate({ body: { outcome: 'session' } }))
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
@@ -114,7 +114,7 @@ test('navigates home after a successful login', async () => {
 
 test('a blank sign-in shows Required under each field and sends nothing', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthLogin(recording(bodies, { outcome: 'session' })))
+  worker.use(handleSiteAuthSessionCreate(recording(bodies, { outcome: 'session' })))
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await screen.getByRole('button', { name: 'Sign in' }).click()
@@ -126,7 +126,9 @@ test('a blank sign-in shows Required under each field and sends nothing', async 
 })
 
 test('sign-in shows each refusal beside the cleared password or code', async () => {
-  worker.use(handleSiteAuthLogin(() => problem(400, { errors: { password: 'Password refused' } })))
+  worker.use(
+    handleSiteAuthSessionCreate(() => problem(400, { errors: { password: 'Password refused' } })),
+  )
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
   await signInWithPassword(screen)
   const password = screen.getByLabelText(/^Password/)
@@ -134,8 +136,10 @@ test('sign-in shows each refusal beside the cleared password or code', async () 
   await expect.element(password).toHaveValue('')
 
   worker.use(
-    handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSecondFactor(() => problem(400, { errors: { code: 'Code refused' } })),
+    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
+    handleSiteAuthSessionSecondFactorCreate(() =>
+      problem(400, { errors: { code: 'Code refused' } }),
+    ),
   )
   await password.fill('fresh')
   await screen.getByRole('button', { name: 'Sign in' }).click()
@@ -148,7 +152,7 @@ test('sign-in shows each refusal beside the cleared password or code', async () 
 })
 
 test('shows an error notification when login fails', async () => {
-  worker.use(handleSiteAuthLogin(() => problem(401, { detail: 'Invalid credentials' })))
+  worker.use(handleSiteAuthSessionCreate(() => problem(401, { detail: 'Invalid credentials' })))
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com', 'wrong')
@@ -162,19 +166,19 @@ test('sign-in on a new device directs an unverified user to email verification',
   const resendBodies: unknown[] = []
   worker.use(
     handleSiteUserGetMe(() => problem(401)),
-    handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
-    handleSiteAuthResendVerification(async ({ request }) => {
+    handleSiteAuthSessionCreate(() => problem(403, { code: 'email_verification_required' })),
+    handleSiteAuthVerificationEmailsCreate(async ({ request }) => {
       resendBodies.push(await request.json())
       return HttpResponse.json({ nextRequestAt: secondsFromNow(60) }, { status: 202 })
     }),
   )
-  const { screen, router } = await renderApp(`/login?redirect=${encodeURIComponent(NEXT)}`)
+  const { screen, router } = await renderApp(`/sign-in?redirect=${encodeURIComponent(NEXT)}`)
 
   await signInWithPassword(screen, 'user@example.com')
   await expect.poll(() => router.state.location.pathname).toBe('/sign-up/check-email')
   await expect
     .element(screen.getByRole('link', { name: 'Sign in', exact: true }))
-    .toHaveAttribute('href', '/login?redirect=%2Foauth%2Fconsent')
+    .toHaveAttribute('href', '/sign-in?redirect=%2Foauth%2Fconsent')
 
   await screen.unmount()
   const reopened = await renderApp(router.history)
@@ -191,13 +195,13 @@ test('counts down a refusal that has a minute or less to wait, whichever limit i
   const answer = Promise.withResolvers<Response>()
   worker.use(
     handleSiteUserGetMe(() => problem(401)),
-    handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
-    handleSiteAuthResendVerification(async () => answer.promise),
+    handleSiteAuthSessionCreate(() => problem(403, { code: 'email_verification_required' })),
+    handleSiteAuthVerificationEmailsCreate(async () => answer.promise),
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date('2026-03-01T15:01:20Z'))
   try {
-    const { screen } = await renderApp('/login')
+    const { screen } = await renderApp('/sign-in')
     await signInWithPassword(screen, 'another@example.com')
     const resend = screen.getByRole('button', { name: 'Resend verification email' })
     await resend.click()
@@ -220,7 +224,7 @@ test('counts down a refusal that has a minute or less to wait, whichever limit i
 })
 
 test('shows how long to wait when login is rate limited', async () => {
-  worker.use(handleSiteAuthLogin(() => problem(429, { retryAfter: 90 })))
+  worker.use(handleSiteAuthSessionCreate(() => problem(429, { retryAfter: 90 })))
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
@@ -231,10 +235,10 @@ test('shows how long to wait when login is rate limited', async () => {
 test('shows a generic retry message when verification resend is rate limited by IP', async () => {
   worker.use(
     handleSiteUserGetMe(() => problem(401)),
-    handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
-    handleSiteAuthResendVerification(() => problem(429, { retryAfter: 90 })),
+    handleSiteAuthSessionCreate(() => problem(403, { code: 'email_verification_required' })),
+    handleSiteAuthVerificationEmailsCreate(() => problem(429, { retryAfter: 90 })),
   )
-  const { screen } = await renderApp('/login')
+  const { screen } = await renderApp('/sign-in')
 
   await signInWithPassword(screen, 'rate-limited@example.com')
   const resend = screen.getByRole('button', { name: 'Resend verification email' })
@@ -247,8 +251,8 @@ test('shows a generic retry message when verification resend is rate limited by 
 test('asks for the second step only when the login answers with a challenge', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(
-    handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSecondFactor(recording(secondStepBodies, { outcome: 'session' })),
+    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
+    handleSiteAuthSessionSecondFactorCreate(recording(secondStepBodies, { outcome: 'session' })),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -266,8 +270,8 @@ test('asks for the second step only when the login answers with a challenge', as
 test('the second step takes a recovery code instead of the app code', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(
-    handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSecondFactor(recording(secondStepBodies, { outcome: 'session' })),
+    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
+    handleSiteAuthSessionSecondFactorCreate(recording(secondStepBodies, { outcome: 'session' })),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -281,7 +285,7 @@ test('the second step takes a recovery code instead of the app code', async () =
 })
 
 test('a session outcome skips the second step', async () => {
-  worker.use(handleSiteAuthLogin({ body: { outcome: 'session' } }))
+  worker.use(handleSiteAuthSessionCreate({ body: { outcome: 'session' } }))
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
@@ -292,8 +296,10 @@ test('a session outcome skips the second step', async () => {
 
 test('shows an error and stays on the second step when the code is wrong', async () => {
   worker.use(
-    handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSecondFactor(() => problem(401, { detail: 'the code is not valid' })),
+    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
+    handleSiteAuthSessionSecondFactorCreate(() =>
+      problem(401, { detail: 'the code is not valid' }),
+    ),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -310,8 +316,8 @@ test('a code step abandoned by Start over fails late without touching the passwo
   const codeAnswer = Promise.withResolvers<Response>()
   const codeAsked = Promise.withResolvers<Request>()
   worker.use(
-    handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSecondFactor(async ({ request }) => {
+    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
+    handleSiteAuthSessionSecondFactorCreate(async ({ request }) => {
       codeAsked.resolve(request)
       return codeAnswer.promise
     }),
@@ -339,8 +345,8 @@ test('a new code step with the same challenge ignores the code sent to the aband
   const codeAnswer = Promise.withResolvers<Response>()
   const codeAsked = Promise.withResolvers<Request>()
   worker.use(
-    handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSecondFactor(async ({ request }) => {
+    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
+    handleSiteAuthSessionSecondFactorCreate(async ({ request }) => {
       codeAsked.resolve(request)
       return codeAnswer.promise
     }),
@@ -365,7 +371,7 @@ test('a new code step with the same challenge ignores the code sent to the aband
 })
 
 test('a sign-in whose navigation failed can be tried again', async () => {
-  worker.use(handleSiteAuthLogin({ body: { outcome: 'session' } }))
+  worker.use(handleSiteAuthSessionCreate({ body: { outcome: 'session' } }))
   const { screen, router } = await renderLogin()
   vi.spyOn(router.history, 'push').mockImplementationOnce(() => {
     throw new Error('navigation failed')
@@ -384,9 +390,9 @@ test('a Passkey from autofill that signs in after a password login leaves the pa
   const finished = Promise.withResolvers<Response>()
   const finishAsked = Promise.withResolvers<Request>()
   worker.use(
-    handleSiteAuthLogin({ body: { outcome: 'session' } }),
-    handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
-    handleSitePasskeyLoginFinish(async ({ request }) => {
+    handleSiteAuthSessionCreate({ body: { outcome: 'session' } }),
+    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
+    handleSiteAuthSessionPasskeyCreate(async ({ request }) => {
       finishAsked.resolve(request)
       return finished.promise
     }),
@@ -410,9 +416,9 @@ test('a challenge cancels the Passkey ceremony the browser offers in the email f
   webauthn.autofill.mockResolvedValue(true)
   const ceremony = passkeyCeremony()
   worker.use(
-    handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
-    handleSitePasskeyLoginFinish({ body: { outcome: 'session' } }),
+    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
+    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
+    handleSiteAuthSessionPasskeyCreate({ body: { outcome: 'session' } }),
   )
   const { screen, router } = await renderLogin()
 
@@ -434,12 +440,12 @@ test('a challenge that lands while the autofill ceremony is still being prepared
   const begun = Promise.withResolvers<Response>()
   const beginAsked = Promise.withResolvers<Request>()
   worker.use(
-    handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSitePasskeyLoginBegin(async ({ request }) => {
+    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
+    handleSiteAuthSessionPasskeyChallengeCreate(async ({ request }) => {
       beginAsked.resolve(request)
       return begun.promise
     }),
-    handleSitePasskeyLoginFinish({ body: { outcome: 'session' } }),
+    handleSiteAuthSessionPasskeyCreate({ body: { outcome: 'session' } }),
   )
   const { screen, router } = await renderLogin()
 
@@ -458,9 +464,9 @@ test('a password login that fails after a Passkey from autofill signed in says n
   const ceremony = passkeyCeremony()
   const refused = Promise.withResolvers<Response>()
   worker.use(
-    handleSiteAuthLogin(async () => refused.promise),
-    handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
-    handleSitePasskeyLoginFinish({ body: { outcome: 'session' } }),
+    handleSiteAuthSessionCreate(async () => refused.promise),
+    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
+    handleSiteAuthSessionPasskeyCreate({ body: { outcome: 'session' } }),
   )
   const { screen, router } = await renderLogin()
 
@@ -479,12 +485,12 @@ test('the code step a provider sent the person back to offers no Passkey in auto
   // Were the ceremony to start, the person would at once choose a Passkey.
   webauthn.authenticate.mockResolvedValue(ASSERTION)
   worker.use(
-    handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
-    handleSitePasskeyLoginFinish({ body: { outcome: 'session' } }),
+    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
+    handleSiteAuthSessionPasskeyCreate({ body: { outcome: 'session' } }),
   )
   const { screen, router } = await renderWithRouter(<SecondFactorPage />, {
     ...routeMount(secondFactorRoute),
-    initialPath: '/login/second-factor?challenge=signed-challenge',
+    initialPath: '/sign-in/second-factor?challenge=signed-challenge',
   })
 
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
@@ -494,7 +500,7 @@ test('the code step a provider sent the person back to offers no Passkey in auto
 
 test('the Passkey button waits while a password login is pending', async () => {
   const answer = Promise.withResolvers<Response>()
-  worker.use(handleSiteAuthLogin(async () => answer.promise))
+  worker.use(handleSiteAuthSessionCreate(async () => answer.promise))
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
@@ -506,7 +512,7 @@ test('the Passkey button waits while a password login is pending', async () => {
 
 test('a password login waits while the Passkey button is pending', async () => {
   const ceremony = passkeyCeremony()
-  worker.use(handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }))
+  worker.use(handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }))
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await screen.getByRole('button', { name: 'Use a passkey' }).click()
@@ -521,8 +527,8 @@ test('the Passkey button logs in without an email or a password', async () => {
   webauthn.authenticate.mockResolvedValue(ASSERTION)
   const finished: unknown[] = []
   worker.use(
-    handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
-    handleSitePasskeyLoginFinish(recording(finished, { outcome: 'session' })),
+    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
+    handleSiteAuthSessionPasskeyCreate(recording(finished, { outcome: 'session' })),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -540,8 +546,8 @@ test('the browser offers the Passkeys in the email field and the login finishes 
   webauthn.autofill.mockResolvedValue(true)
   const ceremony = passkeyCeremony()
   worker.use(
-    handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
-    handleSitePasskeyLoginFinish({ body: { outcome: 'session' } }),
+    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
+    handleSiteAuthSessionPasskeyCreate({ body: { outcome: 'session' } }),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -562,8 +568,10 @@ test('the browser offers the Passkeys in the email field and the login finishes 
 test('a refused Passkey login says so and stays on the page', async () => {
   webauthn.authenticate.mockResolvedValue(ASSERTION)
   worker.use(
-    handleSitePasskeyLoginBegin({ body: { options: OPTIONS } }),
-    handleSitePasskeyLoginFinish(() => problem(401, { detail: 'the passkey sign-in failed' })),
+    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
+    handleSiteAuthSessionPasskeyCreate(() =>
+      problem(401, { detail: 'the passkey sign-in failed' }),
+    ),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 

@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 )
 
 // SiteUserGetMe returns the authenticated user's profile. Auth is enforced by
@@ -27,16 +26,7 @@ func (h *Handlers) userResource(u *ent.User) *siteapi.SiteUserResource {
 // password change ended every session; the acting one continues under a fresh cookie.
 func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdateMeInput) (*siteapi.SiteUserResourceHeaders, error) {
 	u := auth.GetSiteAuth(ctx).User
-	change := users.ProfileChange{
-		Name:                (*string)(req.Name.Ptr()),
-		Timezone:            (*string)(req.Timezone.Ptr()),
-		ClearTimezone:       req.Timezone.IsNull(),
-		RegionalFormat:      (*string)(req.RegionalFormat.Ptr()),
-		ClearRegionalFormat: req.RegionalFormat.IsNull(),
-		NewPassword:         req.NewPassword.Ptr(),
-		CurrentPassword:     req.CurrentPassword.Or(""),
-	}
-	changed, err := h.Users.ChangeProfile(ctx, u, change)
+	changed, err := h.Users.ChangeProfile(ctx, u, inputs.ProfileChange(req))
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +44,7 @@ func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdate
 // SiteUserEmailChange requests a change of the login email. It verifies the
 // current password, and emails a confirmation link to the NEW address (or, when that
 // address is Taken, a notice to its owner: the answer is the same) — the change only
-// takes effect once that link is confirmed (SiteAuthConfirmEmailChange). Returns 202.
+// takes effect once that link is confirmed (SiteAuthEmailChangeConfirmationsCreate). Returns 202.
 func (h *Handlers) SiteUserEmailChange(ctx context.Context, req *siteapi.SiteEmailChangeInput) error {
 	u := auth.GetSiteAuth(ctx).User
 	return h.Requests.EmailChange(ctx, u, inputs.EmailChange(req))

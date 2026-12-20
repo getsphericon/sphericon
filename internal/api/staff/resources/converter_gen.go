@@ -10,6 +10,7 @@ import (
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	signupswitch "github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	instanceauditentries "github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	totp "github.com/getsphericon/sphericon/internal/kernel/totp"
@@ -43,6 +44,11 @@ func (c *ConverterImpl) ActivityWorkspaceToResource(source *ent.Workspace) staff
 	}
 	return staffapiStaffActivityWorkspace
 }
+func (c *ConverterImpl) ActivityWorkspacesListPage(source pagination.Page[*ent.Workspace]) *staff.StaffActivityWorkspaceList {
+	var staffapiStaffActivityWorkspaceList staff.StaffActivityWorkspaceList
+	staffapiStaffActivityWorkspaceList.Items = c.ActivityWorkspacesToResources(source.Items)
+	return &staffapiStaffActivityWorkspaceList
+}
 func (c *ConverterImpl) ActivityWorkspacesToResources(source []*ent.Workspace) []staff.StaffActivityWorkspace {
 	var staffapiStaffActivityWorkspaceList []staff.StaffActivityWorkspace
 	staffapiStaffActivityWorkspaceList = make([]staff.StaffActivityWorkspace, len(source))
@@ -74,6 +80,12 @@ func (c *ConverterImpl) DefaultSendCapToResource(source instancestates.DefaultSe
 	staffapiStaffDefaultSendCap.PerDay = nilMaxPerDay(source.PerDay)
 	return staffapiStaffDefaultSendCap
 }
+func (c *ConverterImpl) EmailFiguresToResource(source instancestates.EmailFigures) staff.StaffInstanceEmailFigures {
+	var staffapiStaffInstanceEmailFigures staff.StaffInstanceEmailFigures
+	staffapiStaffInstanceEmailFigures.Accepted = position(source.Accepted)
+	staffapiStaffInstanceEmailFigures.Unconfirmed = position(source.Unconfirmed)
+	return staffapiStaffInstanceEmailFigures
+}
 func (c *ConverterImpl) InstanceAuditEntriesToResources(source []*ent.InstanceAuditEntry) []staff.StaffInstanceAuditEntryResource {
 	var staffapiStaffInstanceAuditEntryResourceList []staff.StaffInstanceAuditEntryResource
 	staffapiStaffInstanceAuditEntryResourceList = make([]staff.StaffInstanceAuditEntryResource, len(source))
@@ -81,6 +93,12 @@ func (c *ConverterImpl) InstanceAuditEntriesToResources(source []*ent.InstanceAu
 		staffapiStaffInstanceAuditEntryResourceList[i] = c.InstanceAuditEntryToResource(source[i])
 	}
 	return staffapiStaffInstanceAuditEntryResourceList
+}
+func (c *ConverterImpl) InstanceAuditEntryList(source instanceauditentries.Page) *staff.StaffInstanceAuditEntryList {
+	var staffapiStaffInstanceAuditEntryList staff.StaffInstanceAuditEntryList
+	staffapiStaffInstanceAuditEntryList.Items = c.InstanceAuditEntriesToResources(source.Entries)
+	staffapiStaffInstanceAuditEntryList.NextCursor = omitEmpty(source.Next)
+	return &staffapiStaffInstanceAuditEntryList
 }
 func (c *ConverterImpl) InstanceAuditEntryToResource(source *ent.InstanceAuditEntry) staff.StaffInstanceAuditEntryResource {
 	var staffapiStaffInstanceAuditEntryResource staff.StaffInstanceAuditEntryResource
@@ -207,6 +225,11 @@ func (c *ConverterImpl) LicenseToResource(source instancestates.License) staff.S
 	staffapiStaffLicense.ExpiredAt = optLapse(source.ExpiredAt)
 	return staffapiStaffLicense
 }
+func (c *ConverterImpl) QueuesListPage(source pagination.Page[*rivertype.Queue]) *staff.StaffJobQueueList {
+	var staffapiStaffJobQueueList staff.StaffJobQueueList
+	staffapiStaffJobQueueList.Items = c.QueuesToResources(source.Items)
+	return &staffapiStaffJobQueueList
+}
 func (c *ConverterImpl) QueuesToResources(source []*rivertype.Queue) []staff.StaffJobQueue {
 	var staffapiStaffJobQueueList []staff.StaffJobQueue
 	staffapiStaffJobQueueList = make([]staff.StaffJobQueue, len(source))
@@ -242,6 +265,11 @@ func (c *ConverterImpl) SignupItemToResource(source signupitems.Item) staff.Staf
 	staffapiStaffSignupItemResource.DiscardedAt = optTimestamp(source.DiscardedAt)
 	staffapiStaffSignupItemResource.CreatedAt = timestamp(source.CreatedAt)
 	return staffapiStaffSignupItemResource
+}
+func (c *ConverterImpl) SignupItemsListPage(source pagination.Page[signupitems.Item]) *staff.StaffSignupItemList {
+	var staffapiStaffSignupItemList staff.StaffSignupItemList
+	staffapiStaffSignupItemList.Items = c.SignupItemsToResources(source.Items)
+	return &staffapiStaffSignupItemList
 }
 func (c *ConverterImpl) SignupItemsToResources(source []signupitems.Item) []staff.StaffSignupItemResource {
 	var staffapiStaffSignupItemResourceList []staff.StaffSignupItemResource
@@ -282,6 +310,11 @@ func (c *ConverterImpl) StaffInvitationToResource(source *ent.StaffInvitation) s
 		staffapiStaffInvitationResource.DeliveryState = c.StaffInvitationDeliveryStateToResource((*source).DeliveryState)
 	}
 	return staffapiStaffInvitationResource
+}
+func (c *ConverterImpl) StaffInvitationsListPage(source pagination.Page[*ent.StaffInvitation]) *staff.StaffInvitationList {
+	var staffapiStaffInvitationList staff.StaffInvitationList
+	staffapiStaffInvitationList.Items = c.StaffInvitationsToResources(source.Items)
+	return &staffapiStaffInvitationList
 }
 func (c *ConverterImpl) StaffInvitationsToResources(source []*ent.StaffInvitation) []staff.StaffInvitationResource {
 	var staffapiStaffInvitationResourceList []staff.StaffInvitationResource
@@ -350,6 +383,11 @@ func (c *ConverterImpl) StaffMemberToResource(source *ent.StaffMember) staff.Sta
 		staffapiStaffResource.Email = staff.EmailAddress((*source).Email)
 	}
 	return staffapiStaffResource
+}
+func (c *ConverterImpl) StaffMembersListPage(source pagination.Page[*ent.StaffMember]) *staff.StaffMemberList {
+	var staffapiStaffMemberList staff.StaffMemberList
+	staffapiStaffMemberList.Items = c.StaffMembersToResources(source.Items)
+	return &staffapiStaffMemberList
 }
 func (c *ConverterImpl) StaffMembersToResources(source []*ent.StaffMember) []staff.StaffMemberResource {
 	var staffapiStaffMemberResourceList []staff.StaffMemberResource
@@ -433,6 +471,11 @@ func (c *ConverterImpl) VersionToResource(source signupitems.Version) staff.Staf
 	staffapiStaffLegalDocumentVersion.PublishedAt = timestamp(source.PublishedAt)
 	staffapiStaffLegalDocumentVersion.PublishedBy = c.StaffMemberToResource(source.PublishedBy)
 	return staffapiStaffLegalDocumentVersion
+}
+func (c *ConverterImpl) VersionsListPage(source pagination.Page[signupitems.Version]) *staff.StaffLegalDocumentVersionList {
+	var staffapiStaffLegalDocumentVersionList staff.StaffLegalDocumentVersionList
+	staffapiStaffLegalDocumentVersionList.Items = c.VersionsToResources(source.Items)
+	return &staffapiStaffLegalDocumentVersionList
 }
 func (c *ConverterImpl) VersionsToResources(source []signupitems.Version) []staff.StaffLegalDocumentVersion {
 	var staffapiStaffLegalDocumentVersionList []staff.StaffLegalDocumentVersion

@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test, vi } from 'vitest'
 
 import {
-  handleSiteAuthLogout,
+  handleSiteAuthSessionDelete,
   handleSiteWorkspacesMintAccountLinkToken,
   handleSiteWorkspacesList,
   handleSiteWorkspaceDeletionsList,
@@ -33,7 +33,7 @@ function offerAccountLink() {
 test('logout calls the site logout operation and navigates to login', async () => {
   const requests: string[] = []
   worker.use(
-    handleSiteAuthLogout(({ request }) => {
+    handleSiteAuthSessionDelete(({ request }) => {
       requests.push(requestTarget(request))
       return new HttpResponse(null, { status: 204 })
     }),
@@ -43,8 +43,8 @@ test('logout calls the site logout operation and navigates to login', async () =
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
 
-  await expect.poll(() => requests).toEqual(['POST /site/auth/logout'])
-  await expect.poll(() => router.state.location.pathname).toBe('/login')
+  await expect.poll(() => requests).toEqual(['DELETE /site/session'])
+  await expect.poll(() => router.state.location.pathname).toBe('/sign-in')
 })
 
 test('names its icon-only button, so assistive technology can find the menu', async () => {
@@ -76,7 +76,7 @@ test('without a workspace one divider stands between the profile and logout', as
 })
 
 test('a failed logout shows an error and stays put', async () => {
-  worker.use(handleSiteAuthLogout(() => HttpResponse.error()))
+  worker.use(handleSiteAuthSessionDelete(() => HttpResponse.error()))
   const { screen, router } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()

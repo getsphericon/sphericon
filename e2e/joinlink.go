@@ -36,7 +36,7 @@ func (w *Workspace) SignUpFromJoinLink(token string) *Colleague {
 	found, err := anonymous.SitePublicJoinLinksLookup(ctx, siteapi.SitePublicJoinLinksLookupParams{Token: token})
 	require.NoError(w.t, err)
 	require.NotEmpty(w.t, found.WorkspaceName, "the join page names the Workspace")
-	signedUp, err := anonymous.SiteAuthSignUp(ctx, &siteapi.SiteSignUpInput{
+	signedUp, err := anonymous.SiteAuthSignUpsCreate(ctx, &siteapi.SiteSignUpInput{
 		Name: "Link Joiner", Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(colleaguePassword),
 		JoinLink: siteapi.NewOptString(token),
 	})
@@ -47,9 +47,9 @@ func (w *Workspace) SignUpFromJoinLink(token string) *Colleague {
 	require.NotEmpty(w.t, link, "the verify mail carries a link: %q", mail.Text)
 	page, err := url.Parse(link)
 	require.NoError(w.t, err)
-	verified, err := anonymous.SiteAuthVerifyEmail(ctx,
+	verified, err := anonymous.SiteAuthEmailVerificationsCreate(ctx,
 		&siteapi.SiteVerifyEmailInput{Token: w.pageToken(page, "/verify-email"), Password: siteapi.NewOptString(colleaguePassword)},
-		siteapi.SiteAuthVerifyEmailParams{})
+		siteapi.SiteAuthEmailVerificationsCreateParams{})
 	landed := ok[siteapi.SiteVerifyEmailResultHeaders](w.t, "follow the verify link", verified, err)
 	cookie, err := http.ParseSetCookie(landed.SetCookie)
 	require.NoError(w.t, err)

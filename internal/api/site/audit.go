@@ -17,9 +17,7 @@ func (h *Handlers) SiteAuditList(ctx context.Context, params siteapi.SiteAuditLi
 	if err != nil {
 		return nil, err
 	}
-	out := &siteapi.AuditEntryList{Items: mapper.AuditEntriesToResources(page.Entries)}
-	out.NextCursor = convert.NilNonZero[siteapi.NilString](page.Next)
-	return out, nil
+	return new(mapper.AuditEntryList(page)), nil
 }
 
 // SiteAuditFacets lists the actors, actions and target types that occur in the Workspace's

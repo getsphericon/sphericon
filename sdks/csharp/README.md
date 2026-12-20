@@ -29,7 +29,7 @@ instance's HTTPS API URL, including `/api`:
 ```csharp
 var client = Sphericon.Client.Connect(new Uri("https://example.com/api"),
     Environment.GetEnvironmentVariable("SPHERICON_API_TOKEN")!);
-var token = await client.Auth.Me.GetAsync();
+var token = await client.Me.GetAsync();
 ```
 
 Every request carries `Sphericon-Version`, the API version the client was generated against, so an
