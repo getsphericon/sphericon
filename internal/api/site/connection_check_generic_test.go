@@ -22,6 +22,7 @@ func TestSiteConnectionCheckReportsAMadeUpProvidersWarningAsACodeAndProperty(t *
 		created, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 			ProviderId: testhelper.FixtureSendingProviderID, Name: siteapi.Name(name),
 			Authorization: siteapi.ConnectionSettings{"apiKey": key},
+			Sender:        firstSender(siteapi.SiteSenderValues{"from": "checked@example.com"}),
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 		require.NoError(t, err)
 		return created.ID

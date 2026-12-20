@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -31,14 +32,22 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	connection := siteEmailAccount(t, c, workspace, testhelper.FixtureSendingProviderID, siteapi.ConnectionSettings{"apiKey": "fixture-key"})
 	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace}
+	accounts := 0
+	// The Provider takes one sender per account, so each sender is saved with an account of its own.
 	create := func(channel siteapi.IntegrationChannel, values siteapi.SiteSenderValues) (*siteapi.SiteIntegrationResource, error) {
-		return c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-				genericSender(connection, channel, values),
-			)},
-		}, params)
+		accounts++
+		// test writes: an account of the made-up Provider with its first sender is the operation under test.
+		account, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+			Name: siteapi.Name(fmt.Sprintf("Fixture account %d", accounts)), ProviderId: testhelper.FixtureSendingProviderID,
+			Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key"},
+			Sender:        firstSenderOf(testhelper.FixtureSendingProviderID, channel, values),
+		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+		if err != nil {
+			return nil, err
+		}
+		row := senderOfAccount(ctx, t, c, workspace, account.ID)
+		return &row, nil
 	}
 
 	created, err := create(siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": " hello@example.com "})
@@ -50,7 +59,8 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, "hello@example.com", config.Address, "the address is the x-identity field")
 	assert.Equal(t, siteapi.SiteSenderValues{"from": "hello@example.com"}, config.Values)
-	assert.Equal(t, connection, config.ConnectionId.Or(""))
+	connection := config.ConnectionId.Or("")
+	require.NotEmpty(t, connection)
 
 	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: created.ID})
 	require.NoError(t, err)
@@ -80,7 +90,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 	t.Run("a refused value comes back at its field path", func(t *testing.T) {
 		_, err := create(siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "", "extra": "x"})
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.ElementsMatch(t, []string{"/config/values/from", "/config/values/extra"}, webhookRefusalFields(problem.Errors))
+		assert.ElementsMatch(t, []string{"/sender/config/values/from", "/sender/config/values/extra"}, webhookRefusalFields(problem.Errors))
 	})
 
 	t.Run("a sender cannot move to another Channel", func(t *testing.T) {
@@ -110,14 +120,13 @@ func TestSiteGenericSenderReadsCallbacksWithAnAdapterOfAMadeUpProvider(t *testin
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	connection := siteEmailAccount(t, c, workspace, testhelper.FixtureSendingProviderID, siteapi.ConnectionSettings{"apiKey": "fixture-key"})
+	first := senderOfAccount(t.Context(), t, c, workspace, connection)
 	const secret = "fixture-hook-secret"
 
-	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-			genericSender(connection, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "hello@example.com"}),
-		)},
+	// test writes: the Inbound adapter is set on the account's own sender.
+	created, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: first.ID})
 
 	require.NoError(t, err)
 	require.False(t, created.Inbound.Null)

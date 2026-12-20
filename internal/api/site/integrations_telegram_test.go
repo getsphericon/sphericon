@@ -38,9 +38,11 @@ func telegramInput(id siteapi.EntityId, username string) siteapi.SiteCreateInteg
 func telegramAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, token string) (*siteapi.ConnectionResource, error) {
 	t.Helper()
 	// test writes: authorize the bot that this test connects, rotates or refuses.
+	// The bot is the account's one sender, and its username is read from Telegram, so none is sent.
 	return c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		Name: "Acme bot", ProviderId: "telegram",
 		Authorization: siteapi.ConnectionSettings{"token": token},
+		Sender:        firstSenderOf("telegram", siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 }
 
@@ -74,9 +76,8 @@ func connectedTelegram(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client)
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	account, err := telegramAccount(t, c, workspace, token)
 	require.NoError(t, err)
-	row, err = createTelegram(t, c, workspace, account.ID, acmeBotUsername)
-	require.NoError(t, err)
-	return row, token
+	sender := senderOfAccount(t.Context(), t, c, workspace, account.ID)
+	return &sender, token
 }
 
 // problemOf is the field errors of the 400 err refused a call with.
@@ -102,16 +103,10 @@ func TestTelegramRouteUsesTheCurrentConnectionToken(t *testing.T) {
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	token := env.Telegram.AddBot(acmeBotID, acmeBotUsername)
 	// test writes: connect a bot and verify the attached route follows its credential rotation.
-	account, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		Name: "News bot", ProviderId: "telegram",
-		Authorization: siteapi.ConnectionSettings{"token": token},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	account, err := telegramAccount(t, c, workspace, token)
 	require.NoError(t, err)
-	// test writes: the bot route holds the Connection's webhook and blocks its removal.
-	route, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: telegramInput(account.ID, acmeBotUsername),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
-	require.NoError(t, err)
+	// The bot route holds the Connection's webhook and blocks its removal.
+	route := senderOfAccount(t.Context(), t, c, workspace, account.ID)
 	cfg, ok := route.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
 	assert.Equal(t, siteapi.NewOptEntityId(account.ID), cfg.ConnectionId)
@@ -175,9 +170,10 @@ func TestSiteTelegramConnectsABot(t *testing.T) {
 
 	calls := env.Telegram.Requests()
 	methods := lo.Map(calls, func(r telegramtest.Request, _ int) string { return r.Method })
-	// The getMe is the check made when the account was saved: the sender itself only registers its hook.
-	require.Equal(t, []string{telegramtest.GetMe, telegramtest.SetWebhook}, methods)
-	hook := calls[1]
+	// The first getMe is the check made of the account, the second reads the bot's username for the
+	// sender, which is written with the account; the sender then registers its hook.
+	require.Equal(t, []string{telegramtest.GetMe, telegramtest.GetMe, telegramtest.SetWebhook}, methods)
+	hook := calls[2]
 	assert.Equal(t, telegramtest.SetWebhook, hook.Method)
 	assert.Equal(t, token, hook.Token)
 	assert.Equal(t, row.HookUrl, hook.String("url"))
@@ -219,9 +215,7 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	create := func(t *testing.T, token string) error {
 		t.Helper()
-		account, err := telegramAccount(t, c, workspace, token)
-		require.NoError(t, err)
-		_, err = createTelegram(t, c, workspace, account.ID, "other_bot")
+		_, err := telegramAccount(t, c, workspace, token)
 		return err
 	}
 
@@ -246,8 +240,8 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 		err := create(t, token)
 
 		errs := problemOf(t, err)
-		require.Contains(t, errs, "/config")
-		assert.Contains(t, errs["/config"][0], "Telegram")
+		require.Contains(t, errs, "/sender/config")
+		assert.Contains(t, errs["/sender/config"][0], "Telegram")
 	})
 
 	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -452,4 +446,31 @@ func TestSiteTelegramRefusesAnotherWorkspacesAccountOfTheSameBot(t *testing.T) {
 			assert.Equal(t, []string{row.HookUrl}, webhookURLs(env.Telegram.RequestsOf(telegramtest.SetWebhook)))
 		})
 	}
+}
+
+// A bot's username is read from Telegram for the account's token (the field is `readOnly`): the
+// sender shows the one Telegram reported, and a username the client sends is ignored.
+func TestSiteTelegramSenderShowsTheUsernameTelegramReported(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	token := env.Telegram.AddBot(acmeBotID, acmeBotUsername)
+	// test writes: the account with its first sender is the operation under test.
+	created, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
+		Name: "Acme bot", ProviderId: "telegram", Authorization: siteapi.ConnectionSettings{"token": token},
+		Sender: firstSenderOf("telegram", siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{"username": "some_other_bot"}),
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	rows, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	row, ok := lo.Find(rows, func(r siteapi.SiteIntegrationResource) bool {
+		cfg, isGeneric := r.Config.OneOf.GetSiteGenericConfig()
+		return isGeneric && cfg.ConnectionId.Or("") == created.ID
+	})
+	require.True(t, ok)
+
+	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
+	require.True(t, ok)
+	assert.Equal(t, acmeBotUsername, cfg.Address)
+	assert.Equal(t, acmeBotUsername, cfg.Values["username"])
 }

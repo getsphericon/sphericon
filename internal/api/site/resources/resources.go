@@ -926,7 +926,6 @@ type Converter interface {
 	// goverter:map Connection.ProviderID ProviderId
 	// goverter:map Connection.LastOrderConflictAt LastOrderConflictAt | optTimestamp
 	// goverter:map OAuthMetadata OauthMetadata | optConnectionOAuthMetadata
-	// goverter:ignore NeedsAttention
 	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
 	// goverter:useEmptyOnNil:slice
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
