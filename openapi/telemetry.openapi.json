@@ -59,10 +59,6 @@
         "type": "string",
         "enum": ["core", "ee"]
       },
-      "TelemetryIntegrationKind": {
-        "type": "string",
-        "enum": ["smtp", "ses"]
-      },
       "TelemetryLocale": {
         "type": "string",
         "enum": ["en"]
@@ -88,7 +84,7 @@
           "usedTracker30d",
           "usedExternalApi30d",
           "webhooksConfigured",
-          "integrationKinds"
+          "sendingChannels"
         ],
         "properties": {
           "schemaVersion": {
@@ -174,16 +170,20 @@
             "type": "boolean",
             "description": "At least one webhook endpoint is configured."
           },
-          "integrationKinds": {
+          "sendingChannels": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TelemetryIntegrationKind"
+              "$ref": "#/components/schemas/TelemetrySendingChannel"
             },
             "maxItems": 8,
-            "description": "The kinds of sending Integration in use, each at most once."
+            "description": "The Channels a kept sending Integration sends on, each at most once."
           }
         },
         "description": "What an Instance reports about itself. It carries no name, domain, address, host, error\ntext, licence key or exact number, and nothing that identifies a Workspace or a person. A new\nfield is a change to this schema and to its documentation in the same commit."
+      },
+      "TelemetrySendingChannel": {
+        "type": "string",
+        "enum": ["email", "sms", "telegram"]
       }
     }
   },

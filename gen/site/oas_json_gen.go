@@ -60744,48 +60744,6 @@ func (s *IntegrationOptionDependencies) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes IntegrationProvider as json.
-func (s IntegrationProvider) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes IntegrationProvider from json.
-func (s *IntegrationProvider) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode IntegrationProvider to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch IntegrationProvider(v) {
-	case IntegrationProviderSMTP:
-		*s = IntegrationProviderSMTP
-	case IntegrationProviderSes:
-		*s = IntegrationProviderSes
-	case IntegrationProviderGeneric:
-		*s = IntegrationProviderGeneric
-	default:
-		*s = IntegrationProvider(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s IntegrationProvider) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *IntegrationProvider) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *IssueTelegramStartLinkInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -78493,46 +78451,6 @@ func (s OptSenderAttachmentSettings) MarshalJSON() ([]byte, error) {
 func (s *OptSenderAttachmentSettings) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptSenderAttachmentSettings{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SenderSetupMode as json.
-func (o OptSenderSetupMode) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes SenderSetupMode from json.
-func (o *OptSenderSetupMode) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptSenderSetupMode to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptSenderSetupMode) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptSenderSetupMode) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptSenderSetupMode{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -96911,46 +96829,6 @@ func (s *SenderAttachmentSettingsSum) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes SenderSetupMode as json.
-func (s SenderSetupMode) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SenderSetupMode from json.
-func (s *SenderSetupMode) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SenderSetupMode to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SenderSetupMode(v) {
-	case SenderSetupModeKnown:
-		*s = SenderSetupModeKnown
-	case SenderSetupModeAfterAccount:
-		*s = SenderSetupModeAfterAccount
-	default:
-		*s = SenderSetupMode(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SenderSetupMode) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SenderSetupMode) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *SenderWarning) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -97119,7 +96997,7 @@ func (s *SendingDomainEnvelope) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("provider")
-		s.Provider.Encode(e)
+		e.Str(s.Provider)
 	}
 	{
 		e.FieldStart("state")
@@ -97192,7 +97070,9 @@ func (s *SendingDomainEnvelope) Decode(d *jx.Decoder) error {
 		case "provider":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Provider.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Provider = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -140110,12 +139990,6 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		e.Str(s.AccountSchema)
 	}
 	{
-		if s.SenderSetupMode.Set {
-			e.FieldStart("senderSetupMode")
-			s.SenderSetupMode.Encode(e)
-		}
-	}
-	{
 		e.FieldStart("useSchemas")
 		s.UseSchemas.Encode(e)
 	}
@@ -140201,7 +140075,7 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteProviderCatalogEntry = [29]string{
+var jsonFieldsNameOfSiteProviderCatalogEntry = [28]string{
 	0:  "iconUrl",
 	1:  "setupInstructions",
 	2:  "eventSourceAvailable",
@@ -140215,22 +140089,21 @@ var jsonFieldsNameOfSiteProviderCatalogEntry = [29]string{
 	10: "setup",
 	11: "unsupported",
 	12: "accountSchema",
-	13: "senderSetupMode",
-	14: "useSchemas",
-	15: "sendersPerAccount",
-	16: "accountNoun",
-	17: "accountNounPlural",
-	18: "builtIn",
-	19: "inboundAdapters",
-	20: "setupKind",
-	21: "setupSteps",
-	22: "logoHash",
-	23: "eventSourcePaths",
-	24: "eventSourceSetup",
-	25: "storeProvider",
-	26: "canAddEventSourceInput",
-	27: "canAuthorizeAccount",
-	28: "setupSections",
+	13: "useSchemas",
+	14: "sendersPerAccount",
+	15: "accountNoun",
+	16: "accountNounPlural",
+	17: "builtIn",
+	18: "inboundAdapters",
+	19: "setupKind",
+	20: "setupSteps",
+	21: "logoHash",
+	22: "eventSourcePaths",
+	23: "eventSourceSetup",
+	24: "storeProvider",
+	25: "canAddEventSourceInput",
+	26: "canAuthorizeAccount",
+	27: "setupSections",
 }
 
 // Decode decodes SiteProviderCatalogEntry from json.
@@ -140398,18 +140271,8 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountSchema\"")
 			}
-		case "senderSetupMode":
-			if err := func() error {
-				s.SenderSetupMode.Reset()
-				if err := s.SenderSetupMode.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"senderSetupMode\"")
-			}
 		case "useSchemas":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.UseSchemas.Decode(d); err != nil {
 					return err
@@ -140419,7 +140282,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"useSchemas\"")
 			}
 		case "sendersPerAccount":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.SendersPerAccount.Decode(d); err != nil {
 					return err
@@ -140429,7 +140292,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sendersPerAccount\"")
 			}
 		case "accountNoun":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.AccountNoun = string(v)
@@ -140441,7 +140304,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accountNoun\"")
 			}
 		case "accountNounPlural":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.AccountNounPlural = string(v)
@@ -140453,7 +140316,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accountNounPlural\"")
 			}
 		case "builtIn":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.BuiltIn = bool(v)
@@ -140465,7 +140328,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"builtIn\"")
 			}
 		case "inboundAdapters":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				s.InboundAdapters = make([]SiteProviderInboundAdapter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -140483,7 +140346,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inboundAdapters\"")
 			}
 		case "setupKind":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.SetupKind.Decode(d); err != nil {
 					return err
@@ -140493,7 +140356,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"setupKind\"")
 			}
 		case "setupSteps":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				s.SetupSteps = make([]ProviderSetupStep, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -140511,7 +140374,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"setupSteps\"")
 			}
 		case "logoHash":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.LogoHash = string(v)
@@ -140600,8 +140463,8 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [4]uint8{
 		0b01111000,
-		0b11010111,
-		0b01111111,
+		0b11110111,
+		0b00111111,
 		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {

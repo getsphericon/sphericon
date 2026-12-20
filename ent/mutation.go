@@ -18910,23 +18910,6 @@ func (m *IntegrationMutation) OldChannel(ctx context.Context) (v channels.Channe
 	return oldValue.Channel, nil
 }
 
-// OldProvider returns the old "provider" field's value of the Integration entity.
-// If the Integration object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *IntegrationMutation) OldProvider(ctx context.Context) (v providers.Provider, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldProvider requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldProvider: %w", err)
-	}
-	return oldValue.Provider, nil
-}
-
 // OldConfigEncrypted returns the old "config_encrypted" field's value of the Integration entity.
 // If the Integration object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -19099,8 +19082,6 @@ func (m *IntegrationMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldName(ctx)
 	case integration.FieldChannel:
 		return m.OldChannel(ctx)
-	case integration.FieldProvider:
-		return m.OldProvider(ctx)
 	case integration.FieldConfigEncrypted:
 		return m.OldConfigEncrypted(ctx)
 	case integration.FieldConnectionID:

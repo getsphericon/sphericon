@@ -50,7 +50,6 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	catalog, err := actor.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
-	require.Equal(t, siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeAfterAccount), catalog[0].SenderSetupMode)
 	assert.Contains(t, catalog[0].UseSchemas["smsSend"], `"dependsOn": ["region"]`)
 	// test writes: configure an account for the dependent sender setup.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{

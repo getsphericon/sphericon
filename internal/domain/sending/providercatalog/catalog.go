@@ -212,11 +212,6 @@ func accountNouns(manifest *integrationv1.ProviderManifest) (singular, plural st
 	return singular, plural
 }
 
-// SenderOptionsRequired reports whether selecting the SMS sender requires a saved account.
-func (e Entry) SenderOptionsRequired() bool {
-	return e.settings.SMS != nil && e.settings.SMS.Properties[providers.SMSSenderSetting].Options != nil
-}
-
 // Entries reads only the chosen executor. It never falls back to embedded metadata for
 // remote providers, since the compatibility decision must describe the configured adapter.
 func (m *Module) Entries(ctx context.Context) ([]Entry, error) {

@@ -9,10 +9,12 @@ import (
 	"encoding/json"
 	"fmt"
 
+	shared "github.com/getsphericon/integrations/providers/ses"
+	transport "github.com/getsphericon/integrations/providers/smtp"
+
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // defaultFromName is the display name of system mail when SPHERICON_SYSTEM_EMAIL_FROM_NAME is unset.
@@ -69,7 +71,7 @@ func (s replyToSender) DefaultFrom() (address emailaddress.Address, name string)
 var _ messaging.DefaultFromer = replyToSender{}
 
 func buildProvider(cfg *config.Config, catalog *messaging.Catalog, from, fromName string) (messaging.EmailSender, error) {
-	if cfg.SystemEmailProvider == providers.SES {
+	if cfg.SystemMailViaSES() {
 		blob, err := json.Marshal(map[string]any{
 			"region":          cfg.SESRegion,
 			"accessKeyId":     cfg.SESAccessKeyID,
@@ -80,7 +82,7 @@ func buildProvider(cfg *config.Config, catalog *messaging.Catalog, from, fromNam
 		if err != nil {
 			return nil, err
 		}
-		return catalog.BuildEmail(providers.SES, blob, messaging.Deps{})
+		return catalog.BuildEmail(shared.ID, blob, messaging.Deps{})
 	}
 	blob, err := json.Marshal(map[string]any{
 		"host":     cfg.SMTPHost,
@@ -93,5 +95,5 @@ func buildProvider(cfg *config.Config, catalog *messaging.Catalog, from, fromNam
 	if err != nil {
 		return nil, err
 	}
-	return catalog.BuildEmail(providers.SMTP, blob, messaging.Deps{})
+	return catalog.BuildEmail(transport.ID, blob, messaging.Deps{})
 }

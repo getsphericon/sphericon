@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { siteConnectionsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { IntegrationChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
@@ -44,10 +43,6 @@ export function EditorSenderSetup({
     ...senderSetupOptions(workspaceId),
     enabled: canManage && domain !== '',
   })
-  const { data: connections = [] } = useQuery({
-    ...siteConnectionsListOptions({ path: { workspaceId } }),
-    enabled: canManage && sender !== undefined,
-  })
   const readiness = progress?.senders.find(({ id }) => id === sender?.id)
   const pendingDNS = readiness?.status === 'pendingDns'
   const canContinue = pendingDNS || readiness?.needsPostalAddress || readiness?.needsConsent
@@ -77,7 +72,6 @@ export function EditorSenderSetup({
             variant="light"
             workspaceId={workspaceId}
             sender={sender}
-            connections={connections}
           >
             {continueLabel}
           </ContinueSetupLink>

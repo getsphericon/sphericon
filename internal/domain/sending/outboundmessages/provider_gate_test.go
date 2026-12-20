@@ -22,11 +22,11 @@ import (
 func TestRealProvidersWithoutAVerifiedSendingDomainAreHeld(t *testing.T) {
 	catalog := messaging.NewCatalog(ses.Descriptor(), smtp.Descriptor())
 	cases := map[string]struct {
-		provider providers.Provider
+		provider providers.ID
 		config   string
 	}{
-		"SES":  {providers.SES, `{"region":"eu-west-1","accessKeyId":"AKIATEST","secretAccessKey":"s","from":"hello@globex.example"}`},
-		"SMTP": {providers.SMTP, `{"host":"smtp.example.com","port":587,"from":"hello@globex.example"}`},
+		"SES":  {providers.ID("ses"), `{"region":"eu-west-1","accessKeyId":"AKIATEST","secretAccessKey":"s","from":"hello@globex.example"}`},
+		"SMTP": {providers.ID("smtp"), `{"host":"smtp.example.com","port":587,"from":"hello@globex.example"}`},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {

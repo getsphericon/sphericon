@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
 	providerexec "github.com/getsphericon/integrations"
+	transport "github.com/getsphericon/integrations/providers/smtp"
 	"github.com/riverqueue/river"
 	"github.com/samber/do/v2"
 
@@ -384,7 +385,7 @@ func WithOAuthFetcher(f webhook.Doer) Option { return func(s *setup) { s.oauthFe
 // WithoutSystemSender runs the Instance with no outbound mail, so it has no System sender
 // for a Test send to fall back to (ADR 0041).
 func WithoutSystemSender() Option {
-	return func(s *setup) { s.cfg.SMTPHost, s.cfg.SystemEmailProvider = "", providers.SMTP }
+	return func(s *setup) { s.cfg.SMTPHost, s.cfg.SystemEmailProvider = "", transport.ID }
 }
 
 // WithSystemSenderWithoutFrom gives the Instance a System sender that names no From of its own,
@@ -872,7 +873,7 @@ type inboxResolver struct {
 }
 
 func (r inboxResolver) EmailSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
-	if integ != nil && providers.BuiltIn(integ.Provider, integ.ConnectionID) {
+	if integ != nil && providers.BuiltIn(integ.ConnectionID) {
 		return r.real.EmailSender(ctx, s, integ)
 	}
 	return r.fixed.EmailSender(ctx, s, integ)

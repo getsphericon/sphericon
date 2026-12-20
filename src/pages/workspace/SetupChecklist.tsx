@@ -22,12 +22,10 @@ import { ProviderCatalogModal } from '../../components/sending-setup/ProviderCat
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { hasSetupAfterReady } from '../../components/sending-setup/senderSetup.ts'
 import {
-  siteConnectionsListOptions,
   siteIntegrationsListOptions,
   siteSetupChecklistDismissMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
-  ConnectionResource,
   SiteIntegrationResource,
   SiteSetupProgress,
   SiteSetupSender,
@@ -80,7 +78,7 @@ export function SetupChecklist(props: ChecklistProps) {
   return can(workspace, 'integrations:manage') ? (
     <ManagerChecklist {...props} />
   ) : (
-    <ChecklistBlock {...props} canManage={false} senders={[]} connections={[]} />
+    <ChecklistBlock {...props} canManage={false} senders={[]} />
   )
 }
 
@@ -88,10 +86,7 @@ function ManagerChecklist(props: ChecklistProps) {
   const { data: records } = useSuspenseQuery(
     siteIntegrationsListOptions({ path: { workspaceId: props.workspaceId } }),
   )
-  const { data: connections } = useSuspenseQuery(
-    siteConnectionsListOptions({ path: { workspaceId: props.workspaceId } }),
-  )
-  return <ChecklistBlock {...props} canManage senders={records} connections={connections} />
+  return <ChecklistBlock {...props} canManage senders={records} />
 }
 
 // Where a sender of the checklist is looked after: its account's page, as manage when it cannot
@@ -99,13 +94,11 @@ function ManagerChecklist(props: ChecklistProps) {
 function SenderLink({
   workspaceId,
   sender,
-  connections,
   status,
   channel,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource | undefined
-  connections: ConnectionResource[]
   status: SiteSetupSender['status']
   channel: SiteSetupSender['channel']
 }) {
@@ -115,7 +108,7 @@ function SenderLink({
   }
   if (status === 'unavailable') {
     return (
-      <AnchorLink {...senderPageLink(workspaceId, sender, connections)} size="sm">
+      <AnchorLink {...senderPageLink(workspaceId, sender)} size="sm">
         {t(($) => $.setupChecklist.manageSender)}
       </AnchorLink>
     )
@@ -129,7 +122,6 @@ function SenderLink({
       variant="default"
       workspaceId={workspaceId}
       sender={sender}
-      connections={connections}
     >
       {status === 'ready'
         ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
@@ -143,11 +135,9 @@ function ChecklistBlock({
   checklist,
   canManage,
   senders,
-  connections,
 }: ChecklistProps & {
   canManage: boolean
   senders: SiteIntegrationResource[]
-  connections: ConnectionResource[]
 }) {
   const { t } = useTranslation()
   const [picking, setPicking] = useState(false)
@@ -236,7 +226,6 @@ function ChecklistBlock({
                 <SenderLink
                   workspaceId={workspaceId}
                   sender={senders.find((sender) => sender.id === id)}
-                  connections={connections}
                   status={status}
                   channel={channel}
                 />

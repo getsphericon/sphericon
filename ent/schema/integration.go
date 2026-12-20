@@ -10,13 +10,13 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Integration is a workspace-scoped connection to an external sending provider.
-// It is channel-agnostic on purpose: "email" (smtp/ses, a Built-in provider's sender), "telegram" (a bot) and "sms" (Twilio);
-// another Channel plugs in the same way by adding enum values + a catalog descriptor, with
-// no schema reshape. Provider-specific credentials live encrypted in
+// It is channel-agnostic on purpose: "email", "telegram" (a bot) and "sms"; another Channel plugs
+// in the same way by adding an enum value + a catalog descriptor, with no schema reshape. The row
+// names no Provider: its Connection's account does (ADR 0319), and a row with none is a Built-in
+// provider's. Provider-specific credentials live encrypted in
 // config_encrypted (the cleartext JSON shape is owned by the messaging catalog).
 type Integration struct {
 	ent.Schema
@@ -38,15 +38,11 @@ func (Integration) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		field.String(NameColumn).
 			NotEmpty(),
-		// The provider's Channel (providers.Provider.Channel), stored for the per-Channel indexes
-		// and written from the provider; no default, so a writer cannot pair a provider with a
-		// Channel it does not send on by leaving it out. Both are set once, when the Integration is
-		// created: what the app keeps for it (an envelope, a quota, an Inbound adapter) depends on its provider.
+		// The Channel the sender sends on, stored for the per-Channel indexes; no default, so a writer
+		// cannot leave it out. It is set once, when the Integration is created: what the app keeps for
+		// it (an envelope, a quota, an Inbound adapter) depends on it.
 		field.Enum("channel").
 			GoType(channels.Channel("")).
-			Immutable(),
-		field.Enum("provider").
-			GoType(providers.Provider("")).
 			Immutable(),
 		// Encrypted JSON blob produced by internal/kernel/secrets.Cipher.
 		field.String("config_encrypted").

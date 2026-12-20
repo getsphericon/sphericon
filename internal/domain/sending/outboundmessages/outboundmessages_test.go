@@ -438,7 +438,7 @@ func TestStoppedProviderAccountIsHeldUntilItSendsAgain(t *testing.T) {
 	// test writes: the Integration update is the step under test: a stopped provider account must be held until it sends again
 	_, err = testhelper.Module[*integrations.Module](env).Update(ctx, meridian, fixtures.IntegrationMeridianStoppedID, integrations.UpdateInput{
 		Config: patch.Set(integrations.ConfigInput{Generic: &integrations.GenericConfig{
-			ProviderID: providers.SMTP.ID(), ConnectionID: new(int64(fixtures.ConnectionMeridianSmtpID)), Channel: channels.Email,
+			ProviderID: providers.ID("smtp"), ConnectionID: new(int64(fixtures.ConnectionMeridianSmtpID)), Channel: channels.Email,
 			Values: map[string]string{"from": "hello@" + fixtures.SendingDomainMeridianKeptDomain},
 		}}),
 	})

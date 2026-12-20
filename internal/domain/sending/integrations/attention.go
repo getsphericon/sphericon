@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ProviderStanding is an enabled Integration as its provider last reported on it, and whether it
@@ -58,7 +57,7 @@ func (m *Module) ProviderStandings(ctx context.Context, s *ent.Scoped) ([]Provid
 // 0232). The Test inbox has no callbacks.
 func (m *Module) WithoutInboundAdapter(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
 	rows, err := s.Integration().Query().Where(
-		Live(), integration.ChannelEQ(channels.Email), integration.ProviderEQ(providers.Generic), integration.InboundAdapterIsNil(),
+		Live(), integration.ChannelEQ(channels.Email), integration.InboundAdapterIsNil(),
 	).Order(ent.Asc(integration.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err

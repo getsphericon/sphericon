@@ -45,7 +45,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // detailKey is the template value that carries a provider's own words into a refusal.
@@ -206,14 +205,11 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 	if err := checkProviderLimit(in.MaxPerSecond, in.MaxPerDay); err != nil {
 		return View{}, err
 	}
-	provider, channel, plaintext, err := m.encode(ctx, s, in.Config)
+	channel, plaintext, err := m.encode(ctx, s, in.Config)
 	if err != nil {
 		return View{}, err
 	}
-	kind, err := kindOf(provider)
-	if err != nil {
-		return View{}, err
-	}
+	kind := kindOf()
 	if in.Config.Generic != nil {
 		kind = m.genericKind(ctx, in.Config.Generic.ProviderID, channel)
 	}
@@ -227,10 +223,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 	}
 	enabled := lo.FromPtrOr(in.Enabled, true)
 	adapter, settings := kind.adapters.created(in.Inbound)
-	providerID, err := m.providerOf(ctx, s, provider, senderConnection(&in.Config), in.Config.Generic)
-	if err != nil {
-		return View{}, err
-	}
+	providerID := in.Config.Generic.ProviderID
 	inb, err := m.sealInbound(ctx, nil, inboundChange{adapter: setIf(adapter), provider: providerID})
 	if err != nil {
 		return View{}, err
@@ -257,7 +250,6 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 		create := ts.Integration().Create().
 			SetName(name).
 			SetChannel(channel).
-			SetProvider(provider).
 			SetConfigEncrypted(sealed).
 			SetIngestKey(key).
 			SetNillableInboundAdapter(inb.adapter).
@@ -276,7 +268,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 		return m.discoverQuota(ctx, q, row)
 	}
 	err = m.writeSender(ctx, s, senderWrite{
-		input: &in, provider: provider, channel: channel, builtIn: in.Config.Generic != nil && in.Config.Generic.ConnectionID == nil && managed == nil,
+		input: &in, channel: channel, builtIn: in.Config.Generic != nil && in.Config.Generic.ConnectionID == nil && managed == nil,
 		managed: managed,
 	}, insert)
 	if err != nil {
@@ -290,9 +282,8 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 }
 
 type senderWrite struct {
-	input    *CreateInput
-	provider providers.Provider
-	channel  channels.Channel
+	input   *CreateInput
+	channel channels.Channel
 	// builtIn is a sender of a Built-in provider: its Provider has no Connection to give it.
 	builtIn bool
 	managed *connections.PreparedManagedVonage
@@ -515,18 +506,11 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, row *e
 	if cfg == nil {
 		return nil, nil
 	}
-	provider, _, plaintext, err := m.marshal(ctx, scope, *cfg)
+	_, plaintext, err := m.marshal(ctx, scope, *cfg)
 	if err != nil {
 		return nil, err
 	}
-	if provider != row.Provider {
-		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
-	}
-	if cfg.Generic != nil {
-		if err := m.refuseGenericChange(row, *cfg.Generic); err != nil {
-			return nil, err
-		}
-	} else if err := m.validate(provider, plaintext); err != nil {
+	if err := m.refuseGenericChange(row, *cfg.Generic); err != nil {
 		return nil, err
 	}
 	enc, err := m.cipher.Encrypt(plaintext)
@@ -614,41 +598,18 @@ func clearDefault(ctx context.Context, l *ent.WorkspaceLocked, channel channels.
 	return err
 }
 
-// encode validates the provider config, derives the provider and channel, and returns
-// the cleartext JSON to seal.
-func (m *Module) encode(ctx context.Context, s *ent.Scoped, in ConfigInput) (providers.Provider, channels.Channel, []byte, error) {
-	provider, channel, plaintext, err := m.marshal(ctx, s, in)
-	if err != nil {
-		return "", "", nil, err
-	}
+// encode validates the sender's config, derives its Channel, and returns the cleartext JSON to
+// seal.
+func (m *Module) encode(ctx context.Context, s *ent.Scoped, in ConfigInput) (channels.Channel, []byte, error) {
+	return m.marshal(ctx, s, in)
+}
+
+// marshal derives the Channel of a config and returns its cleartext JSON, its text trimmed.
+func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (channels.Channel, []byte, error) {
 	if in.Generic == nil {
-		if err := m.validate(provider, plaintext); err != nil {
-			return "", "", nil, err
-		}
+		return "", nil, configError(errUnknownProvider)
 	}
-	return provider, channel, plaintext, nil
-}
-
-// marshal derives the provider and channel of a config and returns its cleartext JSON, its text
-// trimmed. An email config carries its Connection's credentials, for validate and senderConfig to
-// check it with.
-func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (providers.Provider, channels.Channel, []byte, error) {
-	if in.Generic != nil {
-		return m.marshalGeneric(ctx, s, *in.Generic)
-	}
-	return "", "", nil, configError(errUnknownProvider)
-}
-
-// validate checks a config as its provider does. A field the provider cannot do without, left
-// blank, is refused on that field.
-func (m *Module) validate(provider providers.Provider, plaintext []byte) error {
-	if _, ok := m.catalog.Descriptor(provider); !ok {
-		return configError(errUnknownProvider)
-	}
-	if err := m.catalog.Validate(provider, plaintext); err != nil {
-		return configError(err)
-	}
-	return nil
+	return m.marshalGeneric(ctx, s, *in.Generic)
 }
 
 // defaultName is what an Integration created without a name is called: after where it sends from.
@@ -692,7 +653,7 @@ func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
 	if err != nil {
 		return RedactedConfig{}, err
 	}
-	kind, err := kindOf(row.Provider)
+	kind := kindOf()
 	if err != nil {
 		return RedactedConfig{}, err
 	}

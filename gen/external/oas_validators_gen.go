@@ -18252,19 +18252,6 @@ func (s *IntegrationList) Validate() error {
 	return nil
 }
 
-func (s IntegrationProvider) Validate() error {
-	switch s {
-	case "smtp":
-		return nil
-	case "ses":
-		return nil
-	case "generic":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *IntegrationResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -26530,17 +26517,6 @@ func (s *SendingDomainEnvelope) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "integrationId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Provider.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "provider",
 			Error: err,
 		})
 	}

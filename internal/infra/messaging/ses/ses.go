@@ -16,6 +16,7 @@ import (
 	shared "github.com/getsphericon/integrations/providers/ses"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -57,7 +58,8 @@ func NewDescriptor(client interface {
 func RoutedDescriptor(executor providerexec.EmailExecutor) messaging.ProviderDescriptor {
 	checker, _ := executor.(providerexec.ConnectionChecker)
 	return messaging.ProviderDescriptor{
-		Provider: providers.SES,
+		Provider: shared.ID,
+		Channel:  channels.Email,
 		Validate: validate,
 		Build: func(raw []byte, _ messaging.Deps) (any, error) {
 			cfg, err := parse(raw)

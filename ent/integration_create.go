@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // IntegrationCreate is the builder for creating a Integration entity.
@@ -103,12 +102,6 @@ func (_c *IntegrationCreate) SetName(v string) *IntegrationCreate {
 // SetChannel sets the "channel" field.
 func (_c *IntegrationCreate) SetChannel(v channels.Channel) *IntegrationCreate {
 	_c.mutation.SetChannel(v)
-	return _c
-}
-
-// SetProvider sets the "provider" field.
-func (_c *IntegrationCreate) SetProvider(v providers.Provider) *IntegrationCreate {
-	_c.mutation.SetProvider(v)
 	return _c
 }
 
@@ -431,14 +424,6 @@ func (_c *IntegrationCreate) check() error {
 			return &ValidationError{Name: "channel", err: fmt.Errorf(`ent: validator failed for field "Integration.channel": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Provider(); !ok {
-		return &ValidationError{Name: "provider", err: errors.New(`ent: missing required field "Integration.provider"`)}
-	}
-	if v, ok := _c.mutation.Provider(); ok {
-		if err := integration.ProviderValidator(v); err != nil {
-			return &ValidationError{Name: "provider", err: fmt.Errorf(`ent: validator failed for field "Integration.provider": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.ConfigEncrypted(); !ok {
 		return &ValidationError{Name: "config_encrypted", err: errors.New(`ent: missing required field "Integration.config_encrypted"`)}
 	}
@@ -524,10 +509,6 @@ func (_c *IntegrationCreate) createSpec() (*Integration, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Channel(); ok {
 		_spec.SetField(integration.FieldChannel, field.TypeEnum, value)
 		_node.Channel = value
-	}
-	if value, ok := _c.mutation.Provider(); ok {
-		_spec.SetField(integration.FieldProvider, field.TypeEnum, value)
-		_node.Provider = value
 	}
 	if value, ok := _c.mutation.ConfigEncrypted(); ok {
 		_spec.SetField(integration.FieldConfigEncrypted, field.TypeString, value)

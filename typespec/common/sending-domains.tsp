@@ -123,8 +123,8 @@ model SendingDomainEnvelope {
   /** The Integration's name */
   integrationName: string;
 
-  /** Its provider */
-  provider: IntegrationProvider;
+  /** The id of its account's Provider */
+  provider: string;
 
   /** Where the envelope is set */
   state: SendingDomainEnvelopeState;

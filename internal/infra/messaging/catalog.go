@@ -1,7 +1,6 @@
 package messaging
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 
@@ -14,13 +13,13 @@ import (
 
 // ProviderDescriptor is the extensibility seam: it teaches the catalog how to
 // validate and build one provider. Build returns a sender of the provider's Channel
-// (providers.Provider.Channel) as `any`; callers type-assert to the channel interface
+// (providers.ID.Channel) as `any`; callers type-assert to the channel interface
 // (e.g. EmailSender).
 type ProviderDescriptor struct {
-	Provider providers.Provider
+	Provider providers.ID
 
 	// Channel is the Channel a provider's descriptor builds senders of when the provider names none
-	// of its own (providers.Provider.Channel): a Built-in provider's sender, and a Generic
+	// of its own (providers.ID.Channel): a Built-in provider's sender, and a Generic
 	// provider's, which sends on its row's Channel (ADR 0319), so each Channel has a descriptor of it.
 	Channel channels.Channel
 
@@ -38,7 +37,7 @@ type ProviderDescriptor struct {
 // scoped handle (zero fields when a sender is built outside a send, e.g. for a quota
 // lookup).
 type Deps struct {
-	// Channel is the Channel of a Generic provider's sender (ProviderDescriptor.Channel).
+	// Channel is the Channel of a generic sender (ProviderDescriptor.Channel).
 	Channel        channels.Channel
 	InboundAdapter inboundadapter.Adapter
 	// Capturer keeps the messages of a provider that delivers nowhere outside (the
@@ -81,18 +80,18 @@ type Header struct {
 
 // Catalog holds the registered provider descriptors keyed by provider.
 type Catalog struct {
-	descriptors map[providers.Provider]ProviderDescriptor
+	descriptors map[providers.ID]ProviderDescriptor
 	generic     map[channels.Channel]ProviderDescriptor
 }
 
 // NewCatalog builds a catalog from the given descriptors.
 func NewCatalog(descriptors ...ProviderDescriptor) *Catalog {
 	c := &Catalog{
-		descriptors: make(map[providers.Provider]ProviderDescriptor, len(descriptors)),
+		descriptors: make(map[providers.ID]ProviderDescriptor, len(descriptors)),
 		generic:     map[channels.Channel]ProviderDescriptor{},
 	}
 	for _, d := range descriptors {
-		if d.Provider == providers.Generic {
+		if d.Provider == "" {
 			c.generic[d.Channel] = d
 			continue
 		}
@@ -102,7 +101,7 @@ func NewCatalog(descriptors ...ProviderDescriptor) *Catalog {
 }
 
 // Descriptor looks up a registered provider; ok is false for an unknown one.
-func (c *Catalog) Descriptor(provider providers.Provider) (ProviderDescriptor, bool) {
+func (c *Catalog) Descriptor(provider providers.ID) (ProviderDescriptor, bool) {
 	d, ok := c.descriptors[provider]
 	return d, ok
 }
@@ -115,7 +114,7 @@ func (c *Catalog) GenericDescriptor(channel channels.Channel) (ProviderDescripto
 }
 
 // Validate runs the provider's semantic validation, or reports an unknown provider.
-func (c *Catalog) Validate(provider providers.Provider, config []byte) error {
+func (c *Catalog) Validate(provider providers.ID, config []byte) error {
 	d, ok := c.Descriptor(provider)
 	if !ok {
 		return fmt.Errorf("unknown provider %q", provider)
@@ -129,13 +128,12 @@ func (c *Catalog) Validate(provider providers.Provider, config []byte) error {
 // Build builds the sender of a provider from deps: a value of its Channel's own send
 // interface (EmailSender on email), decorated as every sender of the Channel is. Adding a Channel
 // adds its descriptors and its entry in instruments.
-func (c *Catalog) Build(provider providers.Provider, config []byte, deps Deps) (any, error) {
+func (c *Catalog) Build(provider providers.ID, config []byte, deps Deps) (any, error) {
 	d, ok := c.Descriptor(provider)
-	channel := cmp.Or(d.Channel, provider.Channel())
-	if provider == providers.Generic {
-		channel = deps.Channel
-		d, ok = c.GenericDescriptor(channel)
+	if provider == "" {
+		d, ok = c.GenericDescriptor(deps.Channel)
 	}
+	channel := d.Channel
 	if !ok {
 		return nil, fmt.Errorf("unknown provider %q", provider)
 	}
@@ -147,17 +145,17 @@ func (c *Catalog) Build(provider providers.Provider, config []byte, deps Deps) (
 	if err != nil {
 		return nil, err
 	}
-	if provider == providers.Generic {
-		// A generic sender is counted under the Provider of its account, never as "generic".
-		provider = providers.Provider(deps.SMSAuthorization.Provider)
+	if provider == "" {
+		// A generic sender is counted under the Provider of its account.
+		provider = deps.SMSAuthorization.Provider
 	}
 	return instrument(provider, built)
 }
 
 // instruments checks that a freshly built sender of each Channel is of the Channel's send
 // interface and decorates it: with the metrics decorator on email.
-var instruments = map[channels.Channel]func(providers.Provider, any) (any, error){
-	channels.Email: func(provider providers.Provider, built any) (any, error) {
+var instruments = map[channels.Channel]func(providers.ID, any) (any, error){
+	channels.Email: func(provider providers.ID, built any) (any, error) {
 		sender, err := as[EmailSender](built, "provider %q did not build an EmailSender", provider)
 		if err != nil {
 			return nil, err
@@ -170,8 +168,8 @@ var instruments = map[channels.Channel]func(providers.Provider, any) (any, error
 
 // checked is the entry of instruments for a Channel whose sender needs no decorator: it only
 // checks that the sender is a T, which what names.
-func checked[T any](what string) func(providers.Provider, any) (any, error) {
-	return func(provider providers.Provider, built any) (any, error) {
+func checked[T any](what string) func(providers.ID, any) (any, error) {
+	return func(provider providers.ID, built any) (any, error) {
 		sender, err := as[T](built, "provider %q did not build %s", provider, what)
 		if err != nil {
 			return nil, err
@@ -190,7 +188,7 @@ func as[T any](built any, format string, args ...any) (T, error) {
 }
 
 // BuildEmail builds an EmailSender for an email-channel provider from deps: Build, typed.
-func (c *Catalog) BuildEmail(provider providers.Provider, config []byte, deps Deps) (EmailSender, error) {
+func (c *Catalog) BuildEmail(provider providers.ID, config []byte, deps Deps) (EmailSender, error) {
 	built, err := c.Build(provider, config, deps)
 	if err != nil {
 		return nil, err
@@ -198,20 +196,11 @@ func (c *Catalog) BuildEmail(provider providers.Provider, config []byte, deps De
 	return as[EmailSender](built, "provider %q did not build an EmailSender", provider)
 }
 
-// BuildTelegram builds the TelegramBot of a telegram-channel provider: Build, typed.
-func (c *Catalog) BuildTelegram(provider providers.Provider, config []byte) (TelegramBot, error) {
-	built, err := c.Build(provider, config, Deps{})
+// BuildTelegram builds the TelegramBot of the generic sender of the Telegram Channel: Build, typed.
+func (c *Catalog) BuildTelegram(config []byte) (TelegramBot, error) {
+	built, err := c.Build("", config, Deps{Channel: channels.Telegram})
 	if err != nil {
 		return nil, err
 	}
-	return as[TelegramBot](built, "provider %q did not build a TelegramBot", provider)
-}
-
-// BuildSMS builds the SMSSender of an sms-channel provider: Build, typed.
-func (c *Catalog) BuildSMS(provider providers.Provider, config []byte) (SMSSender, error) {
-	built, err := c.Build(provider, config, Deps{})
-	if err != nil {
-		return nil, err
-	}
-	return as[SMSSender](built, "provider %q did not build an SMSSender", provider)
+	return as[TelegramBot](built, "the Telegram descriptor did not build a TelegramBot")
 }

@@ -315,7 +315,7 @@ export function connectionResourceExample() {
   return {
     id: 'con_01HZXC1D2E3F4G5H6J7K8M9N0P',
     name: 'SMS account',
-    providerId: 'vonage',
+    providerId: 'example-sms',
     settingsVersion: 1,
     paused: false,
     managed: false,
@@ -450,7 +450,7 @@ export function createAutomationInputExample() {
 export function createConnectionInputExample() {
   return {
     name: 'SMS account',
-    providerId: 'vonage',
+    providerId: 'example-sms',
     authorization: {
       apiKey: 'example-key',
       apiSecret: 'example-secret'
@@ -475,7 +475,7 @@ export function createIntegrationInputExample() {
     maxPerSecond: 10,
     config: {
       kind: 'generic',
-      providerId: 'smtp',
+      providerId: 'example-mail',
       connectionId: 'con_01HZXC1D2E3F4G5H6J7K8M9N0P',
       channel: 'email',
       values: {

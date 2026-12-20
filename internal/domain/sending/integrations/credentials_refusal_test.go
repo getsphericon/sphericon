@@ -26,7 +26,7 @@ func TestARefusalOfReplacedCredentialsDoesNotHoldTheIntegration(t *testing.T) {
 	id := int64(fixtures.IntegrationAcmeDefaultID)
 	sentWith, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).WithProviderState().Only(t.Context())
 	require.NoError(t, err)
-	require.NoError(t, editConfig(env, fixtures.AcmeID, id, emailSender(providers.SMTP.ID(), fixtures.ConnectionAcmeSmtpID, "a@acme.test")))
+	require.NoError(t, editConfig(env, fixtures.AcmeID, id, emailSender(providers.ID("smtp"), fixtures.ConnectionAcmeSmtpID, "a@acme.test")))
 
 	err = integrations.NewStanding(time.Now).RecordRefused(t.Context(), s, sentWith)
 
@@ -73,7 +73,7 @@ func TestASaveOfNewCredentialsLiftsTheRefusal(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, held.Edges.ProviderState.ProviderRefusedAt, "the refusal of the current credentials holds the Integration")
 
-	require.NoError(t, editConfig(env, fixtures.AcmeID, id, emailSender(providers.SMTP.ID(), fixtures.ConnectionAcmeSmtpID, "a@acme.test")))
+	require.NoError(t, editConfig(env, fixtures.AcmeID, id, emailSender(providers.ID("smtp"), fixtures.ConnectionAcmeSmtpID, "a@acme.test")))
 
 	after, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).WithProviderState().Only(t.Context())
 	require.NoError(t, err)

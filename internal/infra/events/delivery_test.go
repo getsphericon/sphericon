@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -27,7 +26,7 @@ func TestPublishDeliveryFailureWithLongDedupID(t *testing.T) {
 			WorkspaceID: fixtures.AcmeID,
 			Email:       "recipient@example.com",
 			BounceKind:  systemevent.BounceKindHard,
-			Provider:    string(providers.SES),
+			Provider:    "ses",
 			// SNS messageId (36-char UUID) + "/" + email — well over 36 chars.
 			DedupID: "9c8e1f2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b/recipient@example.com",
 		})

@@ -14,7 +14,6 @@ import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
-  siteConnectionsListOptions,
   siteIntegrationsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { HoldReason } from '../../generated/site/types.gen.ts'
@@ -264,13 +263,9 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
     ...siteIntegrationsListOptions({ path: { workspaceId } }),
     enabled: aboutSenders,
   })
-  const { data: connections = [] } = useQuery({
-    ...siteConnectionsListOptions({ path: { workspaceId } }),
-    enabled: aboutSenders,
-  })
   const senderPage = (senderId: string) => {
     const record = senders.find(({ id }) => id === senderId)
-    return record && senderPageLink(workspaceId, record, connections)
+    return record && senderPageLink(workspaceId, record)
   }
   const [first] = rows
   if (!first) {

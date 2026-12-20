@@ -23,7 +23,7 @@ func createSESWithSet(t *testing.T, env *testhelper.TestEnv, set string) integra
 	// test writes: Create is the save that asks the Provider whether the setting exists
 	v, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name:   "Marketing",
-		Config: emailSender(providers.SES.ID(), fixtures.ConnectionAcmeSesID, "news@acme.test", "configurationSet", set),
+		Config: emailSender(providers.ID("ses"), fixtures.ConnectionAcmeSesID, "news@acme.test", "configurationSet", set),
 	})
 	require.NoError(t, err)
 	return v
@@ -51,7 +51,7 @@ func TestASettingTheProviderDoesNotKnowSavesWithAWarning(t *testing.T) {
 	assert.Equal(t, want, got.Config.Generic.Warnings, "the warning stays until a save finds the setting")
 
 	env.SES.SetConfigurationSetMissing(false)
-	require.NoError(t, editConfig(env, fixtures.AcmeID, v.Row.ID, emailSender(providers.SES.ID(), fixtures.ConnectionAcmeSesID, "news@acme.test", "configurationSet", "marketing")))
+	require.NoError(t, editConfig(env, fixtures.AcmeID, v.Row.ID, emailSender(providers.ID("ses"), fixtures.ConnectionAcmeSesID, "news@acme.test", "configurationSet", "marketing")))
 	got, err = testhelper.Module[*integrations.Module](env).View(t.Context(), env.DB.Scoped(fixtures.AcmeID), v.Row.ID)
 	require.NoError(t, err)
 	assert.Empty(t, got.Config.Generic.Warnings, "a save that finds the setting lifts the warning")
@@ -71,7 +71,7 @@ func TestAnEditWithoutTheSettingClearsIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.IntegrationSesSetMissingID)
 
-	require.NoError(t, editConfig(env, fixtures.SesSetMissingID, id, emailSender(providers.SES.ID(), fixtures.ConnectionSesSetMissingID, "news@acme.test")))
+	require.NoError(t, editConfig(env, fixtures.SesSetMissingID, id, emailSender(providers.ID("ses"), fixtures.ConnectionSesSetMissingID, "news@acme.test")))
 
 	got, err := testhelper.Module[*integrations.Module](env).View(t.Context(), env.DB.Scoped(fixtures.SesSetMissingID), id)
 	require.NoError(t, err)

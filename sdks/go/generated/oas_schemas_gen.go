@@ -35036,56 +35036,6 @@ func (s *IntegrationOptionDependencies) init() IntegrationOptionDependencies {
 	return m
 }
 
-// Concrete sending provider.
-// Ref: #/components/schemas/IntegrationProvider
-type IntegrationProvider string
-
-const (
-	IntegrationProviderSMTP    IntegrationProvider = "smtp"
-	IntegrationProviderSes     IntegrationProvider = "ses"
-	IntegrationProviderGeneric IntegrationProvider = "generic"
-)
-
-// AllValues returns all IntegrationProvider values.
-func (IntegrationProvider) AllValues() []IntegrationProvider {
-	return []IntegrationProvider{
-		IntegrationProviderSMTP,
-		IntegrationProviderSes,
-		IntegrationProviderGeneric,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s IntegrationProvider) MarshalText() ([]byte, error) {
-	switch s {
-	case IntegrationProviderSMTP:
-		return []byte(s), nil
-	case IntegrationProviderSes:
-		return []byte(s), nil
-	case IntegrationProviderGeneric:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *IntegrationProvider) UnmarshalText(data []byte) error {
-	switch IntegrationProvider(data) {
-	case IntegrationProviderSMTP:
-		*s = IntegrationProviderSMTP
-		return nil
-	case IntegrationProviderSes:
-		*s = IntegrationProviderSes
-		return nil
-	case IntegrationProviderGeneric:
-		*s = IntegrationProviderGeneric
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A Sending integration. Provider authorization for a connected sender is managed on its Connection.
 // Ref: #/components/schemas/IntegrationResource
 type IntegrationResource struct {
@@ -61780,8 +61730,8 @@ type SendingDomainEnvelope struct {
 	IntegrationId EntityId `json:"integrationId"`
 	// The Integration's name.
 	IntegrationName string `json:"integrationName"`
-	// Its provider.
-	Provider IntegrationProvider `json:"provider"`
+	// The id of its account's Provider.
+	Provider string `json:"provider"`
 	// Where the envelope is set.
 	State SendingDomainEnvelopeState `json:"state"`
 	// The custom MAIL FROM; null unless `state` is `custom`.
@@ -61807,7 +61757,7 @@ func (s *SendingDomainEnvelope) GetIntegrationName() string {
 }
 
 // GetProvider returns the value of Provider.
-func (s *SendingDomainEnvelope) GetProvider() IntegrationProvider {
+func (s *SendingDomainEnvelope) GetProvider() string {
 	return s.Provider
 }
 
@@ -61847,7 +61797,7 @@ func (s *SendingDomainEnvelope) SetIntegrationName(val string) {
 }
 
 // SetProvider sets the value of Provider.
-func (s *SendingDomainEnvelope) SetProvider(val IntegrationProvider) {
+func (s *SendingDomainEnvelope) SetProvider(val string) {
 	s.Provider = val
 }
 

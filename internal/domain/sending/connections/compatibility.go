@@ -70,7 +70,7 @@ func (c *Compatibility) check(ctx context.Context, executor providerexec.Executo
 			connection.FieldAuthorizationEncrypted, connection.FieldCustomerImportMode, connection.FieldOrderSubscriptionState).
 		WithIntegrations(func(q *ent.IntegrationQuery) {
 			q.Where(integration.DiscardedAtIsNil()).Select(integration.FieldID, integration.FieldConnectionID,
-				integration.FieldProvider, integration.FieldChannel, integration.FieldInboundAdapter, integration.FieldRevision, integration.FieldConfigEncrypted)
+				integration.FieldChannel, integration.FieldInboundAdapter, integration.FieldRevision, integration.FieldConfigEncrypted)
 		}).All(ctx)
 	if err != nil {
 		return providerexecutor.Unavailable
@@ -148,15 +148,10 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 // checkUse is whether one Integration that sends through the Connection still fits the candidate
 // settings.
 func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, use *ent.Integration) providerexecutor.Status {
-	switch use.Provider {
-	case providers.SES, providers.SMTP:
-		// No sender is stored under these: an email sender is a generic one.
-	case providers.Generic:
-		// A generic sender keeps no setting of the account's, only its own values; an SMS one's are
-		// checked and translated with the account's.
-		if use.Channel == channels.SMS {
-			return c.checkSMSUse(ctx, scope, check, from, use)
-		}
+	// A generic sender keeps no setting of the account's, only its own values; an SMS one's are
+	// checked and translated with the account's.
+	if use.Channel == channels.SMS {
+		return c.checkSMSUse(ctx, scope, check, from, use)
 	}
 	return ""
 }

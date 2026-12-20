@@ -86,7 +86,7 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	require.NoError(t, err)
 	cfg.SMTPAllowPrivateHosts = true
 	cfg.SMTPHost, cfg.SMTPPort = relay.Host, relay.Port
-	cfg.SystemEmailProvider = providers.SMTP
+	cfg.SystemEmailProvider = providers.ID("smtp")
 	cfg.SystemEmailFrom = "system@example.com"
 
 	embedded := providerexec.NewRegistry()
@@ -104,7 +104,7 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	catalog, err := do.Invoke[*messaging.Catalog](injector)
 	require.NoError(t, err)
 	smtpConfig := fmt.Appendf(nil, `{"host":%q,"port":%d,"from":"workspace@example.com"}`, relay.Host, relay.Port)
-	workspace, err := catalog.BuildEmail(providers.SMTP, smtpConfig, messaging.Deps{})
+	workspace, err := catalog.BuildEmail(providers.ID("smtp"), smtpConfig, messaging.Deps{})
 	require.NoError(t, err)
 	msg := messaging.EmailMessage{To: "owner@example.com", Subject: "SMTP test", Text: "Hello", Unsigned: true}
 	_, err = workspace.Send(t.Context(), msg)
@@ -117,7 +117,7 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	require.NoError(t, err)
 
 	capture := new(capturedInbox)
-	testInbox, err := catalog.BuildEmail(providers.Provider(inbox.ID), []byte("{}"), messaging.Deps{Capturer: capture})
+	testInbox, err := catalog.BuildEmail(providers.ID(inbox.ID), []byte("{}"), messaging.Deps{Capturer: capture})
 	require.NoError(t, err)
 	msg.From = "workspace@example.com"
 	receipt, err := testInbox.Send(t.Context(), msg)

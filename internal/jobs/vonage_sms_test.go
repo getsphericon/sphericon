@@ -408,10 +408,10 @@ func setupSMSExecutor(t *testing.T, executor providerexec.Executor, remote, drop
 	}
 	remoteConfig := startVonageReplica(t, executor, dropResponse)
 	settings := struct {
-		Services map[string]config.VonageExecutor `json:"services"`
+		Services map[string]config.RemoteExecutor `json:"services"`
 		Routes   map[string]string                `json:"routes"`
 	}{
-		Services: map[string]config.VonageExecutor{"sms": remoteConfig},
+		Services: map[string]config.RemoteExecutor{"sms": remoteConfig},
 		Routes:   map[string]string{provider: "sms"},
 	}
 	encoded, err := json.Marshal(settings)
@@ -427,7 +427,7 @@ func setupSMSExecutor(t *testing.T, executor providerexec.Executor, remote, drop
 	return env
 }
 
-func startVonageReplica(t *testing.T, executor providerexec.Executor, dropResponse bool) config.VonageExecutor {
+func startVonageReplica(t *testing.T, executor providerexec.Executor, dropResponse bool) config.RemoteExecutor {
 	t.Helper()
 	serverPEM, serverKey := executorCertificate(t, x509.ExtKeyUsageServerAuth)
 	clientPEM, clientKey := executorCertificate(t, x509.ExtKeyUsageClientAuth)
@@ -475,7 +475,7 @@ func startVonageReplica(t *testing.T, executor providerexec.Executor, dropRespon
 	require.NoError(t, os.WriteFile(caPath, serverPEM, 0o600))
 	require.NoError(t, os.WriteFile(certPath, clientPEM, 0o600))
 	require.NoError(t, os.WriteFile(keyPath, clientKey, 0o600))
-	return config.VonageExecutor{Address: listener.Addr().String(), CAFile: caPath, CertFile: certPath, KeyFile: keyPath}
+	return config.RemoteExecutor{Address: listener.Addr().String(), CAFile: caPath, CertFile: certPath, KeyFile: keyPath}
 }
 
 func executorCertificate(t *testing.T, usage x509.ExtKeyUsage) (certPEM, keyPEM []byte) {

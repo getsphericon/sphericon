@@ -1,6 +1,6 @@
 import { linkOptions } from '@tanstack/react-router'
 
-import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { connectionIdOf } from './providerGroups.ts'
@@ -8,12 +8,7 @@ import { connectionIdOf } from './providerGroups.ts'
 // Where a sender is looked after: the page of the account it sends through, or, for a Built-in
 // provider's sender, which has no account, the Provider's page. A sender has no page of its own: its
 // modal is opened from there (ADR 0319).
-export function senderPageLink(
-  workspaceId: string,
-  sender: SiteIntegrationResource,
-  // The sender's Provider is named by its own config: the Connections are no longer searched.
-  _connections: ConnectionResource[],
-) {
+export function senderPageLink(workspaceId: string, sender: SiteIntegrationResource) {
   const providerId = sender.config.providerId
   const accountId = connectionIdOf(sender)
   return accountId === undefined

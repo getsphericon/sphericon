@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // checkDatabase covers the connection, the schema Major (what `migrate --status` reads) and
@@ -85,7 +84,7 @@ func checkSchema(ctx context.Context, r *Report, in Input, st appdb.SchemaStatus
 // Workspace's Integrations.
 func checkSMTP(ctx context.Context, r *Report, in Input) {
 	cfg := in.Config
-	if cfg.SystemEmailProvider == providers.SES {
+	if cfg.SystemMailViaSES() {
 		if cfg.SESRegion == "" || cfg.SESAccessKeyID == "" || cfg.SESSecretAccessKey == "" {
 			r.add("system mail", Fail, "SPHERICON_SYSTEM_EMAIL_PROVIDER is ses but the SES region or credentials are missing",
 				"Set SPHERICON_SES_REGION, SPHERICON_SES_ACCESS_KEY_ID and SPHERICON_SES_SECRET_ACCESS_KEY.")

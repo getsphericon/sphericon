@@ -15,6 +15,8 @@ import (
 // EnvelopeIntegration is an email Integration whose envelope a Sending domain shows.
 type EnvelopeIntegration struct {
 	Row *ent.Integration
+	// ProviderID is the Provider of its account.
+	ProviderID providers.ID
 	// KeepsEnvelope reports whether its account's Provider keeps a Sending domain's envelope (its
 	// MAIL FROM) as a setting of its own the app can read (the manifest's reads_mail_from, ADR
 	// 0184). Another relay's envelope is set at a provider the app does not know.
@@ -38,7 +40,7 @@ func (m *Module) EnvelopeIntegrations(ctx context.Context, s *ent.Scoped) ([]Env
 		if err != nil {
 			return nil, err
 		}
-		out[i] = EnvelopeIntegration{Row: row, KeepsEnvelope: slices.Contains(keeping, account)}
+		out[i] = EnvelopeIntegration{Row: row, ProviderID: account, KeepsEnvelope: slices.Contains(keeping, account)}
 	}
 	return out, nil
 }
@@ -52,9 +54,6 @@ var ErrKeepsNoEnvelope = messaging.ErrKeepsNoEnvelope
 // envelope is ErrKeepsNoEnvelope; any other error is no answer: a stored config that cannot be
 // read, no permission, no identity of the domain, a timeout.
 func (m *Module) ReadMailFrom(ctx context.Context, s *ent.Scoped, integ *ent.Integration, domain string) (messaging.MailFrom, error) {
-	if integ.Provider != providers.Generic {
-		return messaging.MailFrom{}, ErrKeepsNoEnvelope
-	}
 	built, err := m.emailSender(ctx, s, integ)
 	if err != nil {
 		return messaging.MailFrom{}, err

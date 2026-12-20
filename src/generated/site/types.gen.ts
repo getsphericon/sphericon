@@ -8300,20 +8300,6 @@ export type IntegrationOptionDependencies = {
 };
 
 /**
- * Concrete sending provider
- */
-export const IntegrationProvider = {
-  SMTP: 'smtp',
-  SES: 'ses',
-  GENERIC: 'generic'
-} as const;
-
-/**
- * Concrete sending provider
- */
-export type IntegrationProvider = typeof IntegrationProvider[keyof typeof IntegrationProvider];
-
-/**
  * Request body for issuing a Telegram start link
  */
 export type IssueTelegramStartLinkInput = {
@@ -11651,16 +11637,6 @@ export type SendScope = typeof SendScope[keyof typeof SendScope];
 export type SenderAttachmentSettings = GenericAttachmentSettings;
 
 /**
- * When the first sender can be supplied.
- */
-export const SenderSetupMode = { KNOWN: 'known', AFTER_ACCOUNT: 'afterAccount' } as const;
-
-/**
- * When the first sender can be supplied.
- */
-export type SenderSetupMode = typeof SenderSetupMode[keyof typeof SenderSetupMode];
-
-/**
  * The values of a sender's fields, by the property names of the Provider's use schema.
  */
 export type SenderValues = {
@@ -11703,9 +11679,9 @@ export type SendingDomainEnvelope = {
    */
   integrationName: string;
   /**
-   * Its provider
+   * The id of its account's Provider
    */
-  provider: IntegrationProvider;
+  provider: string;
   /**
    * Where the envelope is set
    */
@@ -18101,7 +18077,6 @@ export type SiteProviderCatalogEntry = {
    */
   unsupported?: ProviderUnsupported;
   accountSchema: string;
-  senderSetupMode?: SenderSetupMode;
   /**
    * The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability.
    */

@@ -341,7 +341,7 @@ func TestSESFormsRefuseEachOthersCallbacks(t *testing.T) {
 	require.Equal(t, http.StatusOK, eventPublishingAtEventPublishing.Code)
 	accepted := failuresFor(t, env, fixtures.ContactAliceEmail)
 	senders := lo.Map(accepted, func(e sendingevents.MessageDelivery, _ int) string { return e.Provider })
-	assert.ElementsMatch(t, []string{string(providers.SES), string(providers.SES)}, senders)
+	assert.ElementsMatch(t, []string{string(providers.ID("ses")), string(providers.ID("ses"))}, senders)
 }
 
 // Real sends use the clock the fixture Workspace's Staff holds have already lapsed at.

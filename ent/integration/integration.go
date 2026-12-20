@@ -9,7 +9,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 const (
@@ -31,8 +30,6 @@ const (
 	FieldName = "name"
 	// FieldChannel holds the string denoting the channel field in the database.
 	FieldChannel = "channel"
-	// FieldProvider holds the string denoting the provider field in the database.
-	FieldProvider = "provider"
 	// FieldConfigEncrypted holds the string denoting the config_encrypted field in the database.
 	FieldConfigEncrypted = "config_encrypted"
 	// FieldConnectionID holds the string denoting the connection_id field in the database.
@@ -146,7 +143,6 @@ var Columns = []string{
 	FieldRevision,
 	FieldName,
 	FieldChannel,
-	FieldProvider,
 	FieldConfigEncrypted,
 	FieldConnectionID,
 	FieldInboundAdapter,
@@ -201,16 +197,6 @@ func ChannelValidator(c channels.Channel) error {
 	}
 }
 
-// ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
-func ProviderValidator(pr providers.Provider) error {
-	switch pr {
-	case "smtp", "ses", "generic":
-		return nil
-	default:
-		return fmt.Errorf("integration: invalid enum value for provider field: %q", pr)
-	}
-}
-
 // OrderOption defines the ordering options for the Integration queries.
 type OrderOption func(*sql.Selector)
 
@@ -252,11 +238,6 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 // ByChannel orders the results by the channel field.
 func ByChannel(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChannel, opts...).ToFunc()
-}
-
-// ByProvider orders the results by the provider field.
-func ByProvider(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProvider, opts...).ToFunc()
 }
 
 // ByConfigEncrypted orders the results by the config_encrypted field.

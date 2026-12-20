@@ -300,8 +300,8 @@ func TestRefreshQuotaReturnsAConfigTheProviderCannotBuildFrom(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	unbuildable := errors.New("unreadable config")
 	catalog := messaging.NewCatalog(messaging.ProviderDescriptor{
-		Provider: providers.Generic, Channel: channels.Email,
-		Build: func([]byte, messaging.Deps) (any, error) { return nil, unbuildable },
+		Channel: channels.Email,
+		Build:   func([]byte, messaging.Deps) (any, error) { return nil, unbuildable },
 	})
 
 	err := integrations.New(nil, env.Cipher, catalog, nil, "", nil, providerlimit.New(nil, time.Now), nil, testhelper.Module[*connections.Module](env), time.Now, nil, testhelper.Module[*providercatalog.Module](env), nil).RefreshQuota(t.Context(), s, fixtures.IntegrationAcmeSesID)

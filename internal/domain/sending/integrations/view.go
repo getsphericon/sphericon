@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	accountrow "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -56,7 +55,7 @@ func (m *Module) View(ctx context.Context, s *ent.Scoped, id int64) (View, error
 // externalIntegrations selects kept senders for real messages, excluding those of a Built-in
 // provider (a generic sender with no Connection).
 func externalIntegrations(s *ent.Scoped) *ent.IntegrationQuery {
-	return s.Integration().Query().Where(integration.Not(integration.And(integration.ProviderEQ(providers.Generic), integration.ConnectionIDIsNil()))).
+	return s.Integration().Query().Where(integration.ConnectionIDNotNil()).
 		Order(ent.Asc(integration.FieldID))
 }
 
@@ -121,10 +120,6 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 	if err != nil {
 		return nil, err
 	}
-	providerIDs, err := connectionProviderIDs(ctx, s, rows)
-	if err != nil {
-		return nil, err
-	}
 	takes, err := m.providerCatalog.InboundAdapters(ctx)
 	if err != nil {
 		return nil, err
@@ -143,23 +138,13 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		if err != nil {
 			return nil, err
 		}
-		kind, err := kindOf(row.Provider)
-		if err != nil {
-			return nil, err
+		kind := kindOf()
+		// The Provider whose manifest lists the adapters.
+		providerID := cfg.Generic.ProviderID
+		if hooked[providerID] {
+			kind.adapters = hookedAdapterRule(takes[providerID])
 		}
-		providerID := row.Provider.ID()
-		if cfg.Generic != nil {
-			providerID = cfg.Generic.ProviderID
-		}
-		// The Provider whose manifest lists the adapters: the Connection's, whatever the kind.
-		manifestProvider := providerID
-		if row.ConnectionID != nil && cfg.Generic == nil {
-			manifestProvider = providerIDs[*row.ConnectionID]
-		}
-		if cfg.Generic != nil && hooked[manifestProvider] {
-			kind.adapters = hookedAdapterRule(takes[manifestProvider])
-		}
-		adapters := kind.adapters.choices(takes[manifestProvider])
+		adapters := kind.adapters.choices(takes[providerID])
 		out[i] = View{
 			Warnings:             warningsOf(cfg),
 			ProviderID:           providerID,
@@ -200,29 +185,6 @@ func loadStates(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) err
 		byID[state.IntegrationID].Edges.ProviderState = state
 	}
 	return nil
-}
-
-// connectionProviderIDs are the Providers of the Connections the rows send through.
-func connectionProviderIDs(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) (map[int64]providers.ID, error) {
-	var ids []int64
-	for _, row := range rows {
-		if row.ConnectionID != nil {
-			ids = append(ids, *row.ConnectionID)
-		}
-	}
-	providerIDs := make(map[int64]providers.ID, len(ids))
-	if len(ids) == 0 {
-		return providerIDs, nil
-	}
-	accounts, err := s.Connection().Query().Where(accountrow.IDIn(ids...)).
-		Select(accountrow.FieldID, accountrow.FieldProviderID).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	for _, account := range accounts {
-		providerIDs[account.ID] = account.ProviderID
-	}
-	return providerIDs, nil
 }
 
 // warningsOf is what a save found wrong with the config, as the closed codes say it: the Provider's

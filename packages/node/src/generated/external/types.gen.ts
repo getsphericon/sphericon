@@ -7761,7 +7761,7 @@ export type EmailDeliveryWebhookData = {
    */
   bounceKind: BounceKind | null;
   /**
-   * The provider that reported it, such as `ses`
+   * The provider that reported it, its id in the provider catalog
    */
   provider: string | null;
   /**
@@ -10273,20 +10273,6 @@ export type IntegrationList = {
 export type IntegrationOptionDependencies = {
   [key: string]: string;
 };
-
-/**
- * Concrete sending provider
- */
-export const IntegrationProvider = {
-  SMTP: 'smtp',
-  SES: 'ses',
-  GENERIC: 'generic'
-} as const;
-
-/**
- * Concrete sending provider
- */
-export type IntegrationProvider = typeof IntegrationProvider[keyof typeof IntegrationProvider];
 
 /**
  * A Sending integration. Provider authorization for a connected sender is managed on its Connection.
@@ -14415,9 +14401,9 @@ export type SendingDomainEnvelope = {
    */
   integrationName: string;
   /**
-   * Its provider
+   * The id of its account's Provider
    */
-  provider: IntegrationProvider;
+  provider: string;
   /**
    * Where the envelope is set
    */

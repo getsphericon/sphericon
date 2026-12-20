@@ -57,7 +57,7 @@ func TestAnEditWhoseQuotaLookupIsNotFoundIsNotAStaleRevision(t *testing.T) {
 
 	_, err := module.Update(ctx, s, row.ID, integrations.UpdateInput{
 		Revision: new(row.Revision),
-		Config:   patch.Set(emailSender(providers.SES.ID(), fixtures.ConnectionAcmeSesID, "noreply@acme.test")),
+		Config:   patch.Set(emailSender(providers.ID("ses"), fixtures.ConnectionAcmeSesID, "noreply@acme.test")),
 	})
 
 	after := reload(t, s, row.ID)

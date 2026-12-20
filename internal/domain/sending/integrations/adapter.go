@@ -102,33 +102,13 @@ func (m *Module) inboundView(row *ent.Integration) (*InboundView, error) {
 }
 
 // ProviderOf is the Provider an Integration sends through, whose manifest lists the Inbound adapters
-// it takes: the Provider of its Connection, the Provider it names itself (a generic sender of a
-// Built-in provider) or the app's own.
-func (m *Module) ProviderOf(ctx context.Context, s *ent.Scoped, row *ent.Integration) (providers.ID, error) {
-	if row.Provider == providers.Generic {
-		cfg, err := m.Redact(row)
-		if err != nil {
-			return "", err
-		}
-		return cfg.Generic.ProviderID, nil
-	}
-	return m.providerOf(ctx, s, row.Provider, row.ConnectionID, nil)
-}
-
-// providerOf is the Provider of a sender of the app's kind provider, through the Connection when it
-// has one.
-func (m *Module) providerOf(ctx context.Context, s *ent.Scoped, provider providers.Provider, connectionID *int64, generic *GenericConfig) (providers.ID, error) {
-	if generic != nil && connectionID == nil {
-		return generic.ProviderID, nil
-	}
-	if connectionID == nil || *connectionID == 0 {
-		return provider.ID(), nil
-	}
-	account, err := m.accounts.Get(ctx, s, *connectionID)
+// it takes: the Provider its config names.
+func (m *Module) ProviderOf(_ context.Context, _ *ent.Scoped, row *ent.Integration) (providers.ID, error) {
+	cfg, err := m.Redact(row)
 	if err != nil {
 		return "", err
 	}
-	return account.ProviderID, nil
+	return cfg.Generic.ProviderID, nil
 }
 
 // takes are the Inbound adapters the Provider's manifest lists.

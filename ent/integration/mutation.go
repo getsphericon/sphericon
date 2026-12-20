@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Mutation represents an operation that mutates the Integration nodes in the graph.
@@ -26,7 +25,6 @@ type Mutation struct {
 	addrevision                *int64
 	name                       *string
 	channel                    *channels.Channel
-	provider                   *providers.Provider
 	config_encrypted           *string
 	inbound_adapter            *inboundadapter.Adapter
 	inbound_settings_encrypted *string
@@ -242,25 +240,6 @@ func (m *Mutation) Channel() (r channels.Channel, exists bool) {
 // ResetChannel resets all changes to the "channel" field.
 func (m *Mutation) ResetChannel() {
 	m.channel = nil
-}
-
-// SetProvider sets the "provider" field.
-func (m *Mutation) SetProvider(pr providers.Provider) {
-	m.provider = &pr
-}
-
-// Provider returns the value of the "provider" field in the mutation.
-func (m *Mutation) Provider() (r providers.Provider, exists bool) {
-	v := m.provider
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetProvider resets all changes to the "provider" field.
-func (m *Mutation) ResetProvider() {
-	m.provider = nil
 }
 
 // SetConfigEncrypted sets the "config_encrypted" field.
@@ -977,7 +956,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -998,9 +977,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.channel != nil {
 		fields = append(fields, FieldChannel)
-	}
-	if m.provider != nil {
-		fields = append(fields, FieldProvider)
 	}
 	if m.config_encrypted != nil {
 		fields = append(fields, FieldConfigEncrypted)
@@ -1051,8 +1027,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case FieldChannel:
 		return m.Channel()
-	case FieldProvider:
-		return m.Provider()
 	case FieldConfigEncrypted:
 		return m.ConfigEncrypted()
 	case FieldConnectionID:
@@ -1135,13 +1109,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetChannel(v)
-		return nil
-	case FieldProvider:
-		v, ok := value.(providers.Provider)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetProvider(v)
 		return nil
 	case FieldConfigEncrypted:
 		v, ok := value.(string)
@@ -1353,9 +1320,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldChannel:
 		m.ResetChannel()
-		return nil
-	case FieldProvider:
-		m.ResetProvider()
 		return nil
 	case FieldConfigEncrypted:
 		m.ResetConfigEncrypted()

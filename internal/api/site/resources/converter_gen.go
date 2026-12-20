@@ -4072,20 +4072,6 @@ func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) si
 	}
 	return siteapiIntegrationChannel
 }
-func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider) site.IntegrationProvider {
-	var siteapiIntegrationProvider site.IntegrationProvider
-	switch source {
-	case providers.Generic:
-		siteapiIntegrationProvider = site.IntegrationProviderGeneric
-	case providers.SES:
-		siteapiIntegrationProvider = site.IntegrationProviderSes
-	case providers.SMTP:
-		siteapiIntegrationProvider = site.IntegrationProviderSMTP
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiIntegrationProvider
-}
 func (c *ConverterImpl) IntegrationToResource(source integrations.View, context bool) (site.SiteIntegrationResource, error) {
 	var siteapiSiteIntegrationResource site.SiteIntegrationResource
 	var pInt64 *int64
@@ -5683,7 +5669,6 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
 	siteapiSiteProviderCatalogEntry.Unsupported = optProviderUnsupported(c, source.Unsupported)
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
-	siteapiSiteProviderCatalogEntry.SenderSetupMode = senderSetupMode(source)
 	siteapiSiteProviderCatalogEntry.UseSchemas = useSchemasOut(source.UseSchemas)
 	siteapiSiteProviderCatalogEntry.SendersPerAccount = c.ProviderSendersPerAccountToResource(source.SendersPerAccount)
 	siteapiSiteProviderCatalogEntry.AccountNoun = source.AccountNoun
@@ -6674,7 +6659,7 @@ func (c *ConverterImpl) SendingDomainEnvelopeToResource(source sendingdomains.En
 	var siteapiSendingDomainEnvelope site.SendingDomainEnvelope
 	siteapiSendingDomainEnvelope.IntegrationId = EntityID(source.IntegrationID)
 	siteapiSendingDomainEnvelope.IntegrationName = source.IntegrationName
-	siteapiSendingDomainEnvelope.Provider = c.IntegrationProviderToResource(source.Provider)
+	siteapiSendingDomainEnvelope.Provider = providerIDOut(source.Provider)
 	siteapiSendingDomainEnvelope.State = c.SendingDomainEnvelopeStateToResource(source.State)
 	siteapiSendingDomainEnvelope.MailFrom = envelopeMailFrom(c, source.MailFrom)
 	siteapiSendingDomainEnvelope.Records = c.MailFromRecordsToResource(source.Records)

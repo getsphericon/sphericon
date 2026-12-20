@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -34,24 +35,26 @@ func TestCatalogSenderCountsSendOutcomes(t *testing.T) {
 	failing := errors.New("provider down")
 	catalog := messaging.NewCatalog(
 		messaging.ProviderDescriptor{
-			Provider: providers.SMTP,
+			Provider: providers.ID("smtp"),
+			Channel:  channels.Email,
 			Build:    func([]byte, messaging.Deps) (any, error) { return outcomeSender{}, nil },
 		},
 		messaging.ProviderDescriptor{
-			Provider: providers.SES,
+			Provider: providers.ID("ses"),
+			Channel:  channels.Email,
 			Build:    func([]byte, messaging.Deps) (any, error) { return outcomeSender{err: failing}, nil },
 		},
 	)
 	ctx := t.Context()
 
-	smtp, err := catalog.BuildEmail(providers.SMTP, nil, messaging.Deps{})
+	smtp, err := catalog.BuildEmail(providers.ID("smtp"), nil, messaging.Deps{})
 	require.NoError(t, err)
 	_, err = smtp.Send(ctx, messaging.EmailMessage{})
 	require.NoError(t, err)
 	_, err = smtp.Send(ctx, messaging.EmailMessage{})
 	require.NoError(t, err)
 
-	ses, err := catalog.BuildEmail(providers.SES, nil, messaging.Deps{})
+	ses, err := catalog.BuildEmail(providers.ID("ses"), nil, messaging.Deps{})
 	require.NoError(t, err)
 	_, err = ses.Send(ctx, messaging.EmailMessage{})
 	require.ErrorIs(t, err, failing)
@@ -72,8 +75,8 @@ func TestCatalogSenderCountsSendOutcomes(t *testing.T) {
 // SES bounce and complaint notifications count under provider "ses".
 func TestRecordSendOutcomeBounceAndComplaint(t *testing.T) {
 	metricstest.StartMetrics(t)
-	messaging.RecordSendOutcome(t.Context(), string(providers.SES), messaging.SendBounce)
-	messaging.RecordSendOutcome(t.Context(), string(providers.SES), messaging.SendComplaint)
+	messaging.RecordSendOutcome(t.Context(), string(providers.ID("ses")), messaging.SendBounce)
+	messaging.RecordSendOutcome(t.Context(), string(providers.ID("ses")), messaging.SendComplaint)
 
 	scrape := metricstest.ScrapeMetrics(t)
 	bounces := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "bounce"})
@@ -87,7 +90,8 @@ func TestRecordSendOutcomeBounceAndComplaint(t *testing.T) {
 func TestCatalogSenderCountsDeferralsApartFromErrors(t *testing.T) {
 	metricstest.StartMetrics(t)
 	catalog := messaging.NewCatalog(messaging.ProviderDescriptor{
-		Provider: providers.SES,
+		Provider: providers.ID("ses"),
+		Channel:  channels.Email,
 		Build: func(cfg []byte, _ messaging.Deps) (any, error) {
 			switch string(cfg) {
 			case "busy":
@@ -101,7 +105,7 @@ func TestCatalogSenderCountsDeferralsApartFromErrors(t *testing.T) {
 	})
 	ctx := t.Context()
 	for _, cfg := range []string{"busy", "quota", "quota", "other"} {
-		s, err := catalog.BuildEmail(providers.SES, []byte(cfg), messaging.Deps{})
+		s, err := catalog.BuildEmail(providers.ID("ses"), []byte(cfg), messaging.Deps{})
 		require.NoError(t, err)
 		_, err = s.Send(ctx, messaging.EmailMessage{})
 		require.Error(t, err)

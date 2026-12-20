@@ -38,7 +38,7 @@ const ID providers.ID = "inbox"
 // generic sender with no Connection; its one setting is the optional From address.
 func Descriptor() messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
-		Provider: providers.Provider(ID),
+		Provider: ID,
 		Channel:  channels.Email,
 		Validate: func([]byte) error { return nil },
 		Build: func(config []byte, deps messaging.Deps) (any, error) {

@@ -90,24 +90,24 @@ func redactGeneric(plaintext []byte) (RedactedConfig, error) {
 
 // marshalGeneric checks a generic sender against its Provider's use schema and returns the
 // cleartext JSON to seal. A value the schema refuses is refused at `config.values.<property>`.
-func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericConfig) (providers.Provider, channels.Channel, []byte, error) {
+func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericConfig) (channels.Channel, []byte, error) {
 	use, err := m.providerCatalog.SenderUse(ctx, in.ProviderID, in.Channel)
 	if err != nil {
-		return "", "", nil, err
+		return "", nil, err
 	}
 	// A sender whose account is inserted with it (accountPending) needs no Connection yet: its
 	// Provider checked the sender already.
 	if in.ConnectionID == nil {
 		if !use.BuiltIn && !in.accountPending {
-			return "", "", nil, refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationFieldRequired, nil)
+			return "", nil, refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationFieldRequired, nil)
 		}
 	} else {
 		account, err := m.accounts.Get(ctx, s, *in.ConnectionID)
 		if err != nil {
-			return "", "", nil, err
+			return "", nil, err
 		}
 		if account.ProviderID != in.ProviderID {
-			return "", "", nil, refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationKindMismatch, nil)
+			return "", nil, refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationKindMismatch, nil)
 		}
 	}
 	values := make(map[string]string, len(in.Values))
@@ -115,7 +115,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 		values[name] = strings.TrimSpace(value)
 	}
 	if err := m.validateValues(ctx, s, in, use, values); err != nil {
-		return "", "", nil, err
+		return "", nil, err
 	}
 	switch in.Channel {
 	case channels.Email:
@@ -123,7 +123,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 			// The From of an email sender is an address, in its Email case with its domain in ASCII (ADR 0244).
 			address, err := validation.ParseEmail(validation.Nested(fieldname.Config, validation.Nested(fieldname.Values, fieldname.From)), from)
 			if err != nil {
-				return "", "", nil, err
+				return "", nil, err
 			}
 			values[providers.SMSSenderSetting] = address.String()
 		}
@@ -136,7 +136,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 		stored.Warnings = m.settingWarnings(ctx, s, *in.ConnectionID, use.Schema, values)
 	}
 	plaintext, err := json.Marshal(stored)
-	return providers.Generic, in.Channel, plaintext, err
+	return in.Channel, plaintext, err
 }
 
 // settingWarnings asks the account's Provider about the settings of the sender its use schema names

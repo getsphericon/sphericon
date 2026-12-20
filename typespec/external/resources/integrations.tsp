@@ -134,7 +134,7 @@ const integrationExample: IntegrationResource = #{
   },
   config: #{
     kind: "generic",
-    providerId: "smtp",
+    providerId: "example-mail",
     connectionId: "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
     channel: IntegrationChannel.email,
     values: #{ from: "hello@example.com", fromName: "Example" },

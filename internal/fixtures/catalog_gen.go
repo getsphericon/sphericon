@@ -10449,120 +10449,90 @@ const (
 	IntegrationAcmeArchivedIngestKey = "omik_test_integrationacmearchived"
 	// IntegrationAcmeArchivedName is from fixtures/integrations.
 	IntegrationAcmeArchivedName = "Old relay (archived)"
-	// IntegrationAcmeArchivedProvider is from fixtures/integrations.
-	IntegrationAcmeArchivedProvider = "generic"
 	// IntegrationAcmeDefaultID is from fixtures/integrations.
 	IntegrationAcmeDefaultID = 1
 	// IntegrationAcmeDefaultIngestKey is from fixtures/integrations.
 	IntegrationAcmeDefaultIngestKey = "omik_test_integrationacmedefault"
 	// IntegrationAcmeDefaultName is from fixtures/integrations.
 	IntegrationAcmeDefaultName = "Mailpit (dev SMTP)"
-	// IntegrationAcmeDefaultProvider is from fixtures/integrations.
-	IntegrationAcmeDefaultProvider = "generic"
 	// IntegrationAcmeGenericAID is from fixtures/integrations.
 	IntegrationAcmeGenericAID = 3
 	// IntegrationAcmeGenericAIngestKey is from fixtures/integrations.
 	IntegrationAcmeGenericAIngestKey = "omik_test_integrationacmegenerica"
 	// IntegrationAcmeGenericAName is from fixtures/integrations.
 	IntegrationAcmeGenericAName = "Relay A (SES feedback)"
-	// IntegrationAcmeGenericAProvider is from fixtures/integrations.
-	IntegrationAcmeGenericAProvider = "generic"
 	// IntegrationAcmeGenericBID is from fixtures/integrations.
 	IntegrationAcmeGenericBID = 4
 	// IntegrationAcmeGenericBIngestKey is from fixtures/integrations.
 	IntegrationAcmeGenericBIngestKey = "omik_test_integrationacmegenericb"
 	// IntegrationAcmeGenericBName is from fixtures/integrations.
 	IntegrationAcmeGenericBName = "Relay B (SES feedback)"
-	// IntegrationAcmeGenericBProvider is from fixtures/integrations.
-	IntegrationAcmeGenericBProvider = "generic"
 	// IntegrationAcmeInboxArchivedID is from fixtures/integrations.
 	IntegrationAcmeInboxArchivedID = 7
 	// IntegrationAcmeInboxArchivedIngestKey is from fixtures/integrations.
 	IntegrationAcmeInboxArchivedIngestKey = "omik_test_integrationacmeinboxarchived"
 	// IntegrationAcmeInboxArchivedName is from fixtures/integrations.
 	IntegrationAcmeInboxArchivedName = "Test inbox (archived)"
-	// IntegrationAcmeInboxArchivedProvider is from fixtures/integrations.
-	IntegrationAcmeInboxArchivedProvider = "generic"
 	// IntegrationAcmeLimitD2ID is from fixtures/integrations.
 	IntegrationAcmeLimitD2ID = 950072
 	// IntegrationAcmeLimitD2IngestKey is from fixtures/integrations.
 	IntegrationAcmeLimitD2IngestKey = "omik_test_integrationacmelimitd2"
 	// IntegrationAcmeLimitD2Name is from fixtures/integrations.
 	IntegrationAcmeLimitD2Name = "Limited relay D2"
-	// IntegrationAcmeLimitD2Provider is from fixtures/integrations.
-	IntegrationAcmeLimitD2Provider = "generic"
 	// IntegrationAcmeLimitS10ID is from fixtures/integrations.
 	IntegrationAcmeLimitS10ID = 950074
 	// IntegrationAcmeLimitS10IngestKey is from fixtures/integrations.
 	IntegrationAcmeLimitS10IngestKey = "omik_test_integrationacmelimits10"
 	// IntegrationAcmeLimitS10Name is from fixtures/integrations.
 	IntegrationAcmeLimitS10Name = "Limited relay S10"
-	// IntegrationAcmeLimitS10Provider is from fixtures/integrations.
-	IntegrationAcmeLimitS10Provider = "generic"
 	// IntegrationAcmeLimitS1D2ID is from fixtures/integrations.
 	IntegrationAcmeLimitS1D2ID = 950073
 	// IntegrationAcmeLimitS1D2IngestKey is from fixtures/integrations.
 	IntegrationAcmeLimitS1D2IngestKey = "omik_test_integrationacmelimits1d2"
 	// IntegrationAcmeLimitS1D2Name is from fixtures/integrations.
 	IntegrationAcmeLimitS1D2Name = "Limited relay S1D2"
-	// IntegrationAcmeLimitS1D2Provider is from fixtures/integrations.
-	IntegrationAcmeLimitS1D2Provider = "generic"
 	// IntegrationAcmeLimitS1ID is from fixtures/integrations.
 	IntegrationAcmeLimitS1ID = 950071
 	// IntegrationAcmeLimitS1IngestKey is from fixtures/integrations.
 	IntegrationAcmeLimitS1IngestKey = "omik_test_integrationacmelimits1"
 	// IntegrationAcmeLimitS1Name is from fixtures/integrations.
 	IntegrationAcmeLimitS1Name = "Limited relay S1"
-	// IntegrationAcmeLimitS1Provider is from fixtures/integrations.
-	IntegrationAcmeLimitS1Provider = "generic"
 	// IntegrationAcmeLimitS2ID is from fixtures/integrations.
 	IntegrationAcmeLimitS2ID = 950070
 	// IntegrationAcmeLimitS2IngestKey is from fixtures/integrations.
 	IntegrationAcmeLimitS2IngestKey = "omik_test_integrationacmelimits2"
 	// IntegrationAcmeLimitS2Name is from fixtures/integrations.
 	IntegrationAcmeLimitS2Name = "Limited relay S2"
-	// IntegrationAcmeLimitS2Provider is from fixtures/integrations.
-	IntegrationAcmeLimitS2Provider = "generic"
 	// IntegrationAcmeMailgunID is from fixtures/integrations.
 	IntegrationAcmeMailgunID = 21
 	// IntegrationAcmeMailgunIngestKey is from fixtures/integrations.
 	IntegrationAcmeMailgunIngestKey = "omik_test_integrationacmemailgun"
 	// IntegrationAcmeMailgunName is from fixtures/integrations.
 	IntegrationAcmeMailgunName = "Mailgun relay"
-	// IntegrationAcmeMailgunProvider is from fixtures/integrations.
-	IntegrationAcmeMailgunProvider = "generic"
 	// IntegrationAcmePostmarkID is from fixtures/integrations.
 	IntegrationAcmePostmarkID = 20
 	// IntegrationAcmePostmarkIngestKey is from fixtures/integrations.
 	IntegrationAcmePostmarkIngestKey = "omik_test_integrationacmepostmark"
 	// IntegrationAcmePostmarkName is from fixtures/integrations.
 	IntegrationAcmePostmarkName = "Postmark relay"
-	// IntegrationAcmePostmarkProvider is from fixtures/integrations.
-	IntegrationAcmePostmarkProvider = "generic"
 	// IntegrationAcmeSecondTelegramID is from fixtures/integrations.
 	IntegrationAcmeSecondTelegramID = 7806
 	// IntegrationAcmeSecondTelegramIngestKey is from fixtures/integrations.
 	IntegrationAcmeSecondTelegramIngestKey = "omik_test_integrationacmesecondtelegram"
 	// IntegrationAcmeSecondTelegramName is from fixtures/integrations.
 	IntegrationAcmeSecondTelegramName = "Acme second bot"
-	// IntegrationAcmeSecondTelegramProvider is from fixtures/integrations.
-	IntegrationAcmeSecondTelegramProvider = "generic"
 	// IntegrationAcmeSesEventPublishingID is from fixtures/integrations.
 	IntegrationAcmeSesEventPublishingID = 946610
 	// IntegrationAcmeSesEventPublishingIngestKey is from fixtures/integrations.
 	IntegrationAcmeSesEventPublishingIngestKey = "omik_test_integrationacmeseseventpublishing"
 	// IntegrationAcmeSesEventPublishingName is from fixtures/integrations.
 	IntegrationAcmeSesEventPublishingName = "Amazon SES (event publishing)"
-	// IntegrationAcmeSesEventPublishingProvider is from fixtures/integrations.
-	IntegrationAcmeSesEventPublishingProvider = "generic"
 	// IntegrationAcmeSesEventPublishingRotatingID is from fixtures/integrations.
 	IntegrationAcmeSesEventPublishingRotatingID = 946611
 	// IntegrationAcmeSesEventPublishingRotatingIngestKey is from fixtures/integrations.
 	IntegrationAcmeSesEventPublishingRotatingIngestKey = "omik_test_integrationacmeseseventpublishingrotating"
 	// IntegrationAcmeSesEventPublishingRotatingName is from fixtures/integrations.
 	IntegrationAcmeSesEventPublishingRotatingName = "Amazon SES (event publishing, rotating)"
-	// IntegrationAcmeSesEventPublishingRotatingProvider is from fixtures/integrations.
-	IntegrationAcmeSesEventPublishingRotatingProvider = "generic"
 	// IntegrationAcmeSesID is from fixtures/integrations.
 	IntegrationAcmeSesID = 2
 	// IntegrationAcmeSesIngestKey is from fixtures/integrations.
@@ -10573,8 +10543,6 @@ const (
 	IntegrationAcmeSesLiveIngestKey = "omik_test_integrationacmeseslive"
 	// IntegrationAcmeSesLiveName is from fixtures/integrations.
 	IntegrationAcmeSesLiveName = "Amazon SES (live)"
-	// IntegrationAcmeSesLiveProvider is from fixtures/integrations.
-	IntegrationAcmeSesLiveProvider = "generic"
 	// IntegrationAcmeSesName is from fixtures/integrations.
 	IntegrationAcmeSesName = "Amazon SES (disabled)"
 	// IntegrationAcmeSesNoAdapterID is from fixtures/integrations.
@@ -10583,714 +10551,534 @@ const (
 	IntegrationAcmeSesNoAdapterIngestKey = "omik_test_integrationacmesesnoadapter"
 	// IntegrationAcmeSesNoAdapterName is from fixtures/integrations.
 	IntegrationAcmeSesNoAdapterName = "Amazon SES (names no Inbound adapter)"
-	// IntegrationAcmeSesNoAdapterProvider is from fixtures/integrations.
-	IntegrationAcmeSesNoAdapterProvider = "generic"
-	// IntegrationAcmeSesProvider is from fixtures/integrations.
-	IntegrationAcmeSesProvider = "generic"
 	// IntegrationAcmeSmsID is from fixtures/integrations.
 	IntegrationAcmeSmsID = 8
 	// IntegrationAcmeSmsIngestKey is from fixtures/integrations.
 	IntegrationAcmeSmsIngestKey = "omik_test_integrationacmesms"
 	// IntegrationAcmeSmsName is from fixtures/integrations.
 	IntegrationAcmeSmsName = "Acme Twilio"
-	// IntegrationAcmeSmsProvider is from fixtures/integrations.
-	IntegrationAcmeSmsProvider = "generic"
 	// IntegrationAcmeSmtpLoginID is from fixtures/integrations.
 	IntegrationAcmeSmtpLoginID = 7300
 	// IntegrationAcmeSmtpLoginIngestKey is from fixtures/integrations.
 	IntegrationAcmeSmtpLoginIngestKey = "omik_test_integrationacmesmtplogin"
 	// IntegrationAcmeSmtpLoginName is from fixtures/integrations.
 	IntegrationAcmeSmtpLoginName = "Relay with a login"
-	// IntegrationAcmeSmtpLoginProvider is from fixtures/integrations.
-	IntegrationAcmeSmtpLoginProvider = "generic"
 	// IntegrationAcmeTelegramID is from fixtures/integrations.
 	IntegrationAcmeTelegramID = 9
 	// IntegrationAcmeTelegramIngestKey is from fixtures/integrations.
 	IntegrationAcmeTelegramIngestKey = "omik_test_integrationacmetelegram"
 	// IntegrationAcmeTelegramName is from fixtures/integrations.
 	IntegrationAcmeTelegramName = "Acme bot"
-	// IntegrationAcmeTelegramProvider is from fixtures/integrations.
-	IntegrationAcmeTelegramProvider = "generic"
 	// IntegrationAllowanceDefaultID is from fixtures/integrations.
 	IntegrationAllowanceDefaultID = 946401
 	// IntegrationAllowanceDefaultIngestKey is from fixtures/integrations.
 	IntegrationAllowanceDefaultIngestKey = "omik_test_integrationallowancedefault"
 	// IntegrationAllowanceDefaultName is from fixtures/integrations.
 	IntegrationAllowanceDefaultName = "Allowance SMTP"
-	// IntegrationAllowanceDefaultProvider is from fixtures/integrations.
-	IntegrationAllowanceDefaultProvider = "generic"
 	// IntegrationAllowanceSesID is from fixtures/integrations.
 	IntegrationAllowanceSesID = 946402
 	// IntegrationAllowanceSesIngestKey is from fixtures/integrations.
 	IntegrationAllowanceSesIngestKey = "omik_test_integrationallowanceses"
 	// IntegrationAllowanceSesName is from fixtures/integrations.
 	IntegrationAllowanceSesName = "Allowance SES"
-	// IntegrationAllowanceSesProvider is from fixtures/integrations.
-	IntegrationAllowanceSesProvider = "generic"
 	// IntegrationArchivingDefaultID is from fixtures/integrations.
 	IntegrationArchivingDefaultID = 947951
 	// IntegrationArchivingDefaultIngestKey is from fixtures/integrations.
 	IntegrationArchivingDefaultIngestKey = "omik_test_integrationarchivingdefault"
 	// IntegrationArchivingDefaultName is from fixtures/integrations.
 	IntegrationArchivingDefaultName = "Archiving SMTP"
-	// IntegrationArchivingDefaultProvider is from fixtures/integrations.
-	IntegrationArchivingDefaultProvider = "generic"
 	// IntegrationBcCap100DefaultID is from fixtures/integrations.
 	IntegrationBcCap100DefaultID = 920480
 	// IntegrationBcCap100DefaultIngestKey is from fixtures/integrations.
 	IntegrationBcCap100DefaultIngestKey = "omik_test_integrationcap100default"
 	// IntegrationBcCap100DefaultName is from fixtures/integrations.
 	IntegrationBcCap100DefaultName = "BcCap100 SMTP"
-	// IntegrationBcCap100DefaultProvider is from fixtures/integrations.
-	IntegrationBcCap100DefaultProvider = "generic"
 	// IntegrationBcCap100Slow1ID is from fixtures/integrations.
 	IntegrationBcCap100Slow1ID = 920481
 	// IntegrationBcCap100Slow1IngestKey is from fixtures/integrations.
 	IntegrationBcCap100Slow1IngestKey = "omik_test_integrationcap100slow1"
 	// IntegrationBcCap100Slow1Name is from fixtures/integrations.
 	IntegrationBcCap100Slow1Name = "BcCap100 1 per second"
-	// IntegrationBcCap100Slow1Provider is from fixtures/integrations.
-	IntegrationBcCap100Slow1Provider = "generic"
 	// IntegrationBcCap1DefaultID is from fixtures/integrations.
 	IntegrationBcCap1DefaultID = 920400
 	// IntegrationBcCap1DefaultIngestKey is from fixtures/integrations.
 	IntegrationBcCap1DefaultIngestKey = "omik_test_integrationcap1default"
 	// IntegrationBcCap1DefaultName is from fixtures/integrations.
 	IntegrationBcCap1DefaultName = "BcCap1 SMTP"
-	// IntegrationBcCap1DefaultProvider is from fixtures/integrations.
-	IntegrationBcCap1DefaultProvider = "generic"
 	// IntegrationBcCap2DefaultID is from fixtures/integrations.
 	IntegrationBcCap2DefaultID = 920420
 	// IntegrationBcCap2DefaultIngestKey is from fixtures/integrations.
 	IntegrationBcCap2DefaultIngestKey = "omik_test_integrationcap2default"
 	// IntegrationBcCap2DefaultName is from fixtures/integrations.
 	IntegrationBcCap2DefaultName = "BcCap2 SMTP"
-	// IntegrationBcCap2DefaultProvider is from fixtures/integrations.
-	IntegrationBcCap2DefaultProvider = "generic"
 	// IntegrationBcCap2Slow1ID is from fixtures/integrations.
 	IntegrationBcCap2Slow1ID = 920421
 	// IntegrationBcCap2Slow1IngestKey is from fixtures/integrations.
 	IntegrationBcCap2Slow1IngestKey = "omik_test_integrationcap2slow1"
 	// IntegrationBcCap2Slow1Name is from fixtures/integrations.
 	IntegrationBcCap2Slow1Name = "BcCap2 1 per second"
-	// IntegrationBcCap2Slow1Provider is from fixtures/integrations.
-	IntegrationBcCap2Slow1Provider = "generic"
 	// IntegrationBcCap2SpentDefaultID is from fixtures/integrations.
 	IntegrationBcCap2SpentDefaultID = 920440
 	// IntegrationBcCap2SpentDefaultIngestKey is from fixtures/integrations.
 	IntegrationBcCap2SpentDefaultIngestKey = "omik_test_integrationbccap2spentdefault"
 	// IntegrationBcCap2SpentDefaultName is from fixtures/integrations.
 	IntegrationBcCap2SpentDefaultName = "BcCap2Spent SMTP"
-	// IntegrationBcCap2SpentDefaultProvider is from fixtures/integrations.
-	IntegrationBcCap2SpentDefaultProvider = "generic"
 	// IntegrationBcCap3DefaultID is from fixtures/integrations.
 	IntegrationBcCap3DefaultID = 920460
 	// IntegrationBcCap3DefaultIngestKey is from fixtures/integrations.
 	IntegrationBcCap3DefaultIngestKey = "omik_test_integrationcap3default"
 	// IntegrationBcCap3DefaultName is from fixtures/integrations.
 	IntegrationBcCap3DefaultName = "BcCap3 SMTP"
-	// IntegrationBcCap3DefaultProvider is from fixtures/integrations.
-	IntegrationBcCap3DefaultProvider = "generic"
 	// IntegrationBcPacerDefaultID is from fixtures/integrations.
 	IntegrationBcPacerDefaultID = 920300
 	// IntegrationBcPacerDefaultIngestKey is from fixtures/integrations.
 	IntegrationBcPacerDefaultIngestKey = "omik_test_integrationbcpacerdefault"
 	// IntegrationBcPacerDefaultName is from fixtures/integrations.
 	IntegrationBcPacerDefaultName = "BcPacer SMTP"
-	// IntegrationBcPacerDefaultProvider is from fixtures/integrations.
-	IntegrationBcPacerDefaultProvider = "generic"
 	// IntegrationBcRelayCeilBothID is from fixtures/integrations.
 	IntegrationBcRelayCeilBothID = 920009
 	// IntegrationBcRelayCeilBothIngestKey is from fixtures/integrations.
 	IntegrationBcRelayCeilBothIngestKey = "omik_test_integrationbcrelayceilboth"
 	// IntegrationBcRelayCeilBothName is from fixtures/integrations.
 	IntegrationBcRelayCeilBothName = "BcRelay 10 per second, 1 by the provider"
-	// IntegrationBcRelayCeilBothProvider is from fixtures/integrations.
-	IntegrationBcRelayCeilBothProvider = "generic"
 	// IntegrationBcRelayCeilProviderID is from fixtures/integrations.
 	IntegrationBcRelayCeilProviderID = 920008
 	// IntegrationBcRelayCeilProviderIngestKey is from fixtures/integrations.
 	IntegrationBcRelayCeilProviderIngestKey = "omik_test_integrationbcrelayceilprovider"
 	// IntegrationBcRelayCeilProviderName is from fixtures/integrations.
 	IntegrationBcRelayCeilProviderName = "BcRelay provider ceiling 4"
-	// IntegrationBcRelayCeilProviderProvider is from fixtures/integrations.
-	IntegrationBcRelayCeilProviderProvider = "generic"
 	// IntegrationBcRelayDailyID is from fixtures/integrations.
 	IntegrationBcRelayDailyID = 920006
 	// IntegrationBcRelayDailyIngestKey is from fixtures/integrations.
 	IntegrationBcRelayDailyIngestKey = "omik_test_integrationbcrelaydaily"
 	// IntegrationBcRelayDailyName is from fixtures/integrations.
 	IntegrationBcRelayDailyName = "BcRelay 86400 per day"
-	// IntegrationBcRelayDailyProvider is from fixtures/integrations.
-	IntegrationBcRelayDailyProvider = "generic"
 	// IntegrationBcRelayDefaultID is from fixtures/integrations.
 	IntegrationBcRelayDefaultID = 920000
 	// IntegrationBcRelayDefaultIngestKey is from fixtures/integrations.
 	IntegrationBcRelayDefaultIngestKey = "omik_test_integrationbcrelaydefault"
 	// IntegrationBcRelayDefaultName is from fixtures/integrations.
 	IntegrationBcRelayDefaultName = "BcRelay SMTP"
-	// IntegrationBcRelayDefaultProvider is from fixtures/integrations.
-	IntegrationBcRelayDefaultProvider = "generic"
 	// IntegrationBcRelayFastID is from fixtures/integrations.
 	IntegrationBcRelayFastID = 920007
 	// IntegrationBcRelayFastIngestKey is from fixtures/integrations.
 	IntegrationBcRelayFastIngestKey = "omik_test_integrationbcrelayfast"
 	// IntegrationBcRelayFastName is from fixtures/integrations.
 	IntegrationBcRelayFastName = "BcRelay 100 per second, 4 by the provider"
-	// IntegrationBcRelayFastProvider is from fixtures/integrations.
-	IntegrationBcRelayFastProvider = "generic"
 	// IntegrationBcRelayLoweredID is from fixtures/integrations.
 	IntegrationBcRelayLoweredID = 1100000
 	// IntegrationBcRelayLoweredIngestKey is from fixtures/integrations.
 	IntegrationBcRelayLoweredIngestKey = "omik_test_integrationbcrelaylowered"
 	// IntegrationBcRelayLoweredName is from fixtures/integrations.
 	IntegrationBcRelayLoweredName = "BcRelay lowered to 1 per second"
-	// IntegrationBcRelayLoweredProvider is from fixtures/integrations.
-	IntegrationBcRelayLoweredProvider = "generic"
 	// IntegrationBcRelayMailgunID is from fixtures/integrations.
 	IntegrationBcRelayMailgunID = 920001
 	// IntegrationBcRelayMailgunIngestKey is from fixtures/integrations.
 	IntegrationBcRelayMailgunIngestKey = "omik_test_integrationbcrelaymailgun"
 	// IntegrationBcRelayMailgunName is from fixtures/integrations.
 	IntegrationBcRelayMailgunName = "Mailgun bcrelay"
-	// IntegrationBcRelayMailgunProvider is from fixtures/integrations.
-	IntegrationBcRelayMailgunProvider = "generic"
 	// IntegrationBcRelayOffID is from fixtures/integrations.
 	IntegrationBcRelayOffID = 920002
 	// IntegrationBcRelayOffIngestKey is from fixtures/integrations.
 	IntegrationBcRelayOffIngestKey = "omik_test_integrationbcrelayoff"
 	// IntegrationBcRelayOffName is from fixtures/integrations.
 	IntegrationBcRelayOffName = "Stopped bcrelay"
-	// IntegrationBcRelayOffProvider is from fixtures/integrations.
-	IntegrationBcRelayOffProvider = "generic"
 	// IntegrationBcRelayRate1000ID is from fixtures/integrations.
 	IntegrationBcRelayRate1000ID = 938103
 	// IntegrationBcRelayRate1000IngestKey is from fixtures/integrations.
 	IntegrationBcRelayRate1000IngestKey = "omik_test_integrationbcrelayrate1000"
 	// IntegrationBcRelayRate1000Name is from fixtures/integrations.
 	IntegrationBcRelayRate1000Name = "BcRelay 1000 per second"
-	// IntegrationBcRelayRate1000Provider is from fixtures/integrations.
-	IntegrationBcRelayRate1000Provider = "generic"
 	// IntegrationBcRelayRate13ID is from fixtures/integrations.
 	IntegrationBcRelayRate13ID = 933561
 	// IntegrationBcRelayRate13IngestKey is from fixtures/integrations.
 	IntegrationBcRelayRate13IngestKey = "omik_test_integrationbcrelayrate13"
 	// IntegrationBcRelayRate13Name is from fixtures/integrations.
 	IntegrationBcRelayRate13Name = "BcRelay 13 per second"
-	// IntegrationBcRelayRate13Provider is from fixtures/integrations.
-	IntegrationBcRelayRate13Provider = "generic"
 	// IntegrationBcRelayRate250ID is from fixtures/integrations.
 	IntegrationBcRelayRate250ID = 933563
 	// IntegrationBcRelayRate250IngestKey is from fixtures/integrations.
 	IntegrationBcRelayRate250IngestKey = "omik_test_integrationbcrelayrate250"
 	// IntegrationBcRelayRate250Name is from fixtures/integrations.
 	IntegrationBcRelayRate250Name = "BcRelay 250 per second"
-	// IntegrationBcRelayRate250Provider is from fixtures/integrations.
-	IntegrationBcRelayRate250Provider = "generic"
 	// IntegrationBcRelayRate3ID is from fixtures/integrations.
 	IntegrationBcRelayRate3ID = 938101
 	// IntegrationBcRelayRate3IngestKey is from fixtures/integrations.
 	IntegrationBcRelayRate3IngestKey = "omik_test_integrationbcrelayrate3"
 	// IntegrationBcRelayRate3Name is from fixtures/integrations.
 	IntegrationBcRelayRate3Name = "BcRelay 3 per second"
-	// IntegrationBcRelayRate3Provider is from fixtures/integrations.
-	IntegrationBcRelayRate3Provider = "generic"
 	// IntegrationBcRelayRate6ID is from fixtures/integrations.
 	IntegrationBcRelayRate6ID = 933560
 	// IntegrationBcRelayRate6IngestKey is from fixtures/integrations.
 	IntegrationBcRelayRate6IngestKey = "omik_test_integrationbcrelayrate6"
 	// IntegrationBcRelayRate6Name is from fixtures/integrations.
 	IntegrationBcRelayRate6Name = "BcRelay 6 per second"
-	// IntegrationBcRelayRate6Provider is from fixtures/integrations.
-	IntegrationBcRelayRate6Provider = "generic"
 	// IntegrationBcRelayRate7ID is from fixtures/integrations.
 	IntegrationBcRelayRate7ID = 938102
 	// IntegrationBcRelayRate7IngestKey is from fixtures/integrations.
 	IntegrationBcRelayRate7IngestKey = "omik_test_integrationbcrelayrate7"
 	// IntegrationBcRelayRate7Name is from fixtures/integrations.
 	IntegrationBcRelayRate7Name = "BcRelay 7 per second"
-	// IntegrationBcRelayRate7Provider is from fixtures/integrations.
-	IntegrationBcRelayRate7Provider = "generic"
 	// IntegrationBcRelayRate999ID is from fixtures/integrations.
 	IntegrationBcRelayRate999ID = 933564
 	// IntegrationBcRelayRate999IngestKey is from fixtures/integrations.
 	IntegrationBcRelayRate999IngestKey = "omik_test_integrationbcrelayrate999"
 	// IntegrationBcRelayRate999Name is from fixtures/integrations.
 	IntegrationBcRelayRate999Name = "BcRelay 999 per second"
-	// IntegrationBcRelayRate999Provider is from fixtures/integrations.
-	IntegrationBcRelayRate999Provider = "generic"
 	// IntegrationBcRelayRate99ID is from fixtures/integrations.
 	IntegrationBcRelayRate99ID = 933562
 	// IntegrationBcRelayRate99IngestKey is from fixtures/integrations.
 	IntegrationBcRelayRate99IngestKey = "omik_test_integrationbcrelayrate99"
 	// IntegrationBcRelayRate99Name is from fixtures/integrations.
 	IntegrationBcRelayRate99Name = "BcRelay 99 per second"
-	// IntegrationBcRelayRate99Provider is from fixtures/integrations.
-	IntegrationBcRelayRate99Provider = "generic"
 	// IntegrationBcRelaySlow1ID is from fixtures/integrations.
 	IntegrationBcRelaySlow1ID = 920003
 	// IntegrationBcRelaySlow1IngestKey is from fixtures/integrations.
 	IntegrationBcRelaySlow1IngestKey = "omik_test_integrationbcrelayslow1"
 	// IntegrationBcRelaySlow1Name is from fixtures/integrations.
 	IntegrationBcRelaySlow1Name = "BcRelay 1 per second"
-	// IntegrationBcRelaySlow1Provider is from fixtures/integrations.
-	IntegrationBcRelaySlow1Provider = "generic"
 	// IntegrationBcRelaySlow2ID is from fixtures/integrations.
 	IntegrationBcRelaySlow2ID = 920004
 	// IntegrationBcRelaySlow2IngestKey is from fixtures/integrations.
 	IntegrationBcRelaySlow2IngestKey = "omik_test_integrationbcrelayslow2"
 	// IntegrationBcRelaySlow2Name is from fixtures/integrations.
 	IntegrationBcRelaySlow2Name = "BcRelay 2 per second"
-	// IntegrationBcRelaySlow2Provider is from fixtures/integrations.
-	IntegrationBcRelaySlow2Provider = "generic"
 	// IntegrationBcRelaySlow40ID is from fixtures/integrations.
 	IntegrationBcRelaySlow40ID = 920005
 	// IntegrationBcRelaySlow40IngestKey is from fixtures/integrations.
 	IntegrationBcRelaySlow40IngestKey = "omik_test_integrationbcrelayslow40"
 	// IntegrationBcRelaySlow40Name is from fixtures/integrations.
 	IntegrationBcRelaySlow40Name = "BcRelay 40 per second"
-	// IntegrationBcRelaySlow40Provider is from fixtures/integrations.
-	IntegrationBcRelaySlow40Provider = "generic"
 	// IntegrationBcThrottleDefaultID is from fixtures/integrations.
 	IntegrationBcThrottleDefaultID = 920200
 	// IntegrationBcThrottleDefaultIngestKey is from fixtures/integrations.
 	IntegrationBcThrottleDefaultIngestKey = "omik_test_integrationbcthrottledefault"
 	// IntegrationBcThrottleDefaultName is from fixtures/integrations.
 	IntegrationBcThrottleDefaultName = "BcThrottle SMTP"
-	// IntegrationBcThrottleDefaultProvider is from fixtures/integrations.
-	IntegrationBcThrottleDefaultProvider = "generic"
 	// IntegrationBcThrottleSpentID is from fixtures/integrations.
 	IntegrationBcThrottleSpentID = 995060
 	// IntegrationBcThrottleSpentIngestKey is from fixtures/integrations.
 	IntegrationBcThrottleSpentIngestKey = "omik_test_integrationbcthrottlespent"
 	// IntegrationBcThrottleSpentName is from fixtures/integrations.
 	IntegrationBcThrottleSpentName = "BcThrottle spent SMTP"
-	// IntegrationBcThrottleSpentProvider is from fixtures/integrations.
-	IntegrationBcThrottleSpentProvider = "generic"
 	// IntegrationBcTopicDefaultID is from fixtures/integrations.
 	IntegrationBcTopicDefaultID = 971000
 	// IntegrationBcTopicDefaultIngestKey is from fixtures/integrations.
 	IntegrationBcTopicDefaultIngestKey = "omik_test_integrationbctopicdefault"
 	// IntegrationBcTopicDefaultName is from fixtures/integrations.
 	IntegrationBcTopicDefaultName = "BcTopic SMTP"
-	// IntegrationBcTopicDefaultProvider is from fixtures/integrations.
-	IntegrationBcTopicDefaultProvider = "generic"
 	// IntegrationBcZonedCapDefaultID is from fixtures/integrations.
 	IntegrationBcZonedCapDefaultID = 920730
 	// IntegrationBcZonedCapDefaultIngestKey is from fixtures/integrations.
 	IntegrationBcZonedCapDefaultIngestKey = "omik_test_integrationbczonedcapdefault"
 	// IntegrationBcZonedCapDefaultName is from fixtures/integrations.
 	IntegrationBcZonedCapDefaultName = "BcZonedCap SMTP Default"
-	// IntegrationBcZonedCapDefaultProvider is from fixtures/integrations.
-	IntegrationBcZonedCapDefaultProvider = "generic"
 	// IntegrationBcZonedDefaultID is from fixtures/integrations.
 	IntegrationBcZonedDefaultID = 920700
 	// IntegrationBcZonedDefaultIngestKey is from fixtures/integrations.
 	IntegrationBcZonedDefaultIngestKey = "omik_test_integrationbczoneddefault"
 	// IntegrationBcZonedDefaultName is from fixtures/integrations.
 	IntegrationBcZonedDefaultName = "BcZoned SMTP Default"
-	// IntegrationBcZonedDefaultProvider is from fixtures/integrations.
-	IntegrationBcZonedDefaultProvider = "generic"
 	// IntegrationBcZonedSlowID is from fixtures/integrations.
 	IntegrationBcZonedSlowID = 920701
 	// IntegrationBcZonedSlowIngestKey is from fixtures/integrations.
 	IntegrationBcZonedSlowIngestKey = "omik_test_integrationbczonedslow"
 	// IntegrationBcZonedSlowName is from fixtures/integrations.
 	IntegrationBcZonedSlowName = "BcZoned SMTP Slow"
-	// IntegrationBcZonedSlowProvider is from fixtures/integrations.
-	IntegrationBcZonedSlowProvider = "generic"
 	// IntegrationBenchedBotID is from fixtures/integrations.
 	IntegrationBenchedBotID = 980081
 	// IntegrationBenchedBotIngestKey is from fixtures/integrations.
 	IntegrationBenchedBotIngestKey = "omik_test_integrationbenchedbot"
 	// IntegrationBenchedBotName is from fixtures/integrations.
 	IntegrationBenchedBotName = "Benched bot"
-	// IntegrationBenchedBotProvider is from fixtures/integrations.
-	IntegrationBenchedBotProvider = "generic"
 	// IntegrationBenchedDisabledBotID is from fixtures/integrations.
 	IntegrationBenchedDisabledBotID = 980080
 	// IntegrationBenchedDisabledBotIngestKey is from fixtures/integrations.
 	IntegrationBenchedDisabledBotIngestKey = "omik_test_integrationbencheddisabledbot"
 	// IntegrationBenchedDisabledBotName is from fixtures/integrations.
 	IntegrationBenchedDisabledBotName = "Benched disabled bot"
-	// IntegrationBenchedDisabledBotProvider is from fixtures/integrations.
-	IntegrationBenchedDisabledBotProvider = "generic"
 	// IntegrationBouncedDefaultID is from fixtures/integrations.
 	IntegrationBouncedDefaultID = 903500
 	// IntegrationBouncedDefaultIngestKey is from fixtures/integrations.
 	IntegrationBouncedDefaultIngestKey = "omik_test_integrationbounceddefault"
 	// IntegrationBouncedDefaultName is from fixtures/integrations.
 	IntegrationBouncedDefaultName = "Bounced SES"
-	// IntegrationBouncedDefaultProvider is from fixtures/integrations.
-	IntegrationBouncedDefaultProvider = "generic"
 	// IntegrationBygoneSesID is from fixtures/integrations.
 	IntegrationBygoneSesID = 950043
 	// IntegrationBygoneSesIngestKey is from fixtures/integrations.
 	IntegrationBygoneSesIngestKey = "omik_test_integrationbygoneses"
 	// IntegrationBygoneSesName is from fixtures/integrations.
 	IntegrationBygoneSesName = "Amazon SES (deleted)"
-	// IntegrationBygoneSesProvider is from fixtures/integrations.
-	IntegrationBygoneSesProvider = "generic"
 	// IntegrationCapEmail1ID is from fixtures/integrations.
 	IntegrationCapEmail1ID = 998000
 	// IntegrationCapEmail1IngestKey is from fixtures/integrations.
 	IntegrationCapEmail1IngestKey = "omik_test_integrationcapemail1"
 	// IntegrationCapEmail1Name is from fixtures/integrations.
 	IntegrationCapEmail1Name = "Relay"
-	// IntegrationCapEmail1Provider is from fixtures/integrations.
-	IntegrationCapEmail1Provider = "generic"
 	// IntegrationCapEmail3ID is from fixtures/integrations.
 	IntegrationCapEmail3ID = 998010
 	// IntegrationCapEmail3IngestKey is from fixtures/integrations.
 	IntegrationCapEmail3IngestKey = "omik_test_integrationcapemail3"
 	// IntegrationCapEmail3Name is from fixtures/integrations.
 	IntegrationCapEmail3Name = "Relay"
-	// IntegrationCapEmail3Provider is from fixtures/integrations.
-	IntegrationCapEmail3Provider = "generic"
 	// IntegrationCappedDefaultID is from fixtures/integrations.
 	IntegrationCappedDefaultID = 910200
 	// IntegrationCappedDefaultIngestKey is from fixtures/integrations.
 	IntegrationCappedDefaultIngestKey = "omik_test_integrationcappeddefault"
 	// IntegrationCappedDefaultName is from fixtures/integrations.
 	IntegrationCappedDefaultName = "Capped SMTP Default"
-	// IntegrationCappedDefaultProvider is from fixtures/integrations.
-	IntegrationCappedDefaultProvider = "generic"
 	// IntegrationCartwheelBareSmsID is from fixtures/integrations.
 	IntegrationCartwheelBareSmsID = 996101
 	// IntegrationCartwheelBareSmsIngestKey is from fixtures/integrations.
 	IntegrationCartwheelBareSmsIngestKey = "omik_test_cartwheelbaresms"
 	// IntegrationCartwheelBareSmsName is from fixtures/integrations.
 	IntegrationCartwheelBareSmsName = "CartwheelBare Twilio"
-	// IntegrationCartwheelBareSmsProvider is from fixtures/integrations.
-	IntegrationCartwheelBareSmsProvider = "twilio"
 	// IntegrationCartwheelSmsID is from fixtures/integrations.
 	IntegrationCartwheelSmsID = 996100
 	// IntegrationCartwheelSmsIngestKey is from fixtures/integrations.
 	IntegrationCartwheelSmsIngestKey = "omik_test_cartwheelsms"
 	// IntegrationCartwheelSmsName is from fixtures/integrations.
 	IntegrationCartwheelSmsName = "Cartwheel Twilio"
-	// IntegrationCartwheelSmsProvider is from fixtures/integrations.
-	IntegrationCartwheelSmsProvider = "twilio"
 	// IntegrationCeilingDefaultID is from fixtures/integrations.
 	IntegrationCeilingDefaultID = 946100
 	// IntegrationCeilingDefaultIngestKey is from fixtures/integrations.
 	IntegrationCeilingDefaultIngestKey = "omik_test_integrationceilingdefault"
 	// IntegrationCeilingDefaultName is from fixtures/integrations.
 	IntegrationCeilingDefaultName = "Ceiling SMTP"
-	// IntegrationCeilingDefaultProvider is from fixtures/integrations.
-	IntegrationCeilingDefaultProvider = "generic"
 	// IntegrationChatsTelegramID is from fixtures/integrations.
 	IntegrationChatsTelegramID = 950012
 	// IntegrationChatsTelegramIngestKey is from fixtures/integrations.
 	IntegrationChatsTelegramIngestKey = "omik_test_integrationchatstelegram"
 	// IntegrationChatsTelegramName is from fixtures/integrations.
 	IntegrationChatsTelegramName = "Chats bot"
-	// IntegrationChatsTelegramProvider is from fixtures/integrations.
-	IntegrationChatsTelegramProvider = "generic"
 	// IntegrationControlledDefaultID is from fixtures/integrations.
 	IntegrationControlledDefaultID = 904100
 	// IntegrationControlledDefaultIngestKey is from fixtures/integrations.
 	IntegrationControlledDefaultIngestKey = "omik_test_integrationcontrolleddefault"
 	// IntegrationControlledDefaultName is from fixtures/integrations.
 	IntegrationControlledDefaultName = "Controlled SMTP"
-	// IntegrationControlledDefaultProvider is from fixtures/integrations.
-	IntegrationControlledDefaultProvider = "generic"
 	// IntegrationControlledTelegramID is from fixtures/integrations.
 	IntegrationControlledTelegramID = 904101
 	// IntegrationControlledTelegramIngestKey is from fixtures/integrations.
 	IntegrationControlledTelegramIngestKey = "omik_test_integrationcontrolledtelegram"
 	// IntegrationControlledTelegramName is from fixtures/integrations.
 	IntegrationControlledTelegramName = "Controlled bot"
-	// IntegrationControlledTelegramProvider is from fixtures/integrations.
-	IntegrationControlledTelegramProvider = "generic"
 	// IntegrationCrackedDefaultID is from fixtures/integrations.
 	IntegrationCrackedDefaultID = 947100
 	// IntegrationCrackedDefaultIngestKey is from fixtures/integrations.
 	IntegrationCrackedDefaultIngestKey = "omik_test_integrationcrackeddefault"
 	// IntegrationCrackedDefaultName is from fixtures/integrations.
 	IntegrationCrackedDefaultName = "Cracked SMTP"
-	// IntegrationCrackedDefaultProvider is from fixtures/integrations.
-	IntegrationCrackedDefaultProvider = "generic"
 	// IntegrationDeclaredComplaintThenDeliveryID is from fixtures/integrations.
 	IntegrationDeclaredComplaintThenDeliveryID = 1070009
 	// IntegrationDeclaredComplaintThenDeliveryIngestKey is from fixtures/integrations.
 	IntegrationDeclaredComplaintThenDeliveryIngestKey = "omik_test_integrationdeclaredcomplaintthendelivery"
 	// IntegrationDeclaredComplaintThenDeliveryName is from fixtures/integrations.
 	IntegrationDeclaredComplaintThenDeliveryName = "DeclaredComplaintThenDelivery"
-	// IntegrationDeclaredComplaintThenDeliveryProvider is from fixtures/integrations.
-	IntegrationDeclaredComplaintThenDeliveryProvider = "generic"
 	// IntegrationDeclaredComplaintsID is from fixtures/integrations.
 	IntegrationDeclaredComplaintsID = 1070006
 	// IntegrationDeclaredComplaintsIngestKey is from fixtures/integrations.
 	IntegrationDeclaredComplaintsIngestKey = "omik_test_integrationdeclaredcomplaints"
 	// IntegrationDeclaredComplaintsName is from fixtures/integrations.
 	IntegrationDeclaredComplaintsName = "DeclaredComplaints"
-	// IntegrationDeclaredComplaintsProvider is from fixtures/integrations.
-	IntegrationDeclaredComplaintsProvider = "generic"
 	// IntegrationDeclaredDeliveriesID is from fixtures/integrations.
 	IntegrationDeclaredDeliveriesID = 1070007
 	// IntegrationDeclaredDeliveriesIngestKey is from fixtures/integrations.
 	IntegrationDeclaredDeliveriesIngestKey = "omik_test_integrationdeclareddeliveries"
 	// IntegrationDeclaredDeliveriesName is from fixtures/integrations.
 	IntegrationDeclaredDeliveriesName = "DeclaredDeliveries"
-	// IntegrationDeclaredDeliveriesProvider is from fixtures/integrations.
-	IntegrationDeclaredDeliveriesProvider = "generic"
 	// IntegrationDeclaredDeliveryThenComplaintID is from fixtures/integrations.
 	IntegrationDeclaredDeliveryThenComplaintID = 1070008
 	// IntegrationDeclaredDeliveryThenComplaintIngestKey is from fixtures/integrations.
 	IntegrationDeclaredDeliveryThenComplaintIngestKey = "omik_test_integrationdeclareddeliverythencomplaint"
 	// IntegrationDeclaredDeliveryThenComplaintName is from fixtures/integrations.
 	IntegrationDeclaredDeliveryThenComplaintName = "DeclaredDeliveryThenComplaint"
-	// IntegrationDeclaredDeliveryThenComplaintProvider is from fixtures/integrations.
-	IntegrationDeclaredDeliveryThenComplaintProvider = "generic"
 	// IntegrationDeclaredDisabledID is from fixtures/integrations.
 	IntegrationDeclaredDisabledID = 1070011
 	// IntegrationDeclaredDisabledIngestKey is from fixtures/integrations.
 	IntegrationDeclaredDisabledIngestKey = "omik_test_integrationdeclareddisabled"
 	// IntegrationDeclaredDisabledName is from fixtures/integrations.
 	IntegrationDeclaredDisabledName = "DeclaredDisabled"
-	// IntegrationDeclaredDisabledProvider is from fixtures/integrations.
-	IntegrationDeclaredDisabledProvider = "generic"
 	// IntegrationDeclaredNoneID is from fixtures/integrations.
 	IntegrationDeclaredNoneID = 1070005
 	// IntegrationDeclaredNoneIngestKey is from fixtures/integrations.
 	IntegrationDeclaredNoneIngestKey = "omik_test_integrationdeclarednone"
 	// IntegrationDeclaredNoneName is from fixtures/integrations.
 	IntegrationDeclaredNoneName = "DeclaredNone"
-	// IntegrationDeclaredNoneProvider is from fixtures/integrations.
-	IntegrationDeclaredNoneProvider = "generic"
 	// IntegrationDeclaredSMSID is from fixtures/integrations.
 	IntegrationDeclaredSMSID = 1070012
 	// IntegrationDeclaredSMSIngestKey is from fixtures/integrations.
 	IntegrationDeclaredSMSIngestKey = "omik_test_integrationdeclaredsms"
 	// IntegrationDeclaredSMSName is from fixtures/integrations.
 	IntegrationDeclaredSMSName = "Declared Twilio"
-	// IntegrationDeclaredSMSProvider is from fixtures/integrations.
-	IntegrationDeclaredSMSProvider = "generic"
 	// IntegrationDispatchDefaultID is from fixtures/integrations.
 	IntegrationDispatchDefaultID = 903100
 	// IntegrationDispatchDefaultIngestKey is from fixtures/integrations.
 	IntegrationDispatchDefaultIngestKey = "omik_test_integrationdispatchdefault"
 	// IntegrationDispatchDefaultName is from fixtures/integrations.
 	IntegrationDispatchDefaultName = "Dispatch SMTP"
-	// IntegrationDispatchDefaultProvider is from fixtures/integrations.
-	IntegrationDispatchDefaultProvider = "generic"
 	// IntegrationDispatchMailgunID is from fixtures/integrations.
 	IntegrationDispatchMailgunID = 903101
 	// IntegrationDispatchMailgunIngestKey is from fixtures/integrations.
 	IntegrationDispatchMailgunIngestKey = "omik_test_integrationdispatchmailgun"
 	// IntegrationDispatchMailgunName is from fixtures/integrations.
 	IntegrationDispatchMailgunName = "Mailgun relay"
-	// IntegrationDispatchMailgunProvider is from fixtures/integrations.
-	IntegrationDispatchMailgunProvider = "generic"
 	// IntegrationDispatchSesID is from fixtures/integrations.
 	IntegrationDispatchSesID = 903102
 	// IntegrationDispatchSesIngestKey is from fixtures/integrations.
 	IntegrationDispatchSesIngestKey = "omik_test_integrationdispatchses"
 	// IntegrationDispatchSesName is from fixtures/integrations.
 	IntegrationDispatchSesName = "Amazon SES (disabled)"
-	// IntegrationDispatchSesProvider is from fixtures/integrations.
-	IntegrationDispatchSesProvider = "generic"
 	// IntegrationDmSuspendedID is from fixtures/integrations.
 	IntegrationDmSuspendedID = 955200
 	// IntegrationDmSuspendedIngestKey is from fixtures/integrations.
 	IntegrationDmSuspendedIngestKey = "omik_test_integrationdmsuspended"
 	// IntegrationDmSuspendedName is from fixtures/integrations.
 	IntegrationDmSuspendedName = "Relay"
-	// IntegrationDmSuspendedProvider is from fixtures/integrations.
-	IntegrationDmSuspendedProvider = "generic"
 	// IntegrationDmTexterSmsDay1ID is from fixtures/integrations.
 	IntegrationDmTexterSmsDay1ID = 950081
 	// IntegrationDmTexterSmsDay1IngestKey is from fixtures/integrations.
 	IntegrationDmTexterSmsDay1IngestKey = "omik_test_integrationdmtexterday1"
 	// IntegrationDmTexterSmsDay1Name is from fixtures/integrations.
 	IntegrationDmTexterSmsDay1Name = "DmTexter Twilio, one text a day"
-	// IntegrationDmTexterSmsDay1Provider is from fixtures/integrations.
-	IntegrationDmTexterSmsDay1Provider = "generic"
 	// IntegrationDmTexterSmsID is from fixtures/integrations.
 	IntegrationDmTexterSmsID = 955100
 	// IntegrationDmTexterSmsIngestKey is from fixtures/integrations.
 	IntegrationDmTexterSmsIngestKey = "omik_test_integrationdmtextersms"
 	// IntegrationDmTexterSmsName is from fixtures/integrations.
 	IntegrationDmTexterSmsName = "DmTexter Twilio"
-	// IntegrationDmTexterSmsProvider is from fixtures/integrations.
-	IntegrationDmTexterSmsProvider = "generic"
 	// IntegrationDomCap1Day2ID is from fixtures/integrations.
 	IntegrationDomCap1Day2ID = 950064
 	// IntegrationDomCap1Day2IngestKey is from fixtures/integrations.
 	IntegrationDomCap1Day2IngestKey = "omik_test_integrationdomcap1day2"
 	// IntegrationDomCap1Day2Name is from fixtures/integrations.
 	IntegrationDomCap1Day2Name = "Relay"
-	// IntegrationDomCap1Day2Provider is from fixtures/integrations.
-	IntegrationDomCap1Day2Provider = "generic"
 	// IntegrationDomCap1ID is from fixtures/integrations.
 	IntegrationDomCap1ID = 950062
 	// IntegrationDomCap1IngestKey is from fixtures/integrations.
 	IntegrationDomCap1IngestKey = "omik_test_integrationdomcap1"
 	// IntegrationDomCap1Name is from fixtures/integrations.
 	IntegrationDomCap1Name = "Relay"
-	// IntegrationDomCap1Provider is from fixtures/integrations.
-	IntegrationDomCap1Provider = "generic"
 	// IntegrationDomCap1SmsID is from fixtures/integrations.
 	IntegrationDomCap1SmsID = 950080
 	// IntegrationDomCap1SmsIngestKey is from fixtures/integrations.
 	IntegrationDomCap1SmsIngestKey = "omik_test_integrationdomcap1sms"
 	// IntegrationDomCap1SmsName is from fixtures/integrations.
 	IntegrationDomCap1SmsName = "Twilio"
-	// IntegrationDomCap1SmsProvider is from fixtures/integrations.
-	IntegrationDomCap1SmsProvider = "generic"
 	// IntegrationDomCap2ID is from fixtures/integrations.
 	IntegrationDomCap2ID = 950063
 	// IntegrationDomCap2IngestKey is from fixtures/integrations.
 	IntegrationDomCap2IngestKey = "omik_test_integrationdomcap2"
 	// IntegrationDomCap2Name is from fixtures/integrations.
 	IntegrationDomCap2Name = "Relay"
-	// IntegrationDomCap2Provider is from fixtures/integrations.
-	IntegrationDomCap2Provider = "generic"
 	// IntegrationDomCap2Sec1ID is from fixtures/integrations.
 	IntegrationDomCap2Sec1ID = 950065
 	// IntegrationDomCap2Sec1IngestKey is from fixtures/integrations.
 	IntegrationDomCap2Sec1IngestKey = "omik_test_integrationdomcap2sec1"
 	// IntegrationDomCap2Sec1Name is from fixtures/integrations.
 	IntegrationDomCap2Sec1Name = "Relay"
-	// IntegrationDomCap2Sec1Provider is from fixtures/integrations.
-	IntegrationDomCap2Sec1Provider = "generic"
 	// IntegrationDomInboxCapID is from fixtures/integrations.
 	IntegrationDomInboxCapID = 950067
 	// IntegrationDomInboxCapIngestKey is from fixtures/integrations.
 	IntegrationDomInboxCapIngestKey = "omik_test_integrationdominboxcap"
 	// IntegrationDomInboxCapName is from fixtures/integrations.
 	IntegrationDomInboxCapName = "Relay"
-	// IntegrationDomInboxCapProvider is from fixtures/integrations.
-	IntegrationDomInboxCapProvider = "generic"
 	// IntegrationDomInboxLimitID is from fixtures/integrations.
 	IntegrationDomInboxLimitID = 950068
 	// IntegrationDomInboxLimitIngestKey is from fixtures/integrations.
 	IntegrationDomInboxLimitIngestKey = "omik_test_integrationdominboxlimit"
 	// IntegrationDomInboxLimitName is from fixtures/integrations.
 	IntegrationDomInboxLimitName = "Relay"
-	// IntegrationDomInboxLimitProvider is from fixtures/integrations.
-	IntegrationDomInboxLimitProvider = "generic"
 	// IntegrationDomNoCapID is from fixtures/integrations.
 	IntegrationDomNoCapID = 950066
 	// IntegrationDomNoCapIngestKey is from fixtures/integrations.
 	IntegrationDomNoCapIngestKey = "omik_test_integrationdomnocap"
 	// IntegrationDomNoCapName is from fixtures/integrations.
 	IntegrationDomNoCapName = "Relay"
-	// IntegrationDomNoCapProvider is from fixtures/integrations.
-	IntegrationDomNoCapProvider = "generic"
 	// IntegrationDomOptinDefaultID is from fixtures/integrations.
 	IntegrationDomOptinDefaultID = 950060
 	// IntegrationDomOptinDefaultIngestKey is from fixtures/integrations.
 	IntegrationDomOptinDefaultIngestKey = "omik_test_integrationdomoptin"
 	// IntegrationDomOptinDefaultName is from fixtures/integrations.
 	IntegrationDomOptinDefaultName = "Relay"
-	// IntegrationDomOptinDefaultProvider is from fixtures/integrations.
-	IntegrationDomOptinDefaultProvider = "generic"
 	// IntegrationDomRouteID is from fixtures/integrations.
 	IntegrationDomRouteID = 950069
 	// IntegrationDomRouteIngestKey is from fixtures/integrations.
 	IntegrationDomRouteIngestKey = "omik_test_integrationdomroute"
 	// IntegrationDomRouteName is from fixtures/integrations.
 	IntegrationDomRouteName = "Relay"
-	// IntegrationDomRouteProvider is from fixtures/integrations.
-	IntegrationDomRouteProvider = "generic"
 	// IntegrationDomTelegramBotID is from fixtures/integrations.
 	IntegrationDomTelegramBotID = 950103
 	// IntegrationDomTelegramBotIngestKey is from fixtures/integrations.
 	IntegrationDomTelegramBotIngestKey = "omik_test_integrationdomtelegrambot"
 	// IntegrationDomTelegramBotName is from fixtures/integrations.
 	IntegrationDomTelegramBotName = "Bot"
-	// IntegrationDomTelegramBotProvider is from fixtures/integrations.
-	IntegrationDomTelegramBotProvider = "generic"
 	// IntegrationDomTelegramID is from fixtures/integrations.
 	IntegrationDomTelegramID = 950093
 	// IntegrationDomTelegramIngestKey is from fixtures/integrations.
 	IntegrationDomTelegramIngestKey = "omik_test_integrationdomtelegram"
 	// IntegrationDomTelegramName is from fixtures/integrations.
 	IntegrationDomTelegramName = "Relay"
-	// IntegrationDomTelegramProvider is from fixtures/integrations.
-	IntegrationDomTelegramProvider = "generic"
 	// IntegrationDomWindow820ID is from fixtures/integrations.
 	IntegrationDomWindow820ID = 950091
 	// IntegrationDomWindow820IngestKey is from fixtures/integrations.
 	IntegrationDomWindow820IngestKey = "omik_test_integrationdomwindow820"
 	// IntegrationDomWindow820Name is from fixtures/integrations.
 	IntegrationDomWindow820Name = "Relay"
-	// IntegrationDomWindow820Provider is from fixtures/integrations.
-	IntegrationDomWindow820Provider = "generic"
 	// IntegrationDomWindow820SmsID is from fixtures/integrations.
 	IntegrationDomWindow820SmsID = 950101
 	// IntegrationDomWindow820SmsIngestKey is from fixtures/integrations.
 	IntegrationDomWindow820SmsIngestKey = "omik_test_integrationdomwindow820sms"
 	// IntegrationDomWindow820SmsName is from fixtures/integrations.
 	IntegrationDomWindow820SmsName = "Twilio"
-	// IntegrationDomWindow820SmsProvider is from fixtures/integrations.
-	IntegrationDomWindow820SmsProvider = "generic"
 	// IntegrationDomWindowLateID is from fixtures/integrations.
 	IntegrationDomWindowLateID = 950092
 	// IntegrationDomWindowLateIngestKey is from fixtures/integrations.
 	IntegrationDomWindowLateIngestKey = "omik_test_integrationdomwindowlate"
 	// IntegrationDomWindowLateName is from fixtures/integrations.
 	IntegrationDomWindowLateName = "Relay"
-	// IntegrationDomWindowLateProvider is from fixtures/integrations.
-	IntegrationDomWindowLateProvider = "generic"
 	// IntegrationDomWindowLateSmsID is from fixtures/integrations.
 	IntegrationDomWindowLateSmsID = 950102
 	// IntegrationDomWindowLateSmsIngestKey is from fixtures/integrations.
 	IntegrationDomWindowLateSmsIngestKey = "omik_test_integrationdomwindowlatesms"
 	// IntegrationDomWindowLateSmsName is from fixtures/integrations.
 	IntegrationDomWindowLateSmsName = "Twilio"
-	// IntegrationDomWindowLateSmsProvider is from fixtures/integrations.
-	IntegrationDomWindowLateSmsProvider = "generic"
 	// IntegrationDoomedDefaultID is from fixtures/integrations.
 	IntegrationDoomedDefaultID = 902100
 	// IntegrationDoomedDefaultIngestKey is from fixtures/integrations.
 	IntegrationDoomedDefaultIngestKey = "omik_test_integrationdoomeddefault"
 	// IntegrationDoomedDefaultName is from fixtures/integrations.
 	IntegrationDoomedDefaultName = "Doomed SMTP"
-	// IntegrationDoomedDefaultProvider is from fixtures/integrations.
-	IntegrationDoomedDefaultProvider = "generic"
 	// IntegrationDoomedGenericID is from fixtures/integrations.
 	IntegrationDoomedGenericID = 902101
 	// IntegrationDoomedGenericIngestKey is from fixtures/integrations.
 	IntegrationDoomedGenericIngestKey = "omik_test_integrationdoomedgeneric"
 	// IntegrationDoomedGenericName is from fixtures/integrations.
 	IntegrationDoomedGenericName = "Doomed relay (SES feedback)"
-	// IntegrationDoomedGenericProvider is from fixtures/integrations.
-	IntegrationDoomedGenericProvider = "generic"
 	// IntegrationDuffTelegramID is from fixtures/integrations.
 	IntegrationDuffTelegramID = 7700
 	// IntegrationDuffTelegramIngestKey is from fixtures/integrations.
 	IntegrationDuffTelegramIngestKey = "omik_test_integrationdufftelegram"
 	// IntegrationDuffTelegramName is from fixtures/integrations.
 	IntegrationDuffTelegramName = "Duff bot"
-	// IntegrationDuffTelegramProvider is from fixtures/integrations.
-	IntegrationDuffTelegramProvider = "generic"
 	// IntegrationEnvelopeBrokenSesID is from fixtures/integrations.
 	IntegrationEnvelopeBrokenSesID = 1040001
 	// IntegrationEnvelopeBrokenSesIngestKey is from fixtures/integrations.
 	IntegrationEnvelopeBrokenSesIngestKey = "omik_test_integrationenvelopebrokenses"
 	// IntegrationEnvelopeBrokenSesName is from fixtures/integrations.
 	IntegrationEnvelopeBrokenSesName = "Envelope broken SES"
-	// IntegrationEnvelopeBrokenSesProvider is from fixtures/integrations.
-	IntegrationEnvelopeBrokenSesProvider = "generic"
 	// IntegrationFrozenDefaultID is from fixtures/integrations.
 	IntegrationFrozenDefaultID = 902000
 	// IntegrationFrozenDefaultIngestKey is from fixtures/integrations.
 	IntegrationFrozenDefaultIngestKey = "omik_test_integrationfrozendefault"
 	// IntegrationFrozenDefaultName is from fixtures/integrations.
 	IntegrationFrozenDefaultName = "Frozen SMTP"
-	// IntegrationFrozenDefaultProvider is from fixtures/integrations.
-	IntegrationFrozenDefaultProvider = "generic"
 	// IntegrationFrozenStaffID is from fixtures/integrations.
 	IntegrationFrozenStaffID = 998030
 	// IntegrationFrozenStaffIngestKey is from fixtures/integrations.
 	IntegrationFrozenStaffIngestKey = "omik_test_integrationfrozenstaff"
 	// IntegrationFrozenStaffName is from fixtures/integrations.
 	IntegrationFrozenStaffName = "Relay"
-	// IntegrationFrozenStaffProvider is from fixtures/integrations.
-	IntegrationFrozenStaffProvider = "generic"
 	// IntegrationGlobexID is from fixtures/integrations.
 	IntegrationGlobexID = 900
 	// IntegrationGlobexInboxID is from fixtures/integrations.
@@ -11299,1166 +11087,874 @@ const (
 	IntegrationGlobexInboxIngestKey = "omik_test_integrationglobexinbox"
 	// IntegrationGlobexInboxName is from fixtures/integrations.
 	IntegrationGlobexInboxName = "Test inbox"
-	// IntegrationGlobexInboxProvider is from fixtures/integrations.
-	IntegrationGlobexInboxProvider = "generic"
 	// IntegrationGlobexIngestKey is from fixtures/integrations.
 	IntegrationGlobexIngestKey = "omik_test_integrationglobex"
 	// IntegrationGlobexName is from fixtures/integrations.
 	IntegrationGlobexName = "Globex SMTP"
-	// IntegrationGlobexProvider is from fixtures/integrations.
-	IntegrationGlobexProvider = "generic"
 	// IntegrationGlobexSesNoTopicID is from fixtures/integrations.
 	IntegrationGlobexSesNoTopicID = 901
 	// IntegrationGlobexSesNoTopicIngestKey is from fixtures/integrations.
 	IntegrationGlobexSesNoTopicIngestKey = "omik_test_integrationglobexsesnotopic"
 	// IntegrationGlobexSesNoTopicName is from fixtures/integrations.
 	IntegrationGlobexSesNoTopicName = "Globex SES (stored without an SNS topic)"
-	// IntegrationGlobexSesNoTopicProvider is from fixtures/integrations.
-	IntegrationGlobexSesNoTopicProvider = "generic"
 	// IntegrationGlobexTelegramID is from fixtures/integrations.
 	IntegrationGlobexTelegramID = 903
 	// IntegrationGlobexTelegramIngestKey is from fixtures/integrations.
 	IntegrationGlobexTelegramIngestKey = "omik_test_integrationglobextelegram"
 	// IntegrationGlobexTelegramName is from fixtures/integrations.
 	IntegrationGlobexTelegramName = "Globex bot"
-	// IntegrationGlobexTelegramProvider is from fixtures/integrations.
-	IntegrationGlobexTelegramProvider = "generic"
 	// IntegrationGoneDefaultID is from fixtures/integrations.
 	IntegrationGoneDefaultID = 910400
 	// IntegrationGoneDefaultIngestKey is from fixtures/integrations.
 	IntegrationGoneDefaultIngestKey = "omik_test_integrationgonedefault"
 	// IntegrationGoneDefaultName is from fixtures/integrations.
 	IntegrationGoneDefaultName = "Gone Default"
-	// IntegrationGoneDefaultProvider is from fixtures/integrations.
-	IntegrationGoneDefaultProvider = "generic"
 	// IntegrationGoneRelayArchivedID is from fixtures/integrations.
 	IntegrationGoneRelayArchivedID = 910402
 	// IntegrationGoneRelayArchivedIngestKey is from fixtures/integrations.
 	IntegrationGoneRelayArchivedIngestKey = "omik_test_integrationgonerelayarchived"
 	// IntegrationGoneRelayArchivedName is from fixtures/integrations.
 	IntegrationGoneRelayArchivedName = "Gone RelayArchived"
-	// IntegrationGoneRelayArchivedProvider is from fixtures/integrations.
-	IntegrationGoneRelayArchivedProvider = "generic"
 	// IntegrationGoneRelayDisabledID is from fixtures/integrations.
 	IntegrationGoneRelayDisabledID = 910401
 	// IntegrationGoneRelayDisabledIngestKey is from fixtures/integrations.
 	IntegrationGoneRelayDisabledIngestKey = "omik_test_integrationgonerelaydisabled"
 	// IntegrationGoneRelayDisabledName is from fixtures/integrations.
 	IntegrationGoneRelayDisabledName = "Gone RelayDisabled"
-	// IntegrationGoneRelayDisabledProvider is from fixtures/integrations.
-	IntegrationGoneRelayDisabledProvider = "generic"
 	// IntegrationGoneSesID is from fixtures/integrations.
 	IntegrationGoneSesID = 910404
 	// IntegrationGoneSesIngestKey is from fixtures/integrations.
 	IntegrationGoneSesIngestKey = "omik_test_integrationgoneses"
 	// IntegrationGoneSesName is from fixtures/integrations.
 	IntegrationGoneSesName = "Gone SES"
-	// IntegrationGoneSesProvider is from fixtures/integrations.
-	IntegrationGoneSesProvider = "generic"
 	// IntegrationGoneTelegramID is from fixtures/integrations.
 	IntegrationGoneTelegramID = 910403
 	// IntegrationGoneTelegramIngestKey is from fixtures/integrations.
 	IntegrationGoneTelegramIngestKey = "omik_test_integrationgonetelegram"
 	// IntegrationGoneTelegramName is from fixtures/integrations.
 	IntegrationGoneTelegramName = "Gone bot"
-	// IntegrationGoneTelegramProvider is from fixtures/integrations.
-	IntegrationGoneTelegramProvider = "generic"
 	// IntegrationGrantingSmsID is from fixtures/integrations.
 	IntegrationGrantingSmsID = 1050000
 	// IntegrationGrantingSmsIngestKey is from fixtures/integrations.
 	IntegrationGrantingSmsIngestKey = "omik_test_grantingsms"
 	// IntegrationGrantingSmsName is from fixtures/integrations.
 	IntegrationGrantingSmsName = "Granting Twilio"
-	// IntegrationGrantingSmsProvider is from fixtures/integrations.
-	IntegrationGrantingSmsProvider = "twilio"
 	// IntegrationGrantingTelegramID is from fixtures/integrations.
 	IntegrationGrantingTelegramID = 1050001
 	// IntegrationGrantingTelegramIngestKey is from fixtures/integrations.
 	IntegrationGrantingTelegramIngestKey = "omik_test_grantingtelegram"
 	// IntegrationGrantingTelegramName is from fixtures/integrations.
 	IntegrationGrantingTelegramName = "Granting bot"
-	// IntegrationGrantingTelegramProvider is from fixtures/integrations.
-	IntegrationGrantingTelegramProvider = "telegram"
 	// IntegrationHistoricDefaultID is from fixtures/integrations.
 	IntegrationHistoricDefaultID = 947901
 	// IntegrationHistoricDefaultIngestKey is from fixtures/integrations.
 	IntegrationHistoricDefaultIngestKey = "omik_test_integrationhistoricdefault"
 	// IntegrationHistoricDefaultName is from fixtures/integrations.
 	IntegrationHistoricDefaultName = "Historic SMTP"
-	// IntegrationHistoricDefaultProvider is from fixtures/integrations.
-	IntegrationHistoricDefaultProvider = "generic"
 	// IntegrationHistoricNamedID is from fixtures/integrations.
 	IntegrationHistoricNamedID = 947902
 	// IntegrationHistoricNamedIngestKey is from fixtures/integrations.
 	IntegrationHistoricNamedIngestKey = "omik_test_integrationhistoricnamed"
 	// IntegrationHistoricNamedName is from fixtures/integrations.
 	IntegrationHistoricNamedName = "Historic SMTP"
-	// IntegrationHistoricNamedProvider is from fixtures/integrations.
-	IntegrationHistoricNamedProvider = "generic"
 	// IntegrationHoldLapsingID is from fixtures/integrations.
 	IntegrationHoldLapsingID = 998040
 	// IntegrationHoldLapsingIngestKey is from fixtures/integrations.
 	IntegrationHoldLapsingIngestKey = "omik_test_integrationholdlapsing"
 	// IntegrationHoldLapsingName is from fixtures/integrations.
 	IntegrationHoldLapsingName = "Relay"
-	// IntegrationHoldLapsingProvider is from fixtures/integrations.
-	IntegrationHoldLapsingProvider = "generic"
 	// IntegrationHoldingDefaultID is from fixtures/integrations.
 	IntegrationHoldingDefaultID = 947801
 	// IntegrationHoldingDefaultIngestKey is from fixtures/integrations.
 	IntegrationHoldingDefaultIngestKey = "omik_test_integrationholdingdefault"
 	// IntegrationHoldingDefaultName is from fixtures/integrations.
 	IntegrationHoldingDefaultName = "Holding SMTP"
-	// IntegrationHoldingDefaultProvider is from fixtures/integrations.
-	IntegrationHoldingDefaultProvider = "generic"
 	// IntegrationHollowArchivedID is from fixtures/integrations.
 	IntegrationHollowArchivedID = 946992
 	// IntegrationHollowArchivedIngestKey is from fixtures/integrations.
 	IntegrationHollowArchivedIngestKey = "omik_test_integrationhollowarchived"
 	// IntegrationHollowArchivedName is from fixtures/integrations.
 	IntegrationHollowArchivedName = "Hollow SMTP"
-	// IntegrationHollowArchivedProvider is from fixtures/integrations.
-	IntegrationHollowArchivedProvider = "generic"
 	// IntegrationHollowInboxID is from fixtures/integrations.
 	IntegrationHollowInboxID = 946991
 	// IntegrationHollowInboxIngestKey is from fixtures/integrations.
 	IntegrationHollowInboxIngestKey = "omik_test_integrationhollowinbox"
 	// IntegrationHollowInboxName is from fixtures/integrations.
 	IntegrationHollowInboxName = "Test inbox"
-	// IntegrationHollowInboxProvider is from fixtures/integrations.
-	IntegrationHollowInboxProvider = "generic"
 	// IntegrationInboxFirstInboxID is from fixtures/integrations.
 	IntegrationInboxFirstInboxID = 1110023
 	// IntegrationInboxFirstInboxIngestKey is from fixtures/integrations.
 	IntegrationInboxFirstInboxIngestKey = "omik_test_integrationinboxfirstinbox"
 	// IntegrationInboxFirstInboxName is from fixtures/integrations.
 	IntegrationInboxFirstInboxName = "Test inbox"
-	// IntegrationInboxFirstInboxProvider is from fixtures/integrations.
-	IntegrationInboxFirstInboxProvider = "generic"
 	// IntegrationInboxFirstSmtpID is from fixtures/integrations.
 	IntegrationInboxFirstSmtpID = 1110024
 	// IntegrationInboxFirstSmtpIngestKey is from fixtures/integrations.
 	IntegrationInboxFirstSmtpIngestKey = "omik_test_integrationinboxfirstsmtp"
 	// IntegrationInboxFirstSmtpName is from fixtures/integrations.
 	IntegrationInboxFirstSmtpName = "InboxFirst SMTP"
-	// IntegrationInboxFirstSmtpProvider is from fixtures/integrations.
-	IntegrationInboxFirstSmtpProvider = "generic"
 	// IntegrationInboxesInboxID is from fixtures/integrations.
 	IntegrationInboxesInboxID = 975040
 	// IntegrationInboxesInboxIngestKey is from fixtures/integrations.
 	IntegrationInboxesInboxIngestKey = "omik_test_integrationinboxesinbox"
 	// IntegrationInboxesInboxName is from fixtures/integrations.
 	IntegrationInboxesInboxName = "Test inbox"
-	// IntegrationInboxesInboxProvider is from fixtures/integrations.
-	IntegrationInboxesInboxProvider = "generic"
 	// IntegrationInflightDefaultID is from fixtures/integrations.
 	IntegrationInflightDefaultID = 903300
 	// IntegrationInflightDefaultIngestKey is from fixtures/integrations.
 	IntegrationInflightDefaultIngestKey = "omik_test_integrationinflightdefault"
 	// IntegrationInflightDefaultName is from fixtures/integrations.
 	IntegrationInflightDefaultName = "Inflight SMTP"
-	// IntegrationInflightDefaultProvider is from fixtures/integrations.
-	IntegrationInflightDefaultProvider = "generic"
 	// IntegrationJcAttentionDefaultID is from fixtures/integrations.
 	IntegrationJcAttentionDefaultID = 928220
 	// IntegrationJcAttentionDefaultIngestKey is from fixtures/integrations.
 	IntegrationJcAttentionDefaultIngestKey = "omik_test_integrationjcattention"
 	// IntegrationJcAttentionDefaultName is from fixtures/integrations.
 	IntegrationJcAttentionDefaultName = "JcAttention SMTP"
-	// IntegrationJcAttentionDefaultProvider is from fixtures/integrations.
-	IntegrationJcAttentionDefaultProvider = "generic"
 	// IntegrationJcCapNumberID is from fixtures/integrations.
 	IntegrationJcCapNumberID = 928230
 	// IntegrationJcCapNumberIngestKey is from fixtures/integrations.
 	IntegrationJcCapNumberIngestKey = "omik_test_integrationjccapnumber"
 	// IntegrationJcCapNumberName is from fixtures/integrations.
 	IntegrationJcCapNumberName = "Jc cap Twilio"
-	// IntegrationJcCapNumberProvider is from fixtures/integrations.
-	IntegrationJcCapNumberProvider = "generic"
 	// IntegrationJcDrainedDefaultID is from fixtures/integrations.
 	IntegrationJcDrainedDefaultID = 928010
 	// IntegrationJcDrainedDefaultIngestKey is from fixtures/integrations.
 	IntegrationJcDrainedDefaultIngestKey = "omik_test_integrationjcdrained"
 	// IntegrationJcDrainedDefaultName is from fixtures/integrations.
 	IntegrationJcDrainedDefaultName = "Jc drained SMTP"
-	// IntegrationJcDrainedDefaultProvider is from fixtures/integrations.
-	IntegrationJcDrainedDefaultProvider = "generic"
 	// IntegrationJcNoTrackDefaultID is from fixtures/integrations.
 	IntegrationJcNoTrackDefaultID = 928210
 	// IntegrationJcNoTrackDefaultIngestKey is from fixtures/integrations.
 	IntegrationJcNoTrackDefaultIngestKey = "omik_test_integrationjcnotrack"
 	// IntegrationJcNoTrackDefaultName is from fixtures/integrations.
 	IntegrationJcNoTrackDefaultName = "JcNoTrack SMTP"
-	// IntegrationJcNoTrackDefaultProvider is from fixtures/integrations.
-	IntegrationJcNoTrackDefaultProvider = "generic"
 	// IntegrationJcPostlessObservedDefaultID is from fixtures/integrations.
 	IntegrationJcPostlessObservedDefaultID = 928000
 	// IntegrationJcPostlessObservedDefaultIngestKey is from fixtures/integrations.
 	IntegrationJcPostlessObservedDefaultIngestKey = "omik_test_integrationjcpostlessobserveddefault"
 	// IntegrationJcPostlessObservedDefaultName is from fixtures/integrations.
 	IntegrationJcPostlessObservedDefaultName = "Jc postless observed SMTP"
-	// IntegrationJcPostlessObservedDefaultProvider is from fixtures/integrations.
-	IntegrationJcPostlessObservedDefaultProvider = "generic"
 	// IntegrationJcSmsEmailID is from fixtures/integrations.
 	IntegrationJcSmsEmailID = 928023
 	// IntegrationJcSmsEmailIngestKey is from fixtures/integrations.
 	IntegrationJcSmsEmailIngestKey = "omik_test_integrationjcsmsemail"
 	// IntegrationJcSmsEmailName is from fixtures/integrations.
 	IntegrationJcSmsEmailName = "Jc sms SMTP"
-	// IntegrationJcSmsEmailProvider is from fixtures/integrations.
-	IntegrationJcSmsEmailProvider = "generic"
 	// IntegrationJcSmsKeyID is from fixtures/integrations.
 	IntegrationJcSmsKeyID = 928022
 	// IntegrationJcSmsKeyIngestKey is from fixtures/integrations.
 	IntegrationJcSmsKeyIngestKey = "omik_test_integrationjcsmskey"
 	// IntegrationJcSmsKeyName is from fixtures/integrations.
 	IntegrationJcSmsKeyName = "Jc sms Twilio key"
-	// IntegrationJcSmsKeyProvider is from fixtures/integrations.
-	IntegrationJcSmsKeyProvider = "generic"
 	// IntegrationJcSmsNumberID is from fixtures/integrations.
 	IntegrationJcSmsNumberID = 928020
 	// IntegrationJcSmsNumberIngestKey is from fixtures/integrations.
 	IntegrationJcSmsNumberIngestKey = "omik_test_integrationjcsmsnumber"
 	// IntegrationJcSmsNumberName is from fixtures/integrations.
 	IntegrationJcSmsNumberName = "Jc sms Twilio"
-	// IntegrationJcSmsNumberProvider is from fixtures/integrations.
-	IntegrationJcSmsNumberProvider = "generic"
 	// IntegrationJcSmsServiceID is from fixtures/integrations.
 	IntegrationJcSmsServiceID = 928021
 	// IntegrationJcSmsServiceIngestKey is from fixtures/integrations.
 	IntegrationJcSmsServiceIngestKey = "omik_test_integrationjcsmsservice"
 	// IntegrationJcSmsServiceName is from fixtures/integrations.
 	IntegrationJcSmsServiceName = "Jc sms Twilio service"
-	// IntegrationJcSmsServiceProvider is from fixtures/integrations.
-	IntegrationJcSmsServiceProvider = "generic"
 	// IntegrationJcStatementObservedDefaultID is from fixtures/integrations.
 	IntegrationJcStatementObservedDefaultID = 928001
 	// IntegrationJcStatementObservedDefaultIngestKey is from fixtures/integrations.
 	IntegrationJcStatementObservedDefaultIngestKey = "omik_test_integrationjcstatementobserveddefault"
 	// IntegrationJcStatementObservedDefaultName is from fixtures/integrations.
 	IntegrationJcStatementObservedDefaultName = "Jc statement observed SMTP"
-	// IntegrationJcStatementObservedDefaultProvider is from fixtures/integrations.
-	IntegrationJcStatementObservedDefaultProvider = "generic"
 	// IntegrationJcTrackDefaultID is from fixtures/integrations.
 	IntegrationJcTrackDefaultID = 928200
 	// IntegrationJcTrackDefaultIngestKey is from fixtures/integrations.
 	IntegrationJcTrackDefaultIngestKey = "omik_test_integrationjctrack"
 	// IntegrationJcTrackDefaultName is from fixtures/integrations.
 	IntegrationJcTrackDefaultName = "JcTrack SMTP"
-	// IntegrationJcTrackDefaultProvider is from fixtures/integrations.
-	IntegrationJcTrackDefaultProvider = "generic"
 	// IntegrationJcWindowAutoSmsID is from fixtures/integrations.
 	IntegrationJcWindowAutoSmsID = 928040
 	// IntegrationJcWindowAutoSmsIngestKey is from fixtures/integrations.
 	IntegrationJcWindowAutoSmsIngestKey = "omik_test_integrationjcwindowautosms"
 	// IntegrationJcWindowAutoSmsName is from fixtures/integrations.
 	IntegrationJcWindowAutoSmsName = "Jc window auto Twilio"
-	// IntegrationJcWindowAutoSmsProvider is from fixtures/integrations.
-	IntegrationJcWindowAutoSmsProvider = "generic"
 	// IntegrationJcWindowSmsID is from fixtures/integrations.
 	IntegrationJcWindowSmsID = 928030
 	// IntegrationJcWindowSmsIngestKey is from fixtures/integrations.
 	IntegrationJcWindowSmsIngestKey = "omik_test_integrationjcwindowsms"
 	// IntegrationJcWindowSmsName is from fixtures/integrations.
 	IntegrationJcWindowSmsName = "Jc window Twilio"
-	// IntegrationJcWindowSmsProvider is from fixtures/integrations.
-	IntegrationJcWindowSmsProvider = "generic"
 	// IntegrationJeBerlinDefaultID is from fixtures/integrations.
 	IntegrationJeBerlinDefaultID = 913040
 	// IntegrationJeBerlinDefaultIngestKey is from fixtures/integrations.
 	IntegrationJeBerlinDefaultIngestKey = "omik_test_integrationjeberlin"
 	// IntegrationJeBerlinDefaultName is from fixtures/integrations.
 	IntegrationJeBerlinDefaultName = "Je berlin SMTP"
-	// IntegrationJeBerlinDefaultProvider is from fixtures/integrations.
-	IntegrationJeBerlinDefaultProvider = "generic"
 	// IntegrationJeDatedDefaultID is from fixtures/integrations.
 	IntegrationJeDatedDefaultID = 913020
 	// IntegrationJeDatedDefaultIngestKey is from fixtures/integrations.
 	IntegrationJeDatedDefaultIngestKey = "omik_test_integrationjedated"
 	// IntegrationJeDatedDefaultName is from fixtures/integrations.
 	IntegrationJeDatedDefaultName = "Je dated SMTP"
-	// IntegrationJeDatedDefaultProvider is from fixtures/integrations.
-	IntegrationJeDatedDefaultProvider = "generic"
 	// IntegrationJeHeldDefaultID is from fixtures/integrations.
 	IntegrationJeHeldDefaultID = 913000
 	// IntegrationJeHeldDefaultIngestKey is from fixtures/integrations.
 	IntegrationJeHeldDefaultIngestKey = "omik_test_integrationjeheld"
 	// IntegrationJeHeldDefaultName is from fixtures/integrations.
 	IntegrationJeHeldDefaultName = "Je held SMTP"
-	// IntegrationJeHeldDefaultProvider is from fixtures/integrations.
-	IntegrationJeHeldDefaultProvider = "generic"
 	// IntegrationJeInboxDefaultID is from fixtures/integrations.
 	IntegrationJeInboxDefaultID = 913010
 	// IntegrationJeInboxDefaultIngestKey is from fixtures/integrations.
 	IntegrationJeInboxDefaultIngestKey = "omik_test_integrationjeinbox"
 	// IntegrationJeInboxDefaultName is from fixtures/integrations.
 	IntegrationJeInboxDefaultName = "Test inbox"
-	// IntegrationJeInboxDefaultProvider is from fixtures/integrations.
-	IntegrationJeInboxDefaultProvider = "generic"
 	// IntegrationJeNewYorkDefaultID is from fixtures/integrations.
 	IntegrationJeNewYorkDefaultID = 913030
 	// IntegrationJeNewYorkDefaultIngestKey is from fixtures/integrations.
 	IntegrationJeNewYorkDefaultIngestKey = "omik_test_integrationjenewyork"
 	// IntegrationJeNewYorkDefaultName is from fixtures/integrations.
 	IntegrationJeNewYorkDefaultName = "Je new york SMTP"
-	// IntegrationJeNewYorkDefaultProvider is from fixtures/integrations.
-	IntegrationJeNewYorkDefaultProvider = "generic"
 	// IntegrationJlTgBobBotAID is from fixtures/integrations.
 	IntegrationJlTgBobBotAID = 922101
 	// IntegrationJlTgBobBotAIngestKey is from fixtures/integrations.
 	IntegrationJlTgBobBotAIngestKey = "omik_test_integrationjltelegram922101"
 	// IntegrationJlTgBobBotAName is from fixtures/integrations.
 	IntegrationJlTgBobBotAName = "Jl bot 922101"
-	// IntegrationJlTgBobBotAProvider is from fixtures/integrations.
-	IntegrationJlTgBobBotAProvider = "generic"
 	// IntegrationJlTgBobBotBID is from fixtures/integrations.
 	IntegrationJlTgBobBotBID = 922102
 	// IntegrationJlTgBobBotBIngestKey is from fixtures/integrations.
 	IntegrationJlTgBobBotBIngestKey = "omik_test_integrationjltelegram922102"
 	// IntegrationJlTgBobBotBName is from fixtures/integrations.
 	IntegrationJlTgBobBotBName = "Jl bot 922102"
-	// IntegrationJlTgBobBotBProvider is from fixtures/integrations.
-	IntegrationJlTgBobBotBProvider = "generic"
 	// IntegrationJlTgBobMailID is from fixtures/integrations.
 	IntegrationJlTgBobMailID = 922103
 	// IntegrationJlTgBobMailIngestKey is from fixtures/integrations.
 	IntegrationJlTgBobMailIngestKey = "omik_test_integrationjltgbobmail"
 	// IntegrationJlTgBobMailName is from fixtures/integrations.
 	IntegrationJlTgBobMailName = "Relay"
-	// IntegrationJlTgBobMailProvider is from fixtures/integrations.
-	IntegrationJlTgBobMailProvider = "generic"
 	// IntegrationJlTgBothBotsBotAID is from fixtures/integrations.
 	IntegrationJlTgBothBotsBotAID = 922110
 	// IntegrationJlTgBothBotsBotAIngestKey is from fixtures/integrations.
 	IntegrationJlTgBothBotsBotAIngestKey = "omik_test_integrationjltelegram922110"
 	// IntegrationJlTgBothBotsBotAName is from fixtures/integrations.
 	IntegrationJlTgBothBotsBotAName = "Jl bot 922110"
-	// IntegrationJlTgBothBotsBotAProvider is from fixtures/integrations.
-	IntegrationJlTgBothBotsBotAProvider = "generic"
 	// IntegrationJlTgBothBotsBotBID is from fixtures/integrations.
 	IntegrationJlTgBothBotsBotBID = 922111
 	// IntegrationJlTgBothBotsBotBIngestKey is from fixtures/integrations.
 	IntegrationJlTgBothBotsBotBIngestKey = "omik_test_integrationjltelegram922111"
 	// IntegrationJlTgBothBotsBotBName is from fixtures/integrations.
 	IntegrationJlTgBothBotsBotBName = "Jl bot 922111"
-	// IntegrationJlTgBothBotsBotBProvider is from fixtures/integrations.
-	IntegrationJlTgBothBotsBotBProvider = "generic"
 	// IntegrationJlTgCarolBotAID is from fixtures/integrations.
 	IntegrationJlTgCarolBotAID = 922120
 	// IntegrationJlTgCarolBotAIngestKey is from fixtures/integrations.
 	IntegrationJlTgCarolBotAIngestKey = "omik_test_integrationjltelegram922120"
 	// IntegrationJlTgCarolBotAName is from fixtures/integrations.
 	IntegrationJlTgCarolBotAName = "Jl bot 922120"
-	// IntegrationJlTgCarolBotAProvider is from fixtures/integrations.
-	IntegrationJlTgCarolBotAProvider = "generic"
 	// IntegrationJlTgCarolBotBID is from fixtures/integrations.
 	IntegrationJlTgCarolBotBID = 922121
 	// IntegrationJlTgCarolBotBIngestKey is from fixtures/integrations.
 	IntegrationJlTgCarolBotBIngestKey = "omik_test_integrationjltelegram922121"
 	// IntegrationJlTgCarolBotBName is from fixtures/integrations.
 	IntegrationJlTgCarolBotBName = "Jl bot 922121"
-	// IntegrationJlTgCarolBotBProvider is from fixtures/integrations.
-	IntegrationJlTgCarolBotBProvider = "generic"
 	// IntegrationJlTgTwoChatsBotID is from fixtures/integrations.
 	IntegrationJlTgTwoChatsBotID = 922130
 	// IntegrationJlTgTwoChatsBotIngestKey is from fixtures/integrations.
 	IntegrationJlTgTwoChatsBotIngestKey = "omik_test_integrationjltelegram922130"
 	// IntegrationJlTgTwoChatsBotName is from fixtures/integrations.
 	IntegrationJlTgTwoChatsBotName = "Jl bot 922130"
-	// IntegrationJlTgTwoChatsBotProvider is from fixtures/integrations.
-	IntegrationJlTgTwoChatsBotProvider = "generic"
 	// IntegrationJlTgVisitorBotID is from fixtures/integrations.
 	IntegrationJlTgVisitorBotID = 922140
 	// IntegrationJlTgVisitorBotIngestKey is from fixtures/integrations.
 	IntegrationJlTgVisitorBotIngestKey = "omik_test_integrationjltelegram922140"
 	// IntegrationJlTgVisitorBotName is from fixtures/integrations.
 	IntegrationJlTgVisitorBotName = "Jl bot 922140"
-	// IntegrationJlTgVisitorBotProvider is from fixtures/integrations.
-	IntegrationJlTgVisitorBotProvider = "generic"
 	// IntegrationJlWaitUntilDefaultID is from fixtures/integrations.
 	IntegrationJlWaitUntilDefaultID = 922000
 	// IntegrationJlWaitUntilDefaultIngestKey is from fixtures/integrations.
 	IntegrationJlWaitUntilDefaultIngestKey = "omik_test_integrationjlwaituntil"
 	// IntegrationJlWaitUntilDefaultName is from fixtures/integrations.
 	IntegrationJlWaitUntilDefaultName = "Jl wait until SMTP"
-	// IntegrationJlWaitUntilDefaultProvider is from fixtures/integrations.
-	IntegrationJlWaitUntilDefaultProvider = "generic"
 	// IntegrationJtAttnHeldRelayID is from fixtures/integrations.
 	IntegrationJtAttnHeldRelayID = 919100
 	// IntegrationJtAttnHeldRelayIngestKey is from fixtures/integrations.
 	IntegrationJtAttnHeldRelayIngestKey = "omik_test_integrationjtattnheldrelay"
 	// IntegrationJtAttnHeldRelayName is from fixtures/integrations.
 	IntegrationJtAttnHeldRelayName = "Relay"
-	// IntegrationJtAttnHeldRelayProvider is from fixtures/integrations.
-	IntegrationJtAttnHeldRelayProvider = "generic"
 	// IntegrationJtTelegramBotAID is from fixtures/integrations.
 	IntegrationJtTelegramBotAID = 919400
 	// IntegrationJtTelegramBotAIngestKey is from fixtures/integrations.
 	IntegrationJtTelegramBotAIngestKey = "omik_test_integrationjttelegrambota"
 	// IntegrationJtTelegramBotAName is from fixtures/integrations.
 	IntegrationJtTelegramBotAName = "JtTelegram bot A"
-	// IntegrationJtTelegramBotAProvider is from fixtures/integrations.
-	IntegrationJtTelegramBotAProvider = "generic"
 	// IntegrationJtTelegramBotBID is from fixtures/integrations.
 	IntegrationJtTelegramBotBID = 919401
 	// IntegrationJtTelegramBotBIngestKey is from fixtures/integrations.
 	IntegrationJtTelegramBotBIngestKey = "omik_test_integrationjttelegrambotb"
 	// IntegrationJtTelegramBotBName is from fixtures/integrations.
 	IntegrationJtTelegramBotBName = "JtTelegram bot B"
-	// IntegrationJtTelegramBotBProvider is from fixtures/integrations.
-	IntegrationJtTelegramBotBProvider = "generic"
 	// IntegrationJtTelegramMailID is from fixtures/integrations.
 	IntegrationJtTelegramMailID = 919402
 	// IntegrationJtTelegramMailIngestKey is from fixtures/integrations.
 	IntegrationJtTelegramMailIngestKey = "omik_test_integrationjttelegrammail"
 	// IntegrationJtTelegramMailName is from fixtures/integrations.
 	IntegrationJtTelegramMailName = "Relay"
-	// IntegrationJtTelegramMailProvider is from fixtures/integrations.
-	IntegrationJtTelegramMailProvider = "generic"
 	// IntegrationKantoInboxID is from fixtures/integrations.
 	IntegrationKantoInboxID = 1150000
 	// IntegrationKantoInboxIngestKey is from fixtures/integrations.
 	IntegrationKantoInboxIngestKey = "omik_test_integrationkantoinbox"
 	// IntegrationKantoInboxName is from fixtures/integrations.
 	IntegrationKantoInboxName = "Test inbox"
-	// IntegrationKantoInboxProvider is from fixtures/integrations.
-	IntegrationKantoInboxProvider = "generic"
 	// IntegrationKrustySmsID is from fixtures/integrations.
 	IntegrationKrustySmsID = 7720
 	// IntegrationKrustySmsIngestKey is from fixtures/integrations.
 	IntegrationKrustySmsIngestKey = "omik_test_integrationkrustysms"
 	// IntegrationKrustySmsName is from fixtures/integrations.
 	IntegrationKrustySmsName = "Krusty Twilio"
-	// IntegrationKrustySmsProvider is from fixtures/integrations.
-	IntegrationKrustySmsProvider = "generic"
 	// IntegrationLacunaOtherTelegramID is from fixtures/integrations.
 	IntegrationLacunaOtherTelegramID = 7742
 	// IntegrationLacunaOtherTelegramIngestKey is from fixtures/integrations.
 	IntegrationLacunaOtherTelegramIngestKey = "omik_test_integrationlacunaothertelegram"
 	// IntegrationLacunaOtherTelegramName is from fixtures/integrations.
 	IntegrationLacunaOtherTelegramName = "Lacuna other bot"
-	// IntegrationLacunaOtherTelegramProvider is from fixtures/integrations.
-	IntegrationLacunaOtherTelegramProvider = "generic"
 	// IntegrationLacunaSmsID is from fixtures/integrations.
 	IntegrationLacunaSmsID = 7740
 	// IntegrationLacunaSmsIngestKey is from fixtures/integrations.
 	IntegrationLacunaSmsIngestKey = "omik_test_integrationlacunasms"
 	// IntegrationLacunaSmsName is from fixtures/integrations.
 	IntegrationLacunaSmsName = "Lacuna Twilio"
-	// IntegrationLacunaSmsProvider is from fixtures/integrations.
-	IntegrationLacunaSmsProvider = "generic"
 	// IntegrationLacunaTelegramID is from fixtures/integrations.
 	IntegrationLacunaTelegramID = 7741
 	// IntegrationLacunaTelegramIngestKey is from fixtures/integrations.
 	IntegrationLacunaTelegramIngestKey = "omik_test_integrationlacunatelegram"
 	// IntegrationLacunaTelegramName is from fixtures/integrations.
 	IntegrationLacunaTelegramName = "Lacuna bot"
-	// IntegrationLacunaTelegramProvider is from fixtures/integrations.
-	IntegrationLacunaTelegramProvider = "generic"
 	// IntegrationLacunaThirdTelegramID is from fixtures/integrations.
 	IntegrationLacunaThirdTelegramID = 7743
 	// IntegrationLacunaThirdTelegramIngestKey is from fixtures/integrations.
 	IntegrationLacunaThirdTelegramIngestKey = "omik_test_integrationlacunathirdtelegram"
 	// IntegrationLacunaThirdTelegramName is from fixtures/integrations.
 	IntegrationLacunaThirdTelegramName = "Lacuna third bot"
-	// IntegrationLacunaThirdTelegramProvider is from fixtures/integrations.
-	IntegrationLacunaThirdTelegramProvider = "generic"
 	// IntegrationLapsedDefaultID is from fixtures/integrations.
 	IntegrationLapsedDefaultID = 900400
 	// IntegrationLapsedDefaultIngestKey is from fixtures/integrations.
 	IntegrationLapsedDefaultIngestKey = "omik_test_integrationlapseddefault"
 	// IntegrationLapsedDefaultName is from fixtures/integrations.
 	IntegrationLapsedDefaultName = "Lapsed SMTP"
-	// IntegrationLapsedDefaultProvider is from fixtures/integrations.
-	IntegrationLapsedDefaultProvider = "generic"
 	// IntegrationLimitsRoomyID is from fixtures/integrations.
 	IntegrationLimitsRoomyID = 950041
 	// IntegrationLimitsRoomyIngestKey is from fixtures/integrations.
 	IntegrationLimitsRoomyIngestKey = "omik_test_integrationlimitsroomy"
 	// IntegrationLimitsRoomyName is from fixtures/integrations.
 	IntegrationLimitsRoomyName = "Roomy relay"
-	// IntegrationLimitsRoomyProvider is from fixtures/integrations.
-	IntegrationLimitsRoomyProvider = "generic"
 	// IntegrationLimitsSpentID is from fixtures/integrations.
 	IntegrationLimitsSpentID = 950042
 	// IntegrationLimitsSpentIngestKey is from fixtures/integrations.
 	IntegrationLimitsSpentIngestKey = "omik_test_integrationlimitsspent"
 	// IntegrationLimitsSpentName is from fixtures/integrations.
 	IntegrationLimitsSpentName = "Spent relay"
-	// IntegrationLimitsSpentProvider is from fixtures/integrations.
-	IntegrationLimitsSpentProvider = "generic"
 	// IntegrationLumenSmsID is from fixtures/integrations.
 	IntegrationLumenSmsID = 996200
 	// IntegrationLumenSmsIngestKey is from fixtures/integrations.
 	IntegrationLumenSmsIngestKey = "omik_test_lumensms"
 	// IntegrationLumenSmsName is from fixtures/integrations.
 	IntegrationLumenSmsName = "Lumen Twilio"
-	// IntegrationLumenSmsProvider is from fixtures/integrations.
-	IntegrationLumenSmsProvider = "twilio"
 	// IntegrationLumenTelegramID is from fixtures/integrations.
 	IntegrationLumenTelegramID = 996201
 	// IntegrationLumenTelegramIngestKey is from fixtures/integrations.
 	IntegrationLumenTelegramIngestKey = "omik_test_lumentelegram"
 	// IntegrationLumenTelegramName is from fixtures/integrations.
 	IntegrationLumenTelegramName = "Lumen bot"
-	// IntegrationLumenTelegramProvider is from fixtures/integrations.
-	IntegrationLumenTelegramProvider = "telegram"
 	// IntegrationMeridianArchivedID is from fixtures/integrations.
 	IntegrationMeridianArchivedID = 7406
 	// IntegrationMeridianArchivedIngestKey is from fixtures/integrations.
 	IntegrationMeridianArchivedIngestKey = "omik_test_integrationmeridianarchived"
 	// IntegrationMeridianArchivedName is from fixtures/integrations.
 	IntegrationMeridianArchivedName = "Relay of an archived Automation"
-	// IntegrationMeridianArchivedProvider is from fixtures/integrations.
-	IntegrationMeridianArchivedProvider = "generic"
 	// IntegrationMeridianDefaultID is from fixtures/integrations.
 	IntegrationMeridianDefaultID = 7400
 	// IntegrationMeridianDefaultIngestKey is from fixtures/integrations.
 	IntegrationMeridianDefaultIngestKey = "omik_test_integrationmeridiandefault"
 	// IntegrationMeridianDefaultName is from fixtures/integrations.
 	IntegrationMeridianDefaultName = "Meridian SMTP"
-	// IntegrationMeridianDefaultProvider is from fixtures/integrations.
-	IntegrationMeridianDefaultProvider = "generic"
 	// IntegrationMeridianDisabledID is from fixtures/integrations.
 	IntegrationMeridianDisabledID = 7409
 	// IntegrationMeridianDisabledIngestKey is from fixtures/integrations.
 	IntegrationMeridianDisabledIngestKey = "omik_test_integrationmeridiandisabled"
 	// IntegrationMeridianDisabledName is from fixtures/integrations.
 	IntegrationMeridianDisabledName = "Disabled relay"
-	// IntegrationMeridianDisabledProvider is from fixtures/integrations.
-	IntegrationMeridianDisabledProvider = "generic"
 	// IntegrationMeridianDraftOnlyID is from fixtures/integrations.
 	IntegrationMeridianDraftOnlyID = 7403
 	// IntegrationMeridianDraftOnlyIngestKey is from fixtures/integrations.
 	IntegrationMeridianDraftOnlyIngestKey = "omik_test_integrationmeridiandraftonly"
 	// IntegrationMeridianDraftOnlyName is from fixtures/integrations.
 	IntegrationMeridianDraftOnlyName = "Relay of a draft"
-	// IntegrationMeridianDraftOnlyProvider is from fixtures/integrations.
-	IntegrationMeridianDraftOnlyProvider = "generic"
 	// IntegrationMeridianEnrolledID is from fixtures/integrations.
 	IntegrationMeridianEnrolledID = 7407
 	// IntegrationMeridianEnrolledIngestKey is from fixtures/integrations.
 	IntegrationMeridianEnrolledIngestKey = "omik_test_integrationmeridianenrolled"
 	// IntegrationMeridianEnrolledName is from fixtures/integrations.
 	IntegrationMeridianEnrolledName = "Relay of an Enrollment"
-	// IntegrationMeridianEnrolledProvider is from fixtures/integrations.
-	IntegrationMeridianEnrolledProvider = "generic"
 	// IntegrationMeridianInactiveID is from fixtures/integrations.
 	IntegrationMeridianInactiveID = 7405
 	// IntegrationMeridianInactiveIngestKey is from fixtures/integrations.
 	IntegrationMeridianInactiveIngestKey = "omik_test_integrationmeridianinactive"
 	// IntegrationMeridianInactiveName is from fixtures/integrations.
 	IntegrationMeridianInactiveName = "Relay of an inactive Automation"
-	// IntegrationMeridianInactiveProvider is from fixtures/integrations.
-	IntegrationMeridianInactiveProvider = "generic"
 	// IntegrationMeridianNamedID is from fixtures/integrations.
 	IntegrationMeridianNamedID = 7408
 	// IntegrationMeridianNamedIngestKey is from fixtures/integrations.
 	IntegrationMeridianNamedIngestKey = "omik_test_integrationmeridiannamed"
 	// IntegrationMeridianNamedName is from fixtures/integrations.
 	IntegrationMeridianNamedName = "Relay a Broadcast names"
-	// IntegrationMeridianNamedProvider is from fixtures/integrations.
-	IntegrationMeridianNamedProvider = "generic"
 	// IntegrationMeridianNoEmailID is from fixtures/integrations.
 	IntegrationMeridianNoEmailID = 7404
 	// IntegrationMeridianNoEmailIngestKey is from fixtures/integrations.
 	IntegrationMeridianNoEmailIngestKey = "omik_test_integrationmeridiannoemail"
 	// IntegrationMeridianNoEmailName is from fixtures/integrations.
 	IntegrationMeridianNoEmailName = "Relay of HTTP and Tag steps"
-	// IntegrationMeridianNoEmailProvider is from fixtures/integrations.
-	IntegrationMeridianNoEmailProvider = "generic"
 	// IntegrationMeridianRelayID is from fixtures/integrations.
 	IntegrationMeridianRelayID = 7401
 	// IntegrationMeridianRelayIngestKey is from fixtures/integrations.
 	IntegrationMeridianRelayIngestKey = "omik_test_integrationmeridianrelay"
 	// IntegrationMeridianRelayName is from fixtures/integrations.
 	IntegrationMeridianRelayName = "Meridian relay"
-	// IntegrationMeridianRelayProvider is from fixtures/integrations.
-	IntegrationMeridianRelayProvider = "generic"
 	// IntegrationMeridianStoppedID is from fixtures/integrations.
 	IntegrationMeridianStoppedID = 7410
 	// IntegrationMeridianStoppedIngestKey is from fixtures/integrations.
 	IntegrationMeridianStoppedIngestKey = "omik_test_integrationmeridianstopped"
 	// IntegrationMeridianStoppedName is from fixtures/integrations.
 	IntegrationMeridianStoppedName = "Stopped relay"
-	// IntegrationMeridianStoppedProvider is from fixtures/integrations.
-	IntegrationMeridianStoppedProvider = "generic"
 	// IntegrationMeridianTelegramID is from fixtures/integrations.
 	IntegrationMeridianTelegramID = 7402
 	// IntegrationMeridianTelegramIngestKey is from fixtures/integrations.
 	IntegrationMeridianTelegramIngestKey = "omik_test_integrationmeridiantelegram"
 	// IntegrationMeridianTelegramName is from fixtures/integrations.
 	IntegrationMeridianTelegramName = "Meridian bot"
-	// IntegrationMeridianTelegramProvider is from fixtures/integrations.
-	IntegrationMeridianTelegramProvider = "generic"
 	// IntegrationMeteredDefaultID is from fixtures/integrations.
 	IntegrationMeteredDefaultID = 946501
 	// IntegrationMeteredDefaultIngestKey is from fixtures/integrations.
 	IntegrationMeteredDefaultIngestKey = "omik_test_integrationmetereddefault"
 	// IntegrationMeteredDefaultName is from fixtures/integrations.
 	IntegrationMeteredDefaultName = "Metered SMTP"
-	// IntegrationMeteredDefaultProvider is from fixtures/integrations.
-	IntegrationMeteredDefaultProvider = "generic"
 	// IntegrationMeteredSesID is from fixtures/integrations.
 	IntegrationMeteredSesID = 946502
 	// IntegrationMeteredSesIngestKey is from fixtures/integrations.
 	IntegrationMeteredSesIngestKey = "omik_test_integrationmeteredses"
 	// IntegrationMeteredSesName is from fixtures/integrations.
 	IntegrationMeteredSesName = "Metered SES"
-	// IntegrationMeteredSesProvider is from fixtures/integrations.
-	IntegrationMeteredSesProvider = "generic"
 	// IntegrationMutedDefaultID is from fixtures/integrations.
 	IntegrationMutedDefaultID = 903200
 	// IntegrationMutedDefaultIngestKey is from fixtures/integrations.
 	IntegrationMutedDefaultIngestKey = "omik_test_integrationmuteddefault"
 	// IntegrationMutedDefaultName is from fixtures/integrations.
 	IntegrationMutedDefaultName = "Muted SMTP"
-	// IntegrationMutedDefaultProvider is from fixtures/integrations.
-	IntegrationMutedDefaultProvider = "generic"
 	// IntegrationNoAdapterDefaultID is from fixtures/integrations.
 	IntegrationNoAdapterDefaultID = 980100
 	// IntegrationNoAdapterDefaultIngestKey is from fixtures/integrations.
 	IntegrationNoAdapterDefaultIngestKey = "omik_test_integrationnoadapterdefault"
 	// IntegrationNoAdapterDefaultName is from fixtures/integrations.
 	IntegrationNoAdapterDefaultName = "No-adapter SMTP"
-	// IntegrationNoAdapterDefaultProvider is from fixtures/integrations.
-	IntegrationNoAdapterDefaultProvider = "generic"
 	// IntegrationNobotDefaultID is from fixtures/integrations.
 	IntegrationNobotDefaultID = 901000
 	// IntegrationNobotDefaultIngestKey is from fixtures/integrations.
 	IntegrationNobotDefaultIngestKey = "omik_test_integrationnobotdefault"
 	// IntegrationNobotDefaultName is from fixtures/integrations.
 	IntegrationNobotDefaultName = "Nobot SMTP"
-	// IntegrationNobotDefaultProvider is from fixtures/integrations.
-	IntegrationNobotDefaultProvider = "generic"
 	// IntegrationNobotTelegramID is from fixtures/integrations.
 	IntegrationNobotTelegramID = 901001
 	// IntegrationNobotTelegramIngestKey is from fixtures/integrations.
 	IntegrationNobotTelegramIngestKey = "omik_test_integrationnobottelegram"
 	// IntegrationNobotTelegramName is from fixtures/integrations.
 	IntegrationNobotTelegramName = "Nobot bot"
-	// IntegrationNobotTelegramProvider is from fixtures/integrations.
-	IntegrationNobotTelegramProvider = "generic"
 	// IntegrationOddregionDefaultID is from fixtures/integrations.
 	IntegrationOddregionDefaultID = 946900
 	// IntegrationOddregionDefaultIngestKey is from fixtures/integrations.
 	IntegrationOddregionDefaultIngestKey = "omik_test_integrationoddregiondefault"
 	// IntegrationOddregionDefaultName is from fixtures/integrations.
 	IntegrationOddregionDefaultName = "Oddregion SMTP"
-	// IntegrationOddregionDefaultProvider is from fixtures/integrations.
-	IntegrationOddregionDefaultProvider = "generic"
 	// IntegrationOrRelayFrozenDefaultID is from fixtures/integrations.
 	IntegrationOrRelayFrozenDefaultID = 938060
 	// IntegrationOrRelayFrozenDefaultIngestKey is from fixtures/integrations.
 	IntegrationOrRelayFrozenDefaultIngestKey = "omik_test_integrationorrelayfrozendefault"
 	// IntegrationOrRelayFrozenDefaultName is from fixtures/integrations.
 	IntegrationOrRelayFrozenDefaultName = "OrRelayFrozen SMTP"
-	// IntegrationOrRelayFrozenDefaultProvider is from fixtures/integrations.
-	IntegrationOrRelayFrozenDefaultProvider = "generic"
 	// IntegrationOrScenariosDefaultID is from fixtures/integrations.
 	IntegrationOrScenariosDefaultID = 938201
 	// IntegrationOrScenariosDefaultIngestKey is from fixtures/integrations.
 	IntegrationOrScenariosDefaultIngestKey = "omik_test_integrationorscenariosdefault"
 	// IntegrationOrScenariosDefaultName is from fixtures/integrations.
 	IntegrationOrScenariosDefaultName = "OrScenarios SMTP"
-	// IntegrationOrScenariosDefaultProvider is from fixtures/integrations.
-	IntegrationOrScenariosDefaultProvider = "generic"
 	// IntegrationOrScenariosDisabledID is from fixtures/integrations.
 	IntegrationOrScenariosDisabledID = 933555
 	// IntegrationOrScenariosDisabledIngestKey is from fixtures/integrations.
 	IntegrationOrScenariosDisabledIngestKey = "omik_test_integrationorscenariosdisabled"
 	// IntegrationOrScenariosDisabledName is from fixtures/integrations.
 	IntegrationOrScenariosDisabledName = "OrScenarios SMTP (disabled)"
-	// IntegrationOrScenariosDisabledProvider is from fixtures/integrations.
-	IntegrationOrScenariosDisabledProvider = "generic"
 	// IntegrationOrScenariosSmsID is from fixtures/integrations.
 	IntegrationOrScenariosSmsID = 938202
 	// IntegrationOrScenariosSmsIngestKey is from fixtures/integrations.
 	IntegrationOrScenariosSmsIngestKey = "omik_test_integrationorscenariossms"
 	// IntegrationOrScenariosSmsName is from fixtures/integrations.
 	IntegrationOrScenariosSmsName = "OrScenarios Twilio"
-	// IntegrationOrScenariosSmsProvider is from fixtures/integrations.
-	IntegrationOrScenariosSmsProvider = "generic"
 	// IntegrationOrScenariosTelegramID is from fixtures/integrations.
 	IntegrationOrScenariosTelegramID = 938203
 	// IntegrationOrScenariosTelegramIngestKey is from fixtures/integrations.
 	IntegrationOrScenariosTelegramIngestKey = "omik_test_integrationorscenariostelegram"
 	// IntegrationOrScenariosTelegramName is from fixtures/integrations.
 	IntegrationOrScenariosTelegramName = "OrScenarios bot"
-	// IntegrationOrScenariosTelegramProvider is from fixtures/integrations.
-	IntegrationOrScenariosTelegramProvider = "generic"
 	// IntegrationOrSmsTwilioID is from fixtures/integrations.
 	IntegrationOrSmsTwilioID = 938081
 	// IntegrationOrSmsTwilioIngestKey is from fixtures/integrations.
 	IntegrationOrSmsTwilioIngestKey = "omik_test_integrationorsmstwilio"
 	// IntegrationOrSmsTwilioName is from fixtures/integrations.
 	IntegrationOrSmsTwilioName = "OrSms Twilio"
-	// IntegrationOrSmsTwilioProvider is from fixtures/integrations.
-	IntegrationOrSmsTwilioProvider = "generic"
 	// IntegrationOvercapDefaultID is from fixtures/integrations.
 	IntegrationOvercapDefaultID = 946300
 	// IntegrationOvercapDefaultIngestKey is from fixtures/integrations.
 	IntegrationOvercapDefaultIngestKey = "omik_test_integrationovercapdefault"
 	// IntegrationOvercapDefaultName is from fixtures/integrations.
 	IntegrationOvercapDefaultName = "Overcap SMTP"
-	// IntegrationOvercapDefaultProvider is from fixtures/integrations.
-	IntegrationOvercapDefaultProvider = "generic"
 	// IntegrationPacedDefaultID is from fixtures/integrations.
 	IntegrationPacedDefaultID = 910100
 	// IntegrationPacedDefaultIngestKey is from fixtures/integrations.
 	IntegrationPacedDefaultIngestKey = "omik_test_integrationpaceddefault"
 	// IntegrationPacedDefaultName is from fixtures/integrations.
 	IntegrationPacedDefaultName = "Paced SMTP Default"
-	// IntegrationPacedDefaultProvider is from fixtures/integrations.
-	IntegrationPacedDefaultProvider = "generic"
 	// IntegrationPacedFastID is from fixtures/integrations.
 	IntegrationPacedFastID = 910103
 	// IntegrationPacedFastIngestKey is from fixtures/integrations.
 	IntegrationPacedFastIngestKey = "omik_test_integrationpacedfast"
 	// IntegrationPacedFastName is from fixtures/integrations.
 	IntegrationPacedFastName = "Paced SMTP Fast"
-	// IntegrationPacedFastProvider is from fixtures/integrations.
-	IntegrationPacedFastProvider = "generic"
 	// IntegrationPacedOneID is from fixtures/integrations.
 	IntegrationPacedOneID = 910102
 	// IntegrationPacedOneIngestKey is from fixtures/integrations.
 	IntegrationPacedOneIngestKey = "omik_test_integrationpacedone"
 	// IntegrationPacedOneName is from fixtures/integrations.
 	IntegrationPacedOneName = "Paced SMTP One"
-	// IntegrationPacedOneProvider is from fixtures/integrations.
-	IntegrationPacedOneProvider = "generic"
 	// IntegrationPacedTwoID is from fixtures/integrations.
 	IntegrationPacedTwoID = 910101
 	// IntegrationPacedTwoIngestKey is from fixtures/integrations.
 	IntegrationPacedTwoIngestKey = "omik_test_integrationpacedtwo"
 	// IntegrationPacedTwoName is from fixtures/integrations.
 	IntegrationPacedTwoName = "Paced SMTP Two"
-	// IntegrationPacedTwoProvider is from fixtures/integrations.
-	IntegrationPacedTwoProvider = "generic"
 	// IntegrationPacerFreeTelegramID is from fixtures/integrations.
 	IntegrationPacerFreeTelegramID = 910302
 	// IntegrationPacerFreeTelegramIngestKey is from fixtures/integrations.
 	IntegrationPacerFreeTelegramIngestKey = "omik_test_integrationpacerfreetelegram"
 	// IntegrationPacerFreeTelegramName is from fixtures/integrations.
 	IntegrationPacerFreeTelegramName = "Pacer free bot"
-	// IntegrationPacerFreeTelegramProvider is from fixtures/integrations.
-	IntegrationPacerFreeTelegramProvider = "generic"
 	// IntegrationPacerSmsID is from fixtures/integrations.
 	IntegrationPacerSmsID = 910300
 	// IntegrationPacerSmsIngestKey is from fixtures/integrations.
 	IntegrationPacerSmsIngestKey = "omik_test_integrationpacersms"
 	// IntegrationPacerSmsName is from fixtures/integrations.
 	IntegrationPacerSmsName = "Pacer Twilio"
-	// IntegrationPacerSmsProvider is from fixtures/integrations.
-	IntegrationPacerSmsProvider = "generic"
 	// IntegrationPacerTelegramID is from fixtures/integrations.
 	IntegrationPacerTelegramID = 910301
 	// IntegrationPacerTelegramIngestKey is from fixtures/integrations.
 	IntegrationPacerTelegramIngestKey = "omik_test_integrationpacertelegram"
 	// IntegrationPacerTelegramName is from fixtures/integrations.
 	IntegrationPacerTelegramName = "Pacer bot"
-	// IntegrationPacerTelegramProvider is from fixtures/integrations.
-	IntegrationPacerTelegramProvider = "generic"
 	// IntegrationPatientDefaultID is from fixtures/integrations.
 	IntegrationPatientDefaultID = 903400
 	// IntegrationPatientDefaultIngestKey is from fixtures/integrations.
 	IntegrationPatientDefaultIngestKey = "omik_test_integrationpatientdefault"
 	// IntegrationPatientDefaultName is from fixtures/integrations.
 	IntegrationPatientDefaultName = "Patient SMTP"
-	// IntegrationPatientDefaultProvider is from fixtures/integrations.
-	IntegrationPatientDefaultProvider = "generic"
 	// IntegrationPayGoalDefaultID is from fixtures/integrations.
 	IntegrationPayGoalDefaultID = 1140000
 	// IntegrationPayGoalDefaultIngestKey is from fixtures/integrations.
 	IntegrationPayGoalDefaultIngestKey = "omik_test_integrationpaygoaldefault"
 	// IntegrationPayGoalDefaultName is from fixtures/integrations.
 	IntegrationPayGoalDefaultName = "Mailpit (dev SMTP)"
-	// IntegrationPayGoalDefaultProvider is from fixtures/integrations.
-	IntegrationPayGoalDefaultProvider = "generic"
 	// IntegrationPennantBareSmsID is from fixtures/integrations.
 	IntegrationPennantBareSmsID = 996001
 	// IntegrationPennantBareSmsIngestKey is from fixtures/integrations.
 	IntegrationPennantBareSmsIngestKey = "omik_test_pennantbaresms"
 	// IntegrationPennantBareSmsName is from fixtures/integrations.
 	IntegrationPennantBareSmsName = "PennantBare Twilio"
-	// IntegrationPennantBareSmsProvider is from fixtures/integrations.
-	IntegrationPennantBareSmsProvider = "twilio"
 	// IntegrationPennantSmsID is from fixtures/integrations.
 	IntegrationPennantSmsID = 996000
 	// IntegrationPennantSmsIngestKey is from fixtures/integrations.
 	IntegrationPennantSmsIngestKey = "omik_test_pennantsms"
 	// IntegrationPennantSmsName is from fixtures/integrations.
 	IntegrationPennantSmsName = "Pennant Twilio"
-	// IntegrationPennantSmsProvider is from fixtures/integrations.
-	IntegrationPennantSmsProvider = "twilio"
 	// IntegrationPinewoodInboxID is from fixtures/integrations.
 	IntegrationPinewoodInboxID = 7420
 	// IntegrationPinewoodInboxIngestKey is from fixtures/integrations.
 	IntegrationPinewoodInboxIngestKey = "omik_test_integrationpinewoodinbox"
 	// IntegrationPinewoodInboxName is from fixtures/integrations.
 	IntegrationPinewoodInboxName = "Test inbox"
-	// IntegrationPinewoodInboxProvider is from fixtures/integrations.
-	IntegrationPinewoodInboxProvider = "generic"
 	// IntegrationPostlessDefaultID is from fixtures/integrations.
 	IntegrationPostlessDefaultID = 900100
 	// IntegrationPostlessDefaultIngestKey is from fixtures/integrations.
 	IntegrationPostlessDefaultIngestKey = "omik_test_integrationpostlessdefault"
 	// IntegrationPostlessDefaultName is from fixtures/integrations.
 	IntegrationPostlessDefaultName = "Postless SMTP"
-	// IntegrationPostlessDefaultProvider is from fixtures/integrations.
-	IntegrationPostlessDefaultProvider = "generic"
 	// IntegrationPostlessSmsTwilioID is from fixtures/integrations.
 	IntegrationPostlessSmsTwilioID = 900300
 	// IntegrationPostlessSmsTwilioIngestKey is from fixtures/integrations.
 	IntegrationPostlessSmsTwilioIngestKey = "omik_test_integrationpostlesssmstwilio"
 	// IntegrationPostlessSmsTwilioName is from fixtures/integrations.
 	IntegrationPostlessSmsTwilioName = "Postless Twilio"
-	// IntegrationPostlessSmsTwilioProvider is from fixtures/integrations.
-	IntegrationPostlessSmsTwilioProvider = "generic"
 	// IntegrationPostmasterID is from fixtures/integrations.
 	IntegrationPostmasterID = 980020
 	// IntegrationPostmasterIngestKey is from fixtures/integrations.
 	IntegrationPostmasterIngestKey = "omik_test_integrationpostmaster"
 	// IntegrationPostmasterName is from fixtures/integrations.
 	IntegrationPostmasterName = "Postmaster SMTP"
-	// IntegrationPostmasterProvider is from fixtures/integrations.
-	IntegrationPostmasterProvider = "generic"
 	// IntegrationQuietSMTPID is from fixtures/integrations.
 	IntegrationQuietSMTPID = 970002
 	// IntegrationQuietSMTPIngestKey is from fixtures/integrations.
 	IntegrationQuietSMTPIngestKey = "omik_test_integrationquietsmtp"
 	// IntegrationQuietSMTPName is from fixtures/integrations.
 	IntegrationQuietSMTPName = "Quiet SMTP"
-	// IntegrationQuietSMTPProvider is from fixtures/integrations.
-	IntegrationQuietSMTPProvider = "generic"
 	// IntegrationQuietTelegramID is from fixtures/integrations.
 	IntegrationQuietTelegramID = 970003
 	// IntegrationQuietTelegramIngestKey is from fixtures/integrations.
 	IntegrationQuietTelegramIngestKey = "omik_test_integrationquiettelegram"
 	// IntegrationQuietTelegramName is from fixtures/integrations.
 	IntegrationQuietTelegramName = "Quiet bot"
-	// IntegrationQuietTelegramProvider is from fixtures/integrations.
-	IntegrationQuietTelegramProvider = "generic"
 	// IntegrationQuotaDefaultID is from fixtures/integrations.
 	IntegrationQuotaDefaultID = 975000
 	// IntegrationQuotaDefaultIngestKey is from fixtures/integrations.
 	IntegrationQuotaDefaultIngestKey = "omik_test_integrationquotadefault"
 	// IntegrationQuotaDefaultName is from fixtures/integrations.
 	IntegrationQuotaDefaultName = "Quota SMTP relay"
-	// IntegrationQuotaDefaultProvider is from fixtures/integrations.
-	IntegrationQuotaDefaultProvider = "generic"
 	// IntegrationQuotaSesID is from fixtures/integrations.
 	IntegrationQuotaSesID = 975001
 	// IntegrationQuotaSesIngestKey is from fixtures/integrations.
 	IntegrationQuotaSesIngestKey = "omik_test_integrationquotases"
 	// IntegrationQuotaSesName is from fixtures/integrations.
 	IntegrationQuotaSesName = "Quota Amazon SES"
-	// IntegrationQuotaSesProvider is from fixtures/integrations.
-	IntegrationQuotaSesProvider = "generic"
 	// IntegrationQuotasBothID is from fixtures/integrations.
 	IntegrationQuotasBothID = 950048
 	// IntegrationQuotasBothIngestKey is from fixtures/integrations.
 	IntegrationQuotasBothIngestKey = "omik_test_integrationquotasboth"
 	// IntegrationQuotasBothName is from fixtures/integrations.
 	IntegrationQuotasBothName = "Amazon SES (5 per second, 1000 per day)"
-	// IntegrationQuotasBothProvider is from fixtures/integrations.
-	IntegrationQuotasBothProvider = "generic"
 	// IntegrationQuotasPerDayID is from fixtures/integrations.
 	IntegrationQuotasPerDayID = 950045
 	// IntegrationQuotasPerDayIngestKey is from fixtures/integrations.
 	IntegrationQuotasPerDayIngestKey = "omik_test_integrationquotasperday"
 	// IntegrationQuotasPerDayName is from fixtures/integrations.
 	IntegrationQuotasPerDayName = "Amazon SES (1000 per day)"
-	// IntegrationQuotasPerDayProvider is from fixtures/integrations.
-	IntegrationQuotasPerDayProvider = "generic"
 	// IntegrationQuotasPerSecondID is from fixtures/integrations.
 	IntegrationQuotasPerSecondID = 950044
 	// IntegrationQuotasPerSecondIngestKey is from fixtures/integrations.
 	IntegrationQuotasPerSecondIngestKey = "omik_test_integrationquotaspersecond"
 	// IntegrationQuotasPerSecondName is from fixtures/integrations.
 	IntegrationQuotasPerSecondName = "Amazon SES (5 per second)"
-	// IntegrationQuotasPerSecondProvider is from fixtures/integrations.
-	IntegrationQuotasPerSecondProvider = "generic"
 	// IntegrationRazedDefaultID is from fixtures/integrations.
 	IntegrationRazedDefaultID = 902200
 	// IntegrationRazedDefaultIngestKey is from fixtures/integrations.
 	IntegrationRazedDefaultIngestKey = "omik_test_integrationrazeddefault"
 	// IntegrationRazedDefaultName is from fixtures/integrations.
 	IntegrationRazedDefaultName = "Razed SMTP"
-	// IntegrationRazedDefaultProvider is from fixtures/integrations.
-	IntegrationRazedDefaultProvider = "generic"
 	// IntegrationRazedInboxID is from fixtures/integrations.
 	IntegrationRazedInboxID = 902201
 	// IntegrationRazedInboxIngestKey is from fixtures/integrations.
 	IntegrationRazedInboxIngestKey = "omik_test_integrationrazedinbox"
 	// IntegrationRazedInboxName is from fixtures/integrations.
 	IntegrationRazedInboxName = "Test inbox"
-	// IntegrationRazedInboxProvider is from fixtures/integrations.
-	IntegrationRazedInboxProvider = "generic"
 	// IntegrationReachDefaultID is from fixtures/integrations.
 	IntegrationReachDefaultID = 904000
 	// IntegrationReachDefaultIngestKey is from fixtures/integrations.
 	IntegrationReachDefaultIngestKey = "omik_test_integrationreachdefault"
 	// IntegrationReachDefaultName is from fixtures/integrations.
 	IntegrationReachDefaultName = "Reach SMTP"
-	// IntegrationReachDefaultProvider is from fixtures/integrations.
-	IntegrationReachDefaultProvider = "generic"
 	// IntegrationRefusedDefaultID is from fixtures/integrations.
 	IntegrationRefusedDefaultID = 980040
 	// IntegrationRefusedDefaultIngestKey is from fixtures/integrations.
 	IntegrationRefusedDefaultIngestKey = "omik_test_integrationrefuseddefault"
 	// IntegrationRefusedDefaultName is from fixtures/integrations.
 	IntegrationRefusedDefaultName = "Refused SMTP"
-	// IntegrationRefusedDefaultProvider is from fixtures/integrations.
-	IntegrationRefusedDefaultProvider = "generic"
 	// IntegrationRefusedRelayID is from fixtures/integrations.
 	IntegrationRefusedRelayID = 980041
 	// IntegrationRefusedRelayIngestKey is from fixtures/integrations.
 	IntegrationRefusedRelayIngestKey = "omik_test_integrationrefusedrelay"
 	// IntegrationRefusedRelayName is from fixtures/integrations.
 	IntegrationRefusedRelayName = "Refused Mailgun relay"
-	// IntegrationRefusedRelayProvider is from fixtures/integrations.
-	IntegrationRefusedRelayProvider = "generic"
 	// IntegrationRestingDisabledID is from fixtures/integrations.
 	IntegrationRestingDisabledID = 930501
 	// IntegrationRestingDisabledIngestKey is from fixtures/integrations.
 	IntegrationRestingDisabledIngestKey = "omik_test_integrationrestingdisabled"
 	// IntegrationRestingDisabledName is from fixtures/integrations.
 	IntegrationRestingDisabledName = "IntegrationRestingDisabled"
-	// IntegrationRestingDisabledProvider is from fixtures/integrations.
-	IntegrationRestingDisabledProvider = "generic"
 	// IntegrationRetiredDefaultID is from fixtures/integrations.
 	IntegrationRetiredDefaultID = 980030
 	// IntegrationRetiredDefaultIngestKey is from fixtures/integrations.
 	IntegrationRetiredDefaultIngestKey = "omik_test_integrationretireddefault"
 	// IntegrationRetiredDefaultName is from fixtures/integrations.
 	IntegrationRetiredDefaultName = "Retired SMTP"
-	// IntegrationRetiredDefaultProvider is from fixtures/integrations.
-	IntegrationRetiredDefaultProvider = "generic"
 	// IntegrationRetiredRelayID is from fixtures/integrations.
 	IntegrationRetiredRelayID = 980031
 	// IntegrationRetiredRelayIngestKey is from fixtures/integrations.
 	IntegrationRetiredRelayIngestKey = "omik_test_integrationretiredrelay"
 	// IntegrationRetiredRelayName is from fixtures/integrations.
 	IntegrationRetiredRelayName = "Retired Mailgun relay"
-	// IntegrationRetiredRelayProvider is from fixtures/integrations.
-	IntegrationRetiredRelayProvider = "generic"
 	// IntegrationRetiredSmsID is from fixtures/integrations.
 	IntegrationRetiredSmsID = 980032
 	// IntegrationRetiredSmsIngestKey is from fixtures/integrations.
 	IntegrationRetiredSmsIngestKey = "omik_test_integrationretiredsms"
 	// IntegrationRetiredSmsName is from fixtures/integrations.
 	IntegrationRetiredSmsName = "Retired Twilio"
-	// IntegrationRetiredSmsProvider is from fixtures/integrations.
-	IntegrationRetiredSmsProvider = "generic"
 	// IntegrationSabreTelegramID is from fixtures/integrations.
 	IntegrationSabreTelegramID = 7301
 	// IntegrationSabreTelegramIngestKey is from fixtures/integrations.
 	IntegrationSabreTelegramIngestKey = "omik_test_integrationsabretelegram"
 	// IntegrationSabreTelegramName is from fixtures/integrations.
 	IntegrationSabreTelegramName = "Sabre bot"
-	// IntegrationSabreTelegramProvider is from fixtures/integrations.
-	IntegrationSabreTelegramProvider = "generic"
 	// IntegrationSesSetMissingID is from fixtures/integrations.
 	IntegrationSesSetMissingID = 1110020
 	// IntegrationSesSetMissingIngestKey is from fixtures/integrations.
 	IntegrationSesSetMissingIngestKey = "omik_test_integrationsessetmissing"
 	// IntegrationSesSetMissingName is from fixtures/integrations.
 	IntegrationSesSetMissingName = "Marketing"
-	// IntegrationSesSetMissingProvider is from fixtures/integrations.
-	IntegrationSesSetMissingProvider = "generic"
 	// IntegrationSilencedStoppedID is from fixtures/integrations.
 	IntegrationSilencedStoppedID = 930301
 	// IntegrationSilencedStoppedIngestKey is from fixtures/integrations.
 	IntegrationSilencedStoppedIngestKey = "omik_test_integrationsilencedstopped"
 	// IntegrationSilencedStoppedName is from fixtures/integrations.
 	IntegrationSilencedStoppedName = "IntegrationSilencedStopped"
-	// IntegrationSilencedStoppedProvider is from fixtures/integrations.
-	IntegrationSilencedStoppedProvider = "generic"
 	// IntegrationSmsContentHoldID is from fixtures/integrations.
 	IntegrationSmsContentHoldID = 1310000
 	// IntegrationSmsContentHoldIngestKey is from fixtures/integrations.
 	IntegrationSmsContentHoldIngestKey = "omik_test_integrationsmscontenthold"
 	// IntegrationSmsContentHoldName is from fixtures/integrations.
 	IntegrationSmsContentHoldName = "SMS content Hold Twilio"
-	// IntegrationSmsContentHoldProvider is from fixtures/integrations.
-	IntegrationSmsContentHoldProvider = "generic"
 	// IntegrationSqConfirmerEmailID is from fixtures/integrations.
 	IntegrationSqConfirmerEmailID = 974030
 	// IntegrationSqConfirmerEmailIngestKey is from fixtures/integrations.
 	IntegrationSqConfirmerEmailIngestKey = "omik_test_integrationsqconfirmeremail"
 	// IntegrationSqConfirmerEmailName is from fixtures/integrations.
 	IntegrationSqConfirmerEmailName = "Sq confirmer SMTP"
-	// IntegrationSqConfirmerEmailProvider is from fixtures/integrations.
-	IntegrationSqConfirmerEmailProvider = "generic"
 	// IntegrationSqIdnEmailID is from fixtures/integrations.
 	IntegrationSqIdnEmailID = 1060000
 	// IntegrationSqIdnEmailIngestKey is from fixtures/integrations.
 	IntegrationSqIdnEmailIngestKey = "omik_test_integrationsqidnemail"
 	// IntegrationSqIdnEmailName is from fixtures/integrations.
 	IntegrationSqIdnEmailName = "Sq idn SMTP"
-	// IntegrationSqIdnEmailProvider is from fixtures/integrations.
-	IntegrationSqIdnEmailProvider = "generic"
 	// IntegrationSqTwilioID is from fixtures/integrations.
 	IntegrationSqTwilioID = 974010
 	// IntegrationSqTwilioIngestKey is from fixtures/integrations.
 	IntegrationSqTwilioIngestKey = "omik_test_integrationsqtwilio"
 	// IntegrationSqTwilioName is from fixtures/integrations.
 	IntegrationSqTwilioName = "Sq Twilio"
-	// IntegrationSqTwilioProvider is from fixtures/integrations.
-	IntegrationSqTwilioProvider = "generic"
 	// IntegrationStrainedDefaultID is from fixtures/integrations.
 	IntegrationStrainedDefaultID = 980050
 	// IntegrationStrainedDefaultIngestKey is from fixtures/integrations.
 	IntegrationStrainedDefaultIngestKey = "omik_test_integrationstraineddefault"
 	// IntegrationStrainedDefaultName is from fixtures/integrations.
 	IntegrationStrainedDefaultName = "Strained SMTP"
-	// IntegrationStrainedDefaultProvider is from fixtures/integrations.
-	IntegrationStrainedDefaultProvider = "generic"
 	// IntegrationSurgeDefaultID is from fixtures/integrations.
 	IntegrationSurgeDefaultID = 903800
 	// IntegrationSurgeDefaultIngestKey is from fixtures/integrations.
 	IntegrationSurgeDefaultIngestKey = "omik_test_integrationsurgedefault"
 	// IntegrationSurgeDefaultName is from fixtures/integrations.
 	IntegrationSurgeDefaultName = "Surge SES"
-	// IntegrationSurgeDefaultProvider is from fixtures/integrations.
-	IntegrationSurgeDefaultProvider = "generic"
 	// IntegrationTestInboxDraftInboxID is from fixtures/integrations.
 	IntegrationTestInboxDraftInboxID = 1000000
 	// IntegrationTestInboxDraftInboxIngestKey is from fixtures/integrations.
 	IntegrationTestInboxDraftInboxIngestKey = "omik_test_integrationtestinboxdraftinbox"
 	// IntegrationTestInboxDraftInboxName is from fixtures/integrations.
 	IntegrationTestInboxDraftInboxName = "Test inbox"
-	// IntegrationTestInboxDraftInboxProvider is from fixtures/integrations.
-	IntegrationTestInboxDraftInboxProvider = "generic"
 	// IntegrationTextScheduledSmsID is from fixtures/integrations.
 	IntegrationTextScheduledSmsID = 1020003
 	// IntegrationTextScheduledSmsIngestKey is from fixtures/integrations.
 	IntegrationTextScheduledSmsIngestKey = "omik_test_integrationtextscheduledsms"
 	// IntegrationTextScheduledSmsName is from fixtures/integrations.
 	IntegrationTextScheduledSmsName = "Text scheduled Twilio"
-	// IntegrationTextScheduledSmsProvider is from fixtures/integrations.
-	IntegrationTextScheduledSmsProvider = "generic"
 	// IntegrationTgBothGrantedID is from fixtures/integrations.
 	IntegrationTgBothGrantedID = 998210
 	// IntegrationTgBothGrantedIngestKey is from fixtures/integrations.
 	IntegrationTgBothGrantedIngestKey = "omik_test_integrationtgbothgranted"
 	// IntegrationTgBothGrantedName is from fixtures/integrations.
 	IntegrationTgBothGrantedName = "Bot"
-	// IntegrationTgBothGrantedProvider is from fixtures/integrations.
-	IntegrationTgBothGrantedProvider = "generic"
 	// IntegrationTgOneDeniedID is from fixtures/integrations.
 	IntegrationTgOneDeniedID = 998220
 	// IntegrationTgOneDeniedIngestKey is from fixtures/integrations.
 	IntegrationTgOneDeniedIngestKey = "omik_test_integrationtgonedenied"
 	// IntegrationTgOneDeniedName is from fixtures/integrations.
 	IntegrationTgOneDeniedName = "Bot"
-	// IntegrationTgOneDeniedProvider is from fixtures/integrations.
-	IntegrationTgOneDeniedProvider = "generic"
 	// IntegrationTgOneOfTwoID is from fixtures/integrations.
 	IntegrationTgOneOfTwoID = 998200
 	// IntegrationTgOneOfTwoIngestKey is from fixtures/integrations.
 	IntegrationTgOneOfTwoIngestKey = "omik_test_integrationtgoneoftwo"
 	// IntegrationTgOneOfTwoName is from fixtures/integrations.
 	IntegrationTgOneOfTwoName = "Bot"
-	// IntegrationTgOneOfTwoProvider is from fixtures/integrations.
-	IntegrationTgOneOfTwoProvider = "generic"
 	// IntegrationTgVisitorID is from fixtures/integrations.
 	IntegrationTgVisitorID = 998230
 	// IntegrationTgVisitorIngestKey is from fixtures/integrations.
 	IntegrationTgVisitorIngestKey = "omik_test_integrationtgvisitor"
 	// IntegrationTgVisitorName is from fixtures/integrations.
 	IntegrationTgVisitorName = "Bot"
-	// IntegrationTgVisitorProvider is from fixtures/integrations.
-	IntegrationTgVisitorProvider = "generic"
 	// IntegrationThrottledDefaultID is from fixtures/integrations.
 	IntegrationThrottledDefaultID = 946200
 	// IntegrationThrottledDefaultIngestKey is from fixtures/integrations.
 	IntegrationThrottledDefaultIngestKey = "omik_test_integrationthrottleddefault"
 	// IntegrationThrottledDefaultName is from fixtures/integrations.
 	IntegrationThrottledDefaultName = "Throttled SMTP"
-	// IntegrationThrottledDefaultProvider is from fixtures/integrations.
-	IntegrationThrottledDefaultProvider = "generic"
 	// IntegrationTrackChannelsSmsID is from fixtures/integrations.
 	IntegrationTrackChannelsSmsID = 1020001
 	// IntegrationTrackChannelsSmsIngestKey is from fixtures/integrations.
 	IntegrationTrackChannelsSmsIngestKey = "omik_test_integrationtrackchannelssms"
 	// IntegrationTrackChannelsSmsName is from fixtures/integrations.
 	IntegrationTrackChannelsSmsName = "Track channels Twilio"
-	// IntegrationTrackChannelsSmsProvider is from fixtures/integrations.
-	IntegrationTrackChannelsSmsProvider = "generic"
 	// IntegrationTrackChannelsTelegramID is from fixtures/integrations.
 	IntegrationTrackChannelsTelegramID = 1020002
 	// IntegrationTrackChannelsTelegramIngestKey is from fixtures/integrations.
 	IntegrationTrackChannelsTelegramIngestKey = "omik_test_integrationtrackchannelstelegram"
 	// IntegrationTrackChannelsTelegramName is from fixtures/integrations.
 	IntegrationTrackChannelsTelegramName = "Track channels bot"
-	// IntegrationTrackChannelsTelegramProvider is from fixtures/integrations.
-	IntegrationTrackChannelsTelegramProvider = "generic"
 	// IntegrationTrackConsentAutomationID is from fixtures/integrations.
 	IntegrationTrackConsentAutomationID = 1020000
 	// IntegrationTrackConsentAutomationIngestKey is from fixtures/integrations.
 	IntegrationTrackConsentAutomationIngestKey = "omik_test_integrationtrackconsentautomation"
 	// IntegrationTrackConsentAutomationName is from fixtures/integrations.
 	IntegrationTrackConsentAutomationName = "Mailpit (dev SMTP)"
-	// IntegrationTrackConsentAutomationProvider is from fixtures/integrations.
-	IntegrationTrackConsentAutomationProvider = "generic"
 	// IntegrationTrackErasureBotID is from fixtures/integrations.
 	IntegrationTrackErasureBotID = 995010
 	// IntegrationTrackErasureBotIngestKey is from fixtures/integrations.
 	IntegrationTrackErasureBotIngestKey = "omik_test_integrationtrackerasure995010"
 	// IntegrationTrackErasureBotName is from fixtures/integrations.
 	IntegrationTrackErasureBotName = "Track erasure bot"
-	// IntegrationTrackErasureBotProvider is from fixtures/integrations.
-	IntegrationTrackErasureBotProvider = "generic"
 	// IntegrationUmbrellaDefaultID is from fixtures/integrations.
 	IntegrationUmbrellaDefaultID = 910
 	// IntegrationUmbrellaDefaultIngestKey is from fixtures/integrations.
 	IntegrationUmbrellaDefaultIngestKey = "omik_test_integrationumbrelladefault"
 	// IntegrationUmbrellaDefaultName is from fixtures/integrations.
 	IntegrationUmbrellaDefaultName = "Umbrella SMTP"
-	// IntegrationUmbrellaDefaultProvider is from fixtures/integrations.
-	IntegrationUmbrellaDefaultProvider = "generic"
 	// IntegrationUmbrellaInboxID is from fixtures/integrations.
 	IntegrationUmbrellaInboxID = 911
 	// IntegrationUmbrellaInboxIngestKey is from fixtures/integrations.
 	IntegrationUmbrellaInboxIngestKey = "omik_test_integrationumbrellainbox"
 	// IntegrationUmbrellaInboxName is from fixtures/integrations.
 	IntegrationUmbrellaInboxName = "Test inbox"
-	// IntegrationUmbrellaInboxProvider is from fixtures/integrations.
-	IntegrationUmbrellaInboxProvider = "generic"
 	// IntegrationUnpluggedTelegramID is from fixtures/integrations.
 	IntegrationUnpluggedTelegramID = 950047
 	// IntegrationUnpluggedTelegramIngestKey is from fixtures/integrations.
 	IntegrationUnpluggedTelegramIngestKey = "omik_test_integrationunpluggedtelegram"
 	// IntegrationUnpluggedTelegramName is from fixtures/integrations.
 	IntegrationUnpluggedTelegramName = "Unplugged bot"
-	// IntegrationUnpluggedTelegramProvider is from fixtures/integrations.
-	IntegrationUnpluggedTelegramProvider = "generic"
 	// IntegrationUnstatedConfirmingDefaultID is from fixtures/integrations.
 	IntegrationUnstatedConfirmingDefaultID = 900600
 	// IntegrationUnstatedConfirmingDefaultIngestKey is from fixtures/integrations.
 	IntegrationUnstatedConfirmingDefaultIngestKey = "omik_test_integrationunstatedconfirmingdefault"
 	// IntegrationUnstatedConfirmingDefaultName is from fixtures/integrations.
 	IntegrationUnstatedConfirmingDefaultName = "UnstatedConfirming SMTP"
-	// IntegrationUnstatedConfirmingDefaultProvider is from fixtures/integrations.
-	IntegrationUnstatedConfirmingDefaultProvider = "generic"
 	// IntegrationUnstatedDefaultID is from fixtures/integrations.
 	IntegrationUnstatedDefaultID = 900500
 	// IntegrationUnstatedDefaultIngestKey is from fixtures/integrations.
 	IntegrationUnstatedDefaultIngestKey = "omik_test_integrationunstateddefault"
 	// IntegrationUnstatedDefaultName is from fixtures/integrations.
 	IntegrationUnstatedDefaultName = "Unstated SMTP"
-	// IntegrationUnstatedDefaultProvider is from fixtures/integrations.
-	IntegrationUnstatedDefaultProvider = "generic"
 	// IntegrationVantageTelegramID is from fixtures/integrations.
 	IntegrationVantageTelegramID = 2232
 	// IntegrationVantageTelegramIngestKey is from fixtures/integrations.
 	IntegrationVantageTelegramIngestKey = "omik_test_integrationvantagetelegram"
 	// IntegrationVantageTelegramName is from fixtures/integrations.
 	IntegrationVantageTelegramName = "Vantage bot"
-	// IntegrationVantageTelegramProvider is from fixtures/integrations.
-	IntegrationVantageTelegramProvider = "generic"
 	// InvitationAcmeAliceMemberEmail is from fixtures/invitations.
 	InvitationAcmeAliceMemberEmail = "alice@acme.test"
 	// InvitationAcmeAliceMemberID is from fixtures/invitations.
@@ -16161,8 +15657,6 @@ const (
 	SendRaceRelayIngestKey = "omik_test_sendracerelay"
 	// SendRaceRelayName is from fixtures/integrations.
 	SendRaceRelayName = "Send race relay"
-	// SendRaceRelayProvider is from fixtures/integrations.
-	SendRaceRelayProvider = "generic"
 	// SendingDomainArchivedDomain is from fixtures/sending_domains.
 	SendingDomainArchivedDomain = "old.acme.com"
 	// SendingDomainArchivedID is from fixtures/sending_domains.
@@ -17573,8 +17067,6 @@ const (
 	SxCursorInboxIngestKey = "omik_test_sxcursorinbox"
 	// SxCursorInboxName is from fixtures/integrations.
 	SxCursorInboxName = "SxCursor test inbox"
-	// SxCursorInboxProvider is from fixtures/integrations.
-	SxCursorInboxProvider = "generic"
 	// SxCursorName is from fixtures/workspaces.
 	SxCursorName = "SxCursor"
 	// SxCursorRuleAID is from fixtures/rules.
@@ -17609,8 +17101,6 @@ const (
 	SxCursorSmtpIngestKey = "omik_test_sxcursorsmtp"
 	// SxCursorSmtpName is from fixtures/integrations.
 	SxCursorSmtpName = "SxCursor SMTP"
-	// SxCursorSmtpProvider is from fixtures/integrations.
-	SxCursorSmtpProvider = "generic"
 	// SxCursorSuppressionADestination is from fixtures/suppressions.
 	SxCursorSuppressionADestination = "sxcursor-page-a@example.com"
 	// SxCursorSuppressionAID is from fixtures/suppressions.

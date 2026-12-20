@@ -147,46 +147,6 @@ func (s *TelemetryEdition) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes TelemetryIntegrationKind as json.
-func (s TelemetryIntegrationKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes TelemetryIntegrationKind from json.
-func (s *TelemetryIntegrationKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TelemetryIntegrationKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch TelemetryIntegrationKind(v) {
-	case TelemetryIntegrationKindSMTP:
-		*s = TelemetryIntegrationKindSMTP
-	case TelemetryIntegrationKindSes:
-		*s = TelemetryIntegrationKindSes
-	default:
-		*s = TelemetryIntegrationKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s TelemetryIntegrationKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TelemetryIntegrationKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes TelemetryLocale as json.
 func (s TelemetryLocale) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -307,9 +267,9 @@ func (s *TelemetryReport) encodeFields(e *jx.Encoder) {
 		e.Bool(s.WebhooksConfigured)
 	}
 	{
-		e.FieldStart("integrationKinds")
+		e.FieldStart("sendingChannels")
 		e.ArrStart()
-		for _, elem := range s.IntegrationKinds {
+		for _, elem := range s.SendingChannels {
 			elem.Encode(e)
 		}
 		e.ArrEnd()
@@ -335,7 +295,7 @@ var jsonFieldsNameOfTelemetryReport = [19]string{
 	15: "usedTracker30d",
 	16: "usedExternalApi30d",
 	17: "webhooksConfigured",
-	18: "integrationKinds",
+	18: "sendingChannels",
 }
 
 // Decode decodes TelemetryReport from json.
@@ -551,23 +511,23 @@ func (s *TelemetryReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"webhooksConfigured\"")
 			}
-		case "integrationKinds":
+		case "sendingChannels":
 			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
-				s.IntegrationKinds = make([]TelemetryIntegrationKind, 0)
+				s.SendingChannels = make([]TelemetrySendingChannel, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem TelemetryIntegrationKind
+					var elem TelemetrySendingChannel
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
-					s.IntegrationKinds = append(s.IntegrationKinds, elem)
+					s.SendingChannels = append(s.SendingChannels, elem)
 					return nil
 				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"integrationKinds\"")
+				return errors.Wrap(err, "decode field \"sendingChannels\"")
 			}
 		default:
 			return d.Skip()
@@ -623,6 +583,48 @@ func (s *TelemetryReport) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *TelemetryReport) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes TelemetrySendingChannel as json.
+func (s TelemetrySendingChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes TelemetrySendingChannel from json.
+func (s *TelemetrySendingChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TelemetrySendingChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch TelemetrySendingChannel(v) {
+	case TelemetrySendingChannelEmail:
+		*s = TelemetrySendingChannelEmail
+	case TelemetrySendingChannelSMS:
+		*s = TelemetrySendingChannelSMS
+	case TelemetrySendingChannelTelegram:
+		*s = TelemetrySendingChannelTelegram
+	default:
+		*s = TelemetrySendingChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s TelemetrySendingChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TelemetrySendingChannel) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

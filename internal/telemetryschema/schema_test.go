@@ -28,7 +28,7 @@ func sampleReport() telemetryapi.TelemetryReport {
 		UsedBroadcasts30d:  true,
 		UsedTracker30d:     true,
 		WebhooksConfigured: false,
-		IntegrationKinds:   []telemetryapi.TelemetryIntegrationKind{telemetryapi.TelemetryIntegrationKindSMTP},
+		SendingChannels:    []telemetryapi.TelemetrySendingChannel{telemetryapi.TelemetrySendingChannelEmail},
 	}
 }
 

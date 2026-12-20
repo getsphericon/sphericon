@@ -76,7 +76,7 @@ func EffectiveOf(integ *ent.Integration) Effective {
 		ProviderQuotaUnavailable: state.ProviderQuotaFailedAt != nil,
 		Enforcement:              enforcementOf(state),
 		Sandbox:                  state.ProviderSandbox,
-		BuiltIn:                  providers.BuiltIn(integ.Provider, integ.ConnectionID),
+		BuiltIn:                  providers.BuiltIn(integ.ConnectionID),
 	}
 }
 

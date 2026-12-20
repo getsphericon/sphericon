@@ -9,14 +9,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/telemetryschema"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 var testHost = instancestates.TelemetryHost{
@@ -53,9 +52,9 @@ func TestReportFromFixturesIsValidAndBucketed(t *testing.T) {
 	assert.True(t, report.UsedTracker30d)
 	assert.True(t, report.UsedExternalApi30d)
 	assert.True(t, report.WebhooksConfigured)
-	assert.ElementsMatch(t, []telemetryapi.TelemetryIntegrationKind{
-		telemetryapi.TelemetryIntegrationKindSMTP, telemetryapi.TelemetryIntegrationKindSes,
-	}, report.IntegrationKinds)
+	assert.ElementsMatch(t, []telemetryapi.TelemetrySendingChannel{
+		telemetryapi.TelemetrySendingChannelEmail, telemetryapi.TelemetrySendingChannelSMS, telemetryapi.TelemetrySendingChannelTelegram,
+	}, report.SendingChannels)
 	assert.GreaterOrEqual(t, int(report.PostgresMajor), 12)
 }
 
@@ -105,22 +104,24 @@ func TestReportEditionAndDeployShapeAreWhatTheCallerSays(t *testing.T) {
 	assert.Equal(t, telemetryapi.TelemetryDeployShapeKubernetes, report.DeployShape)
 }
 
-// The providers in use are those of kept Integrations (ADR 0099): once every SES Integration of
-// the Instance is deleted, SES is no longer listed.
-func TestReportProvidersComeFromKeptIntegrationsOnly(t *testing.T) {
+// The Channels in use are those of kept Integrations (ADR 0099): once every email Integration of
+// the Instance is deleted, email is no longer listed.
+func TestReportChannelsComeFromKeptIntegrationsOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	ses, err := env.Unscoped.Integration.Query().
-		Where(integration.HasConnectionWith(connection.ProviderID(providers.SES.ID())), integration.DiscardedAtIsNil()).
+	email, err := env.Unscoped.Integration.Query().
+		Where(integration.ChannelEQ(channels.Email), integration.DiscardedAtIsNil()).
 		All(t.Context())
 	require.NoError(t, err)
-	require.NotEmpty(t, ses)
-	for _, i := range ses {
+	require.NotEmpty(t, email)
+	for _, i := range email {
 		require.NoError(t, env.DB.Scoped(i.WorkspaceID).Integration().Discard(t.Context(), i.ID, time.Now()))
 	}
 
 	report := buildReport(t, env, time.Now())
 
-	assert.Equal(t, []telemetryapi.TelemetryIntegrationKind{telemetryapi.TelemetryIntegrationKindSMTP}, report.IntegrationKinds)
+	assert.ElementsMatch(t, []telemetryapi.TelemetrySendingChannel{
+		telemetryapi.TelemetrySendingChannelSMS, telemetryapi.TelemetrySendingChannelTelegram,
+	}, report.SendingChannels)
 }
 
 // Meter's Outbound messages in fixtures/outbound_messages.yml give the email figures an exact count:
