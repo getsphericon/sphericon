@@ -1,4 +1,4 @@
-import { Badge, Group, Stack, Text } from '@mantine/core'
+import { Badge, Group, Text } from '@mantine/core'
 import { skipToken, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -15,7 +15,8 @@ import { isBehind } from './pinnedVersion.ts'
 // The audience (ADR 0316): the Segment by its current name, archived or not, and its Condition. Past
 // draft the Broadcast pinned a version of the Segment, so an edit of the Segment since changes
 // nothing for it: the Condition shown is the pinned version's, and a newer version is marked. A draft
-// follows the Segment's latest.
+// follows the Segment's latest. Its lines are siblings in whatever holds them: side by side on a
+// report's status line, one under another in a confirmation.
 export function SegmentAudience({
   workspaceId,
   segmentId: chosen,
@@ -52,7 +53,7 @@ export function SegmentAudience({
   }
   const shown = segmentVersion === null ? segment.condition : pinnedQuery.data?.condition
   return (
-    <Stack gap={4}>
+    <>
       <Group gap="xs">
         <Text size="sm">{t(($) => $.broadcasts.audience.segment, { name: segment.name })}</Text>
         {segment.archivedAt && (
@@ -73,6 +74,6 @@ export function SegmentAudience({
           {t(($) => $.broadcasts.audience.changedSince, { version: segment.version })}
         </Text>
       )}
-    </Stack>
+    </>
   )
 }

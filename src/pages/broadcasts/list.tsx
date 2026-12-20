@@ -1,4 +1,4 @@
-import { Badge, Button, Group, Menu, Stack, Text } from '@mantine/core'
+import { Button, Group, Menu, Stack, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
@@ -15,7 +15,7 @@ import {
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
-import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import {
@@ -26,7 +26,6 @@ import type { SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zBroadcastSendState } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { broadcastsListQuery } from '../../utils/listQueries.ts'
@@ -107,34 +106,6 @@ export function BroadcastsListPage() {
             cell: ({ row }) => (
               <RowLink link={broadcastReport(row.original)}>{row.original.name}</RowLink>
             ),
-          },
-          {
-            // The Segment's own name, read live (ADR 0316); a dash for a draft whose audience is not
-            // chosen yet.
-            id: 'audience',
-            header: t(($) => $.broadcasts.audience.label),
-            cell: ({ row: { original: record } }) => {
-              const segment = record.segment
-              if (!segment) {
-                return <Text c="dimmed">{t(($) => $.broadcasts.audience.none)}</Text>
-              }
-              return (
-                <Group gap="xs">
-                  <AnchorLink
-                    to={segmentsDetailRoute.to}
-                    params={{ workspaceId, segmentId: segment.id }}
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    {segment.name}
-                  </AnchorLink>
-                  {segment.archivedAt && (
-                    <Badge color="gray" variant="light" size="sm">
-                      {t(($) => $.archive.archived)}
-                    </Badge>
-                  )}
-                </Group>
-              )
-            },
           },
           {
             accessorKey: 'channel',
