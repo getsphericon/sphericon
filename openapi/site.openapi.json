@@ -23396,7 +23396,7 @@
     "/workspaces/{workspaceId}/topics/{topicId}": {
       "get": {
         "operationId": "SiteTopics_get",
-        "description": "Get a Topic by ID.",
+        "description": "Resolve the label and availability of a saved Topic.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteTopicResourceKey.workspaceId"

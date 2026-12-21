@@ -64925,7 +64925,7 @@ func (s *Server) handleSiteTopicsCreateRequest(args [1]string, argsEscaped bool,
 
 // handleSiteTopicsGetRequest handles SiteTopics_get operation.
 //
-// Get a Topic by ID.
+// Resolve the label and availability of a saved Topic.
 //
 // GET /workspaces/{workspaceId}/topics/{topicId}
 func (s *Server) handleSiteTopicsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

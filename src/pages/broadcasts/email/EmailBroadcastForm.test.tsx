@@ -291,6 +291,33 @@ test('search finds a topic beyond the first 100 and saves it with the broadcast'
   await expect.poll(() => bodies).toEqual([expect.objectContaining({ topicId: topic.id })])
 })
 
+test('editing the subject keeps a saved archived topic and explains its availability', async () => {
+  const bodies = serve()
+  const topic = { id: testId(131), name: 'Retired promotions', archived: true }
+  worker.use(
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json({ ...DRAFT, topicId: topic.id })),
+    getSiteTopicsGetMockHandler(topic),
+  )
+  const screen = await openEditor()
+
+  await openRow(screen, 'To')
+  const input = screen.getByRole('combobox', { name: 'Topic' })
+  await expect.element(input).toHaveValue('Retired promotions (archived)')
+  await expect.element(input).toHaveAccessibleDescription(/This topic is archived/)
+  await openRow(screen, 'Subject')
+  await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('Revised subject')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      expect.objectContaining({
+        topicId: topic.id,
+        content: expect.objectContaining({ subject: 'Revised subject' }),
+      }),
+    ])
+})
+
 test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast draft as it is', async () => {
   const bodies = serve()
   const sender = emailIntegration(testId(30), 'Newsletter', {

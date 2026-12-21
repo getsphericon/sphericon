@@ -3172,7 +3172,7 @@ func (UnimplementedHandler) SiteTopicsCreate(ctx context.Context, req *SiteCreat
 
 // SiteTopicsGet implements SiteTopics_get operation.
 //
-// Get a Topic by ID.
+// Resolve the label and availability of a saved Topic.
 //
 // GET /workspaces/{workspaceId}/topics/{topicId}
 func (UnimplementedHandler) SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (r *SiteTopicChoice, _ error) {

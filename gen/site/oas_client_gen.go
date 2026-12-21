@@ -2317,7 +2317,7 @@ type Invoker interface {
 	SiteTopicsCreate(ctx context.Context, request *SiteCreateTopicInput, params SiteTopicsCreateParams, options ...RequestOption) (*SiteCreatedTopic, error)
 	// SiteTopicsGet invokes SiteTopics_get operation.
 	//
-	// Get a Topic by ID.
+	// Resolve the label and availability of a saved Topic.
 	//
 	// GET /workspaces/{workspaceId}/topics/{topicId}
 	SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams, options ...RequestOption) (*SiteTopicChoice, error)
@@ -58043,7 +58043,7 @@ func (c *Client) sendSiteTopicsCreate(ctx context.Context, request *SiteCreateTo
 
 // SiteTopicsGet invokes SiteTopics_get operation.
 //
-// Get a Topic by ID.
+// Resolve the label and availability of a saved Topic.
 //
 // GET /workspaces/{workspaceId}/topics/{topicId}
 func (c *Client) SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams, options ...RequestOption) (*SiteTopicChoice, error) {
