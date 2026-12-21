@@ -284,7 +284,7 @@ func encodeStaffInstanceListActivityWorkspacesResponse(response *StaffActivityWo
 	return nil
 }
 
-func encodeStaffInstanceListAuditEntriesResponse(response *StaffInstanceAuditEntryList, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffInstanceListAuditEntriesResponse(response *StaffInstanceListAuditEntriesOK, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

@@ -381,11 +381,12 @@ func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []extern
 	}
 	return externalapiAuditEntryResourceList
 }
-func (c *ConverterImpl) AuditEntryList(source auditlog.Page) external.AuditEntryList {
-	var externalapiAuditEntryList external.AuditEntryList
-	externalapiAuditEntryList.Items = c.AuditEntriesToResources(source.Entries)
-	externalapiAuditEntryList.NextCursor = omitEmpty(source.Next)
-	return externalapiAuditEntryList
+func (c *ConverterImpl) AuditEntryPage(source pagination.Page[auditlog.View]) *external.AuditEntryPage {
+	var externalapiAuditEntryPage external.AuditEntryPage
+	externalapiAuditEntryPage.Items = c.AuditEntriesToResources(source.Items)
+	externalapiAuditEntryPage.TotalItems = count(source.TotalItems)
+	externalapiAuditEntryPage.TotalPages = count(source.TotalPages)
+	return &externalapiAuditEntryPage
 }
 func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) external.AuditEntryResource {
 	var externalapiAuditEntryResource external.AuditEntryResource
@@ -639,15 +640,16 @@ func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.Header
 	externalapiAutomationHTTPHeader.Value = blank()
 	return externalapiAutomationHTTPHeader
 }
-func (c *ConverterImpl) AutomationList(source pagination.NewestPage[*ent.Automation]) (*external.AutomationList, error) {
-	var externalapiAutomationList external.AutomationList
+func (c *ConverterImpl) AutomationPage(source pagination.Page[*ent.Automation]) (*external.AutomationPage, error) {
+	var externalapiAutomationPage external.AutomationPage
 	externalapiAutomationResourceList, err := c.AutomationsToResources(source.Items)
 	if err != nil {
 		return nil, err
 	}
-	externalapiAutomationList.Items = externalapiAutomationResourceList
-	externalapiAutomationList.NextCursor = omitEmpty(source.Next)
-	return &externalapiAutomationList, nil
+	externalapiAutomationPage.Items = externalapiAutomationResourceList
+	externalapiAutomationPage.TotalItems = count(source.TotalItems)
+	externalapiAutomationPage.TotalPages = count(source.TotalPages)
+	return &externalapiAutomationPage, nil
 }
 func (c *ConverterImpl) AutomationPathToResource(source automations.PathView) (external.AutomationPath, error) {
 	var externalapiAutomationPath external.AutomationPath
@@ -1064,11 +1066,12 @@ func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) ex
 	externalapiBroadcastFigures.FailureRate = source.FailureRate
 	return externalapiBroadcastFigures
 }
-func (c *ConverterImpl) BroadcastList(source pagination.NewestPage[external.BroadcastSummary]) *external.BroadcastList {
-	var externalapiBroadcastList external.BroadcastList
-	externalapiBroadcastList.Items = source.Items
-	externalapiBroadcastList.NextCursor = omitEmpty(source.Next)
-	return &externalapiBroadcastList
+func (c *ConverterImpl) BroadcastPage(source pagination.Page[external.BroadcastSummary]) *external.BroadcastPage {
+	var externalapiBroadcastPage external.BroadcastPage
+	externalapiBroadcastPage.Items = source.Items
+	externalapiBroadcastPage.TotalItems = count(source.TotalItems)
+	externalapiBroadcastPage.TotalPages = count(source.TotalPages)
+	return &externalapiBroadcastPage
 }
 func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipient) external.ContactExportBroadcastRecipient {
 	var externalapiContactExportBroadcastRecipient external.ContactExportBroadcastRecipient
@@ -1309,11 +1312,12 @@ func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) 
 	}
 	return externalapiCallbackSetup
 }
-func (c *ConverterImpl) CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *external.CapturedMessageList {
-	var externalapiCapturedMessageList external.CapturedMessageList
-	externalapiCapturedMessageList.Items = c.CapturedMessagesToSummaries(source.Items)
-	externalapiCapturedMessageList.NextCursor = omitEmpty(source.Next)
-	return &externalapiCapturedMessageList
+func (c *ConverterImpl) CapturedMessagePage(source pagination.Page[*ent.CapturedMessage]) *external.CapturedMessagePage {
+	var externalapiCapturedMessagePage external.CapturedMessagePage
+	externalapiCapturedMessagePage.Items = c.CapturedMessagesToSummaries(source.Items)
+	externalapiCapturedMessagePage.TotalItems = count(source.TotalItems)
+	externalapiCapturedMessagePage.TotalPages = count(source.TotalPages)
+	return &externalapiCapturedMessagePage
 }
 func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedsurface.Surface) external.CapturedMessageSurface {
 	var externalapiCapturedMessageSurface external.CapturedMessageSurface
@@ -1530,14 +1534,15 @@ func (c *ConverterImpl) ConfirmationCreated(source *ent.Confirmation) external.C
 	}
 	return externalapiConfirmationResourceHeaders
 }
-func (c *ConverterImpl) ConfirmationList(source pagination.NewestPage[*ent.Confirmation]) *external.ConfirmationList {
-	var externalapiConfirmationList external.ConfirmationList
-	externalapiConfirmationList.Items = make([]external.ConfirmationResource, len(source.Items))
+func (c *ConverterImpl) ConfirmationPage(source pagination.Page[*ent.Confirmation]) *external.ConfirmationPage {
+	var externalapiConfirmationPage external.ConfirmationPage
+	externalapiConfirmationPage.Items = make([]external.ConfirmationResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
-		externalapiConfirmationList.Items[i] = c.ConfirmationToResource(source.Items[i])
+		externalapiConfirmationPage.Items[i] = c.ConfirmationToResource(source.Items[i])
 	}
-	externalapiConfirmationList.NextCursor = omitEmpty(source.Next)
-	return &externalapiConfirmationList
+	externalapiConfirmationPage.TotalItems = count(source.TotalItems)
+	externalapiConfirmationPage.TotalPages = count(source.TotalPages)
+	return &externalapiConfirmationPage
 }
 func (c *ConverterImpl) ConfirmationProvenanceToResource(source provenance.Confirmation) external.ConfirmationProvenance {
 	var externalapiConfirmationProvenance external.ConfirmationProvenance
@@ -1901,11 +1906,19 @@ func (c *ConverterImpl) ContactExportSourceToResource(source contactsource.Sourc
 	}
 	return externalapiContactExportSource
 }
-func (c *ConverterImpl) ContactList(source pagination.NewestPage[*ent.Contact]) *external.ContactList {
-	var externalapiContactList external.ContactList
-	externalapiContactList.Items = c.ContactsToResources(source.Items)
-	externalapiContactList.NextCursor = omitEmpty(source.Next)
-	return &externalapiContactList
+func (c *ConverterImpl) ContactPage(source pagination.Page[*ent.Contact]) *external.ContactPage {
+	var externalapiContactPage external.ContactPage
+	externalapiContactPage.Items = c.ContactsToResources(source.Items)
+	externalapiContactPage.TotalItems = count(source.TotalItems)
+	externalapiContactPage.TotalPages = count(source.TotalPages)
+	return &externalapiContactPage
+}
+func (c *ConverterImpl) ContactTagPage(source pagination.Page[*ent.Tag]) *external.ContactTagPage {
+	var externalapiContactTagPage external.ContactTagPage
+	externalapiContactTagPage.Items = c.TagsToResources(source.Items)
+	externalapiContactTagPage.TotalItems = count(source.TotalItems)
+	externalapiContactTagPage.TotalPages = count(source.TotalPages)
+	return &externalapiContactTagPage
 }
 func (c *ConverterImpl) ContactToExport(source *ent.Contact) external.ContactExportContact {
 	var externalapiContactExportContact external.ContactExportContact
@@ -1992,11 +2005,12 @@ func (c *ConverterImpl) CustomFieldETagged(source *ent.CustomField) external.Cus
 	}
 	return externalapiCustomFieldResourceHeaders
 }
-func (c *ConverterImpl) CustomFieldList(source pagination.NewestPage[*ent.CustomField]) *external.CustomFieldList {
-	var externalapiCustomFieldList external.CustomFieldList
-	externalapiCustomFieldList.Items = c.CustomFieldsToResources(source.Items)
-	externalapiCustomFieldList.NextCursor = omitEmpty(source.Next)
-	return &externalapiCustomFieldList
+func (c *ConverterImpl) CustomFieldPage(source pagination.Page[*ent.CustomField]) *external.CustomFieldPage {
+	var externalapiCustomFieldPage external.CustomFieldPage
+	externalapiCustomFieldPage.Items = c.CustomFieldsToResources(source.Items)
+	externalapiCustomFieldPage.TotalItems = count(source.TotalItems)
+	externalapiCustomFieldPage.TotalPages = count(source.TotalPages)
+	return &externalapiCustomFieldPage
 }
 func (c *ConverterImpl) CustomFieldToResource(source *ent.CustomField) external.CustomFieldResource {
 	var externalapiCustomFieldResource external.CustomFieldResource
@@ -2350,14 +2364,15 @@ func (c *ConverterImpl) EngagementTrackingChannelToResource(source channels.Chan
 	}
 	return externalapiEngagementTrackingChannel
 }
-func (c *ConverterImpl) EngagementTrackingConsentList(source pagination.NewestPage[*ent.EngagementTrackingConsent]) *external.EngagementTrackingConsentList {
-	var externalapiEngagementTrackingConsentList external.EngagementTrackingConsentList
-	externalapiEngagementTrackingConsentList.Items = make([]external.EngagementTrackingConsentResource, len(source.Items))
+func (c *ConverterImpl) EngagementTrackingConsentPage(source pagination.Page[*ent.EngagementTrackingConsent]) *external.EngagementTrackingConsentPage {
+	var externalapiEngagementTrackingConsentPage external.EngagementTrackingConsentPage
+	externalapiEngagementTrackingConsentPage.Items = make([]external.EngagementTrackingConsentResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
-		externalapiEngagementTrackingConsentList.Items[i] = c.EngagementTrackingConsentRowToResource(source.Items[i])
+		externalapiEngagementTrackingConsentPage.Items[i] = c.EngagementTrackingConsentRowToResource(source.Items[i])
 	}
-	externalapiEngagementTrackingConsentList.NextCursor = omitEmpty(source.Next)
-	return &externalapiEngagementTrackingConsentList
+	externalapiEngagementTrackingConsentPage.TotalItems = count(source.TotalItems)
+	externalapiEngagementTrackingConsentPage.TotalPages = count(source.TotalPages)
+	return &externalapiEngagementTrackingConsentPage
 }
 func (c *ConverterImpl) EngagementTrackingConsentRowToResource(source *ent.EngagementTrackingConsent) external.EngagementTrackingConsentResource {
 	var externalapiEngagementTrackingConsentResource external.EngagementTrackingConsentResource
@@ -2508,11 +2523,12 @@ func (c *ConverterImpl) EnrollmentFailureKindToResource(source runstate.FailureK
 	}
 	return externalapiEnrollmentFailureKind
 }
-func (c *ConverterImpl) EnrollmentList(source pagination.NewestPage[*ent.AutomationRun]) *external.EnrollmentList {
-	var externalapiEnrollmentList external.EnrollmentList
-	externalapiEnrollmentList.Items = c.EnrollmentsToResources(source.Items)
-	externalapiEnrollmentList.NextCursor = omitEmpty(source.Next)
-	return &externalapiEnrollmentList
+func (c *ConverterImpl) EnrollmentPage(source pagination.Page[*ent.AutomationRun]) *external.EnrollmentPage {
+	var externalapiEnrollmentPage external.EnrollmentPage
+	externalapiEnrollmentPage.Items = c.EnrollmentsToResources(source.Items)
+	externalapiEnrollmentPage.TotalItems = count(source.TotalItems)
+	externalapiEnrollmentPage.TotalPages = count(source.TotalPages)
+	return &externalapiEnrollmentPage
 }
 func (c *ConverterImpl) EnrollmentProgressStateToResource(source runstate.ProgressState) external.EnrollmentProgressState {
 	var externalapiEnrollmentProgressState external.EnrollmentProgressState
@@ -2604,13 +2620,12 @@ func (c *ConverterImpl) EntryVerdictToResource(source automations.EntryVerdict) 
 	}
 	return externalapiEntryVerdict
 }
-func (c *ConverterImpl) EventActionList(source pagination.NewestPage[string]) *external.EventActionList {
+func (c *ConverterImpl) EventActionList(source pagination.Page[string]) *external.EventActionList {
 	var externalapiEventActionList external.EventActionList
 	externalapiEventActionList.Items = make([]external.EventActionResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
 		externalapiEventActionList.Items[i] = eventAction(source.Items[i])
 	}
-	externalapiEventActionList.NextCursor = omitEmpty(source.Next)
 	return &externalapiEventActionList
 }
 func (c *ConverterImpl) EventImportProgressToResource(source importstream.Progress) external.EventImportProgress {
@@ -3762,11 +3777,12 @@ func (c *ConverterImpl) RuleETagged(source *ent.Rule) (external.RulesGetOKHeader
 	}
 	return externalapiRulesGetOKHeaders, nil
 }
-func (c *ConverterImpl) RuleFiringList(source pagination.NewestPage[*ent.RuleFiring]) *external.RuleFiringList {
-	var externalapiRuleFiringList external.RuleFiringList
-	externalapiRuleFiringList.Items = c.RuleFiringsToResources(source.Items)
-	externalapiRuleFiringList.NextCursor = omitEmpty(source.Next)
-	return &externalapiRuleFiringList
+func (c *ConverterImpl) RuleFiringPage(source pagination.Page[*ent.RuleFiring]) *external.RuleFiringPage {
+	var externalapiRuleFiringPage external.RuleFiringPage
+	externalapiRuleFiringPage.Items = c.RuleFiringsToResources(source.Items)
+	externalapiRuleFiringPage.TotalItems = count(source.TotalItems)
+	externalapiRuleFiringPage.TotalPages = count(source.TotalPages)
+	return &externalapiRuleFiringPage
 }
 func (c *ConverterImpl) RuleFiringToResource(source *ent.RuleFiring) external.RuleFiringResource {
 	var externalapiRuleFiringResource external.RuleFiringResource
@@ -3793,15 +3809,16 @@ func (c *ConverterImpl) RuleFiringsToResources(source []*ent.RuleFiring) []exter
 	}
 	return externalapiRuleFiringResourceList
 }
-func (c *ConverterImpl) RuleList(source pagination.NewestPage[*ent.Rule]) (*external.RuleList, error) {
-	var externalapiRuleList external.RuleList
+func (c *ConverterImpl) RulePage(source pagination.Page[*ent.Rule]) (*external.RulePage, error) {
+	var externalapiRulePage external.RulePage
 	externalapiRuleResourceList, err := c.RulesToResources(source.Items)
 	if err != nil {
 		return nil, err
 	}
-	externalapiRuleList.Items = externalapiRuleResourceList
-	externalapiRuleList.NextCursor = omitEmpty(source.Next)
-	return &externalapiRuleList, nil
+	externalapiRulePage.Items = externalapiRuleResourceList
+	externalapiRulePage.TotalItems = count(source.TotalItems)
+	externalapiRulePage.TotalPages = count(source.TotalPages)
+	return &externalapiRulePage, nil
 }
 func (c *ConverterImpl) RuleToResource(source *ent.Rule) (external.RuleResource, error) {
 	var externalapiRuleResource external.RuleResource
@@ -3882,15 +3899,16 @@ func (c *ConverterImpl) SegmentETagged(source *ent.Segment) (external.SegmentsGe
 	}
 	return externalapiSegmentsGetOKHeaders, nil
 }
-func (c *ConverterImpl) SegmentList(source pagination.NewestPage[*ent.Segment]) (*external.SegmentList, error) {
-	var externalapiSegmentList external.SegmentList
+func (c *ConverterImpl) SegmentPage(source pagination.Page[*ent.Segment]) (*external.SegmentPage, error) {
+	var externalapiSegmentPage external.SegmentPage
 	externalapiSegmentResourceList, err := c.SegmentsToResources(source.Items)
 	if err != nil {
 		return nil, err
 	}
-	externalapiSegmentList.Items = externalapiSegmentResourceList
-	externalapiSegmentList.NextCursor = omitEmpty(source.Next)
-	return &externalapiSegmentList, nil
+	externalapiSegmentPage.Items = externalapiSegmentResourceList
+	externalapiSegmentPage.TotalItems = count(source.TotalItems)
+	externalapiSegmentPage.TotalPages = count(source.TotalPages)
+	return &externalapiSegmentPage, nil
 }
 func (c *ConverterImpl) SegmentPreviewToResource(source segments.Counts) external.PreviewSegmentResult {
 	var externalapiPreviewSegmentResult external.PreviewSegmentResult
@@ -3948,18 +3966,19 @@ func (c *ConverterImpl) SegmentUsesToResources(source []segmentuses.Use) []exter
 	}
 	return externalapiSegmentUseList
 }
-func (c *ConverterImpl) SegmentVersionList(source pagination.NewestPage[*ent.SegmentVersion]) (*external.SegmentVersionList, error) {
-	var externalapiSegmentVersionList external.SegmentVersionList
-	externalapiSegmentVersionList.Items = make([]external.SegmentVersionResource, len(source.Items))
+func (c *ConverterImpl) SegmentVersionPage(source pagination.Page[*ent.SegmentVersion]) (*external.SegmentVersionPage, error) {
+	var externalapiSegmentVersionPage external.SegmentVersionPage
+	externalapiSegmentVersionPage.Items = make([]external.SegmentVersionResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
 		externalapiSegmentVersionResource, err := c.SegmentVersionToResource(source.Items[i])
 		if err != nil {
 			return nil, err
 		}
-		externalapiSegmentVersionList.Items[i] = externalapiSegmentVersionResource
+		externalapiSegmentVersionPage.Items[i] = externalapiSegmentVersionResource
 	}
-	externalapiSegmentVersionList.NextCursor = omitEmpty(source.Next)
-	return &externalapiSegmentVersionList, nil
+	externalapiSegmentVersionPage.TotalItems = count(source.TotalItems)
+	externalapiSegmentVersionPage.TotalPages = count(source.TotalPages)
+	return &externalapiSegmentVersionPage, nil
 }
 func (c *ConverterImpl) SegmentVersionToResource(source *ent.SegmentVersion) (external.SegmentVersionResource, error) {
 	var externalapiSegmentVersionResource external.SegmentVersionResource
@@ -4228,14 +4247,15 @@ func (c *ConverterImpl) SendingWindowToResource(source sendingwindow.Setting) ex
 	}
 	return externalapiSendingWindow
 }
-func (c *ConverterImpl) SkippedEntryList(source pagination.NewestPage[*ent.AutomationSkippedEntry]) *external.SkippedEntryList {
-	var externalapiSkippedEntryList external.SkippedEntryList
-	externalapiSkippedEntryList.Items = make([]external.SkippedEntryResource, len(source.Items))
+func (c *ConverterImpl) SkippedEntryPage(source pagination.Page[*ent.AutomationSkippedEntry]) *external.SkippedEntryPage {
+	var externalapiSkippedEntryPage external.SkippedEntryPage
+	externalapiSkippedEntryPage.Items = make([]external.SkippedEntryResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
-		externalapiSkippedEntryList.Items[i] = c.SkippedEntryToResource(source.Items[i])
+		externalapiSkippedEntryPage.Items[i] = c.SkippedEntryToResource(source.Items[i])
 	}
-	externalapiSkippedEntryList.NextCursor = omitEmpty(source.Next)
-	return &externalapiSkippedEntryList
+	externalapiSkippedEntryPage.TotalItems = count(source.TotalItems)
+	externalapiSkippedEntryPage.TotalPages = count(source.TotalPages)
+	return &externalapiSkippedEntryPage
 }
 func (c *ConverterImpl) SkippedEntryReasonToResource(source automationstep.SkipReason) external.SkippedEntryReason {
 	var externalapiSkippedEntryReason external.SkippedEntryReason
@@ -4668,14 +4688,15 @@ func (c *ConverterImpl) SuppressionCreated(source *ent.Suppression) external.Sup
 	}
 	return externalapiSuppressionResourceHeaders
 }
-func (c *ConverterImpl) SuppressionList(source pagination.NewestPage[*ent.Suppression]) *external.SuppressionList {
-	var externalapiSuppressionList external.SuppressionList
-	externalapiSuppressionList.Items = make([]external.SuppressionResource, len(source.Items))
+func (c *ConverterImpl) SuppressionPage(source pagination.Page[*ent.Suppression]) *external.SuppressionPage {
+	var externalapiSuppressionPage external.SuppressionPage
+	externalapiSuppressionPage.Items = make([]external.SuppressionResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
-		externalapiSuppressionList.Items[i] = c.SuppressionToResource(source.Items[i])
+		externalapiSuppressionPage.Items[i] = c.SuppressionToResource(source.Items[i])
 	}
-	externalapiSuppressionList.NextCursor = omitEmpty(source.Next)
-	return &externalapiSuppressionList
+	externalapiSuppressionPage.TotalItems = count(source.TotalItems)
+	externalapiSuppressionPage.TotalPages = count(source.TotalPages)
+	return &externalapiSuppressionPage
 }
 func (c *ConverterImpl) SuppressionReasonToResource(source suppressionfact.Reason) external.SuppressionReason {
 	var externalapiSuppressionReason external.SuppressionReason
@@ -4712,11 +4733,12 @@ func (c *ConverterImpl) SuppressionToResource(source *ent.Suppression) external.
 	}
 	return externalapiSuppressionResource
 }
-func (c *ConverterImpl) TagList(source pagination.NewestPage[*ent.Tag]) *external.TagList {
-	var externalapiTagList external.TagList
-	externalapiTagList.Items = c.TagsToResources(source.Items)
-	externalapiTagList.NextCursor = omitEmpty(source.Next)
-	return &externalapiTagList
+func (c *ConverterImpl) TagPage(source pagination.Page[*ent.Tag]) *external.TagPage {
+	var externalapiTagPage external.TagPage
+	externalapiTagPage.Items = c.TagsToResources(source.Items)
+	externalapiTagPage.TotalItems = count(source.TotalItems)
+	externalapiTagPage.TotalPages = count(source.TotalPages)
+	return &externalapiTagPage
 }
 func (c *ConverterImpl) TagToExport(source *ent.Tag) external.ContactExportTag {
 	var externalapiContactExportTag external.ContactExportTag
@@ -4841,11 +4863,12 @@ func (c *ConverterImpl) TemplateETagged(source *ent.EmailTemplate) external.Temp
 	}
 	return externalapiTemplatesGetOKHeaders
 }
-func (c *ConverterImpl) TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *external.TemplateList {
-	var externalapiTemplateList external.TemplateList
-	externalapiTemplateList.Items = c.EmailTemplatesToResources(source.Items)
-	externalapiTemplateList.NextCursor = omitEmpty(source.Next)
-	return &externalapiTemplateList
+func (c *ConverterImpl) TemplatePage(source pagination.Page[*ent.EmailTemplate]) *external.TemplatePage {
+	var externalapiTemplatePage external.TemplatePage
+	externalapiTemplatePage.Items = c.EmailTemplatesToResources(source.Items)
+	externalapiTemplatePage.TotalItems = count(source.TotalItems)
+	externalapiTemplatePage.TotalPages = count(source.TotalPages)
+	return &externalapiTemplatePage
 }
 func (c *ConverterImpl) TemplatePurposeToResource(source templatepurpose.Purpose) external.TemplatePurpose {
 	var externalapiTemplatePurpose external.TemplatePurpose
@@ -4948,14 +4971,15 @@ func (c *ConverterImpl) TopicETagged(source *ent.Topic) (external.TopicsGetOKHea
 	}
 	return externalapiTopicsGetOKHeaders, nil
 }
-func (c *ConverterImpl) TopicList(source pagination.NewestPage[*ent.Topic]) *external.TopicList {
-	var externalapiTopicList external.TopicList
-	externalapiTopicList.Items = make([]external.TopicResource, len(source.Items))
+func (c *ConverterImpl) TopicPage(source pagination.Page[*ent.Topic]) *external.TopicPage {
+	var externalapiTopicPage external.TopicPage
+	externalapiTopicPage.Items = make([]external.TopicResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
-		externalapiTopicList.Items[i] = c.TopicToResource(source.Items[i])
+		externalapiTopicPage.Items[i] = c.TopicToResource(source.Items[i])
 	}
-	externalapiTopicList.NextCursor = omitEmpty(source.Next)
-	return &externalapiTopicList
+	externalapiTopicPage.TotalItems = count(source.TotalItems)
+	externalapiTopicPage.TotalPages = count(source.TotalPages)
+	return &externalapiTopicPage
 }
 func (c *ConverterImpl) TopicSubscriptionListPage(source pagination.Page[connections.TopicSubscription]) *external.TopicSubscriptionList {
 	var externalapiTopicSubscriptionList external.TopicSubscriptionList
@@ -5120,14 +5144,15 @@ func (c *ConverterImpl) UnsubscribeCreated(source *ent.Unsubscribe) external.Uns
 	}
 	return externalapiUnsubscribeResourceHeaders
 }
-func (c *ConverterImpl) UnsubscribeList(source pagination.NewestPage[*ent.Unsubscribe]) *external.UnsubscribeList {
-	var externalapiUnsubscribeList external.UnsubscribeList
-	externalapiUnsubscribeList.Items = make([]external.UnsubscribeResource, len(source.Items))
+func (c *ConverterImpl) UnsubscribePage(source pagination.Page[*ent.Unsubscribe]) *external.UnsubscribePage {
+	var externalapiUnsubscribePage external.UnsubscribePage
+	externalapiUnsubscribePage.Items = make([]external.UnsubscribeResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
-		externalapiUnsubscribeList.Items[i] = c.UnsubscribeToResource(source.Items[i])
+		externalapiUnsubscribePage.Items[i] = c.UnsubscribeToResource(source.Items[i])
 	}
-	externalapiUnsubscribeList.NextCursor = omitEmpty(source.Next)
-	return &externalapiUnsubscribeList
+	externalapiUnsubscribePage.TotalItems = count(source.TotalItems)
+	externalapiUnsubscribePage.TotalPages = count(source.TotalPages)
+	return &externalapiUnsubscribePage
 }
 func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) external.ContactExportUnsubscribe {
 	var externalapiContactExportUnsubscribe external.ContactExportUnsubscribe

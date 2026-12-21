@@ -1139,12 +1139,15 @@ export interface AuditEntryResource {
 }
 
 /**
- * A page of Audit entries, newest first
+ * A page of Audit entries, newest first by id, with the exact total of the entries that match the filters (ADR 0342)
  */
-export interface AuditEntryList {
+export interface AuditEntryPage {
+  /** The items of the page, in the order of the list */
   items: AuditEntryResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -2564,6 +2567,61 @@ export interface AutomationHttpHeaderInput {
   name: string;
   /** Header value. Omitted or blank, the header keeps the stored value of the header with this name. */
   value?: string;
+}
+
+export interface AutomationMessageEventProperties {
+  automationVersion?: number;
+  automationStepId?: string;
+}
+
+/**
+ * How many times a Notify step was skipped, by reason
+ */
+export interface AutomationNotifySkippedCounts {
+  /** Every Member the Step names had left the Workspace */
+  noMembers: number;
+  /** The Workspace's hourly cap of Notices was reached */
+  notifyCap: number;
+  /** The Instance has no outbound mail, so no System sender */
+  noSystemSender: number;
+  /** The text could not be rendered with the Contact's data */
+  renderFailed: number;
+}
+
+/**
+ * What one Notify step did in the current period, over every version that had it
+ */
+export interface AutomationNotifyFigures {
+  /** The Notify step's id, the same in every version */
+  stepId: StepId;
+  /** Enrollments whose Notice the Step queued */
+  done: number;
+  /** Enrollments the Step skipped, the sum of `skipped` */
+  skippedTotal: number;
+  /** The skips by reason */
+  skipped: AutomationNotifySkippedCounts;
+}
+
+/**
+ * How many times a Record opt-out step was skipped, by reason
+ */
+export interface AutomationOptOutSkippedCounts {
+  /** The Contact had no Destination on the Step's Channel: no address, phone number or Telegram chat to opt out */
+  noDestination: number;
+}
+
+/**
+ * What one Record opt-out step did in the current period, over every version that had it
+ */
+export interface AutomationOptOutFigures {
+  /** The Record opt-out step's id, the same in every version */
+  stepId: StepId;
+  /** Enrollments whose Contact the Step opted out or found opted out already */
+  done: number;
+  /** Enrollments the Step skipped, the sum of `skipped` */
+  skippedTotal: number;
+  /** The skips by reason */
+  skipped: AutomationOptOutSkippedCounts;
 }
 
 export type EventTriggerKind = typeof EventTriggerKind[keyof typeof EventTriggerKind];
@@ -4438,67 +4496,15 @@ export interface AutomationResource {
 }
 
 /**
- * A page of the Workspace's Automations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Automations, with the exact totals of the list (ADR 0342)
  */
-export interface AutomationList {
+export interface AutomationPage {
+  /** The items of the page, in the order of the list */
   items: AutomationResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
-export interface AutomationMessageEventProperties {
-  automationVersion?: number;
-  automationStepId?: string;
-}
-
-/**
- * How many times a Notify step was skipped, by reason
- */
-export interface AutomationNotifySkippedCounts {
-  /** Every Member the Step names had left the Workspace */
-  noMembers: number;
-  /** The Workspace's hourly cap of Notices was reached */
-  notifyCap: number;
-  /** The Instance has no outbound mail, so no System sender */
-  noSystemSender: number;
-  /** The text could not be rendered with the Contact's data */
-  renderFailed: number;
-}
-
-/**
- * What one Notify step did in the current period, over every version that had it
- */
-export interface AutomationNotifyFigures {
-  /** The Notify step's id, the same in every version */
-  stepId: StepId;
-  /** Enrollments whose Notice the Step queued */
-  done: number;
-  /** Enrollments the Step skipped, the sum of `skipped` */
-  skippedTotal: number;
-  /** The skips by reason */
-  skipped: AutomationNotifySkippedCounts;
-}
-
-/**
- * How many times a Record opt-out step was skipped, by reason
- */
-export interface AutomationOptOutSkippedCounts {
-  /** The Contact had no Destination on the Step's Channel: no address, phone number or Telegram chat to opt out */
-  noDestination: number;
-}
-
-/**
- * What one Record opt-out step did in the current period, over every version that had it
- */
-export interface AutomationOptOutFigures {
-  /** The Record opt-out step's id, the same in every version */
-  stepId: StepId;
-  /** Enrollments whose Contact the Step opted out or found opted out already */
-  done: number;
-  /** Enrollments the Step skipped, the sum of `skipped` */
-  skippedTotal: number;
-  /** The skips by reason */
-  skipped: AutomationOptOutSkippedCounts;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -6791,12 +6797,15 @@ export interface BroadcastSummary {
 }
 
 /**
- * A page of the Workspace's Broadcasts of every Channel, each as its summary. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Broadcasts of every Channel, each as its summary, with the exact totals of the list (ADR 0342)
  */
-export interface BroadcastList {
+export interface BroadcastPage {
+  /** The items of the page, in the order of the list */
   items: BroadcastSummary[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -7206,12 +7215,15 @@ export interface CapturedMessageSummary {
 }
 
 /**
- * A page of the Captured messages, without their content. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Captured messages, without their content, newest first, with the exact totals of the list (ADR 0342)
  */
-export interface CapturedMessageList {
+export interface CapturedMessagePage {
+  /** The items of the page, in the order of the list */
   items: CapturedMessageSummary[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -7619,12 +7631,15 @@ export interface ConfirmationResource {
 }
 
 /**
- * A page of Confirmations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of Confirmations, newest first by id, with the exact totals of the list (ADR 0342)
  */
-export interface ConfirmationList {
+export interface ConfirmationPage {
+  /** The items of the page, in the order of the list */
   items: ConfirmationResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -8878,81 +8893,6 @@ export interface ContactFieldChangedWebhookEvent {
   data: ContactFieldChangedWebhookData;
 }
 
-/**
- * @maxLength 320
- */
-export type EmailAddress = string;
-
-export type TimeZoneName = string;
-
-/**
- * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
- * @pattern ^[A-Z]{2}$
- */
-export type CountryCode = string;
-
-/**
- * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
- * @maxLength 35
- * @pattern ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$
- */
-export type LocaleTag = string;
-
-/**
- * The https URL of an image
- * @maxLength 2048
- * @pattern ^https://\S+$
- */
-export type ImageUrl = string;
-
-/**
- * Contact resource
- */
-export interface ContactResource {
-  /** Unique identifier */
-  id: EntityId;
-  /** The customer's own user id — an alias key. May be null. */
-  subjectId: string | null;
-  /** Email address — an alias key. May be null for anonymous contacts. */
-  email: EmailAddress | null;
-  /** Phone number in E.164 (`+14155550100`) — an alias key. May be null. */
-  phone: string | null;
-  /** First name */
-  firstName: string | null;
-  /** Last name */
-  lastName: string | null;
-  /** IANA time zone identifier */
-  timeZone: TimeZoneName | null;
-  /** ISO 3166-1 alpha-2 country code */
-  country: CountryCode | null;
-  /** BCP 47 language tag of the language the contact reads in */
-  locale: LocaleTag | null;
-  /** Date of birth */
-  birthday: string | null;
-  /** City */
-  city: ContactCity | null;
-  /** https URL of the contact's photo */
-  avatar: ImageUrl | null;
-  /** Typed custom field values keyed by the field's machine key */
-  customFields: JsonObject | null;
-  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
-  revision: Revision;
-  /** Creation timestamp */
-  createdAt: Timestamp;
-  /** Last update timestamp */
-  updatedAt: Timestamp;
-}
-
-/**
- * A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It
- * counts no total: follow `nextCursor` until it is null.
- */
-export interface ContactList {
-  items: ContactResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
 export type ContactOptOutsCarriedHistoryEventAction = typeof ContactOptOutsCarriedHistoryEventAction[keyof typeof ContactOptOutsCarriedHistoryEventAction];
 
 
@@ -9026,8 +8966,106 @@ export interface ContactOptOutsCarriedWebhookEvent {
   data: OptOutsCarriedWebhookData;
 }
 
+/**
+ * @maxLength 320
+ */
+export type EmailAddress = string;
+
+export type TimeZoneName = string;
+
+/**
+ * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
+ * @pattern ^[A-Z]{2}$
+ */
+export type CountryCode = string;
+
+/**
+ * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
+ * @maxLength 35
+ * @pattern ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$
+ */
+export type LocaleTag = string;
+
+/**
+ * The https URL of an image
+ * @maxLength 2048
+ * @pattern ^https://\S+$
+ */
+export type ImageUrl = string;
+
+/**
+ * Contact resource
+ */
+export interface ContactResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The customer's own user id — an alias key. May be null. */
+  subjectId: string | null;
+  /** Email address — an alias key. May be null for anonymous contacts. */
+  email: EmailAddress | null;
+  /** Phone number in E.164 (`+14155550100`) — an alias key. May be null. */
+  phone: string | null;
+  /** First name */
+  firstName: string | null;
+  /** Last name */
+  lastName: string | null;
+  /** IANA time zone identifier */
+  timeZone: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country: CountryCode | null;
+  /** BCP 47 language tag of the language the contact reads in */
+  locale: LocaleTag | null;
+  /** Date of birth */
+  birthday: string | null;
+  /** City */
+  city: ContactCity | null;
+  /** https URL of the contact's photo */
+  avatar: ImageUrl | null;
+  /** Typed custom field values keyed by the field's machine key */
+  customFields: JsonObject | null;
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342)
+ */
+export interface ContactPage {
+  /** The items of the page, in the order of the list */
+  items: ContactResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
 export interface ContactTagEventProperties {
   tag: string;
+}
+
+export interface TagResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The label; unique per workspace */
+  name: string;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * A page of the Tags a Contact has, ordered by name, with the exact totals of the Contact's Tags (ADR 0342)
+ */
+export interface ContactTagPage {
+  /** The items of the page, in the order of the list */
+  items: TagResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -10208,12 +10246,15 @@ export interface CustomFieldResource {
 }
 
 /**
- * A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Custom fields, ascending by id, with the exact totals of the catalogue (ADR 0342)
  */
-export interface CustomFieldList {
+export interface CustomFieldPage {
+  /** The items of the page, in the order of the list */
   items: CustomFieldResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -11391,12 +11432,15 @@ export interface EngagementTrackingConsentResource {
 }
 
 /**
- * A page of Engagement tracking consents. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR 0342)
  */
-export interface EngagementTrackingConsentList {
+export interface EngagementTrackingConsentPage {
+  /** The items of the page, in the order of the list */
   items: EngagementTrackingConsentResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -11470,20 +11514,6 @@ export interface EnrollmentIdentityProperties {
   automationVersion: number;
 }
 
-/**
- * Where a Contact is in an Automation
- */
-export type EnrollmentProgressState = typeof EnrollmentProgressState[keyof typeof EnrollmentProgressState];
-
-
-export const EnrollmentProgressState = {
-  active: 'active',
-  completed: 'completed',
-  failed: 'failed',
-  exited: 'exited',
-  goal_reached: 'goal_reached',
-} as const;
-
 export type YearlyEnrollmentOccurrenceRecurrence = typeof YearlyEnrollmentOccurrenceRecurrence[keyof typeof YearlyEnrollmentOccurrenceRecurrence];
 
 
@@ -11519,6 +11549,20 @@ export interface OnceEnrollmentOccurrence {
  * contact is enrolled at most once per occurrence
  */
 export type EnrollmentOccurrence = YearlyEnrollmentOccurrence | OnceEnrollmentOccurrence;
+
+/**
+ * Where a Contact is in an Automation
+ */
+export type EnrollmentProgressState = typeof EnrollmentProgressState[keyof typeof EnrollmentProgressState];
+
+
+export const EnrollmentProgressState = {
+  active: 'active',
+  completed: 'completed',
+  failed: 'failed',
+  exited: 'exited',
+  goal_reached: 'goal_reached',
+} as const;
 
 /**
  * The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
@@ -11757,12 +11801,15 @@ export interface EnrollmentResource {
 }
 
 /**
- * A page of an Automation's Enrollments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of an Automation's Enrollments, with the exact totals of the Automation's Enrollments (ADR 0342)
  */
-export interface EnrollmentList {
+export interface EnrollmentPage {
+  /** The items of the page, in the order of the list */
   items: EnrollmentResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 export interface EnrollmentTerminalProperties {
@@ -11794,12 +11841,11 @@ export interface EventActionResource {
 }
 
 /**
- * A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. It counts no total: follow `nextCursor` until it is null.
+ * The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342).
  */
 export interface EventActionList {
+  /** Every item of the set */
   items: EventActionResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
 }
 
 export type SystemEventSelectionKind = typeof SystemEventSelectionKind[keyof typeof SystemEventSelectionKind];
@@ -13841,12 +13887,15 @@ export interface RuleFiringResource {
 }
 
 /**
- * A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of a Rule's Firings, with the exact totals of the Rule's Firings (ADR 0342)
  */
-export interface RuleFiringList {
+export interface RuleFiringPage {
+  /** The items of the page, in the order of the list */
   items: RuleFiringResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -13901,12 +13950,15 @@ export interface RuleResource {
 }
 
 /**
- * A page of the Workspace's Rules. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Rules, with the exact totals of the list (ADR 0342)
  */
-export interface RuleList {
+export interface RulePage {
+  /** The items of the page, in the order of the list */
   items: RuleResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 export interface RunCustomerImportInput {
@@ -13988,12 +14040,15 @@ export interface SegmentResource {
 }
 
 /**
- * A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342)
  */
-export interface SegmentList {
+export interface SegmentPage {
+  /** The items of the page, in the order of the list */
   items: SegmentResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -14034,12 +14089,15 @@ export interface SegmentVersionResource {
 }
 
 /**
- * A page of a segment's versions. Newest first (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of a segment's versions, newest first, with the exact totals of the list (ADR 0342)
  */
-export interface SegmentVersionList {
+export interface SegmentVersionPage {
+  /** The items of the page, in the order of the list */
   items: SegmentVersionResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -14404,12 +14462,15 @@ export interface SkippedEntryResource {
 }
 
 /**
- * A page of an Automation's skipped entries. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of an Automation's skipped entries, with the exact totals of the Automation's skipped entries (ADR 0342)
  */
-export interface SkippedEntryList {
+export interface SkippedEntryPage {
+  /** The items of the page, in the order of the list */
   items: SkippedEntryResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -14941,12 +15002,15 @@ export interface SuppressionLiftedWebhookEvent {
 }
 
 /**
- * A page of Suppressions, the ones that stand. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Suppressions that stand, newest first by id, with the exact totals of the list (ADR 0342)
  */
-export interface SuppressionList {
+export interface SuppressionPage {
+  /** The items of the page, in the order of the list */
   items: SuppressionResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 export type TelegramBoundHistoryEventAction = typeof TelegramBoundHistoryEventAction[keyof typeof TelegramBoundHistoryEventAction];
@@ -15165,22 +15229,16 @@ export interface TelegramEngagementTrackingDeniedHistoryEvent {
  */
 export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
 
-export interface TagResource {
-  /** Unique identifier */
-  id: EntityId;
-  /** The label; unique per workspace */
-  name: string;
-  /** Creation timestamp */
-  createdAt: Timestamp;
-}
-
 /**
- * A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342)
  */
-export interface TagList {
+export interface TagPage {
+  /** The items of the page, in the order of the list */
   items: TagResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -15583,12 +15641,15 @@ export interface TemplateResource {
 }
 
 /**
- * A page of the Workspace's Templates. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Templates, ascending by id, with the exact totals of the list (ADR 0342)
  */
-export interface TemplateList {
+export interface TemplatePage {
+  /** The items of the page, in the order of the list */
   items: TemplateResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -15679,12 +15740,15 @@ export interface TopicResource {
 }
 
 /**
- * A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Topics, ascending by id, with the exact totals of the list (ADR 0342)
  */
-export interface TopicList {
+export interface TopicPage {
+  /** The items of the page, in the order of the list */
   items: TopicResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 export type TopicSubscriptionState = typeof TopicSubscriptionState[keyof typeof TopicSubscriptionState];
@@ -15800,12 +15864,15 @@ export interface TrackingDomainList {
 }
 
 /**
- * A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342)
  */
-export interface UnsubscribeList {
+export interface UnsubscribePage {
+  /** The items of the page, in the order of the list */
   items: UnsubscribeResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -16401,25 +16468,31 @@ export type AuditEntriesListParams = {
   ip?: AuditFilterIpParameter;
   /** Only entries made under this request id */
   requestId?: AuditFilterRequestIdParameter;
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type AutomationsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** true lists the archived automations instead of the kept ones; the default hides them */
   archived?: AutomationsListFilterParameter;
 };
@@ -16461,14 +16534,17 @@ export type AutomationsDeactivateHeaders = {
 };
 
 export type EnrollmentsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** Only Enrollments in this progress state */
   progressState?: EnrollmentProgressState;
 };
@@ -16511,14 +16587,17 @@ export type AutomationsRevertHeaders = {
 };
 
 export type SkippedEntriesListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** Only the skipped entries of this contact */
   contactId?: EntityId;
 };
@@ -16533,14 +16612,17 @@ export type AutomationsUnarchiveHeaders = {
 };
 
 export type BroadcastsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** true lists the archived broadcasts instead of the kept ones; the default hides them */
   archived?: BroadcastsListFilterArchivedParameter;
   /** The Channel a Broadcast sends on, fixed when it is created (ADR 0080) */
@@ -16617,14 +16699,17 @@ export type BroadcastsUnscheduleHeaders = {
 };
 
 export type CapturedMessagesListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type ConfirmationsCreateHeaders = {
@@ -16637,14 +16722,17 @@ export type ConfirmationsCreateHeaders = {
 };
 
 export type ConfirmationsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type ConnectionsListParams = {
@@ -16769,14 +16857,17 @@ export type ConnectionsResumeHeaders = {
 };
 
 export type ContactsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type ContactsCreateHeaders = {
@@ -16816,14 +16907,17 @@ export type ConfirmationRequestsCreateHeaders = {
 };
 
 export type TagsListForContactParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type TagsApplyHeaders = {
@@ -16845,14 +16939,17 @@ export type TelegramStartLinksIssueHeaders = {
 };
 
 export type CustomFieldsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type CustomFieldsUpdateHeaders = {
@@ -16924,14 +17021,17 @@ export type EmailsSendHeaders = {
 };
 
 export type EngagementTrackingListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type EngagementTrackingGrantsCreateHeaders = {
@@ -16959,17 +17059,6 @@ export type EventsCreateHeaders = {
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
-};
-
-export type EventActionsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
-  /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
-   * @minimum 1
-   * @maximum 100
-   */
-  limit?: number;
 };
 
 export type IntegrationsListParams = {
@@ -17038,14 +17127,17 @@ export type PrivacyErasuresCreateHeaders = {
 };
 
 export type RulesListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type RulesCreateHeaders = {
@@ -17076,14 +17168,17 @@ export type RulesDeactivateHeaders = {
 };
 
 export type RuleFiringsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type RulesPublishHeaders = {
@@ -17117,14 +17212,17 @@ export type RulesRevertHeaders = {
 };
 
 export type SegmentsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** true lists the archived resources instead of the kept ones; the default hides them */
   archived?: ArchivedFilterParameter;
 };
@@ -17166,14 +17264,17 @@ export type SegmentsUnarchiveHeaders = {
 };
 
 export type SegmentVersionsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type SendingDomainsListParams = {
@@ -17269,25 +17370,31 @@ export type SuppressionsCreateHeaders = {
 };
 
 export type SuppressionsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type TagsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type TelegramBroadcastsCreateHeaders = {
@@ -17327,14 +17434,17 @@ export type TelegramBroadcastsDeleteSegmentHeaders = {
 };
 
 export type TemplatesListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** Keeps the templates made for any of these purposes; every purpose when absent */
   purpose?: TemplatesListFilterParameter;
 };
@@ -17378,14 +17488,17 @@ export type TokensListParams = {
 };
 
 export type TopicsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** true lists the archived resources instead of the kept ones; the default hides them */
   archived?: ArchivedFilterParameter;
 };
@@ -17463,14 +17576,17 @@ export type UnsubscribesCreateHeaders = {
 };
 
 export type UnsubscribesListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type VisitorsDeleteParams = {

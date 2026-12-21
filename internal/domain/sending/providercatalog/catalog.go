@@ -266,7 +266,7 @@ func (m *Module) Entries(ctx context.Context) ([]Entry, error) {
 }
 
 // EventSourceAvailable reports whether this app can accept the source's forwarded events.
-func (e *Entry) EventSourceAvailable() bool {
+func (e Entry) EventSourceAvailable() bool {
 	return e.EventSourceSetup != nil && *e.EventSourceSetup == SetupEventSource
 }
 

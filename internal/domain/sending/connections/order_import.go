@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -47,21 +48,23 @@ func NewOrderSync(accounts *Module, recording *eventrecording.Module) *OrderSync
 	return &OrderSync{accounts: accounts, recording: recording}
 }
 
-func (m *OrderSync) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64, streamID string, settings importstream.Settings, restart bool) (OrderImportProgress, error) {
-	_, err := m.accounts.runImportPage(ctx, s, id, streamID, v1.ImportReader_IMPORT_READER_ORDERS, restart, &settings,
-		func(_ context.Context, binding AccountBinding, _ importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
-			return func(ctx context.Context, ts *ent.Scoped, progress *importstream.Progress) error {
-				if err := m.recordOrderPage(ctx, ts, binding, page, nil); err != nil {
-					return err
-				}
-				progress.Processed += int64(len(page.GetOperations()))
-				return nil
-			}, nil
-		})
+func (m *OrderSync) RunOrderImport(ctx context.Context, s *ent.Scoped, run ImportRun, options ImportOptions) (OrderImportProgress, error) {
+	prepare := func(_ context.Context, binding AccountBinding, _ importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
+		return func(ctx context.Context, ts *ent.Scoped, progress *importstream.Progress) error {
+			if err := m.recordOrderPage(ctx, ts, binding, page, nil); err != nil {
+				return err
+			}
+			progress.Processed += int64(len(page.GetOperations()))
+			return nil
+		}, nil
+	}
+	_, err := m.accounts.runImportPage(ctx, s, ImportPageInput{
+		Run: run, Reader: v1.ImportReader_IMPORT_READER_ORDERS, Prepare: prepare,
+	}, &importstream.Settings{SyncMode: options.SyncMode, Parameters: options.Parameters})
 	if err != nil {
 		return OrderImportProgress{}, err
 	}
-	return m.accounts.ReadOrderImportProgress(ctx, s, id, streamID)
+	return m.accounts.ReadOrderImportProgress(ctx, s, run.Target.ConnectionID, run.Target.StreamID)
 }
 
 func (m *OrderSync) recordOrderPage(ctx context.Context, ts *ent.Scoped, binding AccountBinding, page *v1.ReadImportPageResponse, liveSince *time.Time) error {
@@ -139,13 +142,13 @@ func (m *OrderSync) reconcileOrderStream(ctx context.Context, s *ent.Scoped, row
 	if !next.From.Before(next.Until) {
 		return nil
 	}
-	if err := binding.validateImportStream(streamID, v1.ImportReader_IMPORT_READER_ORDERS, next.SyncMode, next.Parameters); err != nil {
+	if err := providercatalog.ValidateImportStream(stream, v1.ImportReader_IMPORT_READER_ORDERS, next.SyncMode, next.Parameters); err != nil {
 		return err
 	}
 	window := &v1.ImportReadWindow{
 		UpdatedFrom: next.From.Format(time.RFC3339Nano), UpdatedUntil: next.Until.Format(time.RFC3339Nano),
 	}
-	page, err := m.accounts.readImportPage(ctx, binding, streamID, next.SyncMode, next.Parameters, next.Checkpoint, window)
+	page, err := m.accounts.readImportPage(ctx, binding, streamID, ImportOptions{SyncMode: next.SyncMode, Parameters: next.Parameters}, next.Checkpoint, window)
 	if err != nil {
 		return err
 	}

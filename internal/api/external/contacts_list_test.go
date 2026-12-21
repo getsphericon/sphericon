@@ -6,22 +6,26 @@ import (
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// contactPages reads the Contact list of c a page of limit at a time, and returns the ids of each page.
-func contactPages(t *testing.T, c *externalapi.Client, limit int32) [][]externalapi.EntityID {
+// contactPages reads the Contact list of c a page of size at a time, and returns the ids of each page.
+func contactPages(t *testing.T, c *externalapi.Client, size int32) [][]externalapi.EntityID {
 	t.Helper()
-	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.ContactList, error) {
-		return c.ContactsList(t.Context(), externalapi.ContactsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-	})
-	return lo.Map(pages, func(page []externalapi.ContactResource, _ int) []externalapi.EntityID {
-		return lo.Map(page, func(it externalapi.ContactResource, _ int) externalapi.EntityID { return it.ID })
-	})
+	var pages [][]externalapi.EntityID
+	for page, totalPages := int32(1), int32(1); page <= totalPages; page++ {
+		got, err := c.ContactsList(t.Context(), externalapi.ContactsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(size)})
+		require.NoError(t, err)
+		totalPages = got.TotalPages
+		pages = append(pages, lo.Map(got.Items, func(it externalapi.ContactResource, _ int) externalapi.EntityID { return it.ID }))
+	}
+	return pages
 }
 
 func TestExternalContactsListRequiresTheReadScope(t *testing.T) {
@@ -32,54 +36,46 @@ func TestExternalContactsListRequiresTheReadScope(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
-// Dunder's nine Contacts were all created at one instant, so their id alone orders them, newest
-// (highest) first.
-func TestExternalContactsListPagesByCursorUntilTheLastPage(t *testing.T) {
+// Dunder's nine Contacts are listed ascending by id, the order of the console (ADR 0342), a page of
+// four at a time with the totals of the whole list.
+func TestExternalContactsListPagesByNumberInTheOrderOfTheConsole(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DunderID, apitokens.ScopeContactsRead))
 
 	pages := contactPages(t, c, 4)
 
 	assert.Equal(t, [][]externalapi.EntityID{
-		{entityIDString(fixtures.DunderStatuslessBuyerID), entityIDString(fixtures.DunderPendingBuyerID), entityIDString(fixtures.DunderPaidBuyerID), entityIDString(fixtures.DunderArchivedClickerID)},
-		{entityIDString(fixtures.DunderPromoClickerID), entityIDString(fixtures.DunderBlogClickerID), entityIDString(fixtures.DunderPricingClickerID), entityIDString(fixtures.DunderEventPreviewID)},
-		{entityIDString(fixtures.DunderPreviewTargetID)},
+		{entityIDString(fixtures.DunderPreviewTargetID), entityIDString(fixtures.DunderEventPreviewID), entityIDString(fixtures.DunderPricingClickerID), entityIDString(fixtures.DunderBlogClickerID)},
+		{entityIDString(fixtures.DunderPromoClickerID), entityIDString(fixtures.DunderArchivedClickerID), entityIDString(fixtures.DunderPaidBuyerID), entityIDString(fixtures.DunderPendingBuyerID)},
+		{entityIDString(fixtures.DunderStatuslessBuyerID)},
 	}, pages)
+
+	got, err := c.ContactsList(t.Context(), externalapi.ContactsListParams{PageSize: externalapi.NewOptInt32(4)})
+	require.NoError(t, err)
+	assert.Equal(t, int32(9), got.TotalItems)
+	assert.Equal(t, int32(3), got.TotalPages)
 }
 
-// Acme's Contacts were created over months: the newest lead the list, and those created at one
-// instant follow each other by id, highest first.
-func TestExternalContactsListPutsTheNewestFirst(t *testing.T) {
+// /api and /site list the same Contacts in the same order for the same page (ADR 0342): both read
+// the module's one list.
+func TestExternalContactsListIsInTheOrderOfTheConsole(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	pages := contactPages(t, c, 5)
-	ids := lo.Flatten(pages)
+	for _, page := range []int32{1, 2, 3} {
+		fromAPI, err := api.ContactsList(t.Context(), externalapi.ContactsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(5)})
+		require.NoError(t, err)
+		fromConsole, err := console.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+			Page:        siteapi.NewOptInt32(page), PageSize: siteapi.NewOptInt32(5),
+		})
+		require.NoError(t, err)
 
-	assert.Empty(t, lo.FindDuplicates(ids), "no Contact is read twice")
-	assert.Equal(t, []externalapi.EntityID{
-		entityIDString(fixtures.ContactLiamID), entityIDString(fixtures.ContactEmmaID), entityIDString(fixtures.ContactNoahID), entityIDString(fixtures.ContactJobsNoEmailID),
-	}, ids[:4], "the newest first")
-	assert.Equal(t, []externalapi.EntityID{
-		entityIDString(fixtures.ContactTexterOptedOutID), entityIDString(fixtures.ContactTexterConfirmedID), entityIDString(fixtures.ContactTexterID), entityIDString(fixtures.ContactExportSubjectID),
-		entityIDString(fixtures.ContactCarolID), entityIDString(fixtures.ContactBobID), entityIDString(fixtures.ContactAliceID),
-	}, ids[len(ids)-7:], "the oldest last, by id within one instant")
-}
-
-func TestExternalContactsListRefusesALimitOverTheMaximum(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-
-	_, err := c.ContactsList(t.Context(), externalapi.ContactsListParams{Limit: externalapi.NewOptInt32(101)})
-
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-}
-
-func TestExternalContactsListRefusesACursorItDidNotHandOut(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-
-	_, err := c.ContactsList(t.Context(), externalapi.ContactsListParams{Cursor: externalapi.NewOptString("not a cursor")})
-
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+		assert.Equal(t,
+			lo.Map(fromAPI.Items, func(it externalapi.ContactResource, _ int) string { return string(it.ID) }),
+			lo.Map(fromConsole.Items, func(it siteapi.SiteContactListItem, _ int) string { return string(it.ID) }), "page %d", page)
+		assert.Equal(t, int(fromConsole.TotalItems), int(fromAPI.TotalItems))
+		assert.Equal(t, int(fromConsole.TotalPages), int(fromAPI.TotalPages))
+	}
 }

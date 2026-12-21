@@ -87,7 +87,11 @@ func destinationState(s *sql.Selector, column string, channel channels.Channel) 
 func bestBinding(s *sql.Selector) func(*sql.Builder) {
 	return func(b *sql.Builder) {
 		best := bindingStates(s.Dialect(), func(t *sql.SelectTable) *sql.Predicate {
-			return sql.ColumnsEQ(t.C(entbinding.FieldContactID), s.C(contact.FieldID))
+			// The Workspace leads the index, so each Contact costs one descent.
+			return sql.And(
+				sql.ColumnsEQ(t.C(entbinding.FieldWorkspaceID), s.C(contact.FieldWorkspaceID)),
+				sql.ColumnsEQ(t.C(entbinding.FieldContactID), s.C(contact.FieldID)),
+			)
 		}).As("best")
 		pick := sql.Dialect(s.Dialect()).Select(best.C(bindingStateColumn)).From(best).
 			OrderExprFunc(byRank(best.C(bindingStateColumn))).OrderBy(best.C(entbinding.FieldID)).Limit(1)

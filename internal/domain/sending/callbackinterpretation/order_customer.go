@@ -34,7 +34,7 @@ func orderCustomerDigests(workspaceID int64, operations []*v1.EventSourceResult)
 
 // ForgetOrderCustomer removes the matching customer from each order, preserving the other
 // orders in the batch and discarding unknown fields that could name the buyer.
-func ForgetOrderCustomer(workspaceID int64, digest string, body []byte) ([]byte, []string, bool) {
+func ForgetOrderCustomer(workspaceID int64, digest string, body []byte) (redacted []byte, remaining []string, ok bool) {
 	var delivery v1.BusinessEvents
 	if err := (proto.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(body, &delivery); err != nil {
 		return nil, nil, false

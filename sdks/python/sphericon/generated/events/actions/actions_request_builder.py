@@ -28,9 +28,9 @@ class ActionsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/events/actions{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/events/actions", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[ActionsRequestBuilderGetQueryParameters]] = None) -> Optional[EventActionList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[EventActionList]:
         """
         List unique event actions
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
@@ -50,7 +50,7 @@ class ActionsRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, EventActionList, error_mapping)
     
-    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ActionsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
+    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
         List unique event actions
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
@@ -72,19 +72,7 @@ class ActionsRequestBuilder(BaseRequestBuilder):
         return ActionsRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class ActionsRequestBuilderGetQueryParameters():
-        """
-        List unique event actions
-        """
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
-
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
-
-    
-    @dataclass
-    class ActionsRequestBuilderGetRequestConfiguration(RequestConfiguration[ActionsRequestBuilderGetQueryParameters]):
+    class ActionsRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

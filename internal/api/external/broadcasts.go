@@ -30,12 +30,12 @@ func summarized(v broadcasts.View, err error) (*externalapi.BroadcastSummaryHead
 	return &res, nil
 }
 
-func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (*externalapi.BroadcastList, error) {
-	page, err := h.BroadcastViews.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.BroadcastsListFilter(params))
+func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (*externalapi.BroadcastPage, error) {
+	page, err := h.BroadcastViews.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.BroadcastsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.BroadcastList(page.Map(mapper.BroadcastToSummary)), nil
+	return mapper.BroadcastPage(page.Map(mapper.BroadcastToSummary)), nil
 }
 
 // BroadcastsGet reads a Broadcast of any Channel as its summary, without its content: the Channel's

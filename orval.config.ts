@@ -116,7 +116,6 @@ export default defineConfig({
     SiteSegments_list: infinite('page'),
     SiteSendingDomains_list: infinite('page'),
     SiteSegmentContacts_list: cursorTable,
-    SiteAudit_list: cursorTable,
     SiteConnections_listStoreOrderEvents: cursorTable,
     SiteContactDataExports_create: download,
     SitePrivacyDataExports_create: download,
@@ -126,9 +125,6 @@ export default defineConfig({
       query: { useQuery: true, useMutation: false, useSuspenseQuery: true },
     },
     StaffJobs_list: cursorTable,
-    StaffInstance_listAuditEntries: cursorTable,
   }),
-  ...browserClient('staffee', {
-    StaffWorkspaceAudit_list: cursorTable,
-  }),
+  ...browserClient('staffee', {}),
 })

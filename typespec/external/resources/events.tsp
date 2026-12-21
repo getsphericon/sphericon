@@ -115,6 +115,10 @@ namespace Events {
    * request order: a failing Event does not affect the others, and each failed one carries its
    * error shaped like a problem. A request that is refused as a whole (a body that is not valid,
    * more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
+   *
+   * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
+   * without consent: it is not a confirmation of a subscription. The consent a customer collected
+   * is recorded only through `POST /confirmations`.
    */
   @post
   @requiresScopes(#[ApiTokenScope.eventsWrite])
@@ -124,17 +128,16 @@ namespace Events {
     | ApiProblem;
 }
 
-/** A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. It counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[#{ action: "order.completed" }], nextCursor: null })
-model EventActionList is CursorPage<EventActionResource>;
+/** The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342). */
+@example(#{ items: #[#{ action: "order.completed" }] })
+model EventActionList is BoundedList<EventActionResource>;
 
 // Aligned with the site API's `/events/actions` naming.
 @route("/events/actions")
 @tag("Events")
 namespace EventActions {
   /** List unique event actions */
-  @list
   @get
   @requiresScopes(#[ApiTokenScope.eventsRead])
-  op list(...CursorQuery): RateLimited<EventActionList> | ApiProblem;
+  op list(): RateLimited<EventActionList> | ApiProblem;
 }

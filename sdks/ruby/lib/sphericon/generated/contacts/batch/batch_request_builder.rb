@@ -17,7 +17,7 @@ module Sphericon
             super(path_parameters, request_adapter, "{+baseurl}/contacts/batch")
           end
 
-          # Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An itemthat brings an email address new to the workspace fails when the address's domain cannotreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNSdoes not answer for is accepted.
+          # Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An itemthat brings an email address new to the workspace fails when the address's domain cannotreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNSdoes not answer for is accepted.The Contacts are written as the HTTP API Data source. A Contact this creates is a claimwithout consent: it is not a confirmation of a subscription. The consent a customer collectedis recorded only through `POST /confirmations`.
           # @param body Request body for upserting contacts in batch
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of upsert_contacts_result
@@ -30,7 +30,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::UpsertContactsResult.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An itemthat brings an email address new to the workspace fails when the address's domain cannotreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNSdoes not answer for is accepted.
+          # Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An itemthat brings an email address new to the workspace fails when the address's domain cannotreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNSdoes not answer for is accepted.The Contacts are written as the HTTP API Data source. A Contact this creates is a claimwithout consent: it is not a confirmation of a subscription. The consent a customer collectedis recorded only through `POST /confirmations`.
           # @param body Request body for upserting contacts in batch
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information

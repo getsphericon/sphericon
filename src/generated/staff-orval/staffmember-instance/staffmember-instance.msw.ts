@@ -32,8 +32,8 @@ import type {
   StaffDefaultSendCap,
   StaffDefaultSendCapChange,
   StaffDefaultSendCapInput,
-  StaffInstanceAuditEntryList,
   StaffInstanceEmailFigures,
+  StaffInstanceListAuditEntries200,
   StaffInstanceSignUp,
   StaffInstanceSignUpInput,
   StaffInstanceState,
@@ -50,9 +50,9 @@ export const getStaffInstanceGetActivityDestinationResponseMock = (overrideRespo
 
 export const getStaffInstanceListActivityWorkspacesResponseMock = (overrideResponse: Partial<Extract<StaffActivityWorkspaceList, object>> = {}): StaffActivityWorkspaceList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), ...overrideResponse})
 
-export const getStaffInstanceListAuditEntriesResponseMock = (overrideResponse: Partial<Extract<StaffInstanceAuditEntryList, object>> = {}): StaffInstanceAuditEntryList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), occurredAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {actor: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}} : {}), action: faker.helpers.arrayElement(Object.values(InstanceAuditAction)), diff: {
+export const getStaffInstanceListAuditEntriesResponseMock = (overrideResponse: Partial<Extract<StaffInstanceListAuditEntries200, object>> = {}): StaffInstanceListAuditEntries200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), occurredAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {actor: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}} : {}), action: faker.helpers.arrayElement(Object.values(InstanceAuditAction)), diff: {
         [faker.string.alphanumeric(5)]: {}
-      }})), nextCursor: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), ...overrideResponse})
+      }})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getStaffInstanceGetDefaultSendCapResponseMock = (overrideResponse: Partial<Extract<StaffDefaultSendCap, object>> = {}): StaffDefaultSendCap => ({perDay: faker.helpers.arrayElement([faker.number.int({min: 1, max: 100000000}),null,]), ...overrideResponse})
 
@@ -133,7 +133,7 @@ export const getStaffInstanceListActivityWorkspacesMockHandler = (overrideRespon
   }, options)
 }
 
-export const getStaffInstanceListAuditEntriesMockHandler = (overrideResponse?: StaffInstanceAuditEntryList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffInstanceAuditEntryList> | StaffInstanceAuditEntryList), options?: RequestHandlerOptions) => {
+export const getStaffInstanceListAuditEntriesMockHandler = (overrideResponse?: StaffInstanceListAuditEntries200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffInstanceListAuditEntries200> | StaffInstanceListAuditEntries200), options?: RequestHandlerOptions) => {
   return http.get('*/staff/instance/audit-entries', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 

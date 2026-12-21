@@ -2,11 +2,12 @@ import { EmptyState } from '@mantine/core'
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { getStaffInstanceListAuditEntriesMockHandler } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
+import { StaffJobState } from '../generated/staff-orval/models.ts'
+import { getStaffJobsListMockHandler } from '../generated/staff-orval/staffmember-jobs/staffmember-jobs.msw.ts'
 import {
-  getStaffInstanceListAuditEntriesUrl,
-  getStaffInstanceListAuditEntriesSuspenseInfiniteQueryOptions,
-} from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
+  getStaffJobsListUrl,
+  getStaffJobsListSuspenseInfiniteQueryOptions,
+} from '../generated/staff-orval/staffmember-jobs/staffmember-jobs.ts'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
@@ -17,23 +18,25 @@ import { CursorTable } from './CursorTable.tsx'
 function entry(n: number) {
   return {
     id: testId(n),
-    occurredAt: '2026-10-31T12:00:00Z',
-    actor: { id: testId(7), email: `ops${n}@example.com` },
-    action: 'instance.default_send_cap_change' as const,
-    diff: {},
+    kind: `kind_${n}`,
+    queue: 'default',
+    state: StaffJobState.discarded,
+    attempt: 1,
+    maxAttempts: 3,
+    scheduledAt: '2026-10-31T12:00:00Z',
   }
 }
 
 function Table() {
   return (
     <CursorTable
-      options={getStaffInstanceListAuditEntriesSuspenseInfiniteQueryOptions({ limit: 1 })}
+      options={getStaffJobsListSuspenseInfiniteQueryOptions({ limit: 1 })}
       loadMoreLabel="More entries"
       loadErrorTitle="Could not load"
       rowClick="none"
       getRowId={(row) => row.id}
       emptyState={<EmptyState title="Nothing here" />}
-      columns={[{ id: 'actor', header: 'Actor', cell: ({ row }) => row.original.actor?.email }]}
+      columns={[{ id: 'kind', header: 'Kind', cell: ({ row }) => row.original.kind }]}
     />
   )
 }
@@ -41,25 +44,25 @@ function Table() {
 test('loads each next page beneath the rows shown until the last one', async () => {
   const pages = new Map<string | null, () => Response>([
     ['', () => HttpResponse.json({ items: [entry(1)], nextCursor: 'a' })],
-    ['a', () => HttpResponse.json({ items: [entry(2)] })],
+    ['a', () => HttpResponse.json({ items: [entry(2)], nextCursor: null })],
   ])
   worker.use(
-    http.get(getStaffInstanceListAuditEntriesUrl(), ({ request }) =>
+    http.get(getStaffJobsListUrl(), ({ request }) =>
       answerOf(pages, new URL(request.url).searchParams.get('cursor'))(),
     ),
   )
   const screen = await renderWithProviders(<Table />)
 
-  await expect.element(screen.getByText('ops1@example.com')).toBeInTheDocument()
+  await expect.element(screen.getByText('kind_1')).toBeInTheDocument()
   await expectAccessible()
   await screen.getByRole('button', { name: 'More entries' }).click()
-  await expect.element(screen.getByText('ops2@example.com')).toBeInTheDocument()
-  await expect.element(screen.getByText('ops1@example.com')).toBeInTheDocument()
+  await expect.element(screen.getByText('kind_2')).toBeInTheDocument()
+  await expect.element(screen.getByText('kind_1')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'More entries' })).not.toBeInTheDocument()
 })
 
 test('says so when the list is empty', async () => {
-  worker.use(getStaffInstanceListAuditEntriesMockHandler({ items: [], nextCursor: null }))
+  worker.use(getStaffJobsListMockHandler({ items: [], nextCursor: null }))
   const screen = await renderWithProviders(<Table />)
 
   await expect.element(screen.getByText('Nothing here')).toBeInTheDocument()

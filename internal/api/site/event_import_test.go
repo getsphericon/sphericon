@@ -22,7 +22,7 @@ import (
 func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 	for _, mode := range []string{"embedded", "grpc"} {
 		t.Run(mode, func(t *testing.T) {
-			desk := &integrationstest.LifecycleSupportDesk{HistorySupportDesk: integrationstest.HistorySupportDesk{PersonEmail: fixtures.ContactAliceEmail}}
+			desk := &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactAliceEmail}
 			execution := supportDeskExecutor(t, desk, mode)
 			var received atomic.Int32
 			receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -37,29 +37,11 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 			historyPerson := testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)
 			ctx := t.Context()
 
-			catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspace})
-			require.NoError(t, err)
-			source, found := lo.Find(catalog, func(entry siteapi.SiteProviderCatalogEntry) bool {
-				return entry.ProviderID == integrationstest.SupportDeskProviderID
-			})
-			require.True(t, found)
-			assert.Equal(t, "Example Support Desk", source.DisplayName)
-			assert.Equal(t, siteapi.ProviderSetupAccountSchema, source.Setup)
-			assert.Contains(t, source.AccountSchema, `"apiKey"`)
-			assert.NotEmpty(t, source.SetupSections)
-			require.True(t, source.DataSource.Value.ReceiveEvents.IsSet())
-			assert.Contains(t, source.DataSource.Value.ReceiveEvents.Value.SettingsSchema, `"secret"`)
-			assert.Equal(t, []string{"ticket-closed", "ticket-resolved", "ticket-private"}, lo.Map(
-				source.DataSource.Value.SubscriptionTopics, func(topic siteapi.SiteSubscriptionTopic, _ int) string { return topic.ID },
-			))
-			assert.ElementsMatch(t, []siteapi.SiteImportStream{
-				{ID: "closures", DisplayName: "Ticket closures", SyncModes: []string{"backfill"}, Reader: siteapi.SiteImportStreamReaderEvents},
-				{ID: "replies", DisplayName: "Ticket replies", SyncModes: []string{"backfill"}, Reader: siteapi.SiteImportStreamReaderEvents},
-			}, source.DataSource.Value.ImportStreams)
+			assertSupportDeskCatalog(t, owner, workspace)
 
 			// test writes: authorize the unfamiliar Data source through its declared account schema.
 			connection, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-				ProviderID: source.ProviderID, Name: "Support desk",
+				ProviderID: integrationstest.SupportDeskProviderID, Name: "Support desk",
 				Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 			require.NoError(t, err)
@@ -128,17 +110,7 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 			target, live := desk.Registration("ticket-closed", "live-closure", "user:export-subject", "live")
 			require.NotEmpty(t, target)
 			require.NotNil(t, live)
-			deliver := func(address string, material *v1.VerifyCallbackRequest, expected int) {
-				t.Helper()
-				request := httptest.NewRequestWithContext(ctx, material.GetMethod(), address, bytes.NewReader(material.GetBody()))
-				for _, header := range material.GetHeaders() {
-					for _, value := range header.GetValues() {
-						request.Header.Add(header.GetName(), string(value))
-					}
-				}
-				// test writes: drive the public callback with the fixture's signed request.
-				require.Equal(t, expected, env.Serve(request).Code)
-			}
+			deliver := supportDeskDelivery(t, env)
 			deliver(target, integrationstest.SupportDeskClosure("invalid", "live-closure", "user:export-subject", "live"), http.StatusForbidden)
 			require.Empty(t, closures(siteapi.NewOptEntityID(person)))
 
@@ -213,4 +185,44 @@ func closureTickets(history []siteapi.SiteEventResource) []string {
 	return lo.Map(history, func(event siteapi.SiteEventResource, _ int) string {
 		return string(event.Properties.Value["ticket"])
 	})
+}
+
+func assertSupportDeskCatalog(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) {
+	t.Helper()
+	ctx := t.Context()
+	catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	source, found := lo.Find(catalog, func(entry siteapi.SiteProviderCatalogEntry) bool {
+		return entry.ProviderID == integrationstest.SupportDeskProviderID
+	})
+	require.True(t, found)
+	assert.Equal(t, "Example Support Desk", source.DisplayName)
+	assert.Equal(t, siteapi.ProviderSetupAccountSchema, source.Setup)
+	assert.Contains(t, source.AccountSchema, `"apiKey"`)
+	assert.NotEmpty(t, source.SetupSections)
+	require.True(t, source.DataSource.Value.ReceiveEvents.IsSet())
+	assert.Contains(t, source.DataSource.Value.ReceiveEvents.Value.SettingsSchema, `"secret"`)
+	assert.Equal(t, []string{"ticket-closed", "ticket-resolved", "ticket-private"}, lo.Map(
+		source.DataSource.Value.SubscriptionTopics, func(topic siteapi.SiteSubscriptionTopic, _ int) string { return topic.ID },
+	))
+	assert.ElementsMatch(t, []siteapi.SiteImportStream{
+		{ID: "closures", DisplayName: "Ticket closures", SyncModes: []string{"backfill"}, Reader: siteapi.SiteImportStreamReaderEvents},
+		{ID: "replies", DisplayName: "Ticket replies", SyncModes: []string{"backfill"}, Reader: siteapi.SiteImportStreamReaderEvents},
+	}, source.DataSource.Value.ImportStreams)
+}
+
+func supportDeskDelivery(t *testing.T, env *testhelper.TestEnv) func(string, *v1.VerifyCallbackRequest, int) {
+	t.Helper()
+	ctx := t.Context()
+	return func(address string, material *v1.VerifyCallbackRequest, expected int) {
+		t.Helper()
+		request := httptest.NewRequestWithContext(ctx, material.GetMethod(), address, bytes.NewReader(material.GetBody()))
+		for _, header := range material.GetHeaders() {
+			for _, value := range header.GetValues() {
+				request.Header.Add(header.GetName(), string(value))
+			}
+		}
+		// test writes: drive the public callback with the fixture's signed request.
+		require.Equal(t, expected, env.Serve(request).Code)
+	}
 }

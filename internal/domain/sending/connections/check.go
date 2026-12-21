@@ -101,8 +101,8 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, met
 	if err != nil {
 		return CheckReport{}, err
 	}
-	if auth.Setup.AccountFree {
-		return CheckReport{}, providercatalog.ErrSetupUnsupported
+	if err := auth.Setup.RequireAccountCheck(); err != nil {
+		return CheckReport{}, err
 	}
 	if auth.Setup.DataSource != nil {
 		report := m.checkBinding(ctx, AccountBinding{
@@ -110,7 +110,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, met
 			Credentials: auth.SendCredentials(),
 		})
 		result := checkReport(report, auth.Setup.Capabilities, false)
-		result.addResourceChecks(report, auth.Setup.DataSource)
+		addResourceChecks(&result, report, auth.Setup.DataSource)
 		return result, nil
 	}
 	hook, err := m.expectedHookURL(ctx, s, id)
@@ -269,12 +269,8 @@ func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connectio
 		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)),
 		Oauth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
 	})
-	capabilities := slices.Clone(manifest.GetCapabilities())
-	if len(manifest.GetDataSource().GetSubscriptionTopics()) > 0 {
-		capabilities = append(capabilities, integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS)
-	}
-	result := checkReport(report, capabilities, false)
-	result.addResourceChecks(report, manifest.GetDataSource())
+	result := checkReport(report, manifest.GetCapabilities(), false)
+	addResourceChecks(&result, report, manifest.GetDataSource())
 	if result.Access != CheckAvailable {
 		return result
 	}
@@ -296,7 +292,7 @@ func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connectio
 	return result
 }
 
-func (r *CheckReport) addResourceChecks(report *integrationv1.CheckConnectionResponse, definition *integrationv1.DataSourceDefinition) {
+func addResourceChecks(r *CheckReport, report *integrationv1.CheckConnectionResponse, definition *integrationv1.DataSourceDefinition) {
 	for _, stream := range definition.GetImportStreams() {
 		r.ImportStreams = append(r.ImportStreams, resourceCheck(stream.GetId(), report, report.GetImportStreams()))
 	}

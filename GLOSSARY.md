@@ -400,14 +400,9 @@ _Avoid_: List, group, filter, snapshot, and "audience" as a name (it stays prose
 **Segment version**:
 One immutable state of a Segment's Condition, numbered within the Segment; every edit of the
 Condition makes the next one, a rename or an archive none. A use pins one when it is armed (a
-Broadcast at Schedule; a Broadcast series, a Segment entry or an On-site form at Publish) and a
+Broadcast at Schedule; a Broadcast series or an On-site form at Publish) and a
 draft follows the latest. A Segment is not a Versioned definition: it has no draft and no Publish.
 _Avoid_: Revision (that guards edits), copy, snapshot
-
-**Segment entry**:
-A Trigger that starts an Automation when a Contact first matches the **Segment version** its live
-version pinned after being outside it. A match already present when observation begins is silent.
-_Avoid_: Segment subscription, list membership, Segment event
 
 **Rule**:
 A workspace-scoped, stateless reaction: when any of its **Trigger events** is recorded for a
@@ -1072,7 +1067,7 @@ by copy (see Template).
 _Avoid_: Notification, system email, trigger (that is the Automation term), API send
 
 **Automation**:
-A Workspace's sequence started by an Event, a date or **Segment entry**. When its Trigger fires for
+A Workspace's sequence started by an Event or a date. When its Trigger fires for
 a Contact, the Contact is enrolled and walks the Automation's ordered steps (send on a Channel, wait, …), the one
 surface where every Channel meets. Each
 Automation is its own unsubscribe Sending source. What it does is its **live version**: an edit
@@ -1131,11 +1126,11 @@ _Avoid_: Discard (that is a delete that keeps the row), reset, undo
 **Trigger**:
 What enrolls a Contact into an Automation: an **Event matcher** (e.g. "contact.created", a custom
 event, `contact.tagged` where `tag` is `vip`) matched by the Event's resolved identity,
-a **Segment entry**, or a **date** from a field of the Contact
+or a **date** from a field of the Contact
 (`birthday` or a datetime Custom field) with a recurrence (every year, or once), an offset in days
 and a local time, reached in the Contact's time zone or else the Workspace's. Not a separate
-entity — one Trigger per Automation version.
-_Avoid_: Hook, entry condition
+entity — one Trigger per Automation version. A Segment starts no Automation (ADR 0346).
+_Avoid_: Hook, entry condition, Segment entry
 
 **Exit event** / **Goal event**:
 **Event matchers** an **Automation version** names beside its Trigger: an Event matching one of its
@@ -1160,10 +1155,10 @@ _Avoid_: Entry condition, event filter (unqualified), trigger condition
 **Enrollment**:
 One Contact's passage through an Automation, identified from entry to outcome by its Enrollment id.
 A Contact can have one active Enrollment per Automation or one per **Enrollment key** value.
-The **Entry policy** governs re-entry for Event and Segment entry Triggers. A date Trigger
+The **Entry policy** governs re-entry for Event Triggers. A date Trigger
 enrolls once per occurrence (once a year for a yearly date). One Event enrolls a Contact
-in an Automation at most once. A date or Segment entry begins at the date occurrence or the
-observed transition, with an empty `event`. Any other begins when its triggering Event occurred (when a Rule enrolls, the Event the
+in an Automation at most once. One a date Trigger starts begins at the date occurrence, with an
+empty `event`. Any other begins when its triggering Event occurred (when a Rule enrolls, the Event the
 Rule fired on; when an **Enroll** step does, the moment it runs, with a copy of its own Enrollment's
 `event`). It keeps a copy of that Event's action and properties, taken
 when it begins and never changed, which every email and HTTP step renders as `event` (the
@@ -1184,7 +1179,7 @@ their outcomes, and a later Trigger follows the **Entry policy**.
 _Avoid_: Run, automation run, journey instance, subscription
 
 **Entry policy**:
-Whether an Automation version with an Event or Segment entry Trigger enrolls a Contact again: `once`, the default (a
+Whether an Automation version with an Event Trigger enrolls a Contact again: `once`, the default (a
 Contact with any Enrollment in the Automation is not enrolled again), or `again` (once the previous
 Enrollment has ended, after a cooldown counted from its beginning, one hour at least). Whatever the policy, a
 Contact has one active Enrollment at a time, or one per value of the version's **Enrollment key**, and
@@ -1193,9 +1188,9 @@ _Avoid_: Re-entry setting, frequency, recurrence (that is a date Trigger's)
 
 **Skipped entry**:
 An entry into an Automation that its entry checks refused, recorded with the Contact, the triggering
-Event, Segment entry or Rule Firing that tried, the reason (an active Enrollment at the Event's moment, `once`,
+Event, date occurrence or Rule Firing that tried, the reason (an active Enrollment at the Event's moment, `once`,
 and the reasons of the Entry policy) and the moment it would have begun. One per Automation and
-Event, observed entry or Firing; never deleted by age and erased with its Contact. The
+Event, date occurrence or Firing; never deleted by age and erased with its Contact. The
 Automation report counts them by reason. An Event its Trigger's filter misses is no entry and is not
 recorded.
 _Avoid_: Rejected enrollment, failed entry, skipped send (that is a send step's)

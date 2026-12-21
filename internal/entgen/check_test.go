@@ -256,6 +256,8 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"ConsentStamp.topic+automation":                     "a stamp names the one Sending source its opt-out is of, its Topic or its Automation, never both: consentstamps writes the one from the Key's source",
 		"Binding.contact+visitor":                           "a Binding names a Contact or a Visitor, never both: StoreStartToken refuses both, createBinding and rebind write one, HandOver clears the Visitor when it sets the Contact; nothing in the database says exactly one, no CHECK being allowed",
 		"StartToken.contact+visitor":                        "StoreStartToken refuses a token that names both a Contact and a Visitor and writes the one it is given; a short-lived single-use token",
+
+		"StoreOrderEvent.conflict_acknowledger+identified_person": "the User who acknowledged the Conflict (ADR 0324) need not be the User linked to the Contact identified by the delivery",
 	}
 	graph, err := entc.LoadGraph(filepath.Join("..", "..", "ent", "schema"), entgen.Config())
 	require.NoError(t, err)

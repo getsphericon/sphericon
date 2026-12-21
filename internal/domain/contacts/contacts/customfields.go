@@ -187,11 +187,10 @@ func (m *Module) CustomField(ctx context.Context, s *ent.Scoped, id int64) (*ent
 	return field, db.NotFoundAs(err, ErrCustomFieldNotFound)
 }
 
-// CustomFieldsPage returns one page of the Workspace's Custom fields read by cursor (ADR 0222),
-// newest first with the id as the tiebreaker. A cursor no page handed out is
-// pagination.ErrBadCursor.
-func (m *Module) CustomFieldsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.CustomField], error) {
-	return pagination.ReadNewest(ctx, s.CustomField().Query(), p, func(r *ent.CustomField) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+// CustomFieldsList returns one page of the Workspace's Custom fields, ascending by id, the one
+// list /api reads (ADR 0342). The console reads the whole catalogue, CustomFields.
+func (m *Module) CustomFieldsList(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.CustomField], error) {
+	return pagination.List(ctx, p, s.CustomField().Query().Order(ent.Asc(customfield.FieldID)))
 }
 
 // CustomFields returns the Workspace's whole Custom field catalogue, ascending by key. The site's

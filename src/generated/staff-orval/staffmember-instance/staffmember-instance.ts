@@ -9,14 +9,12 @@ import {
   queryOptions as queryOptionsBuilder,
   useMutation,
   useQuery,
-  useSuspenseInfiniteQuery,
   useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
-  InfiniteData,
   MutationFunction,
   QueryClient,
   QueryFunction,
@@ -26,8 +24,6 @@ import type {
   UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
-  UseSuspenseInfiniteQueryOptions,
-  UseSuspenseInfiniteQueryResult,
   UseSuspenseQueryOptions,
   UseSuspenseQueryResult
 } from '@tanstack/react-query';
@@ -41,9 +37,9 @@ import type {
   StaffDefaultSendCap,
   StaffDefaultSendCapChange,
   StaffDefaultSendCapInput,
-  StaffInstanceAuditEntryList,
   StaffInstanceEmailFigures,
   StaffInstanceListActivityWorkspacesParams,
+  StaffInstanceListAuditEntries200,
   StaffInstanceListAuditEntriesParams,
   StaffInstanceSignUp,
   StaffInstanceSignUpInput,
@@ -822,7 +818,7 @@ export const getStaffInstanceListAuditEntriesUrl = (params?: StaffInstanceListAu
  * The Instance audit log (ADR 0070), newest first: the changes Staff members made to the
  * Instance's own settings
  */
-export const staffInstanceListAuditEntries = async (params?: StaffInstanceListAuditEntriesParams, options?: RequestInit): Promise<StaffInstanceAuditEntryList> => {
+export const staffInstanceListAuditEntries = async (params?: StaffInstanceListAuditEntriesParams, options?: RequestInit): Promise<StaffInstanceListAuditEntries200> => {
 
   const res = await fetch(getStaffInstanceListAuditEntriesUrl(params),
   {
@@ -837,7 +833,7 @@ export const staffInstanceListAuditEntries = async (params?: StaffInstanceListAu
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: StaffInstanceAuditEntryList, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: StaffInstanceListAuditEntries200, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -846,7 +842,7 @@ export const staffInstanceListAuditEntries = async (params?: StaffInstanceListAu
     }
     throw err;
   }
-  const data: StaffInstanceAuditEntryList = body ? JSON.parse(body) : {}
+  const data: StaffInstanceListAuditEntries200 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -859,13 +855,6 @@ export const getStaffInstanceListAuditEntriesQueryKey = (params?: StaffInstanceL
     `/staff/instance/audit-entries`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
-    }
-
-export const getStaffInstanceListAuditEntriesInfiniteQueryKey = (params?: StaffInstanceListAuditEntriesParams,) => {
-    const queryKey = [
-    'infinite', `/staff/instance/audit-entries`, ...(params ? [params] : [])
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
 
 
@@ -1006,73 +995,6 @@ export function useStaffInstanceListAuditEntriesSuspense<TData = Awaited<ReturnT
   const queryOptions = getStaffInstanceListAuditEntriesSuspenseQueryOptions(params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getStaffInstanceListAuditEntriesSuspenseInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(params?: StaffInstanceListAuditEntriesParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, TError, TData, QueryKey, StaffInstanceListAuditEntriesParams['cursor']>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getStaffInstanceListAuditEntriesInfiniteQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, QueryKey, StaffInstanceListAuditEntriesParams['cursor']> = ({ signal, pageParam }) => staffInstanceListAuditEntries({...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, TError, TData, QueryKey, StaffInstanceListAuditEntriesParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError> }
-}
-
-export type StaffInstanceListAuditEntriesSuspenseInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>>
-export type StaffInstanceListAuditEntriesSuspenseInfiniteQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
-
-
-/**
- * The Instance audit log (ADR 0070), newest first: the changes Staff members made to the
- * Instance's own settings
- */
-export function useStaffInstanceListAuditEntriesSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- params: undefined |  StaffInstanceListAuditEntriesParams, options: { query:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, TError, TData, QueryKey, StaffInstanceListAuditEntriesParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError> }
-/**
- * The Instance audit log (ADR 0070), newest first: the changes Staff members made to the
- * Instance's own settings
- */
-export function useStaffInstanceListAuditEntriesSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- params?: StaffInstanceListAuditEntriesParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, TError, TData, QueryKey, StaffInstanceListAuditEntriesParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError> }
-/**
- * The Instance audit log (ADR 0070), newest first: the changes Staff members made to the
- * Instance's own settings
- */
-export function useStaffInstanceListAuditEntriesSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- params?: StaffInstanceListAuditEntriesParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, TError, TData, QueryKey, StaffInstanceListAuditEntriesParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError> }
-/**
- * The Instance audit log (ADR 0070), newest first: the changes Staff members made to the
- * Instance's own settings
- */
-export function useStaffInstanceListAuditEntriesSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- params?: StaffInstanceListAuditEntriesParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, TError, TData, QueryKey, StaffInstanceListAuditEntriesParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError> } {
-
-  const queryOptions = getStaffInstanceListAuditEntriesSuspenseInfiniteQueryOptions(params,options)
-
-  const query = useSuspenseInfiniteQuery(queryOptions, queryClient) as  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, StaffInstanceListAuditEntriesParams['cursor']>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

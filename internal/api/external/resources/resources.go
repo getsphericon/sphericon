@@ -978,8 +978,8 @@ type Converter interface {
 	// A version's author is the one that made it, with both its times the version's (ADR 0316).
 	// goverter:map . Author | versionAuthor
 	SegmentVersionToResource(source *ent.SegmentVersion) (externalapi.SegmentVersionResource, error)
-	// goverter:map Next NextCursor | omitEmpty
-	SegmentVersionList(source pagination.NewestPage[*ent.SegmentVersion]) (*externalapi.SegmentVersionList, error)
+	// A list read by number (ADR 0342) is the module's pagination.Page, which maps whole.
+	SegmentVersionPage(source pagination.Page[*ent.SegmentVersion]) (*externalapi.SegmentVersionPage, error)
 	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
@@ -1324,10 +1324,8 @@ type Converter interface {
 	// goverter:map . Target
 	AuditEntryToResource(source auditlog.View) externalapi.AuditEntryResource
 	AuditEntriesToResources(source []auditlog.View) []externalapi.AuditEntryResource
-	// A page of the Audit log: its cursor is absent on the last page.
-	// goverter:map Entries Items
-	// goverter:map Next NextCursor | omitEmpty
-	AuditEntryList(source auditlog.Page) externalapi.AuditEntryList
+	// A page of the Audit log by number (ADR 0342): the module's page of the customer's views.
+	AuditEntryPage(source pagination.Page[auditlog.View]) *externalapi.AuditEntryPage
 	// An entry's actor and target are columns of the entry, nested in the contract.
 	// goverter:map ActorKind Kind
 	// goverter:map ActorID ID
@@ -1417,43 +1415,28 @@ type Converter interface {
 	// page of resources (Page.Map).
 	// A list read newest first (ADR 0222) is the module's pagination.NewestPage, its Next the
 	// nextCursor, null on the last page.
-	// goverter:map Next NextCursor | omitEmpty
-	ContactList(source pagination.NewestPage[*ent.Contact]) *externalapi.ContactList
-	// goverter:map Next NextCursor | omitEmpty
-	SegmentList(source pagination.NewestPage[*ent.Segment]) (*externalapi.SegmentList, error)
-	// goverter:map Next NextCursor | omitEmpty
-	TopicList(source pagination.NewestPage[*ent.Topic]) *externalapi.TopicList
-	// goverter:map Next NextCursor | omitEmpty
-	TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *externalapi.TemplateList
-	// goverter:map Next NextCursor | omitEmpty
+	ContactPage(source pagination.Page[*ent.Contact]) *externalapi.ContactPage
+	SegmentPage(source pagination.Page[*ent.Segment]) (*externalapi.SegmentPage, error)
+	TopicPage(source pagination.Page[*ent.Topic]) *externalapi.TopicPage
+	TemplatePage(source pagination.Page[*ent.EmailTemplate]) *externalapi.TemplatePage
 	// goverter:skipCopySameType
-	BroadcastList(source pagination.NewestPage[externalapi.BroadcastSummary]) *externalapi.BroadcastList
-	// goverter:map Next NextCursor | omitEmpty
-	AutomationList(source pagination.NewestPage[*ent.Automation]) (*externalapi.AutomationList, error)
-	// goverter:map Next NextCursor | omitEmpty
-	SkippedEntryList(source pagination.NewestPage[*ent.AutomationSkippedEntry]) *externalapi.SkippedEntryList
-	// goverter:map Next NextCursor | omitEmpty
-	EnrollmentList(source pagination.NewestPage[*ent.AutomationRun]) *externalapi.EnrollmentList
-	// goverter:map Next NextCursor | omitEmpty
-	RuleList(source pagination.NewestPage[*ent.Rule]) (*externalapi.RuleList, error)
-	// goverter:map Next NextCursor | omitEmpty
-	RuleFiringList(source pagination.NewestPage[*ent.RuleFiring]) *externalapi.RuleFiringList
-	// goverter:map Next NextCursor | omitEmpty
-	CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *externalapi.CapturedMessageList
-	// goverter:map Next NextCursor | omitEmpty
-	TagList(source pagination.NewestPage[*ent.Tag]) *externalapi.TagList
-	// goverter:map Next NextCursor | omitEmpty
-	SuppressionList(source pagination.NewestPage[*ent.Suppression]) *externalapi.SuppressionList
-	// goverter:map Next NextCursor | omitEmpty
-	UnsubscribeList(source pagination.NewestPage[*ent.Unsubscribe]) *externalapi.UnsubscribeList
-	// goverter:map Next NextCursor | omitEmpty
-	ConfirmationList(source pagination.NewestPage[*ent.Confirmation]) *externalapi.ConfirmationList
-	// goverter:map Next NextCursor | omitEmpty
-	EngagementTrackingConsentList(source pagination.NewestPage[*ent.EngagementTrackingConsent]) *externalapi.EngagementTrackingConsentList
-	// goverter:map Next NextCursor | omitEmpty
-	CustomFieldList(source pagination.NewestPage[*ent.CustomField]) *externalapi.CustomFieldList
-	// goverter:map Next NextCursor | omitEmpty
-	EventActionList(source pagination.NewestPage[string]) *externalapi.EventActionList
+	BroadcastPage(source pagination.Page[externalapi.BroadcastSummary]) *externalapi.BroadcastPage
+	AutomationPage(source pagination.Page[*ent.Automation]) (*externalapi.AutomationPage, error)
+	SkippedEntryPage(source pagination.Page[*ent.AutomationSkippedEntry]) *externalapi.SkippedEntryPage
+	EnrollmentPage(source pagination.Page[*ent.AutomationRun]) *externalapi.EnrollmentPage
+	RulePage(source pagination.Page[*ent.Rule]) (*externalapi.RulePage, error)
+	RuleFiringPage(source pagination.Page[*ent.RuleFiring]) *externalapi.RuleFiringPage
+	CapturedMessagePage(source pagination.Page[*ent.CapturedMessage]) *externalapi.CapturedMessagePage
+	// A list read by number (ADR 0342) is the module's pagination.Page, which maps whole: the
+	// items and the totals share their names with the named NumberedPage of the resource.
+	TagPage(source pagination.Page[*ent.Tag]) *externalapi.TagPage
+	ContactTagPage(source pagination.Page[*ent.Tag]) *externalapi.ContactTagPage
+	SuppressionPage(source pagination.Page[*ent.Suppression]) *externalapi.SuppressionPage
+	UnsubscribePage(source pagination.Page[*ent.Unsubscribe]) *externalapi.UnsubscribePage
+	ConfirmationPage(source pagination.Page[*ent.Confirmation]) *externalapi.ConfirmationPage
+	EngagementTrackingConsentPage(source pagination.Page[*ent.EngagementTrackingConsent]) *externalapi.EngagementTrackingConsentPage
+	CustomFieldPage(source pagination.Page[*ent.CustomField]) *externalapi.CustomFieldPage
+	EventActionList(source pagination.Page[string]) *externalapi.EventActionList
 	// goverter:map Next NextCursor | omitEmpty
 	// goverter:skipCopySameType
 	WebhookList(source pagination.NewestPage[externalapi.WebhookResource]) *externalapi.WebhookList

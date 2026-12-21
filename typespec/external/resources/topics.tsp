@@ -30,9 +30,9 @@ model TopicResource {
   updatedAt: Timestamp;
 }
 
-/** A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[topicExample], nextCursor: null })
-model TopicList is CursorPage<TopicResource>;
+/** A page of the Workspace's Topics, ascending by id, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[topicExample], totalItems: 1, totalPages: 1 })
+model TopicPage is NumberedPage<TopicResource>;
 
 @tag("Topics")
 interface Topics
@@ -43,7 +43,8 @@ interface Topics
       ApiTokenScope.topicsRead,
       ApiTokenScope.topicsWrite,
       ArchivedFilter,
-      TopicList
+      TopicPage,
+      NumberedQuery
     > {}
 
 /** A Topic as the API shows it */

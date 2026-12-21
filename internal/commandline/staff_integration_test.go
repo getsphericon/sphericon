@@ -73,7 +73,7 @@ type staffSession struct {
 	login       *staffapi.StaffLoginInput
 	pending     *staffapi.StaffLoginResult
 	before      *staffapi.StaffMeResource
-	auditBefore *staffapi.StaffInstanceAuditEntryList
+	auditBefore *staffapi.StaffInstanceListAuditEntriesOK
 	code        string
 }
 
@@ -234,7 +234,7 @@ func staffCode(t *testing.T, secret string, at time.Time) string {
 	return code
 }
 
-func staffAuditHistory(t *testing.T, member *staffapi.Client) *staffapi.StaffInstanceAuditEntryList {
+func staffAuditHistory(t *testing.T, member *staffapi.Client) *staffapi.StaffInstanceListAuditEntriesOK {
 	t.Helper()
 	audit, err := member.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{})
 	require.NoError(t, err)

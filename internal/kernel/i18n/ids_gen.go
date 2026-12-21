@@ -139,7 +139,6 @@ var (
 	ErrorsActivitySubjectId                               = ID{key: "errors.activity_subject_id"}
 	ErrorsAgentConnectionNotFound                         = ID{key: "errors.agent_connection_not_found"}
 	ErrorsAlreadyMember                                   = ID{key: "errors.already_member"}
-	ErrorsAuditCursorInvalid                              = ID{key: "errors.audit_cursor_invalid"}
 	ErrorsAuditRetentionUnlicensed                        = ID{key: "errors.audit_retention_unlicensed"}
 	ErrorsAuditUnlicensed                                 = ID{key: "errors.audit_unlicensed"}
 	ErrorsAutomationArchived                              = ID{key: "errors.automation_archived"}
@@ -500,7 +499,6 @@ var (
 	ErrorsSecondFactorResetSelf                           = ID{key: "errors.second_factor_reset_self"}
 	ErrorsSegmentArchived                                 = ID{key: "errors.segment_archived"}
 	ErrorsSegmentConditionInvalid                         = ID{key: "errors.segment_condition_invalid"}
-	ErrorsSegmentCursorInvalid                            = ID{key: "errors.segment_cursor_invalid"}
 	ErrorsSegmentErasureActive                            = ID{key: "errors.segment_erasure_active"}
 	ErrorsSegmentInvalid                                  = ID{key: "errors.segment_invalid"}
 	ErrorsSegmentNotFound                                 = ID{key: "errors.segment_not_found"}

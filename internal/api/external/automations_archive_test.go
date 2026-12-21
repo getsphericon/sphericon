@@ -18,7 +18,7 @@ import (
 func listedAutomationIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityID {
 	t.Helper()
 	list, err := c.AutomationsList(t.Context(), externalapi.AutomationsListParams{
-		Limit:    externalapi.NewOptInt32(100),
+		PageSize: externalapi.NewOptInt32(100),
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)

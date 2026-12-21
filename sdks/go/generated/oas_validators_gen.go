@@ -1818,7 +1818,7 @@ func (s AuditCredentialKind) Validate() error {
 	}
 }
 
-func (s *AuditEntryList) Validate() error {
+func (s *AuditEntryPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -1858,7 +1858,7 @@ func (s *AuditEntryList) Validate() error {
 	return nil
 }
 
-func (s *AuditEntryListHeaders) Validate() error {
+func (s *AuditEntryPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -3018,7 +3018,7 @@ func (s AutomationHTTPErrorKind) Validate() error {
 	}
 }
 
-func (s *AutomationList) Validate() error {
+func (s *AutomationPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -3058,7 +3058,7 @@ func (s *AutomationList) Validate() error {
 	return nil
 }
 
-func (s *AutomationListHeaders) Validate() error {
+func (s *AutomationPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -6867,7 +6867,7 @@ func (s *BroadcastFigures) Validate() error {
 	return nil
 }
 
-func (s *BroadcastList) Validate() error {
+func (s *BroadcastPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -6907,7 +6907,7 @@ func (s *BroadcastList) Validate() error {
 	return nil
 }
 
-func (s *BroadcastListHeaders) Validate() error {
+func (s *BroadcastPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -7784,7 +7784,7 @@ func (s CallbackSetup) Validate() error {
 	}
 }
 
-func (s *CapturedMessageList) Validate() error {
+func (s *CapturedMessagePage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -7824,7 +7824,7 @@ func (s *CapturedMessageList) Validate() error {
 	return nil
 }
 
-func (s *CapturedMessageListHeaders) Validate() error {
+func (s *CapturedMessagePageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -8696,7 +8696,7 @@ func (s ConditionTruth) Validate() error {
 	}
 }
 
-func (s *ConfirmationList) Validate() error {
+func (s *ConfirmationPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -8736,7 +8736,7 @@ func (s *ConfirmationList) Validate() error {
 	return nil
 }
 
-func (s *ConfirmationListHeaders) Validate() error {
+func (s *ConfirmationPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -11312,7 +11312,7 @@ func (s *ContactExportVisitor) Validate() error {
 	return nil
 }
 
-func (s *ContactList) Validate() error {
+func (s *ContactPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -11352,7 +11352,7 @@ func (s *ContactList) Validate() error {
 	return nil
 }
 
-func (s *ContactListHeaders) Validate() error {
+func (s *ContactPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -11518,6 +11518,87 @@ func (s *ContactResource) Validate() error {
 }
 
 func (s *ContactResourceHeaders) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "Response",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ContactTagPage) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ContactTagPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -13775,7 +13856,7 @@ func (s CustomFieldLeafKind) Validate() error {
 	}
 }
 
-func (s *CustomFieldList) Validate() error {
+func (s *CustomFieldPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -13815,7 +13896,7 @@ func (s *CustomFieldList) Validate() error {
 	return nil
 }
 
-func (s *CustomFieldListHeaders) Validate() error {
+func (s *CustomFieldPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -16229,7 +16310,7 @@ func (s *EngagementTrackingConsent) Validate() error {
 	return nil
 }
 
-func (s *EngagementTrackingConsentList) Validate() error {
+func (s *EngagementTrackingConsentPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -16269,7 +16350,7 @@ func (s *EngagementTrackingConsentList) Validate() error {
 	return nil
 }
 
-func (s *EngagementTrackingConsentListHeaders) Validate() error {
+func (s *EngagementTrackingConsentPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -17020,7 +17101,47 @@ func (s EnrollmentFailureKind) Validate() error {
 	}
 }
 
-func (s *EnrollmentList) Validate() error {
+func (s *EnrollmentOccurrence) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s EnrollmentOccurrenceSum) Validate() error {
+	switch s.Type {
+	case YearlyEnrollmentOccurrenceEnrollmentOccurrenceSum:
+		if err := s.YearlyEnrollmentOccurrence.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case OnceEnrollmentOccurrenceEnrollmentOccurrenceSum:
+		if err := s.OnceEnrollmentOccurrence.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s *EnrollmentPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -17060,7 +17181,7 @@ func (s *EnrollmentList) Validate() error {
 	return nil
 }
 
-func (s *EnrollmentListHeaders) Validate() error {
+func (s *EnrollmentPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -17099,46 +17220,6 @@ func (s *EnrollmentListHeaders) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *EnrollmentOccurrence) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.OneOf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "OneOf",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s EnrollmentOccurrenceSum) Validate() error {
-	switch s.Type {
-	case YearlyEnrollmentOccurrenceEnrollmentOccurrenceSum:
-		if err := s.YearlyEnrollmentOccurrence.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case OnceEnrollmentOccurrenceEnrollmentOccurrenceSum:
-		if err := s.OnceEnrollmentOccurrence.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
-	}
 }
 
 func (s EnrollmentProgressState) Validate() error {
@@ -27480,7 +27561,7 @@ func (s RuleEventSelectionSum) Validate() error {
 	}
 }
 
-func (s *RuleFiringList) Validate() error {
+func (s *RuleFiringPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -27520,7 +27601,7 @@ func (s *RuleFiringList) Validate() error {
 	return nil
 }
 
-func (s *RuleFiringListHeaders) Validate() error {
+func (s *RuleFiringPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -27634,7 +27715,7 @@ func (s *RuleFiringResource) Validate() error {
 	return nil
 }
 
-func (s *RuleList) Validate() error {
+func (s *RulePage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -27674,7 +27755,7 @@ func (s *RuleList) Validate() error {
 	return nil
 }
 
-func (s *RuleListHeaders) Validate() error {
+func (s *RulePageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -29201,7 +29282,7 @@ func (s SegmentConditionNodeSum) Validate() error {
 	}
 }
 
-func (s *SegmentList) Validate() error {
+func (s *SegmentPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -29241,7 +29322,7 @@ func (s *SegmentList) Validate() error {
 	return nil
 }
 
-func (s *SegmentListHeaders) Validate() error {
+func (s *SegmentPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -29718,7 +29799,7 @@ func (s *SegmentUseListHeaders) Validate() error {
 	return nil
 }
 
-func (s *SegmentVersionList) Validate() error {
+func (s *SegmentVersionPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -29758,7 +29839,7 @@ func (s *SegmentVersionList) Validate() error {
 	return nil
 }
 
-func (s *SegmentVersionListHeaders) Validate() error {
+func (s *SegmentVersionPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -31809,7 +31890,7 @@ func (s SigningSecret) Validate() error {
 	return nil
 }
 
-func (s *SkippedEntryList) Validate() error {
+func (s *SkippedEntryPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -31849,7 +31930,7 @@ func (s *SkippedEntryList) Validate() error {
 	return nil
 }
 
-func (s *SkippedEntryListHeaders) Validate() error {
+func (s *SkippedEntryPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -33078,7 +33159,7 @@ func (s SuppressionChannel) Validate() error {
 	}
 }
 
-func (s *SuppressionList) Validate() error {
+func (s *SuppressionPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -33118,7 +33199,7 @@ func (s *SuppressionList) Validate() error {
 	return nil
 }
 
-func (s *SuppressionListHeaders) Validate() error {
+func (s *SuppressionPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -33620,7 +33701,7 @@ func (s TagLeafKind) Validate() error {
 	}
 }
 
-func (s *TagList) Validate() error {
+func (s *TagPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -33660,7 +33741,7 @@ func (s *TagList) Validate() error {
 	return nil
 }
 
-func (s *TagListHeaders) Validate() error {
+func (s *TagPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -34381,7 +34462,7 @@ func (s TelegramStepType) Validate() error {
 	}
 }
 
-func (s *TemplateList) Validate() error {
+func (s *TemplatePage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -34421,7 +34502,7 @@ func (s *TemplateList) Validate() error {
 	return nil
 }
 
-func (s *TemplateListHeaders) Validate() error {
+func (s *TemplatePageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -34932,7 +35013,7 @@ func (s *TokensDeleteNoContent) Validate() error {
 	return nil
 }
 
-func (s *TopicList) Validate() error {
+func (s *TopicPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -34972,7 +35053,7 @@ func (s *TopicList) Validate() error {
 	return nil
 }
 
-func (s *TopicListHeaders) Validate() error {
+func (s *TopicPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -35684,7 +35765,7 @@ func (s TriggerSourceKind) Validate() error {
 	}
 }
 
-func (s *UnsubscribeList) Validate() error {
+func (s *UnsubscribePage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -35724,7 +35805,7 @@ func (s *UnsubscribeList) Validate() error {
 	return nil
 }
 
-func (s *UnsubscribeListHeaders) Validate() error {
+func (s *UnsubscribePageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

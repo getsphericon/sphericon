@@ -494,15 +494,6 @@ export interface StaffInstanceAuditEntryResource {
 }
 
 /**
- * A page of the Instance audit log, newest first
- */
-export interface StaffInstanceAuditEntryList {
-  items: StaffInstanceAuditEntryResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
-/**
  * The email messages of the last 30 days, counted exactly, whatever their Workspace: the window
  * of the Telemetry report's `emails_sent_30d`, which carries no Unconfirmed count (ADR 0032). Both
  * counts leave out Captured messages and those of another Channel, and select by the time the
@@ -1003,21 +994,50 @@ export type TimeZoneName = string;
  */
 export type VersionNumber = number;
 
+/**
+ * Page number (1-based)
+ */
+export type PageQueryPageParameter = number;
+
+/**
+ * Page size
+ */
+export type PageQueryPageSizeParameter = number;
+
 export type StaffInstanceListActivityWorkspacesParams = {
   search?: string;
 };
 
 export type StaffInstanceListAuditEntriesParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: PageQueryPageSizeParameter;
   /** Only entries recording this action. */
   action?: string;
+};
+
+/**
+ * Paginated response
+ */
+export type StaffInstanceListAuditEntries200 = {
+  /** List of items */
+  items: StaffInstanceAuditEntryResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
 };
 
 export type StaffJobsListParams = {

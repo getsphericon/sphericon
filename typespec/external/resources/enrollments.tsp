@@ -5,9 +5,9 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
-/** A page of an Automation's Enrollments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[enrollmentExample], nextCursor: null })
-model EnrollmentList is CursorPage<EnrollmentResource>;
+/** A page of an Automation's Enrollments, with the exact totals of the Automation's Enrollments (ADR 0342) */
+@example(#{ items: #[enrollmentExample], totalItems: 1, totalPages: 1 })
+model EnrollmentPage is NumberedPage<EnrollmentResource>;
 
 @tag("Enrollments")
 namespace Enrollments {
@@ -19,11 +19,11 @@ namespace Enrollments {
   @requiresScopes(#[ApiTokenScope.enrollmentsRead])
   op list(
     ...ResourceParameters<AutomationResource>,
-    ...CursorQuery,
+    ...NumberedQuery,
 
     /** Only Enrollments in this progress state */
     @query progressState?: EnrollmentProgressState,
-  ): RateLimited<EnrollmentList> | ApiProblem;
+  ): RateLimited<EnrollmentPage> | ApiProblem;
 
   /** Get one Enrollment. Needs the enrollments:read scope. */
   @get
@@ -46,9 +46,9 @@ namespace Enrollments {
   ): RateLimited<EnrollmentTimeline> | ApiProblem;
 }
 
-/** A page of an Automation's skipped entries. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[skippedEntryExample], nextCursor: null })
-model SkippedEntryList is CursorPage<SkippedEntryResource>;
+/** A page of an Automation's skipped entries, with the exact totals of the Automation's skipped entries (ADR 0342) */
+@example(#{ items: #[skippedEntryExample], totalItems: 1, totalPages: 1 })
+model SkippedEntryPage is NumberedPage<SkippedEntryResource>;
 
 @tag("Automations")
 namespace SkippedEntries {
@@ -61,11 +61,11 @@ namespace SkippedEntries {
   @autoRoute
   op list(
     ...ResourceParameters<AutomationResource>,
-    ...CursorQuery,
+    ...NumberedQuery,
 
     /** Only the skipped entries of this contact */
     @query contactId?: EntityId,
-  ): RateLimited<SkippedEntryList> | ApiProblem;
+  ): RateLimited<SkippedEntryPage> | ApiProblem;
 }
 
 /** An Enrollment as the API shows it, kept for the list's example */

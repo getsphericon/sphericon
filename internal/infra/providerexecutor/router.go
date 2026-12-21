@@ -566,7 +566,7 @@ func (r *Router) ReadImportPage(ctx context.Context, request *integrationv1.Read
 
 // ForwardedSettingsVersion returns the declared settings version of an available forwarded source.
 func ForwardedSettingsVersion(ctx context.Context, executor interface {
-	ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error)
+	ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error)
 }, id string) uint32 {
 	if router, ok := executor.(*Router); ok {
 		selected := router.snapshot(ctx)[id]

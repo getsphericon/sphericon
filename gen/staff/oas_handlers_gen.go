@@ -2941,7 +2941,7 @@ func (s *Server) handleStaffInstanceListAuditEntriesRequest(args [0]string, args
 
 	var rawBody []byte
 
-	var response *StaffInstanceAuditEntryList
+	var response *StaffInstanceListAuditEntriesOK
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2952,13 +2952,13 @@ func (s *Server) handleStaffInstanceListAuditEntriesRequest(args [0]string, args
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 				{
 					Name: "action",
 					In:   "query",
@@ -2971,7 +2971,7 @@ func (s *Server) handleStaffInstanceListAuditEntriesRequest(args [0]string, args
 		type (
 			Request  = struct{}
 			Params   = StaffInstanceListAuditEntriesParams
-			Response = *StaffInstanceAuditEntryList
+			Response = *StaffInstanceListAuditEntriesOK
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

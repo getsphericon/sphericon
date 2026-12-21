@@ -15,7 +15,7 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
-    from ..models.tag_list import TagList
+    from ..models.tag_page import TagPage
     from .item.with_tag_item_request_builder import WithTagItemRequestBuilder
 
 class TagsRequestBuilder(BaseRequestBuilder):
@@ -29,7 +29,7 @@ class TagsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/tags{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/tags{?page,pageSize}", path_parameters)
     
     def by_tag_id(self,tag_id: str) -> WithTagItemRequestBuilder:
         """
@@ -45,11 +45,11 @@ class TagsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["tagId"] = tag_id
         return WithTagItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[TagsRequestBuilderGetQueryParameters]] = None) -> Optional[TagList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[TagsRequestBuilderGetQueryParameters]] = None) -> Optional[TagPage]:
         """
         List the workspace's tags
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[TagList]
+        Returns: Optional[TagPage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -61,9 +61,9 @@ class TagsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.tag_list import TagList
+        from ..models.tag_page import TagPage
 
-        return await self.request_adapter.send_async(request_info, TagList, error_mapping)
+        return await self.request_adapter.send_async(request_info, TagPage, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[TagsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
@@ -91,11 +91,25 @@ class TagsRequestBuilder(BaseRequestBuilder):
         """
         List the workspace's tags
         """
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "page_size":
+                return "pageSize"
+            if original_name == "page":
+                return "page"
+            return original_name
+        
+        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        page_size: Optional[int] = None
 
     
     @dataclass

@@ -10,7 +10,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.automations.item.WithAutomationItemRequestBuilder;
-import com.sphericon.generated.models.AutomationList;
+import com.sphericon.generated.models.AutomationPage;
 import com.sphericon.generated.models.AutomationResource;
 import com.sphericon.generated.models.CreateAutomationInput;
 import com.sphericon.generated.models.ProblemDetails;
@@ -41,7 +41,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public AutomationsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations{?archived,cursor,limit}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations{?archived,page,pageSize}", pathParameters);
     }
     /**
      * Instantiates a new {@link AutomationsRequestBuilder} and sets the default values.
@@ -49,29 +49,29 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public AutomationsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations{?archived,cursor,limit}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations{?archived,page,pageSize}", rawUrl);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
-     * @return a {@link AutomationList}
+     * List resources, a page at a time
+     * @return a {@link AutomationPage}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public AutomationList get() {
+    public AutomationPage get() {
         return get(null);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link AutomationList}
+     * @return a {@link AutomationPage}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public AutomationList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public AutomationPage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, AutomationList::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, AutomationPage::createFromDiscriminatorValue);
     }
     /**
      * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
@@ -99,7 +99,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -107,7 +107,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -153,7 +153,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return new AutomationsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
@@ -163,15 +163,15 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public Boolean archived;
         /**
-         * The `nextCursor` of the page before, opaque; absent for the first page
+         * The number of the page, from 1: 1 when absent. A page past the last one is empty
          */
         @jakarta.annotation.Nullable
-        public String cursor;
+        public Integer page;
         /**
-         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+         * Most items on the page: 25 when absent, at most 100; a larger size is refused
          */
         @jakarta.annotation.Nullable
-        public Integer limit;
+        public Integer pageSize;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -180,8 +180,8 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
             allQueryParams.put("archived", archived);
-            allQueryParams.put("cursor", cursor);
-            allQueryParams.put("limit", limit);
+            allQueryParams.put("page", page);
+            allQueryParams.put("pageSize", pageSize);
             return allQueryParams;
         }
     }

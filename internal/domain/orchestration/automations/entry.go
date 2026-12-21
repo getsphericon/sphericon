@@ -157,19 +157,6 @@ func (m *Module) SkippedEntries(ctx context.Context, s *ent.Scoped, p pagination
 	return pagination.List(ctx, p, q.Order(ent.Desc(automationskippedentry.FieldOccurredAt), ent.Desc(automationskippedentry.FieldID)))
 }
 
-// SkippedEntriesPage is SkippedEntries read by cursor (ADR 0222): one page of an Automation's
-// skipped entries, newest first by the instant each was recorded, with the id as the tiebreaker. A
-// cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) SkippedEntriesPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f SkippedEntriesFilter) (pagination.NewestPage[*ent.AutomationSkippedEntry], error) {
-	q, err := m.skippedEntriesQuery(ctx, s, f)
-	if err != nil {
-		return pagination.NewestPage[*ent.AutomationSkippedEntry]{}, err
-	}
-	return pagination.ReadNewest(ctx, q, p, func(r *ent.AutomationSkippedEntry) pagination.Newest {
-		return pagination.NewestOf(r.CreatedAt, r.ID)
-	})
-}
-
 // skippedEntriesQuery is the skipped entries f lets through. ErrNotFound when the Workspace has no
 // such Automation.
 func (m *Module) skippedEntriesQuery(ctx context.Context, s *ent.Scoped, f SkippedEntriesFilter) (*ent.AutomationSkippedEntryQuery, error) {

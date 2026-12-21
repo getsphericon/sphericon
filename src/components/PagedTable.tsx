@@ -59,6 +59,9 @@ interface PagedTableProps<TPage extends Page, TError, TKey extends QueryKey> {
   searchField?: ReactNode
   // The page's own switches (Live, machine events) in the table's toolbar, after its filters.
   switches?: ReactNode
+  // The actions on the table of a list embedded without a page header (an export of its rows),
+  // each a TableToolbarAction.
+  tableActions?: ReactNode
   // The order the server sorts the whole collection in, from the route's search, and the change of
   // it from a sortable column's header; a new order starts again from the first page.
   sort?: Sort
@@ -138,6 +141,7 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
   searchField,
   showToolbarTitle = true,
   switches,
+  tableActions,
 }: PagedTableProps<TPage, TError, TKey>) {
   const { t } = useTranslation()
   const list = useQuery({
@@ -229,7 +233,7 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
           </>
         }
         switches={switches}
-        tableActions={pageHeader?.tableActions}
+        tableActions={pageHeader ? pageHeader.tableActions : tableActions}
       >
         {list.data ? <DataGrid.Footer withPageSize={false} /> : null}
       </DataTable>

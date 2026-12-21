@@ -115,8 +115,8 @@ func (m *Module) lookupSenderOptions(ctx context.Context, account SMSAccount, in
 }
 
 func underSettingPath(refusal *validation.FieldsError, path []string) *validation.FieldsError {
-	for i := len(path) - 1; i >= 0; i-- {
-		refusal = refusal.Under(path[i])
+	for _, key := range slices.Backward(path) {
+		refusal = refusal.Under(key)
 	}
 	return refusal
 }
@@ -127,8 +127,8 @@ func (m *Module) PreviewAccountOptions(ctx context.Context, in PreviewSenderOpti
 	if err != nil {
 		return providercatalog.OptionsPage{}, err
 	}
-	if setup.DataSource == nil || setup.Account == nil {
-		return providercatalog.OptionsPage{}, providercatalog.ErrSetupUnsupported
+	if err := setup.RequireDataSourceAccount(); err != nil {
+		return providercatalog.OptionsPage{}, err
 	}
 	source := setup.Account.Properties[in.Lookup.Field].Options
 	if source == nil || source.Source == "" {

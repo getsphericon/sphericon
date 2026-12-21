@@ -23,6 +23,24 @@ func TestApplicationUsesProviderManifests(t *testing.T) {
 	require.Empty(t, found, "rule 6: source must take external Provider behavior from its manifest (ADR 0335)")
 }
 
+func TestProviderGuideMustMatchTheManifest(t *testing.T) {
+	const registry = "internal/kernel/docslinks/links.json"
+	manifests := []*v1.ProviderManifest{{
+		ProviderId: "example-sync", DocumentationUrl: "https://getsphericon.com/docs/integrations/example-sync/",
+	}}
+	found, err := providerguard.Scan(fstest.MapFS{
+		registry: {Data: []byte(`{"integration-example-sync":"/docs/integrations/example-sync"}`)},
+	}, manifests)
+	require.NoError(t, err)
+	require.Empty(t, found)
+
+	found, err = providerguard.Scan(fstest.MapFS{
+		registry: {Data: []byte(`{"integration-example-sync":"/docs/integrations/other"}`)},
+	}, manifests)
+	require.NoError(t, err)
+	require.NotEmpty(t, found)
+}
+
 func TestProviderGuardReportsHardcodedAdapterBehavior(t *testing.T) {
 	manifests := []*v1.ProviderManifest{
 		{ProviderId: "example-sync", DisplayName: "Example Sync", DataSource: &v1.DataSourceDefinition{}},

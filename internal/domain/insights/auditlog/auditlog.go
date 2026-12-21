@@ -1,7 +1,7 @@
 // Package auditlog serves the Audit log (GLOSSARY "Audit entry", ADR 0022) to every surface that
 // reads it: a page of a Workspace's entries, the choices of its filter, its export and its
 // retention window, each refused as unlicensed on an Instance whose License lacks the feature
-// (Log), and the cursor handling and the customer-facing view of an entry, so the surfaces map one
+// (Log), and the customer-facing view of an entry, so the surfaces map one
 // result and cannot diverge on masking (ADR 0111). The Staff console's view, which names a Service
 // credential, is its own module's (ee/domain/insights/workspaceoversight).
 package auditlog
@@ -15,25 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/pagination"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
-
-// ErrBadCursor is returned for a cursor that is not a positive entry id.
-var ErrBadCursor = validation.InvalidReference("auditapi: invalid cursor", i18n.ErrorsAuditCursorInvalid)
-
-// Cursor parses the optional cursor (empty starts from the newest entry).
-func Cursor(cursor string) (int64, error) {
-	after, ok := pagination.ParseIDCursor(cursor)
-	if !ok {
-		return 0, ErrBadCursor
-	}
-	return after, nil
-}
-
-// NextCursor renders the cursor of the next page.
-func NextCursor(next int64) string { return pagination.IDCursor(next) }
 
 // View is an Audit entry as a customer sees it. A Staff member appears only as
 // events.StaffLabel, with no id.
@@ -115,25 +97,6 @@ func ViewOf(e *ent.AuditEntry) View {
 		}
 	}
 	return v
-}
-
-// Page is one page of a Workspace's Audit log, newest first: its entries as the reader is shown
-// them and the cursor of the next page ("" on the last).
-type Page struct {
-	Entries []View
-	Next    string
-}
-
-// pageOf is the customer-facing Page of a read.
-func pageOf(p pagination.IDPage[*ent.AuditEntry]) Page {
-	out := Page{Entries: make([]View, len(p.Items))}
-	for i, e := range p.Items {
-		out.Entries[i] = ViewOf(e)
-	}
-	if p.Next > 0 {
-		out.Next = NextCursor(p.Next)
-	}
-	return out
 }
 
 // unchanged reports a diff entry recorded only to classify the entry (schema.Audited

@@ -32,17 +32,6 @@ func (m *Module) Enrollments(ctx context.Context, s *ent.Scoped, p pagination.Pa
 	return pagination.List(ctx, p, q.Order(ent.Desc(automationrun.FieldID)))
 }
 
-// EnrollmentsPage is Enrollments read by cursor (ADR 0222): one page of an Automation's Enrollments,
-// newest first with the id as the tiebreaker. A cursor no page handed out is
-// pagination.ErrBadCursor.
-func (m *Module) EnrollmentsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f EnrollmentsFilter) (pagination.NewestPage[*ent.AutomationRun], error) {
-	q, err := m.enrollmentsQuery(ctx, s, f)
-	if err != nil {
-		return pagination.NewestPage[*ent.AutomationRun]{}, err
-	}
-	return pagination.ReadNewest(ctx, q, p, func(r *ent.AutomationRun) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
-}
-
 // enrollmentsQuery is the Enrollments f lets through. ErrNotFound when the Workspace has no such
 // Automation.
 func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f EnrollmentsFilter) (*ent.AutomationRunQuery, error) {

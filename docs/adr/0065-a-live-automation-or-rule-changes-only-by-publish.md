@@ -4,6 +4,8 @@ status: accepted
 
 # A live Automation or Rule changes only by Publish, and a scheduled Broadcast holds a copy of its Condition
 
+> **Amended by [[0346-an-automation-does-not-start-on-segment-entry]]:** the Segment entry Trigger is removed.
+
 > **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** a Segment keeps a version of its
 > Condition for each edit, and a scheduled Broadcast pins one instead of holding a copy.
 

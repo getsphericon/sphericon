@@ -25,13 +25,12 @@ import {
   getStaffWorkspacesUnexemptUrl,
 } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
-import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { page, staffLicense, testId } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
-import { routeMount } from '../test/routeMount.ts'
+import { routeMount, withSearch } from '../test/routeMount.ts'
 import { signedInStaff } from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleWorkspacePage } from './workspace.tsx'
@@ -117,47 +116,29 @@ test('a Workspace viewer sees oversight metadata without privileged controls', a
   await expect.element(screen.getByRole('button', { name: 'Set hold' })).not.toBeInTheDocument()
 })
 
-test('lists the audit log with a staff member shown as Sphericon staff, and loads more', async () => {
-  // The answer to each cursor: the first page asks with an empty one.
-  const pages = new Map<string | null, () => Response>([
-    [
-      '',
-      () =>
-        HttpResponse.json({
-          items: [
-            {
-              id: testId(2),
-              occurredAt: '2026-02-01T00:00:00Z',
-              actor: { kind: 'staff', name: 'Sphericon staff' },
-              action: 'workspace.suspend',
-              target: { type: 'workspace', id: testId(5), name: 'Hooli' },
-            },
-          ],
-          nextCursor: '2',
-        }),
-    ],
-    [
-      '2',
-      () =>
-        HttpResponse.json({
-          items: [
-            {
-              id: testId(1),
-              occurredAt: '2026-01-01T00:00:00Z',
-              actor: { kind: 'user', id: testId(9), name: 'Peter' },
-              action: 'tag.create',
-              target: { type: 'tag', id: testId(12), name: 'vip' },
-            },
-          ],
-        }),
-    ],
-  ])
+test('lists the audit log with a staff member shown as Sphericon staff', async () => {
   worker.use(
     getStaffWorkspacesGetMockHandler(HOOLI),
-    http.get<{ workspaceId: string }>(
-      getStaffWorkspaceAuditListUrl(':workspaceId'),
-      ({ request }) => answerOf(pages, new URL(request.url).searchParams.get('cursor'))(),
-    ),
+    getStaffWorkspaceAuditListMockHandler({
+      items: [
+        {
+          id: testId(2),
+          occurredAt: '2026-02-01T00:00:00Z',
+          actor: { kind: 'staff', id: null, name: 'Sphericon staff' },
+          action: 'workspace.suspend',
+          target: { type: 'workspace', id: testId(5), name: 'Hooli' },
+          credential: null,
+          diff: null,
+          requestId: null,
+          ip: null,
+          userAgent: null,
+        },
+      ],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Audit log' }).click()
@@ -167,16 +148,53 @@ test('lists the audit log with a staff member shown as Sphericon staff, and load
   await expect
     .element(screen.getByRole('cell', { name: 'Suspended the workspace' }))
     .toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Load more' }).click()
-  await expect.element(screen.getByRole('cell', { name: 'Created a tag' })).toBeInTheDocument()
+})
+
+test("opens the audit log's page of the route's search, of the contract's size", async () => {
+  const asked: (string | null)[][] = []
+  worker.use(
+    getStaffWorkspacesGetMockHandler(HOOLI),
+    http.get<{ workspaceId: string }>(
+      getStaffWorkspaceAuditListUrl(':workspaceId'),
+      ({ request }) => {
+        const query = new URL(request.url).searchParams
+        asked.push([query.get('page'), query.get('pageSize'), query.get('action')])
+        return HttpResponse.json({
+          items: [
+            {
+              id: testId(1),
+              occurredAt: '2026-01-01T00:00:00Z',
+              actor: { kind: 'user', id: testId(9), name: 'Peter' },
+              action: 'tag.create',
+              target: { type: 'tag', id: testId(12), name: 'vip' },
+            },
+          ],
+          page: 2,
+          pageSize: 25,
+          totalItems: 26,
+          totalPages: 2,
+        })
+      },
+    ),
+  )
+
+  const { screen } = await renderWithRouter(
+    <ConsoleWorkspacePage />,
+    withSearch(MOUNT, { tab: 'audit', page: '2', action: 'tag.create' }),
+  )
+
   await expect.element(screen.getByText('Peter')).toBeInTheDocument()
+  expect(asked).toContainEqual(['2', '25', 'tag.create'])
 })
 
 test('a hold change in the audit log names the credential', async () => {
   worker.use(
     getStaffWorkspacesGetMockHandler(HOOLI),
     getStaffWorkspaceAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [
         {
           diff: null,
@@ -203,7 +221,10 @@ test('the audit log names a system actor and an API token by its name or its id'
   worker.use(
     getStaffWorkspacesGetMockHandler(HOOLI),
     getStaffWorkspaceAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [
         {
           diff: null,
@@ -260,7 +281,10 @@ test('the audit log names the Agent connection or Personal token a User acted wi
   worker.use(
     getStaffWorkspacesGetMockHandler(HOOLI),
     getStaffWorkspaceAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [
         {
           diff: null,
@@ -316,7 +340,7 @@ test('an empty audit log says so when its tab is opened', async () => {
       getStaffWorkspaceAuditListUrl(':workspaceId'),
       ({ params }) => {
         requests.push(params.workspaceId)
-        return HttpResponse.json({ nextCursor: null, items: [] })
+        return HttpResponse.json({ items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 })
       },
     ),
   )

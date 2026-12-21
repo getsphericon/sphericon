@@ -108,7 +108,7 @@ func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Inp
 			}
 			evidence := *consent
 			evidence.OccurredAt = in.OccurredAt
-			return m.contacts.ImportSourceEmailConsentIn(ctx, ts, collected.ContactID, *in.Email, evidence)
+			return m.contacts.ImportSourceEmailConsentIn(ctx, ts, collected.ContactID, contacts.SourceEmailConsent{Address: *in.Email, Evidence: evidence})
 		})
 	})
 }
