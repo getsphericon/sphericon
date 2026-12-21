@@ -12,9 +12,12 @@ import (
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/encoding/protowire"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -55,4 +58,37 @@ func TestAnArrivingStoreOrderKeepsTheDigestOfItsCustomer(t *testing.T) {
 	want := "957459442970dad84b764cbb2a1f210468a5883894847f83bc39da445747b0f8"
 	assert.Equal(t, storeorderprocessing.Pending, kept.ProcessingState)
 	assert.Equal(t, &want, kept.CustomerEmailHash)
+}
+
+// Forgetting the customer clears the email and any field the build does not know, and keeps the
+// order's id, amounts and lines.
+func TestForgettingTheCustomerKeepsTheOrderWithoutThem(t *testing.T) {
+	line := &integrationv1.OrderLine{ProductId: "p-1", Name: "Stapler", Sku: "STP-1", Quantity: 2, UnitPrice: "4.50"}
+	body, err := proto.Marshal(&integrationv1.Order{
+		ExternalId: "order-1", OccurredAt: "2026-12-01T10:00:00Z", Currency: "USD", Total: "9.00",
+		Lines: []*integrationv1.OrderLine{line}, Email: "buyer@example.com",
+	})
+	require.NoError(t, err)
+	// A field a later contract may add, say the customer's name.
+	body = protowire.AppendString(protowire.AppendTag(body, 99, protowire.BytesType), "Buyer Name")
+
+	forgotten, ok := callbackinterpretation.ForgetCustomer(body)
+
+	require.True(t, ok)
+	var kept integrationv1.Order
+	require.NoError(t, proto.Unmarshal(forgotten, &kept))
+	want := &integrationv1.Order{
+		ExternalId: "order-1", OccurredAt: "2026-12-01T10:00:00Z", Currency: "USD", Total: "9.00",
+		Lines: []*integrationv1.OrderLine{{ProductId: "p-1", Name: "Stapler", Sku: "STP-1", Quantity: 2, UnitPrice: "4.50"}},
+	}
+	same := proto.Equal(want, &kept)
+	assert.True(t, same, "kept %v", &kept)
+	assert.Empty(t, kept.ProtoReflect().GetUnknown())
+}
+
+// A body that does not read cannot be kept field by field.
+func TestABodyThatDoesNotReadCannotBeForgottenFieldByField(t *testing.T) {
+	_, ok := callbackinterpretation.ForgetCustomer([]byte{0xff})
+
+	assert.False(t, ok)
 }

@@ -73,7 +73,7 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 		create := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).
 			SetNormalizedOrder(body).SetProcessingState(storeorderprocessing.Pending)
 		// The customer is found by a digest of their email while the delivery is unsettled (ADR 0337).
-		if customer, named := ordercustomer.Of(ts.WorkspaceID(), order); named {
+		if customer, named := ordercustomer.Of(ts.WorkspaceID(), order.GetEmail()); named {
 			create.SetCustomerEmailHash(customer)
 		}
 		id, err := create.
