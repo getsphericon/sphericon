@@ -35,7 +35,7 @@ func TestProvePasswordSpendsTheCode(t *testing.T) {
 	before, err := testhelper.Module[*secondfactors.Module](env).Status(ctx, fixtures.SecondFactorSamID)
 	require.NoError(t, err)
 
-	err = testhelper.Module[*userdeletion.UseCase](env).ProvePassword(ctx, fixtures.SecondFactorSamID, fixtures.SecondFactorSamPassword, fixtures.SecondFactorSamRecoveryCode)
+	err = testhelper.Module[*userdeletion.UseCase](env).ProvePassword(ctx, fixtures.SecondFactorSamID, userdeletion.ProvePasswordInput{Password: fixtures.SecondFactorSamPassword, Code: fixtures.SecondFactorSamRecoveryCode})
 
 	require.NoError(t, err)
 	after, err := testhelper.Module[*secondfactors.Module](env).Status(ctx, fixtures.SecondFactorSamID)
@@ -47,7 +47,7 @@ func TestProvePasswordSpendsTheCode(t *testing.T) {
 func TestProvePasswordRefusesAWrongCode(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := testhelper.Module[*userdeletion.UseCase](env).ProvePassword(t.Context(), fixtures.SecondFactorSamID, fixtures.SecondFactorSamPassword, fixtures.SecondFactorSamSpentRecoveryCode)
+	err := testhelper.Module[*userdeletion.UseCase](env).ProvePassword(t.Context(), fixtures.SecondFactorSamID, userdeletion.ProvePasswordInput{Password: fixtures.SecondFactorSamPassword, Code: fixtures.SecondFactorSamSpentRecoveryCode})
 
 	require.ErrorIs(t, err, secondfactors.ErrDeletionCodeInvalid)
 }
@@ -60,10 +60,10 @@ func TestProvePasswordRefusesABlankCodeAndDoesNotCountIt(t *testing.T) {
 	deletion := testhelper.Module[*userdeletion.UseCase](env)
 
 	for range 3 {
-		err := deletion.ProvePassword(ctx, fixtures.SecondFactorSamID, fixtures.SecondFactorSamPassword, "")
+		err := deletion.ProvePassword(ctx, fixtures.SecondFactorSamID, userdeletion.ProvePasswordInput{Password: fixtures.SecondFactorSamPassword})
 		require.ErrorIs(t, err, secondfactors.ErrInvalidCode)
 	}
-	err := deletion.ProvePassword(ctx, fixtures.SecondFactorSamID, fixtures.SecondFactorSamPassword, fixtures.SecondFactorSamRecoveryCode)
+	err := deletion.ProvePassword(ctx, fixtures.SecondFactorSamID, userdeletion.ProvePasswordInput{Password: fixtures.SecondFactorSamPassword, Code: fixtures.SecondFactorSamRecoveryCode})
 
 	require.NoError(t, err, "blank codes leave the budget whole")
 }

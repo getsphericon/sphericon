@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
@@ -16,8 +15,8 @@ import (
 // session cookie.
 func (h *Handlers) SiteUserDeleteMe(ctx context.Context) (*siteapi.SiteUserDeleteMeNoContent, error) {
 	a := auth.GetSiteAuth(ctx)
-	if !sessionProof(ctx, "").FreshForDeletionAt(h.Clock()) {
-		return nil, users.ErrIdentityProofRequired
+	if err := sessionProof(ctx, "").RequireFreshForDeletion(h.Clock()); err != nil {
+		return nil, err
 	}
 	if err := h.UserDeletion.Delete(ctx, a.User.ID); err != nil {
 		return nil, err
@@ -30,7 +29,7 @@ func (h *Handlers) SiteUserDeleteMe(ctx context.Context) (*siteapi.SiteUserDelet
 // feeds the Login throttle.
 func (h *Handlers) SiteUserPasswordProofsCreate(ctx context.Context, req *siteapi.SitePasswordProofInput) (*siteapi.SiteUserPasswordProofsCreateNoContent, error) {
 	a := auth.GetSiteAuth(ctx)
-	if err := h.UserDeletion.ProvePassword(ctx, a.User.ID, req.CurrentPassword, req.Code.Or("")); err != nil {
+	if err := h.UserDeletion.ProvePassword(ctx, a.User.ID, inputs.PasswordProof(req)); err != nil {
 		return nil, err
 	}
 	cookie, err := h.Sessions.Issue(a.User, a.WithProof(h.Clock()))
@@ -45,7 +44,7 @@ func (h *Handlers) SiteUserPasswordProofsCreate(ctx context.Context, req *siteap
 // with the time of the proof.
 func (h *Handlers) SiteUserDeletionLinkProofsCreate(ctx context.Context, req *siteapi.SiteDeletionLinkProofInput) (*siteapi.SiteUserDeletionLinkProofsCreateNoContent, error) {
 	a := auth.GetSiteAuth(ctx)
-	if err := h.UserDeletion.ProveLink(ctx, a.User.ID, req.Token, req.Code.Or("")); err != nil {
+	if err := h.UserDeletion.ProveLink(ctx, a.User.ID, inputs.DeletionLinkProof(req)); err != nil {
 		return nil, err
 	}
 	cookie, err := h.Sessions.Issue(a.User, a.WithProof(h.Clock()))

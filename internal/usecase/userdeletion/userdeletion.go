@@ -55,26 +55,40 @@ func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module
 	}
 }
 
+// ProvePasswordInput is the proof of a User with a password: the password and the Second factor
+// code, blank when not given.
+type ProvePasswordInput struct {
+	Password string
+	Code     string
+}
+
+// ProveLinkInput is the proof of a User with no password: the token of the mailed deletion link and
+// the Second factor code, blank when not given.
+type ProveLinkInput struct {
+	Token string
+	Code  string
+}
+
 // ProvePassword is the fresh proof of a User with a password (ADR 0176, ADR 0330): the password
 // proven through the login module's prove path (a wrong one is login.ErrPasswordIncorrect and
 // counted on the Login throttle; while its delay runs the refusal is its *ratelimit.WaitError and
 // nothing is checked) and, with a Second factor, a code (ProveCode). The caller records the
 // proof in the session; DELETE /me reads it there.
-func (uc *UseCase) ProvePassword(ctx context.Context, userID int64, password, code string) error {
+func (uc *UseCase) ProvePassword(ctx context.Context, userID int64, in ProvePasswordInput) error {
 	u, err := uc.users.User(ctx, userID)
 	if err != nil {
 		return err
 	}
-	if err := uc.login.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email.String(), PasswordHash: u.PasswordHash, Password: password}); err != nil {
+	if err := uc.login.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email.String(), PasswordHash: u.PasswordHash, Password: in.Password}); err != nil {
 		return err
 	}
-	return uc.proveCode(ctx, u, code)
+	return uc.proveCode(ctx, u, in.Code)
 }
 
 // ProveLink is the fresh proof of a User with no password (ADR 0176, ADR 0050): the token of the
 // mailed deletion link (users.ErrConfirmLinkInvalid), after the Login throttle is consulted,
 // since nothing in that proof feeds it (ADR 0025), and, with a Second factor, a code (ProveCode).
-func (uc *UseCase) ProveLink(ctx context.Context, userID int64, token, code string) error {
+func (uc *UseCase) ProveLink(ctx context.Context, userID int64, in ProveLinkInput) error {
 	u, err := uc.users.User(ctx, userID)
 	if err != nil {
 		return err
@@ -82,10 +96,10 @@ func (uc *UseCase) ProveLink(ctx context.Context, userID int64, token, code stri
 	if err := uc.login.CheckThrottle(ctx, u.Email.String()); err != nil {
 		return err
 	}
-	if err := uc.links.CheckDeletionLink(token, u); err != nil {
+	if err := uc.links.CheckDeletionLink(in.Token, u); err != nil {
 		return err
 	}
-	return uc.proveCode(ctx, u, code)
+	return uc.proveCode(ctx, u, in.Code)
 }
 
 // proveCode spends the Second factor code of u, a wrong one counted like a wrong password (ADR

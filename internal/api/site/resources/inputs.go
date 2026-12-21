@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -60,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -335,6 +337,18 @@ type Inputs interface {
 	// goverter:map Style | styleIn
 	// goverter:map PreviewText | previewTextIn
 	EmailPreview(source *siteapi.SitePreviewEmailInput) brandkits.PreviewInput
+
+	// The proofs User deletion asks (ADR 0176, ADR 0330): a code left out is blank, as the use case reads it.
+	// goverter:map CurrentPassword Password
+	PasswordProof(source *siteapi.SitePasswordProofInput) userdeletion.ProvePasswordInput
+	DeletionLinkProof(source *siteapi.SiteDeletionLinkProofInput) userdeletion.ProveLinkInput
+
+	// An optional consent's change (ADR 0062): the consent is the path's and whether it is given
+	// is the operation's, a give or a withdrawal, which the handler assigns.
+	// goverter:ignore Key Accepted
+	OptionalConsentAcceptance(source *siteapi.SiteOptionalConsentAcceptance) consentrecords.SetOptionalConsentInput
+	// goverter:ignore Key Accepted
+	OptionalConsentWithdrawal(source *siteapi.SiteOptionalConsentWithdrawal) consentrecords.SetOptionalConsentInput
 
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt

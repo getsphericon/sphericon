@@ -65,12 +65,13 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
   const email = meQuery.data?.email ?? ''
   // The form holds every field, a blank one standing for none, as the server reads it: the proof's
   // own fields as the contract has them (the password only where the password proves), and the
-  // typed email, which only this form checks.
-  const proofSchema = z.object({
-    currentPassword:
-      token === undefined ? zSitePasswordProofInput.shape.currentPassword : z.string(),
-    code: z.string(),
-  })
+  // typed email, which only this form checks. `required()` types the contract's optional code as
+  // the form holds it and adds no check.
+  const proofSchema = (
+    token === undefined
+      ? zSitePasswordProofInput
+      : zSitePasswordProofInput.extend({ currentPassword: z.string() })
+  ).required()
   const form = useAppForm({
     defaultValues: { email: '', currentPassword: '', code: '' },
     validators: {

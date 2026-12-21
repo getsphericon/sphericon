@@ -19,6 +19,7 @@ import (
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	consentrecords "github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	joinlinks "github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -52,6 +53,7 @@ import (
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	userdeletion "github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -864,6 +866,14 @@ func (c *InputsImpl) DateTriggerIn(source site.DateTriggerInput) datetrigger.Dat
 	datetriggerDate.LocalTime = string(source.LocalTime)
 	return datetriggerDate
 }
+func (c *InputsImpl) DeletionLinkProof(source *site.SiteDeletionLinkProofInput) userdeletion.ProveLinkInput {
+	var userdeletionProveLinkInput userdeletion.ProveLinkInput
+	if source != nil {
+		userdeletionProveLinkInput.Token = (*source).Token
+		userdeletionProveLinkInput.Code = stringIn((*source).Code)
+	}
+	return userdeletionProveLinkInput
+}
 func (c *InputsImpl) DomainJoinSet(source *site.SiteSetDomainJoinInput) workspaces.SetDomainJoinInput {
 	var workspacesSetDomainJoinInput workspaces.SetDomainJoinInput
 	if source != nil {
@@ -1433,6 +1443,24 @@ func (c *InputsImpl) OnsiteFormVisit(source site.FormVisitKind) onsiteformdef.Vi
 	}
 	return onsiteformdefVisit
 }
+func (c *InputsImpl) OptionalConsentAcceptance(source *site.SiteOptionalConsentAcceptance) consentrecords.SetOptionalConsentInput {
+	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
+	if source != nil {
+		// consentrecordsSetOptionalConsentInput.Key: ignore
+		consentrecordsSetOptionalConsentInput.Version = string((*source).Version)
+		// consentrecordsSetOptionalConsentInput.Accepted: ignore
+	}
+	return consentrecordsSetOptionalConsentInput
+}
+func (c *InputsImpl) OptionalConsentWithdrawal(source *site.SiteOptionalConsentWithdrawal) consentrecords.SetOptionalConsentInput {
+	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
+	if source != nil {
+		// consentrecordsSetOptionalConsentInput.Key: ignore
+		consentrecordsSetOptionalConsentInput.Version = string((*source).Version)
+		// consentrecordsSetOptionalConsentInput.Accepted: ignore
+	}
+	return consentrecordsSetOptionalConsentInput
+}
 func (c *InputsImpl) OrderFeedIn(source site.OrderFeed) orderorigin.Feed {
 	var orderoriginFeed orderorigin.Feed
 	switch source {
@@ -1458,6 +1486,14 @@ func (c *InputsImpl) PasskeyRename(source *site.SitePasskeyRenameInput) passkeys
 		passkeysRenameInput.Name = nameIn((*source).Name)
 	}
 	return passkeysRenameInput
+}
+func (c *InputsImpl) PasswordProof(source *site.SitePasswordProofInput) userdeletion.ProvePasswordInput {
+	var userdeletionProvePasswordInput userdeletion.ProvePasswordInput
+	if source != nil {
+		userdeletionProvePasswordInput.Password = (*source).CurrentPassword
+		userdeletionProvePasswordInput.Code = stringIn((*source).Code)
+	}
+	return userdeletionProvePasswordInput
 }
 func (c *InputsImpl) PathStepInputSum(source site.PathStepInputSum) site.AutomationStepInputSum {
 	var siteapiAutomationStepInputSum site.AutomationStepInputSum
