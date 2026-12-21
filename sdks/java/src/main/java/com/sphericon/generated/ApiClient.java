@@ -42,7 +42,7 @@ import com.sphericon.generated.orderevents.OrderEventsRequestBuilder;
 import com.sphericon.generated.preferencelinks.PreferenceLinksRequestBuilder;
 import com.sphericon.generated.privacydataexports.PrivacyDataExportsRequestBuilder;
 import com.sphericon.generated.privacyerasures.PrivacyErasuresRequestBuilder;
-import com.sphericon.generated.providercatalog.ProviderCatalogRequestBuilder;
+import com.sphericon.generated.providers.ProvidersRequestBuilder;
 import com.sphericon.generated.rules.RulesRequestBuilder;
 import com.sphericon.generated.segments.SegmentsRequestBuilder;
 import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
@@ -291,12 +291,12 @@ public class ApiClient extends BaseRequestBuilder {
         return new PrivacyErasuresRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The providerCatalog property
-     * @return a {@link ProviderCatalogRequestBuilder}
+     * The providers property
+     * @return a {@link ProvidersRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public ProviderCatalogRequestBuilder providerCatalog() {
-        return new ProviderCatalogRequestBuilder(pathParameters, requestAdapter);
+    public ProvidersRequestBuilder providers() {
+        return new ProvidersRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The rules property

@@ -35,7 +35,7 @@ using Sphericon.Generated.OrderEvents;
 using Sphericon.Generated.PreferenceLinks;
 using Sphericon.Generated.PrivacyDataExports;
 using Sphericon.Generated.PrivacyErasures;
-using Sphericon.Generated.ProviderCatalog;
+using Sphericon.Generated.Providers;
 using Sphericon.Generated.Rules;
 using Sphericon.Generated.Segments;
 using Sphericon.Generated.SendingDomains;
@@ -204,10 +204,10 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.PrivacyErasures.PrivacyErasuresRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The providerCatalog property</summary>
-        public global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder ProviderCatalog
+        /// <summary>The providers property</summary>
+        public global::Sphericon.Generated.Providers.ProvidersRequestBuilder Providers
         {
-            get => new global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Providers.ProvidersRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The rules property</summary>
         public global::Sphericon.Generated.Rules.RulesRequestBuilder Rules

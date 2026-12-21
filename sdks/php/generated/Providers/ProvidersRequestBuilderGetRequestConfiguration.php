@@ -1,6 +1,6 @@
 <?php
 
-namespace Sphericon\Generated\ProviderCatalog;
+namespace Sphericon\Generated\Providers;
 
 use Microsoft\Kiota\Abstractions\BaseRequestConfiguration;
 use Microsoft\Kiota\Abstractions\RequestOption;
@@ -8,10 +8,10 @@ use Microsoft\Kiota\Abstractions\RequestOption;
 /**
  * Configuration for the request such as headers, query parameters, and middleware options.
 */
-class ProviderCatalogRequestBuilderGetRequestConfiguration extends BaseRequestConfiguration 
+class ProvidersRequestBuilderGetRequestConfiguration extends BaseRequestConfiguration 
 {
     /**
-     * Instantiates a new ProviderCatalogRequestBuilderGetRequestConfiguration and sets the default values.
+     * Instantiates a new ProvidersRequestBuilderGetRequestConfiguration and sets the default values.
      * @param array<string, array<string>|string>|null $headers Request headers
      * @param array<RequestOption>|null $options Request options
     */

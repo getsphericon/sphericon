@@ -9,32 +9,32 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-namespace Sphericon.Generated.ProviderCatalog
+namespace Sphericon.Generated.Providers
 {
     /// <summary>
-    /// Builds and executes requests for operations under \provider-catalog
+    /// Builds and executes requests for operations under \providers
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class ProviderCatalogRequestBuilder : BaseRequestBuilder
+    public partial class ProvidersRequestBuilder : BaseRequestBuilder
     {
         /// <summary>
-        /// Instantiates a new <see cref="global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Sphericon.Generated.Providers.ProvidersRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ProviderCatalogRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/provider-catalog", pathParameters)
+        public ProvidersRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/providers", pathParameters)
         {
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Sphericon.Generated.Providers.ProvidersRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ProviderCatalogRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/provider-catalog", rawUrl)
+        public ProvidersRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/providers", rawUrl)
         {
         }
         /// <summary>
-        /// Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.
+        /// Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ProviderCatalogList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -57,7 +57,7 @@ namespace Sphericon.Generated.ProviderCatalog
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ProviderCatalogList>(requestInfo, global::Sphericon.Generated.Models.ProviderCatalogList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.
+        /// Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -78,18 +78,18 @@ namespace Sphericon.Generated.ProviderCatalog
         /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Providers.ProvidersRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
-        public global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder WithUrl(string rawUrl)
+        public global::Sphericon.Generated.Providers.ProvidersRequestBuilder WithUrl(string rawUrl)
         {
-            return new global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder(rawUrl, RequestAdapter);
+            return new global::Sphericon.Generated.Providers.ProvidersRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class ProviderCatalogRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class ProvidersRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 )
 
-func (h *Handlers) ConnectionsCatalog(ctx context.Context) (*externalapi.ProviderCatalogList, error) {
+func (h *Handlers) ProvidersList(ctx context.Context) (*externalapi.ProviderCatalogList, error) {
 	entries, err := h.ProviderCatalog.Entries(ctx)
 	if err != nil {
 		return nil, err

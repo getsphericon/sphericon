@@ -1,6 +1,6 @@
 <?php
 
-namespace Sphericon\Generated\ProviderCatalog;
+namespace Sphericon\Generated\Providers;
 
 use Exception;
 use Http\Promise\Promise;
@@ -12,17 +12,17 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\ProviderCatalogList;
 
 /**
- * Builds and executes requests for operations under /provider-catalog
+ * Builds and executes requests for operations under /providers
 */
-class ProviderCatalogRequestBuilder extends BaseRequestBuilder 
+class ProvidersRequestBuilder extends BaseRequestBuilder 
 {
     /**
-     * Instantiates a new ProviderCatalogRequestBuilder and sets the default values.
+     * Instantiates a new ProvidersRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/provider-catalog');
+        parent::__construct($requestAdapter, [], '{+baseurl}/providers');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -31,12 +31,12 @@ class ProviderCatalogRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.
-     * @param ProviderCatalogRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
+     * @param ProvidersRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ProviderCatalogList|null>
      * @throws Exception
     */
-    public function get(?ProviderCatalogRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
+    public function get(?ProvidersRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
@@ -45,11 +45,11 @@ class ProviderCatalogRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.
-     * @param ProviderCatalogRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
+     * @param ProvidersRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toGetRequestInformation(?ProviderCatalogRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toGetRequestInformation(?ProvidersRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
@@ -65,10 +65,10 @@ class ProviderCatalogRequestBuilder extends BaseRequestBuilder
     /**
      * Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
      * @param string $rawUrl The raw URL to use for the request builder.
-     * @return ProviderCatalogRequestBuilder
+     * @return ProvidersRequestBuilder
     */
-    public function withUrl(string $rawUrl): ProviderCatalogRequestBuilder {
-        return new ProviderCatalogRequestBuilder($rawUrl, $this->requestAdapter);
+    public function withUrl(string $rawUrl): ProvidersRequestBuilder {
+        return new ProvidersRequestBuilder($rawUrl, $this->requestAdapter);
     }
 
 }

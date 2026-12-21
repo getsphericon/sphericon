@@ -108468,242 +108468,6 @@
 			}
 		},
 		{
-			"id": 2420,
-			"name": "connectionsCatalogResponse",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "union",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2414,
-						"name": "connectionsCatalogResponseSuccess",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reference",
-						"target": 2417,
-						"name": "connectionsCatalogResponseError",
-						"package": "@sphericon/node"
-					}
-				]
-			}
-		},
-		{
-			"id": 2406,
-			"name": "connectionsCatalogResponse200",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 2408,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 9996,
-						"name": "ProviderCatalogList",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 2409,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "literal",
-						"value": 200
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						2408,
-						2409
-					]
-				}
-			]
-		},
-		{
-			"id": 2410,
-			"name": "connectionsCatalogResponseDefault",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 2412,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7587,
-						"name": "ProblemDetails",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 2413,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Exclude"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 6,
-								"name": "HTTPStatusCodes",
-								"package": "@sphericon/node"
-							},
-							{
-								"type": "literal",
-								"value": 200
-							}
-						],
-						"name": "Exclude",
-						"package": "typescript"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						2412,
-						2413
-					]
-				}
-			]
-		},
-		{
-			"id": 2417,
-			"name": "connectionsCatalogResponseError",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2410,
-						"name": "connectionsCatalogResponseDefault",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 2418,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 2419,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										2419
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 2414,
-			"name": "connectionsCatalogResponseSuccess",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2406,
-						"name": "connectionsCatalogResponse200",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 2415,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 2416,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										2416
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
 			"id": 963,
 			"name": "connectionsCheckResponse",
 			"variant": "declaration",
@@ -138047,6 +137811,242 @@
 						"package": "@sphericon/node"
 					}
 				}
+			}
+		},
+		{
+			"id": 2420,
+			"name": "providersListResponse",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2414,
+						"name": "providersListResponseSuccess",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reference",
+						"target": 2417,
+						"name": "providersListResponseError",
+						"package": "@sphericon/node"
+					}
+				]
+			}
+		},
+		{
+			"id": 2406,
+			"name": "providersListResponse200",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 2408,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 9996,
+						"name": "ProviderCatalogList",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 2409,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "literal",
+						"value": 200
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						2408,
+						2409
+					]
+				}
+			]
+		},
+		{
+			"id": 2410,
+			"name": "providersListResponseDefault",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 2412,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7587,
+						"name": "ProblemDetails",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 2413,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Exclude"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 6,
+								"name": "HTTPStatusCodes",
+								"package": "@sphericon/node"
+							},
+							{
+								"type": "literal",
+								"value": 200
+							}
+						],
+						"name": "Exclude",
+						"package": "typescript"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						2412,
+						2413
+					]
+				}
+			]
+		},
+		{
+			"id": 2417,
+			"name": "providersListResponseError",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2410,
+						"name": "providersListResponseDefault",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 2418,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 2419,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										2419
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 2414,
+			"name": "providersListResponseSuccess",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2406,
+						"name": "providersListResponse200",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 2415,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 2416,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										2416
+									]
+								}
+							]
+						}
+					}
+				]
 			}
 		},
 		{
@@ -206483,69 +206483,6 @@
 			]
 		},
 		{
-			"id": 2423,
-			"name": "connectionsCatalog",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 2424,
-					"name": "connectionsCatalog",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console."
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 2425,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 2420,
-								"name": "connectionsCatalogResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
 			"id": 967,
 			"name": "connectionsCheck",
 			"variant": "declaration",
@@ -212681,26 +212618,6 @@
 			]
 		},
 		{
-			"id": 2421,
-			"name": "getConnectionsCatalogUrl",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 2422,
-					"name": "getConnectionsCatalogUrl",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				}
-			]
-		},
-		{
 			"id": 964,
 			"name": "getConnectionsCheckUrl",
 			"variant": "declaration",
@@ -214862,6 +214779,26 @@
 				{
 					"id": 2400,
 					"name": "getPrivacyErasuresCreateUrl",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				}
+			]
+		},
+		{
+			"id": 2421,
+			"name": "getProvidersListUrl",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2422,
+					"name": "getProvidersListUrl",
 					"variant": "signature",
 					"kind": 4096,
 					"flags": {},
@@ -218470,6 +218407,69 @@
 								"type": "reference",
 								"target": 2398,
 								"name": "privacyErasuresCreateResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
+			"id": 2423,
+			"name": "providersList",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2424,
+					"name": "providersList",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console."
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 2425,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 2420,
+								"name": "providersListResponse",
 								"package": "@sphericon/node"
 							}
 						],
@@ -226680,11 +226680,6 @@
 				7402,
 				7394,
 				7419,
-				2420,
-				2406,
-				2410,
-				2417,
-				2414,
 				963,
 				949,
 				953,
@@ -227345,6 +227340,11 @@
 				9943,
 				9979,
 				9969,
+				2420,
+				2406,
+				2410,
+				2417,
+				2414,
 				8266,
 				10013,
 				6596,
@@ -228499,7 +228499,6 @@
 				767,
 				812,
 				790,
-				2423,
 				967,
 				855,
 				1039,
@@ -228589,7 +228588,6 @@
 				765,
 				809,
 				787,
-				2421,
 				964,
 				1035,
 				853,
@@ -228657,6 +228655,7 @@
 				2356,
 				2378,
 				2399,
+				2421,
 				2599,
 				2463,
 				2553,
@@ -228749,6 +228748,7 @@
 				2358,
 				2380,
 				2401,
+				2423,
 				2603,
 				2465,
 				2556,
@@ -239806,7 +239806,7 @@
 		"2406": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCatalogResponse200"
+			"qualifiedName": "providersListResponse200"
 		},
 		"2408": {
 			"packageName": "@sphericon/node",
@@ -239821,7 +239821,7 @@
 		"2410": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCatalogResponseDefault"
+			"qualifiedName": "providersListResponseDefault"
 		},
 		"2412": {
 			"packageName": "@sphericon/node",
@@ -239836,7 +239836,7 @@
 		"2414": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCatalogResponseSuccess"
+			"qualifiedName": "providersListResponseSuccess"
 		},
 		"2415": {
 			"packageName": "@sphericon/node",
@@ -239851,7 +239851,7 @@
 		"2417": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCatalogResponseError"
+			"qualifiedName": "providersListResponseError"
 		},
 		"2418": {
 			"packageName": "@sphericon/node",
@@ -239866,27 +239866,27 @@
 		"2420": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCatalogResponse"
+			"qualifiedName": "providersListResponse"
 		},
 		"2421": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getConnectionsCatalogUrl"
+			"qualifiedName": "getProvidersListUrl"
 		},
 		"2422": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getConnectionsCatalogUrl"
+			"qualifiedName": "getProvidersListUrl"
 		},
 		"2423": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCatalog"
+			"qualifiedName": "providersList"
 		},
 		"2424": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCatalog"
+			"qualifiedName": "providersList"
 		},
 		"2425": {
 			"packageName": "@sphericon/node",

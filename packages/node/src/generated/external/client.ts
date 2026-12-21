@@ -5989,39 +5989,39 @@ export const privacyErasuresCreate = async (privacyRequestInput: PrivacyRequestI
 
 
 
-export type connectionsCatalogResponse200 = {
+export type providersListResponse200 = {
   data: ProviderCatalogList
   status: 200
 }
 
-export type connectionsCatalogResponseDefault = {
+export type providersListResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type connectionsCatalogResponseSuccess = (connectionsCatalogResponse200) & {
+export type providersListResponseSuccess = (providersListResponse200) & {
   headers: Headers;
 };
-export type connectionsCatalogResponseError = (connectionsCatalogResponseDefault) & {
+export type providersListResponseError = (providersListResponseDefault) & {
   headers: Headers;
 };
 
-export type connectionsCatalogResponse = (connectionsCatalogResponseSuccess | connectionsCatalogResponseError)
+export type providersListResponse = (providersListResponseSuccess | providersListResponseError)
 
-export const getConnectionsCatalogUrl = () => {
-
-
+export const getProvidersListUrl = () => {
 
 
-  return `${externalConfig.baseUrl}/provider-catalog`
+
+
+  return `${externalConfig.baseUrl}/providers`
 }
 
 /**
- * Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.
+ * Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
  */
-export const connectionsCatalog = async ( options?: RequestInit): Promise<connectionsCatalogResponse> => {
+export const providersList = async ( options?: RequestInit): Promise<providersListResponse> => {
 
-  const res = await fetch(getConnectionsCatalogUrl(),
+  const res = await fetch(getProvidersListUrl(),
   {
     ...options,
     method: 'GET',
@@ -6033,8 +6033,8 @@ export const connectionsCatalog = async ( options?: RequestInit): Promise<connec
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: connectionsCatalogResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsCatalogResponse
+  const data: providersListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as providersListResponse
 }
 
 

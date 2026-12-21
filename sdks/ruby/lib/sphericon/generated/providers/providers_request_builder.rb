@@ -5,18 +5,18 @@ require_relative "../models/models"
 
 module Sphericon
   module Generated
-    module ProviderCatalog
-      # Builds and executes requests for operations under #provider-catalog
-      class ProviderCatalogRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-        # Instantiates a new ProviderCatalogRequestBuilder and sets the default values.
+    module Providers
+      # Builds and executes requests for operations under #providers
+      class ProvidersRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+        # Instantiates a new ProvidersRequestBuilder and sets the default values.
         # @param path_parameters Path parameters for the request
         # @param request_adapter The request adapter to use to execute the requests.
         # @return a void
         def initialize(path_parameters, request_adapter)
-          super(path_parameters, request_adapter, "{+baseurl}/provider-catalog")
+          super(path_parameters, request_adapter, "{+baseurl}/providers")
         end
 
-        # Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.
+        # Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of provider_catalog_list
         def get(request_configuration = nil)
@@ -26,7 +26,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ProviderCatalogList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.
+        # Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -44,11 +44,11 @@ module Sphericon
 
         # Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         # @param raw_url The raw URL to use for the request builder.
-        # @return a provider_catalog_request_builder
+        # @return a providers_request_builder
         def with_url(raw_url)
           raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
-          ProviderCatalogRequestBuilder.new(raw_url, @request_adapter)
+          ProvidersRequestBuilder.new(raw_url, @request_adapter)
         end
       end
     end
