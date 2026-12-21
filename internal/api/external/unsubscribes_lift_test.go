@@ -214,7 +214,8 @@ func aliceOptsOutBy(t *testing.T, env *testhelper.TestEnv, via string) {
 		require.NoError(t, u.RecordOneClick(t.Context(), s, target))
 	case events.UnsubscribedByManual:
 		// test writes: the opt-out a Member records by hand is the fact the lift is refused over
-		_, err := u.OptOut(t.Context(), s, unsubscriberecording.OptOutInput{Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts()})
+		hand := testhelper.Module[*unsubscriberecording.Hand](env)
+		_, err := hand.OptOut(t.Context(), s, unsubscriberecording.OptOutInput{Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts()})
 		require.NoError(t, err)
 	case events.UnsubscribedByImported:
 		// test writes: the opt-out an import brings is the fact the lift is refused over
