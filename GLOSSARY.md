@@ -1503,6 +1503,15 @@ occurrence of an account, a company or a deal with no one person is ignored. A *
 no Contact: a past occurrence of someone the Workspace does not know is ignored, and people arrive
 through a customers **Import stream**.
 
+**Notification reference**:
+A service's verified pointer to an occurrence or an object it changed, which carries no usable
+facts itself. The app keeps it before acknowledging the service and later resolves it into
+Business events through the service, preferring the occurrence as the service stored it and
+otherwise the object as it stands at the read. The Event takes the service's time; whether it is
+live is judged by when the reference arrived. A reference to an object that no longer exists
+ends ignored.
+_Avoid_: Thin event, thin notification, pointer, Event reference
+
 **Sending integration** (Integration in the sending context):
 One configured route through a Connection for exactly one Channel, or a built-in Test inbox.
 A Connection may serve several Sending integrations even on the same Channel. There is at most one
