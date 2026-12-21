@@ -81,9 +81,9 @@ func connectedTelegram(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client)
 }
 
 // problemOf is the field errors of the 400 err refused a call with.
-func problemOf(t *testing.T, err error) map[string][]string {
+func problemOf(t *testing.T, err error) map[string]string {
 	t.Helper()
-	return testhelper.FieldDetails(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Errors)
+	return map[string]string(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Fields)
 }
 
 // webhookURLs are the url each setWebhook call registered, in their order.
@@ -226,13 +226,13 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 		_, err := telegramAccount(t, c, workspace, env.Telegram.UnknownToken(acmeBotID))
 
 		errs := problemOf(t, err)
-		assert.Contains(t, errs, "/authorization")
+		assert.Contains(t, errs, "authorization")
 	})
 
 	t.Run("a token that is not shaped like one", func(t *testing.T) {
 		_, err := telegramAccount(t, c, workspace, "not-a-token")
 		errs := problemOf(t, err)
-		assert.Contains(t, errs, "/authorization/token")
+		assert.Contains(t, errs, "authorization.token")
 	})
 
 	t.Run("a webhook Telegram refuses", func(t *testing.T) {
@@ -242,8 +242,8 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 		err := create(t, token)
 
 		errs := problemOf(t, err)
-		require.Contains(t, errs, "/sender/config")
-		assert.Contains(t, errs["/sender/config"][0], "Telegram")
+		require.Contains(t, errs, "sender.config")
+		assert.Contains(t, errs["sender.config"], "Telegram")
 	})
 
 	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
@@ -398,14 +398,14 @@ func TestSiteTelegramAdapterIsFixed(t *testing.T) {
 		_, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Inbound: snsInbound("arn:aws:sns:eu-west-1:123456789012:acme")})
 
 		problem := problemOf(t, err)
-		assert.Contains(t, problem, "/inbound/adapter")
+		assert.Contains(t, problem, "inbound.adapter")
 	})
 
 	t.Run("it cannot lose its adapter", func(t *testing.T) {
 		_, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Inbound: siteapi.OptNilSiteInboundInput{Set: true, Null: true}})
 
 		problem := problemOf(t, err)
-		assert.Contains(t, problem, "/inbound")
+		assert.Contains(t, problem, "inbound")
 	})
 
 	t.Run("sending the adapter back as read changes nothing", func(t *testing.T) {
@@ -422,7 +422,7 @@ func TestSiteTelegramAdapterIsFixed(t *testing.T) {
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 		problem := problemOf(t, err)
-		assert.Contains(t, problem, "/inbound/adapter")
+		assert.Contains(t, problem, "inbound.adapter")
 	})
 }
 

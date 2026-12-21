@@ -19,7 +19,7 @@ import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enter
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { page, staffLicense, testId } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
+import { staffProblem as problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'

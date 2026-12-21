@@ -20,7 +20,7 @@ func TestASegmentWhoseStoredConditionDoesNotDecodeFailsTheRead(t *testing.T) {
 
 	_, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CrackedID), SegmentID: idStr(fixtures.SegmentCrackedUndecodableID)})
 
-	failed, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err)
+	failed, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err)
 	require.True(t, ok, "a problem: %v", err)
 	require.Equal(t, http.StatusInternalServerError, failed.StatusCode)
 }

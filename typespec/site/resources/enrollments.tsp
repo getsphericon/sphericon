@@ -23,7 +23,7 @@ namespace SiteEnrollments {
 
     /** Only enrollments with a recorded HTTP failure. */
     @query withFailure?: boolean,
-  ): Page<EnrollmentResource> | Problem;
+  ): Page<EnrollmentResource> | SiteErrorResponse;
 
   /** Get one Enrollment */
   @get
@@ -31,7 +31,7 @@ namespace SiteEnrollments {
   @requiresPermissions(#[])
   op get(@path workspaceId: EntityId, @path enrollmentId: EntityId):
     | EnrollmentResource
-    | Problem;
+    | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/automations/{automationId}/skipped-entries")
@@ -48,5 +48,5 @@ namespace SiteSkippedEntries {
 
     /** Only the skipped entries of this contact */
     @query contactId?: EntityId,
-  ): Page<SkippedEntryResource> | Problem;
+  ): Page<SkippedEntryResource> | SiteErrorResponse;
 }

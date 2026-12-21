@@ -55,7 +55,7 @@ namespace SiteAuth {
 
         @body body: SitePasskeyLoginBegun;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Finish a Passkey login: the authenticator's response, with no email and no password. The
    * User is found by the credential id; the authenticator must have verified the person and the
@@ -83,5 +83,5 @@ namespace SiteAuth {
 
         @body body: SiteLoginResult;
       }
-    | Problem;
+    | SiteErrorResponse;
 }

@@ -241,11 +241,16 @@ func SetRetryAfter(w http.ResponseWriter, after *int32) {
 
 // Write sends an encoded problem using the surface's status and media type.
 func Write(ctx context.Context, w http.ResponseWriter, status int, body interface{ MarshalJSON() ([]byte, error) }) {
+	WriteJSON(ctx, w, status, "application/problem+json", body)
+}
+
+// WriteJSON encodes the body using the response media type of its surface.
+func WriteJSON(ctx context.Context, w http.ResponseWriter, status int, mediaType string, body interface{ MarshalJSON() ([]byte, error) }) {
 	data, err := body.MarshalJSON()
 	if err != nil {
 		slog.WarnContext(ctx, "encode problem", "error", err)
 	}
-	w.Header().Set("Content-Type", "application/problem+json")
+	w.Header().Set("Content-Type", mediaType)
 	w.WriteHeader(status)
 	if _, err := w.Write(data); err != nil {
 		slog.WarnContext(ctx, "write json response", "error", err)

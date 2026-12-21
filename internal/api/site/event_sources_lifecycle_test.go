@@ -21,23 +21,23 @@ func TestEventSourceInputDisablesAndEnablesWithoutChangingItsKey(t *testing.T) {
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	issued := issueKey(t, admin, "segment")
 	ctx := t.Context()
-	workspaceID, inputID := acme(), issued.Resource.InputID
+	workspaceID, inputID := acme(), issued.Resource.InputId
 	// test writes: a second feed must continue accepting deliveries while the first is disabled.
 	sibling, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Backend"},
-		siteapi.SiteEventSourcesAddInputParams{WorkspaceID: workspaceID, Platform: "segment"})
+		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: workspaceID, Platform: "segment"})
 	require.NoError(t, err)
 	readInput := func() siteapi.SiteEventSourceResource {
 		t.Helper()
 		found, ok := lo.Find(listEventSources(t, member), func(input siteapi.SiteEventSourceResource) bool {
-			return input.InputID == inputID
+			return input.InputId == inputID
 		})
 		require.True(t, ok)
 		return found
 	}
-	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceID: workspaceID, InputID: inputID}
+	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceId: workspaceID, InputId: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesDisable(ctx, disable), http.StatusForbidden)
 	require.NoError(t, admin.SiteEventSourcesDisable(ctx, disable))
-	live := siteapi.SiteLiveEventsListParams{WorkspaceID: workspaceID, InputID: siteapi.NewOptEntityID(inputID)}
+	live := siteapi.SiteLiveEventsListParams{WorkspaceId: workspaceID, InputId: siteapi.NewOptEntityId(inputID)}
 	before, err := admin.SiteLiveEventsList(ctx, live)
 	require.NoError(t, err)
 	const message = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"pause"}`
@@ -53,7 +53,7 @@ func TestEventSourceInputDisablesAndEnablesWithoutChangingItsKey(t *testing.T) {
 	assert.Equal(t, issued.Resource.KeyExpiresAt, disabled.KeyExpiresAt)
 	assert.True(t, disabled.LastDeliveredAt.Null)
 
-	enable := siteapi.SiteEventSourcesEnableParams{WorkspaceID: workspaceID, InputID: inputID}
+	enable := siteapi.SiteEventSourcesEnableParams{WorkspaceId: workspaceID, InputId: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesEnable(ctx, enable), http.StatusForbidden)
 	require.NoError(t, admin.SiteEventSourcesEnable(ctx, enable))
 	enabled := readInput()
@@ -70,11 +70,11 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	issued := issueKey(t, admin, "segment")
 	ctx := t.Context()
-	workspaceID, inputID := acme(), issued.Resource.InputID
+	workspaceID, inputID := acme(), issued.Resource.InputId
 	const first = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"first"}`
 	postEventSourceInput(t, env, issued.Key, first, http.StatusOK)
 	before := segmentSource(t, member)
-	archive := siteapi.SiteEventSourcesArchiveParams{WorkspaceID: workspaceID, InputID: inputID}
+	archive := siteapi.SiteEventSourcesArchiveParams{WorkspaceId: workspaceID, InputId: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesArchive(ctx, archive), http.StatusForbidden)
 	require.NoError(t, admin.SiteEventSourcesArchive(ctx, archive))
 	archived := segmentSource(t, member)
@@ -84,21 +84,21 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 
 	const later = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"later"}`
 	postEventSourceInput(t, env, issued.Key, later, http.StatusUnauthorized)
-	reissue := siteapi.SiteEventSourcesIssueKeyParams{WorkspaceID: workspaceID, InputID: inputID}
+	reissue := siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: workspaceID, InputId: inputID}
 	_, err := admin.SiteEventSourcesIssueKey(ctx, reissue)
 	refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeArchived, refusal.Code)
-	unarchive := siteapi.SiteEventSourcesUnarchiveParams{WorkspaceID: workspaceID, InputID: inputID}
+	assert.NotEmpty(t, testhelper.SiteMessage(refusal))
+	unarchive := siteapi.SiteEventSourcesUnarchiveParams{WorkspaceId: workspaceID, InputId: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesUnarchive(ctx, unarchive), http.StatusForbidden)
 	testhelper.SiteRefusal(t, admin.SiteEventSourcesUnarchive(ctx, siteapi.SiteEventSourcesUnarchiveParams{
-		WorkspaceID: workspaceID, InputID: testhelper.EID[siteapi.EntityID](999999),
+		WorkspaceId: workspaceID, InputId: testhelper.EID[siteapi.EntityId](999999),
 	}), http.StatusNotFound)
 	require.NoError(t, admin.SiteEventSourcesUnarchive(ctx, unarchive))
 	restored := segmentSource(t, member)
 	assert.True(t, restored.ArchivedAt.Null)
 	assert.True(t, restored.KeyPrefix.Null)
 	assert.Equal(t, before.ID, restored.ID)
-	assert.Equal(t, before.InputID, restored.InputID)
+	assert.Equal(t, before.InputId, restored.InputId)
 	assert.Equal(t, before.LastDeliveredAt, restored.LastDeliveredAt)
 	postEventSourceInput(t, env, issued.Key, later, http.StatusUnauthorized)
 	fresh, err := admin.SiteEventSourcesIssueKey(ctx, reissue)

@@ -12,8 +12,8 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/api/site/siteerror"
 	"github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
@@ -185,10 +185,9 @@ func NewHandlers(d *Deps) *Handlers {
 
 var _ siteapi.Handler = (*Handlers)(nil)
 
-// NewError answers a refused or failed request with the contract's Problem: the status and
-// the body are decided once for every surface (internal/api/problem).
-func (*Handlers) NewError(ctx context.Context, err error) *siteapi.ProblemDetailsStatusCodeWithHeaders {
-	return problem.Site(ctx, err)
+// NewError answers a refusal with the console's validation result.
+func (*Handlers) NewError(ctx context.Context, err error) *siteapi.SiteErrorStatusCodeWithHeaders {
+	return siteerror.New(ctx, err)
 }
 
 // actor is the signed-in User in their session as the actor of an Audit entry (ADR 0022), with

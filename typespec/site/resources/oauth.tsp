@@ -76,7 +76,7 @@ namespace SiteOAuth {
         @statusCode statusCode: 200;
         @body body: SiteOAuthAuthorizationRequest;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
   @post
@@ -85,5 +85,5 @@ namespace SiteOAuth {
         @statusCode statusCode: 200;
         @body body: SiteOAuthDecisionResult;
       }
-    | Problem;
+    | SiteErrorResponse;
 }

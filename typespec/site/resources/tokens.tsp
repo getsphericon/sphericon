@@ -69,7 +69,7 @@ namespace SiteTokens {
         @statusCode statusCode: 200;
         @body body: SiteApiTokenResource[];
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Create an API token; the full secret is returned once. Owners and admins only. */
   @createsResource(SiteApiTokenResource)
@@ -84,7 +84,7 @@ namespace SiteTokens {
         @statusCode statusCode: 201;
         @body body: SiteCreateTokenResponse;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Rename an active API token. Owners and admins only. */
   @updatesResource(SiteApiTokenResource)
@@ -94,7 +94,7 @@ namespace SiteTokens {
   op update(
     ...ResourceParameters<SiteApiTokenResource>,
     @body body: SiteUpdateTokenInput,
-  ): SiteApiTokenResource | Problem;
+  ): SiteApiTokenResource | SiteErrorResponse;
 
   /** Revoke an API token. Owners and admins only. */
   @deletesResource(SiteApiTokenResource)
@@ -103,5 +103,5 @@ namespace SiteTokens {
   @requiresPermissions(#[Permission.tokensManage])
   op delete(...ResourceParameters<SiteApiTokenResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 }

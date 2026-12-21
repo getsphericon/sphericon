@@ -35,7 +35,7 @@ import {
   testId,
   workspace as workspacePayload,
 } from './test/payloads.ts'
-import { problem } from './test/problem.ts'
+import { problem, staffProblem } from './test/problem.ts'
 import { requestGate } from './test/requestGate.ts'
 import { signedInStaff } from './test/staffSession.ts'
 import { worker } from './test/worker.ts'
@@ -124,8 +124,8 @@ test('an unknown workspace workspaceId with no workspaces goes to the create scr
 test('the console sends a visitor without a staff member session to the console login', async () => {
   const router = newRouter()
   worker.use(
-    handleStaffMeGet(() => problem(401, { detail: 'unauthorized' })),
-    handleStaffInstanceGetLicense(() => problem(401, { detail: 'unauthorized' })),
+    handleStaffMeGet(() => staffProblem(401, { detail: 'unauthorized' })),
+    handleStaffInstanceGetLicense(() => staffProblem(401, { detail: 'unauthorized' })),
   )
 
   await router.navigate({ to: consoleHomeRoute.to })
@@ -136,8 +136,8 @@ test('the console sends a visitor without a staff member session to the console 
 test('the console leads to the login on an Instance without the Staff sign-in, whose surface is a 404', async () => {
   const router = newRouter()
   worker.use(
-    handleStaffMeGet(() => problem(404, { detail: 'not found' })),
-    handleStaffInstanceGetLicense(() => problem(404, { detail: 'not found' })),
+    handleStaffMeGet(() => staffProblem(404, { detail: 'not found' })),
+    handleStaffInstanceGetLicense(() => staffProblem(404, { detail: 'not found' })),
   )
 
   await router.navigate({ to: consoleHomeRoute.to })

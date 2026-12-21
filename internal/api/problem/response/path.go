@@ -50,3 +50,21 @@ func namePath(name string) Path {
 	}
 	return path
 }
+
+// FormName gives the console field name, retaining array indexes.
+func (path Path) FormName() string {
+	var name strings.Builder
+	for _, s := range path {
+		if s.item {
+			name.WriteByte('[')
+			name.WriteString(strconv.Itoa(s.index))
+			name.WriteByte(']')
+			continue
+		}
+		if name.Len() > 0 {
+			name.WriteByte('.')
+		}
+		name.WriteString(s.key)
+	}
+	return name.String()
+}

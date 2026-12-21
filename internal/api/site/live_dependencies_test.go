@@ -17,8 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 )
 
-func usedBy(refused siteapi.ProblemDetails) map[siteapi.UsedByKind][]string {
-	out := map[siteapi.UsedByKind][]string{}
+func usedBy(refused siteapi.SiteError) map[siteapi.SiteErrorUsedByKind][]string {
+	out := map[siteapi.SiteErrorUsedByKind][]string{}
 	for _, u := range refused.UsedBy {
 		out[u.Kind] = append(out[u.Kind], u.Name)
 	}
@@ -31,18 +31,18 @@ func TestSiteTagDeleteRefusedWhileARuleOrAStepNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
-	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceID: ws, TagID: idStr(fixtures.TagNewsletterID)})
+	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: ws, TagId: idStr(fixtures.TagNewsletterID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {fixtures.SegmentNewsletterReadersName}}, usedBy(refused))
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindSegment: {fixtures.SegmentNewsletterReadersName}}, usedBy(refused))
 
-	err = c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceID: ws, TagID: idStr(fixtures.TagVipID)})
+	err = c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: ws, TagId: idStr(fixtures.TagVipID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{
-		siteapi.UsedByKindAutomation: {fixtures.AutomationTagOnEngagementName},
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{
+		siteapi.SiteErrorUsedByKindAutomation: {fixtures.AutomationTagOnEngagementName},
 		// An active Rule names the Tag in its Condition (RuleVipOnly) or in an Action (RuleMultiTrigger).
-		siteapi.UsedByKindRule: {fixtures.RuleVipOnlyName, fixtures.RuleMultiTriggerName},
+		siteapi.SiteErrorUsedByKindRule: {fixtures.RuleVipOnlyName, fixtures.RuleMultiTriggerName},
 	}, usedBy(refused))
 
 	_, err = env.DB.Scoped(fixtures.AcmeID).Tag().Get(ctx, fixtures.TagVipID)
@@ -55,10 +55,10 @@ func TestSiteTagDeleteUnusedTag(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TagID: idStr(fixtures.TagUnusedID)})
+	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TagId: idStr(fixtures.TagUnusedID)})
 	require.NoError(t, err)
 
-	err = c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TagID: idStr(fixtures.TagUnusedID)})
+	err = c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TagId: idStr(fixtures.TagUnusedID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -68,14 +68,13 @@ func TestSiteDefaultIntegrationArchiveRefusedWhileLiveWorkUsesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
-	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.IntegrationMeridianDefaultID)
+	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianDefaultID)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{
-		siteapi.UsedByKindBroadcast:  {fixtures.BroadcastMeridianScheduledName, fixtures.BroadcastMeridianSendingName},
-		siteapi.UsedByKindAutomation: {fixtures.AutomationMeridianWelcomeName},
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{
+		siteapi.SiteErrorUsedByKindBroadcast:  {fixtures.BroadcastMeridianScheduledName, fixtures.BroadcastMeridianSendingName},
+		siteapi.SiteErrorUsedByKindAutomation: {fixtures.AutomationMeridianWelcomeName},
 	}, usedBy(refused))
-	assert.EqualValues(t, http.StatusConflict, refused.Status.Or(0))
 }
 
 // Once only sent Broadcasts and an inactive Automation remain, the default Integration is archived.
@@ -84,7 +83,7 @@ func TestSiteDefaultIntegrationIsArchivedOnceOnlyHistoryUsesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.HistoricOwnerEmail)
 
-	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.HistoricID), fixtures.IntegrationHistoricDefaultID)
+	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.HistoricID), fixtures.IntegrationHistoricDefaultID)
 
 	require.NoError(t, err)
 }
@@ -94,10 +93,10 @@ func TestSiteIntegrationArchiveNamedByALiveBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
-	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.IntegrationMeridianNamedID)
+	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianNamedID)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastMeridianNamedName}}, usedBy(refused))
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindBroadcast: {fixtures.BroadcastMeridianNamedName}}, usedBy(refused))
 }
 
 // A Broadcast that names the Integration is no user of it once it is sent. Fixture: Historic's Named
@@ -106,7 +105,7 @@ func TestSiteNamedIntegrationIsArchivedOnceItsBroadcastIsSent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.HistoricOwnerEmail)
 
-	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.HistoricID), fixtures.IntegrationHistoricNamedID)
+	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.HistoricID), fixtures.IntegrationHistoricNamedID)
 
 	require.NoError(t, err)
 }
@@ -118,10 +117,10 @@ func TestSiteSendingDomainDeleteRefusedThroughAFromAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
-	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.SendingDomainMeridianNewsID), http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastMeridianFromNewsName}}, usedBy(refused))
+	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianNewsID), http.StatusConflict)
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindBroadcast: {fixtures.BroadcastMeridianFromNewsName}}, usedBy(refused))
 
-	deleteErr := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.SendingDomainMeridianMailID)
+	deleteErr := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianMailID)
 	require.NoError(t, deleteErr)
 }
 
@@ -131,12 +130,12 @@ func TestSiteSendingDomainDeleteRefusedThroughTheConfiguredFrom(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
-	err := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.SendingDomainMeridianID)
+	err := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianID)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{
-		siteapi.UsedByKindBroadcast:  {fixtures.BroadcastMeridianScheduledName, fixtures.BroadcastMeridianSendingName},
-		siteapi.UsedByKindAutomation: {fixtures.AutomationMeridianWelcomeName},
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{
+		siteapi.SiteErrorUsedByKindBroadcast:  {fixtures.BroadcastMeridianScheduledName, fixtures.BroadcastMeridianSendingName},
+		siteapi.SiteErrorUsedByKindAutomation: {fixtures.AutomationMeridianWelcomeName},
 	}, usedBy(refused))
 }
 
@@ -146,7 +145,7 @@ func TestSiteSendingDomainIsDeletedOnceOnlyHistoryUsesTheConfiguredFrom(t *testi
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.HistoricOwnerEmail)
 
-	err := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.HistoricID), fixtures.SendingDomainHistoricID)
+	err := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.HistoricID), fixtures.SendingDomainHistoricID)
 
 	require.NoError(t, err)
 }
@@ -185,12 +184,12 @@ func TestSiteTelegramBroadcastUsesTheTelegramDefaultOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
-	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.IntegrationMeridianTelegramID), http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastMeridianTelegramName}}, usedBy(refused))
+	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianTelegramID), http.StatusConflict)
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindBroadcast: {fixtures.BroadcastMeridianTelegramName}}, usedBy(refused))
 
-	refused = testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.IntegrationMeridianDefaultID), http.StatusConflict,
+	refused = testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianDefaultID), http.StatusConflict,
 		"the email default is still used by the email Broadcasts")
-	assert.NotContains(t, usedBy(refused)[siteapi.UsedByKindBroadcast], fixtures.BroadcastMeridianTelegramName)
+	assert.NotContains(t, usedBy(refused)[siteapi.SiteErrorUsedByKindBroadcast], fixtures.BroadcastMeridianTelegramName)
 }
 
 // A send with no From of its own goes out with the From of the Integration it goes through, so a
@@ -200,17 +199,17 @@ func TestSiteSendingDomainIsUsedThroughTheFromOfTheIntegrationASendGoesThrough(t
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
-	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.SendingDomainMeridianRelayID), http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{
-		siteapi.UsedByKindBroadcast:  {fixtures.BroadcastMeridianViaRelayName},
-		siteapi.UsedByKindAutomation: {fixtures.AutomationMeridianViaRelayName},
+	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianRelayID), http.StatusConflict)
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{
+		siteapi.SiteErrorUsedByKindBroadcast:  {fixtures.BroadcastMeridianViaRelayName},
+		siteapi.SiteErrorUsedByKindAutomation: {fixtures.AutomationMeridianViaRelayName},
 	}, usedBy(refused))
 
-	refused = testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.SendingDomainMeridianID), http.StatusConflict,
+	refused = testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianID), http.StatusConflict,
 		"the default's domain is still used by the Broadcasts through the default")
 	users := usedBy(refused)
-	assert.NotContains(t, users[siteapi.UsedByKindBroadcast], fixtures.BroadcastMeridianViaRelayName)
-	assert.NotContains(t, users[siteapi.UsedByKindAutomation], fixtures.AutomationMeridianViaRelayName)
+	assert.NotContains(t, users[siteapi.SiteErrorUsedByKindBroadcast], fixtures.BroadcastMeridianViaRelayName)
+	assert.NotContains(t, users[siteapi.SiteErrorUsedByKindAutomation], fixtures.AutomationMeridianViaRelayName)
 }
 
 // An Enrollment that stands unfinished on a version keeps the Integrations of that version in use,
@@ -222,15 +221,15 @@ func TestSiteIntegrationIsUsedByTheVersionAnUnfinishedEnrollmentStandsOn(t *test
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 	ctx := t.Context()
 
-	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.IntegrationMeridianEnrolledID), http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindAutomation: {fixtures.AutomationMeridianEnrolledName}}, usedBy(refused))
+	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianEnrolledID), http.StatusConflict)
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindAutomation: {fixtures.AutomationMeridianEnrolledName}}, usedBy(refused))
 
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the Enrollment's exit is what the test checks, the Integration is refused while it stands and deleted once it is out
 		_, err := testhelper.Module[*automations.Module](env).Exit(ctx, tx.Scoped(fixtures.MeridianID), fixtures.AutomationMeridianEnrolledID, fixtures.ContactMeridianEnrolledID)
 		return err
 	})
-	deleteErr := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.IntegrationMeridianEnrolledID)
+	deleteErr := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianEnrolledID)
 	require.NoError(t, deleteErr)
 }
 
@@ -250,11 +249,11 @@ func TestSiteWireRefusalsPreserveProblemDetails(t *testing.T) {
 	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture)
 	_, err := createTopic(t, c, "  ")
 	bad := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(bad.Errors), "/name")
+	assert.Contains(t, map[string]string(bad.Fields), "name")
 
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	err = c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: ws, TagId: idStr(fixtures.TagVipID)})
 	busy := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeInUse, busy.Code)
-	assert.Contains(t, usedBy(busy)[siteapi.UsedByKindAutomation], fixtures.AutomationTagOnEngagementName)
+
+	assert.Contains(t, usedBy(busy)[siteapi.SiteErrorUsedByKindAutomation], fixtures.AutomationTagOnEngagementName)
 }

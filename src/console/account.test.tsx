@@ -9,7 +9,7 @@ import {
 } from '../generated/staff/msw.gen.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { staffLicense, staffMe } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
+import { staffProblem as problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'

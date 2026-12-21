@@ -2,7 +2,7 @@ import { handleStaffMeGet } from '../generated/staff/msw.gen.ts'
 import { ProblemCode } from '../generated/staff/types.gen.ts'
 import type { StaffPermission } from '../generated/staff/types.gen.ts'
 import { staffMe } from './payloads.ts'
-import { problem } from './problem.ts'
+import { staffProblem as problem } from './problem.ts'
 import type { Screen } from './renderWithProviders.tsx'
 
 // The handler that signs in a Staff member with the permissions given, every one without.

@@ -359,7 +359,7 @@ func TestADeactivatedMemberFollowingTheLinkIsNotAdmittedAndToldWhy(t *testing.T)
 	_, err := lou.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: fixtures.JoinLinkInitechToken})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, "Your access to this Workspace was removed. Ask an Owner or Admin.", problem.Detail.Value)
+	assert.Equal(t, "Your access to this Workspace was removed. Ask an Owner or Admin.", testhelper.SiteMessage(problem))
 	ids := workspaceIDs(t, lou)
 	assert.NotContains(t, ids, testhelper.EID[siteapi.EntityID](fixtures.InitechID))
 }

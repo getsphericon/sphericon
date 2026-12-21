@@ -116,6 +116,10 @@ await test('every operation answers its errors with the Problem as its default r
   await assertDiagnostics('problem.tsp')
 })
 
+await test('the site declares just its own default error response', async () => {
+  await assertDiagnostics('site-error.tsp')
+})
+
 await test('every success response of /api declares the RateLimit and RateLimit-Policy headers', async () => {
   await assertDiagnostics('ratelimit-headers.tsp')
 })

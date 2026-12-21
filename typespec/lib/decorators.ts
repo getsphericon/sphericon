@@ -203,6 +203,13 @@ export const $lib = createTypeSpecLibrary({
           'The operation takes no sign-in (@useAuth(NoAuth)) and declares Staff permissions: there is no Staff member to hold them',
       },
     },
+    'site-error-missing': {
+      severity: 'error',
+      messages: {
+        default:
+          'The operation must declare SiteErrorResponse as its only error response (ADR 0332)',
+      },
+    },
     'problem-missing': {
       severity: 'error',
       messages: {
@@ -638,6 +645,7 @@ type Rule =
   | 'workspacePermissions'
   | 'staffPermissions'
   | 'problem'
+  | 'siteError'
   | 'described'
   | 'exemplified'
   | 'rateLimitHeaders'
@@ -914,6 +922,7 @@ type Finding =
         | 'staff-permissions-missing'
         | 'staff-permissions-on-public'
         | 'problem-missing'
+        | 'site-error-missing'
         | 'rate-limit-headers-missing'
         | 'operation-undescribed'
     }
@@ -935,6 +944,7 @@ function isSuccess(status: number | { start: number; end: number } | '*') {
 
 /** The check of each rule. */
 function checksOf(program: Program): Record<Rule, Check> {
+  const [siteError] = program.resolveTypeReference('Sphericon.SiteErrorResponse')
   const [problem] = program.resolveTypeReference('Sphericon.Problem')
   const [sendScope] = program.resolveTypeReference('Sphericon.SendScope')
   const sendScopes = new Set(
@@ -1060,6 +1070,18 @@ function checksOf(program: Program): Record<Rule, Check> {
     // Every operation answers its errors with the Problem (`common/errors.tsp`), an `@error` model
     // with no status code, which the emitter writes as the `default` response (ADR 0103). A model
     // that is the Problem and declares more headers (`ApiProblem`) is the Problem.
+    siteError: ({ responses }) => {
+      const failures = responses.filter(
+        ({ statusCodes }) =>
+          statusCodes === '*' ||
+          (typeof statusCodes === 'number' ? statusCodes : statusCodes.end) >= 400,
+      )
+      return failures.length === 1 &&
+        failures[0]?.statusCodes === '*' &&
+        failures[0].type === siteError
+        ? []
+        : [{ code: 'site-error-missing' }]
+    },
     problem: ({ responses }) =>
       responses.some(
         (response) =>

@@ -58,7 +58,7 @@ func TestSiteRefusesACooldownUnderAnHour(t *testing.T) {
 		siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, problem.Detail.Value, "cooldown")
+	assert.Contains(t, testhelper.SiteMessage(problem), "cooldown")
 }
 
 // A Contact's Enrollments in an Automation that enrolled her twice are each listed with their

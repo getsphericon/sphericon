@@ -84,7 +84,7 @@ interface SiteSmsBroadcasts {
         @statusCode statusCode: 201;
         @body body: SiteSmsBroadcastResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Read an SMS broadcast, its progress included while it is sending */
   @readsResource(SiteSmsBroadcastResource)
@@ -93,7 +93,7 @@ interface SiteSmsBroadcasts {
   @requiresPermissions(#[])
   get(...ResourceParameters<SiteSmsBroadcastResource>):
     | SiteSmsBroadcastResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
   @updatesResource(SiteSmsBroadcastResource)
@@ -103,7 +103,7 @@ interface SiteSmsBroadcasts {
   update(
     ...ResourceParameters<SiteSmsBroadcastResource>,
     @body body: SiteUpdateSmsBroadcastInput,
-  ): SiteSmsBroadcastResource | Problem;
+  ): SiteSmsBroadcastResource | SiteErrorResponse;
 
   /**
    * Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
@@ -116,5 +116,5 @@ interface SiteSmsBroadcasts {
   testSend(
     ...ResourceParameters<SiteSmsBroadcastResource>,
     @body body: SiteTestSendSmsBroadcastInput,
-  ): NoContentResponse | Problem;
+  ): NoContentResponse | SiteErrorResponse;
 }

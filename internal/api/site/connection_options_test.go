@@ -78,7 +78,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	}
 	_, err = create(siteapi.SiteSenderValues{"region": "west", "from": "EastShop"})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/config/values/from"}, webhookRefusalFields(problem.Errors))
+	assert.Equal(t, []string{"config.values.from"}, webhookRefusalFields(problem.Fields))
 	// The account was saved with the sender its dependency authorizes.
 	sender := senderOfAccount(t.Context(), t, actor, workspace, account.ID)
 	require.Equal(t, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}, sender.Config.OneOf.SiteGenericConfig.Values)
@@ -109,7 +109,7 @@ func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
 	testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{"region": "north"}), http.StatusBadRequest)
 	testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{}), http.StatusBadRequest)
 	looked := testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{"region": "east", "from": "EastShop"}), http.StatusBadRequest)
-	assert.Equal(t, []string{"/dependencies/from"}, webhookRefusalFields(looked.Errors))
+	assert.Equal(t, []string{"dependencies.from"}, webhookRefusalFields(looked.Fields))
 	require.NoError(t, lookup(siteapi.IntegrationOptionDependencies{"region": "east"}))
 }
 
@@ -135,10 +135,10 @@ func TestSiteSenderIsRefusedByItsUseSchemaNamingTheField(t *testing.T) {
 	// test writes: a sender the schema refuses, then one it takes.
 	_, err = create(siteapi.SiteSenderValues{"from": "has!"})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/values/from")
+	assert.Contains(t, map[string]string(problem.Fields), "config.values.from")
 	_, err = create(siteapi.SiteSenderValues{})
 	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/values/from")
+	assert.Contains(t, map[string]string(problem.Fields), "config.values.from")
 	sender, err := create(siteapi.SiteSenderValues{"from": "Globex"})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteSenderValues{"from": "Globex"}, sender.Config.OneOf.SiteGenericConfig.Values)

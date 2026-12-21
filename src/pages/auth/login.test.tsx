@@ -207,10 +207,7 @@ test('counts down a refusal that has a minute or less to wait, whichever limit i
     await resend.click()
     await expect.element(resend).toBeDisabled()
     answer.resolve(
-      HttpResponse.json(
-        { status: 429, retryAfter: 40, nextRequestAt: deadline },
-        { status: 429, headers: { 'Content-Type': 'application/problem+json' } },
-      ),
+      HttpResponse.json({ fields: {}, retryAfter: 40, nextRequestAt: deadline }, { status: 429 }),
     )
 
     await expect

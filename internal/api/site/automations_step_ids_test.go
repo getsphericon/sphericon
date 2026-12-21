@@ -100,7 +100,7 @@ func TestSiteAutomationRefusesADuplicateStepID(t *testing.T) {
 			}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, refused.Detail.Value, tc.names)
+			assert.Contains(t, testhelper.SiteMessage(refused), tc.names)
 		})
 	}
 }
@@ -132,7 +132,7 @@ func TestSiteAutomationRefusesAFieldItsStepKindDoesNotHold(t *testing.T) {
 			}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer("steps.steps[1]."+tc.field))
+			assert.Contains(t, map[string]string(refused.Fields), "steps.steps[1]."+tc.field)
 		})
 	}
 }

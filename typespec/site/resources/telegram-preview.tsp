@@ -28,5 +28,5 @@ namespace SiteTelegramPreview {
   @requiresPermissions(#[])
   op render(@path workspaceId: EntityId, @body body: SitePreviewTelegramInput):
     | SitePreviewTelegramResult
-    | Problem;
+    | SiteErrorResponse;
 }

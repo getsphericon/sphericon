@@ -19,7 +19,7 @@ import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { fieldProblems, problem } from '../../test/problem.ts'
+import { siteFields, problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -296,7 +296,7 @@ test('a refused password of new recovery codes shows under its field, with no to
     overrides: {
       regenerate: () =>
         problem(400, {
-          errors: fieldProblems({ currentPassword: ['current password is required'] }),
+          fields: siteFields({ currentPassword: ['current password is required'] }),
         }),
     },
   })

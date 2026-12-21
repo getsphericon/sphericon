@@ -232,7 +232,7 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": rejected}),
 	}, update)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.NotContains(t, problem.Detail.Value, rejected)
+	assert.NotContains(t, testhelper.SiteMessage(problem), rejected)
 
 	after, err := owner.SiteConnectionsCheck(ctx, check)
 	require.NoError(t, err)

@@ -191,9 +191,9 @@ func TestAnUploadOfAnotherTypeIsRefused(t *testing.T) {
 	refusedDisguised := testhelper.SiteRefusal(t, disguised, http.StatusBadRequest)
 	refusedSVG := testhelper.SiteRefusal(t, svg, http.StatusBadRequest)
 	refusedWebP := testhelper.SiteRefusal(t, webp, http.StatusBadRequest)
-	assert.Contains(t, refusedDisguised.Detail.Value, "not a PNG, JPEG or GIF")
-	assert.Contains(t, refusedSVG.Detail.Value, "not a PNG, JPEG or GIF")
-	assert.Contains(t, refusedWebP.Detail.Value, "not a PNG, JPEG or GIF")
+	assert.Contains(t, testhelper.SiteMessage(refusedDisguised), "not a PNG, JPEG or GIF")
+	assert.Contains(t, testhelper.SiteMessage(refusedSVG), "not a PNG, JPEG or GIF")
+	assert.Contains(t, testhelper.SiteMessage(refusedWebP), "not a PNG, JPEG or GIF")
 	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
 }
 
@@ -206,7 +206,7 @@ func TestAnUploadOverTheLimitIsRefused(t *testing.T) {
 	stored := acmeImages(t, env)
 
 	tooLarge := testhelper.SiteRefusal(t, err, http.StatusRequestEntityTooLarge)
-	assert.Contains(t, tooLarge.Detail.Value, "64 bytes")
+	assert.Contains(t, testhelper.SiteMessage(tooLarge), "64 bytes")
 	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
 }
 
@@ -238,7 +238,7 @@ func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
 	view := workspaceOf(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeImageStorageNotConfigured, refused.Code)
+	assert.NotEmpty(t, testhelper.SiteMessage(refused))
 	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
 	assert.False(t, view.ImageUploadAvailable)
 }

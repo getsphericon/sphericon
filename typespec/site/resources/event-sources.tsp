@@ -149,7 +149,9 @@ namespace SiteEventSources {
   @get
   @route("/workspaces/{workspaceId}/event-sources")
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId): SiteEventSourceResource[] | Problem;
+  op list(@path workspaceId: EntityId):
+    | SiteEventSourceResource[]
+    | SiteErrorResponse;
 
   /** Create a named input with its first Key, creating the platform source when needed. */
   @post
@@ -164,7 +166,7 @@ namespace SiteEventSources {
         @statusCode statusCode: 201;
         @body body: SiteEventSourceKeyResponse;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Replace an input's name and server-only declaration. Elevation revokes existing Keys and issues a fresh one. Lowering trust keeps access. */
   @updatesResource(SiteEventSourceResource)
@@ -174,7 +176,7 @@ namespace SiteEventSources {
   op update(
     ...ResourceParameters<SiteEventSourceResource>,
     @body body: SiteUpdateEventSourceInput,
-  ): SiteEventSourceTrustResponse | Problem;
+  ): SiteEventSourceTrustResponse | SiteErrorResponse;
 
   /** List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap. */
   @listsResource(SiteEventSourceKeyResource)
@@ -186,7 +188,7 @@ namespace SiteEventSources {
         @statusCode statusCode: 200;
         @body body: SiteEventSourceKeyResource[];
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Issue an input's Key after loss of access. Refuses to replace a valid Key. */
   @createsResource(SiteEventSourceKeyResource)
@@ -198,7 +200,7 @@ namespace SiteEventSources {
         @statusCode statusCode: 201;
         @body body: SiteEventSourceKeyResponse;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during overlap. */
   @createsResource(SiteEventSourceKeyRotation)
@@ -210,7 +212,7 @@ namespace SiteEventSources {
         @statusCode statusCode: 201;
         @body body: SiteEventSourceKeyResponse;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Retire one Key at once, such as the previous Key during a rotation's overlap. */
   @deletesResource(SiteEventSourceKeyResource)
@@ -219,7 +221,7 @@ namespace SiteEventSources {
   @requiresPermissions(#[Permission.eventSourcesManage])
   op retireKey(...ResourceParameters<SiteEventSourceKeyResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Revoke all of an input's Keys immediately while preserving its activity and Visitors. */
   @segmentOf(SiteEventSourceKeyResource)
@@ -228,7 +230,7 @@ namespace SiteEventSources {
   @requiresPermissions(#[Permission.eventSourcesManage])
   op revokeKeys(...ResourceCollectionParameters<SiteEventSourceKeyResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Pause intake while keeping the input and its Keys. */
   @action("disable")
@@ -236,7 +238,7 @@ namespace SiteEventSources {
   @requiresPermissions(#[Permission.eventSourcesManage])
   op disable(...ResourceParameters<SiteEventSourceResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Resume intake using the input’s still-valid Keys. */
   @action("enable")
@@ -244,7 +246,7 @@ namespace SiteEventSources {
   @requiresPermissions(#[Permission.eventSourcesManage])
   op enable(...ResourceParameters<SiteEventSourceResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Archive the input and immediately revoke all its Keys. */
   @action("archive")
@@ -252,7 +254,7 @@ namespace SiteEventSources {
   @requiresPermissions(#[Permission.eventSourcesManage])
   op archive(...ResourceParameters<SiteEventSourceResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Restore an archived input and its history. A fresh Key is required for intake. */
   @action("unarchive")
@@ -260,5 +262,5 @@ namespace SiteEventSources {
   @requiresPermissions(#[Permission.eventSourcesManage])
   op unarchive(...ResourceParameters<SiteEventSourceResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 }

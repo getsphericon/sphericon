@@ -143,5 +143,5 @@ namespace SiteAttention {
   /** What needs attention in the Workspace. Open to every member. */
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId): SiteAttentionList | Problem;
+  op get(@path workspaceId: EntityId): SiteAttentionList | SiteErrorResponse;
 }

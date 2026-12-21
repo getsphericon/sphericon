@@ -66,7 +66,7 @@ func TestSiteAutomationRefusesAStepAfterAnEnd(t *testing.T) {
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	detail := refused.Detail.Or("")
+	detail := testhelper.SiteMessage(refused)
 	assert.Contains(t, detail, after)
 	assert.Contains(t, detail, "apply_tag")
 }

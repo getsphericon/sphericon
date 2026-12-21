@@ -45,8 +45,8 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	require.NoError(t, err)
 
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), "choose the segment the broadcast goes to")
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/segmentId", "the refusal is placed on segmentId")
+	assert.Contains(t, testhelper.SiteMessage(refused), "choose the segment the broadcast goes to")
+	assert.Contains(t, map[string]string(refused.Fields), "segmentId", "the refusal is placed on segmentId")
 	require.NoError(t, reviewErr, "the review lists the refusal, it does not answer it")
 	reviewed := reviewOfDraft
 	assert.Equal(t, []siteapi.ReviewRefusal{{
@@ -77,7 +77,7 @@ func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {
 		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: params.BroadcastID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/segmentId")
+	assert.Contains(t, map[string]string(refused.Fields), "segmentId")
 }
 
 // Schedule answers the Recipients the Broadcast would take at that moment (ADR 0149): the figure

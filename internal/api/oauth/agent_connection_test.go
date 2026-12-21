@@ -112,7 +112,7 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 			_, err := mary.SiteOAuthDecide(t.Context(), &in)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-			assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
+			assert.NotEmpty(t, testhelper.SiteMessage(refused))
 			issued, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.MembershipID(fixtures.AcmeMemberMembershipID)).Exist(t.Context())
 			require.NoError(t, err)
 			assert.False(t, issued, "a refused consent issues no code")

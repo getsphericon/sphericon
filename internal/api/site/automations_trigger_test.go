@@ -77,9 +77,9 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 	for _, tc := range []struct {
 		name, leaf, path string
 	}{
-		{"a test of a Contact field", `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}`, "/trigger/filter/entries/1/entries/0"},
-		{"a test of the Contact's Tag", `{"kind":"tag","name":"vip","operator":"has"}`, "/trigger/filter/entries/1/entries/0"},
-		{"a property test with a subject", `{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"text","operator":"eq","value":"x"}}`, "/trigger/filter/entries/1/entries/0/of"},
+		{"a test of a Contact field", `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}`, "trigger.filter.entries[1].entries[0]"},
+		{"a test of the Contact's Tag", `{"kind":"tag","name":"vip","operator":"has"}`, "trigger.filter.entries[1].entries[0]"},
+		{"a property test with a subject", `{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"text","operator":"eq","value":"x"}}`, "trigger.filter.entries[1].entries[0].of"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -91,7 +91,7 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 				siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(map[string]string(refused.Fields))))
 		})
 	}
 
@@ -105,7 +105,7 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 			siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Equal(t, []string{unknownProperty}, testhelper.FieldDetails(refused.Errors)["/trigger/event"])
+		assert.Equal(t, unknownProperty, map[string]string(refused.Fields)["trigger.event"])
 	})
 }
 
@@ -131,9 +131,9 @@ func TestSiteTriggerFilterRefusesAnUnknownTagOrCustomField(t *testing.T) {
 	knownField := create(on(systemevent.ContactFieldChanged, "customFieldKey", "plan"))
 
 	tagRefusal := testhelper.SiteRefusal(t, unknownTag, http.StatusBadRequest)
-	assert.Contains(t, tagRefusal.Detail.Or(""), `"no-such-tag"`)
+	assert.Contains(t, testhelper.SiteMessage(tagRefusal), `"no-such-tag"`)
 	fieldRefusal := testhelper.SiteRefusal(t, unknownField, http.StatusBadRequest)
-	assert.Contains(t, fieldRefusal.Detail.Or(""), `"no_such_field"`)
+	assert.Contains(t, testhelper.SiteMessage(fieldRefusal), `"no_such_field"`)
 	assert.NoError(t, knownTag)
 	assert.NoError(t, knownField)
 }
@@ -169,7 +169,7 @@ func TestSiteTriggerRefusesNestedAndOversizedListFiltersWithoutReplacingTheSaved
 	})))
 	_, err = nested.SiteAutomationsUpdate(ctx, replacement, params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/trigger/filter/entries/1/entries/0/test/filter/entries/0/entries/0/test")
+	assert.Contains(t, map[string]string(refused.Fields), "trigger.filter.entries[1].entries[0].test.filter.entries[0].entries[0].test")
 
 	entry := `{"kind":"property","test":{"kind":"presence","operator":"set"}}`
 	oversized := `{"kind":"group","combinator":"and","entries":[
@@ -180,7 +180,7 @@ func TestSiteTriggerRefusesNestedAndOversizedListFiltersWithoutReplacingTheSaved
 		testhelper.ConditionInput[siteapi.EventFilterInput](t, oversized)))
 	_, err = client.SiteAutomationsUpdate(ctx, replacement, params)
 	tooLarge := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(tooLarge.Errors), "/trigger/filter")
+	assert.Contains(t, map[string]string(tooLarge.Fields), "trigger.filter")
 
 	read, err := client.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspace, AutomationID: created.ID})
 	require.NoError(t, err)

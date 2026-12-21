@@ -2,7 +2,8 @@
 package mapping
 
 import (
-	"github.com/getsphericon/sphericon/ent"
+	"time"
+
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
@@ -14,18 +15,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// SiteEntityID is the EntityID a row's key is written as in the site's problem details.
-func SiteEntityID(key int64) siteapi.EntityID { return convert.ID[siteapi.EntityID](key) }
+func entityID(key int64) string { return convert.ID[string](key) }
 
-// Converter maps what a refusal names to the problem model's members, and the site's problem,
-// which Of builds, to the same model of every other surface: each contract emits its own Go types
-// of the one ProblemDetails of typespec/common. The generated implementation (ConverterImpl)
-// lives in converter_gen.go.
+// Converter maps the legacy envelope to each remaining Problem Details contract.
 //
 // goverter:converter
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
-// goverter:extend SiteEntityID
 // goverter:extend collectTimestamp
 // goverter:extend formsTimestamp
 // goverter:extend staffTimestamp
@@ -33,69 +29,56 @@ func SiteEntityID(key int64) siteapi.EntityID { return convert.ID[siteapi.Entity
 // goverter:extend serviceTimestamp
 // goverter:useZeroValueOnPointerInconsistency
 type Converter interface {
-	SoleOwnedWorkspace(source *ent.Workspace) siteapi.SoleOwnedWorkspace
-	// goverter:useEmptyOnNil:slice
-	SoleOwnedWorkspaces(source []*ent.Workspace) []siteapi.SoleOwnedWorkspace
-	// goverter:enum:transform value
-	UsedByKind(source liveuse.Kind) siteapi.UsedByKind
 	// goverter:enum:transform value
 	Code(source validation.Code) siteapi.ProblemCode
 
-	Collect(source *siteapi.ProblemDetails) collectapi.ProblemDetails
-	Forms(source *siteapi.ProblemDetails) formsapi.ProblemDetails
-	Staff(source *siteapi.ProblemDetails) staffapi.ProblemDetails
-	Staffee(source *siteapi.ProblemDetails) staffeeapi.ProblemDetails
-	Service(source *siteapi.ProblemDetails) serviceapi.ProblemDetails
+	// goverter:ignore Type Instance
+	Collect(source *Legacy) collectapi.ProblemDetails
+	// goverter:ignore Type Instance
+	Forms(source *Legacy) formsapi.ProblemDetails
+	// goverter:ignore Type Instance
+	Staff(source *Legacy) staffapi.ProblemDetails
+	// goverter:ignore Type Instance
+	Staffee(source *Legacy) staffeeapi.ProblemDetails
+	// goverter:ignore Type Instance
+	Service(source *Legacy) serviceapi.ProblemDetails
 
 	// goverter:enum:transform value
-	CollectCode(source siteapi.ProblemCode) collectapi.ProblemCode
+	CollectCode(source validation.Code) collectapi.ProblemCode
 	// goverter:enum:transform value
-	FormsCode(source siteapi.ProblemCode) formsapi.ProblemCode
+	FormsCode(source validation.Code) formsapi.ProblemCode
 	// goverter:enum:transform value
-	StaffCode(source siteapi.ProblemCode) staffapi.ProblemCode
+	StaffCode(source validation.Code) staffapi.ProblemCode
 	// goverter:enum:transform value
-	StaffeeCode(source siteapi.ProblemCode) staffeeapi.ProblemCode
+	StaffeeCode(source validation.Code) staffeeapi.ProblemCode
 	// goverter:enum:transform value
-	ServiceCode(source siteapi.ProblemCode) serviceapi.ProblemCode
+	ServiceCode(source validation.Code) serviceapi.ProblemCode
 
 	// goverter:enum:transform value
-	CollectUsedByKind(source siteapi.UsedByKind) collectapi.UsedByKind
+	CollectUsedByKind(source liveuse.Kind) collectapi.UsedByKind
 	// goverter:enum:transform value
-	FormsUsedByKind(source siteapi.UsedByKind) formsapi.UsedByKind
+	FormsUsedByKind(source liveuse.Kind) formsapi.UsedByKind
 	// goverter:enum:transform value
-	StaffUsedByKind(source siteapi.UsedByKind) staffapi.UsedByKind
+	StaffUsedByKind(source liveuse.Kind) staffapi.UsedByKind
 	// goverter:enum:transform value
-	StaffeeUsedByKind(source siteapi.UsedByKind) staffeeapi.UsedByKind
+	StaffeeUsedByKind(source liveuse.Kind) staffeeapi.UsedByKind
 	// goverter:enum:transform value
-	ServiceUsedByKind(source siteapi.UsedByKind) serviceapi.UsedByKind
-
-	// goverter:enum:transform value
-	ExternalAPIVersion(source siteapi.APIVersion) externalapi.APIVersion
-	// goverter:enum:transform value
-	CollectAPIVersion(source siteapi.APIVersion) collectapi.APIVersion
-	// goverter:enum:transform value
-	FormsAPIVersion(source siteapi.APIVersion) formsapi.APIVersion
-	// goverter:enum:transform value
-	StaffAPIVersion(source siteapi.APIVersion) staffapi.APIVersion
-	// goverter:enum:transform value
-	StaffeeAPIVersion(source siteapi.APIVersion) staffeeapi.APIVersion
-	// goverter:enum:transform value
-	ServiceAPIVersion(source siteapi.APIVersion) serviceapi.APIVersion
+	ServiceUsedByKind(source liveuse.Kind) serviceapi.UsedByKind
 }
 
 // Each contract emits its own Timestamp type over time.Time, which goverter cannot copy field by field.
-func collectTimestamp(source siteapi.Timestamp) collectapi.Timestamp {
+func collectTimestamp(source time.Time) collectapi.Timestamp {
 	return collectapi.Timestamp(source)
 }
 
-func staffTimestamp(source siteapi.Timestamp) staffapi.Timestamp { return staffapi.Timestamp(source) }
+func staffTimestamp(source time.Time) staffapi.Timestamp { return staffapi.Timestamp(source) }
 
-func staffeeTimestamp(source siteapi.Timestamp) staffeeapi.Timestamp {
+func staffeeTimestamp(source time.Time) staffeeapi.Timestamp {
 	return staffeeapi.Timestamp(source)
 }
 
-func serviceTimestamp(source siteapi.Timestamp) serviceapi.Timestamp {
+func serviceTimestamp(source time.Time) serviceapi.Timestamp {
 	return serviceapi.Timestamp(source)
 }
 
-func formsTimestamp(source siteapi.Timestamp) formsapi.Timestamp { return formsapi.Timestamp(source) }
+func formsTimestamp(source time.Time) formsapi.Timestamp { return formsapi.Timestamp(source) }

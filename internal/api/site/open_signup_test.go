@@ -36,10 +36,10 @@ func setSignUpSwitch(t *testing.T, env *testhelper.TestEnv, open bool) {
 }
 
 // refusedAsClosed is the answer of a closed sign-up, which must read the same whatever the address.
-func refusedAsClosed(t *testing.T, err error) siteapi.ProblemDetails {
+func refusedAsClosed(t *testing.T, err error) siteapi.SiteError {
 	t.Helper()
 	problem := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodeSignupClosed, problem.Code)
+	assert.NotEmpty(t, testhelper.SiteMessage(problem))
 	return problem
 }
 
@@ -99,7 +99,7 @@ func TestAClosedSignUpRefusesEveryAddressTheSameWay(t *testing.T) {
 	assert.Equal(t, fresh, existing, "the answer does not say whether an address has an account (ADR 0031)")
 	assert.Equal(t, fresh, unverified)
 	assert.Equal(t, fresh, joinDomain, "nor whether its domain is a Join domain")
-	assert.Contains(t, fresh.Detail.Value, "invitation", "the message points to an Invitation")
+	assert.Contains(t, testhelper.SiteMessage(fresh), "invitation", "the message points to an Invitation")
 }
 
 func TestAClosedSignUpRefusesBeforeItReadsTheForm(t *testing.T) {

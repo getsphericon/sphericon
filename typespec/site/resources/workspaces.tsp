@@ -673,7 +673,7 @@ namespace SiteWorkspaces {
         @statusCode statusCode: 200;
         @body body: SiteWorkspaceResource[];
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Create a Workspace; the authenticated User becomes its Owner. Names are free text
    * and need not be unique. An Unverified User is refused with 403 and code
@@ -684,7 +684,7 @@ namespace SiteWorkspaces {
         @statusCode statusCode: 201;
         @body body: SiteWorkspaceResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on
    * its paths and leaves every Member's list; an Owner restores it within 30 days. The name an
@@ -694,7 +694,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[Permission.workspaceDelete])
   op delete(@path workspaceId: EntityId):
     | SiteDeletedWorkspaceResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Leave a Workspace (any Role): the caller's own Membership is removed at once, with no
    * Owner involved (Leaving, ADR 0050). 409 when the caller is the only Owner: another
@@ -703,14 +703,16 @@ namespace SiteWorkspaces {
   @delete
   @route("/{workspaceId}/membership")
   @requiresPermissions(#[])
-  op leave(@path workspaceId: EntityId): NoContentResponse | Problem;
+  op leave(@path workspaceId: EntityId): NoContentResponse | SiteErrorResponse;
 
   /** Read one Workspace the caller is a member of, as the list shows it: what its settings pages
    * edit, with its revision (ADR 0119). */
   @get
   @route("/{workspaceId}")
   @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId): SiteWorkspaceResource | Problem;
+  op get(@path workspaceId: EntityId):
+    | SiteWorkspaceResource
+    | SiteErrorResponse;
 
   /** Rename a workspace, change its postal address or its time zone (Owner and Admin only; the
    * time zone, the zone of every Report day, ADR 0057, takes the Permission `workspace:timezone`,
@@ -722,7 +724,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[Permission.workspaceUpdate])
   op update(@path workspaceId: EntityId, @body body: SiteUpdateWorkspaceInput):
     | SiteWorkspaceUpdateResult
-    | Problem;
+    | SiteErrorResponse;
 
   /** Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
    * confirmation email. */
@@ -731,7 +733,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[Permission.workspaceUpdate])
   op getConfirmedOptIn(@path workspaceId: EntityId):
     | SiteConfirmedOptInResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
    * the confirmation email, its From an address on a verified Sending domain of the Workspace
@@ -749,7 +751,7 @@ namespace SiteWorkspaces {
   op setConfirmedOptIn(
     @path workspaceId: EntityId,
     @body body: SiteSetConfirmedOptInInput,
-  ): SiteConfirmedOptInResource | Problem;
+  ): SiteConfirmedOptInResource | SiteErrorResponse;
 
   /** State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,
    * ADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by
@@ -761,7 +763,9 @@ namespace SiteWorkspaces {
   @post
   @route("/{workspaceId}/consent-statements")
   @requiresPermissions(#[Permission.workspaceUpdate])
-  op stateConsent(@path workspaceId: EntityId): SiteConsentStatement | Problem;
+  op stateConsent(@path workspaceId: EntityId):
+    | SiteConsentStatement
+    | SiteErrorResponse;
 
   /** Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
    * tracking consent recorded is tracked. Open to every member. */
@@ -770,7 +774,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[])
   op getEngagementTrackingDefault(@path workspaceId: EntityId):
     | SiteEngagementTrackingDefaultResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
    * Engagement tracking consent recorded is tracked. Only a person changes it, here: neither `/api`
@@ -782,7 +786,7 @@ namespace SiteWorkspaces {
   op setEngagementTrackingDefault(
     @path workspaceId: EntityId,
     @body body: SiteSetEngagementTrackingDefaultInput,
-  ): SiteEngagementTrackingDefaultResource | Problem;
+  ): SiteEngagementTrackingDefaultResource | SiteErrorResponse;
 
   /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
   @get
@@ -790,7 +794,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[])
   op getTrackerConsent(@path workspaceId: EntityId):
     | SiteTrackerConsentResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Set whether the browser tracker requires consent (Owner and Admin, ADR 0296). */
   @put
@@ -799,7 +803,7 @@ namespace SiteWorkspaces {
   op setTrackerConsent(
     @path workspaceId: EntityId,
     @body body: SiteSetTrackerConsentInput,
-  ): SiteTrackerConsentResource | Problem;
+  ): SiteTrackerConsentResource | SiteErrorResponse;
 
   /** Read the Link identity token settings (ADR 0160). Open to every member. */
   @get
@@ -807,7 +811,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[])
   op getLinkIdentity(@path workspaceId: EntityId):
     | SiteLinkIdentityResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the
    * hostnames of the Workspace's sites. Only a person changes them, here: neither `/api` nor MCP
@@ -818,7 +822,7 @@ namespace SiteWorkspaces {
   op setLinkIdentity(
     @path workspaceId: EntityId,
     @body body: SiteSetLinkIdentityInput,
-  ): SiteLinkIdentityResource | Problem;
+  ): SiteLinkIdentityResource | SiteErrorResponse;
 
   /** Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
    * email locked it. Open to every member. */
@@ -827,7 +831,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[])
   op getSecondFactorRequirement(@path workspaceId: EntityId):
     | SiteSecondFactorRequirementResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Switch the Two-factor requirement on (owner and admin only): every User with a
    * Membership must then have a Second factor. Switching it on while it is already on keeps
@@ -838,7 +842,7 @@ namespace SiteWorkspaces {
   op requireSecondFactor(
     @path workspaceId: EntityId,
     @body body: SiteRequireSecondFactorInput,
-  ): SiteSecondFactorRequirementResource | Problem;
+  ): SiteSecondFactorRequirementResource | SiteErrorResponse;
 
   /** Switch the Two-factor requirement off (owner and admin only). It is the one operation a
    * User withheld by the requirement may still perform in the Workspace, so an Owner or Admin
@@ -850,7 +854,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[Permission.secondFactorManage])
   op liftSecondFactorRequirement(@path workspaceId: EntityId):
     | SiteSecondFactorRequirementResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
    * the installation has no Account link configured. */
@@ -859,7 +863,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[Permission.accountLinkOpen])
   op mintAccountLinkToken(@path workspaceId: EntityId):
     | SiteAccountLinkResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Read the Workspace's revenue settings: the Reporting currency (null until set) and the
    * Attribution window. Open to every member. */
@@ -868,7 +872,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[])
   op getRevenueSettings(@path workspaceId: EntityId):
     | SiteRevenueSettingsResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Change the Reporting currency and the Attribution window (Owner and Admin only, Permission
    * `revenue:configure`, ADR 0061). 400 for a currency code that is not in ISO 4217 or a window
@@ -879,7 +883,7 @@ namespace SiteWorkspaces {
   op updateRevenueSettings(
     @path workspaceId: EntityId,
     @body body: SiteUpdateRevenueSettingsInput,
-  ): SiteRevenueSettingsResource | Problem;
+  ): SiteRevenueSettingsResource | SiteErrorResponse;
 
   /** Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
    * period began. Open to every member. */
@@ -888,7 +892,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[])
   op getControlGroup(@path workspaceId: EntityId):
     | SiteControlGroupResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Turn the Control group on or off, change its share or reset it (Owner and Admin only,
    * Permission `revenue:configure`). Turning it on, a new share and a reset start a new period with a
@@ -902,7 +906,7 @@ namespace SiteWorkspaces {
   op updateControlGroup(
     @path workspaceId: EntityId,
     @body body: SiteUpdateControlGroupInput,
-  ): SiteControlGroupResource | Problem;
+  ): SiteControlGroupResource | SiteErrorResponse;
 
   /** Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
    * the rest, their revenue per Contact, the share of them that ordered and their Orders per
@@ -912,7 +916,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[])
   op getControlGroupReport(@path workspaceId: EntityId):
     | ControlGroupReport
-    | Problem;
+    | SiteErrorResponse;
 
   /** Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
    * windows. Open to every member. */
@@ -921,7 +925,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[])
   op getSendingRules(@path workspaceId: EntityId):
     | SiteSendingRulesResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and
    * its Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 400 for a
@@ -935,7 +939,7 @@ namespace SiteWorkspaces {
   op replaceSendingRules(
     @path workspaceId: EntityId,
     @body body: SiteReplaceSendingRulesInput,
-  ): SiteSendingRulesResource | Problem;
+  ): SiteSendingRulesResource | SiteErrorResponse;
 }
 
 /** The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2) */
@@ -958,7 +962,7 @@ namespace SiteWorkspaceDeletions {
         @statusCode statusCode: 200;
         @body body: SiteDeletedWorkspaceResource[];
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Restore a Workspace in its deletion window (Owner only): delete its deletion. It removes only
    * the pending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted
@@ -970,5 +974,7 @@ namespace SiteWorkspaceDeletions {
   @delete
   @route("/{workspaceId}")
   @ofDeletedWorkspace
-  op restore(@path workspaceId: EntityId): SiteWorkspaceResource | Problem;
+  op restore(@path workspaceId: EntityId):
+    | SiteWorkspaceResource
+    | SiteErrorResponse;
 }

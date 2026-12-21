@@ -87,7 +87,7 @@ func TestSiteBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	refusedCreate := testhelper.SiteRefusal(t, created, http.StatusBadRequest)
-	assert.Contains(t, refusedCreate.Detail.Value, "another channel")
+	assert.Contains(t, testhelper.SiteMessage(refusedCreate), "another channel")
 	testhelper.SiteRefusal(t, updated, http.StatusBadRequest)
 	assert.Equal(t, before.IntegrationID, after.IntegrationID, "a refused update changes nothing")
 }

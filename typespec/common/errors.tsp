@@ -9,7 +9,7 @@ namespace Sphericon;
 // To add a code: add a member here, with @status(<HTTP status>) when one status answers it (a
 // field's code has none), @generic when it is the code of that status for a refusal that names none
 // (one per status), then `mise run generate`. The status is stated only here: `x-statuses` carries
-// it to the Go catalog (internal/api/problem/status_gen.go).
+// it to the Go catalog (internal/api/problem/response/status_gen.go).
 @problemStatuses
 enum ProblemCode {
   // Why a request was refused as a whole: the status's generic code, which a refusal without a code

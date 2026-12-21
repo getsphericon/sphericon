@@ -74,7 +74,7 @@ namespace SiteMemberships {
         @statusCode statusCode: 200;
         @body body: SiteMembershipResource[];
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Change a member's role (owner/admin only; owner-only to grant owner) */
   @updatesResource(SiteMembershipResource)
@@ -84,7 +84,7 @@ namespace SiteMemberships {
   op update(
     ...ResourceParameters<SiteMembershipResource>,
     @body body: SiteUpdateMembershipInput,
-  ): SiteMembershipResource | Problem;
+  ): SiteMembershipResource | SiteErrorResponse;
 
   /** Deactivate a member (ADR 0318): they lose access at once, their Personal tokens and Agent connections in the
    * Workspace are revoked, and they stay listed as Deactivated until a Reactivation or Delete for good. Owner/admin
@@ -95,7 +95,7 @@ namespace SiteMemberships {
   @requiresPermissions(#[Permission.membersManage])
   op deactivate(...ResourceParameters<SiteMembershipResource>):
     | SiteMembershipResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Reactivate a Deactivated member with the Role they had (ADR 0318); the tokens and connections revoked at
    * deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body. 409 when the member is
@@ -105,7 +105,7 @@ namespace SiteMemberships {
   @requiresPermissions(#[Permission.membersManage])
   op reactivate(...ResourceParameters<SiteMembershipResource>):
     | SiteMembershipResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Delete a Deactivated member for good (ADR 0318): the Membership is deleted and the person may join again like
    * anyone. Owner/admin only; owner-only for an owner. 409 when the member is not Deactivated. */
@@ -115,7 +115,7 @@ namespace SiteMemberships {
   @requiresPermissions(#[Permission.membersManage])
   op delete(...ResourceParameters<SiteMembershipResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same right in
    * every other Workspace of the member: clears an active or pending factor, its Recovery codes and Passkeys, ends
@@ -128,5 +128,5 @@ namespace SiteMemberships {
   @requiresPermissions(#[Permission.secondFactorManage])
   op resetSecondFactor(...ResourceParameters<SiteMembershipResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 }

@@ -33,7 +33,7 @@ func TestSiteAutomationPublishIsAConflictWhileAStepsIntegrationCannotSend(t *tes
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceID: workspaceID, AutomationID: id})
 
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, conflict.Detail.Or(""), "cannot send")
+	assert.Contains(t, testhelper.SiteMessage(conflict), "cannot send")
 }
 
 // An edit may name a disabled Integration; scheduling the Broadcast arms its send, so it is a 409
@@ -54,7 +54,7 @@ func TestSiteBroadcastScheduleIsAConflictWhileItsIntegrationCannotSend(t *testin
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: workspaceID, BroadcastID: id})
 
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, conflict.Detail.Or(""), "cannot send")
+	assert.Contains(t, testhelper.SiteMessage(conflict), "cannot send")
 	status := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState
 	assert.Equal(t, sendstate.Draft, status)
 }

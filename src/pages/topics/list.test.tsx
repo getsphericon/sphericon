@@ -86,7 +86,10 @@ test('a name that is taken is refused under the name field', async () => {
   worker.use(
     handleSiteTopicsList({ body: page([PROMOTIONS]) }),
     handleSiteTopicsCreate(() =>
-      problem(409, { errors: { name: 'a topic named "Promotions" already exists' } }),
+      HttpResponse.json(
+        { fields: { name: 'a topic named "Promotions" already exists: choose another name' } },
+        { status: 409 },
+      ),
     ),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
@@ -97,7 +100,7 @@ test('a name that is taken is refused under the name field', async () => {
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect
-    .element(dialog.getByText('a topic named "Promotions" already exists'))
+    .element(dialog.getByText('a topic named "Promotions" already exists: choose another name'))
     .toBeInTheDocument()
 })
 

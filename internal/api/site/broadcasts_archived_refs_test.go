@@ -52,7 +52,7 @@ func TestSiteBroadcastsUpdateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 		in.SegmentID = siteapi.NewNilEntityID(idStr(fixtures.SegmentArchivedID))
 	}), params)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/segmentId", "the refusal is placed on segmentId")
+	assert.Contains(t, map[string]string(problem.Fields), "segmentId", "the refusal is placed on segmentId")
 
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.IntegrationID = siteapi.NewNilEntityID(idStr(fixtures.IntegrationAcmeArchivedID))

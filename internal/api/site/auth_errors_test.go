@@ -73,7 +73,7 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 	t.Run("reset requires a password", func(t *testing.T) {
 		err := c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: "whatever", Password: ""})
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/password")
+		assert.Contains(t, map[string]string(problem.Fields), "password")
 	})
 
 	t.Run("verify rejects garbage", func(t *testing.T) {
@@ -88,7 +88,7 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 		_, err = c.SiteAuthEmailVerificationsCreate(ctx, &siteapi.SiteVerifyEmailInput{Token: tok, Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 		problem := testhelper.SiteRefusal(t, err, http.StatusGone, "an expired link is a 410")
 		assert.EqualValues(t, "gone", problem.Code)
-		assert.NotEmpty(t, problem.Detail)
+		assert.NotEmpty(t, testhelper.SiteMessage(problem))
 
 		_, err = c.SiteAuthEmailVerificationsCreate(ctx, &siteapi.SiteVerifyEmailInput{Token: "garbage", Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 		problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a broken link stays a 400")

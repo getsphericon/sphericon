@@ -234,7 +234,7 @@ func TestAWithheldOwnerCannotSwitchTheRequirementOn(t *testing.T) {
 	env := requirementEnv(t, ritaGraceEnds.Add(time.Hour))
 	_, err := env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail).SiteWorkspacesRequireSecondFactor(t.Context(), &siteapi.SiteRequireSecondFactorInput{}, siteapi.SiteWorkspacesRequireSecondFactorParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID)})
 	problem := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodeSecondFactorRequired, problem.Code)
+	assert.Equal(t, siteapi.SiteErrorCodeSecondFactorRequired, problem.Code.Value)
 }
 
 func TestAStrongSessionMeetsTheRequirementWithoutASecondFactor(t *testing.T) {

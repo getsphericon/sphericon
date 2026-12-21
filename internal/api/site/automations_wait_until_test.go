@@ -64,7 +64,7 @@ func TestSiteAutomationRefusesAMalformedWaitUntil(t *testing.T) {
 
 	testhelper.SiteRefusal(t, malformed, http.StatusBadRequest)
 	refused := testhelper.SiteRefusal(t, repeated, http.StatusBadRequest)
-	detail := refused.Detail.Or("")
+	detail := testhelper.SiteMessage(refused)
 	assert.Contains(t, detail, waitUntilStepID)
 	assert.Contains(t, detail, "(wait_until)")
 }
@@ -97,10 +97,10 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 	stored := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
 	assert.JSONEq(t, written, stored)
 	refused := testhelper.SiteRefusal(t, unknown, http.StatusBadRequest)
-	detail := refused.Detail.Or("")
+	detail := testhelper.SiteMessage(refused)
 	assert.Contains(t, detail, waitUntilStepID)
 	assert.Contains(t, detail, "renews_on")
 	// Placed at the field of the Step it is about, where the console shows it under the input, it says
 	// why alone.
-	assert.Equal(t, map[string][]string{"/steps/steps/0/until/field": {`the Workspace has no Custom field "renews_on"`}}, testhelper.FieldDetails(refused.Errors))
+	assert.Equal(t, map[string]string{"steps.steps[0].until.field": `the Workspace has no Custom field "renews_on"`}, map[string]string(refused.Fields))
 }

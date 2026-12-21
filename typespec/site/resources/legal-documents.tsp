@@ -63,12 +63,12 @@ namespace SiteLegalDocuments {
         @statusCode statusCode: 200;
         @body body: SiteSignupItemList;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** The current version of a Sign-up item's Legal document, for its public page. Public. 404
    * for an unknown or deleted item and for one with no published version. */
   @useAuth(NoAuth)
   @get
   @route("/legal-documents/{key}")
-  op get(@path key: SignupItemKey): SiteLegalDocument | Problem;
+  op get(@path key: SignupItemKey): SiteLegalDocument | SiteErrorResponse;
 }

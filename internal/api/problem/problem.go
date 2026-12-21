@@ -1,5 +1,4 @@
-// Package problem renders refusals for the site and the other surfaces that still share its
-// legacy problem model. The external driver has a renderer over the same response classification.
+// Package problem renders refusals for the endpoints that still share Problem Details.
 package problem
 
 import (
@@ -16,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem/mapping"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	dbpkg "github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -43,74 +41,43 @@ func NextRequestAt(at time.Time) siteapi.OptTimestamp {
 
 var mapper mapping.Converter = &mapping.ConverterImpl{}
 
-// Of renders a classified refusal in the site's current format.
-func Of(ctx context.Context, err error) (int, *siteapi.ProblemDetails) {
+// Of renders a classified failure for an endpoint with the legacy Problem Details format.
+func Of(ctx context.Context, err error) (int, *mapping.Legacy) {
 	failure := response.Of(ctx, err)
-	return failure.Status, render(failure)
+	return failure.Status, mapping.NewLegacy(failure)
 }
 
-func render(f response.Failure) *siteapi.ProblemDetails {
-	p := &siteapi.ProblemDetails{
-		Code:   mapper.Code(f.Code),
-		Status: siteapi.NewOptInt32(narrow.Int32(f.Status)),
-		Title:  siteapi.NewOptString(http.StatusText(f.Status)),
-	}
-	if f.Detail != nil {
-		p.Detail = siteapi.NewOptString(*f.Detail)
-	}
-	if f.RetryAfter != nil {
-		p.RetryAfter = siteapi.NewOptInt32(*f.RetryAfter)
-	}
-	if f.NextRequestAt != nil {
-		p.NextRequestAt = siteapi.NewOptTimestamp(siteapi.Timestamp(*f.NextRequestAt))
-	}
-	if f.Via != "" {
-		p.Via = siteapi.NewOptString(f.Via)
-	}
-	if f.Debug != nil {
-		p.Debug = siteapi.NewOptProblemDebug(renderDebug(f.Debug))
-	}
-	p.Errors = fieldProblems(f.Fields)
-	p.UsedBy = usedBy(f.UsedBy)
-	if f.Workspaces != nil {
-		p.Workspaces = mapper.SoleOwnedWorkspaces(f.Workspaces)
-	}
-	return p
+// Body renders a plain legacy failure with the generic code for status.
+func Body(status int, detail string) *mapping.Legacy {
+	return mapping.NewLegacy(response.Body(status, detail))
 }
 
-// Body is a plain Problem of status, with its generic code and detail.
-func Body(status int, detail string) *siteapi.ProblemDetails {
-	return render(response.Body(status, detail))
-}
-
-// WriteFailure renders a classified failure in the legacy Problem format.
+// WriteFailure sends the legacy body for a classified failure.
 func WriteFailure(ctx context.Context, w http.ResponseWriter, f response.Failure) {
-	Write(ctx, w, f.Status, render(f))
+	Write(ctx, w, f.Status, mapping.NewLegacy(f))
 }
 
+// WriteRateLimited sends a legacy 429 with the wait provided by the limiter.
 func WriteRateLimited(ctx context.Context, w http.ResponseWriter) {
-	Write(ctx, w, http.StatusTooManyRequests, render(response.RateLimited(w.Header())))
+	WriteFailure(ctx, w, response.RateLimited(w.Header()))
 }
 
+// ErrorHandler renders errors detected by an ogen server using the legacy contract.
 func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, err error) {
-	status, body := Of(ctx, err)
-	Write(ctx, w, status, body)
+	WriteFailure(ctx, w, response.Of(ctx, err))
 }
 
-func Write(ctx context.Context, w http.ResponseWriter, status int, body *siteapi.ProblemDetails) {
-	if after, ok := body.RetryAfter.Get(); ok {
-		response.SetRetryAfter(w, &after)
+// Write sends a legacy body and preserves any retry header.
+func Write(ctx context.Context, w http.ResponseWriter, status int, body *mapping.Legacy) {
+	if body.RetryAfter.Set {
+		response.SetRetryAfter(w, &body.RetryAfter.Value)
 	}
 	response.Write(ctx, w, status, body)
 }
 
+// WriteDetail sends the legacy body for a status and message.
 func WriteDetail(ctx context.Context, w http.ResponseWriter, status int, detail string) {
 	Write(ctx, w, status, Body(status, detail))
-}
-
-func Site(ctx context.Context, err error) *siteapi.ProblemDetailsStatusCodeWithHeaders {
-	status, body := Of(ctx, err)
-	return &siteapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: *body}
 }
 
 // Forms renders the common Problem on the Form host.

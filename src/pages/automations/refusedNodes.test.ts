@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import type { SiteUpdateAutomationInput } from '../../generated/site/types.gen.ts'
 import { stepId } from '../../test/payloads.ts'
-import { fieldProblems } from '../../test/problem.ts'
+import { siteFields } from '../../test/problem.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { refusedNodes, withoutRefusedField } from './refusedNodes.ts'
 import type { NodeRefusal } from './refusedNodes.ts'
@@ -70,7 +70,7 @@ function refusal(errors: Record<string, string[]>) {
     status: 400,
     title: 'Bad Request',
     detail: 'Refused',
-    errors: fieldProblems(errors),
+    fields: siteFields(errors),
   }
 }
 

@@ -173,7 +173,7 @@ func TestSiteRuleRefusesAnActionFieldByItsPlace(t *testing.T) {
 	}, siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/actions/1/secret"}, lo.Keys(testhelper.FieldDetails(problem.Errors)))
+	assert.Equal(t, []string{"actions[1].secret"}, lo.Keys(map[string]string(problem.Fields)))
 }
 
 // The contract holds an http Action to five request headers, so a sixth is refused before the
@@ -191,5 +191,5 @@ func TestSiteRuleHTTPActionRefusesASixthHeader(t *testing.T) {
 	_, err := raw.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{},
 		siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	bad := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, siteapi.NewOptInt32(http.StatusBadRequest), bad.Status)
+	assert.NotEmpty(t, testhelper.SiteMessage(bad))
 }

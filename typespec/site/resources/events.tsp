@@ -157,7 +157,7 @@ namespace SiteEvents {
 
     /** List the opens and clicks made by software (machine engagement) too; omitted, they are left out */
     @query includeMachine?: boolean,
-  ): Page<SiteEventResource> | Problem;
+  ): Page<SiteEventResource> | SiteErrorResponse;
 
   /** Distinct event actions in the workspace, sorted — powers the segment builder */
   @collectionAction(SiteEventResource, "actions")
@@ -166,7 +166,7 @@ namespace SiteEvents {
   @requiresPermissions(#[])
   op actions(...ResourceCollectionParameters<SiteEventResource>):
     | SiteEventActionsResult
-    | Problem;
+    | SiteErrorResponse;
 
   /** The property keys of the most recent events of the action, distinct and sorted — powers the
    * automation Trigger's Enrollment key picker */
@@ -179,7 +179,7 @@ namespace SiteEvents {
 
     /** The event action whose recent events are read */
     @query action: string,
-  ): SiteEventPropertyKeysResult | Problem;
+  ): SiteEventPropertyKeysResult | SiteErrorResponse;
 }
 
 /** A tracking item as received, including unsuccessful submissions (ADR 0199). */
@@ -242,7 +242,7 @@ namespace SiteLiveEvents {
     @query action?: string,
     @query outcome?: SiteTrackingOutcome,
     @query identifier?: string,
-  ): Page<SiteTrackingAttempt> | Problem;
+  ): Page<SiteTrackingAttempt> | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/contacts/{contactId}/timeline")
@@ -258,5 +258,5 @@ namespace SiteContactTimelines {
     @path contactId: EntityId,
 
     @query includeMachine?: boolean,
-  ): SiteContactTimeline | Problem;
+  ): SiteContactTimeline | SiteErrorResponse;
 }

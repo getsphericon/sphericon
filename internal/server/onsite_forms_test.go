@@ -143,7 +143,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: published.Revision},
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code)
+	assert.NotEmpty(t, testhelper.SiteMessage(refused))
 	assert.Equal(t, http.StatusNotModified, request("config"+acme, publishedConfig.Header().Get("ETag")).Code)
 
 	review, err = owner.SiteOnsiteFormsReview(t.Context(), reviewPath)
@@ -248,7 +248,7 @@ func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
 	}{
 		{
 			name: "unknown block", capture: `{"type":"Script","props":{"id":"script"}}`,
-			field: "/definition/content/root/props/capture/0/type",
+			field: "definition.content.root.props.capture[0].type",
 		},
 		{
 			name: "executable markup", capture: `{"type":"Text","props":{"id":"text","text":"<img src=x onerror=alert(1)>"}}`,
@@ -296,11 +296,11 @@ func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
 			name:    "empty permission statement",
 			capture: strings.Join([]string{email, `{"type":"Permission","props":{"id":"permission","label":"  "}}`, button}, ","),
 			success: thanks,
-			field:   "/definition/content/root/props/capture/1/props/label",
+			field:   "definition.content.root.props.capture[1].props.label",
 		},
 		{
 			name: "answer on success", capture: email + "," + button, success: email,
-			field: "/definition/content/root/props/success/0/type",
+			field: "definition.content.root.props.success[0].type",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -318,11 +318,7 @@ func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
 			_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
 				siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: draft.ID})
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			block, found := lo.Find(refused.Errors, func(field siteapi.FieldProblem) bool {
-				return field.Pointer == tc.field
-			})
-			require.True(t, found, "Publish refusal should name %s: %+v", tc.field, refused.Errors)
-			assert.NotEmpty(t, block.Detail)
+			assert.NotEmpty(t, refused.Fields[tc.field], "Publish refusal should name %s", tc.field)
 			requireHiddenForm(t, env, draft.ID, "invalid drafts stay private")
 		})
 	}
@@ -405,9 +401,7 @@ func TestOnsiteFormScheduleUsesWorkspaceTimeAndRefusesEmptyWindows(t *testing.T)
 		Name: "Scheduled newsletter", Definition: definition,
 	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, lo.Map(refusal.Errors, func(problem siteapi.FieldProblem, _ int) string {
-		return problem.Pointer
-	}), "/definition/schedule")
+	assert.Contains(t, refusal.Fields, "definition.schedule")
 
 	definition.Schedule.Value.EndsAt = "2031-06-01T15:00:00Z"
 	// test writes: the valid draft supplies the schedule whose public boundaries are checked.

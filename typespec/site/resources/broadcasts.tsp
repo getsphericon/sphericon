@@ -412,7 +412,7 @@ interface SiteBroadcasts {
     ...ResourceCollectionParameters<SiteBroadcastSummary>,
     ...PageQuery,
     ...SiteBroadcastsListFilter,
-  ): Page<SiteBroadcastSummary> | Problem;
+  ): Page<SiteBroadcastSummary> | SiteErrorResponse;
 
   /** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
   @readsResource(SiteBroadcastSummary)
@@ -421,7 +421,7 @@ interface SiteBroadcasts {
   @requiresPermissions(#[])
   get(...ResourceParameters<SiteBroadcastSummary>):
     | SiteBroadcastSummary
-    | Problem;
+    | SiteErrorResponse;
 
   /**
    * Archive a draft, sent, failed or cancelled broadcast: it leaves the list, keeps its report, tracking and
@@ -433,7 +433,7 @@ interface SiteBroadcasts {
   @requiresPermissions(#[])
   archive(...ResourceParameters<SiteBroadcastSummary>):
     | SiteBroadcastSummary
-    | Problem;
+    | SiteErrorResponse;
 
   /** Bring an archived broadcast back to the list, in the send state it had */
   @action("unarchive")
@@ -441,7 +441,7 @@ interface SiteBroadcasts {
   @requiresPermissions(#[])
   unarchive(...ResourceParameters<SiteBroadcastSummary>):
     | SiteBroadcastSummary
-    | Problem;
+    | SiteErrorResponse;
 
   /** Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit). */
   @action("send")
@@ -449,7 +449,7 @@ interface SiteBroadcasts {
   @requiresPermissions(#[])
   send(...ResourceParameters<SiteBroadcastSummary>, @body body: RevisionInput):
     | SiteBroadcastSummary
-    | Problem;
+    | SiteErrorResponse;
 
   /** Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). */
   @action("schedule")
@@ -458,7 +458,7 @@ interface SiteBroadcasts {
   schedule(
     ...ResourceParameters<SiteBroadcastSummary>,
     @body body: SiteScheduleBroadcastInput,
-  ): SiteBroadcastSummary | Problem;
+  ): SiteBroadcastSummary | SiteErrorResponse;
 
   /**
    * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without
@@ -471,7 +471,7 @@ interface SiteBroadcasts {
   @requiresPermissions(#[])
   cancel(...ResourceParameters<SiteBroadcastSummary>):
     | SiteBroadcastSummary
-    | Problem;
+    | SiteErrorResponse;
 
   /**
    * Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals
@@ -486,7 +486,7 @@ interface SiteBroadcasts {
   continue(
     ...ResourceParameters<SiteBroadcastSummary>,
     @body body: RevisionInput,
-  ): SiteBroadcastSummary | Problem;
+  ): SiteBroadcastSummary | SiteErrorResponse;
 
   /**
    * What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
@@ -502,7 +502,7 @@ interface SiteBroadcasts {
   @requiresPermissions(#[])
   review(...ResourceParameters<SiteBroadcastSummary>):
     | BroadcastReview
-    | Problem;
+    | SiteErrorResponse;
 }
 
 /** A broadcast's per-link click figures, most clicked first */
@@ -523,7 +523,7 @@ namespace SiteBroadcastLinks {
   @requiresPermissions(#[])
   op list(@path workspaceId: EntityId, @path broadcastId: EntityId):
     | SiteBroadcastLinkClicksList
-    | Problem;
+    | SiteErrorResponse;
 }
 
 // A calculation that stores nothing is `POST` on the noun it computes and answers 200 (ADR 0330).
@@ -543,5 +543,5 @@ interface SiteSendingWindowForecasts {
   create(
     @path workspaceId: EntityId,
     @body body: SiteSendingWindowForecastInput,
-  ): SiteSendingWindowForecast | Problem;
+  ): SiteSendingWindowForecast | SiteErrorResponse;
 }

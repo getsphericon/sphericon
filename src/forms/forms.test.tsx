@@ -4,7 +4,7 @@ import { cdp, userEvent } from 'vitest/browser'
 import { z } from 'zod'
 
 import { zConsentEvidence, zSiteUpdateContactInput } from '../generated/site/zod.gen.ts'
-import { fieldProblems } from '../test/problem.ts'
+import { siteFields } from '../test/problem.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { placeRefusals, refusedBy } from './refusals.ts'
 import { SaveForm } from './SaveForm.tsx'
@@ -24,7 +24,7 @@ async function refuse(refusal: Record<string, string[]>) {
   return await Promise.reject({
     code: 'invalid_request',
     status: 400,
-    errors: fieldProblems(refusal),
+    fields: siteFields(refusal),
   })
 }
 
@@ -151,7 +151,7 @@ test('the messages of paths no field renders come back as the server wrote them'
   const refusal = { 'entries[1].name': ['Unknown'], firstName: ['Taken'] }
   const screen = await renderWithProviders(
     <Place
-      problem={{ code: 'invalid_request', status: 400, errors: fieldProblems(refusal) }}
+      problem={{ code: 'invalid_request', status: 400, fields: siteFields(refusal) }}
       unplaced={unplaced}
     />,
   )

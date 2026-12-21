@@ -102,10 +102,10 @@ func TestSiteSnsAdapterWithoutAValidTopicCannotBeSaved(t *testing.T) {
 	_, missing := createSES(t, c, snsInbound(""))
 	_, malformed := createSES(t, c, snsInbound("not-an-arn"))
 
-	missingDetails := testhelper.FieldDetails(testhelper.SiteRefusal(t, missing, http.StatusBadRequest).Errors)
-	malformedDetails := testhelper.FieldDetails(testhelper.SiteRefusal(t, malformed, http.StatusBadRequest).Errors)
-	assert.Contains(t, missingDetails, "/inbound/values/topic", "the refusal names the field")
-	assert.Contains(t, malformedDetails, "/inbound/values/topic")
+	missingDetails := map[string]string(testhelper.SiteRefusal(t, missing, http.StatusBadRequest).Fields)
+	malformedDetails := map[string]string(testhelper.SiteRefusal(t, malformed, http.StatusBadRequest).Fields)
+	assert.Contains(t, missingDetails, "inbound.values.topic", "the refusal names the field")
+	assert.Contains(t, malformedDetails, "inbound.values.topic")
 }
 
 // An update that leaves the adapter out keeps it, naming one sets it, and null clears it.
@@ -144,8 +144,8 @@ func TestSiteTestInboxTakesNoAdapter(t *testing.T) {
 		Inbound: snsInbound(acmeTopic),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
-	errFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Errors)
-	assert.Contains(t, errFields, "/inbound/adapter")
+	errFields := map[string]string(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Fields)
+	assert.Contains(t, errFields, "inbound.adapter")
 }
 
 func TestSiteEventPublishingAdapterNeverShowsItsSecret(t *testing.T) {
@@ -172,10 +172,10 @@ func TestSiteEventPublishingWithoutAUserOrPasswordCannotBeSaved(t *testing.T) {
 	_, noUser := createSES(t, c, eventPublishingInbound("", "pw"))
 	_, noPassword := createSES(t, c, eventPublishingInbound("hook", ""))
 
-	noUserFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, noUser, http.StatusBadRequest).Errors)
-	noPasswordFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, noPassword, http.StatusBadRequest).Errors)
-	assert.Contains(t, noUserFields, "/inbound/values/user")
-	assert.Contains(t, noPasswordFields, "/inbound/values/password")
+	noUserFields := map[string]string(testhelper.SiteRefusal(t, noUser, http.StatusBadRequest).Fields)
+	noPasswordFields := map[string]string(testhelper.SiteRefusal(t, noPassword, http.StatusBadRequest).Fields)
+	assert.Contains(t, noUserFields, "inbound.values.user")
+	assert.Contains(t, noPasswordFields, "inbound.values.password")
 }
 
 func TestSiteEventPublishingPasswordRotatesAndAnUpdateMayLeaveItBlank(t *testing.T) {
@@ -210,8 +210,8 @@ func TestSiteChangingTheAdapterCarriesNoSecretOver(t *testing.T) {
 		Inbound: eventPublishingInbound("pm-user", ""),
 	}, updateParams(created.ID))
 
-	fields := testhelper.FieldDetails(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Errors)
-	assert.Contains(t, fields, "/inbound/values/password", "the Postmark password does not stand in for the event publishing one")
+	fields := map[string]string(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Fields)
+	assert.Contains(t, fields, "inbound.values.password", "the Postmark password does not stand in for the event publishing one")
 }
 
 func TestSiteSMTPIntegrationTakesThePostmarkAdapterAndNeverShowsItsSecret(t *testing.T) {
@@ -243,8 +243,8 @@ func TestSitePostmarkAdapterRefusesAMissingPasswordOnItsField(t *testing.T) {
 
 	_, err := createSMTPWith(t, c, postmarkInbound("pm-user", ""))
 
-	fields := testhelper.FieldDetails(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Errors)
-	assert.Contains(t, fields, "/inbound/values/password")
+	fields := map[string]string(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Fields)
+	assert.Contains(t, fields, "inbound.values.password")
 }
 
 func TestSiteSMTPIntegrationTakesTheMailgunAdapter(t *testing.T) {
@@ -255,8 +255,8 @@ func TestSiteSMTPIntegrationTakesTheMailgunAdapter(t *testing.T) {
 	created, err := createSMTPWith(t, c, mailgunInbound("mailgun-signing-value"))
 	require.NoError(t, err)
 
-	missingFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, missing, http.StatusBadRequest).Errors)
-	assert.Contains(t, missingFields, "/inbound/values/signingKey")
+	missingFields := map[string]string(testhelper.SiteRefusal(t, missing, http.StatusBadRequest).Fields)
+	assert.Contains(t, missingFields, "inbound.values.signingKey")
 	createdSide := inboundRead(t, created)
 	assert.Equal(t, []string{"signingKey"}, createdSide.SecretsSet)
 }
@@ -268,10 +268,10 @@ func TestSiteAnSESIntegrationTakesNoPostmarkOrMailgunAdapter(t *testing.T) {
 	_, postmark := createSES(t, c, postmarkInbound("pm-user", "pm-password"))
 	_, mailgun := createSES(t, c, mailgunInbound("key"))
 
-	postmarkFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, postmark, http.StatusBadRequest).Errors)
-	mailgunFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, mailgun, http.StatusBadRequest).Errors)
-	assert.Contains(t, postmarkFields, "/inbound/adapter")
-	assert.Contains(t, mailgunFields, "/inbound/adapter")
+	postmarkFields := map[string]string(testhelper.SiteRefusal(t, postmark, http.StatusBadRequest).Fields)
+	mailgunFields := map[string]string(testhelper.SiteRefusal(t, mailgun, http.StatusBadRequest).Fields)
+	assert.Contains(t, postmarkFields, "inbound.adapter")
+	assert.Contains(t, mailgunFields, "inbound.adapter")
 }
 
 // Switching the adapter of an Integration needs the new adapter's settings in full, and the secret
@@ -290,8 +290,8 @@ func TestSiteSwitchingTheSesAdapterNeedsTheNewSettingsInFullAndCarriesNoSecret(t
 	assert.Equal(t, acmeTopic, snsSide.Values["topic"])
 
 	_, back := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: eventPublishingInbound("hook", "")}, params)
-	backFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, back, http.StatusBadRequest).Errors)
-	assert.Contains(t, backFields, "/inbound/values/password", "the old password was not carried through the sns adapter")
+	backFields := map[string]string(testhelper.SiteRefusal(t, back, http.StatusBadRequest).Fields)
+	assert.Contains(t, backFields, "inbound.values.password", "the old password was not carried through the sns adapter")
 
 	again, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: eventPublishingInbound("hook", "new-password")}, params)
 	require.NoError(t, err)

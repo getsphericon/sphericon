@@ -91,6 +91,7 @@ extern dec everyOperationDeclares(
     | "workspacePermissions"
     | "staffPermissions"
     | "problem"
+    | "siteError"
     | "effect"
     | "described"
     | "exemplified"

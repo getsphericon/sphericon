@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { handleStaffInstancePreviewTelemetryReport } from '../generated/staff/msw.gen.ts'
-import { problem } from '../test/problem.ts'
+import { staffProblem as problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 import { TelemetryReportActions } from './TelemetryReportActions.tsx'

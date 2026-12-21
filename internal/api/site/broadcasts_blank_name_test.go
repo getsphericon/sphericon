@@ -22,7 +22,7 @@ func TestSiteBroadcastsRefuseABlankNameWith400(t *testing.T) {
 			_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{Name: siteapi.Name(name), Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))},
 				siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, "name must not be empty", refused.Detail.Value)
+			assert.Equal(t, "name must not be empty", testhelper.SiteMessage(refused))
 		})
 		t.Run("update "+name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -33,7 +33,7 @@ func TestSiteBroadcastsRefuseABlankNameWith400(t *testing.T) {
 				in.Name = siteapi.Name(name)
 			}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)})
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, "name must not be empty", refused.Detail.Value)
+			assert.Equal(t, "name must not be empty", testhelper.SiteMessage(refused))
 			assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
 		})
 	}

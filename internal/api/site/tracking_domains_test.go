@@ -97,7 +97,7 @@ func TestSiteTrackingDomainsSetRefusesSpacesAloneOnTheHost(t *testing.T) {
 
 	_, err := setTrackingDomain(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "   ")
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/host")
+	assert.Contains(t, map[string]string(problem.Fields), "host")
 }
 
 func TestSiteTrackingDomainsSetRefusesAnApexHost(t *testing.T) {

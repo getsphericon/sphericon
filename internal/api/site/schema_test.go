@@ -17,5 +17,6 @@ func TestSiteSchemaApplyMigrationsIsNotFoundWhereTheServerDoesNotOfferIt(t *test
 	err := env.SiteAnonymous(t).SiteSchemaApplyMigrations(t.Context())
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	assert.Equal(t, int32(404), problem.Status.Value)
+	assert.Empty(t, problem.Fields)
+	assert.NotEmpty(t, problem.Form.Value)
 }

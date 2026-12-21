@@ -37,7 +37,7 @@ func TestSchemaGuardAnswersAProblemThatNamesMigrateWhileMigrationsArePending(t *
 	w := serveThroughSchemaGuard(t, pendingFake{pending: 3}, "/site/workspaces")
 
 	assert.Equal(t, http.StatusServiceUnavailable, w.Code)
-	assert.Equal(t, "application/problem+json", w.Header().Get("Content-Type"))
+	assert.Equal(t, "application/json", w.Header().Get("Content-Type"))
 	assert.Equal(t, "5", w.Header().Get("Retry-After"))
 	assert.Contains(t, w.Body.String(), "3 migration(s) behind")
 	assert.Contains(t, w.Body.String(), "mise run db:migrate")

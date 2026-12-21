@@ -299,7 +299,7 @@ namespace SitePrivacyLookups {
   @requiresPermissions(#[Permission.contactsErase])
   op create(@path workspaceId: EntityId, @body body: SitePrivacyLookupInput):
     | SiteContactHoldings
-    | Problem;
+    | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/privacy-erasures")
@@ -316,7 +316,7 @@ namespace SitePrivacyErasures {
   @requiresPermissions(#[Permission.contactsErase])
   op create(@path workspaceId: EntityId, @body body: SitePrivacyRequestInput):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/privacy-data-exports")
@@ -330,7 +330,7 @@ namespace SitePrivacyDataExports {
   @requiresPermissions(#[Permission.contactsExport])
   op create(@path workspaceId: EntityId, @body body: SitePrivacyRequestInput):
     | ContactExportDownload
-    | Problem;
+    | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/contacts/{contactId}/data-exports")
@@ -346,5 +346,5 @@ namespace SiteContactDataExports {
 
     /** The id of the contact */
     @path contactId: EntityId,
-  ): ContactExportDownload | Problem;
+  ): ContactExportDownload | SiteErrorResponse;
 }

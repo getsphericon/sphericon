@@ -221,8 +221,8 @@ func TestAWrongCodeDeletesNothingAndCountsOnTheLoginBudgetAndAMissingOneDoesNotC
 
 	missing := deleteUser(t, env, sam, input(siteapi.OptString{}))
 	refused := testhelper.SiteRefusal(t, missing, http.StatusBadRequest)
-	details := testhelper.FieldDetails(refused.Errors)
-	assert.Contains(t, details, "/code")
+	details := map[string]string(refused.Fields)
+	assert.Contains(t, details, "code")
 	for range 3 {
 		wrong := deleteUser(t, env, sam, input(siteapi.NewOptString("000000")))
 		testhelper.SiteRefusal(t, wrong, http.StatusForbidden)
@@ -243,7 +243,7 @@ func TestTheOnlyOwnerOfLiveWorkspacesIsRefusedWithTheirList(t *testing.T) {
 	err := deleteUser(t, env, dora, &deleteUserInput{Email: fixtures.SoleOwnerDoraEmail, CurrentPassword: siteapi.NewOptString(fixtures.SoleOwnerDoraPassword)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	listed := lo.Map(refused.Workspaces, func(w siteapi.SoleOwnedWorkspace, _ int) string { return w.Name })
+	listed := lo.Map(refused.Workspaces, func(w siteapi.SiteErrorWorkspace, _ int) string { return w.Name })
 	assert.Equal(t, []string{fixtures.PiedPiperName, fixtures.AviatoName}, listed)
 	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.PiedPiperID), refused.Workspaces[0].ID)
 	exists := userExists(t, env, fixtures.SoleOwnerDoraEmail)

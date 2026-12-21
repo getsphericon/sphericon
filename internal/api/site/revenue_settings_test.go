@@ -95,7 +95,7 @@ func TestAnUnknownCurrencyCodeIsRefusedWithAReasonAndNothingChanges(t *testing.T
 	_, err := updateRevenueSettings(t, owner, siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("QQQ")})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors)["/reportingCurrency"][0], "unknown currency")
+	assert.Contains(t, map[string]string(refused.Fields)["reportingCurrency"], "unknown currency")
 	settings := revenueSettings(t, owner)
 	assert.True(t, settings.ReportingCurrency.Null)
 	audits := env.QueuedEvents(t, events.NameAuditEntry)

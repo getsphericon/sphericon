@@ -78,8 +78,7 @@ func TestSitePublicConfirmationsPerform(t *testing.T) {
 	})
 	err = anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: expired})
 	problem := testhelper.SiteRefusal(t, err, http.StatusGone, "an expired token is a 410")
-	assert.Equal(t, "gone", string(problem.Code))
-	assert.NotEqual(t, "confirmation link expired", problem.Detail, "the message is the catalogue's, not the handler's")
+	assert.NotEqual(t, "confirmation link expired", testhelper.SiteMessage(problem), "the message is the catalogue's, not the handler's")
 	assert.Equal(t, 1, count(), "an expired token records nothing more")
 }
 
@@ -370,7 +369,7 @@ func TestARecentLinkAllowsReturnUntilSevenDaysAfterTheSend(t *testing.T) {
 	} {
 		_, err = visitor.SitePublicPreferencesReturnToSource(ctx, input, siteapi.SitePublicPreferencesReturnToSourceParams{Token: preferenceToken(t, env, withoutProof)})
 		refusal := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-		assert.Equal(t, siteapi.NewOptString("A fresh link is needed to make this change."), refusal.Detail)
+		assert.Equal(t, "A fresh link is needed to make this change.", testhelper.SiteMessage(refusal))
 	}
 	assert.True(t, optedOut())
 

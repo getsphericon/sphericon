@@ -331,7 +331,7 @@ func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCapture
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	review, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: id})
 
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/fromEmail", "the refusal is placed on the From")
+	assert.Contains(t, map[string]string(refused.Fields), "content.fromEmail", "the refusal is placed on the From")
 	require.NoError(t, reviewErr, "the review lists the refusal, it does not answer it")
 	assert.Contains(t, lo.Map(review.Refusals, func(r siteapi.ReviewRefusal, _ int) string { return r.Field.Value }), "/content/fromEmail")
 	delivered := env.TryDeliverQueuedBroadcasts(t)
@@ -374,7 +374,7 @@ func TestSuppressionAndAFreezeApplyToTheTestInboxAsToAnyIntegration(t *testing.T
 
 	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, suppressedResult.DeliveryState)
 	heldResult := testhelper.ExternalRefusal(t, frozen, http.StatusBadRequest)
-	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", heldResult.Detail.Value)
+	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", testhelper.SiteMessage(heldResult))
 	captured := newInboxFirstCaptures(t, env)
 	assert.Empty(t, captured, "neither message reached the inbox")
 }

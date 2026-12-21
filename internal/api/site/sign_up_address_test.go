@@ -42,9 +42,9 @@ func TestSigningUpWithADisposableOrMaillessAddressIsRefusedOnTheEmail(t *testing
 				err := trySignUpWithPassword(t, env, "Ada Lovelace", email, formPassword)
 
 				problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-				details := testhelper.FieldDetails(problem.Errors)
-				require.Contains(t, details, "/email")
-				assert.NotContains(t, details, "/name")
+				details := map[string]string(problem.Fields)
+				require.Contains(t, details, "email")
+				assert.NotContains(t, details, "name")
 				assert.Empty(t, env.SystemMail.Messages(), "a refused address gets no mail")
 				created := userExists(t, env, email)
 				assert.False(t, created)
@@ -59,7 +59,7 @@ func TestTheTwoRefusalsOfTheAddressCheckSayDifferentThings(t *testing.T) {
 	disposable := testhelper.SiteRefusal(t, trySignUpWithPassword(t, env, "Ada", "ada@mailinator.com", formPassword), http.StatusBadRequest)
 	maillessRefusal := testhelper.SiteRefusal(t, trySignUpWithPassword(t, env, "Ada", "ada@gone.test", formPassword), http.StatusBadRequest)
 
-	assert.NotEqual(t, testhelper.FieldDetails(disposable.Errors)["/email"], testhelper.FieldDetails(maillessRefusal.Errors)["/email"])
+	assert.NotEqual(t, map[string]string(disposable.Fields)["email"], map[string]string(maillessRefusal.Fields)["email"])
 }
 
 func TestAnAddressWhoseLookupTimesOutOrWhoseLocalPartIsARoleSignsUp(t *testing.T) {

@@ -63,7 +63,7 @@ namespace SiteOptionalConsents {
         @statusCode statusCode: 200;
         @body body: SiteOptionalConsentList;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Give an optional consent: records `accepted` on the current version, with the source account
    * settings; accepting one already given records nothing. 404 for an item not in effect. 400 for
@@ -79,7 +79,7 @@ namespace SiteOptionalConsents {
         @statusCode statusCode: 200;
         @body body: SiteOptionalConsent;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Withdraw an optional consent: records `withdrawn` on the current version, with the source
    * account settings; withdrawing one that is not given records nothing. Errors are those of
@@ -94,5 +94,5 @@ namespace SiteOptionalConsents {
         @statusCode statusCode: 200;
         @body body: SiteOptionalConsent;
       }
-    | Problem;
+    | SiteErrorResponse;
 }

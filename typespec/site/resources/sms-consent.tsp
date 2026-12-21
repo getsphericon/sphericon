@@ -57,7 +57,7 @@ namespace SiteSmsConsents {
     @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: ConsentEvidence,
-  ): SmsConsent | Problem;
+  ): SmsConsent | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/contacts/{contactId}/consent")
@@ -74,7 +74,7 @@ namespace SiteContactConsents {
   @requiresPermissions(#[])
   op get(@path workspaceId: EntityId, @path contactId: EntityId):
     | ContactConsent
-    | Problem;
+    | SiteErrorResponse;
 }
 
 /** An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page */
@@ -107,7 +107,7 @@ namespace SiteContactOptOuts {
     @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: ContactOptOutInput,
-  ): NoContentResponse | Problem;
+  ): NoContentResponse | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests")
@@ -124,5 +124,5 @@ namespace SiteConfirmationRequests {
   @requiresPermissions(#[])
   op create(@path workspaceId: EntityId, @path contactId: EntityId):
     | ConfirmationRequestResult
-    | Problem;
+    | SiteErrorResponse;
 }

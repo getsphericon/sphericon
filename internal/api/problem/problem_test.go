@@ -36,10 +36,6 @@ type answer struct {
 
 // surfaces are the NewError of every surface, each read as an answer.
 var surfaces = map[string]func(context.Context, error) answer{
-	"site": func(ctx context.Context, err error) answer {
-		p := problem.Site(ctx, err)
-		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
-	},
 	"external": func(ctx context.Context, err error) answer {
 		p := externalproblem.NewError(ctx, err)
 		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}

@@ -55,10 +55,10 @@ func TestASignUpWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing
 	err := signUpAnswering(t, env, "grace@example.com", newsUnticked, termsUnticked)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{
-		"/signupItems/1/accepted": {"accept the Terms of service to sign up"},
-	}, testhelper.FieldDetails(problem.Errors))
-	assert.Equal(t, "accept the Terms of service to sign up", problem.Detail.Value)
+	assert.Equal(t, map[string]string{
+		"signupItems[1].accepted": "accept the Terms of service to sign up",
+	}, map[string]string(problem.Fields))
+	assert.Equal(t, "accept the Terms of service to sign up", testhelper.SiteMessage(problem))
 	exists := userExists(t, env, "grace@example.com")
 	assert.False(t, exists)
 	assert.Empty(t, env.SystemMail.Messages())
@@ -72,8 +72,8 @@ func TestARefusedItemAndARefusedFieldAreNamedTogether(t *testing.T) {
 	})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/name", "/signupItems"}, slices.Sorted(maps.Keys(testhelper.FieldDetails(problem.Errors))))
-	assert.Equal(t, "check the name and sign-up items", problem.Detail.Value)
+	assert.Equal(t, []string{"name", "signupItems"}, slices.Sorted(maps.Keys(map[string]string(problem.Fields))))
+	assert.Equal(t, "check the name and sign-up items", testhelper.SiteMessage(problem))
 }
 
 func TestASignUpWithOptionalConsentsLeftUntickedSucceedsAndRecordsEveryAnswer(t *testing.T) {
@@ -103,7 +103,7 @@ func TestAnUnknownItemOrAStaleVersionIsRefused(t *testing.T) {
 			err := signUpAnswering(t, env, "grace@example.com", termsTicked, wrong)
 
 			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{"/signupItems"}, lo.Keys(testhelper.FieldDetails(problem.Errors)))
+			assert.Equal(t, []string{"signupItems"}, lo.Keys(map[string]string(problem.Fields)))
 			exists := userExists(t, env, "grace@example.com")
 			assert.False(t, exists)
 		})

@@ -63,7 +63,7 @@ func TestSiteSendingDomainsRefuseAnInvalidDefaultReplyTo(t *testing.T) {
 			DefaultReplyTo: siteapi.NewOptNilEmailAddress(siteapi.EmailAddress(bad)),
 		}, siteapi.SiteSendingDomainsUpdateParams{WorkspaceID: workspaceID, SendingDomainID: id})
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest, "%q", bad)
-		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/defaultReplyTo", "the problem names the field: %q", bad)
+		assert.Contains(t, map[string]string(problem.Fields), "defaultReplyTo", "the problem names the field: %q", bad)
 	}
 }
 

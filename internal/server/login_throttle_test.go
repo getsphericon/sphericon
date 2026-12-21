@@ -58,15 +58,11 @@ func TestLoginAnswers429AfterTheConfiguredFailuresEvenWithTheRightPassword(t *te
 		assert.Equal(t, "1", rec.Header().Get("Retry-After"), name)
 		limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
 		assert.Equal(t, map[string]map[string]int{"login-account": {"a": 0, "w": 1}}, limits, name)
-		assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
+		assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
 		var body struct {
-			Code       string `json:"code"`
-			Status     int    `json:"status"`
-			RetryAfter int    `json:"retryAfter"`
+			RetryAfter int `json:"retryAfter"`
 		}
 		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
-		assert.Equal(t, 429, body.Status)
-		assert.Equal(t, "rate_limited", body.Code, "a 429 carries the catalog's code")
 		assert.Equal(t, 1, body.RetryAfter)
 		assert.Empty(t, jwtOf(rec), "a correct password during the delay must not log in")
 	}

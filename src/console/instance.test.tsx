@@ -33,7 +33,7 @@ import { Route as consoleInstanceRoute } from '../routes/console/_authed/instanc
 import { answerOf, inTurn } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { staffLicense, testId } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
+import { staffProblem as problem } from '../test/problem.ts'
 import { recording, requestTarget } from '../test/recording.ts'
 import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'

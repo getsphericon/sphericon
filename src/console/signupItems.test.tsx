@@ -25,7 +25,7 @@ import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
+import { staffProblem as problem } from '../test/problem.ts'
 import { recording, requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'

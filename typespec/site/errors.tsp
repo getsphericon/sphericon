@@ -1,0 +1,71 @@
+import "@typespec/http";
+
+using TypeSpec.Http;
+
+namespace Sphericon;
+
+/** A distinction a console workflow needs in addition to the HTTP status and message. */
+enum SiteErrorCode {
+  invalidReference: "invalid_reference",
+  secondFactorRequired: "second_factor_required",
+  emailVerificationRequired: "email_verification_required",
+  migrationsPending: "migrations_pending",
+  postalAddressRequired: "postal_address_required",
+  consentStatementRequired: "consent_statement_required",
+  localTimePassed: "local_time_passed",
+  unverifiedFrom: "unverified_from",
+}
+
+/** The console's validation result. The HTTP response supplies the status. */
+model SiteError {
+  /** Messages by form field name, including bracket indexes such as `entries[0].name`. */
+  fields: Record<string>;
+
+  /** A general refusal the console can show to the user. */
+  form?: string;
+
+  code?: SiteErrorCode;
+
+  /** The wait displayed on a rate-limited form. */
+  retryAfter?: int32;
+
+  /** The next time a verification email can be requested. */
+  nextRequestAt?: Timestamp;
+
+  /** Live work the user must change before removing a resource. */
+  usedBy?: SiteErrorUsedBy[];
+
+  /** Workspaces the user needs to hand over before deleting their account. */
+  workspaces?: SiteErrorWorkspace[];
+}
+
+enum SiteErrorUsedByKind {
+  broadcast,
+  automation,
+  segment,
+  segmentErasure,
+  rule,
+  enrollment,
+  onsiteForm,
+}
+
+model SiteErrorUsedBy {
+  kind: SiteErrorUsedByKind;
+  id: EntityId;
+  name: string;
+  count?: int32;
+}
+
+model SiteErrorWorkspace {
+  id: EntityId;
+  name: string;
+}
+
+@error
+model SiteErrorResponse {
+  @header contentType: "application/json";
+  @header("Retry-After") retryAfter?: int32;
+  @header("RateLimit") rateLimit?: string;
+  @header("RateLimit-Policy") rateLimitPolicy?: string;
+  @body body: SiteError;
+}

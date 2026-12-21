@@ -270,7 +270,7 @@ func TestSiteConnectionsRefuseAnInsecureSesEndpoint(t *testing.T) {
 		Sender: emailFirstSender("ses"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization/endpoint")
+	assert.Contains(t, map[string]string(problem.Fields), "authorization.endpoint")
 }
 
 func TestSiteIntegrationsUsesSESConnection(t *testing.T) {

@@ -10281,6 +10281,18 @@ export type PreviewWaitOutcomes = {
 };
 
 /**
+ * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+ * status is the response's and the body's `status`, and `code` tells apart the answers a client
+ * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+ */
+export type Problem = {
+  body: ProblemDetails;
+};
+
+/**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
  * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
  * API version the catalog only grows: a client treats a value it does not know as the generic code
@@ -16000,6 +16012,82 @@ export type SiteEngagementTrackingDefaultResource = {
    * The Workspace's revision this answer shows (ADR 0119): a change of the default may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
+};
+
+/**
+ * The console's validation result. The HTTP response supplies the status.
+ */
+export type SiteError = {
+  /**
+   * Messages by form field name, including bracket indexes such as `entries[0].name`.
+   */
+  fields: {
+    [key: string]: string;
+  };
+  /**
+   * A general refusal the console can show to the user.
+   */
+  form?: string;
+  code?: SiteErrorCode;
+  /**
+   * The wait displayed on a rate-limited form.
+   */
+  retryAfter?: number;
+  /**
+   * The next time a verification email can be requested.
+   */
+  nextRequestAt?: Timestamp;
+  /**
+   * Live work the user must change before removing a resource.
+   */
+  usedBy?: Array<SiteErrorUsedBy>;
+  /**
+   * Workspaces the user needs to hand over before deleting their account.
+   */
+  workspaces?: Array<SiteErrorWorkspace>;
+};
+
+/**
+ * A distinction a console workflow needs in addition to the HTTP status and message.
+ */
+export const SiteErrorCode = {
+  INVALID_REFERENCE: 'invalid_reference',
+  SECOND_FACTOR_REQUIRED: 'second_factor_required',
+  EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
+  MIGRATIONS_PENDING: 'migrations_pending',
+  POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
+  CONSENT_STATEMENT_REQUIRED: 'consent_statement_required',
+  LOCAL_TIME_PASSED: 'local_time_passed',
+  UNVERIFIED_FROM: 'unverified_from'
+} as const;
+
+/**
+ * A distinction a console workflow needs in addition to the HTTP status and message.
+ */
+export type SiteErrorCode = typeof SiteErrorCode[keyof typeof SiteErrorCode];
+
+export type SiteErrorUsedBy = {
+  kind: SiteErrorUsedByKind;
+  id: EntityId;
+  name: string;
+  count?: number;
+};
+
+export const SiteErrorUsedByKind = {
+  BROADCAST: 'broadcast',
+  AUTOMATION: 'automation',
+  SEGMENT: 'segment',
+  SEGMENT_ERASURE: 'segmentErasure',
+  RULE: 'rule',
+  ENROLLMENT: 'enrollment',
+  ONSITE_FORM: 'onsiteForm'
+} as const;
+
+export type SiteErrorUsedByKind = typeof SiteErrorUsedByKind[keyof typeof SiteErrorUsedByKind];
+
+export type SiteErrorWorkspace = {
+  id: EntityId;
+  name: string;
 };
 
 /**
@@ -25539,14 +25627,9 @@ export type SitePublicConfirmationsReadData = {
 
 export type SitePublicConfirmationsReadErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicConfirmationsReadError = SitePublicConfirmationsReadErrors[keyof SitePublicConfirmationsReadErrors];
@@ -25571,14 +25654,9 @@ export type SitePublicConfirmationsPerformData = {
 
 export type SitePublicConfirmationsPerformErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicConfirmationsPerformError = SitePublicConfirmationsPerformErrors[keyof SitePublicConfirmationsPerformErrors];
@@ -25603,14 +25681,9 @@ export type SitePublicConfirmationsRenewData = {
 
 export type SitePublicConfirmationsRenewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicConfirmationsRenewError = SitePublicConfirmationsRenewErrors[keyof SitePublicConfirmationsRenewErrors];
@@ -25633,14 +25706,9 @@ export type SiteAuthEmailChangeConfirmationsCreateData = {
 
 export type SiteAuthEmailChangeConfirmationsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthEmailChangeConfirmationsCreateError = SiteAuthEmailChangeConfirmationsCreateErrors[keyof SiteAuthEmailChangeConfirmationsCreateErrors];
@@ -25661,14 +25729,9 @@ export type SiteAuthEmailChangeReversalsCreateData = {
 
 export type SiteAuthEmailChangeReversalsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthEmailChangeReversalsCreateError = SiteAuthEmailChangeReversalsCreateErrors[keyof SiteAuthEmailChangeReversalsCreateErrors];
@@ -25689,14 +25752,9 @@ export type SiteAuthEmailVerificationsCreateData = {
 
 export type SiteAuthEmailVerificationsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthEmailVerificationsCreateError = SiteAuthEmailVerificationsCreateErrors[keyof SiteAuthEmailVerificationsCreateErrors];
@@ -25719,14 +25777,9 @@ export type SiteInstanceGetReleaseData = {
 
 export type SiteInstanceGetReleaseErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteInstanceGetReleaseError = SiteInstanceGetReleaseErrors[keyof SiteInstanceGetReleaseErrors];
@@ -25751,14 +25804,9 @@ export type SitePublicInvitationsLookupData = {
 
 export type SitePublicInvitationsLookupErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicInvitationsLookupError = SitePublicInvitationsLookupErrors[keyof SitePublicInvitationsLookupErrors];
@@ -25783,14 +25831,9 @@ export type SitePublicInvitationsAcceptData = {
 
 export type SitePublicInvitationsAcceptErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicInvitationsAcceptError = SitePublicInvitationsAcceptErrors[keyof SitePublicInvitationsAcceptErrors];
@@ -25813,14 +25856,9 @@ export type SitePublicJoinLinksLookupData = {
 
 export type SitePublicJoinLinksLookupErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicJoinLinksLookupError = SitePublicJoinLinksLookupErrors[keyof SitePublicJoinLinksLookupErrors];
@@ -25845,14 +25883,9 @@ export type SitePublicJoinLinksAcceptData = {
 
 export type SitePublicJoinLinksAcceptErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicJoinLinksAcceptError = SitePublicJoinLinksAcceptErrors[keyof SitePublicJoinLinksAcceptErrors];
@@ -25877,14 +25910,9 @@ export type SiteLegalDocumentsGetData = {
 
 export type SiteLegalDocumentsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteLegalDocumentsGetError = SiteLegalDocumentsGetErrors[keyof SiteLegalDocumentsGetErrors];
@@ -25907,14 +25935,9 @@ export type SiteAuthLinkedIdentityRevocationsCreateData = {
 
 export type SiteAuthLinkedIdentityRevocationsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthLinkedIdentityRevocationsCreateError = SiteAuthLinkedIdentityRevocationsCreateErrors[keyof SiteAuthLinkedIdentityRevocationsCreateErrors];
@@ -25935,14 +25958,9 @@ export type SiteUserDeleteMeData = {
 
 export type SiteUserDeleteMeErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteUserDeleteMeError = SiteUserDeleteMeErrors[keyof SiteUserDeleteMeErrors];
@@ -25965,14 +25983,9 @@ export type SiteUserGetMeData = {
 
 export type SiteUserGetMeErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteUserGetMeError = SiteUserGetMeErrors[keyof SiteUserGetMeErrors];
@@ -25995,14 +26008,9 @@ export type SiteUserUpdateMeData = {
 
 export type SiteUserUpdateMeErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteUserUpdateMeError = SiteUserUpdateMeErrors[keyof SiteUserUpdateMeErrors];
@@ -26025,14 +26033,9 @@ export type SiteUserDeletionLinkProofsCreateData = {
 
 export type SiteUserDeletionLinkProofsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteUserDeletionLinkProofsCreateError = SiteUserDeletionLinkProofsCreateErrors[keyof SiteUserDeletionLinkProofsCreateErrors];
@@ -26055,14 +26058,9 @@ export type SiteUserDeletionLinksCreateData = {
 
 export type SiteUserDeletionLinksCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteUserDeletionLinksCreateError = SiteUserDeletionLinksCreateErrors[keyof SiteUserDeletionLinksCreateErrors];
@@ -26083,14 +26081,9 @@ export type SiteUserEmailChangesCreateData = {
 
 export type SiteUserEmailChangesCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteUserEmailChangesCreateError = SiteUserEmailChangesCreateErrors[keyof SiteUserEmailChangesCreateErrors];
@@ -26111,14 +26104,9 @@ export type SiteIdentitiesListData = {
 
 export type SiteIdentitiesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIdentitiesListError = SiteIdentitiesListErrors[keyof SiteIdentitiesListErrors];
@@ -26143,14 +26131,9 @@ export type SiteIdentitiesUnlinkData = {
 
 export type SiteIdentitiesUnlinkErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIdentitiesUnlinkError = SiteIdentitiesUnlinkErrors[keyof SiteIdentitiesUnlinkErrors];
@@ -26173,14 +26156,9 @@ export type SiteIdentitiesLinksCreateData = {
 
 export type SiteIdentitiesLinksCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIdentitiesLinksCreateError = SiteIdentitiesLinksCreateErrors[keyof SiteIdentitiesLinksCreateErrors];
@@ -26203,14 +26181,9 @@ export type SiteOptionalConsentsListData = {
 
 export type SiteOptionalConsentsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOptionalConsentsListError = SiteOptionalConsentsListErrors[keyof SiteOptionalConsentsListErrors];
@@ -26235,14 +26208,9 @@ export type SiteOptionalConsentsWithdrawData = {
 
 export type SiteOptionalConsentsWithdrawErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOptionalConsentsWithdrawError = SiteOptionalConsentsWithdrawErrors[keyof SiteOptionalConsentsWithdrawErrors];
@@ -26267,14 +26235,9 @@ export type SiteOptionalConsentsAcceptData = {
 
 export type SiteOptionalConsentsAcceptErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOptionalConsentsAcceptError = SiteOptionalConsentsAcceptErrors[keyof SiteOptionalConsentsAcceptErrors];
@@ -26297,14 +26260,9 @@ export type SitePasskeysChallengeCreateData = {
 
 export type SitePasskeysChallengeCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePasskeysChallengeCreateError = SitePasskeysChallengeCreateErrors[keyof SitePasskeysChallengeCreateErrors];
@@ -26327,14 +26285,9 @@ export type SitePasskeysCheckChallengeCreateData = {
 
 export type SitePasskeysCheckChallengeCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePasskeysCheckChallengeCreateError = SitePasskeysCheckChallengeCreateErrors[keyof SitePasskeysCheckChallengeCreateErrors];
@@ -26357,14 +26310,9 @@ export type SitePasskeysChecksCreateData = {
 
 export type SitePasskeysChecksCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePasskeysChecksCreateError = SitePasskeysChecksCreateErrors[keyof SitePasskeysChecksCreateErrors];
@@ -26387,14 +26335,9 @@ export type SitePasskeysListData = {
 
 export type SitePasskeysListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePasskeysListError = SitePasskeysListErrors[keyof SitePasskeysListErrors];
@@ -26417,14 +26360,9 @@ export type SitePasskeysCreateData = {
 
 export type SitePasskeysCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePasskeysCreateError = SitePasskeysCreateErrors[keyof SitePasskeysCreateErrors];
@@ -26449,14 +26387,9 @@ export type SitePasskeysRemoveData = {
 
 export type SitePasskeysRemoveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePasskeysRemoveError = SitePasskeysRemoveErrors[keyof SitePasskeysRemoveErrors];
@@ -26481,14 +26414,9 @@ export type SitePasskeysRenameData = {
 
 export type SitePasskeysRenameErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePasskeysRenameError = SitePasskeysRenameErrors[keyof SitePasskeysRenameErrors];
@@ -26511,14 +26439,9 @@ export type SiteUserPasswordProofsCreateData = {
 
 export type SiteUserPasswordProofsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteUserPasswordProofsCreateError = SiteUserPasswordProofsCreateErrors[keyof SiteUserPasswordProofsCreateErrors];
@@ -26541,14 +26464,9 @@ export type SiteSecondFactorDisableData = {
 
 export type SiteSecondFactorDisableErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSecondFactorDisableError = SiteSecondFactorDisableErrors[keyof SiteSecondFactorDisableErrors];
@@ -26571,14 +26489,9 @@ export type SiteSecondFactorGetStatusData = {
 
 export type SiteSecondFactorGetStatusErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSecondFactorGetStatusError = SiteSecondFactorGetStatusErrors[keyof SiteSecondFactorGetStatusErrors];
@@ -26601,14 +26514,9 @@ export type SiteSecondFactorStartEnrollmentData = {
 
 export type SiteSecondFactorStartEnrollmentErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSecondFactorStartEnrollmentError = SiteSecondFactorStartEnrollmentErrors[keyof SiteSecondFactorStartEnrollmentErrors];
@@ -26631,14 +26539,9 @@ export type SiteSecondFactorConfirmEnrollmentData = {
 
 export type SiteSecondFactorConfirmEnrollmentErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSecondFactorConfirmEnrollmentError = SiteSecondFactorConfirmEnrollmentErrors[keyof SiteSecondFactorConfirmEnrollmentErrors];
@@ -26661,14 +26564,9 @@ export type SiteSecondFactorRegenerateRecoveryCodesData = {
 
 export type SiteSecondFactorRegenerateRecoveryCodesErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSecondFactorRegenerateRecoveryCodesError = SiteSecondFactorRegenerateRecoveryCodesErrors[keyof SiteSecondFactorRegenerateRecoveryCodesErrors];
@@ -26691,14 +26589,9 @@ export type SiteUserSessionsDeleteData = {
 
 export type SiteUserSessionsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteUserSessionsDeleteError = SiteUserSessionsDeleteErrors[keyof SiteUserSessionsDeleteErrors];
@@ -26721,14 +26614,9 @@ export type SiteSignupSurveyCreateData = {
 
 export type SiteSignupSurveyCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSignupSurveyCreateError = SiteSignupSurveyCreateErrors[keyof SiteSignupSurveyCreateErrors];
@@ -26755,14 +26643,9 @@ export type SiteOAuthDescribeData = {
 
 export type SiteOAuthDescribeErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOAuthDescribeError = SiteOAuthDescribeErrors[keyof SiteOAuthDescribeErrors];
@@ -26785,14 +26668,9 @@ export type SiteOAuthDecideData = {
 
 export type SiteOAuthDecideErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOAuthDecideError = SiteOAuthDecideErrors[keyof SiteOAuthDecideErrors];
@@ -26815,14 +26693,9 @@ export type SiteAuthPasswordUpdateData = {
 
 export type SiteAuthPasswordUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthPasswordUpdateError = SiteAuthPasswordUpdateErrors[keyof SiteAuthPasswordUpdateErrors];
@@ -26843,14 +26716,9 @@ export type SiteAuthPasswordResetsCreateData = {
 
 export type SiteAuthPasswordResetsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthPasswordResetsCreateError = SiteAuthPasswordResetsCreateErrors[keyof SiteAuthPasswordResetsCreateErrors];
@@ -26873,14 +26741,9 @@ export type SiteAuthPendingSignUpGetData = {
 
 export type SiteAuthPendingSignUpGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthPendingSignUpGetError = SiteAuthPendingSignUpGetErrors[keyof SiteAuthPendingSignUpGetErrors];
@@ -26903,14 +26766,9 @@ export type SiteAuthPendingSignUpAcceptData = {
 
 export type SiteAuthPendingSignUpAcceptErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthPendingSignUpAcceptError = SiteAuthPendingSignUpAcceptErrors[keyof SiteAuthPendingSignUpAcceptErrors];
@@ -26933,14 +26791,9 @@ export type SiteAuthPendingSignUpDeclineData = {
 
 export type SiteAuthPendingSignUpDeclineErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthPendingSignUpDeclineError = SiteAuthPendingSignUpDeclineErrors[keyof SiteAuthPendingSignUpDeclineErrors];
@@ -26963,14 +26816,9 @@ export type SitePostalAddressFormatsListCountriesData = {
 
 export type SitePostalAddressFormatsListCountriesErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePostalAddressFormatsListCountriesError = SitePostalAddressFormatsListCountriesErrors[keyof SitePostalAddressFormatsListCountriesErrors];
@@ -26995,14 +26843,9 @@ export type SitePostalAddressFormatsGetData = {
 
 export type SitePostalAddressFormatsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePostalAddressFormatsGetError = SitePostalAddressFormatsGetErrors[keyof SitePostalAddressFormatsGetErrors];
@@ -27027,14 +26870,9 @@ export type SitePublicPreferencesReadData = {
 
 export type SitePublicPreferencesReadErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicPreferencesReadError = SitePublicPreferencesReadErrors[keyof SitePublicPreferencesReadErrors];
@@ -27059,14 +26897,9 @@ export type SitePublicPreferencesRequestConfirmationData = {
 
 export type SitePublicPreferencesRequestConfirmationErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicPreferencesRequestConfirmationError = SitePublicPreferencesRequestConfirmationErrors[keyof SitePublicPreferencesRequestConfirmationErrors];
@@ -27091,14 +26924,9 @@ export type SitePublicPreferencesGrantTrackingData = {
 
 export type SitePublicPreferencesGrantTrackingErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicPreferencesGrantTrackingError = SitePublicPreferencesGrantTrackingErrors[keyof SitePublicPreferencesGrantTrackingErrors];
@@ -27123,14 +26951,9 @@ export type SitePublicPreferencesRefuseTrackingData = {
 
 export type SitePublicPreferencesRefuseTrackingErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicPreferencesRefuseTrackingError = SitePublicPreferencesRefuseTrackingErrors[keyof SitePublicPreferencesRefuseTrackingErrors];
@@ -27155,14 +26978,9 @@ export type SitePublicPreferencesRequestFreshLinkData = {
 
 export type SitePublicPreferencesRequestFreshLinkErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicPreferencesRequestFreshLinkError = SitePublicPreferencesRequestFreshLinkErrors[keyof SitePublicPreferencesRequestFreshLinkErrors];
@@ -27187,14 +27005,9 @@ export type SitePublicPreferencesOptOutData = {
 
 export type SitePublicPreferencesOptOutErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicPreferencesOptOutError = SitePublicPreferencesOptOutErrors[keyof SitePublicPreferencesOptOutErrors];
@@ -27219,14 +27032,9 @@ export type SitePublicPreferencesReturnToSourceData = {
 
 export type SitePublicPreferencesReturnToSourceErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePublicPreferencesReturnToSourceError = SitePublicPreferencesReturnToSourceErrors[keyof SitePublicPreferencesReturnToSourceErrors];
@@ -27249,14 +27057,9 @@ export type SiteSchemaApplyMigrationsData = {
 
 export type SiteSchemaApplyMigrationsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSchemaApplyMigrationsError = SiteSchemaApplyMigrationsErrors[keyof SiteSchemaApplyMigrationsErrors];
@@ -27279,14 +27082,9 @@ export type SiteAuthSessionDeleteData = {
 
 export type SiteAuthSessionDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSessionDeleteError = SiteAuthSessionDeleteErrors[keyof SiteAuthSessionDeleteErrors];
@@ -27309,14 +27107,9 @@ export type SiteAuthSessionCreateData = {
 
 export type SiteAuthSessionCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSessionCreateError = SiteAuthSessionCreateErrors[keyof SiteAuthSessionCreateErrors];
@@ -27339,14 +27132,9 @@ export type SiteAuthSessionPasskeyCreateData = {
 
 export type SiteAuthSessionPasskeyCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSessionPasskeyCreateError = SiteAuthSessionPasskeyCreateErrors[keyof SiteAuthSessionPasskeyCreateErrors];
@@ -27369,14 +27157,9 @@ export type SiteAuthSessionPasskeyChallengeCreateData = {
 
 export type SiteAuthSessionPasskeyChallengeCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSessionPasskeyChallengeCreateError = SiteAuthSessionPasskeyChallengeCreateErrors[keyof SiteAuthSessionPasskeyChallengeCreateErrors];
@@ -27399,14 +27182,9 @@ export type SiteAuthSessionSecondFactorCreateData = {
 
 export type SiteAuthSessionSecondFactorCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSessionSecondFactorCreateError = SiteAuthSessionSecondFactorCreateErrors[keyof SiteAuthSessionSecondFactorCreateErrors];
@@ -27429,14 +27207,9 @@ export type SiteAuthSignInProvidersListData = {
 
 export type SiteAuthSignInProvidersListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSignInProvidersListError = SiteAuthSignInProvidersListErrors[keyof SiteAuthSignInProvidersListErrors];
@@ -27478,28 +27251,18 @@ export type SiteAuthSignInProviderAuthorizationGetData = {
 
 export type SiteAuthSignInProviderAuthorizationGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSignInProviderAuthorizationGetError = SiteAuthSignInProviderAuthorizationGetErrors[keyof SiteAuthSignInProviderAuthorizationGetErrors];
 
 export type SiteAuthSignInProviderAuthorizationGetResponses = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSignInProviderAuthorizationGetResponse = SiteAuthSignInProviderAuthorizationGetResponses[keyof SiteAuthSignInProviderAuthorizationGetResponses];
@@ -27528,28 +27291,18 @@ export type SiteAuthSignInProviderCallbackData = {
 
 export type SiteAuthSignInProviderCallbackErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSignInProviderCallbackError = SiteAuthSignInProviderCallbackErrors[keyof SiteAuthSignInProviderCallbackErrors];
 
 export type SiteAuthSignInProviderCallbackResponses = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSignInProviderCallbackResponse = SiteAuthSignInProviderCallbackResponses[keyof SiteAuthSignInProviderCallbackResponses];
@@ -27563,14 +27316,9 @@ export type SiteLegalDocumentsSignUpItemsListData = {
 
 export type SiteLegalDocumentsSignUpItemsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteLegalDocumentsSignUpItemsListError = SiteLegalDocumentsSignUpItemsListErrors[keyof SiteLegalDocumentsSignUpItemsListErrors];
@@ -27593,14 +27341,9 @@ export type SiteAuthSignUpsCreateData = {
 
 export type SiteAuthSignUpsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthSignUpsCreateError = SiteAuthSignUpsCreateErrors[keyof SiteAuthSignUpsCreateErrors];
@@ -27623,14 +27366,9 @@ export type SiteAuthVerificationEmailsCreateData = {
 
 export type SiteAuthVerificationEmailsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuthVerificationEmailsCreateError = SiteAuthVerificationEmailsCreateErrors[keyof SiteAuthVerificationEmailsCreateErrors];
@@ -27653,14 +27391,9 @@ export type SiteWorkspaceDeletionsListData = {
 
 export type SiteWorkspaceDeletionsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspaceDeletionsListError = SiteWorkspaceDeletionsListErrors[keyof SiteWorkspaceDeletionsListErrors];
@@ -27685,14 +27418,9 @@ export type SiteWorkspaceDeletionsRestoreData = {
 
 export type SiteWorkspaceDeletionsRestoreErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspaceDeletionsRestoreError = SiteWorkspaceDeletionsRestoreErrors[keyof SiteWorkspaceDeletionsRestoreErrors];
@@ -27715,14 +27443,9 @@ export type SiteWorkspacesListData = {
 
 export type SiteWorkspacesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesListError = SiteWorkspacesListErrors[keyof SiteWorkspacesListErrors];
@@ -27745,14 +27468,9 @@ export type SiteWorkspacesCreateData = {
 
 export type SiteWorkspacesCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesCreateError = SiteWorkspacesCreateErrors[keyof SiteWorkspacesCreateErrors];
@@ -27777,14 +27495,9 @@ export type SiteWorkspacesDeleteData = {
 
 export type SiteWorkspacesDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesDeleteError = SiteWorkspacesDeleteErrors[keyof SiteWorkspacesDeleteErrors];
@@ -27809,14 +27522,9 @@ export type SiteWorkspacesGetData = {
 
 export type SiteWorkspacesGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesGetError = SiteWorkspacesGetErrors[keyof SiteWorkspacesGetErrors];
@@ -27841,14 +27549,9 @@ export type SiteWorkspacesUpdateData = {
 
 export type SiteWorkspacesUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesUpdateError = SiteWorkspacesUpdateErrors[keyof SiteWorkspacesUpdateErrors];
@@ -27873,14 +27576,9 @@ export type SiteWorkspacesMintAccountLinkTokenData = {
 
 export type SiteWorkspacesMintAccountLinkTokenErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesMintAccountLinkTokenError = SiteWorkspacesMintAccountLinkTokenErrors[keyof SiteWorkspacesMintAccountLinkTokenErrors];
@@ -27909,14 +27607,9 @@ export type SiteAgentConnectionsListData = {
 
 export type SiteAgentConnectionsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAgentConnectionsListError = SiteAgentConnectionsListErrors[keyof SiteAgentConnectionsListErrors];
@@ -27949,14 +27642,9 @@ export type SiteAgentConnectionsDeleteData = {
 
 export type SiteAgentConnectionsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAgentConnectionsDeleteError = SiteAgentConnectionsDeleteErrors[keyof SiteAgentConnectionsDeleteErrors];
@@ -27986,14 +27674,9 @@ export type SiteAnalyticsClicksByLinkData = {
 
 export type SiteAnalyticsClicksByLinkErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsClicksByLinkError = SiteAnalyticsClicksByLinkErrors[keyof SiteAnalyticsClicksByLinkErrors];
@@ -28023,14 +27706,9 @@ export type SiteAnalyticsEmailReportData = {
 
 export type SiteAnalyticsEmailReportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsEmailReportError = SiteAnalyticsEmailReportErrors[keyof SiteAnalyticsEmailReportErrors];
@@ -28060,14 +27738,9 @@ export type SiteAnalyticsDeliverabilityData = {
 
 export type SiteAnalyticsDeliverabilityErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsDeliverabilityError = SiteAnalyticsDeliverabilityErrors[keyof SiteAnalyticsDeliverabilityErrors];
@@ -28097,14 +27770,9 @@ export type SiteAnalyticsOpensByHourData = {
 
 export type SiteAnalyticsOpensByHourErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsOpensByHourError = SiteAnalyticsOpensByHourErrors[keyof SiteAnalyticsOpensByHourErrors];
@@ -28134,14 +27802,9 @@ export type SiteAnalyticsEventsData = {
 
 export type SiteAnalyticsEventsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsEventsError = SiteAnalyticsEventsErrors[keyof SiteAnalyticsEventsErrors];
@@ -28171,14 +27834,9 @@ export type SiteAnalyticsNewPeopleData = {
 
 export type SiteAnalyticsNewPeopleErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsNewPeopleError = SiteAnalyticsNewPeopleErrors[keyof SiteAnalyticsNewPeopleErrors];
@@ -28208,14 +27866,9 @@ export type SiteAnalyticsOverviewData = {
 
 export type SiteAnalyticsOverviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsOverviewError = SiteAnalyticsOverviewErrors[keyof SiteAnalyticsOverviewErrors];
@@ -28242,14 +27895,9 @@ export type SiteAnalyticsRecentActivityData = {
 
 export type SiteAnalyticsRecentActivityErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsRecentActivityError = SiteAnalyticsRecentActivityErrors[keyof SiteAnalyticsRecentActivityErrors];
@@ -28279,14 +27927,9 @@ export type SiteAnalyticsRevenueData = {
 
 export type SiteAnalyticsRevenueErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsRevenueError = SiteAnalyticsRevenueErrors[keyof SiteAnalyticsRevenueErrors];
@@ -28316,14 +27959,9 @@ export type SiteAnalyticsSmsReportData = {
 
 export type SiteAnalyticsSmsReportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsSmsReportError = SiteAnalyticsSmsReportErrors[keyof SiteAnalyticsSmsReportErrors];
@@ -28353,14 +27991,9 @@ export type SiteAnalyticsSubscribedPeopleData = {
 
 export type SiteAnalyticsSubscribedPeopleErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsSubscribedPeopleError = SiteAnalyticsSubscribedPeopleErrors[keyof SiteAnalyticsSubscribedPeopleErrors];
@@ -28390,14 +28023,9 @@ export type SiteAnalyticsTelegramReportData = {
 
 export type SiteAnalyticsTelegramReportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAnalyticsTelegramReportError = SiteAnalyticsTelegramReportErrors[keyof SiteAnalyticsTelegramReportErrors];
@@ -28422,14 +28050,9 @@ export type SiteAttentionGetData = {
 
 export type SiteAttentionGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAttentionGetError = SiteAttentionGetErrors[keyof SiteAttentionGetErrors];
@@ -28499,14 +28122,9 @@ export type SiteAuditListData = {
 
 export type SiteAuditListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuditListError = SiteAuditListErrors[keyof SiteAuditListErrors];
@@ -28568,14 +28186,9 @@ export type SiteAuditExportData = {
 
 export type SiteAuditExportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuditExportError = SiteAuditExportErrors[keyof SiteAuditExportErrors];
@@ -28600,14 +28213,9 @@ export type SiteAuditFacetsData = {
 
 export type SiteAuditFacetsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuditFacetsError = SiteAuditFacetsErrors[keyof SiteAuditFacetsErrors];
@@ -28632,14 +28240,9 @@ export type SiteAuditGetRetentionData = {
 
 export type SiteAuditGetRetentionErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuditGetRetentionError = SiteAuditGetRetentionErrors[keyof SiteAuditGetRetentionErrors];
@@ -28664,14 +28267,9 @@ export type SiteAuditSetRetentionData = {
 
 export type SiteAuditSetRetentionErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAuditSetRetentionError = SiteAuditSetRetentionErrors[keyof SiteAuditSetRetentionErrors];
@@ -28733,14 +28331,9 @@ export type SiteAutomationsListData = {
 
 export type SiteAutomationsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsListError = SiteAutomationsListErrors[keyof SiteAutomationsListErrors];
@@ -28790,14 +28383,9 @@ export type SiteAutomationsCreateData = {
 
 export type SiteAutomationsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsCreateError = SiteAutomationsCreateErrors[keyof SiteAutomationsCreateErrors];
@@ -28833,14 +28421,9 @@ export type SiteAutomationEnrollmentTargetsListData = {
 
 export type SiteAutomationEnrollmentTargetsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationEnrollmentTargetsListError = SiteAutomationEnrollmentTargetsListErrors[keyof SiteAutomationEnrollmentTargetsListErrors];
@@ -28889,14 +28472,9 @@ export type SiteAutomationEnrollmentTargetsGetData = {
 
 export type SiteAutomationEnrollmentTargetsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationEnrollmentTargetsGetError = SiteAutomationEnrollmentTargetsGetErrors[keyof SiteAutomationEnrollmentTargetsGetErrors];
@@ -28929,14 +28507,9 @@ export type SiteAutomationsGetData = {
 
 export type SiteAutomationsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsGetError = SiteAutomationsGetErrors[keyof SiteAutomationsGetErrors];
@@ -28969,14 +28542,9 @@ export type SiteAutomationsUpdateData = {
 
 export type SiteAutomationsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsUpdateError = SiteAutomationsUpdateErrors[keyof SiteAutomationsUpdateErrors];
@@ -29009,14 +28577,9 @@ export type SiteAutomationsArchiveData = {
 
 export type SiteAutomationsArchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsArchiveError = SiteAutomationsArchiveErrors[keyof SiteAutomationsArchiveErrors];
@@ -29049,14 +28612,9 @@ export type SiteAutomationsDeactivateData = {
 
 export type SiteAutomationsDeactivateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsDeactivateError = SiteAutomationsDeactivateErrors[keyof SiteAutomationsDeactivateErrors];
@@ -29103,14 +28661,9 @@ export type SiteEnrollmentsListData = {
 
 export type SiteEnrollmentsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEnrollmentsListError = SiteEnrollmentsListErrors[keyof SiteEnrollmentsListErrors];
@@ -29157,14 +28710,9 @@ export type SiteAutomationPathPreviewsPreviewData = {
 
 export type SiteAutomationPathPreviewsPreviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationPathPreviewsPreviewError = SiteAutomationPathPreviewsPreviewErrors[keyof SiteAutomationPathPreviewsPreviewErrors];
@@ -29197,14 +28745,9 @@ export type SiteAutomationsPublishData = {
 
 export type SiteAutomationsPublishErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsPublishError = SiteAutomationsPublishErrors[keyof SiteAutomationsPublishErrors];
@@ -29239,14 +28782,9 @@ export type SiteAutomationReportsGetData = {
 
 export type SiteAutomationReportsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationReportsGetError = SiteAutomationReportsGetErrors[keyof SiteAutomationReportsGetErrors];
@@ -29279,14 +28817,9 @@ export type SiteAutomationsRevertData = {
 
 export type SiteAutomationsRevertErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsRevertError = SiteAutomationsRevertErrors[keyof SiteAutomationsRevertErrors];
@@ -29319,14 +28852,9 @@ export type SiteAutomationsReviewData = {
 
 export type SiteAutomationsReviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsReviewError = SiteAutomationsReviewErrors[keyof SiteAutomationsReviewErrors];
@@ -29365,14 +28893,9 @@ export type SiteSkippedEntriesListData = {
 
 export type SiteSkippedEntriesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSkippedEntriesListError = SiteSkippedEntriesListErrors[keyof SiteSkippedEntriesListErrors];
@@ -29426,14 +28949,9 @@ export type SiteAutomationsUnarchiveData = {
 
 export type SiteAutomationsUnarchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsUnarchiveError = SiteAutomationsUnarchiveErrors[keyof SiteAutomationsUnarchiveErrors];
@@ -29458,14 +28976,9 @@ export type SiteBrandKitGetData = {
 
 export type SiteBrandKitGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBrandKitGetError = SiteBrandKitGetErrors[keyof SiteBrandKitGetErrors];
@@ -29490,14 +29003,9 @@ export type SiteBrandKitSaveData = {
 
 export type SiteBrandKitSaveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBrandKitSaveError = SiteBrandKitSaveErrors[keyof SiteBrandKitSaveErrors];
@@ -29522,14 +29030,9 @@ export type SiteBrandKitRecreateStarterTemplatesData = {
 
 export type SiteBrandKitRecreateStarterTemplatesErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBrandKitRecreateStarterTemplatesError = SiteBrandKitRecreateStarterTemplatesErrors[keyof SiteBrandKitRecreateStarterTemplatesErrors];
@@ -29587,14 +29090,9 @@ export type SiteBroadcastsListData = {
 
 export type SiteBroadcastsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBroadcastsListError = SiteBroadcastsListErrors[keyof SiteBroadcastsListErrors];
@@ -29648,14 +29146,9 @@ export type SiteBroadcastsGetData = {
 
 export type SiteBroadcastsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBroadcastsGetError = SiteBroadcastsGetErrors[keyof SiteBroadcastsGetErrors];
@@ -29688,14 +29181,9 @@ export type SiteBroadcastsArchiveData = {
 
 export type SiteBroadcastsArchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBroadcastsArchiveError = SiteBroadcastsArchiveErrors[keyof SiteBroadcastsArchiveErrors];
@@ -29728,14 +29216,9 @@ export type SiteBroadcastsCancelData = {
 
 export type SiteBroadcastsCancelErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBroadcastsCancelError = SiteBroadcastsCancelErrors[keyof SiteBroadcastsCancelErrors];
@@ -29768,14 +29251,9 @@ export type SiteBroadcastsContinueData = {
 
 export type SiteBroadcastsContinueErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBroadcastsContinueError = SiteBroadcastsContinueErrors[keyof SiteBroadcastsContinueErrors];
@@ -29801,14 +29279,9 @@ export type SiteBroadcastLinksListData = {
 
 export type SiteBroadcastLinksListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBroadcastLinksListError = SiteBroadcastLinksListErrors[keyof SiteBroadcastLinksListErrors];
@@ -29841,14 +29314,9 @@ export type SiteBroadcastsReviewData = {
 
 export type SiteBroadcastsReviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBroadcastsReviewError = SiteBroadcastsReviewErrors[keyof SiteBroadcastsReviewErrors];
@@ -29881,14 +29349,9 @@ export type SiteBroadcastsScheduleData = {
 
 export type SiteBroadcastsScheduleErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBroadcastsScheduleError = SiteBroadcastsScheduleErrors[keyof SiteBroadcastsScheduleErrors];
@@ -29921,14 +29384,9 @@ export type SiteBroadcastsSendData = {
 
 export type SiteBroadcastsSendErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBroadcastsSendError = SiteBroadcastsSendErrors[keyof SiteBroadcastsSendErrors];
@@ -29961,14 +29419,9 @@ export type SiteBroadcastsUnarchiveData = {
 
 export type SiteBroadcastsUnarchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteBroadcastsUnarchiveError = SiteBroadcastsUnarchiveErrors[keyof SiteBroadcastsUnarchiveErrors];
@@ -29993,14 +29446,9 @@ export type SiteCapturedMessagesDeleteAllData = {
 
 export type SiteCapturedMessagesDeleteAllErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteCapturedMessagesDeleteAllError = SiteCapturedMessagesDeleteAllErrors[keyof SiteCapturedMessagesDeleteAllErrors];
@@ -30042,14 +29490,9 @@ export type SiteCapturedMessagesListData = {
 
 export type SiteCapturedMessagesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteCapturedMessagesListError = SiteCapturedMessagesListErrors[keyof SiteCapturedMessagesListErrors];
@@ -30103,14 +29546,9 @@ export type SiteCapturedMessagesDeleteData = {
 
 export type SiteCapturedMessagesDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteCapturedMessagesDeleteError = SiteCapturedMessagesDeleteErrors[keyof SiteCapturedMessagesDeleteErrors];
@@ -30143,14 +29581,9 @@ export type SiteCapturedMessagesGetData = {
 
 export type SiteCapturedMessagesGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteCapturedMessagesGetError = SiteCapturedMessagesGetErrors[keyof SiteCapturedMessagesGetErrors];
@@ -30175,14 +29608,9 @@ export type SiteWorkspacesGetConfirmedOptInData = {
 
 export type SiteWorkspacesGetConfirmedOptInErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesGetConfirmedOptInError = SiteWorkspacesGetConfirmedOptInErrors[keyof SiteWorkspacesGetConfirmedOptInErrors];
@@ -30207,14 +29635,9 @@ export type SiteWorkspacesSetConfirmedOptInData = {
 
 export type SiteWorkspacesSetConfirmedOptInErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesSetConfirmedOptInError = SiteWorkspacesSetConfirmedOptInErrors[keyof SiteWorkspacesSetConfirmedOptInErrors];
@@ -30239,14 +29662,9 @@ export type SiteConnectionsPreviewSenderOptionsData = {
 
 export type SiteConnectionsPreviewSenderOptionsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsPreviewSenderOptionsError = SiteConnectionsPreviewSenderOptionsErrors[keyof SiteConnectionsPreviewSenderOptionsErrors];
@@ -30275,14 +29693,9 @@ export type SiteConnectionsListData = {
 
 export type SiteConnectionsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsListError = SiteConnectionsListErrors[keyof SiteConnectionsListErrors];
@@ -30311,14 +29724,9 @@ export type SiteConnectionsCreateData = {
 
 export type SiteConnectionsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsCreateError = SiteConnectionsCreateErrors[keyof SiteConnectionsCreateErrors];
@@ -30348,14 +29756,9 @@ export type SiteConnectionsDeleteData = {
 
 export type SiteConnectionsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsDeleteError = SiteConnectionsDeleteErrors[keyof SiteConnectionsDeleteErrors];
@@ -30385,14 +29788,9 @@ export type SiteConnectionsGetData = {
 
 export type SiteConnectionsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsGetError = SiteConnectionsGetErrors[keyof SiteConnectionsGetErrors];
@@ -30422,14 +29820,9 @@ export type SiteConnectionsUpdateData = {
 
 export type SiteConnectionsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsUpdateError = SiteConnectionsUpdateErrors[keyof SiteConnectionsUpdateErrors];
@@ -30459,14 +29852,9 @@ export type SiteConnectionsDeleteAuthorizationData = {
 
 export type SiteConnectionsDeleteAuthorizationErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsDeleteAuthorizationError = SiteConnectionsDeleteAuthorizationErrors[keyof SiteConnectionsDeleteAuthorizationErrors];
@@ -30496,14 +29884,9 @@ export type SiteConnectionsCheckData = {
 
 export type SiteConnectionsCheckErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsCheckError = SiteConnectionsCheckErrors[keyof SiteConnectionsCheckErrors];
@@ -30533,14 +29916,9 @@ export type SiteConnectionsGetCustomerImportData = {
 
 export type SiteConnectionsGetCustomerImportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsGetCustomerImportError = SiteConnectionsGetCustomerImportErrors[keyof SiteConnectionsGetCustomerImportErrors];
@@ -30570,14 +29948,9 @@ export type SiteConnectionsUpdateCustomerImportData = {
 
 export type SiteConnectionsUpdateCustomerImportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsUpdateCustomerImportError = SiteConnectionsUpdateCustomerImportErrors[keyof SiteConnectionsUpdateCustomerImportErrors];
@@ -30607,14 +29980,9 @@ export type SiteConnectionsCreateCustomerImportPreviewData = {
 
 export type SiteConnectionsCreateCustomerImportPreviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsCreateCustomerImportPreviewError = SiteConnectionsCreateCustomerImportPreviewErrors[keyof SiteConnectionsCreateCustomerImportPreviewErrors];
@@ -30644,14 +30012,9 @@ export type SiteConnectionsRunCustomerImportData = {
 
 export type SiteConnectionsRunCustomerImportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsRunCustomerImportError = SiteConnectionsRunCustomerImportErrors[keyof SiteConnectionsRunCustomerImportErrors];
@@ -30681,14 +30044,9 @@ export type SiteConnectionsDependenciesData = {
 
 export type SiteConnectionsDependenciesErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsDependenciesError = SiteConnectionsDependenciesErrors[keyof SiteConnectionsDependenciesErrors];
@@ -30720,14 +30078,9 @@ export type SiteConnectionsListStoreOrderEventsData = {
 
 export type SiteConnectionsListStoreOrderEventsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsListStoreOrderEventsError = SiteConnectionsListStoreOrderEventsErrors[keyof SiteConnectionsListStoreOrderEventsErrors];
@@ -30757,14 +30110,9 @@ export type SiteConnectionsGetOrderImportData = {
 
 export type SiteConnectionsGetOrderImportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsGetOrderImportError = SiteConnectionsGetOrderImportErrors[keyof SiteConnectionsGetOrderImportErrors];
@@ -30794,14 +30142,9 @@ export type SiteConnectionsRunOrderImportData = {
 
 export type SiteConnectionsRunOrderImportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsRunOrderImportError = SiteConnectionsRunOrderImportErrors[keyof SiteConnectionsRunOrderImportErrors];
@@ -30831,14 +30174,9 @@ export type SiteConnectionsDeleteOrderSubscriptionData = {
 
 export type SiteConnectionsDeleteOrderSubscriptionErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsDeleteOrderSubscriptionError = SiteConnectionsDeleteOrderSubscriptionErrors[keyof SiteConnectionsDeleteOrderSubscriptionErrors];
@@ -30868,14 +30206,9 @@ export type SiteConnectionsGetOrderSubscriptionData = {
 
 export type SiteConnectionsGetOrderSubscriptionErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsGetOrderSubscriptionError = SiteConnectionsGetOrderSubscriptionErrors[keyof SiteConnectionsGetOrderSubscriptionErrors];
@@ -30905,14 +30238,9 @@ export type SiteConnectionsPutOrderSubscriptionData = {
 
 export type SiteConnectionsPutOrderSubscriptionErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsPutOrderSubscriptionError = SiteConnectionsPutOrderSubscriptionErrors[keyof SiteConnectionsPutOrderSubscriptionErrors];
@@ -30942,14 +30270,9 @@ export type SiteConnectionsPauseData = {
 
 export type SiteConnectionsPauseErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsPauseError = SiteConnectionsPauseErrors[keyof SiteConnectionsPauseErrors];
@@ -30979,14 +30302,9 @@ export type SiteConnectionsResumeData = {
 
 export type SiteConnectionsResumeErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsResumeError = SiteConnectionsResumeErrors[keyof SiteConnectionsResumeErrors];
@@ -31016,14 +30334,9 @@ export type SiteConnectionsSenderOptionsData = {
 
 export type SiteConnectionsSenderOptionsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsSenderOptionsError = SiteConnectionsSenderOptionsErrors[keyof SiteConnectionsSenderOptionsErrors];
@@ -31048,14 +30361,9 @@ export type SiteWorkspacesStateConsentData = {
 
 export type SiteWorkspacesStateConsentErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesStateConsentError = SiteWorkspacesStateConsentErrors[keyof SiteWorkspacesStateConsentErrors];
@@ -31080,14 +30388,9 @@ export type SiteContactImportsUploadData = {
 
 export type SiteContactImportsUploadErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactImportsUploadError = SiteContactImportsUploadErrors[keyof SiteContactImportsUploadErrors];
@@ -31113,14 +30416,9 @@ export type SiteContactImportsGetData = {
 
 export type SiteContactImportsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactImportsGetError = SiteContactImportsGetErrors[keyof SiteContactImportsGetErrors];
@@ -31146,14 +30444,9 @@ export type SiteContactImportsCancelData = {
 
 export type SiteContactImportsCancelErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactImportsCancelError = SiteContactImportsCancelErrors[keyof SiteContactImportsCancelErrors];
@@ -31179,14 +30472,9 @@ export type SiteContactImportsSaveMappingData = {
 
 export type SiteContactImportsSaveMappingErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactImportsSaveMappingError = SiteContactImportsSaveMappingErrors[keyof SiteContactImportsSaveMappingErrors];
@@ -31212,14 +30500,9 @@ export type SiteContactImportsPreviewData = {
 
 export type SiteContactImportsPreviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactImportsPreviewError = SiteContactImportsPreviewErrors[keyof SiteContactImportsPreviewErrors];
@@ -31245,14 +30528,9 @@ export type SiteContactImportsReportLinkData = {
 
 export type SiteContactImportsReportLinkErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactImportsReportLinkError = SiteContactImportsReportLinkErrors[keyof SiteContactImportsReportLinkErrors];
@@ -31279,14 +30557,9 @@ export type SiteContactImportsReportData = {
 
 export type SiteContactImportsReportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactImportsReportError = SiteContactImportsReportErrors[keyof SiteContactImportsReportErrors];
@@ -31312,14 +30585,9 @@ export type SiteContactImportsRunData = {
 
 export type SiteContactImportsRunErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactImportsRunError = SiteContactImportsRunErrors[keyof SiteContactImportsRunErrors];
@@ -31385,14 +30653,9 @@ export type SiteContactsListData = {
 
 export type SiteContactsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactsListError = SiteContactsListErrors[keyof SiteContactsListErrors];
@@ -31442,14 +30705,9 @@ export type SiteContactsCreateData = {
 
 export type SiteContactsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactsCreateError = SiteContactsCreateErrors[keyof SiteContactsCreateErrors];
@@ -31482,14 +30740,9 @@ export type SiteContactsDeleteData = {
 
 export type SiteContactsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactsDeleteError = SiteContactsDeleteErrors[keyof SiteContactsDeleteErrors];
@@ -31522,14 +30775,9 @@ export type SiteContactsGetData = {
 
 export type SiteContactsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactsGetError = SiteContactsGetErrors[keyof SiteContactsGetErrors];
@@ -31562,14 +30810,9 @@ export type SiteContactsUpdateData = {
 
 export type SiteContactsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactsUpdateError = SiteContactsUpdateErrors[keyof SiteContactsUpdateErrors];
@@ -31595,14 +30838,9 @@ export type SiteTelegramListBindingsData = {
 
 export type SiteTelegramListBindingsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTelegramListBindingsError = SiteTelegramListBindingsErrors[keyof SiteTelegramListBindingsErrors];
@@ -31628,14 +30866,9 @@ export type SiteConfirmationRequestsCreateData = {
 
 export type SiteConfirmationRequestsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConfirmationRequestsCreateError = SiteConfirmationRequestsCreateErrors[keyof SiteConfirmationRequestsCreateErrors];
@@ -31661,14 +30894,9 @@ export type SiteContactConsentsGetData = {
 
 export type SiteContactConsentsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactConsentsGetError = SiteContactConsentsGetErrors[keyof SiteContactConsentsGetErrors];
@@ -31697,14 +30925,9 @@ export type SiteContactDataExportsCreateData = {
 
 export type SiteContactDataExportsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactDataExportsCreateError = SiteContactDataExportsCreateErrors[keyof SiteContactDataExportsCreateErrors];
@@ -31730,14 +30953,9 @@ export type SiteEngagementTrackingGrantsCreateData = {
 
 export type SiteEngagementTrackingGrantsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEngagementTrackingGrantsCreateError = SiteEngagementTrackingGrantsCreateErrors[keyof SiteEngagementTrackingGrantsCreateErrors];
@@ -31763,14 +30981,9 @@ export type SiteEngagementTrackingRefusalsCreateData = {
 
 export type SiteEngagementTrackingRefusalsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEngagementTrackingRefusalsCreateError = SiteEngagementTrackingRefusalsCreateErrors[keyof SiteEngagementTrackingRefusalsCreateErrors];
@@ -31796,14 +31009,9 @@ export type SiteContactOptOutsCreateData = {
 
 export type SiteContactOptOutsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactOptOutsCreateError = SiteContactOptOutsCreateErrors[keyof SiteContactOptOutsCreateErrors];
@@ -31829,14 +31037,9 @@ export type SiteSmsConsentsConfirmData = {
 
 export type SiteSmsConsentsConfirmErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSmsConsentsConfirmError = SiteSmsConsentsConfirmErrors[keyof SiteSmsConsentsConfirmErrors];
@@ -31871,14 +31074,9 @@ export type SiteTagsListForContactData = {
 
 export type SiteTagsListForContactErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTagsListForContactError = SiteTagsListForContactErrors[keyof SiteTagsListForContactErrors];
@@ -31925,14 +31123,9 @@ export type SiteTagsApplyData = {
 
 export type SiteTagsApplyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTagsApplyError = SiteTagsApplyErrors[keyof SiteTagsApplyErrors];
@@ -31959,14 +31152,9 @@ export type SiteTagsRemoveData = {
 
 export type SiteTagsRemoveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTagsRemoveError = SiteTagsRemoveErrors[keyof SiteTagsRemoveErrors];
@@ -31992,14 +31180,9 @@ export type SiteTelegramIssueStartLinkData = {
 
 export type SiteTelegramIssueStartLinkErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTelegramIssueStartLinkError = SiteTelegramIssueStartLinkErrors[keyof SiteTelegramIssueStartLinkErrors];
@@ -32030,14 +31213,9 @@ export type SiteContactTimelinesGetData = {
 
 export type SiteContactTimelinesGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactTimelinesGetError = SiteContactTimelinesGetErrors[keyof SiteContactTimelinesGetErrors];
@@ -32062,14 +31240,9 @@ export type SiteWorkspacesGetControlGroupData = {
 
 export type SiteWorkspacesGetControlGroupErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesGetControlGroupError = SiteWorkspacesGetControlGroupErrors[keyof SiteWorkspacesGetControlGroupErrors];
@@ -32094,14 +31267,9 @@ export type SiteWorkspacesUpdateControlGroupData = {
 
 export type SiteWorkspacesUpdateControlGroupErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesUpdateControlGroupError = SiteWorkspacesUpdateControlGroupErrors[keyof SiteWorkspacesUpdateControlGroupErrors];
@@ -32126,14 +31294,9 @@ export type SiteWorkspacesGetControlGroupReportData = {
 
 export type SiteWorkspacesGetControlGroupReportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesGetControlGroupReportError = SiteWorkspacesGetControlGroupReportErrors[keyof SiteWorkspacesGetControlGroupReportErrors];
@@ -32187,14 +31350,9 @@ export type SiteContactCsvExportsCreateData = {
 
 export type SiteContactCsvExportsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactCsvExportsCreateError = SiteContactCsvExportsCreateErrors[keyof SiteContactCsvExportsCreateErrors];
@@ -32223,14 +31381,9 @@ export type SiteContactCsvExportsDownloadData = {
 
 export type SiteContactCsvExportsDownloadErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteContactCsvExportsDownloadError = SiteContactCsvExportsDownloadErrors[keyof SiteContactCsvExportsDownloadErrors];
@@ -32259,14 +31412,9 @@ export type SiteCustomFieldsListData = {
 
 export type SiteCustomFieldsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteCustomFieldsListError = SiteCustomFieldsListErrors[keyof SiteCustomFieldsListErrors];
@@ -32320,14 +31468,9 @@ export type SiteCustomFieldsGetData = {
 
 export type SiteCustomFieldsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteCustomFieldsGetError = SiteCustomFieldsGetErrors[keyof SiteCustomFieldsGetErrors];
@@ -32360,14 +31503,9 @@ export type SiteCustomFieldsUpdateData = {
 
 export type SiteCustomFieldsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteCustomFieldsUpdateError = SiteCustomFieldsUpdateErrors[keyof SiteCustomFieldsUpdateErrors];
@@ -32405,14 +31543,9 @@ export type SiteCustomFieldsUnreadCountData = {
 
 export type SiteCustomFieldsUnreadCountErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteCustomFieldsUnreadCountError = SiteCustomFieldsUnreadCountErrors[keyof SiteCustomFieldsUnreadCountErrors];
@@ -32437,14 +31570,9 @@ export type SiteDataSourcesListData = {
 
 export type SiteDataSourcesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteDataSourcesListError = SiteDataSourcesListErrors[keyof SiteDataSourcesListErrors];
@@ -32469,14 +31597,9 @@ export type SiteDomainJoinGetData = {
 
 export type SiteDomainJoinGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteDomainJoinGetError = SiteDomainJoinGetErrors[keyof SiteDomainJoinGetErrors];
@@ -32501,14 +31624,9 @@ export type SiteDomainJoinSetData = {
 
 export type SiteDomainJoinSetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteDomainJoinSetError = SiteDomainJoinSetErrors[keyof SiteDomainJoinSetErrors];
@@ -32537,14 +31655,9 @@ export type SiteEmailBroadcastsCreateData = {
 
 export type SiteEmailBroadcastsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEmailBroadcastsCreateError = SiteEmailBroadcastsCreateErrors[keyof SiteEmailBroadcastsCreateErrors];
@@ -32577,14 +31690,9 @@ export type SiteEmailBroadcastsGetData = {
 
 export type SiteEmailBroadcastsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEmailBroadcastsGetError = SiteEmailBroadcastsGetErrors[keyof SiteEmailBroadcastsGetErrors];
@@ -32617,14 +31725,9 @@ export type SiteEmailBroadcastsUpdateData = {
 
 export type SiteEmailBroadcastsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEmailBroadcastsUpdateError = SiteEmailBroadcastsUpdateErrors[keyof SiteEmailBroadcastsUpdateErrors];
@@ -32657,14 +31760,9 @@ export type SiteEmailBroadcastsTestSendData = {
 
 export type SiteEmailBroadcastsTestSendErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEmailBroadcastsTestSendError = SiteEmailBroadcastsTestSendErrors[keyof SiteEmailBroadcastsTestSendErrors];
@@ -32689,14 +31787,9 @@ export type SiteEmailPreviewRenderData = {
 
 export type SiteEmailPreviewRenderErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEmailPreviewRenderError = SiteEmailPreviewRenderErrors[keyof SiteEmailPreviewRenderErrors];
@@ -32721,14 +31814,9 @@ export type SiteWorkspacesGetEngagementTrackingDefaultData = {
 
 export type SiteWorkspacesGetEngagementTrackingDefaultErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesGetEngagementTrackingDefaultError = SiteWorkspacesGetEngagementTrackingDefaultErrors[keyof SiteWorkspacesGetEngagementTrackingDefaultErrors];
@@ -32753,14 +31841,9 @@ export type SiteWorkspacesSetEngagementTrackingDefaultData = {
 
 export type SiteWorkspacesSetEngagementTrackingDefaultErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesSetEngagementTrackingDefaultError = SiteWorkspacesSetEngagementTrackingDefaultErrors[keyof SiteWorkspacesSetEngagementTrackingDefaultErrors];
@@ -32786,14 +31869,9 @@ export type SiteEnrollmentsGetData = {
 
 export type SiteEnrollmentsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEnrollmentsGetError = SiteEnrollmentsGetErrors[keyof SiteEnrollmentsGetErrors];
@@ -32826,14 +31904,9 @@ export type SiteEventSourcesUpdateData = {
 
 export type SiteEventSourcesUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesUpdateError = SiteEventSourcesUpdateErrors[keyof SiteEventSourcesUpdateErrors];
@@ -32866,14 +31939,9 @@ export type SiteEventSourcesArchiveData = {
 
 export type SiteEventSourcesArchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesArchiveError = SiteEventSourcesArchiveErrors[keyof SiteEventSourcesArchiveErrors];
@@ -32906,14 +31974,9 @@ export type SiteEventSourcesDisableData = {
 
 export type SiteEventSourcesDisableErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesDisableError = SiteEventSourcesDisableErrors[keyof SiteEventSourcesDisableErrors];
@@ -32946,14 +32009,9 @@ export type SiteEventSourcesEnableData = {
 
 export type SiteEventSourcesEnableErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesEnableError = SiteEventSourcesEnableErrors[keyof SiteEventSourcesEnableErrors];
@@ -32986,14 +32044,9 @@ export type SiteEventSourcesRotateKeyData = {
 
 export type SiteEventSourcesRotateKeyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesRotateKeyError = SiteEventSourcesRotateKeyErrors[keyof SiteEventSourcesRotateKeyErrors];
@@ -33026,14 +32079,9 @@ export type SiteEventSourcesRevokeKeysData = {
 
 export type SiteEventSourcesRevokeKeysErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesRevokeKeysError = SiteEventSourcesRevokeKeysErrors[keyof SiteEventSourcesRevokeKeysErrors];
@@ -33066,14 +32114,9 @@ export type SiteEventSourcesListKeysData = {
 
 export type SiteEventSourcesListKeysErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesListKeysError = SiteEventSourcesListKeysErrors[keyof SiteEventSourcesListKeysErrors];
@@ -33106,14 +32149,9 @@ export type SiteEventSourcesIssueKeyData = {
 
 export type SiteEventSourcesIssueKeyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesIssueKeyError = SiteEventSourcesIssueKeyErrors[keyof SiteEventSourcesIssueKeyErrors];
@@ -33150,14 +32188,9 @@ export type SiteEventSourcesRetireKeyData = {
 
 export type SiteEventSourcesRetireKeyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesRetireKeyError = SiteEventSourcesRetireKeyErrors[keyof SiteEventSourcesRetireKeyErrors];
@@ -33190,14 +32223,9 @@ export type SiteEventSourcesUnarchiveData = {
 
 export type SiteEventSourcesUnarchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesUnarchiveError = SiteEventSourcesUnarchiveErrors[keyof SiteEventSourcesUnarchiveErrors];
@@ -33222,14 +32250,9 @@ export type SiteEventSourcesListData = {
 
 export type SiteEventSourcesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesListError = SiteEventSourcesListErrors[keyof SiteEventSourcesListErrors];
@@ -33255,14 +32278,9 @@ export type SiteEventSourcesAddInputData = {
 
 export type SiteEventSourcesAddInputErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventSourcesAddInputError = SiteEventSourcesAddInputErrors[keyof SiteEventSourcesAddInputErrors];
@@ -33325,14 +32343,9 @@ export type SiteEventsListData = {
 
 export type SiteEventsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventsListError = SiteEventsListErrors[keyof SiteEventsListErrors];
@@ -33382,14 +32395,9 @@ export type SiteEventsActionsData = {
 
 export type SiteEventsActionsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventsActionsError = SiteEventsActionsErrors[keyof SiteEventsActionsErrors];
@@ -33423,14 +32431,9 @@ export type SiteEventsPropertyKeysData = {
 
 export type SiteEventsPropertyKeysErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteEventsPropertyKeysError = SiteEventsPropertyKeysErrors[keyof SiteEventsPropertyKeysErrors];
@@ -33455,14 +32458,9 @@ export type SiteAutomationsPreviewHttpStepData = {
 
 export type SiteAutomationsPreviewHttpStepErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsPreviewHttpStepError = SiteAutomationsPreviewHttpStepErrors[keyof SiteAutomationsPreviewHttpStepErrors];
@@ -33487,14 +32485,9 @@ export type SiteIdentitySecretGetData = {
 
 export type SiteIdentitySecretGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIdentitySecretGetError = SiteIdentitySecretGetErrors[keyof SiteIdentitySecretGetErrors];
@@ -33519,14 +32512,9 @@ export type SiteIdentitySecretRegenerateData = {
 
 export type SiteIdentitySecretRegenerateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIdentitySecretRegenerateError = SiteIdentitySecretRegenerateErrors[keyof SiteIdentitySecretRegenerateErrors];
@@ -33560,14 +32548,9 @@ export type SiteImagesListData = {
 
 export type SiteImagesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteImagesListError = SiteImagesListErrors[keyof SiteImagesListErrors];
@@ -33613,14 +32596,9 @@ export type SiteImagesUploadData = {
 
 export type SiteImagesUploadErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteImagesUploadError = SiteImagesUploadErrors[keyof SiteImagesUploadErrors];
@@ -33649,14 +32627,9 @@ export type SiteIntegrationsListData = {
 
 export type SiteIntegrationsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIntegrationsListError = SiteIntegrationsListErrors[keyof SiteIntegrationsListErrors];
@@ -33685,14 +32658,9 @@ export type SiteIntegrationsCreateData = {
 
 export type SiteIntegrationsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIntegrationsCreateError = SiteIntegrationsCreateErrors[keyof SiteIntegrationsCreateErrors];
@@ -33725,14 +32693,9 @@ export type SiteIntegrationsDeleteData = {
 
 export type SiteIntegrationsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIntegrationsDeleteError = SiteIntegrationsDeleteErrors[keyof SiteIntegrationsDeleteErrors];
@@ -33765,14 +32728,9 @@ export type SiteIntegrationsGetData = {
 
 export type SiteIntegrationsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIntegrationsGetError = SiteIntegrationsGetErrors[keyof SiteIntegrationsGetErrors];
@@ -33805,14 +32763,9 @@ export type SiteIntegrationsUpdateData = {
 
 export type SiteIntegrationsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIntegrationsUpdateError = SiteIntegrationsUpdateErrors[keyof SiteIntegrationsUpdateErrors];
@@ -33845,14 +32798,9 @@ export type SiteIntegrationsSaveCredentialsData = {
 
 export type SiteIntegrationsSaveCredentialsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIntegrationsSaveCredentialsError = SiteIntegrationsSaveCredentialsErrors[keyof SiteIntegrationsSaveCredentialsErrors];
@@ -33885,14 +32833,9 @@ export type SiteIntegrationsRegenerateKeyData = {
 
 export type SiteIntegrationsRegenerateKeyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIntegrationsRegenerateKeyError = SiteIntegrationsRegenerateKeyErrors[keyof SiteIntegrationsRegenerateKeyErrors];
@@ -33925,14 +32868,9 @@ export type SiteIntegrationsTestSendData = {
 
 export type SiteIntegrationsTestSendErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteIntegrationsTestSendError = SiteIntegrationsTestSendErrors[keyof SiteIntegrationsTestSendErrors];
@@ -33961,14 +32899,9 @@ export type SiteInvitationsListData = {
 
 export type SiteInvitationsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteInvitationsListError = SiteInvitationsListErrors[keyof SiteInvitationsListErrors];
@@ -33997,14 +32930,9 @@ export type SiteInvitationsCreateData = {
 
 export type SiteInvitationsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteInvitationsCreateError = SiteInvitationsCreateErrors[keyof SiteInvitationsCreateErrors];
@@ -34037,14 +32965,9 @@ export type SiteInvitationsDeleteData = {
 
 export type SiteInvitationsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteInvitationsDeleteError = SiteInvitationsDeleteErrors[keyof SiteInvitationsDeleteErrors];
@@ -34077,14 +33000,9 @@ export type SiteInvitationsResendData = {
 
 export type SiteInvitationsResendErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteInvitationsResendError = SiteInvitationsResendErrors[keyof SiteInvitationsResendErrors];
@@ -34109,14 +33027,9 @@ export type SiteJoinDomainsListData = {
 
 export type SiteJoinDomainsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteJoinDomainsListError = SiteJoinDomainsListErrors[keyof SiteJoinDomainsListErrors];
@@ -34141,14 +33054,9 @@ export type SiteJoinDomainsAddData = {
 
 export type SiteJoinDomainsAddErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteJoinDomainsAddError = SiteJoinDomainsAddErrors[keyof SiteJoinDomainsAddErrors];
@@ -34174,14 +33082,9 @@ export type SiteJoinDomainsRemoveData = {
 
 export type SiteJoinDomainsRemoveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteJoinDomainsRemoveError = SiteJoinDomainsRemoveErrors[keyof SiteJoinDomainsRemoveErrors];
@@ -34207,14 +33110,9 @@ export type SiteJoinDomainsVerifyData = {
 
 export type SiteJoinDomainsVerifyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteJoinDomainsVerifyError = SiteJoinDomainsVerifyErrors[keyof SiteJoinDomainsVerifyErrors];
@@ -34239,14 +33137,9 @@ export type SiteJoinLinkRevokeData = {
 
 export type SiteJoinLinkRevokeErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteJoinLinkRevokeError = SiteJoinLinkRevokeErrors[keyof SiteJoinLinkRevokeErrors];
@@ -34271,14 +33164,9 @@ export type SiteJoinLinkGetData = {
 
 export type SiteJoinLinkGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteJoinLinkGetError = SiteJoinLinkGetErrors[keyof SiteJoinLinkGetErrors];
@@ -34303,14 +33191,9 @@ export type SiteJoinLinkCreateData = {
 
 export type SiteJoinLinkCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteJoinLinkCreateError = SiteJoinLinkCreateErrors[keyof SiteJoinLinkCreateErrors];
@@ -34335,14 +33218,9 @@ export type SiteWorkspacesGetLinkIdentityData = {
 
 export type SiteWorkspacesGetLinkIdentityErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesGetLinkIdentityError = SiteWorkspacesGetLinkIdentityErrors[keyof SiteWorkspacesGetLinkIdentityErrors];
@@ -34367,14 +33245,9 @@ export type SiteWorkspacesSetLinkIdentityData = {
 
 export type SiteWorkspacesSetLinkIdentityErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesSetLinkIdentityError = SiteWorkspacesSetLinkIdentityErrors[keyof SiteWorkspacesSetLinkIdentityErrors];
@@ -34417,14 +33290,9 @@ export type SiteLiveEventsListData = {
 
 export type SiteLiveEventsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteLiveEventsListError = SiteLiveEventsListErrors[keyof SiteLiveEventsListErrors];
@@ -34470,14 +33338,9 @@ export type SiteWorkspacesLeaveData = {
 
 export type SiteWorkspacesLeaveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesLeaveError = SiteWorkspacesLeaveErrors[keyof SiteWorkspacesLeaveErrors];
@@ -34506,14 +33369,9 @@ export type SiteMembershipsListData = {
 
 export type SiteMembershipsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteMembershipsListError = SiteMembershipsListErrors[keyof SiteMembershipsListErrors];
@@ -34546,14 +33404,9 @@ export type SiteMembershipsDeleteData = {
 
 export type SiteMembershipsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteMembershipsDeleteError = SiteMembershipsDeleteErrors[keyof SiteMembershipsDeleteErrors];
@@ -34586,14 +33439,9 @@ export type SiteMembershipsUpdateData = {
 
 export type SiteMembershipsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteMembershipsUpdateError = SiteMembershipsUpdateErrors[keyof SiteMembershipsUpdateErrors];
@@ -34626,14 +33474,9 @@ export type SiteMembershipsDeactivateData = {
 
 export type SiteMembershipsDeactivateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteMembershipsDeactivateError = SiteMembershipsDeactivateErrors[keyof SiteMembershipsDeactivateErrors];
@@ -34666,14 +33509,9 @@ export type SiteMembershipsReactivateData = {
 
 export type SiteMembershipsReactivateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteMembershipsReactivateError = SiteMembershipsReactivateErrors[keyof SiteMembershipsReactivateErrors];
@@ -34706,14 +33544,9 @@ export type SiteMembershipsResetSecondFactorData = {
 
 export type SiteMembershipsResetSecondFactorErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteMembershipsResetSecondFactorError = SiteMembershipsResetSecondFactorErrors[keyof SiteMembershipsResetSecondFactorErrors];
@@ -34738,14 +33571,9 @@ export type SiteConnectionsCreateOAuthAttemptCompletionData = {
 
 export type SiteConnectionsCreateOAuthAttemptCompletionErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsCreateOAuthAttemptCompletionError = SiteConnectionsCreateOAuthAttemptCompletionErrors[keyof SiteConnectionsCreateOAuthAttemptCompletionErrors];
@@ -34770,14 +33598,9 @@ export type SiteConnectionsCreateOAuthAttemptData = {
 
 export type SiteConnectionsCreateOAuthAttemptErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsCreateOAuthAttemptError = SiteConnectionsCreateOAuthAttemptErrors[keyof SiteConnectionsCreateOAuthAttemptErrors];
@@ -34823,14 +33646,9 @@ export type SiteOnsiteFormsListData = {
 
 export type SiteOnsiteFormsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsListError = SiteOnsiteFormsListErrors[keyof SiteOnsiteFormsListErrors];
@@ -34880,14 +33698,9 @@ export type SiteOnsiteFormsCreateData = {
 
 export type SiteOnsiteFormsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsCreateError = SiteOnsiteFormsCreateErrors[keyof SiteOnsiteFormsCreateErrors];
@@ -34917,14 +33730,9 @@ export type SiteOnsiteFormsGetData = {
 
 export type SiteOnsiteFormsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsGetError = SiteOnsiteFormsGetErrors[keyof SiteOnsiteFormsGetErrors];
@@ -34954,14 +33762,9 @@ export type SiteOnsiteFormsUpdateData = {
 
 export type SiteOnsiteFormsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsUpdateError = SiteOnsiteFormsUpdateErrors[keyof SiteOnsiteFormsUpdateErrors];
@@ -34991,14 +33794,9 @@ export type SiteOnsiteFormsArchiveData = {
 
 export type SiteOnsiteFormsArchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsArchiveError = SiteOnsiteFormsArchiveErrors[keyof SiteOnsiteFormsArchiveErrors];
@@ -35028,14 +33826,9 @@ export type SiteOnsiteFormsDeactivateData = {
 
 export type SiteOnsiteFormsDeactivateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsDeactivateError = SiteOnsiteFormsDeactivateErrors[keyof SiteOnsiteFormsDeactivateErrors];
@@ -35065,14 +33858,9 @@ export type SiteOnsiteFormsPreviewData = {
 
 export type SiteOnsiteFormsPreviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsPreviewError = SiteOnsiteFormsPreviewErrors[keyof SiteOnsiteFormsPreviewErrors];
@@ -35102,14 +33890,9 @@ export type SiteOnsiteFormsPublishData = {
 
 export type SiteOnsiteFormsPublishErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsPublishError = SiteOnsiteFormsPublishErrors[keyof SiteOnsiteFormsPublishErrors];
@@ -35135,14 +33918,9 @@ export type SiteOnsiteFormReportsGetData = {
 
 export type SiteOnsiteFormReportsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormReportsGetError = SiteOnsiteFormReportsGetErrors[keyof SiteOnsiteFormReportsGetErrors];
@@ -35172,14 +33950,9 @@ export type SiteOnsiteFormsRevertData = {
 
 export type SiteOnsiteFormsRevertErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsRevertError = SiteOnsiteFormsRevertErrors[keyof SiteOnsiteFormsRevertErrors];
@@ -35209,14 +33982,9 @@ export type SiteOnsiteFormsReviewData = {
 
 export type SiteOnsiteFormsReviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsReviewError = SiteOnsiteFormsReviewErrors[keyof SiteOnsiteFormsReviewErrors];
@@ -35246,14 +34014,9 @@ export type SiteOnsiteFormsUnarchiveData = {
 
 export type SiteOnsiteFormsUnarchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteOnsiteFormsUnarchiveError = SiteOnsiteFormsUnarchiveErrors[keyof SiteOnsiteFormsUnarchiveErrors];
@@ -35345,14 +34108,9 @@ export type SiteConnectionsRetryStoreOrderEventData = {
 
 export type SiteConnectionsRetryStoreOrderEventErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsRetryStoreOrderEventError = SiteConnectionsRetryStoreOrderEventErrors[keyof SiteConnectionsRetryStoreOrderEventErrors];
@@ -35377,14 +34135,9 @@ export type SitePersonalTokensGrantableScopesData = {
 
 export type SitePersonalTokensGrantableScopesErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePersonalTokensGrantableScopesError = SitePersonalTokensGrantableScopesErrors[keyof SitePersonalTokensGrantableScopesErrors];
@@ -35413,14 +34166,9 @@ export type SitePersonalTokensListData = {
 
 export type SitePersonalTokensListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePersonalTokensListError = SitePersonalTokensListErrors[keyof SitePersonalTokensListErrors];
@@ -35449,14 +34197,9 @@ export type SitePersonalTokensCreateData = {
 
 export type SitePersonalTokensCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePersonalTokensCreateError = SitePersonalTokensCreateErrors[keyof SitePersonalTokensCreateErrors];
@@ -35489,14 +34232,9 @@ export type SitePersonalTokensDeleteData = {
 
 export type SitePersonalTokensDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePersonalTokensDeleteError = SitePersonalTokensDeleteErrors[keyof SitePersonalTokensDeleteErrors];
@@ -35521,14 +34259,9 @@ export type SitePrivacyDataExportsCreateData = {
 
 export type SitePrivacyDataExportsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePrivacyDataExportsCreateError = SitePrivacyDataExportsCreateErrors[keyof SitePrivacyDataExportsCreateErrors];
@@ -35553,14 +34286,9 @@ export type SitePrivacyErasuresCreateData = {
 
 export type SitePrivacyErasuresCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePrivacyErasuresCreateError = SitePrivacyErasuresCreateErrors[keyof SitePrivacyErasuresCreateErrors];
@@ -35585,14 +34313,9 @@ export type SitePrivacyLookupsCreateData = {
 
 export type SitePrivacyLookupsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SitePrivacyLookupsCreateError = SitePrivacyLookupsCreateErrors[keyof SitePrivacyLookupsCreateErrors];
@@ -35617,14 +34340,9 @@ export type SiteConnectionsCatalogData = {
 
 export type SiteConnectionsCatalogErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsCatalogError = SiteConnectionsCatalogErrors[keyof SiteConnectionsCatalogErrors];
@@ -35653,14 +34371,9 @@ export type SiteConnectionsLogoData = {
 
 export type SiteConnectionsLogoErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteConnectionsLogoError = SiteConnectionsLogoErrors[keyof SiteConnectionsLogoErrors];
@@ -35685,14 +34398,9 @@ export type SiteWorkspacesGetRevenueSettingsData = {
 
 export type SiteWorkspacesGetRevenueSettingsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesGetRevenueSettingsError = SiteWorkspacesGetRevenueSettingsErrors[keyof SiteWorkspacesGetRevenueSettingsErrors];
@@ -35717,14 +34425,9 @@ export type SiteWorkspacesUpdateRevenueSettingsData = {
 
 export type SiteWorkspacesUpdateRevenueSettingsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesUpdateRevenueSettingsError = SiteWorkspacesUpdateRevenueSettingsErrors[keyof SiteWorkspacesUpdateRevenueSettingsErrors];
@@ -35778,14 +34481,9 @@ export type SiteRulesListData = {
 
 export type SiteRulesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRulesListError = SiteRulesListErrors[keyof SiteRulesListErrors];
@@ -35835,14 +34533,9 @@ export type SiteRulesCreateData = {
 
 export type SiteRulesCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRulesCreateError = SiteRulesCreateErrors[keyof SiteRulesCreateErrors];
@@ -35875,14 +34568,9 @@ export type SiteRulesDeleteData = {
 
 export type SiteRulesDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRulesDeleteError = SiteRulesDeleteErrors[keyof SiteRulesDeleteErrors];
@@ -35915,14 +34603,9 @@ export type SiteRulesGetData = {
 
 export type SiteRulesGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRulesGetError = SiteRulesGetErrors[keyof SiteRulesGetErrors];
@@ -35955,14 +34638,9 @@ export type SiteRulesUpdateData = {
 
 export type SiteRulesUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRulesUpdateError = SiteRulesUpdateErrors[keyof SiteRulesUpdateErrors];
@@ -35995,14 +34673,9 @@ export type SiteRulesDeactivateData = {
 
 export type SiteRulesDeactivateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRulesDeactivateError = SiteRulesDeactivateErrors[keyof SiteRulesDeactivateErrors];
@@ -36028,14 +34701,9 @@ export type SiteRulesPreviewFiringData = {
 
 export type SiteRulesPreviewFiringErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRulesPreviewFiringError = SiteRulesPreviewFiringErrors[keyof SiteRulesPreviewFiringErrors];
@@ -36078,14 +34746,9 @@ export type SiteRuleFiringsListData = {
 
 export type SiteRuleFiringsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRuleFiringsListError = SiteRuleFiringsListErrors[keyof SiteRuleFiringsListErrors];
@@ -36139,14 +34802,9 @@ export type SiteRulesPublishData = {
 
 export type SiteRulesPublishErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRulesPublishError = SiteRulesPublishErrors[keyof SiteRulesPublishErrors];
@@ -36179,14 +34837,9 @@ export type SiteRulesRevertData = {
 
 export type SiteRulesRevertErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRulesRevertError = SiteRulesRevertErrors[keyof SiteRulesRevertErrors];
@@ -36219,14 +34872,9 @@ export type SiteRulesReviewData = {
 
 export type SiteRulesReviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteRulesReviewError = SiteRulesReviewErrors[keyof SiteRulesReviewErrors];
@@ -36251,14 +34899,9 @@ export type SiteWorkspacesLiftSecondFactorRequirementData = {
 
 export type SiteWorkspacesLiftSecondFactorRequirementErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesLiftSecondFactorRequirementError = SiteWorkspacesLiftSecondFactorRequirementErrors[keyof SiteWorkspacesLiftSecondFactorRequirementErrors];
@@ -36283,14 +34926,9 @@ export type SiteWorkspacesGetSecondFactorRequirementData = {
 
 export type SiteWorkspacesGetSecondFactorRequirementErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesGetSecondFactorRequirementError = SiteWorkspacesGetSecondFactorRequirementErrors[keyof SiteWorkspacesGetSecondFactorRequirementErrors];
@@ -36315,14 +34953,9 @@ export type SiteWorkspacesRequireSecondFactorData = {
 
 export type SiteWorkspacesRequireSecondFactorErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesRequireSecondFactorError = SiteWorkspacesRequireSecondFactorErrors[keyof SiteWorkspacesRequireSecondFactorErrors];
@@ -36348,14 +34981,9 @@ export type SiteSegmentErasureJobsGetData = {
 
 export type SiteSegmentErasureJobsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentErasureJobsGetError = SiteSegmentErasureJobsGetErrors[keyof SiteSegmentErasureJobsGetErrors];
@@ -36381,14 +35009,9 @@ export type SiteSegmentErasureJobsStopData = {
 
 export type SiteSegmentErasureJobsStopErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentErasureJobsStopError = SiteSegmentErasureJobsStopErrors[keyof SiteSegmentErasureJobsStopErrors];
@@ -36434,14 +35057,9 @@ export type SiteSegmentsListData = {
 
 export type SiteSegmentsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentsListError = SiteSegmentsListErrors[keyof SiteSegmentsListErrors];
@@ -36491,14 +35109,9 @@ export type SiteSegmentsCreateData = {
 
 export type SiteSegmentsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentsCreateError = SiteSegmentsCreateErrors[keyof SiteSegmentsCreateErrors];
@@ -36527,14 +35140,9 @@ export type SiteSegmentsPreviewData = {
 
 export type SiteSegmentsPreviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentsPreviewError = SiteSegmentsPreviewErrors[keyof SiteSegmentsPreviewErrors];
@@ -36567,14 +35175,9 @@ export type SiteSegmentsGetData = {
 
 export type SiteSegmentsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentsGetError = SiteSegmentsGetErrors[keyof SiteSegmentsGetErrors];
@@ -36607,14 +35210,9 @@ export type SiteSegmentsUpdateData = {
 
 export type SiteSegmentsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentsUpdateError = SiteSegmentsUpdateErrors[keyof SiteSegmentsUpdateErrors];
@@ -36647,14 +35245,9 @@ export type SiteSegmentsArchiveData = {
 
 export type SiteSegmentsArchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentsArchiveError = SiteSegmentsArchiveErrors[keyof SiteSegmentsArchiveErrors];
@@ -36693,14 +35286,9 @@ export type SiteSegmentContactsListData = {
 
 export type SiteSegmentContactsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentContactsListError = SiteSegmentContactsListErrors[keyof SiteSegmentContactsListErrors];
@@ -36726,14 +35314,9 @@ export type SiteSegmentErasurePreviewsGetData = {
 
 export type SiteSegmentErasurePreviewsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentErasurePreviewsGetError = SiteSegmentErasurePreviewsGetErrors[keyof SiteSegmentErasurePreviewsGetErrors];
@@ -36759,14 +35342,9 @@ export type SiteSegmentErasuresStartData = {
 
 export type SiteSegmentErasuresStartErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentErasuresStartError = SiteSegmentErasuresStartErrors[keyof SiteSegmentErasuresStartErrors];
@@ -36799,14 +35377,9 @@ export type SiteSegmentsUnarchiveData = {
 
 export type SiteSegmentsUnarchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentsUnarchiveError = SiteSegmentsUnarchiveErrors[keyof SiteSegmentsUnarchiveErrors];
@@ -36832,14 +35405,9 @@ export type SiteSegmentUsesListData = {
 
 export type SiteSegmentUsesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentUsesListError = SiteSegmentUsesListErrors[keyof SiteSegmentUsesListErrors];
@@ -36874,14 +35442,9 @@ export type SiteSegmentVersionsListData = {
 
 export type SiteSegmentVersionsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentVersionsListError = SiteSegmentVersionsListErrors[keyof SiteSegmentVersionsListErrors];
@@ -36932,14 +35495,9 @@ export type SiteSegmentVersionsGetData = {
 
 export type SiteSegmentVersionsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSegmentVersionsGetError = SiteSegmentVersionsGetErrors[keyof SiteSegmentVersionsGetErrors];
@@ -36989,14 +35547,9 @@ export type SiteSendingDomainsListData = {
 
 export type SiteSendingDomainsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSendingDomainsListError = SiteSendingDomainsListErrors[keyof SiteSendingDomainsListErrors];
@@ -37046,14 +35599,9 @@ export type SiteSendingDomainsCreateData = {
 
 export type SiteSendingDomainsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSendingDomainsCreateError = SiteSendingDomainsCreateErrors[keyof SiteSendingDomainsCreateErrors];
@@ -37086,14 +35634,9 @@ export type SiteSendingDomainsDeleteData = {
 
 export type SiteSendingDomainsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSendingDomainsDeleteError = SiteSendingDomainsDeleteErrors[keyof SiteSendingDomainsDeleteErrors];
@@ -37126,14 +35669,9 @@ export type SiteSendingDomainsGetData = {
 
 export type SiteSendingDomainsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSendingDomainsGetError = SiteSendingDomainsGetErrors[keyof SiteSendingDomainsGetErrors];
@@ -37166,14 +35704,9 @@ export type SiteSendingDomainsUpdateData = {
 
 export type SiteSendingDomainsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSendingDomainsUpdateError = SiteSendingDomainsUpdateErrors[keyof SiteSendingDomainsUpdateErrors];
@@ -37206,14 +35739,9 @@ export type SiteSendingDomainsVerifyData = {
 
 export type SiteSendingDomainsVerifyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSendingDomainsVerifyError = SiteSendingDomainsVerifyErrors[keyof SiteSendingDomainsVerifyErrors];
@@ -37238,14 +35766,9 @@ export type SiteWorkspacesGetSendingRulesData = {
 
 export type SiteWorkspacesGetSendingRulesErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesGetSendingRulesError = SiteWorkspacesGetSendingRulesErrors[keyof SiteWorkspacesGetSendingRulesErrors];
@@ -37270,14 +35793,9 @@ export type SiteWorkspacesReplaceSendingRulesData = {
 
 export type SiteWorkspacesReplaceSendingRulesErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesReplaceSendingRulesError = SiteWorkspacesReplaceSendingRulesErrors[keyof SiteWorkspacesReplaceSendingRulesErrors];
@@ -37302,14 +35820,9 @@ export type SiteSendingWindowForecastsCreateData = {
 
 export type SiteSendingWindowForecastsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSendingWindowForecastsCreateError = SiteSendingWindowForecastsCreateErrors[keyof SiteSendingWindowForecastsCreateErrors];
@@ -37334,14 +35847,9 @@ export type SiteSetupChecklistGetData = {
 
 export type SiteSetupChecklistGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSetupChecklistGetError = SiteSetupChecklistGetErrors[keyof SiteSetupChecklistGetErrors];
@@ -37366,14 +35874,9 @@ export type SiteSetupChecklistDismissData = {
 
 export type SiteSetupChecklistDismissErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSetupChecklistDismissError = SiteSetupChecklistDismissErrors[keyof SiteSetupChecklistDismissErrors];
@@ -37402,14 +35905,9 @@ export type SiteSmsBroadcastsCreateData = {
 
 export type SiteSmsBroadcastsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSmsBroadcastsCreateError = SiteSmsBroadcastsCreateErrors[keyof SiteSmsBroadcastsCreateErrors];
@@ -37442,14 +35940,9 @@ export type SiteSmsBroadcastsGetData = {
 
 export type SiteSmsBroadcastsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSmsBroadcastsGetError = SiteSmsBroadcastsGetErrors[keyof SiteSmsBroadcastsGetErrors];
@@ -37482,14 +35975,9 @@ export type SiteSmsBroadcastsUpdateData = {
 
 export type SiteSmsBroadcastsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSmsBroadcastsUpdateError = SiteSmsBroadcastsUpdateErrors[keyof SiteSmsBroadcastsUpdateErrors];
@@ -37522,14 +36010,9 @@ export type SiteSmsBroadcastsTestSendData = {
 
 export type SiteSmsBroadcastsTestSendErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSmsBroadcastsTestSendError = SiteSmsBroadcastsTestSendErrors[keyof SiteSmsBroadcastsTestSendErrors];
@@ -37554,14 +36037,9 @@ export type SiteSmsPreviewRenderData = {
 
 export type SiteSmsPreviewRenderErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSmsPreviewRenderError = SiteSmsPreviewRenderErrors[keyof SiteSmsPreviewRenderErrors];
@@ -37607,14 +36085,9 @@ export type SiteSuppressionsListData = {
 
 export type SiteSuppressionsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSuppressionsListError = SiteSuppressionsListErrors[keyof SiteSuppressionsListErrors];
@@ -37664,14 +36137,9 @@ export type SiteSuppressionsCreateData = {
 
 export type SiteSuppressionsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSuppressionsCreateError = SiteSuppressionsCreateErrors[keyof SiteSuppressionsCreateErrors];
@@ -37704,14 +36172,9 @@ export type SiteSuppressionsDeleteData = {
 
 export type SiteSuppressionsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteSuppressionsDeleteError = SiteSuppressionsDeleteErrors[keyof SiteSuppressionsDeleteErrors];
@@ -37749,14 +36212,9 @@ export type SiteTagsListData = {
 
 export type SiteTagsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTagsListError = SiteTagsListErrors[keyof SiteTagsListErrors];
@@ -37803,14 +36261,9 @@ export type SiteTagsDeleteData = {
 
 export type SiteTagsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTagsDeleteError = SiteTagsDeleteErrors[keyof SiteTagsDeleteErrors];
@@ -37839,14 +36292,9 @@ export type SiteTelegramBroadcastsCreateData = {
 
 export type SiteTelegramBroadcastsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTelegramBroadcastsCreateError = SiteTelegramBroadcastsCreateErrors[keyof SiteTelegramBroadcastsCreateErrors];
@@ -37879,14 +36327,9 @@ export type SiteTelegramBroadcastsGetData = {
 
 export type SiteTelegramBroadcastsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTelegramBroadcastsGetError = SiteTelegramBroadcastsGetErrors[keyof SiteTelegramBroadcastsGetErrors];
@@ -37919,14 +36362,9 @@ export type SiteTelegramBroadcastsUpdateData = {
 
 export type SiteTelegramBroadcastsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTelegramBroadcastsUpdateError = SiteTelegramBroadcastsUpdateErrors[keyof SiteTelegramBroadcastsUpdateErrors];
@@ -37951,14 +36389,9 @@ export type SiteTelegramPreviewRenderData = {
 
 export type SiteTelegramPreviewRenderErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTelegramPreviewRenderError = SiteTelegramPreviewRenderErrors[keyof SiteTelegramPreviewRenderErrors];
@@ -38004,14 +36437,9 @@ export type SiteTemplatesListData = {
 
 export type SiteTemplatesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTemplatesListError = SiteTemplatesListErrors[keyof SiteTemplatesListErrors];
@@ -38061,14 +36489,9 @@ export type SiteTemplatesCreateData = {
 
 export type SiteTemplatesCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTemplatesCreateError = SiteTemplatesCreateErrors[keyof SiteTemplatesCreateErrors];
@@ -38101,14 +36524,9 @@ export type SiteTemplatesDeleteData = {
 
 export type SiteTemplatesDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTemplatesDeleteError = SiteTemplatesDeleteErrors[keyof SiteTemplatesDeleteErrors];
@@ -38141,14 +36559,9 @@ export type SiteTemplatesGetData = {
 
 export type SiteTemplatesGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTemplatesGetError = SiteTemplatesGetErrors[keyof SiteTemplatesGetErrors];
@@ -38181,14 +36594,9 @@ export type SiteTemplatesUpdateData = {
 
 export type SiteTemplatesUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTemplatesUpdateError = SiteTemplatesUpdateErrors[keyof SiteTemplatesUpdateErrors];
@@ -38217,14 +36625,9 @@ export type SiteTokensListData = {
 
 export type SiteTokensListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTokensListError = SiteTokensListErrors[keyof SiteTokensListErrors];
@@ -38253,14 +36656,9 @@ export type SiteTokensCreateData = {
 
 export type SiteTokensCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTokensCreateError = SiteTokensCreateErrors[keyof SiteTokensCreateErrors];
@@ -38293,14 +36691,9 @@ export type SiteTokensDeleteData = {
 
 export type SiteTokensDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTokensDeleteError = SiteTokensDeleteErrors[keyof SiteTokensDeleteErrors];
@@ -38333,14 +36726,9 @@ export type SiteTokensUpdateData = {
 
 export type SiteTokensUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTokensUpdateError = SiteTokensUpdateErrors[keyof SiteTokensUpdateErrors];
@@ -38386,14 +36774,9 @@ export type SiteTopicsListData = {
 
 export type SiteTopicsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTopicsListError = SiteTopicsListErrors[keyof SiteTopicsListErrors];
@@ -38443,14 +36826,9 @@ export type SiteTopicsCreateData = {
 
 export type SiteTopicsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTopicsCreateError = SiteTopicsCreateErrors[keyof SiteTopicsCreateErrors];
@@ -38483,14 +36861,9 @@ export type SiteTopicsGetData = {
 
 export type SiteTopicsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTopicsGetError = SiteTopicsGetErrors[keyof SiteTopicsGetErrors];
@@ -38523,14 +36896,9 @@ export type SiteTopicsUpdateData = {
 
 export type SiteTopicsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTopicsUpdateError = SiteTopicsUpdateErrors[keyof SiteTopicsUpdateErrors];
@@ -38563,14 +36931,9 @@ export type SiteTopicsArchiveData = {
 
 export type SiteTopicsArchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTopicsArchiveError = SiteTopicsArchiveErrors[keyof SiteTopicsArchiveErrors];
@@ -38603,14 +36966,9 @@ export type SiteTopicsUnarchiveData = {
 
 export type SiteTopicsUnarchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTopicsUnarchiveError = SiteTopicsUnarchiveErrors[keyof SiteTopicsUnarchiveErrors];
@@ -38635,14 +36993,9 @@ export type SiteWorkspacesGetTrackerConsentData = {
 
 export type SiteWorkspacesGetTrackerConsentErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesGetTrackerConsentError = SiteWorkspacesGetTrackerConsentErrors[keyof SiteWorkspacesGetTrackerConsentErrors];
@@ -38667,14 +37020,9 @@ export type SiteWorkspacesSetTrackerConsentData = {
 
 export type SiteWorkspacesSetTrackerConsentErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWorkspacesSetTrackerConsentError = SiteWorkspacesSetTrackerConsentErrors[keyof SiteWorkspacesSetTrackerConsentErrors];
@@ -38699,14 +37047,9 @@ export type SiteTrackingDomainsListData = {
 
 export type SiteTrackingDomainsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTrackingDomainsListError = SiteTrackingDomainsListErrors[keyof SiteTrackingDomainsListErrors];
@@ -38731,14 +37074,9 @@ export type SiteTrackingDomainsSetData = {
 
 export type SiteTrackingDomainsSetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTrackingDomainsSetError = SiteTrackingDomainsSetErrors[keyof SiteTrackingDomainsSetErrors];
@@ -38764,14 +37102,9 @@ export type SiteTrackingDomainsRemoveData = {
 
 export type SiteTrackingDomainsRemoveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTrackingDomainsRemoveError = SiteTrackingDomainsRemoveErrors[keyof SiteTrackingDomainsRemoveErrors];
@@ -38797,14 +37130,9 @@ export type SiteTrackingDomainsVerifyData = {
 
 export type SiteTrackingDomainsVerifyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTrackingDomainsVerifyError = SiteTrackingDomainsVerifyErrors[keyof SiteTrackingDomainsVerifyErrors];
@@ -38850,14 +37178,9 @@ export type SiteTransactionalEmailsListData = {
 
 export type SiteTransactionalEmailsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteTransactionalEmailsListError = SiteTransactionalEmailsListErrors[keyof SiteTransactionalEmailsListErrors];
@@ -38903,14 +37226,9 @@ export type SiteAutomationsCheckUnknownPathData = {
 
 export type SiteAutomationsCheckUnknownPathErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteAutomationsCheckUnknownPathError = SiteAutomationsCheckUnknownPathErrors[keyof SiteAutomationsCheckUnknownPathErrors];
@@ -38952,14 +37270,9 @@ export type SiteWebhooksListData = {
 
 export type SiteWebhooksListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWebhooksListError = SiteWebhooksListErrors[keyof SiteWebhooksListErrors];
@@ -39009,14 +37322,9 @@ export type SiteWebhooksCreateData = {
 
 export type SiteWebhooksCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWebhooksCreateError = SiteWebhooksCreateErrors[keyof SiteWebhooksCreateErrors];
@@ -39049,14 +37357,9 @@ export type SiteWebhooksDeleteData = {
 
 export type SiteWebhooksDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWebhooksDeleteError = SiteWebhooksDeleteErrors[keyof SiteWebhooksDeleteErrors];
@@ -39089,14 +37392,9 @@ export type SiteWebhooksGetData = {
 
 export type SiteWebhooksGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWebhooksGetError = SiteWebhooksGetErrors[keyof SiteWebhooksGetErrors];
@@ -39129,14 +37427,9 @@ export type SiteWebhooksUpdateData = {
 
 export type SiteWebhooksUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWebhooksUpdateError = SiteWebhooksUpdateErrors[keyof SiteWebhooksUpdateErrors];
@@ -39169,14 +37462,9 @@ export type SiteWebhooksRegenerateSecretData = {
 
 export type SiteWebhooksRegenerateSecretErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWebhooksRegenerateSecretError = SiteWebhooksRegenerateSecretErrors[keyof SiteWebhooksRegenerateSecretErrors];
@@ -39209,14 +37497,9 @@ export type SiteWebhooksTestData = {
 
 export type SiteWebhooksTestErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * An unexpected error response.
    */
-  default: ProblemDetails;
+  default: SiteError;
 };
 
 export type SiteWebhooksTestError = SiteWebhooksTestErrors[keyof SiteWebhooksTestErrors];

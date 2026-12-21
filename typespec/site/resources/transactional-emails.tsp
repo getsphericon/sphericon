@@ -80,5 +80,5 @@ namespace SiteTransactionalEmails {
     /** Only sends with one of these outcomes; every outcome when absent */
     @query(#{ explode: true })
     deliveryState?: SiteTransactionalEmailDeliveryState[],
-  ): Page<SiteTransactionalEmailResource> | Problem;
+  ): Page<SiteTransactionalEmailResource> | SiteErrorResponse;
 }

@@ -155,7 +155,7 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	request.Account = "not a tenant"
 	_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/account"}, webhookRefusalFields(problem.Errors))
+	assert.Equal(t, []string{"account"}, webhookRefusalFields(problem.Fields))
 	request.Account = "main"
 	request.ProviderID = refused.ProviderID
 	_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
@@ -211,10 +211,10 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 		"$schema":"https://json-schema.org/draft/2020-12/schema",
 		"type":"object","additionalProperties":false,"x-identity":["apiKey"],"required":["apiKey","apiSecret","region"],
 		"properties":{
-			"apiKey":{"type":"string","writeOnly":true,"minLength":1,"default":"private-default"},
-			"apiSecret":{"type":"string","writeOnly":true,"minLength":1,"pattern":"^[a-z-]+$"},
+			"apiKey":"type":"string","writeOnly":true,"minLength":1,"default":"private-default",
+			"apiSecret":"type":"string","writeOnly":true,"minLength":1,"pattern":"^[a-z-]+$",
 			"region":{"type":"string","oneOf":[{"const":"eu","title":"Europe"},{"const":"us","title":"United States"}]},
-			"optional":{"type":"string","maxLength":0,"default":""},
+			"optional":"type":"string","maxLength":0,"default":"",
 			"alias":{"type":"string","maxLength":1,"examples":["😀"]}
 		}
 	}`
@@ -243,20 +243,20 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	}
 	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/authorization/region"}, webhookRefusalFields(refusal.Errors))
-	assert.NotContains(t, refusal.Detail.Value, "other")
+	assert.Equal(t, []string{"authorization.region"}, webhookRefusalFields(refusal.Fields))
+	assert.NotContains(t, testhelper.SiteMessage(refusal), "other")
 
 	input.Authorization["region"] = "eu"
 	input.Authorization["apiSecret"] = "Bad Secret 1"
 	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
 	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/authorization/apiSecret"}, webhookRefusalFields(refusal.Errors))
+	assert.Equal(t, []string{"authorization.apiSecret"}, webhookRefusalFields(refusal.Fields))
 	input.Authorization["apiSecret"] = "fixture-secret"
 
 	input.Authorization["optional"] = "nonempty"
 	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
 	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/authorization/optional"}, webhookRefusalFields(refusal.Errors))
+	assert.Equal(t, []string{"authorization.optional"}, webhookRefusalFields(refusal.Fields))
 	input.Authorization["optional"] = ""
 	input.Authorization["alias"] = "😀"
 
@@ -281,8 +281,8 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 		"type":"object","additionalProperties":false,"x-identity":["apiKey"],"required":["apiKey","apiSecret"],
 		"not":{"required":["apiKey"],"properties":{"apiKey":{"const":"reserved"}}},
 		"properties":{
-			"apiKey":{"type":"string","writeOnly":true},
-			"apiSecret":{"type":"string","writeOnly":true},
+			"apiKey":"type":"string","writeOnly":true,
+			"apiSecret":"type":"string","writeOnly":true,
 			"contact":{"type":"string","title":"Contact email","format":"email"}
 		}
 	}`
@@ -297,13 +297,13 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 	// A rule of the whole schema that names no property refuses the settings as a whole.
 	_, err := create(siteapi.ConnectionSettings{"apiKey": "reserved", "apiSecret": "fixture-secret"})
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/authorization"}, webhookRefusalFields(refusal.Errors))
+	assert.Equal(t, []string{"authorization"}, webhookRefusalFields(refusal.Fields))
 	// The server asserts `format`, as the console does, and words the field by its title.
 	_, err = create(siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "not-an-address"})
 	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/authorization/contact"}, webhookRefusalFields(refusal.Errors))
-	assert.Equal(t, []string{"Contact email must be a valid email"}, testhelper.FieldDetails(refusal.Errors)["/authorization/contact"])
-	assert.NotContains(t, refusal.Detail.Value, "not-an-address")
+	assert.Equal(t, []string{"authorization.contact"}, webhookRefusalFields(refusal.Fields))
+	assert.Equal(t, "Contact email must be a valid email", map[string]string(refusal.Fields)["authorization.contact"])
+	assert.NotContains(t, testhelper.SiteMessage(refusal), "not-an-address")
 	// test writes: settings the schema takes.
 	_, err = create(siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "ops@example.com"})
 	require.NoError(t, err)

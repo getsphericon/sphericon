@@ -90,7 +90,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 	t.Run("a refused value comes back at its field path", func(t *testing.T) {
 		_, err := create(siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "", "extra": "x"})
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.ElementsMatch(t, []string{"/sender/config/values/from", "/sender/config/values/extra"}, webhookRefusalFields(problem.Errors))
+		assert.ElementsMatch(t, []string{"sender.config.values.from", "sender.config.values.extra"}, webhookRefusalFields(problem.Fields))
 	})
 
 	t.Run("a sender cannot move to another Channel", func(t *testing.T) {

@@ -46,13 +46,13 @@ namespace SiteAudit {
   @requiresPermissions(#[Permission.auditRead])
   op list(@path workspaceId: EntityId, ...AuditFilter, ...CursorQuery):
     | AuditEntryList
-    | Problem;
+    | SiteErrorResponse;
 
   /** The actors, actions and target types that occur in the Audit log, for its filter (Enterprise; owner and admin only) */
   @get
   @route("/facets")
   @requiresPermissions(#[Permission.auditRead])
-  op facets(@path workspaceId: EntityId): SiteAuditFacets | Problem;
+  op facets(@path workspaceId: EntityId): SiteAuditFacets | SiteErrorResponse;
 
   /** Export the Audit log as CSV, newest first, narrowed by the same filter as the list (Enterprise; owner and admin only) */
   @get
@@ -64,13 +64,15 @@ namespace SiteAudit {
         @header contentDisposition: string;
         @body body: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Read the Audit log retention window (Enterprise; owner and admin only) */
   @get
   @route("/retention")
   @requiresPermissions(#[Permission.auditConfigure])
-  op getRetention(@path workspaceId: EntityId): SiteAuditRetention | Problem;
+  op getRetention(@path workspaceId: EntityId):
+    | SiteAuditRetention
+    | SiteErrorResponse;
 
   /** Set or clear the Audit log retention window; recorded as an Audit entry (Enterprise; owner and admin only) */
   @put
@@ -79,5 +81,5 @@ namespace SiteAudit {
   op setRetention(
     @path workspaceId: EntityId,
     @body body: SiteAuditRetentionInput,
-  ): SiteAuditRetention | Problem;
+  ): SiteAuditRetention | SiteErrorResponse;
 }

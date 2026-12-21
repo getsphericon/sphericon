@@ -57,7 +57,7 @@ namespace SiteIdentities {
         @statusCode statusCode: 200;
         @body body: SiteLinkedIdentities;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Start linking another Sign-in provider account to the authenticated User, proving the
    * password (or a fresh provider login or Passkey check) as adding a Passkey does. Works like
@@ -80,7 +80,7 @@ namespace SiteIdentities {
 
         @body body: SiteIdentityLinkStarted;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Unlink an identity. 409 when it would leave the User no way to sign in (no password
    * and no other identity). Every other session ends; the acting one continues under the
@@ -94,5 +94,5 @@ namespace SiteIdentities {
         /** The acting session reissued under the new session epoch */
         @header("Set-Cookie") setCookie: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 }

@@ -1,5 +1,7 @@
 import { HttpResponse } from 'msw'
 
+import { zSiteErrorCode } from '../generated/site/zod.gen.ts'
+
 // The error catalog's generic code of a status, as the backend answers when a refusal names none.
 const STATUS_CODES: Record<number, string> = {
   400: 'invalid_request',
@@ -16,7 +18,7 @@ const STATUS_CODES: Record<number, string> = {
 
 // fieldProblems is a problem's `errors` list from the messages by the form's field name
 // (`entries[1].name`), as the backend answers: a JSON Pointer to each field, a code and the detail.
-export function fieldProblems(byField: Record<string, string[]>) {
+function fieldProblems(byField: Record<string, string[]>) {
   return Object.entries(byField).flatMap(([name, details]) =>
     details.map((detail) => ({
       pointer: pointerOf(name),
@@ -26,14 +28,14 @@ export function fieldProblems(byField: Record<string, string[]>) {
   )
 }
 
-// refusedWith is a write the server refuses at the fields named, as the generated client rejects:
-// with the problem body itself. A form's submit validator hands it to `refusedBy`.
+export function siteFields(byField: Record<string, readonly string[]>) {
+  return Object.fromEntries(
+    Object.entries(byField).map(([name, details]) => [name, details.join('\n')]),
+  )
+}
+
 export async function refusedWith(byField: Record<string, string[]>): Promise<never> {
-  return await Promise.reject({
-    code: 'invalid_request',
-    status: 400,
-    errors: fieldProblems(byField),
-  })
+  return await Promise.reject({ status: 400, fields: siteFields(byField) })
 }
 
 function pointerOf(name: string) {
@@ -48,7 +50,7 @@ function pointerOf(name: string) {
 // the problem title, or the extra members of the problem document (detail, retryAfter, ...); an
 // `errors` given as messages by field name is listed as the backend lists them. The status member
 // is always set.
-export function problem(status: number, fields: string | Record<string, unknown> = 'Boom') {
+export function staffProblem(status: number, fields: string | Record<string, unknown> = 'Boom') {
   const members: Record<string, unknown> =
     typeof fields === 'string' ? { title: fields } : { ...fields }
   const errors = members.errors
@@ -60,5 +62,33 @@ export function problem(status: number, fields: string | Record<string, unknown>
   return HttpResponse.json(
     { code: STATUS_CODES[status] ?? 'invalid_request', ...members, status },
     { status, headers: { 'content-type': 'application/problem+json' } },
+  )
+}
+
+// Site fixtures send only the validation result and use the HTTP response for status.
+export function problem(status: number, content: string | Record<string, unknown> = 'Boom') {
+  if (typeof content === 'string') {
+    return HttpResponse.json({ fields: {}, form: content }, { status })
+  }
+  const { detail, title, errors, code, fields, ...rest } = content
+  const form = detail ?? title
+  const parsedCode = zSiteErrorCode.safeParse(code)
+  const messages =
+    typeof errors === 'object' && errors !== null
+      ? siteFields(
+          Object.fromEntries(
+            Object.entries(errors).map(([name, message]) => [name, [message].flat()]),
+          ),
+        )
+      : {}
+
+  return HttpResponse.json(
+    {
+      ...rest,
+      fields: fields ?? messages,
+      ...(form === undefined ? {} : { form }),
+      ...(parsedCode.success ? { code: parsedCode.data } : {}),
+    },
+    { status },
   )
 }

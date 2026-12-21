@@ -364,9 +364,9 @@ func TestSiteBrandKitRefusesAnInvalidFooterOnItsOwnField(t *testing.T) {
 	_, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	require.NotEmpty(t, problem.Errors)
-	for _, f := range problem.Errors {
-		assert.Truef(t, strings.HasPrefix(f.Pointer, "/footer"), "refused under %q, not a message's doc", f.Pointer)
+	require.NotEmpty(t, problem.Fields)
+	for field := range problem.Fields {
+		assert.Truef(t, strings.HasPrefix(field, "footer"), "refused under %q, not a message's doc", field)
 	}
 }
 

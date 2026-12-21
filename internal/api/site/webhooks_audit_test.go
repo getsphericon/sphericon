@@ -36,6 +36,6 @@ func TestWebhookEndpointSelectsAuditEntryOnlyUnderLicense(t *testing.T) {
 		&siteapi.TestWebhookInput{EventType: testhelper.SiteOperationalWebhook("audit.entry")},
 		siteapi.SiteWebhooksTestParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)})
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	fields := webhookRefusalFields(refusal.Errors)
-	require.Equal(t, []string{"/eventType"}, fields)
+	fields := webhookRefusalFields(refusal.Fields)
+	require.Equal(t, []string{"eventType"}, fields)
 }

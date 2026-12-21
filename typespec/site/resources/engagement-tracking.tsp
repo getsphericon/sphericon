@@ -30,7 +30,7 @@ namespace SiteEngagementTrackingGrants {
     @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: SiteRecordEngagementTrackingInput,
-  ): EngagementTrackingObservationResult | Problem;
+  ): EngagementTrackingObservationResult | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals")
@@ -47,5 +47,5 @@ namespace SiteEngagementTrackingRefusals {
     @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: SiteRecordEngagementTrackingInput,
-  ): EngagementTrackingObservationResult | Problem;
+  ): EngagementTrackingObservationResult | SiteErrorResponse;
 }

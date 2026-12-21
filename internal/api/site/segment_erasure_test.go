@@ -422,7 +422,7 @@ func TestSegmentErasureKeepsItsPinnedVersionWhenTheSegmentIsEdited(t *testing.T)
 		WorkspaceID: erasureParams.WorkspaceID, TagID: idStr(fixtures.TagInitechID),
 	})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegmentErasure: {fixtures.SegmentErasureInitechName}}, usedBy(refused))
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindSegmentErasure: {fixtures.SegmentErasureInitechName}}, usedBy(refused))
 
 	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
 	finished, err := owner.SiteSegmentErasurePreviewsGet(ctx, siteapi.SiteSegmentErasurePreviewsGetParams(erasureParams))

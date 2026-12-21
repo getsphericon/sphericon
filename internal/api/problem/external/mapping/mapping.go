@@ -1,3 +1,4 @@
+// Package mapping converts refusal details to the external API contract.
 package mapping
 
 import (
@@ -10,6 +11,8 @@ import (
 
 func entityID(key int64) externalapi.EntityId { return convert.ID[externalapi.EntityId](key) }
 
+// Converter maps classified refusal details to external API DTOs.
+//
 // goverter:converter
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic

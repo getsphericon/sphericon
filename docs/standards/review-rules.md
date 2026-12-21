@@ -76,7 +76,8 @@ or `AGENTS.md`.
    surface, query and header parameters, field and operation docs, the telemetry report schema, the
    Service credential scopes, the scopes an external operation requires, the Permissions a `/site`
    operation requires and the Permission each grantable scope needs (ADR 0061). (The persistence
-   shape is the ent schema, not TypeSpec.)
+   shape is the ent schema, not TypeSpec.) The console’s independent error enums stay under the
+   Site contract (ADR 0332).
 7. **A state is stored as the shape its history needs.** Decided per field from the facts:
    1. If anyone needs to know when, why or by whom it changed, store the moment as `<x>_at` (plus a
       reason or actor column); a boolean cannot hold that.

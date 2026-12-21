@@ -49,7 +49,7 @@ func TestSiteConnectionCreatesWithItsFirstSender(t *testing.T) {
 	t.Run("a refused authorization is reported at its field and saves nothing", func(t *testing.T) {
 		_, err := owner.SiteConnectionsCreate(ctx, input(siteapi.ConnectionSettings{}, firstSender(siteapi.SiteSenderValues{"from": "hello@example.com"})), params)
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization/apiKey")
+		assert.Contains(t, map[string]string(problem.Fields), "authorization.apiKey")
 		accounts, senders := counts()
 		assert.Equal(t, accountsBefore, accounts)
 		assert.Equal(t, sendersBefore, senders)
@@ -58,7 +58,7 @@ func TestSiteConnectionCreatesWithItsFirstSender(t *testing.T) {
 	t.Run("a refused sender is reported under the sender and takes the account with it", func(t *testing.T) {
 		_, err := owner.SiteConnectionsCreate(ctx, input(siteapi.ConnectionSettings{"apiKey": "fixture-key"}, firstSender(siteapi.SiteSenderValues{"from": ""})), params)
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/sender/config/values/from")
+		assert.Contains(t, map[string]string(problem.Fields), "sender.config.values.from")
 		accounts, senders := counts()
 		assert.Equal(t, accountsBefore, accounts, "no half-saved account")
 		assert.Equal(t, sendersBefore, senders)
@@ -88,7 +88,7 @@ func TestSiteConnectionCreatesWithItsFirstSender(t *testing.T) {
 	t.Run("an account of a sending Provider with no sender is refused at the sender", func(t *testing.T) {
 		_, err := owner.SiteConnectionsCreate(ctx, input(siteapi.ConnectionSettings{"apiKey": "fixture-key"}, siteapi.OptFirstSenderInput{}), params)
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/sender")
+		assert.Contains(t, map[string]string(problem.Fields), "sender")
 		accounts, _ := counts()
 		assert.Equal(t, accountsBefore+1, accounts, "only the account of the earlier subtest is there")
 	})
@@ -108,7 +108,7 @@ func TestSiteConnectionPreviewSenderOptionsStoresNothing(t *testing.T) {
 		ProviderID: testhelper.FixtureSendingProviderID, Authorization: siteapi.ConnectionSettings{}, Lookup: siteapi.ConnectionOptionsInput{},
 	}, siteapi.SiteConnectionsPreviewSenderOptionsParams{WorkspaceID: workspace})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization/apiKey", "the access is checked as a save would")
+	assert.Contains(t, map[string]string(problem.Fields), "authorization.apiKey", "the access is checked as a save would")
 
 	after, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: workspace})
 	require.NoError(t, err)
@@ -157,7 +157,7 @@ func TestSiteAccountOfAOneSenderProviderTakesNoSecondSender(t *testing.T) {
 		)},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/connectionId")
+	assert.Contains(t, map[string]string(problem.Fields), "config.connectionId")
 	assert.Equal(t, 1, sendersOf(), "the refusal saves nothing")
 }
 

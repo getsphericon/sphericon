@@ -65,7 +65,7 @@ func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
 			]}
 		]}}}
 	]}`
-	const path = "/condition/entries/0/test/filter/entries/0/entries/0/test"
+	const path = "condition.entries[0].test.filter.entries[0].entries[0].test"
 	var nested map[string]any
 	require.NoError(t, json.Unmarshal([]byte(invalid), &nested))
 	corrupt := testhelper.EditBody(func(body map[string]any) { body["condition"] = nested })
@@ -74,13 +74,13 @@ func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
 	update := ruleEdit(t, site, created.ID)
 	_, err = badSite.SiteRulesUpdate(ctx, &update, siteapi.SiteRulesUpdateParams{WorkspaceID: ws, RuleID: created.ID})
 	siteProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(siteProblem.Errors), path)
+	assert.Contains(t, map[string]string(siteProblem.Fields), path)
 	// test writes: the external update also refuses the nested list without overwriting the draft.
 	_, err = badExternal.RulesUpdate(ctx, patch, externalapi.RulesUpdateParams{
 		RuleID: id, IfMatch: testhelper.ETag(int64(updated.Response.Revision)),
 	})
 	externalProblem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(externalProblem.Errors), path)
+	assert.Contains(t, testhelper.FieldDetails(externalProblem.Errors), testhelper.FieldPointer(path))
 
 	saved, err := site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: ws, RuleID: created.ID})
 	require.NoError(t, err)

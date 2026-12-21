@@ -12,7 +12,7 @@ import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enter
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { page } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
+import { staffProblem as problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { signedInStaff } from '../test/staffSession.ts'

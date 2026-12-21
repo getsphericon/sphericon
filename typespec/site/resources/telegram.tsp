@@ -31,7 +31,7 @@ namespace SiteTelegram {
   @requiresPermissions(#[])
   op listBindings(@path workspaceId: EntityId, @path contactId: EntityId):
     | SiteBindingResource[]
-    | Problem;
+    | SiteErrorResponse;
 
   /** Issue a Telegram start link for a contact. Each call issues a new link. */
   @route("/contacts/{contactId}/telegram-start-links")
@@ -41,5 +41,5 @@ namespace SiteTelegram {
     @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: IssueTelegramStartLinkInput,
-  ): TelegramStartLinkResource | Problem;
+  ): TelegramStartLinkResource | SiteErrorResponse;
 }

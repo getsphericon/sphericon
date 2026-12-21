@@ -106,7 +106,7 @@ interface SiteSegments
   preview(
     ...ResourceCollectionParameters<SiteSegmentResource>,
     @body body: SitePreviewSegmentInput,
-  ): SitePreviewSegmentResult | Problem;
+  ): SitePreviewSegmentResult | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/segments/{segmentId}/contacts")
@@ -127,7 +127,7 @@ namespace SiteSegmentContacts {
 
     /** Contact name or email contains this text, ignoring case. */
     @query search?: string,
-  ): SiteSegmentContactList | Problem;
+  ): SiteSegmentContactList | SiteErrorResponse;
 }
 
 /** A page of the contacts a segment matches */
@@ -173,7 +173,7 @@ namespace SiteSegmentErasurePreviews {
   @requiresPermissions(#[Permission.contactsErase])
   op get(@path workspaceId: EntityId, @path segmentId: EntityId):
     | SiteSegmentErasure
-    | Problem;
+    | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/segments/{segmentId}/erasures")
@@ -189,7 +189,7 @@ namespace SiteSegmentErasures {
     @path workspaceId: EntityId,
     @path segmentId: EntityId,
     @body body: SiteStartSegmentErasureInput,
-  ): SiteSegmentErasure | Problem;
+  ): SiteSegmentErasure | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/segment-erasures/{erasureId}")
@@ -200,7 +200,7 @@ namespace SiteSegmentErasureJobs {
   @requiresPermissions(#[Permission.contactsErase])
   op get(@path workspaceId: EntityId, @path erasureId: EntityId):
     | SiteSegmentErasureJob
-    | Problem;
+    | SiteErrorResponse;
 
   /** Stop this Erasure after its admitted batch. Repeated requests return the same job outcome. */
   @post
@@ -208,7 +208,7 @@ namespace SiteSegmentErasureJobs {
   @requiresPermissions(#[Permission.contactsErase])
   op stop(@path workspaceId: EntityId, @path erasureId: EntityId):
     | SiteSegmentErasureJob
-    | Problem;
+    | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/segments/{segmentId}/versions")
@@ -221,7 +221,7 @@ namespace SiteSegmentVersions {
     @path workspaceId: EntityId,
     @path segmentId: EntityId,
     ...PageQuery,
-  ): Page<SegmentVersionResource> | Problem;
+  ): Page<SegmentVersionResource> | SiteErrorResponse;
 
   /** Read one version of a segment by its number */
   @get
@@ -233,7 +233,7 @@ namespace SiteSegmentVersions {
 
     /** The version's number within the segment */
     @path number: VersionNumber,
-  ): SegmentVersionResource | Problem;
+  ): SegmentVersionResource | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/segments/{segmentId}/uses")
@@ -244,5 +244,5 @@ namespace SiteSegmentUses {
   @requiresPermissions(#[])
   op list(@path workspaceId: EntityId, @path segmentId: EntityId):
     | SegmentUseList
-    | Problem;
+    | SiteErrorResponse;
 }

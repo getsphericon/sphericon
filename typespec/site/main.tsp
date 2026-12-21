@@ -13,11 +13,10 @@ import "../common/money.tsp";
 import "../common/pagination.tsp";
 import "../common/sort.tsp";
 import "../common/errors.tsp";
-// scopes.tsp before crud.tsp: the external CRUD templates constrain their scope parameters to
-// ApiTokenScope, and a scope enum first checked through them loses its doc and extensions.
+import "./errors.tsp";
 import "../common/scopes.tsp";
 import "./scopes.tsp";
-import "../common/crud.tsp";
+import "./crud.tsp";
 import "../common/contact-export.tsp";
 import "../common/lint.tsp";
 import "../common/broadcasts.tsp";
@@ -135,6 +134,6 @@ using TypeSpec.Http;
 @info(#{ version: "1.0.0" })
 @server("http://localhost:3000", "Local development site API")
 @useAuth(ApiKeyAuth<ApiKeyLocation.cookie, "JWT">)
-@everyOperationDeclares("workspacePermissions", "problem")
+@everyOperationDeclares("workspacePermissions", "siteError")
 @closedRequestBodies
 namespace Sphericon;

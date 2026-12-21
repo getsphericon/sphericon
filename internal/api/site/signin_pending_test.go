@@ -150,8 +150,7 @@ func TestASubmitWithoutTheRequiredAcceptanceIsRefusedAndCanBeCorrected(t *testin
 		} `json:"errors"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(refused.Body), &problem))
-	assert.Equal(t, "/signupItems/1/accepted", lo.FirstOrEmpty(problem.Errors).Pointer)
-	assert.Equal(t, "accept the Terms of service to sign up", lo.FirstOrEmpty(problem.Errors).Detail)
+	assert.Equal(t, "accept the Terms of service to sign up", problem.Fields["signupItems[1].accepted"])
 	exists := userExists(t, env, newcomer.Email)
 	assert.False(t, exists)
 	status := meStatus(t, b)

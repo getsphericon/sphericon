@@ -53,7 +53,7 @@ namespace SiteCustomFields {
   @requiresPermissions(#[])
   op list(...ResourceCollectionParameters<SiteCustomFieldResource>):
     | Page<SiteCustomFieldResource>
-    | Problem;
+    | SiteErrorResponse;
 
   /** Get one custom field definition: what its editor opens with and reloads */
   @readsResource(SiteCustomFieldResource)
@@ -62,7 +62,7 @@ namespace SiteCustomFields {
   @requiresPermissions(#[])
   op get(...ResourceParameters<SiteCustomFieldResource>):
     | SiteCustomFieldResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them). Owners and admins only. */
   @updatesResource(SiteCustomFieldResource)
@@ -72,7 +72,7 @@ namespace SiteCustomFields {
   op update(
     ...ResourceParameters<SiteCustomFieldResource>,
     @body body: SiteUpdateCustomFieldInput,
-  ): SiteCustomFieldResource | Problem;
+  ): SiteCustomFieldResource | SiteErrorResponse;
 
   /** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
   @action("unread-count")
@@ -84,5 +84,5 @@ namespace SiteCustomFields {
 
     /** The candidate type */
     @query type: CustomFieldType,
-  ): CustomFieldUnreadCount | Problem;
+  ): CustomFieldUnreadCount | SiteErrorResponse;
 }

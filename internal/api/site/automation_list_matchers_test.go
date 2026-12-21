@@ -37,7 +37,7 @@ func TestSiteAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.T) {
 		GoalEvent: siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher("order.paid", filter)),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/goalEvent/filter/entries/1/entries/0/test/filter/entries/0/entries/0/test")
+	assert.Contains(t, map[string]string(refused.Fields), "goalEvent.filter.entries[1].entries[0].test.filter.entries[0].entries[0].test")
 
 	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 

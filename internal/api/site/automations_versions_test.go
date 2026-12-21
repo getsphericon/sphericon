@@ -85,5 +85,5 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 
 	_, err = c.SiteAutomationsRevert(ctx, siteapi.SiteAutomationsRevertParams{WorkspaceID: workspaceID, AutomationID: id})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, "no unpublished changes to revert", refused.Detail.Or(""))
+	assert.Equal(t, "no unpublished changes to revert", testhelper.SiteMessage(refused))
 }

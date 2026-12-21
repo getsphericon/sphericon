@@ -5470,6 +5470,42 @@ export const zSiteEngagementTrackingDefaultResource = z.object({
 });
 
 /**
+ * A distinction a console workflow needs in addition to the HTTP status and message.
+ */
+export const zSiteErrorCode = z.enum([
+  'invalid_reference',
+  'second_factor_required',
+  'email_verification_required',
+  'migrations_pending',
+  'postal_address_required',
+  'consent_statement_required',
+  'local_time_passed',
+  'unverified_from'
+]);
+
+export const zSiteErrorUsedByKind = z.enum([
+  'broadcast',
+  'automation',
+  'segment',
+  'segmentErasure',
+  'rule',
+  'enrollment',
+  'onsiteForm'
+]);
+
+export const zSiteErrorUsedBy = z.object({
+  kind: zSiteErrorUsedByKind,
+  id: zEntityId,
+  name: z.string(),
+  count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
+});
+
+export const zSiteErrorWorkspace = z.object({
+  id: zEntityId,
+  name: z.string()
+});
+
+/**
  * Distinct event actions seen in a workspace (for segment/filter pickers)
  */
 export const zSiteEventActionsResult = z.object({
@@ -10109,6 +10145,19 @@ export const zSiteEmailTemplateResource = z.object({
 });
 
 /**
+ * The console's validation result. The HTTP response supplies the status.
+ */
+export const zSiteError = z.object({
+  fields: z.record(z.string(), z.string()),
+  form: z.string().exactOptional(),
+  code: zSiteErrorCode.exactOptional(),
+  retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  nextRequestAt: zTimestamp.exactOptional(),
+  usedBy: z.array(zSiteErrorUsedBy).exactOptional(),
+  workspaces: z.array(zSiteErrorWorkspace).exactOptional()
+});
+
+/**
  * One Key of an input: safe metadata only, never the secret.
  */
 export const zSiteEventSourceKeyResource = z.object({
@@ -11390,6 +11439,18 @@ export const zProblemDetails = z.object({
   usedBy: z.array(zUsedBy).exactOptional(),
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional(),
   servedVersions: z.array(zApiVersion).exactOptional()
+});
+
+/**
+ * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+ * status is the response's and the body's `status`, and `code` tells apart the answers a client
+ * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+ */
+export const zProblem = z.object({
+  body: zProblemDetails
 });
 
 /**
@@ -14989,14 +15050,9 @@ export const zSiteAuthSignInProviderAuthorizationGetQuery = z.object({
 });
 
 /**
- * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
- * status is the response's and the body's `status`, and `code` tells apart the answers a client
- * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
- * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
- * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+ * An unexpected error response.
  */
-export const zSiteAuthSignInProviderAuthorizationGetResponse = zProblemDetails;
+export const zSiteAuthSignInProviderAuthorizationGetResponse = zSiteError;
 
 export const zSiteAuthSignInProviderCallbackPath = z.object({
   provider: z.string()
@@ -15009,14 +15065,9 @@ export const zSiteAuthSignInProviderCallbackQuery = z.object({
 });
 
 /**
- * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
- * status is the response's and the body's `status`, and `code` tells apart the answers a client
- * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
- * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
- * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+ * An unexpected error response.
  */
-export const zSiteAuthSignInProviderCallbackResponse = zProblemDetails;
+export const zSiteAuthSignInProviderCallbackResponse = zSiteError;
 
 /**
  * The request has succeeded.

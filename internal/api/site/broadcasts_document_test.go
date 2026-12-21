@@ -122,8 +122,8 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/doc/0/props/level")
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/doc/1/props/url")
+	assert.Contains(t, map[string]string(refused.Fields), "content.doc[0].props.level")
+	assert.Contains(t, map[string]string(refused.Fields), "content.doc[1].props.url")
 	assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("Bad")).IDsX(ctx), "nothing is stored")
 
 	teal := springStyle
@@ -133,14 +133,14 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 		in.Content.Doc = testhelper.SiteBlocks(t, `[{"type":"table"}]`)
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: idStr(fixtures.BroadcastDraftID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/doc/0/type")
+	assert.Contains(t, map[string]string(refused.Fields), "content.doc[0].type")
 	// A style is held to the contract's rules, as the Brand kit's.
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Renamed"
 		in.Content.Style = siteapi.MessageStyleInput(teal)
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: idStr(fixtures.BroadcastDraftID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/style/accentColor")
+	assert.Contains(t, map[string]string(refused.Fields), "content.style.accentColor")
 	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, draft.Name, after.Name, "nothing is stored")
 	assert.Equal(t, draft.Body, after.Body)

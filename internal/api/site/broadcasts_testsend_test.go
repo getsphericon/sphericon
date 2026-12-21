@@ -77,7 +77,7 @@ func TestSiteTestSendWithoutVerifiedDomainRefusesAnyOtherRecipient(t *testing.T)
 	_, err := testSendAsJane(env, c, "stranger@example.com")
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, "your own address")
+	assert.Contains(t, testhelper.SiteMessage(refused), "your own address")
 	assert.Empty(t, env.SystemMail.Messages())
 	assert.Empty(t, env.CustomerMail.Messages())
 }
@@ -105,11 +105,11 @@ func TestSiteTestSendFromTheSystemSenderIsCappedPerUserPerHour(t *testing.T) {
 
 	limited := testSendOverHTTP(t, env, fixtures.OwnerJaneEmail, fixtures.OwnerJaneEmail)
 	require.Equal(t, http.StatusTooManyRequests, limited.Code, "the sixth Test send in an hour is refused")
-	var problem siteapi.ProblemDetails
+	var problem siteapi.SiteError
 	require.NoError(t, problem.UnmarshalJSON(limited.Body.Bytes()))
+	assert.NotEmpty(t, problem.Form.Value)
 	retryAfter, err := strconv.Atoi(limited.Header().Get("Retry-After"))
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.NewOptInt32(http.StatusTooManyRequests), problem.Status)
 	policies := testhelper.RateLimitItems(t, limited.Header(), "RateLimit-Policy")
 	assert.Equal(t, map[string]map[string]int{"test-send": {"q": throttle.TestSendPerUserHour}}, policies)
 	assert.Positive(t, retryAfter)
@@ -135,9 +135,9 @@ func TestSiteTestSendFromTheSystemSenderIsCappedPerWorkspacePerDay(t *testing.T)
 	// Another User, with a budget of her own, is the Workspace's twenty-first.
 	limited := testSendOverHTTP(t, env, fixtures.MemberMaryEmail, fixtures.MemberMaryEmail)
 	require.Equal(t, http.StatusTooManyRequests, limited.Code)
-	var problem siteapi.ProblemDetails
+	var problem siteapi.SiteError
 	require.NoError(t, problem.UnmarshalJSON(limited.Body.Bytes()))
-	assert.Equal(t, siteapi.NewOptInt32(http.StatusTooManyRequests), problem.Status)
+	assert.NotEmpty(t, problem.Form.Value)
 	policies := testhelper.RateLimitItems(t, limited.Header(), "RateLimit-Policy")
 	assert.Equal(t, map[string]map[string]int{"test-send": {"q": throttle.TestSendPerWorkspaceDay}}, policies)
 	sent := env.SystemMail.Messages()
@@ -153,7 +153,7 @@ func TestSiteTestSendFromASuspendedWorkspaceIsRefusedWithItsReason(t *testing.T)
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.TestSendFrozenID), BroadcastID: idStr(fixtures.BroadcastTestSendFrozenDraftID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, "suspended")
+	assert.Contains(t, testhelper.SiteMessage(refused), "suspended")
 	tests := lo.Filter(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) bool { return !strings.Contains(m.Subject, "suspended") })
 	assert.Empty(t, tests, "no test send went out")
 }
@@ -165,7 +165,7 @@ func TestSiteTestSendOnAnInstanceWithNoSystemSenderIsRefusedWithItsReason(t *tes
 	_, err := testSendAsJane(env, c, fixtures.OwnerJaneEmail)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, "outbound mail is not configured")
+	assert.Contains(t, testhelper.SiteMessage(refused), "outbound mail is not configured")
 }
 
 func TestSiteTestSendFromASystemSenderWithNoFromIsRefusedNotSentWithAnEmptyOne(t *testing.T) {
@@ -175,7 +175,7 @@ func TestSiteTestSendFromASystemSenderWithNoFromIsRefusedNotSentWithAnEmptyOne(t
 	_, err := testSendAsJane(env, c, fixtures.OwnerJaneEmail)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, "outbound mail is not configured")
+	assert.Contains(t, testhelper.SiteMessage(refused), "outbound mail is not configured")
 	assert.Empty(t, env.SystemMail.Messages())
 }
 

@@ -38,6 +38,7 @@ import (
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
+	"github.com/getsphericon/sphericon/internal/api/site/siteerror"
 	apistaff "github.com/getsphericon/sphericon/internal/api/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
@@ -50,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/server/spa"
 )
 
@@ -101,7 +103,14 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 		apiauth.NewSiteSecurityHandler(cfg.JWTSecret, site.Users, site.Clock, cfg.JWTVerifySecrets()...),
 		siteapi.WithPathPrefix(paths.Site),
 		siteapi.WithMiddleware(siteHandlers.Access),
-		siteapi.WithErrorHandler(problem.ErrorHandler),
+		siteapi.WithErrorHandler(siteerror.ErrorHandler),
+		siteapi.WithNotFound(func(w http.ResponseWriter, r *http.Request) {
+			siteerror.Write(r.Context(), w, response.Body(http.StatusNotFound, ""))
+		}),
+		siteapi.WithMethodNotAllowed(func(w http.ResponseWriter, r *http.Request, allowed string) {
+			w.Header().Set("Allow", allowed)
+			siteerror.Write(r.Context(), w, response.Body(http.StatusMethodNotAllowed, ""))
+		}),
 	)
 	if err != nil {
 		return nil, err
@@ -363,11 +372,11 @@ func SchemaGuard(watch PendingMigrations) func(http.Handler) http.Handler {
 				return
 			}
 			w.Header().Set("Retry-After", "5")
-			body := problem.Body(http.StatusServiceUnavailable, fmt.Sprintf(
+			failure := response.Body(http.StatusServiceUnavailable, fmt.Sprintf(
 				"The database is %d migration(s) behind this build. Run `sphericon migrate` (in development `mise run db:migrate`), then reload.",
 				pending))
-			body.Code = siteapi.ProblemCodeMigrationsPending
-			problem.Write(r.Context(), w, http.StatusServiceUnavailable, body)
+			failure.Code = validation.CodeMigrationsPending
+			writeFailure(r.Context(), w, r, failure)
 		})
 	}
 }
@@ -588,6 +597,14 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 	return func(next http.Handler) http.Handler {
 		guarded := cop.Handler(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if siteRequest(r) {
+				if err := cop.Check(r); err != nil {
+					siteerror.Write(r.Context(), w, response.Body(http.StatusForbidden, "cross-origin request denied"))
+					return
+				}
+				next.ServeHTTP(w, r)
+				return
+			}
 			if cookiePath(r.URL.Path) {
 				guarded.ServeHTTP(w, r)
 				return
@@ -622,6 +639,15 @@ func Timeouts(files Uploads, now func() time.Time) func(http.Handler) http.Handl
 		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			upload, ok := files.of(r)
+			if siteRequest(r) {
+				timeout := requestTimeout
+				if ok {
+					timeout = upload.timeout
+					extendRead(w, r, now().Add(timeout))
+				}
+				serveSiteTimeout(w, r, next, timeout)
+				return
+			}
 			if !ok {
 				standard.ServeHTTP(w, r)
 				return
@@ -629,6 +655,18 @@ func Timeouts(files Uploads, now func() time.Time) func(http.Handler) http.Handl
 			extendRead(w, r, now().Add(upload.timeout))
 			long[upload.operation].ServeHTTP(w, r)
 		})
+	}
+}
+
+// Like chi's Timeout, this asks the handler to stop on cancellation. Site's deadline answer also
+// carries the validation envelope when no response was written before the deadline.
+func serveSiteTimeout(w http.ResponseWriter, r *http.Request, next http.Handler, timeout time.Duration) {
+	ctx, cancel := context.WithTimeout(r.Context(), timeout)
+	defer cancel()
+	tracked := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
+	next.ServeHTTP(tracked, r.WithContext(ctx))
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) && tracked.Status() == 0 {
+		siteerror.Write(ctx, tracked, response.Body(http.StatusGatewayTimeout, ""))
 	}
 }
 

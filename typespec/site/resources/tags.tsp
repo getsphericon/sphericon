@@ -25,7 +25,7 @@ namespace SiteTags {
   @requiresPermissions(#[])
   op list(@path workspaceId: EntityId, ...PageQuery, ...SiteListSearch):
     | Page<SiteTagResource>
-    | Problem;
+    | SiteErrorResponse;
 
   /** List the tags a contact has */
   @route("/contacts/{contactId}/tags")
@@ -35,7 +35,7 @@ namespace SiteTags {
     @path workspaceId: EntityId,
     @path contactId: EntityId,
     ...PageQuery,
-  ): Page<SiteTagResource> | Problem;
+  ): Page<SiteTagResource> | SiteErrorResponse;
 
   /** Apply a tag to a contact, creating the tag on first use. Idempotent. */
   @route("/contacts/{contactId}/tags")
@@ -45,7 +45,7 @@ namespace SiteTags {
     @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: ApplyTagInput,
-  ): SiteTagResource | Problem;
+  ): SiteTagResource | SiteErrorResponse;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it */
   @route("/tags/{tagId}")
@@ -53,7 +53,7 @@ namespace SiteTags {
   @requiresPermissions(#[])
   op delete(@path workspaceId: EntityId, @path tagId: EntityId):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Remove a tag from a contact. Idempotent; the tag stays in the catalogue. */
   @route("/contacts/{contactId}/tags/{tagId}")
@@ -63,5 +63,5 @@ namespace SiteTags {
     @path workspaceId: EntityId,
     @path contactId: EntityId,
     @path tagId: EntityId,
-  ): NoContentResponse | Problem;
+  ): NoContentResponse | SiteErrorResponse;
 }

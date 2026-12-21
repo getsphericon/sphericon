@@ -53,7 +53,7 @@ func TestAnInvalidAddressInABatchIsRefusedOnItsIndex(t *testing.T) {
 	}, acmeInvitations())
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/emails/2")
+	assert.Contains(t, map[string]string(problem.Fields), "emails[2]")
 	assert.Empty(t, env.SystemMail.Messages(), "nobody was invited")
 }
 
@@ -65,7 +65,7 @@ func TestABatchPastTheDailyLimitIsRefusedWholeAndSaysHowManyRemain(t *testing.T)
 	}, acmeInvitations())
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, problem.Detail.Value, "at most 2 a day")
+	assert.Contains(t, testhelper.SiteMessage(problem), "at most 2 a day")
 	assert.Empty(t, limited.SystemMail.Messages(), "nothing was invited")
 }
 
@@ -92,7 +92,7 @@ func TestEveryIssueCountsAgainstTheDailyLimitWhateverBecameOfTheInvitation(t *te
 
 	_, err = invite("limit-b@acme.test")
 	problem := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, problem.Detail.Value, "at most 4 a day", "created, resent, renewed and re-invited after a revoke are four issues")
+	assert.Contains(t, testhelper.SiteMessage(problem), "at most 4 a day", "created, resent, renewed and re-invited after a revoke are four issues")
 }
 
 func TestResendRenewsAPendingInvitationAndShowsItsNewLinkOnce(t *testing.T) {

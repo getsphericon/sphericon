@@ -202,7 +202,7 @@ namespace SiteIntegrations {
         @statusCode statusCode: 200;
         @body body: SiteIntegrationResource[];
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Create an integration. Owners and admins only. */
   @createsResource(SiteIntegrationResource)
@@ -217,7 +217,7 @@ namespace SiteIntegrations {
         @statusCode statusCode: 201;
         @body body: SiteIntegrationResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Get an integration by id, deleted or not */
   @readsResource(SiteIntegrationResource)
@@ -226,7 +226,7 @@ namespace SiteIntegrations {
   @requiresPermissions(#[])
   op get(...ResourceParameters<SiteIntegrationResource>):
     | SiteIntegrationResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Update an integration; a deleted one is read-only and answers 404. Owners and admins only. */
   @updatesResource(SiteIntegrationResource)
@@ -236,7 +236,7 @@ namespace SiteIntegrations {
   op update(
     ...ResourceParameters<SiteIntegrationResource>,
     @body body: SiteUpdateIntegrationInput,
-  ): SiteIntegrationResource | Problem;
+  ): SiteIntegrationResource | SiteErrorResponse;
 
   /** Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. A deleted integration answers 404. Owners and admins only. */
   @action("credentials")
@@ -246,7 +246,7 @@ namespace SiteIntegrations {
   op saveCredentials(
     ...ResourceParameters<SiteIntegrationResource>,
     @body body: SiteSaveIntegrationCredentialsInput,
-  ): SiteIntegrationResource | Problem;
+  ): SiteIntegrationResource | SiteErrorResponse;
 
   /** Send a test email to the signed-in User through this Integration. The result identifies any System sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup. */
   @action("test-send")
@@ -255,7 +255,7 @@ namespace SiteIntegrations {
   @requiresPermissions(#[Permission.integrationsManage])
   op testSend(...ResourceParameters<SiteIntegrationResource>):
     | TestSendEmailBroadcastResult
-    | Problem;
+    | SiteErrorResponse;
 
   /** Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only. */
   @action("regenerate-key")
@@ -264,7 +264,7 @@ namespace SiteIntegrations {
   @requiresPermissions(#[Permission.integrationsManage])
   op regenerateKey(...ResourceParameters<SiteIntegrationResource>):
     | SiteIntegrationResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it. A hook URL registered at the Provider is released, best effort. Owners and admins only. */
   @deletesResource(SiteIntegrationResource)
@@ -273,5 +273,5 @@ namespace SiteIntegrations {
   @requiresPermissions(#[Permission.integrationsManage])
   op delete(...ResourceParameters<SiteIntegrationResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 }

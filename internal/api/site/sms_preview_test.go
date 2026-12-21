@@ -58,7 +58,7 @@ func TestSiteSmsPreviewRefusesATextThatDoesNotRender(t *testing.T) {
 		siteapi.SiteSMSPreviewRenderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/text")
+	assert.Contains(t, map[string]string(refused.Fields), "text")
 }
 
 // Only a Member of the Workspace may preview in it: anyone else finds no such Workspace.

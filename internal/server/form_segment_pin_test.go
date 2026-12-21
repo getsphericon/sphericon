@@ -89,8 +89,10 @@ func TestOnsiteFormHoldsTheSegmentVersionItPinnedAtPublish(t *testing.T) {
 	assert.True(t, sees(), "an edit of the Segment after Publish does not change who sees the form")
 	refused := testhelper.SiteRefusal(t, deleteTag(), http.StatusConflict)
 	// Only the form's pinned version names the Tag: the Segment's latest version does not.
-	assert.Equal(t, []siteapi.UsedBy{{Kind: siteapi.UsedByKindOnsiteForm, ID: form.ID}},
-		lo.Map(refused.UsedBy, func(u siteapi.UsedBy, _ int) siteapi.UsedBy { return siteapi.UsedBy{Kind: u.Kind, ID: u.ID} }))
+	assert.Equal(t, []siteapi.SiteErrorUsedBy{{Kind: siteapi.SiteErrorUsedByKindOnsiteForm, ID: form.ID}},
+		lo.Map(refused.UsedBy, func(u siteapi.SiteErrorUsedBy, _ int) siteapi.SiteErrorUsedBy {
+			return siteapi.SiteErrorUsedBy{Kind: u.Kind, ID: u.ID}
+		}))
 
 	// test writes: a changed draft published again adopts the Segment's latest version.
 	draft, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{

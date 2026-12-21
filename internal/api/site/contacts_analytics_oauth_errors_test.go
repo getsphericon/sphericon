@@ -32,7 +32,7 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(fixtures.ContactAliceEmail)}, siteapi.SiteContactsCreateParams{WorkspaceID: acme})
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, testhelper.FieldDetails(conflict.Errors), "/email")
+	assert.Contains(t, map[string]string(conflict.Fields), "email")
 
 	// Get.
 	_, err = c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceID: foreign, ContactID: alice})

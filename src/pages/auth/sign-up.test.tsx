@@ -360,12 +360,11 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
   answer.resolve(
     HttpResponse.json(
       {
-        status: 429,
-        code: 'rate_limited',
+        fields: {},
         retryAfter: 40,
         nextRequestAt: '2026-03-01T14:01:00Z',
       },
-      { status: 429, headers: { 'Content-Type': 'application/problem+json' } },
+      { status: 429 },
     ),
   )
 

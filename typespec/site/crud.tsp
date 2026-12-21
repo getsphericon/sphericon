@@ -1,7 +1,7 @@
 import "@typespec/http";
 import "@typespec/rest";
 import "@typespec/openapi";
-import "./archived-filter.tsp";
+import "../common/archived-filter.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.Rest;
@@ -16,7 +16,7 @@ namespace Sphericon;
  * path from the resource's @segment and its @parentResource(SiteWorkspaceResource):
  * `/workspaces/{workspaceId}/<segment>` for the collection and
  * `/workspaces/{workspaceId}/<segment>/{<singular>Id}` for a single item. Every operation answers a
- * refusal with the `Problem` default response, whatever its status. `ReadPermissions` gate list
+ * refusal with the `SiteErrorResponse` default response, whatever its status. `ReadPermissions` gate list
  * and get, `WritePermissions` create and update (ADR 0061; `#[]` lets any member).
  */
 interface WorkspaceCrudKept<
@@ -36,7 +36,7 @@ interface WorkspaceCrudKept<
   @requiresPermissions(ReadPermissions)
   list(...ResourceCollectionParameters<Resource>, ...PageQuery, ...ListFilter):
     | Page<ListItem>
-    | Problem;
+    | SiteErrorResponse;
 
   /** Create a resource from the site UI */
   @createsResource(Resource)
@@ -48,14 +48,14 @@ interface WorkspaceCrudKept<
         @statusCode statusCode: 201;
         @body body: Resource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Get a resource by ID for the site UI */
   @readsResource(Resource)
   @get
   @autoRoute
   @requiresPermissions(ReadPermissions)
-  get(...ResourceParameters<Resource>): Detail | Problem;
+  get(...ResourceParameters<Resource>): Detail | SiteErrorResponse;
 
   /** Update a resource from the site UI */
   @updatesResource(Resource)
@@ -64,7 +64,7 @@ interface WorkspaceCrudKept<
   @requiresPermissions(WritePermissions)
   update(...ResourceParameters<Resource>, @body body: UpdateInput):
     | Resource
-    | Problem;
+    | SiteErrorResponse;
 }
 
 /**
@@ -97,13 +97,13 @@ interface WorkspaceCrudArchivable<
   @action("archive")
   @autoRoute
   @requiresPermissions(WritePermissions)
-  archive(...ResourceParameters<Resource>): Resource | Problem;
+  archive(...ResourceParameters<Resource>): Resource | SiteErrorResponse;
 
   /** Restore an archived resource */
   @action("unarchive")
   @autoRoute
   @requiresPermissions(WritePermissions)
-  unarchive(...ResourceParameters<Resource>): Resource | Problem;
+  unarchive(...ResourceParameters<Resource>): Resource | SiteErrorResponse;
 }
 
 /** Workspace-scoped CRUD with a delete, which needs `DeletePermissions`. */
@@ -132,5 +132,7 @@ interface WorkspaceCrud<
   @delete
   @autoRoute
   @requiresPermissions(DeletePermissions)
-  delete(...ResourceParameters<Resource>): NoContentResponse | Problem;
+  delete(...ResourceParameters<Resource>):
+    | NoContentResponse
+    | SiteErrorResponse;
 }

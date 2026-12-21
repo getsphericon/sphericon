@@ -3728,10 +3728,10 @@ func (UnimplementedHandler) SiteWorkspacesUpdateRevenueSettings(ctx context.Cont
 	return r, ht.ErrNotImplemented
 }
 
-// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
+// NewError creates *SiteErrorStatusCodeWithHeaders from error returned by handler.
 //
 // Used for common default response.
-func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ProblemDetailsStatusCodeWithHeaders) {
-	r = new(ProblemDetailsStatusCodeWithHeaders)
+func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *SiteErrorStatusCodeWithHeaders) {
+	r = new(SiteErrorStatusCodeWithHeaders)
 	return r
 }

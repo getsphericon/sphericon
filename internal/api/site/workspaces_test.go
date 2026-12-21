@@ -246,7 +246,7 @@ func TestSiteWorkspacesCreateRefusesAnUnverifiedUser(t *testing.T) {
 
 	_, err := c.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Sneaky"})
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodeEmailVerificationRequired, refused.Code)
+	assert.Equal(t, siteapi.SiteErrorCodeEmailVerificationRequired, refused.Code.Value)
 }
 
 func TestSiteWorkspacesCreateRejectsBlankName(t *testing.T) {

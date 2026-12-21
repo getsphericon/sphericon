@@ -17,7 +17,7 @@ import {
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { staffLicense, staffMe, testId, TIMESTAMPS } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
+import { staffProblem as problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
