@@ -1458,10 +1458,15 @@ var usecasePackage = do.Package(
 	}),
 	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
-		return userdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*joinlinks.Module](i),
-			do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i),
-			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i),
-			do.MustInvoke[*contacterasure.UseCase](i)), nil
+		return userdeletion.New(do.MustInvoke[*events.Bus](i), userdeletion.DeletionOwners{
+			Users:         do.MustInvoke[*users.Module](i),
+			Memberships:   do.MustInvoke[*memberships.Module](i),
+			JoinLinks:     do.MustInvoke[*joinlinks.Module](i),
+			Links:         do.MustInvoke[*users.Links](i),
+			SecondFactors: do.MustInvoke[*secondfactors.Module](i),
+			Workspaces:    do.MustInvoke[*workspaces.Module](i),
+			Erasure:       do.MustInvoke[*contacterasure.UseCase](i),
+		}, do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i)), nil
 	}),
 	// The prune of Unverified Users (a use case, ADR 0030, ADR 0231): the daily job deletes them
 	// after their Internal Contacts' Erasure.
@@ -1469,10 +1474,18 @@ var usecasePackage = do.Package(
 		return unverifieduserprune.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*contacterasure.UseCase](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contacterasure.UseCase, error) {
-		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
-			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*bindings.Chats](i),
-			do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
+		return contacterasure.New(do.MustInvoke[*events.Bus](i), contacterasure.ErasureOwners{
+			Broadcasts:         do.MustInvoke[*broadcasts.Module](i),
+			Contacts:           do.MustInvoke[*contacts.Module](i),
+			Unsubscribes:       do.MustInvoke[*unsubscribes.Module](i),
+			Chats:              do.MustInvoke[*bindings.Chats](i),
+			EngagementTracking: do.MustInvoke[*engagementtracking.Module](i),
+			OutboundMessages:   do.MustInvoke[*outboundmessages.Module](i),
+			Orders:             do.MustInvoke[*orders.Module](i),
+			Automations:        do.MustInvoke[*automations.Module](i),
+			Segments:           do.MustInvoke[*segments.Module](i),
+			Topics:             do.MustInvoke[*topics.Module](i),
+		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*senderattention.UseCase, error) {
 		return senderattention.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*providerlimit.Module](i)), nil
@@ -1554,7 +1567,19 @@ var usecasePackage = do.Package(
 		return datasources.New(do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[*connections.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
-		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Attention](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[Clock](i)), nil
+		return needsattentionreport.New(needsattentionreport.AttentionReaders{
+			Reputation:       do.MustInvoke[*reputation.Module](i),
+			OutboundMessages: do.MustInvoke[*outboundmessages.Module](i),
+			Broadcasts:       do.MustInvoke[*broadcasts.Module](i),
+			Automations:      do.MustInvoke[*automations.Module](i),
+			SendingDomains:   do.MustInvoke[*sendingdomains.Module](i),
+			Integrations:     do.MustInvoke[*integrations.Attention](i),
+			Connections:      do.MustInvoke[*connections.Module](i),
+			Holds:            do.MustInvoke[*holds.Holds](i),
+			WebhookEndpoints: do.MustInvoke[*webhookendpoints.Module](i),
+			Notifies:         do.MustInvoke[*notifies.Module](i),
+			EventSources:     do.MustInvoke[*eventsources.Module](i),
+		}, do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it
 	// (a use case, ADR 0111), creating a Verified User's Workspace among them: on an Instance that
