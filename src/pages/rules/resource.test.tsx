@@ -36,12 +36,12 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleCreatePage, RuleEditPage } from './resource.tsx'
 
@@ -255,7 +255,7 @@ test('Publish from the editor names the revision its review was read on, and a r
     handleSiteRulesReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
     handleSiteRulesPublish(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(409, { title: 'Changed', code: 'revision_changed' })
+      return siteRefusal(409, { fields: {}, form: 'Changed' })
     }),
   )
 
@@ -293,7 +293,7 @@ test("Publish of a draft whose review is refused shows the refusal under the Act
     }),
     handleSiteRulesGet({ body: ENROLLING }),
     handleSiteRulesReview(() =>
-      problem(400, { errors: { 'actions[0].automationId': ['automation not found'] } }),
+      siteRefusal(400, { fields: { 'actions[0].automationId': 'automation not found' } }),
     ),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.ruleId)
@@ -362,7 +362,7 @@ test('an inaccessible target loses its label even when a cached page still offer
   const picker = screen.getByRole('combobox', { name: 'Automation' })
   await expect.element(picker).toHaveValue(welcomeTarget.name)
   await picker.click()
-  worker.use(handleSiteAutomationEnrollmentTargetsGet(() => problem(404)))
+  worker.use(handleSiteAutomationEnrollmentTargetsGet(() => siteRefusal(404)))
   await screen.getByRole('option', { name: nurtureTarget.name }).click()
   await expect.element(screen.getByText(/saved automation is no longer available/)).toBeVisible()
   await expect.element(picker).toHaveValue('')
@@ -489,7 +489,7 @@ test('a notify action with no Member shows the refusal under its Members', async
       }),
     }),
     handleSiteRulesUpdate(() =>
-      problem(400, { errors: { 'actions[0].membershipIds': ['name at least one Member'] } }),
+      siteRefusal(400, { fields: { 'actions[0].membershipIds': 'name at least one Member' } }),
     ),
   )
 
@@ -549,7 +549,7 @@ test('trying the rule on a recorded event shows whether it would fire and which 
 test('trying the rule with no event picked says one is needed, and a refusal shows where it belongs', async () => {
   const tried: unknown[] = []
   const saved: unknown[] = []
-  let answer = problem(400, { errors: { eventId: ['the event is no longer stored'] } })
+  let answer = siteRefusal(400, { fields: { eventId: 'the event is no longer stored' } })
   serveCatalogue()
   worker.use(
     handleSiteRulesGet({ body: STORED }),
@@ -578,7 +578,7 @@ test('trying the rule with no event picked says one is needed, and a refusal sho
   await expect
     .element(screen.getByRole('combobox', { name: 'Event' }))
     .toHaveAccessibleDescription('the event is no longer stored')
-  answer = problem(404, { detail: 'the rule is gone' })
+  answer = siteRefusal(404, { fields: {}, form: 'the rule is gone' })
   await screen.getByRole('button', { name: 'Try the rule' }).click()
 
   await expect.element(screen.getByText('Failed to try the rule')).toBeVisible()

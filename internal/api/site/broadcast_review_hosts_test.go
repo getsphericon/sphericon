@@ -24,14 +24,14 @@ type reviewedHost struct {
 	URL  string
 }
 
-func reviewedHosts(r *siteapi.BroadcastReview) []reviewedHost {
+func reviewedHosts(r *siteapi.SiteBroadcastReview) []reviewedHost {
 	return lo.Map(r.Hosts, func(h siteapi.ReviewHost, _ int) reviewedHost {
 		return reviewedHost{Host: h.Host.Value, New: h.New, Uses: h.Uses, URL: h.URL.Value}
 	})
 }
 
 // newHosts is the hosts of the review marked new.
-func newHosts(r *siteapi.BroadcastReview) []string {
+func newHosts(r *siteapi.SiteBroadcastReview) []string {
 	return lo.FilterMap(r.Hosts, func(h siteapi.ReviewHost, _ int) (string, bool) { return h.Host.Value, h.New })
 }
 

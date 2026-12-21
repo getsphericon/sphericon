@@ -13,10 +13,10 @@ import type { SiteInvitationLookupResult } from '../../generated/site/types.gen.
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { AcceptInvitationPage } from './accept.tsx'
 
@@ -28,7 +28,7 @@ const invite: SiteInvitationLookupResult = { workspaceName: 'Acme', email: 'ada@
 test('a signed-out invitee supplies a name and password to accept', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
+    handleSiteWorkspacesList(() => siteRefusal(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSitePublicInvitationsAccept(recording(bodies, {})),
   )
@@ -60,7 +60,7 @@ test('the session and the Sign-up items are read while the invitation is looked 
     }),
     handleSiteWorkspacesList(() => {
       reads.push('session')
-      return problem(401)
+      return siteRefusal(401)
     }),
     handleSiteLegalDocumentsSignUpItemsList(() => {
       reads.push('items')
@@ -94,7 +94,7 @@ test('a signed-in invitee can join with an empty body', async () => {
 test('a signed-out invitee with an account is sent to sign in and back to the accept page', async () => {
   worker.use(
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteWorkspacesList(() => problem(401)),
+    handleSiteWorkspacesList(() => siteRefusal(401)),
   )
   const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -111,7 +111,9 @@ test('an accept failure shows the API error and stays on the page', async () => 
   worker.use(
     handleSiteWorkspacesList({ body: [] }),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSitePublicInvitationsAccept(() => problem(410, { detail: 'Invitation revoked' })),
+    handleSitePublicInvitationsAccept(() =>
+      siteRefusal(410, { fields: {}, form: 'Invitation revoked' }),
+    ),
   )
   const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -125,10 +127,10 @@ test('an accept failure shows the API error and stays on the page', async () => 
 
 test('shows a refused password under it, with no toast', async () => {
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
+    handleSiteWorkspacesList(() => siteRefusal(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSitePublicInvitationsAccept(() =>
-      problem(400, { errors: { password: ['Use at least 8 characters.'] } }),
+      siteRefusal(400, { fields: { password: 'Use at least 8 characters.' } }),
     ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
@@ -153,7 +155,7 @@ test('shows a loading state while the invitation is looked up', async () => {
 })
 
 test('an unknown invitation shows the invalid alert', async () => {
-  worker.use(handleSitePublicInvitationsLookup(() => problem(404)))
+  worker.use(handleSitePublicInvitationsLookup(() => siteRefusal(404)))
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
   await expect
@@ -163,7 +165,7 @@ test('an unknown invitation shows the invalid alert', async () => {
 
 test('an invitation offers each enabled provider and hands the provider flow its token', async () => {
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
+    handleSiteWorkspacesList(() => siteRefusal(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSiteAuthSignInProvidersList({
       body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true },
@@ -196,7 +198,7 @@ const SIGNUP_ITEMS = [
 test('an invitee who sets up an account answers the Sign-up items, each unticked at first', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
+    handleSiteWorkspacesList(() => siteRefusal(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
     handleSitePublicInvitationsAccept(recording(bodies, {})),
@@ -230,13 +232,12 @@ test('an invitee who sets up an account answers the Sign-up items, each unticked
 
 test('shows the refusal of a required acceptance under its box, and clears it once ticked', async () => {
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
+    handleSiteWorkspacesList(() => siteRefusal(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
     handleSitePublicInvitationsAccept(() =>
-      problem(400, {
-        detail: 'accept the Terms of service to sign up',
-        errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
+      siteRefusal(400, {
+        fields: { 'signupItems[0].accepted': 'accept the Terms of service to sign up' },
       }),
     ),
   )
@@ -273,7 +274,7 @@ test('a signed-in invitee joins without answering the Sign-up items', async () =
 
 test('a provider sign-in refused for the invited address says so on the invitation', async () => {
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
+    handleSiteWorkspacesList(() => siteRefusal(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
   )
   const { screen } = await renderWithRouter(

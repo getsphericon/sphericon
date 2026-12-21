@@ -27,10 +27,10 @@ import type {
 import { Route as teamRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { InvitationsSection } from './InvitationsSection.tsx'
 import { MembersSection } from './MembersSection.tsx'
@@ -246,7 +246,7 @@ test('shows a refused address on the field', async () => {
     ...members(),
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteInvitationsCreate(() =>
-      problem(400, { errors: { 'emails[1]': 'is not a valid email address' } }),
+      siteRefusal(400, { fields: { 'emails[1]': 'is not a valid email address' } }),
     ),
   )
   const { screen } = await renderWithRouter(

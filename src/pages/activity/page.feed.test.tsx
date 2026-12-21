@@ -7,9 +7,9 @@ import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/act
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ActivityPage } from './page.tsx'
 
@@ -170,7 +170,7 @@ test('shows an error alert when the feed fails to load', async () => {
     handleSiteEventsActions({
       body: eventActions(),
     }),
-    handleSiteEventsList(() => problem(500)),
+    handleSiteEventsList(() => siteRefusal(500)),
   )
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 

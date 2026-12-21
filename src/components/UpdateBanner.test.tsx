@@ -2,8 +2,8 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { handleSiteInstanceGetRelease } from '../generated/site/msw.gen.ts'
-import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { siteRefusal } from '../test/siteRefusal.ts'
 import { worker } from '../test/worker.ts'
 import { UpdateBanner } from './UpdateBanner.tsx'
 
@@ -23,7 +23,7 @@ test('no banner without a newer release', async () => {
 })
 
 test('someone who owns no workspace sees no banner', async () => {
-  worker.use(handleSiteInstanceGetRelease(() => problem(403)))
+  worker.use(handleSiteInstanceGetRelease(() => siteRefusal(403)))
   const { screen } = await renderWithRouter(<UpdateBanner />)
 
   await expect.poll(() => screen.getByText('A new version is available').query()).toBeNull()

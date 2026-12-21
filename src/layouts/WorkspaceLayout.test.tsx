@@ -19,10 +19,10 @@ import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/t
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { attentionItem, page, testId, workspace as workspacePayload } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
 import { idle } from '../test/queryClients.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
+import { siteRefusal } from '../test/siteRefusal.ts'
 import { worker } from '../test/worker.ts'
 import { docsLink } from '../utils/docs.ts'
 import { WorkspaceLayout } from './WorkspaceLayout.tsx'
@@ -33,7 +33,7 @@ const WIDE_HEIGHT = 800
 
 // Most users own no Workspace: the release banner is refused to them.
 beforeEach(() => {
-  worker.use(handleSiteInstanceGetRelease(() => problem(403)))
+  worker.use(handleSiteInstanceGetRelease(() => siteRefusal(403)))
 })
 
 const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource =>
@@ -271,7 +271,7 @@ const GRACE_OVER = {
 }
 
 const SECOND_FACTOR_REFUSED = () =>
-  problem(403, { title: 'Forbidden', code: 'second_factor_required' })
+  siteRefusal(403, { fields: {}, form: 'Forbidden', code: 'second_factor_required' })
 
 test('during the grace of a Two-factor requirement a banner leads to enrollment', async () => {
   const endsAt = new Date(Date.now() + 3 * DAY).toISOString()

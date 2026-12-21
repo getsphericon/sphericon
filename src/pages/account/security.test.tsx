@@ -19,10 +19,10 @@ import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { siteFields, problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteFields, siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SecurityPage } from './security.tsx'
 
@@ -214,7 +214,7 @@ test('overlapping confirmations show the current refusal under the code and the 
     overrides: {
       confirm: inTurn<Response | Promise<Response>>(
         async () => stale.promise,
-        () => problem(400, { errors: { code: 'New code refused' } }),
+        () => siteRefusal(400, { fields: { code: 'New code refused' } }),
       ),
     },
   })
@@ -229,7 +229,7 @@ test('overlapping confirmations show the current refusal under the code and the 
 
   await screen.getByRole('button', { name: 'Turn on' }).click()
   await expect.element(screen.getByText('New code refused')).toBeVisible()
-  stale.resolve(problem(409, { detail: 'The enrollment was replaced' }))
+  stale.resolve(siteRefusal(409, { fields: {}, form: 'The enrollment was replaced' }))
   await expect.element(screen.getByText('The enrollment was replaced')).toBeVisible()
   await expect.element(screen.getByText('New code refused')).toBeVisible()
 })
@@ -238,7 +238,7 @@ test('a confirmation refused after setup closes still reports the failure', asyn
   const confirmed = Promise.withResolvers<undefined>()
   serveSecurity([], off, {
     hold: { confirm: confirmed.promise },
-    overrides: { confirm: () => problem(400, { errors: { code: 'Code refused' } }) },
+    overrides: { confirm: () => siteRefusal(400, { fields: { code: 'Code refused' } }) },
   })
   const { screen } = await renderPage()
   await enterEnrollment(screen)
@@ -254,7 +254,7 @@ test('a confirmation refused after setup closes still reports the failure', asyn
 
 test('reports a wrong confirmation code and keeps the setup open', async () => {
   serveSecurity([], off, {
-    overrides: { confirm: () => problem(400, { errors: { code: 'the code is not valid' } }) },
+    overrides: { confirm: () => siteRefusal(400, { fields: { code: 'the code is not valid' } }) },
   })
   const { screen } = await renderPage()
 
@@ -295,7 +295,7 @@ test('a refused password of new recovery codes shows under its field, with no to
   serveSecurity([], on, {
     overrides: {
       regenerate: () =>
-        problem(400, {
+        siteRefusal(400, {
           fields: siteFields({ currentPassword: ['current password is required'] }),
         }),
     },

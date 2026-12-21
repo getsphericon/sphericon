@@ -12,9 +12,9 @@ import {
 import type { AuditEntryResource } from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import type { AuditFilter } from '../../utils/auditFilter.ts'
 import { AuditLogSection } from './AuditLogSection.tsx'
@@ -448,7 +448,7 @@ test('loading more appends the next page below the first', async () => {
 })
 
 test.each([402, 403])('renders nothing when the API answers %i', async (status) => {
-  worker.use(handleSiteAuditList(() => problem(status, { detail: 'refused' })))
+  worker.use(handleSiteAuditList(() => siteRefusal(status, { fields: {}, form: 'refused' })))
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
@@ -546,7 +546,7 @@ test('a failed retention save is reported', async () => {
   worker.use(
     handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
     handleSiteAuditGetRetention({ body: { retentionDays: null, revision: 1 } }),
-    handleSiteAuditSetRetention(() => problem(400, { detail: 'bad window' })),
+    handleSiteAuditSetRetention(() => siteRefusal(400, { fields: {}, form: 'bad window' })),
   )
   const { screen } = await renderWithRouter(
     <AuditLogSection
@@ -570,7 +570,7 @@ test('the retention control is not offered without its license', async () => {
     handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
     handleSiteAuditGetRetention(({ request }) => {
       retentionRequests.push(requestTarget(request))
-      return problem(402, { detail: 'no' })
+      return siteRefusal(402, { fields: {}, form: 'no' })
     }),
   )
   const { screen } = await renderWithRouter(

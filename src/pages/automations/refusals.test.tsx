@@ -16,8 +16,8 @@ import {
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { DEFAULT_STYLE, paragraphBlocks, stepId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
+import { siteFields, siteRefusal } from '../../test/siteRefusal.ts'
 
 // A refused Save's messages placed on the nodes' panels (ADR 0203): which of them an edit makes
 // stale, and what a control with no field of its own shows.
@@ -25,11 +25,7 @@ import type { Screen } from '../../test/renderWithProviders.tsx'
 // A Save the server refuses at the fields named, by their location in the body.
 function refusing(errors: Record<string, string[]>) {
   return handleSiteAutomationsUpdate(() =>
-    problem(400, {
-      title: 'Unprocessable Entity',
-      detail: 'The request is not valid.',
-      errors,
-    }),
+    siteRefusal(400, { fields: siteFields(errors), form: 'The request is not valid.' }),
   )
 }
 

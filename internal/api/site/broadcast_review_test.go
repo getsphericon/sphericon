@@ -22,7 +22,7 @@ import (
 )
 
 // reviewOf reads the review of the Acme Broadcast id through /site, as its Owner.
-func reviewOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.BroadcastReview {
+func reviewOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteBroadcastReview {
 	t.Helper()
 	r, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsReview(t.Context(),
 		siteapi.SiteBroadcastsReviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
@@ -61,7 +61,7 @@ type shown struct {
 	ClientHost siteapi.NilString
 }
 
-func shownAuthors(r *siteapi.BroadcastReview) []shown {
+func shownAuthors(r *siteapi.SiteBroadcastReview) []shown {
 	return lo.Map(r.Authors, func(a siteapi.Author, _ int) shown {
 		return shown{
 			Kind: a.Kind, UserID: a.User.Value.ID, UserName: a.User.Value.Name, TokenName: a.Token.Value.Name,
@@ -223,10 +223,10 @@ func TestAGoneUserAndARevokedTokenStillShow(t *testing.T) {
 	}, got)
 }
 
-// A draft with no audience and a From on no verified Sending domain is reviewed with both refusals,
-// the same ones over /site and /api, which a token that only reads Broadcasts may read; Schedule
-// still refuses it by itself (ADR 0272).
-func TestTheReviewListsEveryRefusalTheSameOnBothSurfaces(t *testing.T) {
+// A draft with no audience and a From on no verified Sending domain has both refusals in its review.
+// The Site uses form field names and the external API uses JSON Pointers. Schedule still refuses
+// the draft on its own (ADR 0272).
+func TestTheReviewListsRefusalsInEachSurfacesFieldNotation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.BroadcastDraftFromLostDomainID)
@@ -245,7 +245,7 @@ func TestTheReviewListsEveryRefusalTheSameOnBothSurfaces(t *testing.T) {
 
 	type listed struct{ Code, Field string }
 	want := []listed{{string(validation.CodeInvalidRequest), "/segmentId"}, {string(validation.CodeInvalidRequest), "/content/fromEmail"}}
-	assert.Equal(t, want, lo.Map(site.Refusals, func(r siteapi.ReviewRefusal, _ int) listed { return listed{string(r.Code), r.Field.Value} }))
+	assert.Equal(t, []string{"segmentId", "content.fromEmail"}, lo.Map(site.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value }))
 	assert.Equal(t, want, lo.Map(api.Refusals, func(r externalapi.ReviewRefusal, _ int) listed { return listed{string(r.Code), r.Field.Value} }))
 	assert.False(t, site.Recipients.Set)
 	assert.False(t, api.Recipients.Set)

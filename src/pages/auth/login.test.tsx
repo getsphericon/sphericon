@@ -14,12 +14,12 @@ import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as secondFactorRoute } from '../../routes/sign-in_/second-factor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { secondsFromNow } from '../../utils/datetime.ts'
 import { LoginPage } from './login.tsx'
@@ -127,7 +127,9 @@ test('a blank sign-in shows Required under each field and sends nothing', async 
 
 test('sign-in shows each refusal beside the cleared password or code', async () => {
   worker.use(
-    handleSiteAuthSessionCreate(() => problem(400, { errors: { password: 'Password refused' } })),
+    handleSiteAuthSessionCreate(() =>
+      siteRefusal(400, { fields: { password: 'Password refused' } }),
+    ),
   )
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
   await signInWithPassword(screen)
@@ -138,7 +140,7 @@ test('sign-in shows each refusal beside the cleared password or code', async () 
   worker.use(
     handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
     handleSiteAuthSessionSecondFactorCreate(() =>
-      problem(400, { errors: { code: 'Code refused' } }),
+      siteRefusal(400, { fields: { code: 'Code refused' } }),
     ),
   )
   await password.fill('fresh')
@@ -152,7 +154,11 @@ test('sign-in shows each refusal beside the cleared password or code', async () 
 })
 
 test('shows an error notification when login fails', async () => {
-  worker.use(handleSiteAuthSessionCreate(() => problem(401, { detail: 'Invalid credentials' })))
+  worker.use(
+    handleSiteAuthSessionCreate(() =>
+      siteRefusal(401, { fields: {}, form: 'Invalid credentials' }),
+    ),
+  )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com', 'wrong')
@@ -165,8 +171,10 @@ test('shows an error notification when login fails', async () => {
 test('sign-in on a new device directs an unverified user to email verification', async () => {
   const resendBodies: unknown[] = []
   worker.use(
-    handleSiteUserGetMe(() => problem(401)),
-    handleSiteAuthSessionCreate(() => problem(403, { code: 'email_verification_required' })),
+    handleSiteUserGetMe(() => siteRefusal(401)),
+    handleSiteAuthSessionCreate(() =>
+      siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
+    ),
     handleSiteAuthVerificationEmailsCreate(async ({ request }) => {
       resendBodies.push(await request.json())
       return HttpResponse.json({ nextRequestAt: secondsFromNow(60) }, { status: 202 })
@@ -194,8 +202,10 @@ test('counts down a refusal that has a minute or less to wait, whichever limit i
   const deadline = '2026-03-01T15:02:00Z'
   const answer = Promise.withResolvers<Response>()
   worker.use(
-    handleSiteUserGetMe(() => problem(401)),
-    handleSiteAuthSessionCreate(() => problem(403, { code: 'email_verification_required' })),
+    handleSiteUserGetMe(() => siteRefusal(401)),
+    handleSiteAuthSessionCreate(() =>
+      siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
+    ),
     handleSiteAuthVerificationEmailsCreate(async () => answer.promise),
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
@@ -221,7 +231,7 @@ test('counts down a refusal that has a minute or less to wait, whichever limit i
 })
 
 test('shows how long to wait when login is rate limited', async () => {
-  worker.use(handleSiteAuthSessionCreate(() => problem(429, { retryAfter: 90 })))
+  worker.use(handleSiteAuthSessionCreate(() => siteRefusal(429, { fields: {}, retryAfter: 90 })))
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
@@ -231,9 +241,11 @@ test('shows how long to wait when login is rate limited', async () => {
 
 test('shows a generic retry message when verification resend is rate limited by IP', async () => {
   worker.use(
-    handleSiteUserGetMe(() => problem(401)),
-    handleSiteAuthSessionCreate(() => problem(403, { code: 'email_verification_required' })),
-    handleSiteAuthVerificationEmailsCreate(() => problem(429, { retryAfter: 90 })),
+    handleSiteUserGetMe(() => siteRefusal(401)),
+    handleSiteAuthSessionCreate(() =>
+      siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
+    ),
+    handleSiteAuthVerificationEmailsCreate(() => siteRefusal(429, { fields: {}, retryAfter: 90 })),
   )
   const { screen } = await renderApp('/sign-in')
 
@@ -295,7 +307,7 @@ test('shows an error and stays on the second step when the code is wrong', async
   worker.use(
     handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
     handleSiteAuthSessionSecondFactorCreate(() =>
-      problem(401, { detail: 'the code is not valid' }),
+      siteRefusal(401, { fields: {}, form: 'the code is not valid' }),
     ),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
@@ -327,7 +339,7 @@ test('a code step abandoned by Start over fails late without touching the passwo
   await codeAsked.promise
   await screen.getByRole('button', { name: 'Start over' }).click()
   await screen.getByLabelText(/^Password/).fill('typed-again')
-  codeAnswer.resolve(problem(401, { detail: 'the code is not valid' }))
+  codeAnswer.resolve(siteRefusal(401, { fields: {}, form: 'the code is not valid' }))
 
   // The late answer has been handled once no change is running.
   await idle()
@@ -359,7 +371,7 @@ test('a new code step with the same challenge ignores the code sent to the aband
   await screen.getByLabelText(/^Authentication code/).fill('123456')
 
   await expect.element(screen.getByRole('button', { name: 'Verify' })).toBeEnabled()
-  codeAnswer.resolve(problem(401, { detail: 'the code is not valid' }))
+  codeAnswer.resolve(siteRefusal(401, { fields: {}, form: 'the code is not valid' }))
   await idle()
   expect(screen.getByText('the code is not valid').query()).toBeNull()
   // The code typed on the new step is still in its boxes.
@@ -471,7 +483,7 @@ test('a password login that fails after a Passkey from autofill signed in says n
   await signInWithPassword(screen)
   ceremony.choose()
   await expect.poll(() => router.history.location.pathname).toBe(NEXT)
-  refused.resolve(problem(401, { detail: 'Invalid credentials' }))
+  refused.resolve(siteRefusal(401, { fields: {}, form: 'Invalid credentials' }))
 
   await idle()
   expect(screen.getByText('Invalid credentials').query()).toBeNull()
@@ -503,7 +515,7 @@ test('the Passkey button waits while a password login is pending', async () => {
   await signInWithPassword(screen, 'user@example.com')
 
   await expect.element(screen.getByRole('button', { name: 'Use a passkey' })).toBeDisabled()
-  answer.resolve(problem(401, { detail: 'Invalid credentials' }))
+  answer.resolve(siteRefusal(401, { fields: {}, form: 'Invalid credentials' }))
   await expect.element(screen.getByRole('button', { name: 'Use a passkey' })).toBeEnabled()
 })
 
@@ -567,7 +579,7 @@ test('a refused Passkey login says so and stays on the page', async () => {
   worker.use(
     handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
     handleSiteAuthSessionPasskeyCreate(() =>
-      problem(401, { detail: 'the passkey sign-in failed' }),
+      siteRefusal(401, { fields: {}, form: 'the passkey sign-in failed' }),
     ),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)

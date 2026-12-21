@@ -27,7 +27,9 @@ failures. Easement refuses container imports in the core, a surface or `ee/`.
 edge's on-demand TLS `GET /tls/ask`, core, ADR 0038, from `internal/api/tlsask`) and the
 public endpoints (the tracked links of `internal/api/tracking`, the Ingest hook of
 `internal/api/hooks`, the Event sources' intake of `internal/api/sources`, ADR 0236, whose handlers the container builds) onto a stdlib `http.ServeMux`, then wraps it with hand-rolled middleware
-(recoverer, requestID, timeout, CORS). Errors render as RFC 7807 `application/problem+json`.
+(recoverer, requestID, timeout, CORS). The site returns `application/json` with form-ready
+`fields` and an optional `form` message (ADR 0332). The external API and the independent
+Problem Details surfaces return RFC 9457 `application/problem+json`.
 
 ## API surfaces
 

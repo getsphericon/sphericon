@@ -33,11 +33,11 @@ import {
   testId,
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactCreateModal, ContactEditPage } from './resource.tsx'
 
@@ -137,7 +137,7 @@ test('a Contact on an internationalized domain is sent as typed', async () => {
 test('a refused email address shows under its field and the modal stays open', async () => {
   worker.use(
     handleSiteContactsCreate(() =>
-      problem(400, { title: 'Unprocessable', errors: { email: ['Invalid email address'] } }),
+      siteRefusal(400, { fields: { email: 'Invalid email address' } }),
     ),
   )
 
@@ -319,7 +319,7 @@ test('a refused field shows under it, and a second Save sends the same values ag
     handleSiteContactsGet({ body: LOADED_CONTACT }),
     handleSiteContactsUpdate(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(400, { title: 'Unprocessable', errors: { email: ['Address taken'] } })
+      return siteRefusal(400, { fields: { email: 'Address taken' } })
     }),
   )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)

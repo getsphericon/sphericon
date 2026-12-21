@@ -1,7 +1,5 @@
 import { HttpResponse } from 'msw'
 
-import { zSiteErrorCode } from '../generated/site/zod.gen.ts'
-
 // The error catalog's generic code of a status, as the backend answers when a refusal names none.
 const STATUS_CODES: Record<number, string> = {
   400: 'invalid_request',
@@ -28,16 +26,6 @@ function fieldProblems(byField: Record<string, string[]>) {
   )
 }
 
-export function siteFields(byField: Record<string, readonly string[]>) {
-  return Object.fromEntries(
-    Object.entries(byField).map(([name, details]) => [name, details.join('\n')]),
-  )
-}
-
-export async function refusedWith(byField: Record<string, string[]>): Promise<never> {
-  return await Promise.reject({ status: 400, fields: siteFields(byField) })
-}
-
 function pointerOf(name: string) {
   const segments = [...name.matchAll(/[^.[\]]+/g)].map(([segment]) =>
     segment.replaceAll('~', '~0').replaceAll('/', '~1'),
@@ -62,38 +50,5 @@ export function staffProblem(status: number, fields: string | Record<string, unk
   return HttpResponse.json(
     { code: STATUS_CODES[status] ?? 'invalid_request', ...members, status },
     { status, headers: { 'content-type': 'application/problem+json' } },
-  )
-}
-
-// Site fixtures send only the validation result and use the HTTP response for status.
-export function problem(status: number, content: string | Record<string, unknown> = 'Boom') {
-  if (typeof content === 'string') {
-    return HttpResponse.json({ fields: {}, form: content }, { status })
-  }
-  const { detail, title, errors, code, fields, form: summary, ...rest } = content
-  const parsedCode = zSiteErrorCode.safeParse(code)
-  const messages =
-    typeof errors === 'object' && errors !== null
-      ? siteFields(
-          Object.fromEntries(
-            Object.entries(errors).map(([name, message]) => [name, [message].flat()]),
-          ),
-        )
-      : {}
-
-  const fieldMessages = fields ?? messages
-  const byField = typeof fieldMessages === 'object' ? Object.values(fieldMessages) : []
-  // The Site response has no generic title or a summary that repeats a field message.
-  const detailOrTitle = detail ?? (byField.length === 0 ? title : undefined)
-  const form = summary ?? (byField.includes(detailOrTitle) ? undefined : detailOrTitle)
-
-  return HttpResponse.json(
-    {
-      ...rest,
-      fields: fieldMessages,
-      ...(form === undefined ? {} : { form }),
-      ...(parsedCode.success ? { code: parsedCode.data } : {}),
-    },
-    { status },
   )
 }

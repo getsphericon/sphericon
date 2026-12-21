@@ -228,44 +228,6 @@ export function brandKitResourceExample() {
   };
 }
 
-export function broadcastReviewExample() {
-  return {
-    revision: 4,
-    authors: [
-      {
-        kind: 'user',
-        user: {
-          id: 'us_01HZX3K8M2Q7V4N9P5R6T1WYAD',
-          name: 'Ann Lee'
-        },
-        firstWriteAt: '2026-03-14T09:30:00Z',
-        lastWriteAt: '2026-03-19T16:00:00Z'
-      }
-    ],
-    segmentAuthor: {
-      kind: 'user',
-      user: {
-        id: 'us_01HZX3K8M2Q7V4N9P5R6T1WYAD',
-        name: 'Ann Lee'
-      },
-      firstWriteAt: '2026-03-14T09:30:00Z',
-      lastWriteAt: '2026-03-14T09:40:00Z'
-    },
-    hosts: [
-      {
-        host: 'example.com',
-        new: false,
-        uses: [
-          'link'
-        ]
-      }
-    ],
-    recipients: 1204,
-    refusals: [],
-    warnings: []
-  };
-}
-
 export function confirmationRequestResultExample() {
   return {
     outcome: 'sent'
@@ -688,14 +650,6 @@ export function pathPreviewInputExample() {
 export function pathPreviewResultExample() {
   return {
     steps: []
-  };
-}
-
-export function reviewRefusalExample() {
-  return {
-    code: 'unverified_from',
-    message: 'from email must be on a verified sending domain: news@example.com',
-    field: '/content/fromEmail'
   };
 }
 

@@ -26,8 +26,8 @@ import {
   hex,
   UNSAVED_BRAND_KIT,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
@@ -136,10 +136,9 @@ test("a tag of spaces is sent as typed, and the server's refusal shows on its no
   worker.use(
     handleSiteAutomationsUpdate(
       recording(sent, () =>
-        problem(400, {
-          title: 'Unprocessable Entity',
-          detail: 'The request is not valid.',
-          errors: { 'steps.steps[0].tag': [refusal] },
+        siteRefusal(400, {
+          fields: { 'steps.steps[0].tag': refusal },
+          form: 'The request is not valid.',
         }),
       ),
     ),

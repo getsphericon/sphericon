@@ -17,10 +17,10 @@ import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/set
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { WebhooksPage } from './settings/webhooks.tsx'
 
@@ -48,7 +48,7 @@ const list = (items: SiteWebhookEndpointResource[]) =>
 // Without a license the change-history link probes the Audit log and hides itself.
 beforeEach(() => {
   worker.use(
-    handleSiteAuditList(() => problem(402)),
+    handleSiteAuditList(() => siteRefusal(402)),
     handleSiteEventsActions({ body: eventActions([]) }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['webhooks:manage'] })] }),
   )
@@ -282,7 +282,7 @@ test('shows a refusal of the test event type under it', async () => {
   worker.use(
     list([endpoint()]),
     handleSiteWebhooksTest(() =>
-      problem(400, { errors: { eventType: ['no sample exists for this event'] } }),
+      siteRefusal(400, { fields: { eventType: 'no sample exists for this event' } }),
     ),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
@@ -338,7 +338,7 @@ test('deletes an endpoint after confirmation', async () => {
 test('reports a create failure', async () => {
   worker.use(
     list([]),
-    handleSiteWebhooksCreate(() => problem(400, { detail: 'url must be https' })),
+    handleSiteWebhooksCreate(() => siteRefusal(400, { fields: {}, form: 'url must be https' })),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 

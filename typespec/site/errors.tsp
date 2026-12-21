@@ -1,4 +1,5 @@
 import "@typespec/http";
+import "../common/live-use.tsp";
 
 using TypeSpec.Http;
 
@@ -40,13 +41,7 @@ model SiteError {
 }
 
 enum SiteErrorUsedByKind {
-  broadcast,
-  automation,
-  segment,
-  segmentErasure,
-  rule,
-  enrollment,
-  onsiteForm,
+  ...UsedByKind,
 }
 
 model SiteErrorUsedBy {

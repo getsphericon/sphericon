@@ -19,7 +19,6 @@ import type {
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import {
@@ -30,6 +29,7 @@ import {
   madeUpProvider,
   refusedStanding,
 } from '../../../test/sendingProviders.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { SendingProviderPage } from './sending-provider.tsx'
 
@@ -52,7 +52,7 @@ async function renderProvider(
     handleSiteConnectionsCatalog({ body: data.catalog ?? catalog }),
     handleSiteConnectionsList({ body: data.connections ?? [] }),
     handleSiteIntegrationsList({ body: data.senders ?? [] }),
-    handleSiteAuditList(() => problem(402)),
+    handleSiteAuditList(() => siteRefusal(402)),
   )
   const { screen } = await renderWithRouter(
     <SendingProviderPage />,

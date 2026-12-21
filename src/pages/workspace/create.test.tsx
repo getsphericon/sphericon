@@ -9,10 +9,10 @@ import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/ind
 import { Route as newWorkspaceRoute } from '../../routes/workspaces/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { CreateWorkspacePage } from './create.tsx'
 
@@ -58,9 +58,10 @@ test('an unverified User is told to verify the email first', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [] }),
     handleSiteWorkspacesCreate(() =>
-      problem(403, {
+      siteRefusal(403, {
+        fields: {},
+        form: 'verify your email first: follow the link we sent to your address',
         code: 'email_verification_required',
-        detail: 'verify your email first: follow the link we sent to your address',
       }),
     ),
   )

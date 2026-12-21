@@ -26,7 +26,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   BroadcastChannel,
-  ReviewRefusal,
+  SiteReviewRefusal,
   ReviewWarning,
   SiteBroadcastFields,
   SiteBroadcastScheduleInput,
@@ -67,7 +67,7 @@ type Confirming = Omit<SiteScheduleBroadcastInput, 'schedule'> & {
   schedule: SiteBroadcastScheduleInput | null
   // What the review read: the Recipients it counted and every refusal it lists (ADR 0272).
   recipients: number | undefined
-  refusals: readonly ReviewRefusal[]
+  refusals: readonly SiteReviewRefusal[]
   // What the review warns of: the Content checks, the Send cap, a jump in volume.
   warnings: readonly ReviewWarning[]
 }

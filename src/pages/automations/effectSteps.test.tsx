@@ -28,8 +28,8 @@ import {
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { liveAutomation, page as pageOf, stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 
 // The canvas edits Set field, Enroll and Notify (ADR 0125): each is a node inserted on an edge, with
@@ -351,10 +351,9 @@ test("a refused save shows the server's error on the node and in its panel", asy
   worker.use(
     handleSiteAutomationsUpdate(
       recording(sent, () =>
-        problem(400, {
-          title: 'Unprocessable Entity',
-          detail: 'The request is not valid.',
-          errors: { 'steps.steps[0]': [refusal] },
+        siteRefusal(400, {
+          fields: { 'steps.steps[0]': refusal },
+          form: 'The request is not valid.',
         }),
       ),
     ),

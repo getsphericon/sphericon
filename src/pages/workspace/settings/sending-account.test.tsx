@@ -46,11 +46,11 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { refusedStanding } from '../../../test/sendingProviders.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewSenderModal } from './new-sending-account-sender.tsx'
 import { SendingAccountPage } from './sending-account.tsx'
@@ -141,9 +141,9 @@ async function mount(
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsGet(({ params }) =>
-      params.connectionId === record.id ? HttpResponse.json(record) : problem(404),
+      params.connectionId === record.id ? HttpResponse.json(record) : siteRefusal(404),
     ),
-    handleSiteAuditList(() => problem(402)),
+    handleSiteAuditList(() => siteRefusal(402)),
     ...extra,
     catalog,
     handleSiteSetupChecklistGet({ body: checklist() }),
@@ -335,7 +335,7 @@ test('sets the only sender of a bot account as its default from its row', async 
 
 function senderResponse(records: SiteIntegrationResource[], id: string) {
   const record = records.find((item) => item.id === id)
-  return record ? HttpResponse.json(record) : problem(404)
+  return record ? HttpResponse.json(record) : siteRefusal(404)
 }
 
 test('promotes one sender and deletes the former default on a shared account', async () => {
@@ -489,8 +489,8 @@ test('a Connection that is not in the Workspace is not found', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsGet(() => problem(404)),
-    handleSiteAuditList(() => problem(402)),
+    handleSiteConnectionsGet(() => siteRefusal(404)),
+    handleSiteAuditList(() => siteRefusal(402)),
     catalog,
     handleSiteIntegrationsList({ body: [] }),
   )

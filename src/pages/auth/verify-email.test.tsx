@@ -8,11 +8,11 @@ import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { VerifyEmailPage } from './verify-email.tsx'
 
@@ -51,7 +51,7 @@ test('asks for a password when the link is not in the Sign-up browser and resend
   // The answers in turn: the token alone is asked for a password, the resend with one accepted
   // (the bodies below show which carried a password).
   const answers = inTurn<Response>(
-    () => problem(428, { detail: 'set a password' }),
+    () => siteRefusal(428, { fields: {}, form: 'set a password' }),
     () => HttpResponse.json({ landingWorkspaceId: LANDING }),
   )
   worker.use(
@@ -78,7 +78,7 @@ test('does not send a password when the confirmation differs', async () => {
   worker.use(
     handleSiteAuthEmailVerificationsCreate(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(428, { detail: 'set a password' })
+      return siteRefusal(428, { fields: {}, form: 'set a password' })
     }),
   )
   const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
@@ -93,7 +93,11 @@ test('does not send a password when the confirmation differs', async () => {
 test('shows the invalid-link message with a sign-in link when the link is rejected', async () => {
   worker.use(
     handleSiteAuthEmailVerificationsCreate(() =>
-      problem(400, { code: 'invalid_reference', detail: 'invalid or expired verification link' }),
+      siteRefusal(400, {
+        fields: {},
+        form: 'invalid or expired verification link',
+        code: 'invalid_reference',
+      }),
     ),
   )
   const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
@@ -110,7 +114,7 @@ test('shows the invalid-link message with a sign-in link when the link is reject
 test('says the link expired, and offers a way to ask for a new one, when the link is gone', async () => {
   worker.use(
     handleSiteAuthEmailVerificationsCreate(() =>
-      problem(410, { code: 'gone', detail: 'this verification link has expired' }),
+      siteRefusal(410, { fields: {}, form: 'this verification link has expired' }),
     ),
   )
   const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
@@ -141,7 +145,7 @@ test('offers a retry that sends the token again after a server failure', async (
   const bodies: unknown[] = []
   // The answers to the requests in turn: the first fails, the retry is accepted.
   const answers = inTurn<Response>(
-    () => problem(500, { detail: 'boom' }),
+    () => siteRefusal(500, { fields: {}, form: 'boom' }),
     () => HttpResponse.json({ landingWorkspaceId: LANDING }),
   )
   worker.use(
@@ -164,8 +168,8 @@ test('keeps the password and shows blank and refused password errors under it', 
   worker.use(
     handleSiteAuthEmailVerificationsCreate(
       inTurn<Response>(
-        () => problem(428, { detail: 'set a password' }),
-        () => problem(400, { errors: { password: 'Password refused' } }),
+        () => siteRefusal(428, { fields: {}, form: 'set a password' }),
+        () => siteRefusal(400, { fields: { password: 'Password refused' } }),
       ),
     ),
   )

@@ -35,6 +35,7 @@ import {
 } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { ConnectStorePage } from './connect-store.tsx'
 
@@ -122,7 +123,7 @@ test('starts live order delivery independently and resumes a failed historical i
     handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
     handleSiteConnectionsGetOrderImport(() => HttpResponse.json(progress)),
     handleSiteConnectionsRunOrderImport(
-      () => HttpResponse.json({ detail: 'The store could not provide orders' }, { status: 503 }),
+      () => siteRefusal(503, { fields: {}, form: 'The store could not provide orders' }),
       { once: true },
     ),
     handleSiteConnectionsRunOrderImport(() => {
@@ -278,10 +279,7 @@ test('offers to reauthorize the same store when the connection check reports a m
     }),
     handleSiteConnectionsCreateOAuthAttempt(async ({ request }) => {
       requests.push(await request.json())
-      return HttpResponse.json(
-        { detail: 'Reauthorize request stopped for this test' },
-        { status: 503 },
-      )
+      return siteRefusal(503, { fields: {}, form: 'Reauthorize request stopped for this test' })
     }),
   )
   const { screen } = await openStore()

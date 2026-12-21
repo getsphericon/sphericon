@@ -6,8 +6,8 @@ import { handleSiteContactCsvExportsCreate } from '../generated/site/msw.gen.ts'
 import type { SiteContactCsvExportInput } from '../generated/site/types.gen.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
+import { siteRefusal } from '../test/siteRefusal.ts'
 import { worker } from '../test/worker.ts'
 import { ContactCsvExportModal } from './ContactCsvExportModal.tsx'
 
@@ -39,9 +39,9 @@ test("exports a Segment's Contacts with the columns chosen, and says when it is 
   worker.use(
     handleSiteContactCsvExportsCreate(async ({ request }) => {
       sent.push(await request.json())
-      return problem(403, {
-        code: 'permission_required',
-        detail: 'your role in this workspace does not allow exporting contacts',
+      return siteRefusal(403, {
+        fields: {},
+        form: 'your role in this workspace does not allow exporting contacts',
       })
     }),
   )
@@ -68,7 +68,7 @@ test('says under the columns that one is needed when none is chosen, and sends n
   worker.use(
     handleSiteContactCsvExportsCreate(async ({ request }) => {
       sent.push(await request.json())
-      return problem(403, { code: 'permission_required', detail: 'not allowed' })
+      return siteRefusal(403, { fields: {}, form: 'not allowed' })
     }),
   )
   const screen = await renderWithProviders(
@@ -89,7 +89,7 @@ test('says under the columns that one is needed when none is chosen, and sends n
 test('shows a refusal of the columns under them', async () => {
   worker.use(
     handleSiteContactCsvExportsCreate(() =>
-      problem(400, { errors: { columns: ['choose at least one column to export'] } }),
+      siteRefusal(400, { fields: { columns: 'choose at least one column to export' } }),
     ),
   )
   const screen = await renderWithProviders(

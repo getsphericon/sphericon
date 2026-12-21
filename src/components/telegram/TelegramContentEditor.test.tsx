@@ -14,10 +14,10 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { pictureFile, servePictureUploads, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
-import { problem, refusedWith } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal, refusedWith } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
@@ -210,9 +210,9 @@ test('the Preview shows the text as the server renders the unsaved one, with its
 test('a text the server cannot render is refused with its reason in the Preview', async () => {
   worker.use(
     handleSiteTelegramPreviewRender(() =>
-      problem(400, {
-        detail: 'The text is not valid',
-        errors: { text: ['The tag "if" has no condition.'] },
+      siteRefusal(400, {
+        fields: { text: 'The tag "if" has no condition.' },
+        form: 'The text is not valid',
       }),
     ),
   )

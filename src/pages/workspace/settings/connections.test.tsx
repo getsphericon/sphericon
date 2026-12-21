@@ -36,9 +36,9 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { ConnectStorePage } from './connect-store.tsx'
 import { SendingProviderPage } from './sending-provider.tsx'
@@ -221,7 +221,7 @@ test('refreshes affected uses when deletion is refused after a sender was attach
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [reviewedAccount] }),
     handleSiteConnectionsDependencies(() => HttpResponse.json(uses)),
-    handleSiteConnectionsDelete(() => problem(409)),
+    handleSiteConnectionsDelete(() => siteRefusal(409)),
   )
   const { screen } = await renderApp(
     `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
@@ -250,7 +250,7 @@ test('shows a failed dependency read without offering removal', async () => {
     handleSiteInstanceGetRelease({ body: {} }),
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [reviewedAccount] }),
-    handleSiteConnectionsDependencies(() => problem(500)),
+    handleSiteConnectionsDependencies(() => siteRefusal(500)),
   )
   const { screen } = await renderApp(
     `/workspaces/${workspace.id}/settings/sending-providers/vonage`,

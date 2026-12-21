@@ -41,11 +41,11 @@ import {
   workspace,
   DEFAULT_STYLE,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
 import { AutomationReportPage } from './report.tsx'
@@ -810,7 +810,9 @@ test('a refused publish shows the reason', async () => {
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteTopicsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteAutomationsPublish(() => problem(400, { detail: 'integration not found' })),
+    handleSiteAutomationsPublish(() =>
+      siteRefusal(400, { fields: {}, form: 'integration not found' }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)

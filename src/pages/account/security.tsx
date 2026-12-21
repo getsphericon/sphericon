@@ -31,7 +31,7 @@ import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
-import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
+import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
 import { Passkeys } from './Passkeys.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
@@ -86,7 +86,7 @@ function useRecoveryCodes() {
   const regenerate = useResourceMutation({
     mutation: siteSecondFactorRegenerateRecoveryCodesMutation(),
     errorTitle: t(($) => $.security.regenerateErrorTitle),
-    handleError: (error) => getProblemFieldErrors(error)?.currentPassword !== undefined,
+    handleError: (error) => getSiteFieldErrors(error)?.currentPassword !== undefined,
     onDone: (data) => setCodes(data.codes),
   })
   return { codes, dismiss: () => setCodes(null), confirm, regenerate }

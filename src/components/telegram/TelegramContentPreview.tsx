@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { siteTelegramPreviewRenderMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
+import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { PHONE_WIDTH } from '../../utils/messageWidth.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { ApiErrorAlert } from '../ApiErrorAlert.tsx'
@@ -25,9 +25,9 @@ export function TelegramContentPreview({ content }: { content: () => TelegramCon
     mutation: siteTelegramPreviewRenderMutation(),
     invalidate: false,
     errorTitle: t(($) => $.telegramEditor.previewFailedTitle),
-    handleError: (error) => getProblemFieldErrors(error) !== undefined,
+    handleError: (error) => getSiteFieldErrors(error) !== undefined,
   })
-  const reasons = Object.values(getProblemFieldErrors(render.error) ?? {}).flat()
+  const reasons = Object.values(getSiteFieldErrors(render.error) ?? {})
   const shown = render.variables === undefined ? undefined : content()
 
   return (

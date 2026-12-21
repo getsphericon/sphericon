@@ -140,7 +140,7 @@ func (h *Handlers) SiteSendingWindowForecastsCreate(ctx context.Context, req *si
 // SiteBroadcastsReview reads what sending or scheduling the Broadcast would approve (ADR 0132): its
 // authors since it was last scheduled or sent, its Segment's last author and the hosts its message
 // reaches.
-func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.SiteBroadcastsReviewParams) (*siteapi.BroadcastReview, error) {
+func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.SiteBroadcastsReviewParams) (*siteapi.SiteBroadcastReview, error) {
 	r, err := h.Broadcasts.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID))
 	if err != nil {
 		return nil, err

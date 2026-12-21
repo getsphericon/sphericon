@@ -32,10 +32,10 @@ import {
   servePictureUploads,
   UPLOADED_PICTURE,
 } from '../../../test/pictureUpload.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { TelegramBroadcastEditPage } from './edit.tsx'
 
@@ -236,7 +236,7 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
 test('an email broadcast at the Telegram edit path shows the not-found page', async () => {
   worker.use(
     ...appShell(),
-    handleSiteTelegramBroadcastsGet(() => problem(404, { title: 'Not found' })),
+    handleSiteTelegramBroadcastsGet(() => siteRefusal(404, { fields: {}, form: 'Not found' })),
   )
 
   await renderApp(EDIT_ROUTE.initialPath)

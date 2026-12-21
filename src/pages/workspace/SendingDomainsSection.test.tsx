@@ -19,11 +19,11 @@ import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/sett
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { DomainsPage } from './settings/domains.tsx'
 
@@ -237,7 +237,10 @@ test('a domain that live work sends from is not deleted and the work is named', 
   worker.use(
     list([domain()]),
     handleSiteSendingDomainsDelete(() =>
-      problem(409, { usedBy: [{ kind: 'automation', id: testId(3), name: 'Welcome series' }] }),
+      siteRefusal(409, {
+        fields: {},
+        usedBy: [{ kind: 'automation', id: testId(3), name: 'Welcome series' }],
+      }),
     ),
   )
   const { screen } = await renderDomains()

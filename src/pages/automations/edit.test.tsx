@@ -59,12 +59,12 @@ import {
   pastePicture,
   UPLOADED_PICTURE,
 } from '../../test/pictureUpload.ts'
-import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationEditPage } from './edit.tsx'
 
@@ -1230,9 +1230,10 @@ test('a Publish refused for an unverified From links to Domains', async () => {
     WARNED,
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsPublish(() =>
-      problem(409, {
+      siteRefusal(409, {
+        fields: {},
+        form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
         code: 'unverified_from',
-        detail: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
       }),
     ),
   )
@@ -1249,9 +1250,10 @@ test('a review refused for an unverified From links to Domains and opens nothing
   const { screen } = await renderEditor(
     WARNED,
     handleSiteAutomationsReview(() =>
-      problem(409, {
+      siteRefusal(409, {
+        fields: {},
+        form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
         code: 'unverified_from',
-        detail: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
       }),
     ),
   )

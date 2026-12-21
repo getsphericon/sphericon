@@ -4,11 +4,11 @@ import { handleSiteAuthPasswordUpdate } from '../../generated/site/msw.gen.ts'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ResetPasswordPage } from './reset-password.tsx'
 
@@ -51,7 +51,7 @@ test('rejects mismatching passwords without calling the API', async () => {
 test('shows the API error and clears both fields on failure', async () => {
   worker.use(
     handleSiteAuthPasswordUpdate(() =>
-      problem(400, { code: 'invalid_reference', detail: 'Token expired' }),
+      siteRefusal(400, { fields: {}, form: 'Token expired', code: 'invalid_reference' }),
     ),
   )
   const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
@@ -66,7 +66,9 @@ test('shows the API error and clears both fields on failure', async () => {
 
 test('keeps the password and shows blank and refused password errors under it', async () => {
   worker.use(
-    handleSiteAuthPasswordUpdate(() => problem(400, { errors: { password: 'Password refused' } })),
+    handleSiteAuthPasswordUpdate(() =>
+      siteRefusal(400, { fields: { password: 'Password refused' } }),
+    ),
   )
   const { screen } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
   const password = screen.getByLabelText(/^New password/)

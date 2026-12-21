@@ -41,11 +41,11 @@ import {
   workspace as workspacePayload,
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactDetailPage, ContactEventsPage, ContactChannelsPage } from './detail.tsx'
 
@@ -325,7 +325,7 @@ test('a contact with no country has no flag', async () => {
 test('shows an activity error when the events fail to load', async () => {
   worker.use(
     handleSiteContactsGet({ body: ADA }),
-    handleSiteEventsList(() => problem(500)),
+    handleSiteEventsList(() => siteRefusal(500)),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -838,9 +838,9 @@ test('a grant the server refuses over a refusal recorded meanwhile says why and 
     ),
     handleSiteEngagementTrackingGrantsCreate(() => {
       standing = { state: 'denied', provenance: 'imported', effective: 'dont_track' }
-      return problem(409, {
-        title: 'Conflict',
-        detail: 'the destination refused tracking, and only the person can lift a refusal',
+      return siteRefusal(409, {
+        fields: {},
+        form: 'the destination refused tracking, and only the person can lift a refusal',
       })
     }),
   )

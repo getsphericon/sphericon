@@ -22,9 +22,9 @@ import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-
 import { inTurn, revisionChanged } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, UNSAVED_BRAND_KIT } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { OnsiteFormEditorPage } from './editor.tsx'
 import { OnsiteFormsListPage } from './list.tsx'
@@ -399,8 +399,8 @@ test('saves and reopens Display rules while keeping the existing Segment', async
   }
   const saveAnswer = inTurn(
     () => () =>
-      problem(400, {
-        errors: { 'definition.schedule': 'The form’s display schedule must end after it starts.' },
+      siteRefusal(400, {
+        fields: { 'definition.schedule': 'The form’s display schedule must end after it starts.' },
       }),
     () => saveDraft,
     () => saveDraft,

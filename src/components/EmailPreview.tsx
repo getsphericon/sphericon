@@ -7,7 +7,7 @@ import { siteEmailPreviewRenderMutation } from '../generated/site/@tanstack/reac
 import type { SitePreviewEmailInput } from '../generated/site/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
-import { getProblemFieldErrors } from '../utils/apiErrors.ts'
+import { getSiteFieldErrors } from '../utils/apiErrors.ts'
 import { PHONE_WIDTH } from '../utils/messageWidth.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { MessageFrame } from './MessageFrame.tsx'
@@ -27,9 +27,9 @@ export function EmailPreview({ content }: { content: () => SitePreviewEmailInput
     mutation: siteEmailPreviewRenderMutation(),
     invalidate: false,
     errorTitle: t(($) => $.emailEditor.previewFailedTitle),
-    handleError: (error) => getProblemFieldErrors(error) !== undefined,
+    handleError: (error) => getSiteFieldErrors(error) !== undefined,
   })
-  const reasons = Object.values(getProblemFieldErrors(render.error) ?? {}).flat()
+  const reasons = Object.values(getSiteFieldErrors(render.error) ?? {})
 
   return (
     <>

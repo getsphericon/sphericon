@@ -39,12 +39,12 @@ import {
   liveAutomation,
   DEFAULT_STYLE,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
 
@@ -242,7 +242,7 @@ test("the Status filter keeps its three states, and a row that can't send stays 
 })
 
 test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteAutomationsList(() => problem(500)))
+  worker.use(handleSiteAutomationsList(() => siteRefusal(500)))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
 
@@ -420,9 +420,10 @@ test('a Publish refused for the missing postal address links to the setting', as
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(() =>
-      problem(409, {
+      siteRefusal(409, {
+        fields: {},
+        form: 'the workspace has no postal address',
         code: 'postal_address_required',
-        detail: 'the workspace has no postal address',
       }),
     ),
   )
@@ -446,9 +447,10 @@ test('a Publish refused for an unverified From links to Domains', async () => {
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(() =>
-      problem(409, {
+      siteRefusal(409, {
+        fields: {},
+        form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
         code: 'unverified_from',
-        detail: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
       }),
     ),
   )
@@ -577,7 +579,8 @@ test('an automation with active enrollments is not archived and their count is s
   worker.use(
     handleSiteAutomationsList({ body: page([WELCOME]) }),
     handleSiteAutomationsArchive(() =>
-      problem(409, {
+      siteRefusal(409, {
+        fields: {},
         usedBy: [{ kind: 'enrollment', id: testId(1), name: 'Welcome flow', count: 3 }],
       }),
     ),

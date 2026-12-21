@@ -17,8 +17,8 @@ import type {
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ProfilePage } from './profile.tsx'
 
@@ -142,8 +142,9 @@ test('a user with no password sees the no-restore warning before asking for the 
 
 test('a refusal for a sole owned workspace names the workspaces and stays put', async () => {
   serve([])(() =>
-    problem(400, {
-      detail: 'only owner',
+    siteRefusal(400, {
+      fields: {},
+      form: 'only owner',
       workspaces: [{ id: '10', name: 'Pied Piper' }],
     }),
   )

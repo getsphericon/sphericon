@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest'
 
 import {
   getApiErrorMessage,
-  getProblemFieldErrors,
+  getSiteFieldErrors,
+  getStaffFieldErrors,
   getRateLimitWait,
   isEmailVerificationRequiredError,
   isForbiddenError,
@@ -90,10 +91,10 @@ test.each([
   expect(isEmailVerificationRequiredError(error)).toBe(verification)
 })
 
-describe('getProblemFieldErrors', () => {
+describe('field refusals', () => {
   test('preserves the Site form field path and message', () => {
-    expect(getProblemFieldErrors({ fields: { 'entries[1].name': 'Name is taken' } })).toEqual({
-      'entries[1].name': ['Name is taken'],
+    expect(getSiteFieldErrors({ fields: { 'entries[1].name': 'Name is taken' } })).toEqual({
+      'entries[1].name': 'Name is taken',
     })
   })
 
@@ -106,7 +107,7 @@ describe('getProblemFieldErrors', () => {
         { pointer: '/a~1b/c~0d', code: 'invalid_value', detail: 'escaped' },
       ],
     }
-    expect(getProblemFieldErrors(error)).toEqual({
+    expect(getStaffFieldErrors(error)).toEqual({
       'entries[1].name': ['written twice'],
       'a/b.c~d': ['escaped'],
     })

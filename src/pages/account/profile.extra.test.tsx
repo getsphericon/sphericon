@@ -13,8 +13,8 @@ import type { SiteUserResource } from '../../generated/site/types.gen.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ProfilePage } from './profile.tsx'
 
@@ -97,7 +97,7 @@ test('changing the password sends the current and new password', async () => {
 
 test('a refused password change is reported and the modal stays open', async () => {
   serveProfile([], {
-    update: () => problem(400, { detail: 'wrong password' }),
+    update: () => siteRefusal(400, { fields: {}, form: 'wrong password' }),
   })
   const { screen } = await renderWithRouter(<ProfilePage />)
 
@@ -112,7 +112,7 @@ test('a refused password change is reported and the modal stays open', async () 
 
 test('reports a failed profile update', async () => {
   serveProfile([], {
-    update: () => problem(400, { detail: 'wrong password' }),
+    update: () => siteRefusal(400, { fields: {}, form: 'wrong password' }),
   })
   const { screen } = await renderWithRouter(<ProfilePage />)
 
@@ -144,7 +144,7 @@ test('requests an email change and closes the modal', async () => {
 
 test('reports a failed email change', async () => {
   serveProfile([], {
-    emailChange: () => problem(409, { detail: 'taken' }),
+    emailChange: () => siteRefusal(409, { fields: {}, form: 'taken' }),
   })
   const { screen } = await renderWithRouter(<ProfilePage />)
 
@@ -174,7 +174,7 @@ test('signing out everywhere asks first, then ends the sessions and goes to logi
 
 test('reports a failed sign out everywhere and stays put', async () => {
   serveProfile([], {
-    signOutEverywhere: () => problem(500, { detail: 'boom' }),
+    signOutEverywhere: () => siteRefusal(500, { fields: {}, form: 'boom' }),
   })
   const { screen, router } = await renderWithRouter(<ProfilePage />)
 

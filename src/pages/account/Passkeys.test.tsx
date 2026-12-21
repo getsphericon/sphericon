@@ -15,9 +15,9 @@ import {
 import type { SitePasskeyList } from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { Passkeys } from './Passkeys.tsx'
 
@@ -219,7 +219,9 @@ test('a refused registration is reported', async () => {
   registration.start.mockResolvedValue(ATTESTATION)
   worker.use(
     handleSitePasskeysChallengeCreate({ body: { options: OPTIONS } }),
-    handleSitePasskeysCreate(() => problem(400, 'the passkey could not be added: start again')),
+    handleSitePasskeysCreate(() =>
+      siteRefusal(400, { fields: {}, form: 'the passkey could not be added: start again' }),
+    ),
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
@@ -282,7 +284,11 @@ test('a User with no password and no fresh provider login is sent to sign in aga
 
 test('a refused removal is reported', async () => {
   serve({ items: [LAPTOP], available: true, passwordSet: true, identityProofFresh: false })
-  worker.use(handleSitePasskeysRemove(() => problem(409, 'this passkey is the last way')))
+  worker.use(
+    handleSitePasskeysRemove(() =>
+      siteRefusal(409, { fields: {}, form: 'this passkey is the last way' }),
+    ),
+  )
   const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Remove' }).click()

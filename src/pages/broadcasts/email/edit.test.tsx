@@ -23,7 +23,7 @@ import {
 import { HostUse } from '../../../generated/site/types.gen.ts'
 import type {
   Author,
-  BroadcastReview,
+  SiteBroadcastReview,
   BroadcastSendState,
   SegmentCondition,
   SiteUpdateEmailBroadcastInput,
@@ -56,12 +56,12 @@ import {
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
 import { pickBroadcastTime } from '../../../test/pickBroadcastTime.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { formatDateTime, formatLocalDateTime } from '../../../utils/datetime.ts'
 import { EmailBroadcastEditPage } from './edit.tsx'
@@ -302,7 +302,7 @@ test('a refused save shows the reason the server gave', async () => {
     workspaces,
     handleSiteEmailBroadcastsGet(() => HttpResponse.json(broadcast('draft', { doc: DOC }))),
     handleSiteEmailBroadcastsUpdate(() =>
-      problem(400, { detail: 'heading level 9 is not allowed' }),
+      siteRefusal(400, { fields: {}, form: 'heading level 9 is not allowed' }),
     ),
   )
 
@@ -806,10 +806,10 @@ test('a local time that has passed shows the detail of the 409', async () => {
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
     handleSiteBroadcastsSchedule(() =>
-      problem(409, {
+      siteRefusal(409, {
+        fields: {},
+        form: 'That time has passed in every zone; the earliest date is 2030-05-07',
         code: 'local_time_passed',
-        title: 'Local time passed',
-        detail: 'That time has passed in every zone; the earliest date is 2030-05-07',
       }),
     ),
   )
@@ -997,7 +997,7 @@ test('a saved audience outside the first page survives search, paging and an unr
 test('an inaccessible saved audience never uses a label from the suggestion page', async () => {
   serveDraft()
   worker.use(
-    handleSiteSegmentsGet(() => problem(403, { title: 'Forbidden' })),
+    handleSiteSegmentsGet(() => siteRefusal(403, { fields: {}, form: 'Forbidden' })),
     handleSiteSegmentsList({ body: page([{ ...EVERYONE, name: 'Private segment' }]) }),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -1014,7 +1014,7 @@ test('a temporarily failed selected audience read can be retried', async () => {
   serveDraft()
   const gate = requestGate()
   const answer = inTurn(
-    () => problem(503, { title: 'Temporarily unavailable' }),
+    () => siteRefusal(503, { fields: {}, form: 'Temporarily unavailable' }),
     () => HttpResponse.json(EVERYONE),
   )
   worker.use(
@@ -1082,7 +1082,7 @@ test('scheduling an email broadcast says nothing of a Sending window', async () 
 test('a refused Send now shows the error toast and stays on the page', async () => {
   serveDraft()
   worker.use(
-    handleSiteBroadcastsSend(() => problem(409, { title: 'Conflict', detail: 'Already sending' })),
+    handleSiteBroadcastsSend(() => siteRefusal(409, { fields: {}, form: 'Already sending' })),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
@@ -1100,7 +1100,7 @@ test("a Send now refused at a field shows in the closed To row's place, with no 
   serveDraft()
   worker.use(
     handleSiteBroadcastsSend(() =>
-      problem(400, { errors: { segmentId: ['Choose who it goes to'] } }),
+      siteRefusal(400, { fields: { segmentId: 'Choose who it goes to' } }),
     ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -1243,7 +1243,7 @@ test('a rejected test send shows the error toast', async () => {
   serveDraft()
   worker.use(
     handleSiteEmailBroadcastsTestSend(() =>
-      problem(400, { title: 'Bad', detail: 'No integration' }),
+      siteRefusal(400, { fields: {}, form: 'No integration' }),
     ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -1352,7 +1352,7 @@ const agent = (host: string | null): Author => ({
 const PER_RECIPIENT_URL = 'https://{{ contact.shop }}/cart?a=1&b=2'
 
 // A review with nothing to read but what a test says: the Recipients and the refusals.
-function reviewOf(over: Partial<BroadcastReview>): BroadcastReview {
+function reviewOf(over: Partial<SiteBroadcastReview>): SiteBroadcastReview {
   return {
     revision: REVIEWED,
     authors: [],
@@ -1364,7 +1364,7 @@ function reviewOf(over: Partial<BroadcastReview>): BroadcastReview {
   }
 }
 
-const REVIEW: BroadcastReview = {
+const REVIEW: SiteBroadcastReview = {
   revision: REVIEWED,
   authors: [agent('agent.example'), inApp('Ada Lovelace'), personalToken, workspaceToken],
   segmentAuthor: inApp('Grace Hopper'),
@@ -1525,11 +1525,10 @@ test('a draft the server would refuse lists every refusal, placed on its fields 
         hosts: [],
         warnings: [],
         refusals: [
-          { code: 'invalid_request', message: 'Choose who it goes to', field: '/segmentId' },
+          { message: 'Choose who it goes to', field: 'segmentId' },
           {
-            code: 'invalid_request',
             message: 'From must be on a verified domain',
-            field: '/content/fromEmail',
+            field: 'content.fromEmail',
           },
           { code: 'postal_address_required', message: 'Set a postal address' },
         ],
@@ -1645,7 +1644,7 @@ test("the header links to the broadcast's report", async () => {
 test('an SMS broadcast at the email edit path shows the not-found page', async () => {
   worker.use(
     ...appShell(),
-    handleSiteEmailBroadcastsGet(() => problem(404, { title: 'Not found' })),
+    handleSiteEmailBroadcastsGet(() => siteRefusal(404, { fields: {}, form: 'Not found' })),
   )
 
   await renderApp(EDIT_ROUTE.initialPath)

@@ -30,11 +30,11 @@ import {
   DEFAULT_FOOTER,
   UNSAVED_BRAND_KIT,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { TemplateCreatePage, TemplateEditPage } from './resource.tsx'
 
@@ -175,7 +175,7 @@ test('a blank name is refused under its field, and nothing is created', async ()
     handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
     handleSiteTemplatesCreate(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(400, { title: 'Unprocessable', errors: { name: ['Name is required'] } })
+      return siteRefusal(400, { fields: { name: 'Name is required' } })
     }),
   )
 
@@ -311,9 +311,7 @@ test('a footer tag in a transactional template is refused under the document, an
   const refusal = 'A transactional template has no footer, so it cannot use the footer tags'
   worker.use(
     handleSiteTemplatesGet(() => HttpResponse.json({ ...STORED, purpose: 'transactional' })),
-    handleSiteTemplatesUpdate(() =>
-      problem(400, { title: 'Unprocessable', errors: { doc: [refusal] } }),
-    ),
+    handleSiteTemplatesUpdate(() => siteRefusal(400, { fields: { doc: refusal } })),
   )
 
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import type { SiteUpdateAutomationInput } from '../../generated/site/types.gen.ts'
 import { stepId } from '../../test/payloads.ts'
-import { siteFields } from '../../test/problem.ts'
+import { siteFields } from '../../test/siteRefusal.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { refusedNodes, withoutRefusedField } from './refusedNodes.ts'
 import type { NodeRefusal } from './refusedNodes.ts'

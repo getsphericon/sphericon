@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // New handles a refusal returned by a Site handler.
@@ -72,10 +73,7 @@ func body(f response.Failure) *siteapi.SiteError {
 	if len(p.Fields) == 0 && strings.TrimSpace(p.Form.Or("")) == "" {
 		p.Form = siteapi.NewOptString(http.StatusText(f.Status))
 	}
-	var code siteapi.SiteErrorCode
-	if code.UnmarshalText([]byte(f.Code)) == nil {
-		p.Code = siteapi.NewOptSiteErrorCode(code)
-	}
+	p.Code = siteCode(f.Code)
 	if f.Status == http.StatusTooManyRequests && f.RetryAfter != nil {
 		p.RetryAfter = siteapi.NewOptInt32(*f.RetryAfter)
 	}
@@ -105,4 +103,24 @@ func body(f response.Failure) *siteapi.SiteError {
 		})
 	}
 	return p
+}
+
+// ReviewRefusal renders one reason listed in a successful Broadcast review.
+func ReviewRefusal(err error) siteapi.SiteReviewRefusal {
+	f, _ := response.Refusal(err)
+	out := siteapi.SiteReviewRefusal{Code: siteCode(f.Code), Message: *f.Detail}
+	if len(f.Fields) > 0 {
+		if name := f.Fields[0].Path.FormName(); name != "" {
+			out.Field = siteapi.NewOptString(name)
+		}
+	}
+	return out
+}
+
+func siteCode(value validation.Code) siteapi.OptSiteErrorCode {
+	var code siteapi.SiteErrorCode
+	if code.UnmarshalText([]byte(value)) != nil {
+		return siteapi.OptSiteErrorCode{}
+	}
+	return siteapi.NewOptSiteErrorCode(code)
 }

@@ -16,10 +16,10 @@ import {
   testId,
   siteProvider,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
 import { connection } from '../../test/sendingProviders.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { AttentionPage } from './page.tsx'
@@ -55,7 +55,7 @@ test('nothing open says that nothing needs attention', async () => {
 })
 
 test('a failed read says so, not that nothing needs attention', async () => {
-  worker.use(handleSiteAttentionGet(() => problem(500)))
+  worker.use(handleSiteAttentionGet(() => siteRefusal(500)))
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 

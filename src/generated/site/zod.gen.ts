@@ -76,16 +76,6 @@ export const zApiTokenScope = z.enum([
 ]);
 
 /**
- * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
- * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
- * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
- * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
- * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
- */
-export const zApiVersion = z.enum(['2026-12-10']);
-
-/**
  * An Action that applies a Tag to the Contact
  */
 export const zApplyTagAction = z.object({
@@ -2535,13 +2525,6 @@ export const zHttpBodyDropped = z.enum([
 ]);
 
 /**
- * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
- * the server has already answered gets the stored answer again, success or refusal, and this
- * header says so. Only the operations that take the key can answer it; no other answer carries it.
- */
-export const zIdempotentReplayHeader = z.record(z.string(), z.unknown());
-
-/**
  * The type of an Image's file, read from its bytes
  */
 export const zImageType = z.enum([
@@ -3814,78 +3797,6 @@ export const zPathPreviewInput = z.strictObject({
 });
 
 /**
- * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
- * API version the catalog only grows: a client treats a value it does not know as the generic code
- * of the problem's status.
- */
-export const zProblemCode = z.enum([
-  'invalid_request',
-  'invalid_reference',
-  'unauthorized',
-  'license_required',
-  'forbidden',
-  'not_found',
-  'invalid_state',
-  'already_exists',
-  'archived',
-  'in_use',
-  'gone',
-  'payload_too_large',
-  'input_required',
-  'rate_limited',
-  'internal_error',
-  'unavailable',
-  'required',
-  'invalid_type',
-  'invalid_value',
-  'unknown_property',
-  'second_factor_required',
-  'email_verification_required',
-  'staff_totp_reconfirmation_required',
-  'permission_required',
-  'signup_closed',
-  'bot_check_failed',
-  'bot_check_unavailable',
-  'migrations_pending',
-  'revision_changed',
-  'precondition_required',
-  'idempotency_key_reused',
-  'idempotency_key_in_use',
-  'unknown_api_version',
-  'postal_address_required',
-  'consent_statement_required',
-  'local_time_passed',
-  'unverified_from',
-  'confirmation_email_required',
-  'unsubscribe_not_liftable',
-  'image_storage_not_configured',
-  'topic_fixed',
-  'topic_archived'
-]);
-
-/**
- * One field of the request a problem is about (ADR 0222)
- */
-export const zFieldProblem = z.object({
-  pointer: z.string(),
-  code: zProblemCode,
-  detail: z.string()
-});
-
-/**
- * What a development server adds to a 500 so the page can show the fault; a production
- * Instance never sends it
- */
-export const zProblemDebug = z.object({
-  error: z.string(),
-  stack: z.string().exactOptional(),
-  requestId: z.string().exactOptional(),
-  method: z.string(),
-  path: z.string()
-});
-
-/**
  * A capability an installed adapter offers.
  */
 export const zProviderCapability = z.enum([
@@ -4049,14 +3960,6 @@ export const zProviderCatalogEntry = z.object({
 });
 
 /**
- * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
- * success response of /api spreads them. The rate-limit middleware writes them before the handler
- * runs, so they are optional here and no handler sets them: the server is their one writer
- * (ADR 0025).
- */
-export const zRateLimitHeaders = z.record(z.string(), z.unknown());
-
-/**
  * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
  * undefined: when the denominator is zero, and for the Complaint rate while its denominator is
  * under the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always
@@ -4141,15 +4044,6 @@ export const zReviewHost = z.object({
   new: z.boolean(),
   uses: z.array(zHostUse),
   url: z.string().exactOptional()
-});
-
-/**
- * One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the field at fault they refuse with
- */
-export const zReviewRefusal = z.object({
-  code: zProblemCode,
-  message: z.string(),
-  field: z.string().exactOptional()
 });
 
 /**
@@ -6545,6 +6439,15 @@ export const zSiteRevenueSettingsResource = z.object({
 });
 
 /**
+ * One reason the console cannot Schedule or Send this Broadcast.
+ */
+export const zSiteReviewRefusal = z.object({
+  code: zSiteErrorCode.exactOptional(),
+  message: z.string(),
+  field: z.string().exactOptional()
+});
+
+/**
  * A request header of an http Action as the console reads it. Its value is a secret and is never
  * read back: it reads blank, which a write takes as the stored value of the header of this name.
  */
@@ -7645,14 +7548,6 @@ export const zSmsUnsubscribedHistoryEvent = z.object({
   channel: z.enum(['sms']),
   properties: zSmsOptOutEventProperties.nullable(),
   redacted: z.boolean().exactOptional()
-});
-
-/**
- * A Workspace the User is the only Owner of, which blocks User deletion
- */
-export const zSoleOwnedWorkspace = z.object({
-  id: zEntityId,
-  name: z.string()
 });
 
 /**
@@ -9592,19 +9487,6 @@ export const zReviewWarning = z.object({
 });
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.
- */
-export const zBroadcastReview = z.object({
-  revision: zRevision,
-  authors: z.array(zAuthor),
-  segmentAuthor: zAuthor.exactOptional(),
-  hosts: z.array(zReviewHost),
-  recipients: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  refusals: z.array(zReviewRefusal),
-  warnings: z.array(zReviewWarning)
-});
-
-/**
  * What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published, and the hosts its HTTP Actions call. It warns and never blocks.
  */
 export const zRuleDraftReview = z.object({
@@ -9890,6 +9772,19 @@ export const zSiteBroadcastProgress = z.object({
 export const zSiteBroadcastRevenue = z.object({
   revenue: zMessageRevenue,
   revenuePerRecipient: zRevenuePerRecipient
+});
+
+/**
+ * The Broadcast review with form-ready reasons Schedule and Send would refuse it.
+ */
+export const zSiteBroadcastReview = z.object({
+  revision: zRevision,
+  authors: z.array(zAuthor),
+  segmentAuthor: zAuthor.exactOptional(),
+  hosts: z.array(zReviewHost),
+  recipients: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  refusals: z.array(zSiteReviewRefusal),
+  warnings: z.array(zReviewWarning)
 });
 
 /**
@@ -11409,49 +11304,6 @@ export const zUsedByKind = z.enum([
   'enrollment',
   'onsiteForm'
 ]);
-
-/**
- * A row that uses the one a removal was refused for: what a client shows to say what to
- * change first
- */
-export const zUsedBy = z.object({
-  kind: zUsedByKind,
-  id: zEntityId,
-  name: z.string(),
-  count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
-});
-
-/**
- * RFC 9457 Problem Details
- */
-export const zProblemDetails = z.object({
-  code: zProblemCode,
-  type: z.string().exactOptional(),
-  title: z.string().exactOptional(),
-  status: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  detail: z.string().exactOptional(),
-  instance: z.string().exactOptional(),
-  errors: z.array(zFieldProblem).exactOptional(),
-  retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  nextRequestAt: zTimestamp.exactOptional(),
-  via: z.string().exactOptional(),
-  debug: zProblemDebug.exactOptional(),
-  usedBy: z.array(zUsedBy).exactOptional(),
-  workspaces: z.array(zSoleOwnedWorkspace).exactOptional(),
-  servedVersions: z.array(zApiVersion).exactOptional()
-});
-
-/**
- * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
- * status is the response's and the body's `status`, and `code` tells apart the answers a client
- * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
- * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
- * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
- */
-export const zProblem = z.object({
-  body: zProblemDetails
-});
 
 /**
  * What a User is called, as a person sets it: at most 100 characters. Surrounding spaces are
@@ -15642,7 +15494,7 @@ export const zSiteBroadcastsReviewPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteBroadcastsReviewResponse = zBroadcastReview;
+export const zSiteBroadcastsReviewResponse = zSiteBroadcastReview;
 
 export const zSiteBroadcastsScheduleBody = zSiteScheduleBroadcastInput;
 

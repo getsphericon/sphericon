@@ -24,7 +24,6 @@ import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/s
 import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { readAgain } from '../../../test/queryClients.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
@@ -32,6 +31,7 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { settingOf } from '../../../test/settings.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { GeneralPage } from './general.tsx'
 
@@ -274,7 +274,7 @@ test('without workspace:timezone the time zone shows as text', async () => {
 })
 
 test('shows an error alert when the workspaces fail to load', async () => {
-  worker.use(handleSiteWorkspacesList(() => problem(500, { detail: 'boom' })))
+  worker.use(handleSiteWorkspacesList(() => siteRefusal(500, { fields: {}, form: 'boom' })))
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
   await expect.element(screen.getByRole('alert', { name: /Failed to load/ })).toBeInTheDocument()
@@ -353,10 +353,9 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
   worker.use(
     ...workspaceHandlers(workspace),
     handleSiteWorkspacesLeave(() =>
-      problem(400, {
-        title: 'cannot leave as the only owner',
-        detail:
-          'you are the only owner: make another member an owner or delete the workspace first',
+      siteRefusal(400, {
+        fields: {},
+        form: 'you are the only owner: make another member an owner or delete the workspace first',
       }),
     ),
   )
@@ -459,11 +458,10 @@ test('an address the server refuses shows each message under its field', async (
   worker.use(
     ...workspaceHandlers(california),
     handleSiteWorkspacesUpdate(() =>
-      problem(400, {
-        title: 'Validation failed',
-        errors: {
-          'postalAddress.line1': ['This field is required'],
-          'postalAddress.postalCode': ['This field is required'],
+      siteRefusal(400, {
+        fields: {
+          'postalAddress.line1': 'This field is required',
+          'postalAddress.postalCode': 'This field is required',
         },
       }),
     ),
@@ -591,10 +589,7 @@ test('shows a nested postal address refusal on its field', async () => {
   worker.use(
     ...workspaceHandlers(california),
     handleSiteWorkspacesUpdate(() =>
-      problem(400, {
-        title: 'Validation failed',
-        errors: { 'postalAddress.line1': ['Enter a street address or PO box.'] },
-      }),
+      siteRefusal(400, { fields: { 'postalAddress.line1': 'Enter a street address or PO box.' } }),
     ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)

@@ -19,10 +19,10 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleEditPage } from './resource.tsx'
 
@@ -173,8 +173,8 @@ test('a literal its Custom field does not read is refused under the Custom field
   serve(ruleRead({ ...STORED, draft: { ...DRAFT, actions: [set] } }))
   worker.use(
     handleSiteRulesUpdate(() =>
-      problem(400, {
-        errors: { 'actions[0].field': ['action 1: the number field does not read this value'] },
+      siteRefusal(400, {
+        fields: { 'actions[0].field': 'action 1: the number field does not read this value' },
       }),
     ),
   )

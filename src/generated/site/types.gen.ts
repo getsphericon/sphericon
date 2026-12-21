@@ -117,26 +117,6 @@ export const ApiTokenScope = {
 export type ApiTokenScope = typeof ApiTokenScope[keyof typeof ApiTokenScope];
 
 /**
- * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
- * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
- * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
- * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
- * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
- */
-export const ApiVersion = { '2026_12_10': '2026-12-10' } as const;
-
-/**
- * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
- * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
- * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
- * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
- * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
- */
-export type ApiVersion = typeof ApiVersion[keyof typeof ApiVersion];
-
-/**
  * An Action that applies a Tag to the Contact
  */
 export type ApplyTagAction = {
@@ -2853,40 +2833,6 @@ export type BroadcastFigures = {
    * Send failures ÷ recipients targeted (0–1)
    */
   failureRate: number;
-};
-
-/**
- * What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.
- */
-export type BroadcastReview = {
-  /**
-   * The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve
-   */
-  revision: Revision;
-  /**
-   * Every author of a change to the broadcast since it was last scheduled or sent, earliest first
-   */
-  authors: Array<Author>;
-  /**
-   * Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment
-   */
-  segmentAuthor?: Author;
-  /**
-   * Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient
-   */
-  hosts: Array<ReviewHost>;
-  /**
-   * The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted
-   */
-  recipients?: number;
-  /**
-   * Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready
-   */
-  refusals: Array<ReviewRefusal>;
-  /**
-   * Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
-   */
-  warnings: Array<ReviewWarning>;
 };
 
 /**
@@ -7689,25 +7635,6 @@ export type EventTriggerInput = {
 };
 
 /**
- * One field of the request a problem is about (ADR 0222)
- */
-export type FieldProblem = {
-  /**
-   * A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`, `/entries/1/name`;
-   * an empty string is the body itself
-   */
-  pointer: string;
-  /**
-   * Why the field is refused: one value of the error catalog
-   */
-  code: ProblemCode;
-  /**
-   * A human-readable explanation of this field's refusal
-   */
-  detail: string;
-};
-
-/**
  * How reliably a reported figure describes a recipient's engagement
  */
 export const FigureConfidence = { LOW: 'low' } as const;
@@ -8240,15 +8167,6 @@ export type HttpStepInput = {
    * Remove the signing secret on save
    */
   clearSecret?: boolean;
-};
-
-/**
- * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
- * the server has already answered gets the stored answer again, success or refusal, and this
- * header says so. Only the operations that take the key can answer it; no other answer carries it.
- */
-export type IdempotentReplayHeader = {
-  [key: string]: unknown;
 };
 
 /**
@@ -10281,170 +10199,6 @@ export type PreviewWaitOutcomes = {
 };
 
 /**
- * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
- * status is the response's and the body's `status`, and `code` tells apart the answers a client
- * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
- * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
- * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
- */
-export type Problem = {
-  body: ProblemDetails;
-};
-
-/**
- * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
- * API version the catalog only grows: a client treats a value it does not know as the generic code
- * of the problem's status.
- */
-export const ProblemCode = {
-  INVALID_REQUEST: 'invalid_request',
-  INVALID_REFERENCE: 'invalid_reference',
-  UNAUTHORIZED: 'unauthorized',
-  LICENSE_REQUIRED: 'license_required',
-  FORBIDDEN: 'forbidden',
-  NOT_FOUND: 'not_found',
-  INVALID_STATE: 'invalid_state',
-  ALREADY_EXISTS: 'already_exists',
-  ARCHIVED: 'archived',
-  IN_USE: 'in_use',
-  GONE: 'gone',
-  PAYLOAD_TOO_LARGE: 'payload_too_large',
-  INPUT_REQUIRED: 'input_required',
-  RATE_LIMITED: 'rate_limited',
-  INTERNAL_ERROR: 'internal_error',
-  UNAVAILABLE: 'unavailable',
-  REQUIRED: 'required',
-  INVALID_TYPE: 'invalid_type',
-  INVALID_VALUE: 'invalid_value',
-  UNKNOWN_PROPERTY: 'unknown_property',
-  SECOND_FACTOR_REQUIRED: 'second_factor_required',
-  EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
-  STAFF_TOTP_RECONFIRMATION_REQUIRED: 'staff_totp_reconfirmation_required',
-  PERMISSION_REQUIRED: 'permission_required',
-  SIGNUP_CLOSED: 'signup_closed',
-  BOT_CHECK_FAILED: 'bot_check_failed',
-  BOT_CHECK_UNAVAILABLE: 'bot_check_unavailable',
-  MIGRATIONS_PENDING: 'migrations_pending',
-  REVISION_CHANGED: 'revision_changed',
-  PRECONDITION_REQUIRED: 'precondition_required',
-  IDEMPOTENCY_KEY_REUSED: 'idempotency_key_reused',
-  IDEMPOTENCY_KEY_IN_USE: 'idempotency_key_in_use',
-  UNKNOWN_API_VERSION: 'unknown_api_version',
-  POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
-  CONSENT_STATEMENT_REQUIRED: 'consent_statement_required',
-  LOCAL_TIME_PASSED: 'local_time_passed',
-  UNVERIFIED_FROM: 'unverified_from',
-  CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
-  UNSUBSCRIBE_NOT_LIFTABLE: 'unsubscribe_not_liftable',
-  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
-  TOPIC_FIXED: 'topic_fixed',
-  TOPIC_ARCHIVED: 'topic_archived'
-} as const;
-
-/**
- * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
- * API version the catalog only grows: a client treats a value it does not know as the generic code
- * of the problem's status.
- */
-export type ProblemCode = typeof ProblemCode[keyof typeof ProblemCode];
-
-/**
- * What a development server adds to a 500 so the page can show the fault; a production
- * Instance never sends it
- */
-export type ProblemDebug = {
-  /**
-   * The error that failed the request, or the panic value
-   */
-  error: string;
-  /**
-   * The goroutine stack of a panic; absent for an error a handler returned
-   */
-  stack?: string;
-  /**
-   * The request id the server log carries for this request
-   */
-  requestId?: string;
-  /**
-   * The HTTP method of the failed request
-   */
-  method: string;
-  /**
-   * The path of the failed request
-   */
-  path: string;
-};
-
-/**
- * RFC 9457 Problem Details
- */
-export type ProblemDetails = {
-  /**
-   * Why the request was refused: one value of the error catalog, on every problem
-   */
-  code: ProblemCode;
-  /**
-   * A URI reference that identifies the problem type
-   */
-  type?: string;
-  /**
-   * A short, human-readable summary of the problem type
-   */
-  title?: string;
-  /**
-   * HTTP status code
-   */
-  status?: number;
-  /**
-   * A human-readable explanation specific to this occurrence
-   */
-  detail?: string;
-  /**
-   * A URI reference that identifies the specific occurrence
-   */
-  instance?: string;
-  /**
-   * Each field of the request body the problem is about, with why; empty or absent when the problem is about no field
-   */
-  errors?: Array<FieldProblem>;
-  /**
-   * Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
-   */
-  retryAfter?: number;
-  /**
-   * When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up
-   * address wait of a verification mail request (ADR 0223)
-   */
-  nextRequestAt?: Timestamp;
-  /**
-   * How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
-   */
-  via?: string;
-  /**
-   * Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
-   */
-  debug?: ProblemDebug;
-  /**
-   * A removal refused because live work still uses the row (a 409, ADR 0049): the rows that
-   * use it, never empty
-   */
-  usedBy?: Array<UsedBy>;
-  /**
-   * A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each
-   * handed over or deleted first; empty when the refusal is another rule's
-   */
-  workspaces?: Array<SoleOwnedWorkspace>;
-  /**
-   * The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`
-   * (ADR 0222): what the client can name in `Sphericon-Version` instead
-   */
-  servedVersions?: Array<ApiVersion>;
-};
-
-/**
  * What a property test asks of the property's value, by `kind`. A key the Event lacks fails
  * every test; a text test fails on a value that is not text; set holds for a text value and notSet
  * for an explicit null.
@@ -10712,16 +10466,6 @@ export type ProviderUnsupported = {
 };
 
 /**
- * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
- * success response of /api spreads them. The rate-limit middleware writes them before the handler
- * runs, so they are optional here and no handler sets them: the server is their one writer
- * (ADR 0025).
- */
-export type RateLimitHeaders = {
-  [key: string]: unknown;
-};
-
-/**
  * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
  * undefined: when the denominator is zero, and for the Complaint rate while its denominator is
  * under the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always
@@ -10954,24 +10698,6 @@ export type ReviewHost = {
    * The URL as written, with its merge tag, for a link whose host is decided per recipient; absent for a host
    */
   url?: string;
-};
-
-/**
- * One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the field at fault they refuse with
- */
-export type ReviewRefusal = {
-  /**
-   * The code Schedule refuses with
-   */
-  code: ProblemCode;
-  /**
-   * What is wrong, as Schedule words it
-   */
-  message: string;
-  /**
-   * A JSON Pointer (RFC 6901) to the field of the broadcast's body at fault; absent when the refusal is about no one field
-   */
-  field?: string;
 };
 
 /**
@@ -14219,6 +13945,40 @@ export type SiteBroadcastRevenue = {
    * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
    */
   revenuePerRecipient: RevenuePerRecipient;
+};
+
+/**
+ * The Broadcast review with form-ready reasons Schedule and Send would refuse it.
+ */
+export type SiteBroadcastReview = {
+  /**
+   * The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve
+   */
+  revision: Revision;
+  /**
+   * Every author of a change to the broadcast since it was last scheduled or sent, earliest first
+   */
+  authors: Array<Author>;
+  /**
+   * Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment
+   */
+  segmentAuthor?: Author;
+  /**
+   * Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient
+   */
+  hosts: Array<ReviewHost>;
+  /**
+   * The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted
+   */
+  recipients?: number;
+  /**
+   * Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready
+   */
+  refusals: Array<SiteReviewRefusal>;
+  /**
+   * Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
+   */
+  warnings: Array<ReviewWarning>;
 };
 
 /**
@@ -18666,6 +18426,24 @@ export type SiteRevenueSettingsResource = {
 };
 
 /**
+ * One reason the console cannot Schedule or Send this Broadcast.
+ */
+export type SiteReviewRefusal = {
+  /**
+   * A distinction the console uses when it offers a recovery action.
+   */
+  code?: SiteErrorCode;
+  /**
+   * What is wrong, as Schedule words it.
+   */
+  message: string;
+  /**
+   * The name of the form field at fault, when the refusal belongs to one field.
+   */
+  field?: string;
+};
+
+/**
  * One Action of a Rule as the console reads it: every field given
  */
 export type SiteRuleAction = {
@@ -22858,20 +22636,6 @@ export type SmsUnsubscribedHistoryEvent = {
 };
 
 /**
- * A Workspace the User is the only Owner of, which blocks User deletion
- */
-export type SoleOwnedWorkspace = {
-  /**
-   * The Workspace id
-   */
-  id: EntityId;
-  /**
-   * Display name
-   */
-  name: string;
-};
-
-/**
  * Direction of a list's order. Only the surfaces with a sortable list import this file, so the
  * others do not carry an unused schema.
  */
@@ -24292,30 +24056,6 @@ export type UpdateWebhookInput = {
    * Whether the endpoint receives deliveries
    */
   enabled?: boolean;
-};
-
-/**
- * A row that uses the one a removal was refused for: what a client shows to say what to
- * change first
- */
-export type UsedBy = {
-  /**
-   * What kind of row it is
-   */
-  kind: UsedByKind;
-  /**
-   * Its id
-   */
-  id: EntityId;
-  /**
-   * Its name
-   */
-  name: string;
-  /**
-   * How many rows the entry stands for; absent means one. An `enrollment` entry names the
-   * Automation (id, name) and counts its active Enrollments.
-   */
-  count?: number;
 };
 
 /**
@@ -29325,7 +29065,7 @@ export type SiteBroadcastsReviewResponses = {
   /**
    * The request has succeeded.
    */
-  200: BroadcastReview;
+  200: SiteBroadcastReview;
 };
 
 export type SiteBroadcastsReviewResponse = SiteBroadcastsReviewResponses[keyof SiteBroadcastsReviewResponses];

@@ -23,11 +23,11 @@ import {
   UPLOADED_IMAGE,
   UPLOADED_PICTURE,
 } from '../../test/pictureUpload.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { TemplateCreatePage, TemplateEditPage } from './resource.tsx'
 
@@ -312,7 +312,7 @@ test('a refused save shows the reason the server gave', async () => {
   const { screen } = await openEditor()
   worker.use(
     handleSiteTemplatesUpdate(() =>
-      problem(400, { detail: 'The heading level is not one of 1, 2 or 3' }),
+      siteRefusal(400, { fields: {}, form: 'The heading level is not one of 1, 2 or 3' }),
     ),
   )
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -431,12 +431,12 @@ test('the Preview shows the server render of the unsaved message, footer include
 test('a refused Preview shows the reasons the server gave', async () => {
   worker.use(
     handleSiteEmailPreviewRender(() =>
-      problem(400, {
-        detail: 'The document is not valid',
-        errors: {
-          'doc[0].props.level': ['The heading level is not one of 1, 2 or 3.'],
-          'style.accentColor': ['The accent color is not a hex color.'],
+      siteRefusal(400, {
+        fields: {
+          'doc[0].props.level': 'The heading level is not one of 1, 2 or 3.',
+          'style.accentColor': 'The accent color is not a hex color.',
         },
+        form: 'The document is not valid',
       }),
     ),
   )

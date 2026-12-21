@@ -20,7 +20,7 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 
 const STEP: AutomationStep = {
@@ -117,9 +117,9 @@ test("a refusal of an SMS step's text shows under its field", async () => {
   )
   worker.use(
     handleSiteAutomationsUpdate(() =>
-      problem(400, {
-        detail: 'The request is not valid.',
-        errors: { 'steps.steps[0].text': [refusal] },
+      siteRefusal(400, {
+        fields: { 'steps.steps[0].text': refusal },
+        form: 'The request is not valid.',
       }),
     ),
   )

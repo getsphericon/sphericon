@@ -37,8 +37,9 @@ import {
   testId,
   workspace as workspacePayload,
 } from './test/payloads.ts'
-import { problem, staffProblem } from './test/problem.ts'
+import { staffProblem } from './test/problem.ts'
 import { requestGate } from './test/requestGate.ts'
+import { siteRefusal } from './test/siteRefusal.ts'
 import { signedInStaff } from './test/staffSession.ts'
 import { worker } from './test/worker.ts'
 
@@ -63,8 +64,8 @@ const workspace = (workspaceId: string) =>
 function serveWorkspaces(ids: string[] | 'unauthorized') {
   if (ids === 'unauthorized') {
     worker.use(
-      handleSiteUserGetMe(() => problem(401, { detail: 'unauthorized' })),
-      handleSiteWorkspacesList(() => problem(401, { detail: 'unauthorized' })),
+      handleSiteUserGetMe(() => siteRefusal(401, { fields: {}, form: 'unauthorized' })),
+      handleSiteWorkspacesList(() => siteRefusal(401, { fields: {}, form: 'unauthorized' })),
     )
     return
   }

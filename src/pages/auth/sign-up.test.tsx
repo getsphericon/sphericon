@@ -11,16 +11,16 @@ import {
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderApp } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { widget } from '../../test/turnstileState.ts'
 import { worker } from '../../test/worker.ts'
 
 vi.mock('@marsidev/react-turnstile', async () => import('../../test/turnstile.tsx'))
 
 async function openSignUp() {
-  worker.use(handleSiteUserGetMe(() => problem(401)))
+  worker.use(handleSiteUserGetMe(() => siteRefusal(401)))
   return renderApp('/sign-up')
 }
 
@@ -41,7 +41,7 @@ async function fillAndSubmit(screen: Screen, email = ' ada@example.com ') {
 
 test('a closed sign-up says it is by invitation instead of showing the form', async () => {
   worker.use(
-    handleSiteUserGetMe(() => problem(401)),
+    handleSiteUserGetMe(() => siteRefusal(401)),
     handleSiteAuthSignInProvidersList({
       body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: false },
     }),
@@ -64,7 +64,7 @@ test('an open sign-up shows the form', async () => {
 test('keeps the check-email page and address when the browser opens its URL again', async () => {
   const resends: unknown[] = []
   worker.use(
-    handleSiteUserGetMe(() => problem(401)),
+    handleSiteUserGetMe(() => siteRefusal(401)),
     handleSiteAuthSignUpsCreate(() =>
       HttpResponse.json(
         { nextRequestAt: new Date(Date.now() + 60_000).toISOString() },
@@ -91,7 +91,7 @@ test('keeps the check-email page and address when the browser opens its URL agai
 })
 
 test('opening the check-email URL without having signed up returns to the form', async () => {
-  worker.use(handleSiteUserGetMe(() => problem(401)))
+  worker.use(handleSiteUserGetMe(() => siteRefusal(401)))
   const { screen, router } = await renderApp('/sign-up/check-email')
   await expect.element(screen.getByLabelText(/^Email/)).toBeVisible()
   expect(router.state.location.pathname).toBe('/sign-up')
@@ -156,7 +156,7 @@ test("sends an address the server will refuse, and shows the server's refusal un
   worker.use(
     handleSiteAuthSignUpsCreate(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(400, { detail: refusal, errors: { email: [refusal] } })
+      return siteRefusal(400, { fields: { email: refusal } })
     }),
   )
   const { screen } = await openSignUp()
@@ -177,7 +177,9 @@ test("sends an address the server will refuse, and shows the server's refusal un
 })
 
 test('shows the API error and stays on the form when the Sign-up fails', async () => {
-  worker.use(handleSiteAuthSignUpsCreate(() => problem(400, { detail: 'Name is required' })))
+  worker.use(
+    handleSiteAuthSignUpsCreate(() => siteRefusal(400, { fields: {}, form: 'Name is required' })),
+  )
   const { screen } = await openSignUp()
 
   await fillAndSubmit(screen)
@@ -191,10 +193,7 @@ test('shows a refused field under that field, and signs up once it is corrected'
   // The answers to the attempts in turn: the first is refused, the corrected one accepted.
   const answers = inTurn<Response>(
     () =>
-      problem(400, {
-        detail: 'the password must be 8 to 256 characters long',
-        errors: { password: ['the password must be 8 to 256 characters long'] },
-      }),
+      siteRefusal(400, { fields: { password: 'the password must be 8 to 256 characters long' } }),
     () => new HttpResponse(null, { status: 202 }),
   )
   worker.use(handleSiteAuthSignUpsCreate(answers))
@@ -223,11 +222,10 @@ test('shows a refused field under that field, and signs up once it is corrected'
 test('still tells a refusal it cannot show at a field, next to the refused field', async () => {
   worker.use(
     handleSiteAuthSignUpsCreate(() =>
-      problem(400, {
-        detail: 'the Sign-up items changed, reload the page',
-        errors: {
-          password: ['the password must be 8 to 256 characters long'],
-          signupItems: ['the Sign-up items changed, reload the page'],
+      siteRefusal(400, {
+        fields: {
+          password: 'the password must be 8 to 256 characters long',
+          signupItems: 'the Sign-up items changed, reload the page',
         },
       }),
     ),
@@ -484,9 +482,8 @@ test('shows the refusal of a required acceptance under its box', async () => {
   worker.use(handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }))
   worker.use(
     handleSiteAuthSignUpsCreate(() =>
-      problem(400, {
-        detail: 'accept the Terms of service to sign up',
-        errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
+      siteRefusal(400, {
+        fields: { 'signupItems[0].accepted': 'accept the Terms of service to sign up' },
       }),
     ),
   )
@@ -522,7 +519,7 @@ test('with a site key the form waits for a token, sends it, and checks again aft
   widget.resets = 0
   const bodies: { turnstileToken?: string }[] = []
   const answers = inTurn<Response>(
-    () => problem(400, { code: 'bot_check_failed', detail: 'the bot check failed' }),
+    () => siteRefusal(400, { fields: {}, form: 'the bot check failed' }),
     () => new HttpResponse(null, { status: 202 }),
   )
   worker.use(

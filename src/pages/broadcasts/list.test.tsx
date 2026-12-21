@@ -9,10 +9,10 @@ import {
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDate, formatLocalTime, formatRelative } from '../../utils/datetime.ts'
 import { BroadcastsListPage } from './list.tsx'
@@ -328,7 +328,7 @@ test('choosing a page of the broadcasts puts it in the URL', async () => {
 test('a failed archive shows the error toast and keeps the broadcast', async () => {
   worker.use(
     handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT]))),
-    handleSiteBroadcastsArchive(() => problem(500)),
+    handleSiteBroadcastsArchive(() => siteRefusal(500)),
   )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)

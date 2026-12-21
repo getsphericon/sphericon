@@ -7,7 +7,6 @@ import (
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -30,9 +29,6 @@ func entityID(key int64) string { return convert.ID[string](key) }
 // goverter:extend serviceTimestamp
 // goverter:useZeroValueOnPointerInconsistency
 type Converter interface {
-	// goverter:enum:transform value
-	Code(source validation.Code) siteapi.ProblemCode
-
 	Collect(source *Legacy) collectapi.ProblemDetails
 	Forms(source *Legacy) formsapi.ProblemDetails
 	Staff(source *Legacy) staffapi.ProblemDetails

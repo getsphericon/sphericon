@@ -13,10 +13,10 @@ import type { SiteLinkedIdentities } from '../../generated/site/types.gen.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SecurityPage } from './security.tsx'
 
@@ -125,7 +125,9 @@ test('a User with no password whose proof is stale is sent to a fresh check firs
 test('a link the server refuses is reported', async () => {
   serve(NONE_LINKED)
   worker.use(
-    handleSiteIdentitiesLinksCreate(() => problem(403, 'the current password is incorrect')),
+    handleSiteIdentitiesLinksCreate(() =>
+      siteRefusal(403, { fields: {}, form: 'the current password is incorrect' }),
+    ),
   )
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
@@ -176,10 +178,10 @@ test('an unlink the server refuses is reported', async () => {
   serve(LINKED)
   worker.use(
     handleSiteIdentitiesUnlink(() =>
-      problem(
-        409,
-        'this is your only way to sign in: set a password or link another provider first',
-      ),
+      siteRefusal(409, {
+        fields: {},
+        form: 'this is your only way to sign in: set a password or link another provider first',
+      }),
     ),
   )
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)

@@ -4,9 +4,9 @@ import { expect, test } from 'vitest'
 import { handleSiteLegalDocumentsGet } from '../../generated/site/msw.gen.ts'
 import { Route as legalDocumentRoute } from '../../routes/legal.$key.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { LegalDocumentPage } from './document.tsx'
 
@@ -42,7 +42,11 @@ test('shows the current version of the document, its Markdown rendered', async (
 })
 
 test('an unknown document says it is not found', async () => {
-  worker.use(handleSiteLegalDocumentsGet(() => problem(404, { detail: 'no such legal document' })))
+  worker.use(
+    handleSiteLegalDocumentsGet(() =>
+      siteRefusal(404, { fields: {}, form: 'no such legal document' }),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<LegalDocumentPage />, mount)
 

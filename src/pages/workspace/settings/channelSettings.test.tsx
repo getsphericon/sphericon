@@ -11,9 +11,9 @@ import type { SiteIntegrationResource } from '../../../generated/site/types.gen.
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { SenderModal } from './sending-sender.tsx'
 
@@ -98,7 +98,7 @@ test('a sender is edited only with permission to manage integrations', async () 
 test('a direct link to a deleted sender shows the missing page', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
-    handleSiteIntegrationsGet(() => problem(404)),
+    handleSiteIntegrationsGet(() => siteRefusal(404)),
   )
   const { screen } = await renderWithRouter(<SenderModal />, mountSender(telegramBot.id))
   await expect.element(screen.getByText('404', { exact: true })).toBeVisible()

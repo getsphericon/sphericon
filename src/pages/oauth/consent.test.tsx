@@ -10,8 +10,8 @@ import { SetupScope } from '../../generated/site/types.gen.ts'
 import type { GrantableScope, Permission, SendScope } from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { OAuthConsent } from './consent.tsx'
 
@@ -153,7 +153,7 @@ test('denying sends approve=false', async () => {
 test('an invalid request shows an error instead of the form', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteOAuthDescribe(() => problem(400, { detail: 'bad' })),
+    handleSiteOAuthDescribe(() => siteRefusal(400, { fields: {}, form: 'bad' })),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
@@ -165,7 +165,7 @@ test('a refused grant explains the role, not a generic error', async () => {
     handleSiteWorkspacesList({ body: [workspace] }),
     describeHandler([]),
     handleSiteOAuthDecide(() =>
-      problem(403, { detail: 'the role lacks the permission', code: 'permission_required' }),
+      siteRefusal(403, { fields: {}, form: 'the role lacks the permission' }),
     ),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
@@ -320,7 +320,7 @@ test('with no workspace Allow says one is needed and sends nothing', async () =>
 })
 
 test('a refusal of the workspace shows under it, and one with no field is a toast', async () => {
-  let answer = problem(400, { errors: { workspaceId: ['you are no longer a member of it'] } })
+  let answer = siteRefusal(400, { fields: { workspaceId: 'you are no longer a member of it' } })
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     describeHandler([]),
@@ -333,7 +333,7 @@ test('a refusal of the workspace shows under it, and one with no field is a toas
   await expect
     .element(screen.getByRole('combobox', { name: 'Workspace' }))
     .toHaveAccessibleDescription('you are no longer a member of it')
-  answer = problem(409, { detail: 'the authorization request has expired' })
+  answer = siteRefusal(409, { fields: {}, form: 'the authorization request has expired' })
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect.element(screen.getByText('the authorization request has expired')).toBeVisible()

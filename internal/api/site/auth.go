@@ -4,7 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 )
 
@@ -19,7 +19,7 @@ func (h *Handlers) SiteAuthSignUpsCreate(ctx context.Context, req *siteapi.SiteS
 	}
 	accepted := &siteapi.SiteVerificationRequestAcceptedHeaders{}
 	if res.Browser != "" {
-		accepted.Response.NextRequestAt = problem.NextRequestAt(res.Verification.NextRequestAt)
+		accepted.Response.NextRequestAt = siteapi.NewOptTimestamp(siteapi.Timestamp(response.NextRequestAt(res.Verification.NextRequestAt)))
 		accepted.SetCookie = siteapi.NewOptString(h.Sessions.SignUpBrowser(res.Browser, users.VerificationLinkTTL).String())
 	}
 	return accepted, nil
@@ -40,7 +40,7 @@ func (h *Handlers) SiteAuthVerificationEmailsCreate(ctx context.Context, req *si
 	}
 	accepted := &siteapi.SiteVerificationRequestAccepted{}
 	if !schedule.NextRequestAt.IsZero() {
-		accepted.NextRequestAt = problem.NextRequestAt(schedule.NextRequestAt)
+		accepted.NextRequestAt = siteapi.NewOptTimestamp(siteapi.Timestamp(response.NextRequestAt(schedule.NextRequestAt)))
 	}
 	return accepted, nil
 }

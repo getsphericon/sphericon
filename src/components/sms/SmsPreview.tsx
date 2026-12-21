@@ -7,7 +7,7 @@ import { siteSmsPreviewRenderMutation } from '../../generated/site/@tanstack/rea
 import type { SitePreviewSmsInput } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
+import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { PHONE_WIDTH } from '../../utils/messageWidth.ts'
 import { ApiErrorAlert } from '../ApiErrorAlert.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
@@ -25,9 +25,9 @@ export function SmsPreview({ content }: { content: () => SitePreviewSmsInput }) 
     mutation: siteSmsPreviewRenderMutation(),
     invalidate: false,
     errorTitle: t(($) => $.smsEditor.previewFailedTitle),
-    handleError: (error) => getProblemFieldErrors(error) !== undefined,
+    handleError: (error) => getSiteFieldErrors(error) !== undefined,
   })
-  const reasons = Object.values(getProblemFieldErrors(render.error) ?? {}).flat()
+  const reasons = Object.values(getSiteFieldErrors(render.error) ?? {})
 
   return (
     <>

@@ -5,10 +5,10 @@ import { Route as automationsEditRoute } from '../../routes/workspaces/$workspac
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationCreateModal } from './create.tsx'
 
@@ -70,7 +70,7 @@ test('creating an automation sends the name as typed, which the server trims, an
 })
 
 test('a refused create shows an error toast', async () => {
-  worker.use(handleSiteAutomationsCreate(() => problem(500)))
+  worker.use(handleSiteAutomationsCreate(() => siteRefusal(500)))
 
   const { screen } = await renderWithRouter(
     <AutomationCreateModal opened onClose={onClose} />,

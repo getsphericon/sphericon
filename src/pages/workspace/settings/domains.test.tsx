@@ -16,10 +16,10 @@ import type {
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { settingOf } from '../../../test/settings.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { DomainsPage } from './domains.tsx'
 
@@ -131,7 +131,7 @@ test('shows a refused host on the field and keeps the modal open', async () => {
   serveTrackingDomains([])
   worker.use(
     handleSiteTrackingDomainsSet(() =>
-      problem(400, { title: 'Unprocessable', errors: { host: ['Use a host below your domain'] } }),
+      siteRefusal(400, { fields: { host: 'Use a host below your domain' } }),
     ),
   )
 
@@ -156,7 +156,7 @@ test('a blank host is refused on the field without asking the API', async () => 
   worker.use(
     handleSiteTrackingDomainsSet(() => {
       asked = true
-      return problem(400, { title: 'Unprocessable', errors: { host: ['not a valid host'] } })
+      return siteRefusal(400, { fields: { host: 'not a valid host' } })
     }),
   )
 

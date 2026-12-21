@@ -27,10 +27,10 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationEditPage } from './edit.tsx'
 
@@ -144,7 +144,7 @@ test('a refused save keeps the canvas as it was sent', async () => {
     handleSiteAutomationsGet({ body: { ...STORED, publicationDecision: 'publish', draft: DRAFT } }),
     handleSiteAutomationsUpdate(async () => {
       await gate.hold()
-      return problem(400, 'The definition was refused')
+      return siteRefusal(400, { fields: {}, form: 'The definition was refused' })
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)

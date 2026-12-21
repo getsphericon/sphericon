@@ -28,11 +28,11 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleDetailPage } from './detail.tsx'
 
@@ -254,7 +254,7 @@ test('Publish names the revision its review was read on, and a draft changed sin
     handleSiteRulesReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: REVIEWED } }),
     handleSiteRulesPublish(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(409, { title: 'Changed', code: 'revision_changed' })
+      return siteRefusal(409, { fields: {}, form: 'Changed' })
     }),
   )
 
@@ -425,7 +425,9 @@ test('reverting drops the draft', async () => {
 test('a refused revert shows the reason', async () => {
   worker.use(
     handleSiteRulesGet({ body: EDITED }),
-    handleSiteRulesRevert(() => problem(409, { detail: 'no unpublished changes to revert' })),
+    handleSiteRulesRevert(() =>
+      siteRefusal(409, { fields: {}, form: 'no unpublished changes to revert' }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)

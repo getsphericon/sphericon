@@ -17,9 +17,9 @@ import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { OnsiteFormDetailPage } from './detail.tsx'
 import { OnsiteFormsListPage } from './list.tsx'
@@ -79,7 +79,7 @@ test('a refused list read is shown as an access error', async () => {
   worker.use(
     ...appShell(),
     handleSiteOnsiteFormsList(() =>
-      problem(403, { detail: 'Access to this Workspace was refused' }),
+      siteRefusal(403, { fields: {}, form: 'Access to this Workspace was refused' }),
     ),
   )
   await renderApp(LIST)
@@ -146,7 +146,9 @@ test('a refused archive leaves the displayed state active', async () => {
   worker.use(
     ...appShell(),
     handleSiteOnsiteFormsList({ body: page([FORM]) }),
-    handleSiteOnsiteFormsArchive(() => problem(409, { detail: 'This form could not be archived' })),
+    handleSiteOnsiteFormsArchive(() =>
+      siteRefusal(409, { fields: {}, form: 'This form could not be archived' }),
+    ),
   )
   await renderApp(LIST)
   await browserPage.getByRole('button', { name: 'More actions' }).click()

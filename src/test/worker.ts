@@ -18,7 +18,7 @@ import {
   handleSiteWorkspacesList,
 } from '../generated/site/msw.gen.ts'
 import { TIMESTAMPS, UNSAVED_BRAND_KIT, workspace } from './payloads.ts'
-import { problem } from './problem.ts'
+import { siteRefusal } from './siteRefusal.ts'
 
 // The MSW service-worker worker of this test file (started and reset in setup.tsx). A test
 // installs the generated `handle*` handlers it needs with `worker.use(...)`, over the default
@@ -98,5 +98,5 @@ export const worker = setupWorker(
   }),
   // The login page starts a Passkey ceremony in the background when the browser can autofill
   // one; by default the Instance offers none, so that begin is refused and the page stays quiet.
-  handleSiteAuthSessionPasskeyChallengeCreate(() => problem(404)),
+  handleSiteAuthSessionPasskeyChallengeCreate(() => siteRefusal(404)),
 )

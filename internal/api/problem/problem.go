@@ -4,12 +4,10 @@ package problem
 import (
 	"context"
 	"net/http"
-	"time"
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/api/problem/mapping"
@@ -33,11 +31,6 @@ func Middleware[H any](next http.Handler) http.Handler { return response.Middlew
 func Request(ctx context.Context) *http.Request        { return response.Request(ctx) }
 func DevDebug(next http.Handler) http.Handler          { return response.DevDebug(next) }
 func StatusCode(status int) validation.Code            { return response.StatusCode(status) }
-
-// NextRequestAt is the verification mail retry time in the site's whole-second format.
-func NextRequestAt(at time.Time) siteapi.OptTimestamp {
-	return siteapi.NewOptTimestamp(siteapi.Timestamp(response.NextRequestAt(at)))
-}
 
 var mapper mapping.Converter = &mapping.ConverterImpl{}
 

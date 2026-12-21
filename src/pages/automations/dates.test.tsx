@@ -20,8 +20,8 @@ import {
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page as pageOf, stepId, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 
 // The canvas edits the date Trigger and the Wait until (ADR 0126, #1613's editor).
@@ -315,13 +315,9 @@ test('a refusal of two nodes shows each its own error, on its node and in its pr
   const { screen } = await editing(DATE_TRIGGER, [TAG, ...WAITS.slice(1)])
   worker.use(
     handleSiteAutomationsUpdate(() =>
-      problem(400, {
-        title: 'Unprocessable Entity',
-        detail: 'The request is not valid.',
-        errors: {
-          'trigger.localTime': [triggerError],
-          'steps.steps[1].until.offsetDays': [waitError],
-        },
+      siteRefusal(400, {
+        fields: { 'trigger.localTime': triggerError, 'steps.steps[1].until.offsetDays': waitError },
+        form: 'The request is not valid.',
       }),
     ),
   )

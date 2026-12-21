@@ -6,8 +6,8 @@ import {
   handleSiteAuthSignInProvidersList,
 } from '../generated/site/msw.gen.ts'
 import { inTurn } from '../test/answers.ts'
-import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { siteRefusal } from '../test/siteRefusal.ts'
 import { widget } from '../test/turnstileState.ts'
 import { worker } from '../test/worker.ts'
 import { ResendVerificationButton } from './ResendVerificationButton.tsx'
@@ -19,7 +19,7 @@ test('with a site key the button waits for a token, sends it, and checks again a
   widget.resets = 0
   const bodies: { email: string; turnstileToken?: string }[] = []
   const answers = inTurn<Response>(
-    () => problem(400, { code: 'bot_check_failed', detail: 'the bot check failed' }),
+    () => siteRefusal(400, { fields: {}, form: 'the bot check failed' }),
     () => new HttpResponse(null, { status: 202 }),
   )
   worker.use(

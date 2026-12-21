@@ -14,10 +14,10 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
 import { settingOf } from '../../../test/settings.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
 
@@ -130,9 +130,8 @@ test('says why when the server refuses the currency, and keeps the modal open', 
     handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
     handleSiteWorkspacesGetRevenueSettings({ body: unset }),
     handleSiteWorkspacesUpdateRevenueSettings(() =>
-      problem(400, {
-        title: 'Validation failed',
-        errors: { reportingCurrency: ['unknown currency: use an ISO 4217 code such as EUR'] },
+      siteRefusal(400, {
+        fields: { reportingCurrency: 'unknown currency: use an ISO 4217 code such as EUR' },
       }),
     ),
   )

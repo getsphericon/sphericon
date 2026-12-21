@@ -34,11 +34,11 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { SenderModal } from './sending-sender.tsx'
 
@@ -136,14 +136,14 @@ const list = (items: SiteIntegrationResource[]) => [
   ((listed = items[0]), handleSiteIntegrationsList({ body: items })),
   handleSiteIntegrationsGet(({ params }) => {
     const found = items.find((item) => item.id === params.integrationId)
-    return found ? HttpResponse.json(found) : problem(404)
+    return found ? HttpResponse.json(found) : siteRefusal(404)
   }),
 ]
 
 // Without a license the history row action probes the Audit log and is not offered.
 beforeEach(() => {
   worker.use(
-    handleSiteAuditList(() => problem(402)),
+    handleSiteAuditList(() => siteRefusal(402)),
     handleSiteConnectionsCatalog({
       body: PROVIDER_SETUPS.map((setup) =>
         siteProvider({
@@ -206,11 +206,11 @@ async function chooseAdapter(screen: Screen, name: string) {
 }
 
 // The inbound settings of the only provider listed, its adapter dialog open, on a server that
-// refuses every save with the problem given.
-async function openAdapterRefusing(refusal: Record<string, unknown>) {
+// refuses every save at the given fields.
+async function openAdapterRefusing(fields: Record<string, string>) {
   worker.use(
     ...list([smtp]),
-    handleSiteIntegrationsUpdate(() => problem(400, refusal)),
+    handleSiteIntegrationsUpdate(() => siteRefusal(400, { fields })),
   )
   const screen = await render()
   await openAdapterDialog(screen)
@@ -257,7 +257,7 @@ test('chooses the Postmark adapter and sends its user name and password', async 
 
 test("the server's refusal of a field lands on that field", async () => {
   const screen = await openAdapterRefusing({
-    errors: { 'inbound.values.topic': ['is not an SNS topic ARN'] },
+    'inbound.values.topic': 'is not an SNS topic ARN',
   })
 
   await chooseAdapter(screen, 'sns')
@@ -271,7 +271,7 @@ test("the server's refusal of a field lands on that field", async () => {
 
 test('a refusal of the adapter as a whole shows on the adapter choice', async () => {
   const screen = await openAdapterRefusing({
-    errors: { 'inbound.adapter': ['this provider does not take that adapter'] },
+    'inbound.adapter': 'this provider does not take that adapter',
   })
 
   await chooseAdapter(screen, 'sns')

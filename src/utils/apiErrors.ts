@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { SiteErrorCode } from '../generated/site/types.gen.ts'
-import type { ReviewRefusal, SiteError } from '../generated/site/types.gen.ts'
+import type { SiteReviewRefusal, SiteError } from '../generated/site/types.gen.ts'
 import { zSiteError } from '../generated/site/zod.gen.ts'
 import type { ProblemDetails as StaffProblem } from '../generated/staff/types.gen.ts'
 import { zProblemDetails } from '../generated/staff/zod.gen.ts'
@@ -101,9 +101,9 @@ export function getProblemMessage(error: unknown) {
 }
 
 // Turn a successful Broadcast review's refusals into the validation result used by the form.
-export function refusedAtFields(refusals: readonly ReviewRefusal[]) {
+export function refusedAtFields(refusals: readonly SiteReviewRefusal[]) {
   const fields = Object.fromEntries(
-    refusals.flatMap(({ field, message }) => (field ? [[fieldNameOf(field), message]] : [])),
+    refusals.flatMap(({ field, message }) => (field ? [[field, message]] : [])),
   )
   const form = refusals.find(({ field }) => !field)?.message
   return { fields, ...(form === undefined ? {} : { form }) } satisfies SiteError
@@ -152,15 +152,14 @@ export function getSoleOwnedWorkspaces(error: unknown) {
   return problem.workspaces
 }
 
-// Read Site field names as sent. The Staff console's Problem Details uses JSON Pointers.
-export function getProblemFieldErrors(error: unknown) {
-  const site = getSiteError(error)
-  if (site) {
-    const fields = Object.entries(site.fields)
-    return fields.length === 0
-      ? undefined
-      : Object.fromEntries(fields.map(([name, detail]) => [name, [detail]]))
-  }
+// Read the field messages as the Site sends them.
+export function getSiteFieldErrors(error: unknown) {
+  const fields = getSiteError(error)?.fields
+  return fields && Object.keys(fields).length > 0 ? fields : undefined
+}
+
+// Staff Problem Details identifies fields with JSON Pointers.
+export function getStaffFieldErrors(error: unknown) {
   const listed = asStaffProblem(error)?.errors
   if (listed === undefined || listed.length === 0) {
     return undefined

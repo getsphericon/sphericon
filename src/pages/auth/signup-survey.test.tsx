@@ -6,10 +6,10 @@ import { handleSiteSignupSurveyCreate } from '../../generated/site/msw.gen.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route } from '../../routes/sign-up_/survey.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SignupSurveyPage } from './signup-survey.tsx'
 
@@ -176,7 +176,11 @@ test('sends the optional answer with its other text', async () => {
 })
 
 test('a 409 means the survey is not due: the page is left without an error', async () => {
-  worker.use(handleSiteSignupSurveyCreate(() => problem(409, 'the sign-up survey is not due')))
+  worker.use(
+    handleSiteSignupSurveyCreate(() =>
+      siteRefusal(409, { fields: {}, form: 'the sign-up survey is not due' }),
+    ),
+  )
   const { screen, router } = await renderSurvey()
   await answerRequired(screen)
 

@@ -24,9 +24,9 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewSenderModal } from './new-sending-account-sender.tsx'
 
@@ -83,7 +83,7 @@ async function mount(extra: Parameters<typeof worker.use> = []) {
     handleSiteConnectionsList({ body: [account] }),
     handleSiteConnectionsGet({ body: account }),
     handleSiteIntegrationsList({ body: [] }),
-    handleSiteAuditList(() => problem(402)),
+    handleSiteAuditList(() => siteRefusal(402)),
   )
   return renderWithRouter(
     <NewSenderModal />,
@@ -138,10 +138,7 @@ test('draws the sender form of a made-up Provider from its use schema and sends 
 test('shows a value the server refuses under its field', async () => {
   const { screen } = await mount([
     handleSiteIntegrationsCreate(() =>
-      problem(400, {
-        detail: 'From address is not valid.',
-        errors: { 'config.values.from': 'From address is not valid.' },
-      }),
+      siteRefusal(400, { fields: { 'config.values.from': 'From address is not valid.' } }),
     ),
   ])
   await screen.getByRole('textbox', { name: 'From address' }).fill('nobody')

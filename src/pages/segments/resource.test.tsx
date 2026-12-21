@@ -34,13 +34,13 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { readAgain } from '../../test/queryClients.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { revisioned } from '../../test/revisioned.ts'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentCreatePage, SegmentEditPage } from './resource.tsx'
 
@@ -143,7 +143,7 @@ test('a blank name the server refuses shows under the name, and the form stays',
   worker.use(
     handleSiteSegmentsCreate(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(400, { errors: { name: ['Name must not be empty'] } })
+      return siteRefusal(400, { fields: { name: 'Name must not be empty' } })
     }),
   )
 
@@ -697,7 +697,7 @@ test('a preview the server refuses says so', async () => {
   worker.use(
     handleSiteEventsActions({ body: eventActions(['purchase']) }),
     handleSiteSegmentsGet({ body: BUYERS }),
-    handleSiteSegmentsPreview(() => problem(500)),
+    handleSiteSegmentsPreview(() => siteRefusal(500)),
   )
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
 

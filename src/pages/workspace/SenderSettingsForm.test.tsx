@@ -20,10 +20,10 @@ import {
   testId,
   workspace,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SenderModal } from './settings/sending-sender.tsx'
 
@@ -269,7 +269,7 @@ test('marks the exact From field when the server refuses the address', async () 
   const { dialog } = await open(
     senders.smtp,
     handleSiteIntegrationsSaveCredentials(() =>
-      problem(400, { errors: { 'config.values.from': 'Use an address from this account.' } }),
+      siteRefusal(400, { fields: { 'config.values.from': 'Use an address from this account.' } }),
     ),
   )
 

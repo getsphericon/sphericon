@@ -19,10 +19,10 @@ import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/bra
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { DEFAULT_FOOTER, hex, workspace as workspacePayload } from '../../test/payloads.ts'
 import { pickPicture, UPLOADED_IMAGE, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
-import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { BrandKitPage } from './page.tsx'
 
@@ -245,7 +245,7 @@ test('a refused value shows the reason the server gave', async () => {
   worker.use(
     handleSiteBrandKitGet({ body: KIT }),
     handleSiteBrandKitSave(() =>
-      problem(400, { detail: 'accentColor must be a color like #1a2b3c' }),
+      siteRefusal(400, { fields: {}, form: 'accentColor must be a color like #1a2b3c' }),
     ),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
@@ -330,7 +330,7 @@ test.each([
 ])('a refused upload (%i) shows its reason and keeps the logo', async (status, detail) => {
   worker.use(
     handleSiteBrandKitGet({ body: KIT }),
-    handleSiteImagesUpload(() => problem(status, { detail })),
+    handleSiteImagesUpload(() => siteRefusal(status, { fields: {}, form: detail })),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
 

@@ -11,10 +11,10 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as joinRoute } from '../../routes/join/$token.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { JoinWorkspacePage } from './join.tsx'
 
@@ -45,7 +45,7 @@ test('a signed-in person joins at once and lands in the workspace', async () => 
 test('a signed-out person signs up from the link, which the sign-up carries', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
+    handleSiteWorkspacesList(() => siteRefusal(401)),
     handleSitePublicJoinLinksLookup({ body: { workspaceName: 'Acme' } }),
     handleSiteAuthSignInProvidersList({ body: { items: [], signUpOpen: false } }),
     handleSiteLegalDocumentsSignUpItemsList({ body: { items: [] } }),
@@ -74,8 +74,8 @@ test('a signed-out person signs up from the link, which the sign-up carries', as
 
 test('a link that admits nobody says so', async () => {
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
-    handleSitePublicJoinLinksLookup(() => problem(404)),
+    handleSiteWorkspacesList(() => siteRefusal(401)),
+    handleSitePublicJoinLinksLookup(() => siteRefusal(404)),
   )
   const { screen } = await renderWithRouter(<JoinWorkspacePage />, MOUNT)
 

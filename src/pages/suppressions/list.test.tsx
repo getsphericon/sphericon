@@ -12,11 +12,11 @@ import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SuppressionsListPage } from './list.tsx'
 
@@ -231,7 +231,7 @@ test('the Lifted chip lists the lifted suppressions, without a lift action', asy
 })
 
 test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteSuppressionsList(() => problem(500, { detail: 'boom' })))
+  worker.use(handleSiteSuppressionsList(() => siteRefusal(500, { fields: {}, form: 'boom' })))
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
   await expect
@@ -264,7 +264,7 @@ test('requests the next page when paginating', async () => {
 test('reports a create failure', async () => {
   worker.use(
     list([]),
-    handleSiteSuppressionsCreate(() => problem(400, { detail: 'bad address' })),
+    handleSiteSuppressionsCreate(() => siteRefusal(400, { fields: {}, form: 'bad address' })),
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 

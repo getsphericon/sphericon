@@ -23,10 +23,10 @@ import {
   NO_CHANNEL_STATES,
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactsListPage } from './list.tsx'
 
@@ -557,7 +557,7 @@ test('the export holds the filtered list: the query of the list as it is', async
     handleSiteContactCsvExportsCreate(async ({ request }) => {
       sent.push({ query: new URL(request.url).searchParams, body: await request.json() })
       // Refused, so the page does not follow a link: the request is what the test reads.
-      return problem(403, { code: 'permission_required', detail: 'not this time' })
+      return siteRefusal(403, { fields: {}, form: 'not this time' })
     }),
   )
   const { screen } = await renderWithRouter(

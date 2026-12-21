@@ -16,9 +16,9 @@ import type {
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteFields, siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactImportPage } from './importPage.tsx'
 
@@ -101,7 +101,7 @@ async function renderMapping(
           ? { 'columns[1].dateFormat': ['Choose the date format.'] }
           : refuse(body)
       if (errors !== undefined) {
-        return problem(400, { title: 'Unprocessable', errors })
+        return siteRefusal(400, { fields: siteFields(errors) })
       }
       stored = { ...stored, progressState: 'ready', mapping: body }
       return HttpResponse.json(stored)
@@ -251,14 +251,16 @@ test('a save, a run or a preview refused as a whole is an alert', async () => {
   const sent: ContactImportMappingInput[] = []
   worker.use(
     handleSiteContactImportsRun(() =>
-      problem(409, { detail: 'Another import of the workspace runs.' }),
+      siteRefusal(409, { fields: {}, form: 'Another import of the workspace runs.' }),
     ),
   )
   const { screen } = await renderMapping(sent)
   await screen.getByRole('combobox', { name: 'Date format of born' }).click()
   await screen.getByRole('option', { name: 'dd/mm/yyyy' }).click()
   worker.use(
-    handleSiteContactImportsSaveMapping(() => problem(403, { detail: 'Your role cannot import.' })),
+    handleSiteContactImportsSaveMapping(() =>
+      siteRefusal(403, { fields: {}, form: 'Your role cannot import.' }),
+    ),
   )
   await screen.getByRole('button', { name: 'Save and preview' }).click()
 
@@ -269,7 +271,9 @@ test('a save, a run or a preview refused as a whole is an alert', async () => {
     handleSiteContactImportsSaveMapping(async ({ request }) =>
       HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: await request.json() }),
     ),
-    handleSiteContactImportsPreview(() => problem(500, { detail: 'The preview broke.' })),
+    handleSiteContactImportsPreview(() =>
+      siteRefusal(500, { fields: {}, form: 'The preview broke.' }),
+    ),
   )
   await screen.getByRole('button', { name: 'Save and preview' }).click()
   await expect.element(screen.getByText('Could not preview the import')).toBeVisible()

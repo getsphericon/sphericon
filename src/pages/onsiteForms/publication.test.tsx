@@ -14,9 +14,9 @@ import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsite
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { OnsiteFormDetailPage } from './detail.tsx'
 
@@ -39,11 +39,7 @@ test(
     let saved = form
     const published: number[] = []
     const publishResult = inTurn(
-      () =>
-        problem(409, {
-          detail: 'The form changed. Review it again.',
-          code: 'revision_changed',
-        }),
+      () => siteRefusal(409, { fields: {}, form: 'The form changed. Review it again.' }),
       () => {
         saved = { ...saved, draftVersion: null, liveVersion: 2, revision: 4 }
         return HttpResponse.json(saved)
@@ -139,8 +135,8 @@ test('a refused publication identifies the block to repair', async () => {
     handleSiteOnsiteFormsGet({ body: form }),
     handleSiteOnsiteFormsReview({ body: { revision: form.revision, authors: [], hosts: [] } }),
     handleSiteOnsiteFormsPublish(() =>
-      problem(400, {
-        errors: { 'definition.content.root.props.capture[2]': 'Use this control only once.' },
+      siteRefusal(400, {
+        fields: { 'definition.content.root.props.capture[2]': 'Use this control only once.' },
       }),
     ),
   )

@@ -16,7 +16,7 @@ import {
 import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
-import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
+import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { stepLabel } from './document.ts'
@@ -42,34 +42,32 @@ export function FormPublication({
   const path = { workspaceId, onsiteFormId: form.id }
   const errorTitle = t(($) => $.onsiteForms.actionError)
   const [blockErrors, setBlockErrors] = useState<
-    { field: string; location: string; messages: string[] }[]
+    { field: string; location: string; message: string }[]
   >([])
   function showBlockErrors(error: unknown) {
-    const issues = Object.entries(getProblemFieldErrors(error) ?? {}).flatMap(
-      ([field, messages]) => {
-        const location = /^definition\.content\.root\.props\.(capture|success)(?:\[(\d+)\])?/.exec(
+    const issues = Object.entries(getSiteFieldErrors(error) ?? {}).flatMap(([field, message]) => {
+      const location = /^definition\.content\.root\.props\.(capture|success)(?:\[(\d+)\])?/.exec(
+        field,
+      )
+      if (!location) {
+        return []
+      }
+      const step = stepLabel(
+        t,
+        location[1] === FormStep.SUCCESS ? FormStep.SUCCESS : FormStep.CAPTURE,
+      )
+      const index = location[2]
+      return [
+        {
           field,
-        )
-        if (!location) {
-          return []
-        }
-        const step = stepLabel(
-          t,
-          location[1] === FormStep.SUCCESS ? FormStep.SUCCESS : FormStep.CAPTURE,
-        )
-        const index = location[2]
-        return [
-          {
-            field,
-            location:
-              index === undefined
-                ? step
-                : t(($) => $.onsiteForms.blockErrorLocation, { step, number: Number(index) + 1 }),
-            messages,
-          },
-        ]
-      },
-    )
+          location:
+            index === undefined
+              ? step
+              : t(($) => $.onsiteForms.blockErrorLocation, { step, number: Number(index) + 1 }),
+          message,
+        },
+      ]
+    })
     setBlockErrors(issues)
     return issues.length > 0
   }
@@ -143,10 +141,10 @@ export function FormPublication({
       {blockErrors.length > 0 && (
         <Alert color="red" title={errorTitle}>
           <List>
-            {blockErrors.map(({ field, location, messages }) => (
+            {blockErrors.map(({ field, location, message }) => (
               <List.Item key={field}>
                 <Text fw={600}>{location}</Text>
-                {messages.join(' ')}
+                {message}
               </List.Item>
             ))}
           </List>

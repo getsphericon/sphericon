@@ -13,10 +13,10 @@ import { Route as smsEditRoute } from '../../routes/workspaces/$workspaceId/sms-
 import { Route as telegramEditRoute } from '../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { DEFAULT_FOOTER, emailIntegration, testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
 
@@ -116,7 +116,7 @@ test('a refused name shows under its field', async () => {
   worker.use(
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     handleSiteEmailBroadcastsCreate(() =>
-      problem(400, { errors: { name: ['A broadcast of this name exists'] } }),
+      siteRefusal(400, { fields: { name: 'A broadcast of this name exists' } }),
     ),
   )
   const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)

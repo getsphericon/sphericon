@@ -13,10 +13,10 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
 
@@ -195,9 +195,8 @@ test('a refusal of a window day shows under that day', async () => {
     handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
     handleSiteWorkspacesGetSendingRules({ body: defaults }),
     handleSiteWorkspacesReplaceSendingRules(() =>
-      problem(400, {
-        title: 'Unprocessable',
-        errors: { 'sendingWindows[0].days.monday.closes': ['Close after it opens.'] },
+      siteRefusal(400, {
+        fields: { 'sendingWindows[0].days.monday.closes': 'Close after it opens.' },
       }),
     ),
   )
@@ -223,11 +222,7 @@ test('a window that never opens is refused under the windows', async () => {
     handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
     handleSiteWorkspacesGetSendingRules({ body: defaults }),
     handleSiteWorkspacesReplaceSendingRules(() =>
-      problem(400, {
-        title: 'Unprocessable',
-        detail: 'The sending window never opens.',
-        errors: { 'sendingWindows[0].days': ['The sending window never opens.'] },
-      }),
+      siteRefusal(400, { fields: { 'sendingWindows[0].days': 'The sending window never opens.' } }),
     ),
   )
   const { screen } = await renderWithRouter(

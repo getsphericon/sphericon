@@ -16,9 +16,9 @@ import {
   smsBroadcast,
   testId,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { SmsBroadcastReportPage } from './report.tsx'
 
@@ -117,7 +117,7 @@ test('an archived draft previews its SMS text instead of offering Edit', async (
 test('a broadcast of another Channel at the SMS report path shows the not-found page', async () => {
   worker.use(
     ...appShell(),
-    handleSiteSmsBroadcastsGet(() => problem(404, { title: 'Not found' })),
+    handleSiteSmsBroadcastsGet(() => siteRefusal(404, { fields: {}, form: 'Not found' })),
   )
 
   await renderApp(REPORT_ROUTE.initialPath)

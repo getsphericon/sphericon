@@ -7,9 +7,9 @@ import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/c
 import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactImportUploadPage } from './importUpload.tsx'
 
@@ -50,7 +50,7 @@ test('uploads nothing without a file, and says why a file is refused', async () 
   worker.use(
     handleSiteContactImportsUpload(async ({ request }) => {
       uploaded.push(await request.text())
-      return problem(400, { detail: 'The file is not UTF-8.' })
+      return siteRefusal(400, { fields: {}, form: 'The file is not UTF-8.' })
     }),
   )
   const { screen } = await renderWithRouter(

@@ -9,9 +9,9 @@ import {
 import { Route as telegramReportRoute } from '../../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { TELEGRAM_BROADCAST_FIGURES, telegramBroadcast, testId } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { TelegramBroadcastReportPage } from './report.tsx'
 
@@ -140,7 +140,7 @@ test('a sent Telegram broadcast previews its message and buttons', async () => {
 test('an SMS broadcast at the Telegram report path shows the not-found page', async () => {
   worker.use(
     ...appShell(),
-    handleSiteTelegramBroadcastsGet(() => problem(404, { title: 'Not found' })),
+    handleSiteTelegramBroadcastsGet(() => siteRefusal(404, { fields: {}, form: 'Not found' })),
   )
 
   await renderApp(REPORT_ROUTE.initialPath)

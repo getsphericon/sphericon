@@ -13,9 +13,9 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { PersonalTokensSection } from './PersonalTokensSection.tsx'
 
@@ -111,7 +111,7 @@ test('a refused scope shows its message under the scopes', async () => {
     handleSitePersonalTokensList({ body: [] }),
     handleSitePersonalTokensGrantableScopes({ body: ['contacts:read'] }),
     handleSitePersonalTokensCreate(() =>
-      problem(400, { errors: { scopes: ['unknown scope contacts:launch'] } }),
+      siteRefusal(400, { fields: { scopes: 'unknown scope contacts:launch' } }),
     ),
   )
 

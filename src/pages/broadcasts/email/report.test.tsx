@@ -21,9 +21,9 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { formatDate, formatDateTime, formatLocalTime } from '../../../utils/datetime.ts'
 import { EmailBroadcastReportPage } from './report.tsx'
@@ -629,7 +629,7 @@ test('has no tab by mailbox provider while no message is split by one', async ()
 test('a broadcast of another Channel at the email report path shows the not-found page', async () => {
   worker.use(
     ...appShell(),
-    handleSiteEmailBroadcastsGet(() => problem(404, { title: 'Not found' })),
+    handleSiteEmailBroadcastsGet(() => siteRefusal(404, { fields: {}, form: 'Not found' })),
   )
 
   await renderApp(REPORT_ROUTE.initialPath)

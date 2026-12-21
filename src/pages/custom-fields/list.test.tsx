@@ -18,10 +18,10 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { CustomFieldsListPage } from './list.tsx'
 
@@ -127,7 +127,7 @@ test('a type change the server refuses says why and keeps the edit', async () =>
     handleSiteCustomFieldsGet({ body: PLAN }),
     handleSiteCustomFieldsUnreadCount({ body: { count: 0 } }),
     handleSiteCustomFieldsUpdate(() =>
-      problem(409, { title: 'In use', detail: 'The segment Ends soon tests this field' }),
+      siteRefusal(409, { fields: {}, form: 'The segment Ends soon tests this field' }),
     ),
   )
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)

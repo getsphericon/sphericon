@@ -8,10 +8,10 @@ import {
 import { Route as forgotRoute } from '../../routes/forgot-password.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { widget } from '../../test/turnstileState.ts'
 import { worker } from '../../test/worker.ts'
 import { ForgotPasswordPage } from './forgot-password.tsx'
@@ -44,7 +44,7 @@ test('a password reset request opens a confirmation page that can be reopened', 
 test('shows a refusal of the reset address under Email', async () => {
   worker.use(
     handleSiteAuthPasswordResetsCreate(() =>
-      problem(400, { errors: { email: 'Address refused' } }),
+      siteRefusal(400, { fields: { email: 'Address refused' } }),
     ),
   )
   const { screen } = await renderWithRouter(<ForgotPasswordPage />, routeMount(forgotRoute))
@@ -56,7 +56,9 @@ test('shows a refusal of the reset address under Email', async () => {
 })
 
 test('tells how many minutes to wait when the 429 carries a retry time', async () => {
-  worker.use(handleSiteAuthPasswordResetsCreate(() => problem(429, { retryAfter: 3600 })))
+  worker.use(
+    handleSiteAuthPasswordResetsCreate(() => siteRefusal(429, { fields: {}, retryAfter: 3600 })),
+  )
   const { screen } = await renderWithRouter(<ForgotPasswordPage />)
 
   await screen.getByLabelText(/^Email/).fill('user@example.com')
@@ -70,7 +72,7 @@ test('with a site key the form waits for a token, sends it, and checks again aft
   widget.resets = 0
   const bodies: { turnstileToken?: string }[] = []
   const answers = inTurn<Response>(
-    () => problem(400, { code: 'bot_check_failed', detail: 'the bot check failed' }),
+    () => siteRefusal(400, { fields: {}, form: 'the bot check failed' }),
     () => new HttpResponse(null, { status: 202 }),
   )
   worker.use(

@@ -30,10 +30,10 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { formatDateTime } from '../../../utils/datetime.ts'
 import { SmsBroadcastEditPage } from './edit.tsx'
@@ -153,7 +153,7 @@ test("a refused test number shows at the Test send's field", async () => {
   serve()
   worker.use(
     handleSiteSmsBroadcastsTestSend(() =>
-      problem(400, { errors: { phone: ['Enter a phone number with its country code'] } }),
+      siteRefusal(400, { fields: { phone: 'Enter a phone number with its country code' } }),
     ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
@@ -284,7 +284,7 @@ test('Send now on an SMS broadcast whose review refuses its text lists it and sh
         authors: [],
         hosts: [],
         warnings: [],
-        refusals: [{ code: 'invalid_request', message, field: '/content/text' }],
+        refusals: [{ message, field: 'content.text' }],
       },
     }),
   )
@@ -307,7 +307,7 @@ test('Send now on an SMS broadcast whose review refuses its text lists it and sh
 test('an email broadcast at the SMS edit path shows the not-found page', async () => {
   worker.use(
     ...appShell(),
-    handleSiteSmsBroadcastsGet(() => problem(404, { title: 'Not found' })),
+    handleSiteSmsBroadcastsGet(() => siteRefusal(404, { fields: {}, form: 'Not found' })),
   )
 
   await renderApp(EDIT_ROUTE.initialPath)

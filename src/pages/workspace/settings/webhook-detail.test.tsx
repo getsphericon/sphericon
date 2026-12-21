@@ -11,9 +11,9 @@ import {
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { eventActions, testId, TIMESTAMPS } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { WebhookDetailPage } from './webhook-detail.tsx'
 
@@ -26,7 +26,7 @@ test('shows the latest delivery outcome and expands its earlier failed request',
   }
   worker.use(
     // Without a license the History item probes the Audit log and hides itself.
-    handleSiteAuditList(() => problem(402)),
+    handleSiteAuditList(() => siteRefusal(402)),
     handleSiteWebhooksGet({
       body: {
         id,
@@ -55,7 +55,7 @@ test('shows the latest delivery outcome and expands its earlier failed request',
 
 async function openEndpoint(id: string) {
   worker.use(
-    handleSiteAuditList(() => problem(402)),
+    handleSiteAuditList(() => siteRefusal(402)),
     handleSiteWebhooksGet({
       body: {
         id,

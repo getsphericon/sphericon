@@ -7,6 +7,42 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** One reason the console cannot Schedule or Send this Broadcast. */
+model SiteReviewRefusal {
+  /** A distinction the console uses when it offers a recovery action. */
+  code?: SiteErrorCode;
+
+  /** What is wrong, as Schedule words it. */
+  message: string;
+
+  /** The name of the form field at fault, when the refusal belongs to one field. */
+  field?: string;
+}
+
+/** The Broadcast review with form-ready reasons Schedule and Send would refuse it. */
+model SiteBroadcastReview {
+  /** The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve */
+  revision: Revision;
+
+  /** Every author of a change to the broadcast since it was last scheduled or sent, earliest first */
+  authors: Author[];
+
+  /** Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment */
+  segmentAuthor?: Author;
+
+  /** Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient */
+  hosts: ReviewHost[];
+
+  /** The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted */
+  recipients?: int32;
+
+  /** Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready */
+  refusals: SiteReviewRefusal[];
+
+  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap */
+  warnings: ReviewWarning[];
+}
+
 /** What slows a sending broadcast */
 enum SiteBroadcastLimit {
   /** The Workspace's Send cap, set by the platform: the recipients beyond what it lets out today go out over the following days */
@@ -501,7 +537,7 @@ interface SiteBroadcasts {
   @autoRoute
   @requiresPermissions(#[])
   review(...ResourceParameters<SiteBroadcastSummary>):
-    | BroadcastReview
+    | SiteBroadcastReview
     | SiteErrorResponse;
 }
 

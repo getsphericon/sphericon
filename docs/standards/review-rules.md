@@ -199,7 +199,7 @@ or `AGENTS.md`.
 
 ## Refusals
 
-15. **A refusal answers the same on every surface, and is mapped once.** 400: the request could not
+15. **Classify a refusal once and render it using the surface’s default error contract.** 400: the request could not
     be decoded, a module's rule refused the input itself whatever the subject's state, or it names a
     reference that is unknown or broken (a mailed link that does not stand, a pending sign-up, a
     feed cursor: `validation.InvalidReference`, code `invalid_reference`). 410: a signed link that
@@ -215,11 +215,12 @@ or `AGENTS.md`.
     request is refused, not let through, and the answer carries `Retry-After`. 422: an `Idempotency-Key` kept for another request (`validation.Unprocessable`, ADR 0222), the
     only 422. 404: not found, or a Workspace the caller is not a member of. A
     refusal's kind is its status and nothing else; what a client tells apart within a status is the
-    code the refusal is marked with (`Coded`, from the contract's `ProblemCode`, the error catalog:
-    every problem carries one, the status's generic code when the refusal has none, and a refused
-    field is listed in `errors` as `{ pointer, code, detail }`). A handler
-    returns the module's error; the server's error handler turns it into the problem, so no handler
-    writes the same mapping again.
+    code the refusal is marked with (`Coded`). The external API and the independent Problem
+    Details surfaces use the error catalog's `ProblemCode`, with a generic code for the status
+    when the refusal has none. Their refused fields use `{ pointer, code, detail }`. On the site,
+    the HTTP response carries the status and the JSON body carries form-ready `fields`, with an
+    optional `form` message. Include a site-owned code or structured details when the workflow
+    uses them (ADR 0332). A handler returns the module's error and the surface renders it.
     Every access decision is a Permission (ADR 0061): no code, server or client, decides access by
     comparing a Role.
 

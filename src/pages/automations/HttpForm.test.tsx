@@ -13,9 +13,9 @@ import {
   NO_CHANNEL_STATES,
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { automationTags } from '../../utils/mergeTags.ts'
 import type { StepDrafts } from './definition.ts'
@@ -174,7 +174,11 @@ test('a contact without an email is offered by its id, and a dry run says why it
   await expect.element(screen.getByText('The body is not valid')).toBeInTheDocument()
   await expect.element(screen.getByText('the body is not valid JSON')).toBeInTheDocument()
 
-  worker.use(handleSiteAutomationsPreviewHttpStep(() => problem(500, { detail: 'renderer down' })))
+  worker.use(
+    handleSiteAutomationsPreviewHttpStep(() =>
+      siteRefusal(500, { fields: {}, form: 'renderer down' }),
+    ),
+  )
   await screen.getByRole('button', { name: 'Dry run' }).click()
 
   await expect.element(screen.getByText('Dry run failed')).toBeInTheDocument()
@@ -188,7 +192,7 @@ test('a dry run with no contact chosen says one is needed, and a refusal of it s
   worker.use(
     handleSiteAutomationsPreviewHttpStep(async ({ request }) => {
       asked.push(await request.json())
-      return problem(400, { errors: { contactId: ['the contact is no longer stored'] } })
+      return siteRefusal(400, { fields: { contactId: 'the contact is no longer stored' } })
     }),
   )
   const { screen } = await renderWithRouter(<StepField data={NEW} />, AUTOMATION_EDIT)

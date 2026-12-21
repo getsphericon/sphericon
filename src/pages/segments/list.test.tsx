@@ -9,10 +9,10 @@ import {
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentsListPage } from './list.tsx'
 
@@ -142,7 +142,8 @@ test('an archive the server refuses names what uses the segment and keeps it', a
   worker.use(
     handleSiteSegmentsList({ body: page([VIPS]) }),
     handleSiteSegmentsArchive(() =>
-      problem(409, {
+      siteRefusal(409, {
+        fields: {},
         usedBy: [{ kind: 'broadcast', id: testId(7), name: 'Summer sale teaser' }],
       }),
     ),

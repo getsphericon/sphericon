@@ -341,5 +341,5 @@ func TestTheTwoFactorRequirementWithholdsAnAgentConnection(t *testing.T) {
 		Code string `json:"code"`
 	}
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &problem))
-	assert.Equal(t, string(siteapi.ProblemCodeSecondFactorRequired), problem.Code)
+	assert.Equal(t, string(externalapi.ProblemCodeSecondFactorRequired), problem.Code)
 }

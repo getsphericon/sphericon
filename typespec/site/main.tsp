@@ -12,7 +12,6 @@ import "../common/instance-activity.tsp";
 import "../common/money.tsp";
 import "../common/pagination.tsp";
 import "../common/sort.tsp";
-import "../common/errors.tsp";
 import "./errors.tsp";
 import "../common/scopes.tsp";
 import "./scopes.tsp";

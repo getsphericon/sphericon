@@ -9,8 +9,8 @@ import {
 import type { SiteApiTokenResource } from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ApiKeysSection } from './ApiKeysSection.tsx'
 
@@ -52,9 +52,9 @@ test('creates a token and reveals the one-time secret', async () => {
 test('a plain member who is forbidden to create a token sees why', async () => {
   worker.use(
     handleSiteTokensCreate(() =>
-      problem(403, {
-        code: 'permission_required',
-        detail: 'your role in this workspace does not allow managing API tokens',
+      siteRefusal(403, {
+        fields: {},
+        form: 'your role in this workspace does not allow managing API tokens',
       }),
     ),
     handleSiteTokensList({ body: [] }),
@@ -76,7 +76,7 @@ test('a plain member who is forbidden to create a token sees why', async () => {
 test('a refused scope shows its message under the scopes', async () => {
   worker.use(
     handleSiteTokensCreate(() =>
-      problem(400, { errors: { scopes: ['unknown scope contacts:launch'] } }),
+      siteRefusal(400, { fields: { scopes: 'unknown scope contacts:launch' } }),
     ),
     handleSiteTokensList({ body: [] }),
   )
@@ -141,7 +141,7 @@ test('a revoked token is marked as revoked and offers no revoke button', async (
 test('a failed revoke shows the error toast', async () => {
   worker.use(
     listTokens([token]),
-    handleSiteTokensDelete(() => problem(500, { detail: 'boom' })),
+    handleSiteTokensDelete(() => siteRefusal(500, { fields: {}, form: 'boom' })),
   )
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
 

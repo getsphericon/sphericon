@@ -49,8 +49,8 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	assert.Contains(t, map[string]string(refused.Fields), "segmentId", "the refusal is placed on segmentId")
 	require.NoError(t, reviewErr, "the review lists the refusal, it does not answer it")
 	reviewed := reviewOfDraft
-	assert.Equal(t, []siteapi.ReviewRefusal{{
-		Code: siteapi.ProblemCodeInvalidRequest, Message: reviewed.Refusals[0].Message, Field: siteapi.NewOptString("/segmentId"),
+	assert.Equal(t, []siteapi.SiteReviewRefusal{{
+		Message: testhelper.SiteMessage(refused), Field: siteapi.NewOptString("segmentId"),
 	}}, reviewed.Refusals)
 	assert.False(t, reviewed.Recipients.Set, "no audience, no count")
 	require.NoError(t, schedule(chosen.Revision))

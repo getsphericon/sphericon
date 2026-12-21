@@ -7,8 +7,8 @@ import {
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { OAuthConsent } from './consent.tsx'
 
@@ -82,7 +82,9 @@ test('without a workspace Deny says one is needed and decides nothing', async ()
 })
 
 test('an unexpected failure is toasted with the API detail', async () => {
-  serve([workspace('1', 'Acme')], () => problem(500, { detail: 'the code store is down' }))
+  serve([workspace('1', 'Acme')], () =>
+    siteRefusal(500, { fields: {}, form: 'the code store is down' }),
+  )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
   await screen.getByRole('button', { name: 'Allow access' }).click()

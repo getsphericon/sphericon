@@ -18,9 +18,9 @@ import type {
 import { Route } from '../routes/preferences.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { hex } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
+import { siteRefusal } from '../test/siteRefusal.ts'
 import { worker } from '../test/worker.ts'
 import { PreferencesPage } from './preferences.tsx'
 
@@ -276,7 +276,11 @@ test('a test link shows the test result without recipient details', async () => 
 })
 
 test('a refused token shows the invalid link page', async () => {
-  worker.use(handleSitePublicPreferencesRead(() => problem(400, { code: 'invalid_reference' })))
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      siteRefusal(400, { fields: {}, code: 'invalid_reference' }),
+    ),
+  )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
   await expect
     .element(screen.getByRole('heading', { name: 'Invalid preference link' }))

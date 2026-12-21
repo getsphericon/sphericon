@@ -24,13 +24,13 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { idle } from '../../test/queryClients.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { RulesListPage } from './list.tsx'
 
@@ -232,7 +232,7 @@ test('Publish from the row menu names the revision its review was read on, and a
     handleSiteRulesReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
     handleSiteRulesPublish(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(409, { title: 'Changed', code: 'revision_changed' })
+      return siteRefusal(409, { fields: {}, form: 'Changed' })
     }),
   )
 
@@ -324,7 +324,7 @@ test('a failed publish shows the problem', async () => {
   worker.use(
     handleSiteRulesList({ body: page([WELCOME]) }),
     handleSiteRulesReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteRulesPublish(() => problem(400, { detail: 'a Rule needs an Action' })),
+    handleSiteRulesPublish(() => siteRefusal(400, { fields: {}, form: 'a Rule needs an Action' })),
   )
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)

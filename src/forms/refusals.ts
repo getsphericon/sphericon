@@ -1,7 +1,7 @@
 import type { AnyFormApi } from '@tanstack/react-form'
 import { core } from 'zod'
 
-import { getProblemFieldErrors, getSiteError } from '../utils/apiErrors.ts'
+import { getStaffFieldErrors, getSiteError } from '../utils/apiErrors.ts'
 import { shownError } from './fieldState.ts'
 import { isUnionIssue, leafIssues } from './validationIssues.ts'
 
@@ -20,7 +20,7 @@ export function placeRefusals(form: AnyFormApi, error: unknown) {
   const site = getSiteError(error)
   const { fields, unplaced } = placeFieldErrors(
     form,
-    site?.fields ?? getProblemFieldErrors(error) ?? {},
+    site?.fields ?? getStaffFieldErrors(error) ?? {},
   )
   const unmatched = Object.values(unplaced ?? {}).flat()
   const summary = site?.form

@@ -23,7 +23,6 @@ import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId
 import { inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -33,6 +32,7 @@ import {
   madeUpBotProvider,
   madeUpProvider,
 } from '../../../test/sendingProviders.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewSenderModal } from './new-sending-account-sender.tsx'
 import { SendingAccountPage } from './sending-account.tsx'
@@ -99,7 +99,7 @@ function serve(
     handleSiteConnectionsGet({ body: account }),
     handleSiteConnectionsCheck(check),
     handleSiteIntegrationsList({ body: senders }),
-    handleSiteAuditList(() => problem(402)),
+    handleSiteAuditList(() => siteRefusal(402)),
     handleSiteSetupChecklistGet({
       body: { dismissed: false, completedAt: null, senders: senders.length > 0 ? [ready] : [] },
     }),
@@ -333,7 +333,7 @@ test('an account of a Provider that takes one sender offers no second sender onc
     handleSiteConnectionsGet({ body: bot }),
     handleSiteConnectionsCheck({ body: available }),
     handleSiteIntegrationsList({ body: [botSender] }),
-    handleSiteAuditList(() => problem(402)),
+    handleSiteAuditList(() => siteRefusal(402)),
     handleSiteSetupChecklistGet({ body: { dismissed: false, completedAt: null, senders: [] } }),
   )
   const { screen } = await renderWithRouter(

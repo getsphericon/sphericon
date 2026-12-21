@@ -14,12 +14,12 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
 import { settingOf } from '../../../test/settings.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
 
@@ -133,10 +133,7 @@ test('a From the server refuses shows under it and keeps the modal open', async 
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteWorkspacesGetConfirmedOptIn({ body: optIn() }),
     handleSiteWorkspacesSetConfirmedOptIn(() =>
-      problem(400, {
-        title: 'Validation failed',
-        errors: { fromEmail: ['Use an address on a verified sending domain'] },
-      }),
+      siteRefusal(400, { fields: { fromEmail: 'Use an address on a verified sending domain' } }),
     ),
   )
 

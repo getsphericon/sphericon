@@ -8304,7 +8304,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BroadcastReview"
+                  "$ref": "#/components/schemas/SiteBroadcastReview"
                 }
               }
             }
@@ -25805,11 +25805,6 @@
         ],
         "description": "Every API token scope: the one vocabulary of the external API"
       },
-      "ApiVersion": {
-        "type": "string",
-        "enum": ["2026-12-10"],
-        "description": "The versions of the external API (ADR 0222), each the date it was released on, oldest first. The\nlast is the current one. A client names the version it speaks in the `Sphericon-Version` request\nheader, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the\ncurrent one when they are created. A version is added here and nowhere else: the server and its\nSDKs read it from this enum. It lives in the common contract because the `unknown_api_version`\nrefusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it."
-      },
       "ApplyTagAction": {
         "type": "object",
         "required": ["type", "tag"],
@@ -29818,89 +29813,6 @@
           }
         },
         "description": "The delivery figures every Channel reports of a broadcast, derived from its recipients and their\nmessages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside\nthe figures of its own (ADR 0210)."
-      },
-      "BroadcastReview": {
-        "type": "object",
-        "required": ["revision", "authors", "hosts", "refusals", "warnings"],
-        "properties": {
-          "revision": {
-            "$ref": "#/components/schemas/Revision",
-            "description": "The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve"
-          },
-          "authors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Author"
-            },
-            "description": "Every author of a change to the broadcast since it was last scheduled or sent, earliest first"
-          },
-          "segmentAuthor": {
-            "$ref": "#/components/schemas/Author",
-            "description": "Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment"
-          },
-          "hosts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReviewHost"
-            },
-            "description": "Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient"
-          },
-          "recipients": {
-            "type": "integer",
-            "format": "int32",
-            "description": "The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted"
-          },
-          "refusals": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReviewRefusal"
-            },
-            "description": "Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready"
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReviewWarning"
-            },
-            "description": "Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap"
-          }
-        },
-        "description": "What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.",
-        "examples": [
-          {
-            "revision": 4,
-            "authors": [
-              {
-                "kind": "user",
-                "user": {
-                  "id": "us_01HZX3K8M2Q7V4N9P5R6T1WYAD",
-                  "name": "Ann Lee"
-                },
-                "firstWriteAt": "2026-03-14T09:30:00Z",
-                "lastWriteAt": "2026-03-19T16:00:00Z"
-              }
-            ],
-            "segmentAuthor": {
-              "kind": "user",
-              "user": {
-                "id": "us_01HZX3K8M2Q7V4N9P5R6T1WYAD",
-                "name": "Ann Lee"
-              },
-              "firstWriteAt": "2026-03-14T09:30:00Z",
-              "lastWriteAt": "2026-03-14T09:40:00Z"
-            },
-            "hosts": [
-              {
-                "host": "example.com",
-                "new": false,
-                "uses": ["link"]
-              }
-            ],
-            "recipients": 1204,
-            "refusals": [],
-            "warnings": []
-          }
-        ]
       },
       "BroadcastSchedule": {
         "type": "object",
@@ -37706,25 +37618,6 @@
         "description": "A Trigger that enrolls a Contact on an Event (ADR 0133), as a request writes it",
         "additionalProperties": false
       },
-      "FieldProblem": {
-        "type": "object",
-        "required": ["pointer", "code", "detail"],
-        "properties": {
-          "pointer": {
-            "type": "string",
-            "description": "A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`, `/entries/1/name`;\nan empty string is the body itself"
-          },
-          "code": {
-            "$ref": "#/components/schemas/ProblemCode",
-            "description": "Why the field is refused: one value of the error catalog"
-          },
-          "detail": {
-            "type": "string",
-            "description": "A human-readable explanation of this field's refusal"
-          }
-        },
-        "description": "One field of the request a problem is about (ADR 0222)"
-      },
       "FigureConfidence": {
         "type": "string",
         "enum": ["low"],
@@ -38428,10 +38321,6 @@
         },
         "description": "A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id.",
         "additionalProperties": false
-      },
-      "IdempotentReplayHeader": {
-        "type": "object",
-        "description": "The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`\nthe server has already answered gets the stored answer again, success or refusal, and this\nheader says so. Only the operations that take the key can answer it; no other answer carries it."
       },
       "ImageType": {
         "type": "string",
@@ -41670,295 +41559,6 @@
           "$ref": "#/components/schemas/PreviewWaitOutcome"
         }
       },
-      "Problem": {
-        "type": "object",
-        "required": ["body"],
-        "properties": {
-          "body": {
-            "$ref": "#/components/schemas/ProblemDetails"
-          }
-        },
-        "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103)."
-      },
-      "ProblemCode": {
-        "type": "string",
-        "enum": [
-          "invalid_request",
-          "invalid_reference",
-          "unauthorized",
-          "license_required",
-          "forbidden",
-          "not_found",
-          "invalid_state",
-          "already_exists",
-          "archived",
-          "in_use",
-          "gone",
-          "payload_too_large",
-          "input_required",
-          "rate_limited",
-          "internal_error",
-          "unavailable",
-          "required",
-          "invalid_type",
-          "invalid_value",
-          "unknown_property",
-          "second_factor_required",
-          "email_verification_required",
-          "staff_totp_reconfirmation_required",
-          "permission_required",
-          "signup_closed",
-          "bot_check_failed",
-          "bot_check_unavailable",
-          "migrations_pending",
-          "revision_changed",
-          "precondition_required",
-          "idempotency_key_reused",
-          "idempotency_key_in_use",
-          "unknown_api_version",
-          "postal_address_required",
-          "consent_statement_required",
-          "local_time_passed",
-          "unverified_from",
-          "confirmation_email_required",
-          "unsubscribe_not_liftable",
-          "image_storage_not_configured",
-          "topic_fixed",
-          "topic_archived"
-        ],
-        "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
-        "x-statuses": [
-          {
-            "code": "invalid_request",
-            "status": 400,
-            "generic": true
-          },
-          {
-            "code": "invalid_reference",
-            "status": 400
-          },
-          {
-            "code": "unauthorized",
-            "status": 401,
-            "generic": true
-          },
-          {
-            "code": "license_required",
-            "status": 402,
-            "generic": true
-          },
-          {
-            "code": "forbidden",
-            "status": 403,
-            "generic": true
-          },
-          {
-            "code": "not_found",
-            "status": 404,
-            "generic": true
-          },
-          {
-            "code": "invalid_state",
-            "status": 409,
-            "generic": true
-          },
-          {
-            "code": "already_exists",
-            "status": 409
-          },
-          {
-            "code": "archived",
-            "status": 409
-          },
-          {
-            "code": "in_use",
-            "status": 409
-          },
-          {
-            "code": "gone",
-            "status": 410,
-            "generic": true
-          },
-          {
-            "code": "payload_too_large",
-            "status": 413,
-            "generic": true
-          },
-          {
-            "code": "input_required",
-            "status": 428,
-            "generic": true
-          },
-          {
-            "code": "rate_limited",
-            "status": 429,
-            "generic": true
-          },
-          {
-            "code": "internal_error",
-            "status": 500,
-            "generic": true
-          },
-          {
-            "code": "unavailable",
-            "status": 503,
-            "generic": true
-          },
-          {
-            "code": "signup_closed",
-            "status": 403
-          },
-          {
-            "code": "bot_check_failed",
-            "status": 400
-          },
-          {
-            "code": "bot_check_unavailable",
-            "status": 503
-          },
-          {
-            "code": "revision_changed",
-            "status": 412,
-            "generic": true
-          },
-          {
-            "code": "precondition_required",
-            "status": 428
-          },
-          {
-            "code": "idempotency_key_reused",
-            "status": 422
-          },
-          {
-            "code": "idempotency_key_in_use",
-            "status": 409
-          },
-          {
-            "code": "unknown_api_version",
-            "status": 400
-          },
-          {
-            "code": "local_time_passed",
-            "status": 409
-          },
-          {
-            "code": "unsubscribe_not_liftable",
-            "status": 409
-          },
-          {
-            "code": "topic_fixed",
-            "status": 409
-          },
-          {
-            "code": "topic_archived",
-            "status": 409
-          }
-        ]
-      },
-      "ProblemDebug": {
-        "type": "object",
-        "required": ["error", "method", "path"],
-        "properties": {
-          "error": {
-            "type": "string",
-            "description": "The error that failed the request, or the panic value"
-          },
-          "stack": {
-            "type": "string",
-            "description": "The goroutine stack of a panic; absent for an error a handler returned"
-          },
-          "requestId": {
-            "type": "string",
-            "description": "The request id the server log carries for this request"
-          },
-          "method": {
-            "type": "string",
-            "description": "The HTTP method of the failed request"
-          },
-          "path": {
-            "type": "string",
-            "description": "The path of the failed request"
-          }
-        },
-        "description": "What a development server adds to a 500 so the page can show the fault; a production\nInstance never sends it"
-      },
-      "ProblemDetails": {
-        "type": "object",
-        "required": ["code"],
-        "properties": {
-          "code": {
-            "$ref": "#/components/schemas/ProblemCode",
-            "description": "Why the request was refused: one value of the error catalog, on every problem"
-          },
-          "type": {
-            "type": "string",
-            "description": "A URI reference that identifies the problem type"
-          },
-          "title": {
-            "type": "string",
-            "description": "A short, human-readable summary of the problem type"
-          },
-          "status": {
-            "type": "integer",
-            "format": "int32",
-            "description": "HTTP status code"
-          },
-          "detail": {
-            "type": "string",
-            "description": "A human-readable explanation specific to this occurrence"
-          },
-          "instance": {
-            "type": "string",
-            "description": "A URI reference that identifies the specific occurrence"
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FieldProblem"
-            },
-            "description": "Each field of the request body the problem is about, with why; empty or absent when the problem is about no field"
-          },
-          "retryAfter": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait"
-          },
-          "nextRequestAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
-          },
-          "via": {
-            "type": "string",
-            "description": "How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts"
-          },
-          "debug": {
-            "$ref": "#/components/schemas/ProblemDebug",
-            "description": "Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)"
-          },
-          "usedBy": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UsedBy"
-            },
-            "description": "A removal refused because live work still uses the row (a 409, ADR 0049): the rows that\nuse it, never empty"
-          },
-          "workspaces": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SoleOwnedWorkspace"
-            },
-            "description": "A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each\nhanded over or deleted first; empty when the refusal is another rule's"
-          },
-          "servedVersions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ApiVersion"
-            },
-            "description": "The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`\n(ADR 0222): what the client can name in `Sphericon-Version` instead"
-          }
-        },
-        "description": "RFC 9457 Problem Details"
-      },
       "PropertyTest": {
         "type": "object",
         "oneOf": [
@@ -42237,10 +41837,6 @@
           }
         },
         "description": "Why a Provider's setup is `unsupportedProvider`: the problem found in its setup schema."
-      },
-      "RateLimitHeaders": {
-        "type": "object",
-        "description": "The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every\nsuccess response of /api spreads them. The rate-limit middleware writes them before the handler\nruns, so they are optional here and no handler sets them: the server is their one writer\n(ADR 0025)."
       },
       "RateTriple": {
         "type": "object",
@@ -42534,32 +42130,6 @@
           }
         },
         "description": "A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient (ADR 0132)"
-      },
-      "ReviewRefusal": {
-        "type": "object",
-        "required": ["code", "message"],
-        "properties": {
-          "code": {
-            "$ref": "#/components/schemas/ProblemCode",
-            "description": "The code Schedule refuses with"
-          },
-          "message": {
-            "type": "string",
-            "description": "What is wrong, as Schedule words it"
-          },
-          "field": {
-            "type": "string",
-            "description": "A JSON Pointer (RFC 6901) to the field of the broadcast's body at fault; absent when the refusal is about no one field"
-          }
-        },
-        "description": "One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the field at fault they refuse with",
-        "examples": [
-          {
-            "code": "unverified_from",
-            "message": "from email must be on a verified sending domain: news@example.com",
-            "field": "/content/fromEmail"
-          }
-        ]
       },
       "ReviewWarning": {
         "type": "object",
@@ -47080,6 +46650,54 @@
           }
         },
         "description": "What a broadcast earned, on its own read (ADR 0064, ADR 0191): every Channel's figures spread it"
+      },
+      "SiteBroadcastReview": {
+        "type": "object",
+        "required": ["revision", "authors", "hosts", "refusals", "warnings"],
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "Every author of a change to the broadcast since it was last scheduled or sent, earliest first"
+          },
+          "segmentAuthor": {
+            "$ref": "#/components/schemas/Author",
+            "description": "Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewHost"
+            },
+            "description": "Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient"
+          },
+          "recipients": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted"
+          },
+          "refusals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteReviewRefusal"
+            },
+            "description": "Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewWarning"
+            },
+            "description": "Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap"
+          }
+        },
+        "description": "The Broadcast review with form-ready reasons Schedule and Send would refuse it."
       },
       "SiteBroadcastScheduleInput": {
         "type": "object",
@@ -53679,6 +53297,25 @@
         },
         "description": "The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is\nin, and the Attribution window an Order may follow a click by. Every member reads them."
       },
+      "SiteReviewRefusal": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SiteErrorCode",
+            "description": "A distinction the console uses when it offers a recovery action."
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, as Schedule words it."
+          },
+          "field": {
+            "type": "string",
+            "description": "The name of the form field at fault, when the refusal belongs to one field."
+          }
+        },
+        "description": "One reason the console cannot Schedule or Send this Broadcast."
+      },
       "SiteRuleAction": {
         "type": "object",
         "required": [
@@ -59283,21 +58920,6 @@
           ]
         }
       },
-      "SoleOwnedWorkspace": {
-        "type": "object",
-        "required": ["id", "name"],
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The Workspace id"
-          },
-          "name": {
-            "type": "string",
-            "description": "Display name"
-          }
-        },
-        "description": "A Workspace the User is the only Owner of, which blocks User deletion"
-      },
       "SortDirection": {
         "type": "string",
         "enum": ["asc", "desc"],
@@ -61582,30 +61204,6 @@
             "enabled": false
           }
         ]
-      },
-      "UsedBy": {
-        "type": "object",
-        "required": ["kind", "id", "name"],
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/UsedByKind",
-            "description": "What kind of row it is"
-          },
-          "id": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "Its id"
-          },
-          "name": {
-            "type": "string",
-            "description": "Its name"
-          },
-          "count": {
-            "type": "integer",
-            "format": "int32",
-            "description": "How many rows the entry stands for; absent means one. An `enrollment` entry names the\nAutomation (id, name) and counts its active Enrollments."
-          }
-        },
-        "description": "A row that uses the one a removal was refused for: what a client shows to say what to\nchange first"
       },
       "UsedByKind": {
         "type": "string",

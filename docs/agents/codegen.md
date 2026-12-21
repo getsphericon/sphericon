@@ -158,15 +158,15 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   clients do not, since they are the tests', which send what the server must refuse.
   `server/spec` (`spec_source: raw`) embeds /api's and the Telemetry document as written.
 
-- **An error is the `default` response, never a status of its own.** Every operation of a
-  surface returns its success type `| Problem` (`common/errors.tsp`): one `@error` model with no
-  status code, which the OpenAPI emitter writes as the operation's `default` response, its body the
-  one `ProblemDetails` (with `usedBy` for a refused removal and `workspaces` for a refused User
-  deletion). ogen runs with `convenient_errors: on` (`ogen.yml`), so it reduces that response to one
-  error type per surface (`*ProblemDetailsStatusCodeWithHeaders`, for the `Retry-After` header the Problem
-  declares): a handler returns `(*T, error)`, the Handler's `NewError` turns the error into the problem through
-  `internal/api/problem` (`problem.Site`, `problem.External`, …), and a client returns the success type
-  or that error (`testhelper.SiteRefusal` and its kin read it in a test). Every success response of
+- **Every operation declares one default error response for its surface.** The Site uses
+  `SiteErrorResponse` (`typespec/site/errors.tsp`, ADR 0332). HTTP supplies the status. Its JSON
+  body supplies form field names and messages directly, with an optional form-wide message and
+  codes or structured details that Site workflows use. The external API and the other Problem
+  Details surfaces declare their `Problem` response (`typespec/common/errors.tsp`). Their field
+  errors use JSON Pointers. ogen uses `convenient_errors: on` (`ogen.yml`) to generate one error
+  type for each surface. The handler returns its success type and an error. The surface maps
+  classified errors to its contract through its `NewError` and middleware writers. In tests,
+  use `testhelper.SiteRefusal` or the helper for the surface under test. Every success response of
   /api declares the optional `RateLimit` and `RateLimit-Policy` headers and the `Sphericon-Version`
   one (`ApiResponseHeaders`, which spreads `RateLimitHeaders` and `ApiVersionHeader`;
   `@everyOperationDeclares("rateLimitHeaders")`, ADR 0222). The published contract, the SDKs and that check

@@ -69,6 +69,6 @@ func TestSiteBroadcastReviewListsTheTextItsChannelCannotSend(t *testing.T) {
 	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceID: acme(), BroadcastID: idStr(fixtures.BroadcastSmsBlankDraftID)})
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"/content/text"}, lo.Map(review.Refusals, func(r siteapi.ReviewRefusal, _ int) string { return r.Field.Value }))
+	assert.Equal(t, []string{"content.text"}, lo.Map(review.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value }))
 	assert.Contains(t, review.Refusals[0].Message, "the text is empty")
 }

@@ -13,10 +13,10 @@ import { answerOf } from '../../../test/answers.ts'
 import { recordDownloads } from '../../../test/downloads.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { holdings, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { PrivacyPage } from './privacy.tsx'
 
@@ -147,7 +147,7 @@ test('an address the server refuses shows its refusal under the field', async ()
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSitePrivacyLookupsCreate(() =>
-      problem(400, { errors: { address: ['not a valid email address or phone number'] } }),
+      siteRefusal(400, { fields: { address: 'not a valid email address or phone number' } }),
     ),
   )
 
@@ -164,7 +164,7 @@ test('a failed lookup that names no field says why in a toast', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSitePrivacyLookupsCreate(() =>
-      problem(403, { code: 'permission_required', detail: 'your role may not look up contacts' }),
+      siteRefusal(403, { fields: {}, form: 'your role may not look up contacts' }),
     ),
   )
 
@@ -333,7 +333,7 @@ test('a not-found answer says nothing was found and refreshes the lookup', async
     // lookup it refreshes finds the address gone.
     handleSitePrivacyErasuresCreate(() => {
       current = { ...held, contactHeld: false, events: 0, deliveryRecords: 0, capturedMessages: 0 }
-      return problem(404, { detail: 'nothing found for the address' })
+      return siteRefusal(404, { fields: {}, form: 'nothing found for the address' })
     }),
   )
 

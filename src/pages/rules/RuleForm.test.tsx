@@ -26,10 +26,10 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleEditPage } from './resource.tsx'
 
@@ -101,7 +101,9 @@ test('a dry run that would not fire says why and lists no actions', async () => 
 
 test('a failed dry run shows the problem', async () => {
   serve(STORED, [SIGNED_UP])
-  worker.use(handleSiteRulesPreviewFiring(() => problem(404, { detail: 'event not found' })))
+  worker.use(
+    handleSiteRulesPreviewFiring(() => siteRefusal(404, { fields: {}, form: 'event not found' })),
+  )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await screen.getByRole('button', { name: 'Try on an event' }).click()
@@ -219,13 +221,12 @@ test("a refusal of an action's fields shows under them", async () => {
   serve(rule)
   worker.use(
     handleSiteRulesUpdate(() =>
-      problem(400, {
-        title: 'Unprocessable Entity',
-        detail: 'invalid rule',
-        errors: {
-          'actions[0].tag': ['Tag is too long.'],
-          'actions[1].headers[0].name': ['Header name is not valid.'],
+      siteRefusal(400, {
+        fields: {
+          'actions[0].tag': 'Tag is too long.',
+          'actions[1].headers[0].name': 'Header name is not valid.',
         },
+        form: 'invalid rule',
       }),
     ),
   )
@@ -378,7 +379,7 @@ test('a Rule keeps its target across search and submits a later-page choice even
       )
     }),
     handleSiteRulesUpdate(
-      recording(bodies, () => problem(400, { errors: { 'actions[0].automationId': refusal } })),
+      recording(bodies, () => siteRefusal(400, { fields: { 'actions[0].automationId': refusal } })),
     ),
   )
 

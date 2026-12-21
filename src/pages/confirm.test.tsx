@@ -9,8 +9,8 @@ import {
 import type { SiteConfirmationPage } from '../generated/site/types.gen.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { hex } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { siteRefusal } from '../test/siteRefusal.ts'
 import { worker } from '../test/worker.ts'
 import { ConfirmSubscription } from './confirm.tsx'
 
@@ -53,7 +53,9 @@ test('pressing Confirm performs the confirmation through the contract and thanks
 test('shows the error state when the confirmation fails', async () => {
   worker.use(
     handleSitePublicConfirmationsRead(() => HttpResponse.json(page(false))),
-    handleSitePublicConfirmationsPerform(() => problem(500, 'Internal Server Error')),
+    handleSitePublicConfirmationsPerform(() =>
+      siteRefusal(500, { fields: {}, form: 'Internal Server Error' }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConfirmSubscription token="tok-1" />)
 
@@ -65,7 +67,7 @@ test('shows the error state when the confirmation fails', async () => {
 test('a link that expires before the button is pressed offers a new one', async () => {
   worker.use(
     handleSitePublicConfirmationsRead(() => HttpResponse.json(page(false))),
-    handleSitePublicConfirmationsPerform(() => problem(410, 'Gone')),
+    handleSitePublicConfirmationsPerform(() => siteRefusal(410, { fields: {}, form: 'Gone' })),
   )
   const { screen } = await renderWithRouter(<ConfirmSubscription token="tok-1" />)
 
@@ -78,7 +80,9 @@ test('a link that expires before the button is pressed offers a new one', async 
 test('a rate-limited confirmation shows the localized too-many-requests message', async () => {
   worker.use(
     handleSitePublicConfirmationsRead(() => HttpResponse.json(page(false))),
-    handleSitePublicConfirmationsPerform(() => problem(429, 'Too Many Requests')),
+    handleSitePublicConfirmationsPerform(() =>
+      siteRefusal(429, { fields: {}, form: 'Too Many Requests' }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConfirmSubscription token="tok-1" />)
 
@@ -117,7 +121,11 @@ test('a page without a token says the link is not valid', async () => {
 })
 
 test('a token the server refuses says the link is not valid', async () => {
-  worker.use(handleSitePublicConfirmationsRead(() => problem(400, { code: 'invalid_reference' })))
+  worker.use(
+    handleSitePublicConfirmationsRead(() =>
+      siteRefusal(400, { fields: {}, code: 'invalid_reference' }),
+    ),
+  )
   const { screen } = await renderWithRouter(<ConfirmSubscription token="garbage" />)
 
   await expect.element(screen.getByText('Link not valid')).toBeInTheDocument()
