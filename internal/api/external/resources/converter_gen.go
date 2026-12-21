@@ -4086,7 +4086,7 @@ func (c *ConverterImpl) SendingDomainPage(source pagination.Page[external.Sendin
 	externalapiSendingDomainPage.TotalPages = count(source.TotalPages)
 	return &externalapiSendingDomainPage
 }
-func (c *ConverterImpl) SendingDomainRatesList(source pagination.NewestPage[reputation.DomainRates], context int32) *external.SendingDomainRatesList {
+func (c *ConverterImpl) SendingDomainRatesList(source pagination.Page[reputation.DomainRates], context int32) *external.SendingDomainRatesList {
 	var externalapiSendingDomainRatesList external.SendingDomainRatesList
 	externalapiSendingDomainRatesList.Items = make([]external.SendingDomainRatesResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {

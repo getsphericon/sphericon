@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// sxCursor is an /api client of the SxCursor Workspace, whose fixture rows the cursor tests page over,
+// sxCursor is an /api client of the SxCursor Workspace, whose fixture rows the paging tests page over,
 // bearing its token with the one scope.
 func sxCursor(t *testing.T, env *testhelper.TestEnv, scope apitokens.Scope) *externalapi.Client {
 	t.Helper()
@@ -22,7 +22,7 @@ func sxCursor(t *testing.T, env *testhelper.TestEnv, scope apitokens.Scope) *ext
 }
 
 // A bounded set (an aggregate with a row per Sending domain) answers every item
-// in one response: the body holds `items` and nothing else, no nextCursor and no total (ADR 0222).
+// in one response: the body holds `items` and nothing else, no page and no total (ADR 0222).
 func TestExternalBoundedListsAnswerEveryItemInOneResponse(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)

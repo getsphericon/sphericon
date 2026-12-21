@@ -375,7 +375,6 @@ var (
 	ErrorsLinkIdentityHostRequired                        = ID{key: "errors.link_identity_host_required"}
 	ErrorsLinkedIdentityLastSignIn                        = ID{key: "errors.linked_identity_last_sign_in"}
 	ErrorsLinkedIdentityNotFound                          = ID{key: "errors.linked_identity_not_found"}
-	ErrorsListCursorInvalid                               = ID{key: "errors.list_cursor_invalid"}
 	ErrorsLoginChallengeInvalid                           = ID{key: "errors.login_challenge_invalid"}
 	ErrorsMemberDeactivated                               = ID{key: "errors.member_deactivated"}
 	ErrorsMemberNotDeactivated                            = ID{key: "errors.member_not_deactivated"}

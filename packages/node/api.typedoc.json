@@ -65580,15 +65580,7 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per\nSending domain): every item in one response, no "
-					},
-					{
-						"kind": "code",
-						"text": "`nextCursor`"
-					},
-					{
-						"kind": "text",
-						"text": " and no total (ADR 0222)."
+						"text": "The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per\nSending domain): every item in one response, no page and no total (ADR 0222)."
 					}
 				]
 			},

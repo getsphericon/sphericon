@@ -90,11 +90,11 @@ before its confirmation) sets `meta: { invalidates: false }`.
 
 ## Lists
 
-The contract decides how a list loads: a list the contract pages by page number is a `PagedTable`
-preloaded by its route, and a list it pages by cursor is a `CursorTable`. The console has these two
-shapes and these two mechanisms, and nothing else keeps previous data for a list. A screen that
-fits neither (a list that needs another way to page, filter or order) changes the `/site` contract,
-not the console.
+A list pages by number (ADR 0342): every list of the console is a `PagedTable` preloaded by its
+route, with the total the contract answers. The one exception is the `/staff` job list, which River
+returns only by cursor and which is a `CursorTable`. The console has this one model and nothing
+else keeps previous data for a list. A screen that needs another way to page, filter or order
+changes the `/site` contract, not the console.
 
 A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
 preloads the same generated query that the page hands to `PagedTable`. List parameter helpers in
@@ -110,8 +110,8 @@ A paged list's page is its route's `page` search param: the route validates `pag
 `archivableSearch` for a list with an Archived chip (`src/searchSchemas.ts`). The page hands
 `PagedTable` its list query and a `withPage` navigation.
 
-A cursor-paged list is `CursorTable` (`src/components/CursorTable.tsx`): the generated suspense
-infinite options of the list (`cursorTable` in `orval.config.ts`), read from the empty cursor, the
+The job list is `CursorTable` (`src/components/CursorTable.tsx`): the generated suspense
+infinite options of the list (`cursorTable` in `orval.config.ts`, for `StaffJobs_list` only), read from the empty cursor, the
 pages' rows one after another and Load more beneath them. It names no list; the screen gives it the columns, the
 empty state and the toolbar filter, and a QueryBoundary holds the first page. A filter that is
 local state changes the options in `startTransition`; one in the route's search is a navigation,

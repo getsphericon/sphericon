@@ -1410,8 +1410,6 @@ type Converter interface {
 	// Pages: a list response is the module's pagination.Page mapped whole, its items through
 	// the list methods above. Items the handler maps itself (an extra per item) arrive as a
 	// page of resources (Page.Map).
-	// A list read newest first (ADR 0222) is the module's pagination.NewestPage, its Next the
-	// nextCursor, null on the last page.
 	ContactPage(source pagination.Page[*ent.Contact]) *externalapi.ContactPage
 	SegmentPage(source pagination.Page[*ent.Segment]) (*externalapi.SegmentPage, error)
 	TopicPage(source pagination.Page[*ent.Topic]) *externalapi.TopicPage
@@ -1441,7 +1439,7 @@ type Converter interface {
 	IntegrationPage(source pagination.Page[integrations.View]) (*externalapi.IntegrationPage, error)
 	// The window is the one the request named, which the rates do not carry.
 	// goverter:context windowDays
-	SendingDomainRatesList(source pagination.NewestPage[reputation.DomainRates], windowDays int32) *externalapi.SendingDomainRatesList
+	SendingDomainRatesList(source pagination.Page[reputation.DomainRates], windowDays int32) *externalapi.SendingDomainRatesList
 	// goverter:context windowDays
 	// goverter:map Domain.ID SendingDomainID
 	// goverter:map Domain.Domain Domain

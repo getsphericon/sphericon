@@ -103,8 +103,7 @@ interface Contacts
       ApiTokenScope.contactsWrite,
       ApiTokenScope.contactsErase,
       {},
-      ContactPage,
-      NumberedQuery
+      ContactPage
     > {}
 
 /**

@@ -56031,7 +56031,7 @@ func (s *ProviderCatalogEntry) SetAccountSchema(val string) {
 }
 
 // The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per Sending
-// domain): every item in one response, no `nextCursor` and no total (ADR 0222).
+// domain): every item in one response, no page and no total (ADR 0222).
 // Ref: #/components/schemas/ProviderCatalogList
 type ProviderCatalogList struct {
 	// Every item of the set.

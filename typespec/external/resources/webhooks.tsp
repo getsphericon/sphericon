@@ -75,8 +75,7 @@ interface Webhooks
       ApiTokenScope.webhooksWrite,
       ApiTokenScope.webhooksWrite,
       {},
-      WebhookPage,
-      NumberedQuery
+      WebhookPage
     > {
   /** Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope. */
   @action("regenerate-secret")

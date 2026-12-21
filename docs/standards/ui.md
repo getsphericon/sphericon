@@ -339,7 +339,8 @@ ends over a span: the confirmation shows both, in the User's zone, as the server
   total stays there, the grid's default, and not next to the title in parentheses, where
   Cloudscape puts it ([Table](https://cloudscape.design/components/table/?tabId=usage), item
   counter): `DataGrid.RowCount` renders only inside the grid (ADR 0252).
-- A list the contract pages by cursor is a `CursorTable`, which has no pagination: Load more beneath
+- The one list the contract pages by cursor, the `/staff` job list (River returns jobs only by
+  cursor), is a `CursorTable`, which has no pagination: Load more beneath
   the rows loads the next page below them, spins while it loads, and shows a failed page's alert
   above the button, which tries it again. The rows already shown stay.
 - Every row of a list opens something, by a click anywhere on it but on a control. Every grid

@@ -1,5 +1,4 @@
 import "./audit.tsp";
-import "./cursor-pages.tsp";
 
 using TypeSpec.Http;
 

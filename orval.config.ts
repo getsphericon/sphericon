@@ -48,7 +48,7 @@ const readPost = { query: { useQuery: true, useMutation: false, useSuspenseQuery
 const infinite = (parameter: string) => ({
   query: { useQuery: true, useInfinite: true, useInfiniteQueryParam: parameter },
 })
-// A list CursorTable pages: suspense infinite options, read from the empty cursor.
+// The job list is read by cursor, and CursorTable pages it: suspense infinite options, read from the empty cursor.
 const cursorTable = {
   query: { useSuspenseInfiniteQuery: true, useInfiniteQueryParam: 'cursor' },
 }
@@ -115,8 +115,6 @@ export default defineConfig({
     SiteAutomationEnrollmentTargets_list: infinite('page'),
     SiteSegments_list: infinite('page'),
     SiteSendingDomains_list: infinite('page'),
-    SiteSegmentContacts_list: cursorTable,
-    SiteConnections_listStoreOrderEvents: cursorTable,
     SiteContactDataExports_create: download,
     SitePrivacyDataExports_create: download,
   }),

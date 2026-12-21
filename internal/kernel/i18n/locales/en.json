@@ -393,7 +393,6 @@
   "errors.topic_revision_changed": "the topic changed since it was opened",
   "errors.topic_name_taken": "a topic named \"{{.Name}}\" already exists: choose another name",
   "errors.topic_restore_name_taken": "a topic named \"{{.Name}}\" has been made since this one was archived: rename one of them, then restore this one",
-  "errors.list_cursor_invalid": "the cursor is not one a page of this list returned",
   "errors.automation_exit_event_invalid": "invalid exit event",
   "errors.automation_goal_event_invalid": "invalid goal event",
   "errors.automation_integration_not_found": "integration not found",
