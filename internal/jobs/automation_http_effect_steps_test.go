@@ -11,9 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -45,7 +43,7 @@ func shopStep() automationstep.Step {
 // runs the Steps that follow.
 func callShop(t *testing.T, env *testhelper.TestEnv, runID int64, body string) {
 	t.Helper()
-	stepper := automations.NewStepExecution(env.Bus, newMod(env, resolvingTo(nil)), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil, noFence, env.Cipher, answering(body), time.Now)
+	stepper := automations.NewHTTPStepExecution(automations.NewStepExecution(env.Bus, nil, nil, noFence, time.Now), env.Cipher, answering(body))
 	// test writes: ExecuteHTTP is the operation under test: it keeps the shop's answer for the Steps after it
 	_, err := stepper.ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},

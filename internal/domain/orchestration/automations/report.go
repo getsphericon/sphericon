@@ -5,6 +5,7 @@ import (
 	"context"
 	"maps"
 	"slices"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -185,12 +186,23 @@ type ReportInput struct {
 	Version *int
 }
 
+// Reports reads the delivery, enrollment and revenue figures of an Automation.
+type Reports struct {
+	clicks   *linkclick.Module
+	revenues *orders.Revenues
+	now      func() time.Time
+}
+
+func NewReports(clicks *linkclick.Module, revenues *orders.Revenues, now func() time.Time) *Reports {
+	return &Reports{clicks: clicks, revenues: revenues, now: now}
+}
+
 // ReportOf counts human and machine `email.opened` Events separately and counts the human click Events
 // (message.clicked) that carry the Automation, and the clicks by link, and reads its Results
 // over the period in names. Its Splits are read on the version number in names, the live one when
 // it names none.
-func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in ReportInput) (Report, error) {
-	a, err := m.Get(ctx, s, id)
+func (m *Reports) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in ReportInput) (Report, error) {
+	a, err := getAutomation(ctx, s, id)
 	if err != nil {
 		return Report{}, err
 	}
@@ -250,7 +262,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in Repor
 		Paths:               pathFiguresOf(versions, taken),
 	}
 	stepFiguresOf(versions, sent, tracked, earned, &report)
-	if report.Splits, err = m.splitsOf(ctx, s, a, versions, in.Version, report.VersionSteps, taken); err != nil {
+	if report.Splits, err = (splitReport{reports: m, steps: report.VersionSteps, taken: taken}).splitsOf(ctx, s, a, versions, in.Version); err != nil {
 		return Report{}, err
 	}
 	if report.WaitUntilSteps, err = wentOnByStep(ctx, s, id, period); err != nil {

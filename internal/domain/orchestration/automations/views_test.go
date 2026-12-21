@@ -10,14 +10,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -60,8 +55,7 @@ func TestViewsWarnOnAnEmailStepWhoseIntegrationSendsFromANoReplyAddress(t *testi
 		fixtures.IntegrationAcmeDefaultID: "news@" + fixtures.SendingDomainVerifiedDomain,
 	}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 		outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
-	m := automations.New(testhelper.Module[*secrets.Cipher](env), env.Bus, out,
-		testhelper.Module[*linkclick.Module](env), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*orders.Revenues](env), time.Now)
+	m := automations.New(testhelper.Module[*secrets.Cipher](env), env.Bus, out, testhelper.Module[*automations.DefinitionChecks](env), testhelper.Module[*knownhosts.Module](env), time.Now)
 	v := automations.NewViews(m)
 	mailgun, smtp := int64(fixtures.IntegrationAcmeMailgunID), int64(fixtures.IntegrationAcmeDefaultID)
 	// test writes: the Create under test: its result warns of an email step whose Integration sends from a no-reply address

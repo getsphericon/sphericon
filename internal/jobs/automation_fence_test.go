@@ -103,7 +103,7 @@ func (e *realEnv) stepper(t *testing.T, sender messaging.EmailSender) *automatio
 	t.Helper()
 	bus := e.bus(t)
 	mod := outboundmessages.New(bus, holds.New(nil, func() bool { return true }, 0, time.Now), resolvingTo(sender), messagetoken.New(e.env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](e.env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
-	return automations.NewStepExecution(bus, mod, testhelper.Module[*contacts.Module](e.env), testhelper.Module[*notifies.Module](e.env), nil, e.fence, nil, nil, time.Now)
+	return automations.NewStepExecution(bus, mod, automations.NewStepEffects(testhelper.Module[*contacts.Module](e.env), testhelper.Module[*notifies.Module](e.env), nil), e.fence, time.Now)
 }
 
 // enrollments is the env's Step execution, for a race that hands it an Event: it ends and makes
@@ -194,7 +194,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	}
 	bus := e.bus(t)
 	runID := int64(fixtures.AutomationRunFenceHttpWaitAliceID)
-	w := jobs.NewRunHTTPStepWorker(testhelper.UnscopedOf(e.client), automations.NewStepExecution(bus, nil, testhelper.Module[*contacts.Module](e.env), testhelper.Module[*notifies.Module](e.env), nil, e.fence, cipher, rcv.routed(webhook.NewClientAllowing(2*time.Second, rcv.allow)), time.Now), lowestDraw)
+	w := jobs.NewRunHTTPStepWorker(testhelper.UnscopedOf(e.client), automations.NewHTTPStepExecution(automations.NewStepExecution(bus, nil, nil, e.fence, time.Now), cipher, rcv.routed(webhook.NewClientAllowing(2*time.Second, rcv.allow))), lowestDraw)
 
 	call := e.env.StepIDAt(t, runID, 0)
 	workDone := make(chan error, 1)

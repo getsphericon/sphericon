@@ -159,8 +159,9 @@ type Deps struct {
 	// SendingDomains, JoinDomains and TrackingDomains re-check the published DNS of the domains
 	// (ADR 0010, ADR 0071); verified is a live property.
 	SendingDomains *sendingdomains.Module
-	// StepExecution executes the steps of the Enrollments (the run_step and http_step jobs).
-	StepExecution *automations.StepExecution
+	// StepExecution executes the steps of the Enrollments (the run_step jobs).
+	StepExecution     *automations.StepExecution
+	HTTPStepExecution *automations.HTTPStepExecution
 	// Automations lists the Automations the date scheduler ticks (ADR 0126).
 	Automations *automations.Module
 	// FrequencyCaps prunes the Frequency cap's count rows past the longest period (ADR 0178).
@@ -211,7 +212,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewEvaluateRulesWorker(unscoped, deps.Rules))
 	river.AddWorker(workers, NewRunRuleActionsWorker(unscoped, deps.Rules, stepper, deps.Unsubscribes))
 	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.Rules, rand.Float64))
-	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, stepper, rand.Float64))
+	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
 	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender, deps.Bus.Registry()))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
