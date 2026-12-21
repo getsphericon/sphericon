@@ -60,11 +60,20 @@ beforeEach(() => {
 })
 
 test('lists who changed what, with the change', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }))
+  worker.use(
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
+  )
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -81,7 +90,10 @@ test('lists who changed what, with the change', async () => {
 test('names the credential an agent or a script acted with beside its User', async () => {
   worker.use(
     getSiteAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [
         entry({
           id: testId(4),
@@ -123,6 +135,7 @@ test('names the credential an agent or a script acted with beside its User', asy
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -139,11 +152,20 @@ test('names the credential an agent or a script acted with beside its User', asy
 })
 
 test('expands an entry to its before/after diff', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }))
+  worker.use(
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
+  )
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -158,7 +180,10 @@ test('expands an entry to its before/after diff', async () => {
 test('shows a sensitive field as changed only', async () => {
   worker.use(
     getSiteAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [entry({ diff: { secret: 'changed' } })],
     }),
   )
@@ -166,6 +191,7 @@ test('shows a sensitive field as changed only', async () => {
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -178,7 +204,10 @@ test('shows a sensitive field as changed only', async () => {
 test('an actor known by neither name nor id is named by its kind', async () => {
   worker.use(
     getSiteAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [
         entry({ id: testId(6), actor: { id: null, name: null, kind: 'api_token' } }),
         entry({ id: testId(7), actor: { id: null, name: null, kind: 'user' } }),
@@ -189,6 +218,7 @@ test('an actor known by neither name nor id is named by its kind', async () => {
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -205,12 +235,21 @@ test('an actor known by neither name nor id is named by its kind', async () => {
 })
 
 test('an applied actor the log no longer holds stays selectable', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }))
+  worker.use(
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
+  )
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       filter={{ actorKind: 'user', actorId: testId(99) }}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -237,6 +276,7 @@ test('sends the applied filter to the list and to the export', async () => {
       workspaceId={WORKSPACE_ID}
       filter={filter}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -259,13 +299,22 @@ test('sends the applied filter to the list and to the export', async () => {
 })
 
 test('choosing an actor or an action among those of the log applies it at once', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }))
+  worker.use(
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
+  )
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       filter={{ ip: '10.0.0.1' }}
       onFilterChange={onFilterChange}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -284,12 +333,21 @@ test('choosing an actor or an action among those of the log applies it at once',
 })
 
 test('a filter the log no longer holds stays selected', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }))
+  worker.use(
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
+  )
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       filter={{ actorKind: 'user', actorId: testId(9), action: 'contact.delete' }}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -305,12 +363,21 @@ test('a filter the log no longer holds stays selected', async () => {
 })
 
 test('the system as the actor filter is named, though it has no id', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }))
+  worker.use(
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
+  )
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       filter={{ actorKind: 'system' }}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -319,13 +386,22 @@ test('the system as the actor filter is named, though it has no id', async () =>
 })
 
 test('a period preset narrows the log to its days', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }))
+  worker.use(
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
+  )
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       filter={{ ip: '10.0.0.1' }}
       onFilterChange={onFilterChange}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -342,13 +418,22 @@ test('a period preset narrows the log to its days', async () => {
 })
 
 test('a chip removes its filter, and reset clears every filter', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }))
+  worker.use(
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
+  )
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       filter={{ targetType: 'integration', targetId: testId(5) }}
       onFilterChange={onFilterChange}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -363,7 +448,10 @@ test('a chip removes its filter, and reset clears every filter', async () => {
 test('a value of an entry narrows the log to the entries sharing it', async () => {
   worker.use(
     getSiteAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [entry({ requestId: 'req-1', ip: '10.0.0.1' })],
     }),
   )
@@ -373,6 +461,7 @@ test('a value of an entry narrows the log to the entries sharing it', async () =
       workspaceId={WORKSPACE_ID}
       filter={{ action: 'membership.update' }}
       onFilterChange={onFilterChange}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -393,12 +482,15 @@ test('a value of an entry narrows the log to the entries sharing it', async () =
 })
 
 test('says so when the filter matches nothing', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [] }))
+  worker.use(
+    getSiteAuditListMockHandler({ items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 }),
+  )
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       filter={{ ip: '1.2.3.4' }}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -407,11 +499,14 @@ test('says so when the filter matches nothing', async () => {
 })
 
 test('shows the empty state', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [] }))
+  worker.use(
+    getSiteAuditListMockHandler({ items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 }),
+  )
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -419,35 +514,33 @@ test('shows the empty state', async () => {
   await expect.element(screen.getByText('No audited changes yet')).toBeInTheDocument()
 })
 
-test('loading more appends the next page below the first', async () => {
-  const pages = new Map([
-    ['', { items: [entry()], nextCursor: '2' }],
-    ['2', { items: [entry({ id: testId(3), action: 'membership.delete' })] }],
-  ])
-  const cursors: (string | null)[] = []
+test("asks for the page it is given, of the contract's size, and shows the total", async () => {
+  const asked: (string | null)[][] = []
   worker.use(
     http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), ({ request }) => {
-      const cursor = new URL(request.url).searchParams.get('cursor')
-      cursors.push(cursor)
-      return HttpResponse.json(pages.get(cursor ?? ''))
+      const query = new URL(request.url).searchParams
+      asked.push([query.get('page'), query.get('pageSize')])
+      return HttpResponse.json({
+        items: [entry({ id: testId(3), action: 'membership.delete' })],
+        page: 2,
+        pageSize: 25,
+        totalItems: 26,
+        totalPages: 2,
+      })
     }),
   )
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
+      page={2}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
 
-  await screen.getByRole('button', { name: 'Load more' }).click()
-
   await expect.element(screen.getByText('Removed a member')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('cell', { name: "Changed a member's role" }))
-    .toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Load more' })).not.toBeInTheDocument()
-  expect(cursors).toContain('2')
+  expect(asked).toContainEqual(['2', '25'])
 })
 
 test.each([402, 403])('renders nothing when the API answers %i', async (status) => {
@@ -460,6 +553,7 @@ test.each([402, 403])('renders nothing when the API answers %i', async (status) 
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -471,7 +565,13 @@ test.each([402, 403])('renders nothing when the API answers %i', async (status) 
 test('exports the log as CSV through the generated client', async () => {
   const exportRequests: string[] = []
   worker.use(
-    getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }),
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
     http.get<{ workspaceId: string }>(getSiteAuditExportUrl(':workspaceId'), ({ request }) => {
       exportRequests.push(requestTarget(request))
       return new HttpResponse('id,action\n2,membership.update\n', {
@@ -483,6 +583,7 @@ test('exports the log as CSV through the generated client', async () => {
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention={false}
     />,
   )
@@ -496,7 +597,13 @@ test('exports the log as CSV through the generated client', async () => {
 test('shows the retention window and saves a new one', async () => {
   let saved: unknown
   worker.use(
-    getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }),
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
     getSiteAuditGetRetentionMockHandler({ retentionDays: 90, revision: 1 }),
     http.put<{ workspaceId: string }, SiteAuditRetentionInput>(
       getSiteAuditSetRetentionUrl(':workspaceId'),
@@ -510,6 +617,7 @@ test('shows the retention window and saves a new one', async () => {
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -530,7 +638,13 @@ test('shows the retention window and saves a new one', async () => {
 test('an empty retention window keeps the log forever', async () => {
   let saved: unknown
   worker.use(
-    getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }),
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
     getSiteAuditGetRetentionMockHandler({ retentionDays: 90, revision: 1 }),
     http.put<{ workspaceId: string }, SiteAuditRetentionInput>(
       getSiteAuditSetRetentionUrl(':workspaceId'),
@@ -544,6 +658,7 @@ test('an empty retention window keeps the log forever', async () => {
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -557,7 +672,13 @@ test('an empty retention window keeps the log forever', async () => {
 
 test('a failed retention save is reported', async () => {
   worker.use(
-    getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }),
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
     getSiteAuditGetRetentionMockHandler({ retentionDays: null, revision: 1 }),
     http.put<{ workspaceId: string }, SiteAuditRetentionInput>(
       getSiteAuditSetRetentionUrl(':workspaceId'),
@@ -568,6 +689,7 @@ test('a failed retention save is reported', async () => {
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -583,7 +705,13 @@ test('a failed retention save is reported', async () => {
 test('the retention control is not offered without its license', async () => {
   const retentionRequests: string[] = []
   worker.use(
-    getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }),
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
     http.get<{ workspaceId: string }>(
       getSiteAuditGetRetentionUrl(':workspaceId'),
       ({ request }) => {
@@ -596,6 +724,7 @@ test('the retention control is not offered without its license', async () => {
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -612,7 +741,10 @@ test('the retention control is not offered without its license', async () => {
 test('a change shows an empty side as empty and a number as written', async () => {
   worker.use(
     getSiteAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [entry({ diff: { note: { from: '', to: 42 } } })],
     }),
   )
@@ -620,6 +752,7 @@ test('a change shows an empty side as empty and a number as written', async () =
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention={false}
     />,
   )
@@ -635,7 +768,10 @@ test('a change shows an empty side as empty and a number as written', async () =
 test('a hold change is attributed to Sphericon staff', async () => {
   worker.use(
     getSiteAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [
         entry({
           id: testId(8),
@@ -651,6 +787,7 @@ test('a hold change is attributed to Sphericon staff', async () => {
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -661,7 +798,10 @@ test('a hold change is attributed to Sphericon staff', async () => {
 test('an entry without a diff or a name falls back gracefully', async () => {
   worker.use(
     getSiteAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [
         entry({
           id: testId(3),
@@ -686,6 +826,7 @@ test('an entry without a diff or a name falls back gracefully', async () => {
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -698,7 +839,10 @@ test('an entry without a diff or a name falls back gracefully', async () => {
 test('names an API token actor by its name when it has one', async () => {
   worker.use(
     getSiteAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [entry({ actor: { kind: 'api_token', id: testId(12), name: 'CI deploy' } })],
     }),
   )
@@ -706,6 +850,7 @@ test('names an API token actor by its name when it has one', async () => {
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )
@@ -714,12 +859,21 @@ test('names an API token actor by its name when it has one', async () => {
 })
 
 test('the action filter finds an action by its words or by its code, and filters by the code', async () => {
-  worker.use(getSiteAuditListMockHandler({ nextCursor: null, items: [entry()] }))
+  worker.use(
+    getSiteAuditListMockHandler({
+      items: [entry()],
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
+    }),
+  )
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderWithRouter(
     <AuditLogSection
       workspaceId={WORKSPACE_ID}
       onFilterChange={onFilterChange}
+      onPageChange={vi.fn<() => void>()}
       canConfigureRetention
     />,
   )

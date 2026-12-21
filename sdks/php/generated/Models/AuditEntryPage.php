@@ -12,9 +12,9 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * A page of Audit entries, newest first
+ * A page of Audit entries, newest first by id, with the exact total of the entries that match the filters (ADR 0342)
 */
-class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable 
+class AuditEntryPage implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -22,7 +22,7 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
     private BackingStore $backingStore;
     
     /**
-     * Instantiates a new AuditEntryList and sets the default values.
+     * Instantiates a new AuditEntryPage and sets the default values.
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
@@ -32,10 +32,10 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
-     * @return AuditEntryList
+     * @return AuditEntryPage
     */
-    public static function createFromDiscriminatorValue(ParseNode $parseNode): AuditEntryList {
-        return new AuditEntryList();
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): AuditEntryPage {
+        return new AuditEntryPage();
     }
 
     /**
@@ -67,12 +67,13 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'items' => fn(ParseNode $n) => $o->setItems($n->getCollectionOfObjectValues([AuditEntryResource::class, 'createFromDiscriminatorValue'])),
-            'nextCursor' => fn(ParseNode $n) => $o->setNextCursor($n->getObjectValue([AuditEntryList_nextCursor::class, 'createFromDiscriminatorValue'])),
+            'totalItems' => fn(ParseNode $n) => $o->setTotalItems($n->getIntegerValue()),
+            'totalPages' => fn(ParseNode $n) => $o->setTotalPages($n->getIntegerValue()),
         ];
     }
 
     /**
-     * Gets the items property value. The items property
+     * Gets the items property value. The items of the page, in the order of the list
      * @return array<AuditEntryResource>|null
     */
     public function getItems(): ?array {
@@ -86,15 +87,27 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
-     * @return AuditEntryList_nextCursor|null
+     * Gets the totalItems property value. How many items the whole list holds, whatever the page
+     * @return int|null
     */
-    public function getNextCursor(): ?AuditEntryList_nextCursor {
-        $val = $this->getBackingStore()->get('nextCursor');
-        if (is_null($val) || $val instanceof AuditEntryList_nextCursor) {
+    public function getTotalItems(): ?int {
+        $val = $this->getBackingStore()->get('totalItems');
+        if (is_null($val) || is_int($val)) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'nextCursor'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'totalItems'");
+    }
+
+    /**
+     * Gets the totalPages property value. How many pages the list holds at this `pageSize`; 0 for an empty list
+     * @return int|null
+    */
+    public function getTotalPages(): ?int {
+        $val = $this->getBackingStore()->get('totalPages');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'totalPages'");
     }
 
     /**
@@ -103,7 +116,8 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfObjectValues('items', $this->getItems());
-        $writer->writeObjectValue('nextCursor', $this->getNextCursor());
+        $writer->writeIntegerValue('totalItems', $this->getTotalItems());
+        $writer->writeIntegerValue('totalPages', $this->getTotalPages());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -124,7 +138,7 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the items property value. The items property
+     * Sets the items property value. The items of the page, in the order of the list
      * @param array<AuditEntryResource>|null $value Value to set for the items property.
     */
     public function setItems(?array $value): void {
@@ -132,11 +146,19 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
-     * @param AuditEntryList_nextCursor|null $value Value to set for the nextCursor property.
+     * Sets the totalItems property value. How many items the whole list holds, whatever the page
+     * @param int|null $value Value to set for the totalItems property.
     */
-    public function setNextCursor(?AuditEntryList_nextCursor $value): void {
-        $this->getBackingStore()->set('nextCursor', $value);
+    public function setTotalItems(?int $value): void {
+        $this->getBackingStore()->set('totalItems', $value);
+    }
+
+    /**
+     * Sets the totalPages property value. How many pages the list holds at this `pageSize`; 0 for an empty list
+     * @param int|null $value Value to set for the totalPages property.
+    */
+    public function setTotalPages(?int $value): void {
+        $this->getBackingStore()->set('totalPages', $value);
     }
 
 }

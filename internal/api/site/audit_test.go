@@ -32,12 +32,12 @@ func promoteMary(t *testing.T, env *testhelper.TestEnv) {
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 }
 
-func auditList(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) (*siteapi.AuditEntryList, error) {
+func auditList(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) (*siteapi.SiteAuditListOK, error) {
 	t.Helper()
 	return c.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: workspaceID})
 }
 
-func auditPage(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) *siteapi.AuditEntryList {
+func auditPage(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) *siteapi.SiteAuditListOK {
 	t.Helper()
 	page, err := auditList(t, c, workspaceID)
 	require.NoError(t, err, "audit list")
@@ -90,7 +90,8 @@ func TestAuditRoleChangeIsRecordedAndListed(t *testing.T) {
 	diff, err := json.Marshal(e.Diff.Value)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"role":{"from":"member","to":"admin"}}`, string(diff))
-	assert.True(t, page.NextCursor.IsNull(), "the three entries fit one page")
+	assert.EqualValues(t, 3, page.TotalItems, "the total counts the three entries")
+	assert.EqualValues(t, 1, page.TotalPages, "the three entries fit one page")
 }
 
 func TestAuditIsNotAnEventAndHasNoSideEffectsOnProjection(t *testing.T) {
@@ -170,7 +171,7 @@ func TestAuditWithoutLicenseStoresNothingAndChangesNoBehaviour(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired, "the page is unavailable")
 }
 
-func TestAuditCursorPaginates(t *testing.T) {
+func TestAuditPaginatesByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.TrailOwnerTessEmail)
 	ctx := t.Context()
@@ -183,22 +184,26 @@ func TestAuditCursorPaginates(t *testing.T) {
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
 	// Trail's log is the three new entries, newest first, and its two fixture entries: pages of two.
-	first, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceID: trail, Limit: siteapi.NewOptInt32(2)})
-	require.NoError(t, err)
-	second, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceID: trail, Limit: siteapi.NewOptInt32(2), Cursor: siteapi.NewOptString(first.NextCursor.Value)})
-	require.NoError(t, err)
-	third, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceID: trail, Limit: siteapi.NewOptInt32(2), Cursor: siteapi.NewOptString(second.NextCursor.Value)})
-	require.NoError(t, err)
+	read := func(page int32) *siteapi.SiteAuditListOK {
+		res, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceID: trail, Page: siteapi.NewOptInt32(page), PageSize: siteapi.NewOptInt32(2)})
+		require.NoError(t, err)
+		return res
+	}
+	first, second, third, past := read(1), read(2), read(3), read(4)
 
 	assert.Equal(t, []string{"membership.update", "membership.update"}, actions(first.Items), "the two newest of the three new entries")
 	assert.Greater(t, testhelper.Key(first.Items[0].ID), testhelper.Key(first.Items[1].ID), "newest first")
-	assert.False(t, first.NextCursor.IsNull())
 	assert.Equal(t, int64(fixtures.TrailAuditEntryNewID), testhelper.Key(second.Items[1].ID), "the oldest new entry, then the newer fixture entry")
 	assert.Equal(t, "membership.update", string(second.Items[0].Action))
-	assert.False(t, second.NextCursor.IsNull())
 	assert.Equal(t, []int64{fixtures.TrailAuditEntryOldID}, auditEntryIDs(third.Items), "the last page")
-	assert.True(t, third.NextCursor.IsNull())
+	assert.Empty(t, past.Items, "a page past the last is empty")
+	for _, page := range []*siteapi.SiteAuditListOK{first, second, third, past} {
+		assert.EqualValues(t, 5, page.TotalItems, "every page carries the total")
+		assert.EqualValues(t, 3, page.TotalPages)
+	}
 
-	_, err = owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceID: trail, Cursor: siteapi.NewOptString("nope")})
+	_, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceID: trail, PageSize: siteapi.NewOptInt32(101)})
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	_, err = owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceID: trail, Page: siteapi.NewOptInt32(0)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

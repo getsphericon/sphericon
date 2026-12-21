@@ -1695,7 +1695,7 @@ func (s AuditCredentialKind) Validate() error {
 	}
 }
 
-func (s *AuditEntryList) Validate() error {
+func (s *AuditEntryPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

@@ -3845,7 +3845,7 @@ func decodeSiteAuditGetRetentionResponse(resp *http.Response) (res *SiteAuditRet
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteAuditListResponse(resp *http.Response) (res *AuditEntryList, _ error) {
+func decodeSiteAuditListResponse(resp *http.Response) (res *SiteAuditListOK, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -3861,7 +3861,7 @@ func decodeSiteAuditListResponse(resp *http.Response) (res *AuditEntryList, _ er
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AuditEntryList
+			var response SiteAuditListOK
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

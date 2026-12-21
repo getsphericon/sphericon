@@ -5189,14 +5189,14 @@ func (s *AuditCredentialKind) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *AuditEntryList) Encode(e *jx.Encoder) {
+func (s *AuditEntryPage) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *AuditEntryList) encodeFields(e *jx.Encoder) {
+func (s *AuditEntryPage) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("items")
 		e.ArrStart()
@@ -5206,20 +5206,25 @@ func (s *AuditEntryList) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
-		e.FieldStart("nextCursor")
-		s.NextCursor.Encode(e)
+		e.FieldStart("totalItems")
+		e.Int32(s.TotalItems)
+	}
+	{
+		e.FieldStart("totalPages")
+		e.Int32(s.TotalPages)
 	}
 }
 
-var jsonFieldsNameOfAuditEntryList = [2]string{
+var jsonFieldsNameOfAuditEntryPage = [3]string{
 	0: "items",
-	1: "nextCursor",
+	1: "totalItems",
+	2: "totalPages",
 }
 
-// Decode decodes AuditEntryList from json.
-func (s *AuditEntryList) Decode(d *jx.Decoder) error {
+// Decode decodes AuditEntryPage from json.
+func (s *AuditEntryPage) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode AuditEntryList to nil")
+		return errors.New("invalid: unable to decode AuditEntryPage to nil")
 	}
 	var requiredBitSet [1]uint8
 
@@ -5243,27 +5248,41 @@ func (s *AuditEntryList) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"items\"")
 			}
-		case "nextCursor":
+		case "totalItems":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.NextCursor.Decode(d); err != nil {
+				v, err := d.Int32()
+				s.TotalItems = int32(v)
+				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"nextCursor\"")
+				return errors.Wrap(err, "decode field \"totalItems\"")
+			}
+		case "totalPages":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.TotalPages = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"totalPages\"")
 			}
 		default:
 			return d.Skip()
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode AuditEntryList")
+		return errors.Wrap(err, "decode AuditEntryPage")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5275,8 +5294,8 @@ func (s *AuditEntryList) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfAuditEntryList) {
-					name = jsonFieldsNameOfAuditEntryList[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfAuditEntryPage) {
+					name = jsonFieldsNameOfAuditEntryPage[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -5297,14 +5316,14 @@ func (s *AuditEntryList) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *AuditEntryList) MarshalJSON() ([]byte, error) {
+func (s *AuditEntryPage) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *AuditEntryList) UnmarshalJSON(data []byte) error {
+func (s *AuditEntryPage) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/instanceauditentry"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
-	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -90,45 +89,24 @@ func (l *Log) RecordStaffAccess(ctx context.Context, tx *ent.Client, entry staff
 	return l.Record(ctx, tx, RecordInput(entry))
 }
 
-// Page is one page of the log, newest first, and the cursor of the next page ("" on the last).
-type Page struct {
-	Entries []*ent.InstanceAuditEntry
-	Next    string
-}
-
-// EntriesInput selects a cursor page and, optionally, one action.
+// EntriesInput selects a page by number and, optionally, one action.
 type EntriesInput struct {
-	Cursor string
-	Limit  int
 	Action string
+	Page   pagination.Params
 }
 
-// Entries is a page of the log, newest first, each with the Staff member who made it: at most
-// limit entries older than the one cursor names ("" starts from the newest). A cursor is the
-// Audit log's (auditlog.Cursor): one the log never handed out is auditlog.ErrBadCursor.
-func (l *Log) Entries(ctx context.Context, in EntriesInput) (Page, error) {
-	after, err := auditlog.Cursor(in.Cursor)
-	if err != nil {
-		return Page{}, err
-	}
+// Entries is a page of the log, newest first by id, each entry with the Staff member who made it,
+// and the exact total of the entries that match (ADR 0342).
+func (l *Log) Entries(ctx context.Context, in EntriesInput) (pagination.Page[*ent.InstanceAuditEntry], error) {
 	q := l.client.InstanceAuditEntry.Query().
 		WithStaffMember().
-		Order(ent.Desc(instanceauditentry.FieldID)).
-		Limit(in.Limit + 1)
+		Order(ent.Desc(instanceauditentry.FieldID))
 	if in.Action != "" {
 		q.Where(instanceauditentry.Action(in.Action))
 	}
-	if after > 0 {
-		q = q.Where(instanceauditentry.IDLT(after))
-	}
-	rows, err := q.All(ctx)
+	page, err := pagination.List(ctx, in.Page, q)
 	if err != nil {
-		return Page{}, fmt.Errorf("read the instance audit log: %w", err)
+		return pagination.Page[*ent.InstanceAuditEntry]{}, fmt.Errorf("read the instance audit log: %w", err)
 	}
-	page := pagination.ByID(rows, in.Limit, func(e *ent.InstanceAuditEntry) int64 { return e.ID })
-	out := Page{Entries: page.Items}
-	if page.Next > 0 {
-		out.Next = auditlog.NextCursor(page.Next)
-	}
-	return out, nil
+	return page, nil
 }

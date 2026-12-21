@@ -50,8 +50,8 @@ namespace SiteAudit {
   op list(
     ...ResourceParameters<SiteWorkspaceResource>,
     ...AuditFilter,
-    ...CursorQuery,
-  ): AuditEntryList | SiteErrorResponse;
+    ...PageQuery,
+  ): Page<AuditEntryResource> | SiteErrorResponse;
 
   /** The actors, actions and target types that occur in the Audit log, for its filter (Enterprise; owner and admin only) */
   @get

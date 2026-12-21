@@ -70,18 +70,32 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		}, func(it externalapi.TagResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorTagAID, fixtures.SxCursorTagBID, fixtures.SxCursorTagCID)
 	})
+	t.Run("Audit entries, newest first", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeAuditRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.AuditEntryPage, error) {
+			return c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.AuditEntryResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorAuditBID, fixtures.SxCursorAuditAID)
+	})
 }
 
 // A page or a page size the contract bounds is refused with a field error, never answered with
 // another page (ADR 0342).
 func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeAuditRead)
 
 	_, err := c.TagsList(t.Context(), externalapi.TagsListParams{PageSize: externalapi.NewOptInt32(101)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.NotEmpty(t, refused.Errors, "a field error names the page size")
 	_, err = c.TagsList(t.Context(), externalapi.TagsListParams{Page: externalapi.NewOptInt32(0)})
+	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.NotEmpty(t, refused.Errors, "a field error names the page")
+
+	_, err = c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{PageSize: externalapi.NewOptInt32(101)})
+	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+	_, err = c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Page: externalapi.NewOptInt32(0)})
 	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.NotEmpty(t, refused.Errors, "a field error names the page")
 }

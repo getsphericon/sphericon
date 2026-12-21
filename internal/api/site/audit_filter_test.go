@@ -102,23 +102,23 @@ func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
 	}
 }
 
-func TestAuditFilteredCursorPaginates(t *testing.T) {
+// The total counts the entries that match the filter, and a page is cut after it.
+func TestAuditFilteredPaginatesByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.FilingOwnerFranEmail)
 	ctx := t.Context()
 	params := siteapi.SiteAuditListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.FilingID), TargetType: siteapi.NewOptString("integration"), Limit: siteapi.NewOptInt32(1),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.FilingID), TargetType: siteapi.NewOptString("integration"), PageSize: siteapi.NewOptInt32(1),
 	}
-	res, err := owner.SiteAuditList(ctx, params)
+	p1, err := owner.SiteAuditList(ctx, params)
 	require.NoError(t, err)
-	p1 := res
 	require.Equal(t, []int64{fixtures.FilingAuditIntegrationDeleteID}, auditEntryIDs(p1.Items))
-	require.False(t, p1.NextCursor.IsNull())
+	assert.EqualValues(t, 2, p1.TotalItems, "the total counts the entries of the filter")
+	assert.EqualValues(t, 2, p1.TotalPages)
 
-	params.Cursor = siteapi.NewOptString(p1.NextCursor.Value)
-	res, err = owner.SiteAuditList(ctx, params)
+	params.Page = siteapi.NewOptInt32(2)
+	p2, err := owner.SiteAuditList(ctx, params)
 	require.NoError(t, err)
-	p2 := res
 	assert.Equal(t, []int64{fixtures.FilingAuditIntegrationUpdateID}, auditEntryIDs(p2.Items))
-	assert.Empty(t, p2.NextCursor.Value)
+	assert.EqualValues(t, 2, p2.TotalItems)
 }

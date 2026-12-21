@@ -36,7 +36,7 @@ func encodeAttentionGetResponse(response *AttentionList, w http.ResponseWriter, 
 	return nil
 }
 
-func encodeAuditEntriesListResponse(response *AuditEntryList, w http.ResponseWriter, span trace.Span) error {
+func encodeAuditEntriesListResponse(response *AuditEntryPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

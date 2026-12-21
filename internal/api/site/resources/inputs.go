@@ -35,7 +35,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -450,10 +449,7 @@ type Inputs interface {
 	TopicsListFilter(source siteapi.SiteTopicsListParams) topics.ListFilter
 	SuppressionsListFilter(source siteapi.SiteSuppressionsListParams) suppressions.ListFilter
 	SendingDomainsListFilter(source siteapi.SiteSendingDomainsListParams) sendingdomains.ListFilter
-	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
-	// goverter:map . Filter
-	// goverter:map Limit | limitIn
-	AuditQuery(source siteapi.SiteAuditListParams) auditlog.Query
+	// The Audit log's filter: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map ActorKind | auditActorKindIn
 	// goverter:map Action | auditActionIn
 	// goverter:map From | optTimestampIn

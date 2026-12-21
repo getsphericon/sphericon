@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -319,9 +320,8 @@ func (m *Module) setDefaultSendCapIn(ctx context.Context, tx *ent.Client, by *en
 	})
 }
 
-// AuditEntries is a page of the Instance audit log, newest first, from the cursor a previous page
-// handed out (see instanceauditentries.Log.Entries).
-func (m *Module) AuditEntries(ctx context.Context, in instanceauditentries.EntriesInput) (instanceauditentries.Page, error) {
+// AuditEntries is a page of the Instance audit log, newest first, by number (see instanceauditentries.Log.Entries).
+func (m *Module) AuditEntries(ctx context.Context, in instanceauditentries.EntriesInput) (pagination.Page[*ent.InstanceAuditEntry], error) {
 	return m.audit.Entries(ctx, in)
 }
 

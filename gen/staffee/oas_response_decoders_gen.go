@@ -441,7 +441,7 @@ func decodeStaffSignUpSurveyGetResponse(resp *http.Response) (res *StaffSignupSu
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffWorkspaceAuditListResponse(resp *http.Response) (res *StaffAuditEntryList, _ error) {
+func decodeStaffWorkspaceAuditListResponse(resp *http.Response) (res *StaffWorkspaceAuditListOK, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -457,7 +457,7 @@ func decodeStaffWorkspaceAuditListResponse(resp *http.Response) (res *StaffAudit
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response StaffAuditEntryList
+			var response StaffWorkspaceAuditListOK
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

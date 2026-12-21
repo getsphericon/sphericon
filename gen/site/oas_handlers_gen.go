@@ -3955,7 +3955,7 @@ func (s *Server) handleSiteAuditListRequest(args [1]string, argsEscaped bool, w 
 
 	var rawBody []byte
 
-	var response *AuditEntryList
+	var response *SiteAuditListOK
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -4006,13 +4006,13 @@ func (s *Server) handleSiteAuditListRequest(args [1]string, argsEscaped bool, w 
 					In:   "query",
 				}: params.RequestID,
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -4021,7 +4021,7 @@ func (s *Server) handleSiteAuditListRequest(args [1]string, argsEscaped bool, w 
 		type (
 			Request  = struct{}
 			Params   = SiteAuditListParams
-			Response = *AuditEntryList
+			Response = *SiteAuditListOK
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

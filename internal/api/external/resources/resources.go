@@ -1309,10 +1309,8 @@ type Converter interface {
 	// goverter:map . Target
 	AuditEntryToResource(source auditlog.View) externalapi.AuditEntryResource
 	AuditEntriesToResources(source []auditlog.View) []externalapi.AuditEntryResource
-	// A page of the Audit log: its cursor is absent on the last page.
-	// goverter:map Entries Items
-	// goverter:map Next NextCursor | omitEmpty
-	AuditEntryList(source auditlog.Page) externalapi.AuditEntryList
+	// A page of the Audit log by number (ADR 0342): the module's page of the customer's views.
+	AuditEntryPage(source pagination.Page[auditlog.View]) *externalapi.AuditEntryPage
 	// An entry's actor and target are columns of the entry, nested in the contract.
 	// goverter:map ActorKind Kind
 	// goverter:map ActorID ID

@@ -446,7 +446,7 @@ func decodeAttentionGetResponse(resp *http.Response) (res *AttentionListHeaders,
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryListHeaders, _ error) {
+func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryPageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -462,7 +462,7 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryListHea
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AuditEntryList
+			var response AuditEntryPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -488,7 +488,7 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryListHea
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper AuditEntryListHeaders
+			var wrapper AuditEntryPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.

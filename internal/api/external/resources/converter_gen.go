@@ -381,11 +381,12 @@ func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []extern
 	}
 	return externalapiAuditEntryResourceList
 }
-func (c *ConverterImpl) AuditEntryList(source auditlog.Page) external.AuditEntryList {
-	var externalapiAuditEntryList external.AuditEntryList
-	externalapiAuditEntryList.Items = c.AuditEntriesToResources(source.Entries)
-	externalapiAuditEntryList.NextCursor = omitEmpty(source.Next)
-	return externalapiAuditEntryList
+func (c *ConverterImpl) AuditEntryPage(source pagination.Page[auditlog.View]) *external.AuditEntryPage {
+	var externalapiAuditEntryPage external.AuditEntryPage
+	externalapiAuditEntryPage.Items = c.AuditEntriesToResources(source.Items)
+	externalapiAuditEntryPage.TotalItems = count(source.TotalItems)
+	externalapiAuditEntryPage.TotalPages = count(source.TotalPages)
+	return &externalapiAuditEntryPage
 }
 func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) external.AuditEntryResource {
 	var externalapiAuditEntryResource external.AuditEntryResource

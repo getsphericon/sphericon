@@ -8,6 +8,7 @@ import (
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -53,12 +54,12 @@ func (h *Handlers) StaffInstanceSetSignUp(ctx context.Context, req *staffapi.Sta
 }
 
 // StaffInstanceListAuditEntries is a page of the Instance audit log (ADR 0070), newest first.
-func (h *Handlers) StaffInstanceListAuditEntries(ctx context.Context, params staffapi.StaffInstanceListAuditEntriesParams) (*staffapi.StaffInstanceAuditEntryList, error) {
-	page, err := h.instance.AuditEntries(ctx, inputs.AuditEntries(params))
+func (h *Handlers) StaffInstanceListAuditEntries(ctx context.Context, params staffapi.StaffInstanceListAuditEntriesParams) (*staffapi.StaffInstanceListAuditEntriesOK, error) {
+	page, err := h.instance.AuditEntries(ctx, instanceauditentries.EntriesInput{Action: params.Action.Or(""), Page: pagination.ParamsOf(params.Page, params.PageSize)})
 	if err != nil {
 		return nil, err
 	}
-	return mapper.InstanceAuditEntryList(page), nil
+	return mapper.InstanceAuditEntriesListPage(page), nil
 }
 
 // StaffInstanceGetState is the Instance's own settings and state (ADR 0032, ADR 0063).

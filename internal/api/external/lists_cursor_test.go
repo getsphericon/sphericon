@@ -155,13 +155,6 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 			fixtures.SxCursorTokenContactsID, fixtures.SxCursorTokenCapturedMessagesID, fixtures.SxCursorTokenBroadcastsID, fixtures.SxCursorTokenEnrollmentsID,
 			fixtures.SxCursorTokenAutomationsID)
 	})
-	t.Run("Audit entries", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeAuditRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.AuditEntryList, error) {
-			return c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.AuditEntryResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorAuditBID, fixtures.SxCursorAuditAID)
-	})
 }
 
 func TestExternalListsRefuseALimitOverTheMaximumAndACursorNoPageHandedOut(t *testing.T) {

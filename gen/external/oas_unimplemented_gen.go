@@ -27,7 +27,7 @@ func (UnimplementedHandler) AttentionGet(ctx context.Context) (r *AttentionList,
 // List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 //
 // GET /audit-entries
-func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (r *AuditEntryList, _ error) {
+func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (r *AuditEntryPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

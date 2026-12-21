@@ -1,18 +1,17 @@
-import { Card, EmptyState, Stack, Text, Title } from '@mantine/core'
-import { startTransition, useState } from 'react'
+import { Card, Stack, Text, Title } from '@mantine/core'
+import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { AuditActionName } from '../components/AuditActionName.tsx'
-import { CursorTable } from '../components/CursorTable.tsx'
-import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import { BlockSkeleton } from '../components/Skeletons.tsx'
+import { PagedTable } from '../components/PagedTable.tsx'
 import { InstanceAuditAction } from '../generated/staff-orval/models.ts'
 import type { StaffInstanceAuditEntryResource } from '../generated/staff-orval/models.ts'
-import { getStaffInstanceListAuditEntriesSuspenseInfiniteQueryOptions } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
+import { getStaffInstanceListAuditEntriesQueryOptions } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
+import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
+import { withPage } from '../searchSchemas.ts'
+import { staffAuditParams } from '../utils/staffAuditParams.ts'
 import { AuditActionFilter } from './AuditActionFilter.tsx'
 import { formatDateTime } from './format.ts'
-
-const PAGE_SIZE = 25
 
 // One side of a changed field, absent where there was no value (no "from") or it was cleared (no
 // "to").
@@ -44,37 +43,37 @@ function Changes({ entry }: { entry: StaffInstanceAuditEntryResource }) {
   ))
 }
 
-// The log's entries: the picked action filters the list's own query. The card changes it in a
-// transition, so the rows shown stay until the filtered ones are in.
-function AuditRows({
-  action,
-  onActionChange,
-}: {
-  action: string | null
-  onActionChange: (action: string | null) => void
-}) {
+// The log's entries, a numbered page at a time: the page and the picked action are the route's
+// search, which preloads the page; a change of the action starts again from the first page.
+function AuditRows() {
   const { t } = useTranslation()
-  const params = { limit: PAGE_SIZE, ...(action && { action }) }
+  const navigate = useNavigate()
+  const search = consoleInstanceRoute.useSearch()
+  const action = search.action ?? null
 
   return (
-    <CursorTable
-      options={getStaffInstanceListAuditEntriesSuspenseInfiniteQueryOptions(params)}
-      loadMoreLabel={t(($) => $.console.instance.auditLog.loadMore)}
+    <PagedTable
+      options={getStaffInstanceListAuditEntriesQueryOptions(staffAuditParams(search))}
+      onPageChange={(next) => void navigate({ to: '.', search: withPage(next) })}
+      collection={t(($) => $.console.instance.auditLog.title)}
+      showToolbarTitle={false}
       loadErrorTitle={t(($) => $.console.instance.auditLog.loadError)}
       rowClick="none"
-      getRowId={(entry) => entry.id}
-      emptyState={
-        <EmptyState
-          title={
-            action ? t(($) => $.table.noSearchResults) : t(($) => $.console.instance.auditLog.empty)
-          }
-        />
-      }
-      toolbarFilter={
+      empty={{
+        title: action
+          ? t(($) => $.table.noSearchResults)
+          : t(($) => $.console.instance.auditLog.empty),
+      }}
+      searchField={
         <AuditActionFilter
           actions={Object.values(InstanceAuditAction)}
           value={action}
-          onChange={onActionChange}
+          onChange={(next) =>
+            void navigate({
+              to: '.',
+              search: (prev) => ({ ...prev, action: next ?? undefined, page: 1 }),
+            })
+          }
         />
       }
       columns={[
@@ -108,7 +107,6 @@ function AuditRows({
 // Instance itself, from what to what.
 export function InstanceAuditLogCard() {
   const { t } = useTranslation()
-  const [action, setAction] = useState<string | null>(null)
 
   return (
     <Card withBorder>
@@ -117,19 +115,7 @@ export function InstanceAuditLogCard() {
         <Text size="sm" c="dimmed">
           {t(($) => $.console.instance.auditLog.description)}
         </Text>
-        <QueryBoundary
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.console.instance.auditLog.loadError)}
-        >
-          <AuditRows
-            action={action}
-            onActionChange={(next) => {
-              startTransition(() => {
-                setAction(next)
-              })
-            }}
-          />
-        </QueryBoundary>
+        <AuditRows />
       </Stack>
     </Card>
   )

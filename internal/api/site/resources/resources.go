@@ -1587,10 +1587,8 @@ type Converter interface {
 	// The Control group report is its periods.
 	// goverter:map Items Periods
 	ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *siteapi.ControlGroupReport
-	// A page of the Audit log: its cursor is absent on the last page.
-	// goverter:map Entries Items
-	// goverter:map Next NextCursor | omitEmpty
-	AuditEntryList(source auditlog.Page) siteapi.AuditEntryList
+	// A page of the Audit log by number (ADR 0342): the module's page of the customer's views.
+	AuditEntriesListPage(source pagination.Page[auditlog.View]) *siteapi.SiteAuditListOK
 	// A page of a Connection's order event history: its cursor is absent on the last page.
 	// goverter:map Next NextCursor | omitEmpty
 	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) siteapi.StoreOrderEventHistory

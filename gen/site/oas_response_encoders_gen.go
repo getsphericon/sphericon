@@ -412,7 +412,7 @@ func encodeSiteAuditGetRetentionResponse(response *SiteAuditRetention, w http.Re
 	return nil
 }
 
-func encodeSiteAuditListResponse(response *AuditEntryList, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuditListResponse(response *SiteAuditListOK, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

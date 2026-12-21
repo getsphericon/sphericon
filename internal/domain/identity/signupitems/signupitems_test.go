@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
@@ -127,9 +128,9 @@ func TestEveryChangeOfTheItemsIsRecordedInTheInstanceAuditLog(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, m.Delete(ctx, staff, added.ID))
 
-	page, err := instanceauditentries.New(env.DB).Entries(ctx, instanceauditentries.EntriesInput{Limit: 20})
+	page, err := instanceauditentries.New(env.DB).Entries(ctx, instanceauditentries.EntriesInput{Page: pagination.Params{Page: 1, PageSize: 20}})
 	require.NoError(t, err)
-	ours := lo.Filter(page.Entries, func(e *ent.InstanceAuditEntry, _ int) bool {
+	ours := lo.Filter(page.Items, func(e *ent.InstanceAuditEntry, _ int) bool {
 		return e.Action != instanceauditentries.ActionDefaultSendCapChange // the fixtures' own entries
 	})
 	slices.Reverse(ours)

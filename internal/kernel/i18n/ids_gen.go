@@ -139,7 +139,6 @@ var (
 	ErrorsActivitySubjectId                               = ID{key: "errors.activity_subject_id"}
 	ErrorsAgentConnectionNotFound                         = ID{key: "errors.agent_connection_not_found"}
 	ErrorsAlreadyMember                                   = ID{key: "errors.already_member"}
-	ErrorsAuditCursorInvalid                              = ID{key: "errors.audit_cursor_invalid"}
 	ErrorsAuditRetentionUnlicensed                        = ID{key: "errors.audit_retention_unlicensed"}
 	ErrorsAuditUnlicensed                                 = ID{key: "errors.audit_unlicensed"}
 	ErrorsAutomationArchived                              = ID{key: "errors.automation_archived"}

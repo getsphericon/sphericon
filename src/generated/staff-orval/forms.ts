@@ -375,14 +375,6 @@ export const StaffInstanceAuditEntryResource = zod.object({
 export type StaffInstanceAuditEntryResource = zod.input<typeof StaffInstanceAuditEntryResource>;
 export type StaffInstanceAuditEntryResourceOutput = zod.output<typeof StaffInstanceAuditEntryResource>;
 
-export const StaffInstanceAuditEntryList = zod.object({
-  "items": zod.array(StaffInstanceAuditEntryResource),
-  "nextCursor": zod.union([zod.string(),zod.null()]).describe('Pass as `cursor` for the next page; null on the last page')
-}).describe('A page of the Instance audit log, newest first');
-
-export type StaffInstanceAuditEntryList = zod.input<typeof StaffInstanceAuditEntryList>;
-export type StaffInstanceAuditEntryListOutput = zod.output<typeof StaffInstanceAuditEntryList>;
-
 export const StaffInstanceEmailFigures = zod.object({
   "accepted": zod.int().describe('Email messages a provider accepted (ADR 0248)'),
   "unconfirmed": zod.int().describe('Email messages that ended Unconfirmed (ADR 0245): handed to the provider with no answer\nwhether it took them. Never counted as accepted.')
@@ -811,19 +803,28 @@ export const StaffInstanceListActivityWorkspacesResponse = StaffActivityWorkspac
  * The Instance audit log (ADR 0070), newest first: the changes Staff members made to the
  * Instance's own settings
  */
-export const staffInstanceListAuditEntriesQueryLimitDefault = 25;
-export const staffInstanceListAuditEntriesQueryLimitMin = 1;
-export const staffInstanceListAuditEntriesQueryLimitMax = 100;
+export const staffInstanceListAuditEntriesQueryPageDefault = 1;
+export const staffInstanceListAuditEntriesQueryPageMin = 1;
+
+export const staffInstanceListAuditEntriesQueryPageSizeDefault = 25;
+export const staffInstanceListAuditEntriesQueryPageSizeMin = 1;
+export const staffInstanceListAuditEntriesQueryPageSizeMax = 100;
 
 
 
 export const StaffInstanceListAuditEntriesQueryParams = zod.object({
-  "cursor": zod.string().exactOptional().describe('The `nextCursor` of the page before, opaque; absent for the first page'),
-  "limit": zod.int().min(staffInstanceListAuditEntriesQueryLimitMin).max(staffInstanceListAuditEntriesQueryLimitMax).default(staffInstanceListAuditEntriesQueryLimitDefault).describe('Most items on the page: 25 when absent, at most 100; a larger limit is refused'),
+  "page": zod.int().min(staffInstanceListAuditEntriesQueryPageMin).default(staffInstanceListAuditEntriesQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(staffInstanceListAuditEntriesQueryPageSizeMin).max(staffInstanceListAuditEntriesQueryPageSizeMax).default(staffInstanceListAuditEntriesQueryPageSizeDefault).describe('Page size'),
   "action": zod.string().exactOptional().describe('Only entries recording this action.')
 })
 
-export const StaffInstanceListAuditEntriesResponse = StaffInstanceAuditEntryList
+export const StaffInstanceListAuditEntriesResponse = zod.object({
+  "items": zod.array(StaffInstanceAuditEntryResource).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**

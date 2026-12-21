@@ -19,7 +19,7 @@ type Handler interface {
 	// List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 	//
 	// GET /audit-entries
-	AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryList, error)
+	AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryPage, error)
 	// AutomationPathPreviewsPreview implements AutomationPathPreviews_preview operation.
 	//
 	// Preview one Contact's path through a draft or live Automation without running it.

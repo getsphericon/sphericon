@@ -662,6 +662,15 @@ func (c *ConverterImpl) AuditCredentialToResource(source auditlog.Credential) si
 	siteapiAuditCredential.ClientHost = site.NewNilStringFromPtr(source.ClientHost)
 	return siteapiAuditCredential
 }
+func (c *ConverterImpl) AuditEntriesListPage(source pagination.Page[auditlog.View]) *site.SiteAuditListOK {
+	var siteapiSiteAuditListOK site.SiteAuditListOK
+	siteapiSiteAuditListOK.Items = c.AuditEntriesToResources(source.Items)
+	siteapiSiteAuditListOK.Page = count(source.Page)
+	siteapiSiteAuditListOK.PageSize = count(source.PageSize)
+	siteapiSiteAuditListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteAuditListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteAuditListOK
+}
 func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []site.AuditEntryResource {
 	var siteapiAuditEntryResourceList []site.AuditEntryResource
 	siteapiAuditEntryResourceList = make([]site.AuditEntryResource, len(source))
@@ -669,12 +678,6 @@ func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []site.A
 		siteapiAuditEntryResourceList[i] = c.AuditEntryToResource(source[i])
 	}
 	return siteapiAuditEntryResourceList
-}
-func (c *ConverterImpl) AuditEntryList(source auditlog.Page) site.AuditEntryList {
-	var siteapiAuditEntryList site.AuditEntryList
-	siteapiAuditEntryList.Items = c.AuditEntriesToResources(source.Entries)
-	siteapiAuditEntryList.NextCursor = omitEmpty(source.Next)
-	return siteapiAuditEntryList
 }
 func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) site.AuditEntryResource {
 	var siteapiAuditEntryResource site.AuditEntryResource

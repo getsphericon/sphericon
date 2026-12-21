@@ -155,7 +155,7 @@ func decodeAttentionGetResponse(resp *http.Response) (res *AttentionList, _ erro
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryList, _ error) {
+func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -171,7 +171,7 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryList, _
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AuditEntryList
+			var response AuditEntryPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

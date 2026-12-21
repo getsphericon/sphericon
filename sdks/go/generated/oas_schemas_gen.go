@@ -3975,90 +3975,104 @@ func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Audit entries, newest first.
-// Ref: #/components/schemas/AuditEntryList
-type AuditEntryList struct {
+// A page of Audit entries, newest first by id, with the exact total of the entries that match the
+// filters (ADR 0342).
+// Ref: #/components/schemas/AuditEntryPage
+type AuditEntryPage struct {
+	// The items of the page, in the order of the list.
 	Items []AuditEntryResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *AuditEntryList) GetItems() []AuditEntryResource {
+func (s *AuditEntryPage) GetItems() []AuditEntryResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *AuditEntryList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *AuditEntryPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *AuditEntryPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *AuditEntryList) SetItems(val []AuditEntryResource) {
+func (s *AuditEntryPage) SetItems(val []AuditEntryResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *AuditEntryList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *AuditEntryPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// AuditEntryListHeaders wraps AuditEntryList with response headers.
-type AuditEntryListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *AuditEntryPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// AuditEntryPageHeaders wraps AuditEntryPage with response headers.
+type AuditEntryPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           AuditEntryList
+	Response           AuditEntryPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AuditEntryListHeaders) GetIdempotentReplayed() OptBool {
+func (s *AuditEntryPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *AuditEntryListHeaders) GetRateLimit() OptString {
+func (s *AuditEntryPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AuditEntryListHeaders) GetRateLimitPolicy() OptString {
+func (s *AuditEntryPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *AuditEntryListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *AuditEntryPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *AuditEntryListHeaders) GetResponse() AuditEntryList {
+func (s *AuditEntryPageHeaders) GetResponse() AuditEntryPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AuditEntryListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *AuditEntryPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *AuditEntryListHeaders) SetRateLimit(val OptString) {
+func (s *AuditEntryPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AuditEntryListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *AuditEntryPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *AuditEntryListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *AuditEntryPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *AuditEntryListHeaders) SetResponse(val AuditEntryList) {
+func (s *AuditEntryPageHeaders) SetResponse(val AuditEntryPage) {
 	s.Response = val
 }
 

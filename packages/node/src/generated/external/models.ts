@@ -1139,12 +1139,15 @@ export interface AuditEntryResource {
 }
 
 /**
- * A page of Audit entries, newest first
+ * A page of Audit entries, newest first by id, with the exact total of the entries that match the filters (ADR 0342)
  */
-export interface AuditEntryList {
+export interface AuditEntryPage {
+  /** The items of the page, in the order of the list */
   items: AuditEntryResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -16298,14 +16301,17 @@ export type AuditEntriesListParams = {
   ip?: AuditFilterIpParameter;
   /** Only entries made under this request id */
   requestId?: AuditFilterRequestIdParameter;
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type AutomationsListParams = {

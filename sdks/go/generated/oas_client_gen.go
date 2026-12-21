@@ -99,7 +99,7 @@ type Invoker interface {
 	// List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 	//
 	// GET /audit-entries
-	AuditEntriesList(ctx context.Context, params AuditEntriesListParams, options ...RequestOption) (*AuditEntryListHeaders, error)
+	AuditEntriesList(ctx context.Context, params AuditEntriesListParams, options ...RequestOption) (*AuditEntryPageHeaders, error)
 	// AutomationPathPreviewsPreview invokes AutomationPathPreviews_preview operation.
 	//
 	// Preview one Contact's path through a draft or live Automation without running it.
@@ -1624,12 +1624,12 @@ func (c *Client) sendAttentionGet(ctx context.Context, requestOptions ...Request
 // List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 //
 // GET /audit-entries
-func (c *Client) AuditEntriesList(ctx context.Context, params AuditEntriesListParams, options ...RequestOption) (*AuditEntryListHeaders, error) {
+func (c *Client) AuditEntriesList(ctx context.Context, params AuditEntriesListParams, options ...RequestOption) (*AuditEntryPageHeaders, error) {
 	res, err := c.sendAuditEntriesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesListParams, requestOptions ...RequestOption) (res *AuditEntryListHeaders, err error) {
+func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesListParams, requestOptions ...RequestOption) (res *AuditEntryPageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("AuditEntries_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1842,16 +1842,16 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 		}
 	}
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -1859,15 +1859,15 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil

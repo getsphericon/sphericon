@@ -27,8 +27,12 @@ var (
 type Reader interface {
 	Licensed() bool
 	RetentionLicensed() bool
+	// List returns one page of the entries matching the filter, newest first by id, with the exact
+	// total of the entries that match (ADR 0342).
+	List(ctx context.Context, s *ent.Scoped, f events.AuditFilter, p pagination.Params) (pagination.Page[*ent.AuditEntry], error)
 	// Entries returns up to in.Limit entries matching in.Filter, newest first, preceding the
-	// in.Cursor entry id (0 = from the newest), and the next page's cursor (0 = last page).
+	// in.Cursor entry id (0 = from the newest), and the next page's cursor (0 = last page): the
+	// keyset read the export iterates by.
 	Entries(ctx context.Context, s *ent.Scoped, in EntriesInput) (pagination.IDPage[*ent.AuditEntry], error)
 	// Facets returns the actors, actions and target types that occur in the log, sorted.
 	Facets(ctx context.Context, s *ent.Scoped) (Facets, error)
@@ -58,30 +62,24 @@ type Log struct {
 // hold the retention window.
 func New(reader Reader, ws *workspaces.Module) *Log { return &Log{reader: reader, workspaces: ws} }
 
-// Query is what a page of the log is asked with: the filter, the cursor a previous page handed out
-// ("" for the newest entries) and the page's size.
+// Query is what a page of the log is asked with: the filter and the page by number.
 type Query struct {
 	Filter events.AuditFilter
-	Cursor string
-	Limit  int
+	Page   pagination.Params
 }
 
-// Page is one page of the scoped Workspace's entries matching the query, newest first, as a
-// customer sees them: a Staff member only as events.StaffLabel. ErrBadCursor for a cursor the log
-// never handed out.
-func (l *Log) Page(ctx context.Context, s *ent.Scoped, q Query) (Page, error) {
+// Page is one page of the scoped Workspace's entries matching the query, newest first by id, as a
+// customer sees them (a Staff member only as events.StaffLabel), with the exact total of the entries
+// that match the filter (ADR 0342).
+func (l *Log) Page(ctx context.Context, s *ent.Scoped, q Query) (pagination.Page[View], error) {
 	if !l.Licensed() {
-		return Page{}, ErrUnlicensed
+		return pagination.Page[View]{}, ErrUnlicensed
 	}
-	cursor, err := Cursor(q.Cursor)
+	page, err := l.reader.List(ctx, s, q.Filter, q.Page)
 	if err != nil {
-		return Page{}, err
+		return pagination.Page[View]{}, err
 	}
-	page, err := l.reader.Entries(ctx, s, EntriesInput{Filter: q.Filter, Cursor: cursor, Limit: q.Limit})
-	if err != nil {
-		return Page{}, err
-	}
-	return pageOf(page), nil
+	return page.Map(ViewOf), nil
 }
 
 // Facets are the values that occur in the scoped Workspace's log, the choices of its filter.

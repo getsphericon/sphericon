@@ -206,7 +206,7 @@ type Invoker interface {
 	// List the workspace's Audit log, newest first (Enterprise; owner and admin only).
 	//
 	// GET /workspaces/{workspaceId}/audit-entries
-	SiteAuditList(ctx context.Context, params SiteAuditListParams, options ...RequestOption) (*AuditEntryList, error)
+	SiteAuditList(ctx context.Context, params SiteAuditListParams, options ...RequestOption) (*SiteAuditListOK, error)
 	// SiteAuditSetRetention invokes SiteAudit_setRetention operation.
 	//
 	// Set or clear the Audit log retention window; recorded as an Audit entry (Enterprise; owner and admin
@@ -6133,12 +6133,12 @@ func (c *Client) sendSiteAuditGetRetention(ctx context.Context, params SiteAudit
 // List the workspace's Audit log, newest first (Enterprise; owner and admin only).
 //
 // GET /workspaces/{workspaceId}/audit-entries
-func (c *Client) SiteAuditList(ctx context.Context, params SiteAuditListParams, options ...RequestOption) (*AuditEntryList, error) {
+func (c *Client) SiteAuditList(ctx context.Context, params SiteAuditListParams, options ...RequestOption) (*SiteAuditListOK, error) {
 	res, err := c.sendSiteAuditList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteAuditList(ctx context.Context, params SiteAuditListParams, requestOptions ...RequestOption) (res *AuditEntryList, err error) {
+func (c *Client) sendSiteAuditList(ctx context.Context, params SiteAuditListParams, requestOptions ...RequestOption) (res *SiteAuditListOK, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAudit_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -6373,16 +6373,16 @@ func (c *Client) sendSiteAuditList(ctx context.Context, params SiteAuditListPara
 		}
 	}
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -6390,15 +6390,15 @@ func (c *Client) sendSiteAuditList(ctx context.Context, params SiteAuditListPara
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil

@@ -175,6 +175,13 @@ func (l *Log) Entries(ctx context.Context, s *ent.Scoped, in auditlog.EntriesInp
 	return pagination.ByID(rows, in.Limit, func(e *ent.AuditEntry) int64 { return e.ID }), nil
 }
 
+// List is one page of the scoped Workspace's entries matching f, newest first by id, with the exact
+// count of the entries that match (ADR 0342). The caller has already checked Licensed and the
+// reader's role.
+func (l *Log) List(ctx context.Context, s *ent.Scoped, f events.AuditFilter, p pagination.Params) (pagination.Page[*ent.AuditEntry], error) {
+	return pagination.List(ctx, p, s.AuditEntry().Query().Where(predicates(f)...).Order(ent.Desc(auditentry.FieldID)))
+}
+
 // Facets returns the values that occur in the scoped Workspace's Audit log, sorted, for its
 // filter. Each actor carries the name of its newest entry. A staff identity is never exposed
 // (ADR 0022): staff entries collapse into one id-less staff actor. The caller has already

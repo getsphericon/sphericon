@@ -5,7 +5,8 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      class AuditEntryListNextCursorMember1
+      # A page of Audit entries, newest first by id, with the exact total of the entries that match the filters (ADR 0342)
+      class AuditEntryPage
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
         include MicrosoftKiotaAbstractions::AdditionalDataHolder
@@ -22,7 +23,34 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # Instantiates a new AuditEntryListNextCursorMember1 and sets the default values.
+        # The items of the page, in the order of the list
+        def items
+          @backing_store.get("items")
+        end
+
+        def items=(value)
+          @backing_store.set("items", value)
+        end
+
+        # How many items the whole list holds, whatever the page
+        def total_items
+          @backing_store.get("totalItems")
+        end
+
+        def total_items=(value)
+          @backing_store.set("totalItems", value)
+        end
+
+        # How many pages the list holds at this `pageSize`; 0 for an empty list
+        def total_pages
+          @backing_store.get("totalPages")
+        end
+
+        def total_pages=(value)
+          @backing_store.set("totalPages", value)
+        end
+
+        # Instantiates a new AuditEntryPage and sets the default values.
         # @return a void
         def initialize
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
@@ -31,17 +59,21 @@ module Sphericon
 
         # Creates a new instance of the appropriate class based on discriminator value
         # @param parse_node The parse node to use to read the discriminator value and create the object
-        # @return a audit_entry_list_next_cursor_member1
+        # @return a audit_entry_page
         def self.create_from_discriminator_value(parse_node)
           raise StandardError, "parse_node cannot be null" if parse_node.nil?
 
-          AuditEntryListNextCursorMember1.new
+          AuditEntryPage.new
         end
 
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          {}
+          {
+            "items" => ->(n) { @backing_store.set("items", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AuditEntryResource.create_from_discriminator_value(pn) })) },
+            "totalItems" => ->(n) { @backing_store.set("totalItems", n.get_number_value) },
+            "totalPages" => ->(n) { @backing_store.set("totalPages", n.get_number_value) }
+          }
         end
 
         # Serializes information the current object
@@ -50,6 +82,9 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_collection_of_object_values("items", @backing_store.get("items"))
+          writer.write_number_value("totalItems", @backing_store.get("totalItems"))
+          writer.write_number_value("totalPages", @backing_store.get("totalPages"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

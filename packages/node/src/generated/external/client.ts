@@ -23,7 +23,7 @@ import type {
   ApplyTagInput,
   AttentionList,
   AuditEntriesListParams,
-  AuditEntryList,
+  AuditEntryPage,
   AutomationDraftReview,
   AutomationList,
   AutomationReport,
@@ -353,7 +353,7 @@ export const attentionGet = async ( options?: RequestInit): Promise<attentionGet
 
 
 export type auditEntriesListResponse200 = {
-  data: AuditEntryList
+  data: AuditEntryPage
   status: 200
 }
 

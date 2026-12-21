@@ -3799,32 +3799,46 @@ func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Audit entries, newest first.
-// Ref: #/components/schemas/AuditEntryList
-type AuditEntryList struct {
+// A page of Audit entries, newest first by id, with the exact total of the entries that match the
+// filters (ADR 0342).
+// Ref: #/components/schemas/AuditEntryPage
+type AuditEntryPage struct {
+	// The items of the page, in the order of the list.
 	Items []AuditEntryResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *AuditEntryList) GetItems() []AuditEntryResource {
+func (s *AuditEntryPage) GetItems() []AuditEntryResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *AuditEntryList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *AuditEntryPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *AuditEntryPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *AuditEntryList) SetItems(val []AuditEntryResource) {
+func (s *AuditEntryPage) SetItems(val []AuditEntryResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *AuditEntryList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *AuditEntryPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *AuditEntryPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // One immutable Audit entry (Enterprise).

@@ -9,7 +9,7 @@ import { getSiteAuditListQueryOptions } from '../generated/site-orval/site-audit
 // retry; an offered log stays offered for a while, with no probe on every mount and window focus.
 export function useAuditLogOffered(workspaceId: string, enabled = true): boolean {
   return useQuery({
-    ...getSiteAuditListQueryOptions(workspaceId, { limit: 1 }),
+    ...getSiteAuditListQueryOptions(workspaceId, { pageSize: 1 }),
     enabled,
     retry: false,
     staleTime: 5 * 60_000,
