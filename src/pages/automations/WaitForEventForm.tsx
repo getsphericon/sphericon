@@ -10,10 +10,9 @@ import { useBoundField } from '../../forms/useBoundField.ts'
 import { useRefusals } from '../../forms/useRefusals.ts'
 import {
   MessageEngagement as zMessageEngagement,
-  WaitForEventStepInput as zWaitForEventStepInput,
+  waitForEventStepInputTimeoutSecondsMin,
 } from '../../generated/site-orval/forms.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { boundsOf } from '../../utils/bounds.ts'
 import { awaitedBefore } from './awaitedNames.ts'
 import { AWAITED_FORMS } from './definition.ts'
 import type {
@@ -27,10 +26,8 @@ import { MatcherListControl } from './EndEventControls.tsx'
 import { messageStepsOf } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { usePanelForm } from './stepValidator.ts'
-import { useWaitForEventSchema } from './waitForEventRules.ts'
-
-// How long a Wait for event waits, in seconds, as the contract bounds it.
-const TIMEOUT = boundsOf(zWaitForEventStepInput.shape.timeoutSeconds)
+import { useWaitForEventSchema, waitMatcherDrafts } from './waitForEventRules.ts'
+import type { WaitForEventFormValues } from './waitForEventRules.ts'
 
 // A Wait for event's panel (ADR 0124): its name, which later Steps read the Event it arrived on by
 // and which is fixed once the Step is saved (ADR 0136); how long it waits; and what it awaits, in
@@ -62,7 +59,11 @@ export function WaitForEventForm({
   )
   const schemaOf = useWaitForEventSchema()
   const schema = useMemo(() => schemaOf(messageSteps), [schemaOf, messageSteps])
-  const form = usePanelForm({ draft: step.draft, schema, onEdit })
+  const form = usePanelForm<WaitForEventFormValues>({
+    draft: step.draft,
+    schema,
+    onEdit: (draft) => onEdit({ ...draft, matchers: waitMatcherDrafts.parse(draft.matchers) }),
+  })
   const forms: Record<AwaitedForm, string> = {
     event: t(($) => $.automations.waitForEvent.forms.event),
     message: t(($) => $.automations.waitForEvent.forms.message),
@@ -97,7 +98,7 @@ export function WaitForEventForm({
           <field.NumberField
             label={t(($) => $.automations.waitForEvent.timeoutLabel)}
             description={t(($) => $.automations.waitForEvent.timeoutHint)}
-            min={TIMEOUT.min}
+            min={waitForEventStepInputTimeoutSecondsMin}
             allowDecimal={false}
             allowNegative={false}
           />

@@ -3,7 +3,11 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
+import {
+  RuleCondition as zRuleCondition,
+  RuleTriggerEvent as zRuleTriggerEvent,
+  SiteUpdateRuleInput as zSiteUpdateRuleInput,
+} from '../../generated/site-orval/forms.ts'
 import type {
   RuleCondition,
   SiteRuleResource,
@@ -744,8 +748,8 @@ function gatedRuleServer(initial: SiteRuleResource) {
           name,
           draft: {
             number,
-            triggerEvents,
-            condition,
+            triggerEvents: zRuleTriggerEvent.array().parse(triggerEvents),
+            condition: zRuleCondition.parse(condition),
             actions: actions.map((action) => ruleAction(action)),
           },
         })

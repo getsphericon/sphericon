@@ -67,7 +67,7 @@ export function SegmentCreatePage() {
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: SegmentValues) {
-    await mutation.mutateAsync({ workspaceId, data: value })
+    await mutation.mutateAsync({ workspaceId, data: segmentSchema.parse(value) })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -145,7 +145,7 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
     },
   })
   async function save(value: SegmentValues) {
-    await mutation.mutateAsync({ workspaceId, segmentId, data: value })
+    await mutation.mutateAsync({ workspaceId, segmentId, data: segmentSchema.parse(value) })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   // The Condition itself, not whether the form changed: a rename makes no version (ADR 0316).

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { SegmentConditionInput as zSegmentConditionInput } from '../../generated/site-orval/forms.ts'
+import { SegmentCondition as zSegmentCondition } from '../../generated/site-orval/forms.ts'
 import type {
   LineFilterNode,
   SegmentCondition,
@@ -119,7 +119,7 @@ test.each(editors)(
         getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
         async ({ request }) => {
           const body: { condition?: unknown } = await request.json()
-          const condition = zSegmentConditionInput.parse(body.condition)
+          const condition = zSegmentCondition.parse(body.condition)
           return saved.write(() => ({ condition }))
         },
       ),

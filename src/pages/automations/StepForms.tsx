@@ -231,7 +231,9 @@ function TagForm({ step, onEdit }: StepFormProps<'apply_tag' | 'remove_tag'>) {
 }
 
 // The forms a Wait until waits on, in the contract's order.
-const WAIT_UNTIL_FORMS = zWaitUntilMomentInput.options.map((option) => option.shape.form.value)
+const WAIT_UNTIL_FORMS = zWaitUntilMomentInput.options.flatMap(
+  (option) => option.shape.form.options,
+)
 
 // A Wait until's panel (ADR 0126): the form it waits on, a time of day or a date the Contact
 // holds, and that form's own fields. The date form is the date Trigger's. Switching the form keeps

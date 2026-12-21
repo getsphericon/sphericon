@@ -1,7 +1,7 @@
 import { sumBy } from 'es-toolkit'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
-import { SplitStepInput as zSplitStepInput } from '../../generated/site-orval/forms.ts'
+import { splitStepInputConversionWindowDaysDefault } from '../../generated/site-orval/forms.ts'
 import type { EmailBlock, MessageStyle } from '../../generated/site-orval/models.ts'
 import {
   allSteps,
@@ -37,7 +37,7 @@ const NEW_WAIT_SECONDS = 3600
 // A new Split shares its Contacts evenly between its two paths.
 const NEW_SPLIT_WEIGHT = 50
 // The Conversion window a new Split starts with: the contract's default (ADR 0192).
-const NEW_SPLIT_WINDOW = zSplitStepInput.shape.conversionWindowDays.parse(undefined)
+const NEW_SPLIT_WINDOW = splitStepInputConversionWindowDaysDefault
 // A new Wait for event waits a day.
 const NEW_TIMEOUT_SECONDS = 86_400
 

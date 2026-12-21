@@ -7,10 +7,10 @@ import { refuseDraft } from '../../components/conditions/condition.ts'
 import {
   MessageEngagement as zMessageEngagement,
   StepName as zStepName,
-  WaitForEventStepInput as zWaitForEventStepInput,
+  waitForEventStepInputTimeoutSecondsMin,
 } from '../../generated/site-orval/forms.ts'
 import { AWAITED_FORMS, awaitedMatchersOf, waitForEventConditionOf } from './definition.ts'
-import type { EndingDraft, WaitForEventConditionDraft, WaitForEventDraft } from './definition.ts'
+import type { ConditionPanelDraft, EndingDraft, WaitForEventDraft } from './definition.ts'
 
 // The rules of a Wait for event (ADR 0124, ADR 0136, ADR 0180), checked in the editor as its panel
 // changes and on Save (docs/standards/ui.md) over the draft its panel holds: what the contract refuses, said
@@ -35,6 +35,12 @@ interface WaitForEventTexts {
 // whether each one's message is opened (an email's) or only clicked.
 type AwaitableSteps = readonly Pick<MessageStep, 'id' | 'opens'>[]
 
+const timeoutSchema = z.int().min(waitForEventStepInputTimeoutSecondsMin)
+
+// The matcher list control edits these drafts as one field. Preprocess keeps its recursive
+// filters out of TanStack Form's field-path enumeration.
+export const waitMatcherDrafts = z.preprocess((value) => value, z.array(z.custom<EndingDraft>()))
+
 function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSteps) {
   return z
     .object({
@@ -49,13 +55,13 @@ function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSte
       timeoutSeconds: z.union([z.null(), z.number()]).superRefine((seconds, context) => {
         if (seconds === null) {
           context.addIssue({ code: 'custom', input: null })
-        } else if (!zWaitForEventStepInput.shape.timeoutSeconds.safeParse(seconds).success) {
+        } else if (!timeoutSchema.safeParse(seconds).success) {
           context.addIssue({ code: 'custom', message: texts.timeoutPositive })
         }
       }),
       form: z.enum(AWAITED_FORMS),
-      matchers: z.array(z.custom<EndingDraft>()),
-      condition: z.custom<WaitForEventConditionDraft>(),
+      matchers: waitMatcherDrafts,
+      condition: z.custom<ConditionPanelDraft>(),
       messageStep: z.string(),
       engagement: zMessageEngagement,
     })
@@ -100,10 +106,11 @@ function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSte
         issue('condition', texts.conditionIncomplete)
         refuseDraft(context, draft.condition, { place: 'waitForEvent', at: ['condition'] })
       }
-    }) satisfies z.ZodType<unknown, WaitForEventDraft>
+    }) satisfies z.ZodType<WaitForEventDraft>
 }
 
 export type WaitForEventSchema = ReturnType<typeof waitForEventSchema>
+export type WaitForEventFormValues = z.input<WaitForEventSchema>
 
 // useWaitForEventSchema is the rules of a Wait for event in the Workspace's words, given the send
 // Steps that can come before it: its panel's, and the check of every Wait for event node before a

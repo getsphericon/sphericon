@@ -73,7 +73,13 @@ function browserClient(
         ...project,
         client: 'zod' as const,
         target: `${directory}/forms.ts`,
-        override: { zod: { generateReusableSchemas: true, exactOptional: true } },
+        override: {
+          zod: {
+            generateReusableSchemas: true,
+            generateDiscriminatedUnion: true,
+            exactOptional: true,
+          },
+        },
       },
     },
   }

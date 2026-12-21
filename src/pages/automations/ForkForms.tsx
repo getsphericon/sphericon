@@ -11,9 +11,8 @@ import {
 } from '../../components/conditions/branchFields.ts'
 import { httpFieldId } from '../../components/conditions/condition.ts'
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
-import { SplitPathInput as zSplitPathInput } from '../../generated/site-orval/forms.ts'
+import { splitPathInputWeightMin } from '../../generated/site-orval/forms.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { boundsOf } from '../../utils/bounds.ts'
 import { awaitedBefore, httpBefore } from './awaitedNames.ts'
 import type { BranchStep, FlowPath, ListedFork, SplitStep } from './definition.ts'
 import type { PathPatch } from './flowEdits.ts'
@@ -28,9 +27,6 @@ import {
 import { messageStepsOf } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { PanelNode, usePanelForm } from './stepValidator.ts'
-
-// The range of a Split path's weight, as the contract bounds it.
-const WEIGHT = boundsOf(zSplitPathInput.shape.weight)
 
 // What a fork's panel does to the flow: it sets its paths' Conditions or weights by path id, and
 // adds, removes and (on a Branch) moves a path. The Steps the paths hold are the canvas's.
@@ -259,7 +255,7 @@ export function SplitForm({
               <field.NumberField
                 label={t(($) => $.automations.pathWeightLabel, { number: i + 1 })}
                 suffix="%"
-                min={WEIGHT.min}
+                min={splitPathInputWeightMin}
                 allowDecimal={false}
                 allowNegative={false}
                 inputContainer={(input) => (

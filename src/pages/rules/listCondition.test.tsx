@@ -2,7 +2,11 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
+import {
+  RuleCondition as zRuleCondition,
+  RuleTriggerEvent as zRuleTriggerEvent,
+  SiteUpdateRuleInput as zSiteUpdateRuleInput,
+} from '../../generated/site-orval/forms.ts'
 import type {
   RuleCondition,
   SiteRuleResource,
@@ -50,8 +54,8 @@ function savedRule(body: unknown): SiteRuleResource {
     live: null,
     draft: {
       number: 1,
-      condition,
-      triggerEvents,
+      condition: zRuleCondition.parse(condition),
+      triggerEvents: zRuleTriggerEvent.array().parse(triggerEvents),
       actions: actions.map((action) => ruleAction(action)),
     },
     revision: 1,

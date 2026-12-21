@@ -3,6 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { emptyGroup, testsNothing } from '../../components/conditions/condition.ts'
+import type { ConditionDraft } from '../../components/conditions/condition.ts'
 import { EventFilterBuilder } from '../../components/conditions/ConditionBuilder.tsx'
 import { EventActionOption } from '../../components/EventActionName.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -11,6 +12,7 @@ import { refusalsUnder } from '../../forms/refusals.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
 import { useRefusals } from '../../forms/useRefusals.ts'
 import { RuleTriggerAction } from '../../generated/site-orval/models.ts'
+import type { EventFilter } from '../../generated/site-orval/models.ts'
 import { getSiteEventsActionsSuspenseQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import {
@@ -27,7 +29,9 @@ import {
 } from '../../utils/systemEvents.ts'
 import type { RuleValues } from './ruleValues.ts'
 
-type Triggers = RuleValues['triggerEvents']
+type Triggers = (Omit<RuleValues['triggerEvents'][number], 'filter'> & {
+  filter?: EventFilter | ConditionDraft
+})[]
 const systemActions = Object.values(RuleTriggerAction)
 
 function selectionFor(action: string): Triggers[number]['selection'] {

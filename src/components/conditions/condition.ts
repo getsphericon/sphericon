@@ -385,7 +385,9 @@ export function orderLastOf(when: unknown, filter?: ConditionDraft): unknown {
 
 // testsNothing tells a filter that holds no test, which is no filter: an empty group that is not
 // negated holds for every Event.
-export function testsNothing(filter: AnyCondition | ConditionDraft): boolean {
+export function testsNothing(
+  filter: Pick<ConditionDraft, 'not'> & { entries: readonly unknown[] },
+): boolean {
   return filter.entries.length === 0 && filter.not !== true
 }
 
@@ -489,8 +491,10 @@ export function namedOperator(operator: string): NamedOperator | undefined {
 
 // The kinds of test each leaf takes, in the contract's order: its generated test union's. A Custom
 // field's type narrows its own further, which the server lists per field and checks at save.
-function kindsOf(union: { options: readonly { shape: { kind: { value: TestKind } } }[] }) {
-  return union.options.map((option) => option.shape.kind.value)
+function kindsOf(union: {
+  options: readonly { shape: { kind: { options: readonly TestKind[] } } }[]
+}) {
+  return union.options.flatMap((option) => option.shape.kind.options)
 }
 export const leafTests = {
   attribute: kindsOf(zAttributeTestInput),
@@ -1128,7 +1132,7 @@ export function toCondition<P extends ConditionPlace>(
 
 // draftIssues is what keeps a draft from being the place's Condition, each issue at the part of the
 // leaf it is about.
-function draftIssues(draft: AnyCondition | ConditionDraft, place: ConditionPlace) {
+function draftIssues(draft: unknown, place: ConditionPlace) {
   return leafIssues(conditionSchemas[place].safeParse(draft).error?.issues ?? [])
 }
 
@@ -1137,7 +1141,7 @@ function draftIssues(draft: AnyCondition | ConditionDraft, place: ConditionPlace
 // were any.
 export function refuseDraft(
   context: z.core.$RefinementCtx,
-  draft: AnyCondition | ConditionDraft,
+  draft: unknown,
   { place, at = [] }: { place: ConditionPlace; at?: PropertyKey[] },
 ): boolean {
   const issues = draftIssues(draft, place)

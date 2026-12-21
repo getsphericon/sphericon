@@ -75,7 +75,7 @@ export function RuleCreatePage() {
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: RuleValues) {
-    await mutation.mutateAsync({ workspaceId, data: value })
+    await mutation.mutateAsync({ workspaceId, data: zSiteUpdateRuleInput.parse(value) })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
@@ -151,7 +151,7 @@ function RuleEdit() {
     },
   })
   async function save(value: RuleValues) {
-    await update.mutateAsync({ workspaceId, ruleId, data: value })
+    await update.mutateAsync({ workspaceId, ruleId, data: zSiteUpdateRuleInput.parse(value) })
   }
   // The review is read afresh: a read stays fresh for a while (src/queryClient.ts), and someone
   // may have written since. It stores nothing.

@@ -23,7 +23,7 @@ patchedDependencies:
   '@blocknote/core@0.58.0': 32cb2f7b0d4ed90eeed2065ec768230cbdb421ba9d57a0886e309ebd7c2b27b3
   '@mantine/tiptap@10.0.0-alpha.1': 7b4a6b434ce7a9669a7b5705348dadbee83f7ba5e2ed7ff3d8debff0e6cc3b75
   '@tanstack/devtools-event-bus@0.4.3': cc0840aef7d5e6e74c2bda18bd6d800f9f626b61ea2690e8771d5a7177861cc0
-  orval@8.54.0: 7a4ddea61356d5d2804eaa62e8e2829dd146e79a001746c9cd197e982af233b7
+  orval@8.54.0: 1fc0b68aa1a628e75c357297802cb205d3a7ee66d10044e1e844fe2dd5d9f8ca
   react-dom@19.3.1: f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28
 
 importers:
@@ -288,7 +288,7 @@ importers:
         version: 23.1.1
       orval:
         specifier: 8.54.0
-        version: 8.54.0(patch_hash=7a4ddea61356d5d2804eaa62e8e2829dd146e79a001746c9cd197e982af233b7)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.8(@types/react@19.3.4)(react@19.3.1))(msw@3.0.12(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(zod@4.6.7)
+        version: 8.54.0(patch_hash=1fc0b68aa1a628e75c357297802cb205d3a7ee66d10044e1e844fe2dd5d9f8ca)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.8(@types/react@19.3.4)(react@19.3.1))(msw@3.0.12(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(zod@4.6.7)
       oxc-transform-react:
         specifier: ~0.163.0
         version: 0.163.0
@@ -10237,7 +10237,7 @@ snapshots:
 
   orderedmap@2.1.1: {}
 
-  orval@8.54.0(patch_hash=7a4ddea61356d5d2804eaa62e8e2829dd146e79a001746c9cd197e982af233b7)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.8(@types/react@19.3.4)(react@19.3.1))(msw@3.0.12(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(zod@4.6.7):
+  orval@8.54.0(patch_hash=1fc0b68aa1a628e75c357297802cb205d3a7ee66d10044e1e844fe2dd5d9f8ca)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.8(@types/react@19.3.4)(react@19.3.1))(msw@3.0.12(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(zod@4.6.7):
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       '@orval/angular': 8.54.0(@faker-js/faker@10.6.0)
