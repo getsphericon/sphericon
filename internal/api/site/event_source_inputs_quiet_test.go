@@ -43,32 +43,32 @@ func TestNeedsAttentionTracksEveryEventSourceInputIndependently(t *testing.T) {
 	clock.Advance(time.Second)
 	assertQuietInputNames(t, env, map[siteapi.EntityId]string{website: "Default", backend: "Backend"})
 
-	_, err = owner.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Orders"},
-		siteapi.SiteEventSourcesRenameInputParams{WorkspaceId: workspaceID, Platform: "segment", InputId: backend})
+	_, err = owner.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Orders"},
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: workspaceID, InputId: backend})
 	require.NoError(t, err)
 	assertQuietInputNames(t, env, map[siteapi.EntityId]string{website: "Default", backend: "Orders"})
 	postToSegment(t, env, trackCall, "website-busy", http.StatusOK)
 	assertQuietInputNames(t, env, map[siteapi.EntityId]string{backend: "Orders"})
 
 	require.NoError(t, owner.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{
-		WorkspaceId: workspaceID, Platform: "segment", InputId: backend,
+		WorkspaceId: workspaceID, InputId: backend,
 	}))
 	assertQuietInputNames(t, env, map[siteapi.EntityId]string{})
 	require.NoError(t, owner.SiteEventSourcesEnable(ctx, siteapi.SiteEventSourcesEnableParams{
-		WorkspaceId: workspaceID, Platform: "segment", InputId: backend,
+		WorkspaceId: workspaceID, InputId: backend,
 	}))
 	assertQuietInputNames(t, env, map[siteapi.EntityId]string{backend: "Orders"})
 
 	require.NoError(t, owner.SiteEventSourcesArchive(ctx, siteapi.SiteEventSourcesArchiveParams{
-		WorkspaceId: workspaceID, Platform: "segment", InputId: backend,
+		WorkspaceId: workspaceID, InputId: backend,
 	}))
 	assertQuietInputNames(t, env, map[siteapi.EntityId]string{})
 	require.NoError(t, owner.SiteEventSourcesUnarchive(ctx, siteapi.SiteEventSourcesUnarchiveParams{
-		WorkspaceId: workspaceID, Platform: "segment", InputId: backend,
+		WorkspaceId: workspaceID, InputId: backend,
 	}))
 	assertQuietInputNames(t, env, map[siteapi.EntityId]string{})
-	_, err = owner.SiteEventSourcesReissueKey(ctx, siteapi.SiteEventSourcesReissueKeyParams{
-		WorkspaceId: workspaceID, Platform: "segment", InputId: backend,
+	_, err = owner.SiteEventSourcesIssueKey(ctx, siteapi.SiteEventSourcesIssueKeyParams{
+		WorkspaceId: workspaceID, InputId: backend,
 	})
 	require.NoError(t, err)
 	assertQuietInputNames(t, env, map[siteapi.EntityId]string{backend: "Orders"})

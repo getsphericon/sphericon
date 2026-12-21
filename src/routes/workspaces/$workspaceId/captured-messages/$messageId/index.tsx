@@ -11,7 +11,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/captured-messages
     await preload(
       context.queryClient,
       siteCapturedMessagesGetOptions({
-        path: { workspaceId: params.workspaceId, id: params.messageId },
+        path: { workspaceId: params.workspaceId, capturedMessageId: params.messageId },
       }),
     )
   },

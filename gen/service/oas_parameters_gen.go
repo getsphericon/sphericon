@@ -17,7 +17,7 @@ import (
 // ServiceHoldsClearParams is parameters of ServiceHolds_clear operation.
 type ServiceHoldsClearParams struct {
 	WorkspaceId EntityId
-	Key         string
+	HoldKey     string
 }
 
 func unpackServiceHoldsClearParams(packed middleware.Parameters) (params ServiceHoldsClearParams) {
@@ -30,10 +30,10 @@ func unpackServiceHoldsClearParams(packed middleware.Parameters) (params Service
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "key",
+			Name: "holdKey",
 			In:   "path",
 		}
-		params.Key = packed[key].(string)
+		params.HoldKey = packed[key].(string)
 	}
 	return params
 }
@@ -99,7 +99,7 @@ func decodeServiceHoldsClearParams(args [2]string, argsEscaped bool, r *http.Req
 			Err:  err,
 		}
 	}
-	// Decode path: key.
+	// Decode path: holdKey.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -111,7 +111,7 @@ func decodeServiceHoldsClearParams(args [2]string, argsEscaped bool, r *http.Req
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "key",
+				Param:   "holdKey",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -128,7 +128,7 @@ func decodeServiceHoldsClearParams(args [2]string, argsEscaped bool, r *http.Req
 					return err
 				}
 
-				params.Key = c
+				params.HoldKey = c
 				return nil
 			}(); err != nil {
 				return err
@@ -139,7 +139,7 @@ func decodeServiceHoldsClearParams(args [2]string, argsEscaped bool, r *http.Req
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "key",
+			Name: "holdKey",
 			In:   "path",
 			Err:  err,
 		}
@@ -230,7 +230,7 @@ func decodeServiceHoldsListParams(args [1]string, argsEscaped bool, r *http.Requ
 // ServiceHoldsSetParams is parameters of ServiceHolds_set operation.
 type ServiceHoldsSetParams struct {
 	WorkspaceId EntityId
-	Key         string
+	HoldKey     string
 }
 
 func unpackServiceHoldsSetParams(packed middleware.Parameters) (params ServiceHoldsSetParams) {
@@ -243,10 +243,10 @@ func unpackServiceHoldsSetParams(packed middleware.Parameters) (params ServiceHo
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "key",
+			Name: "holdKey",
 			In:   "path",
 		}
-		params.Key = packed[key].(string)
+		params.HoldKey = packed[key].(string)
 	}
 	return params
 }
@@ -312,7 +312,7 @@ func decodeServiceHoldsSetParams(args [2]string, argsEscaped bool, r *http.Reque
 			Err:  err,
 		}
 	}
-	// Decode path: key.
+	// Decode path: holdKey.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -324,7 +324,7 @@ func decodeServiceHoldsSetParams(args [2]string, argsEscaped bool, r *http.Reque
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "key",
+				Param:   "holdKey",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -341,7 +341,7 @@ func decodeServiceHoldsSetParams(args [2]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 
-				params.Key = c
+				params.HoldKey = c
 				return nil
 			}(); err != nil {
 				return err
@@ -352,7 +352,7 @@ func decodeServiceHoldsSetParams(args [2]string, argsEscaped bool, r *http.Reque
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "key",
+			Name: "holdKey",
 			In:   "path",
 			Err:  err,
 		}

@@ -17,7 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /segments/{-id}/versions
+ * Builds and executes requests for operations under /segments/{segmentId}/versions
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class VersionsRequestBuilder extends BaseRequestBuilder {
@@ -39,7 +39,7 @@ public class VersionsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public VersionsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments/{%2Did}/versions{?cursor,limit}", pathParameters);
+        super(requestAdapter, "{+baseurl}/segments/{segmentId}/versions{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link VersionsRequestBuilder} and sets the default values.
@@ -47,7 +47,7 @@ public class VersionsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public VersionsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments/{%2Did}/versions{?cursor,limit}", rawUrl);
+        super(requestAdapter, "{+baseurl}/segments/{segmentId}/versions{?cursor,limit}", rawUrl);
     }
     /**
      * List a segment&apos;s versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.

@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import {
   handleSiteAutomationReportsGet,
   handleSiteAutomationsPublish,
-  handleSiteAutomationsUnknownPath,
+  handleSiteAutomationsCheckUnknownPath,
   handleSiteEventsActions,
 } from '../../generated/site/msw.gen.ts'
 import type {
@@ -69,7 +69,7 @@ async function editing(steps: AutomationStep[], report: AutomationReport = NO_AU
   return renderEditor(
     draftAutomation(steps),
     handleSiteAutomationReportsGet({ body: report }),
-    handleSiteAutomationsUnknownPath(async ({ request }) => {
+    handleSiteAutomationsCheckUnknownPath(async ({ request }) => {
       const { conditions } = await request.json()
       return HttpResponse.json({
         needed: /email\.opened|stepMessage/.test(JSON.stringify(conditions)),

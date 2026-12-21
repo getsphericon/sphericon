@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /connections/{id}/dependencies
+ * Builds and executes requests for operations under /connections/{connectionId}/dependencies
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class DependenciesRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class DependenciesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public DependenciesRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/dependencies", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/dependencies", pathParameters);
     }
     /**
      * Instantiates a new {@link DependenciesRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class DependenciesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public DependenciesRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{id}/dependencies", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/dependencies", rawUrl);
     }
     /**
      * List uses that must be moved or removed before deleting the Connection.

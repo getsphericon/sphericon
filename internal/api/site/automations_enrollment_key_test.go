@@ -29,11 +29,11 @@ func TestSiteEnrollmentKeyRoundTrip(t *testing.T) {
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Post-purchase", Trigger: keyedTrigger("order.completed", " order_id ")},
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: created.ID})
 	require.NoError(t, err)
 	unkeyed, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: created.ID})
 	require.NoError(t, err)
 
 	keyed := testhelper.JSONOf(t, &read.Draft.Value.Trigger)

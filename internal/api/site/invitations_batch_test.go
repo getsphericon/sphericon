@@ -82,11 +82,11 @@ func TestEveryIssueCountsAgainstTheDailyLimitWhateverBecameOfTheInvitation(t *te
 	id := first.Invitations[0].Resource.ID
 
 	// test writes: a resend, a renewal by a second invite of the address and a revocation each end or renew the Invitation, and none gives the issue back
-	_, err = owner.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{WorkspaceId: acme, ID: id})
+	_, err = owner.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{WorkspaceId: acme, InvitationId: id})
 	require.NoError(t, err)
 	_, err = invite("limit-a@acme.test")
 	require.NoError(t, err)
-	require.NoError(t, owner.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, ID: id}))
+	require.NoError(t, owner.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, InvitationId: id}))
 	_, err = invite("limit-a@acme.test")
 	require.NoError(t, err, "the fourth issue of the day fits")
 
@@ -105,7 +105,7 @@ func TestResendRenewsAPendingInvitationAndShowsItsNewLinkOnce(t *testing.T) {
 	first := created.Invitations[0]
 
 	renewed, err := owner.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: first.Resource.ID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: first.Resource.ID,
 	})
 
 	require.NoError(t, err)
@@ -117,11 +117,11 @@ func TestResendRenewsAPendingInvitationAndShowsItsNewLinkOnce(t *testing.T) {
 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	_, err = member.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: first.Resource.ID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: first.Resource.ID,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	_, err = owner.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(99999),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: idStr(99999),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

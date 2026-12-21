@@ -12,13 +12,13 @@ type Handler interface {
 	//
 	// The Sign-up survey answers, counted per question. Read only.
 	//
-	// GET /signup-survey
+	// GET /sign-up-survey
 	StaffSignupSurveyCounts(ctx context.Context) (*StaffSignupSurveyCounts, error)
 	// StaffSignupSurveyGet implements StaffSignupSurvey_get operation.
 	//
 	// One User's answers. 404 when the User is unknown or has not answered the survey.
 	//
-	// GET /signup-survey/users/{userId}
+	// GET /sign-up-survey/users/{userId}
 	StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (*StaffSignupSurveyResponseResource, error)
 	// StaffWorkspaceAuditList implements StaffWorkspaceAudit_list operation.
 	//
@@ -31,7 +31,7 @@ type Handler interface {
 	//
 	// Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
 	//
-	// DELETE /workspaces/{workspaceId}/holds/{key}
+	// DELETE /workspaces/{workspaceId}/holds/{holdKey}
 	StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesClearSendCap implements StaffWorkspaces_clearSendCap operation.
 	//
@@ -64,7 +64,7 @@ type Handler interface {
 	//
 	// Set or renew a hold under a Workspace key owned by the signed-in Staff member.
 	//
-	// PUT /workspaces/{workspaceId}/holds/{key}
+	// PUT /workspaces/{workspaceId}/holds/{holdKey}
 	StaffWorkspacesSetHold(ctx context.Context, req *HoldInput, params StaffWorkspacesSetHoldParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesSetSendCap implements StaffWorkspaces_setSendCap operation.
 	//

@@ -9,7 +9,7 @@ import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SegmentAudience } from '../../components/segments/SegmentAudience.tsx'
 import {
-  siteBroadcastsOutsideWindowOptions,
+  siteSendingWindowForecastsCreateOptions,
   siteBroadcastsReviewOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { ProblemCode } from '../../generated/site/types.gen.ts'
@@ -18,7 +18,7 @@ import type {
   ReviewRefusal,
   ReviewWarning,
   SiteBroadcastFields,
-  SiteBroadcastOutsideWindowInput,
+  SiteSendingWindowForecastInput,
   SiteBroadcastScheduleInput,
   SiteBroadcastState,
 } from '../../generated/site/types.gen.ts'
@@ -145,7 +145,7 @@ export function DeliveryConfirmation({
 function Review({ broadcastId }: { broadcastId: string }) {
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteBroadcastsReviewOptions({ path: { workspaceId, id: broadcastId } }),
+    siteBroadcastsReviewOptions({ path: { workspaceId, broadcastId } }),
   )
   return (
     <ReviewBlock authors={data.authors} segmentAuthor={data.segmentAuthor} hosts={data.hosts} />
@@ -222,7 +222,7 @@ function OutsideWindow({
   schedule,
   recipients,
 }: {
-  audience: Omit<SiteBroadcastOutsideWindowInput, 'schedule'>
+  audience: Omit<SiteSendingWindowForecastInput, 'schedule'>
   schedule: SiteBroadcastScheduleInput | null
   recipients: number
 }) {
@@ -230,7 +230,7 @@ function OutsideWindow({
   const { formatDateTime, formatPercent } = useFormat()
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteBroadcastsOutsideWindowOptions({
+    siteSendingWindowForecastsCreateOptions({
       path: { workspaceId },
       body: { ...audience, ...(schedule !== null && { schedule }) },
     }),

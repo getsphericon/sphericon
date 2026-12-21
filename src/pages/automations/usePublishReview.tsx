@@ -32,9 +32,11 @@ export function usePublishReview() {
         ? t(($) => $.automations.publishReview.resumeTitle)
         : t(($) => $.automations.publishReview.title),
     review: (request: PublishRequest) =>
-      siteAutomationsReviewOptions({ path: { workspaceId, id: request.automationId } }),
+      siteAutomationsReviewOptions({ path: { workspaceId, automationId: request.automationId } }),
     also: async (request, read) =>
-      await read(siteAutomationsGetOptions({ path: { workspaceId, id: request.automationId } })),
+      await read(
+        siteAutomationsGetOptions({ path: { workspaceId, automationId: request.automationId } }),
+      ),
     errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
     handleError: usePublishRefusal(workspaceId),
     render: (request, snapshot, close) => (

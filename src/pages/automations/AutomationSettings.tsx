@@ -59,7 +59,7 @@ function SettingsForm({
   const dirty = useSelector(form.store, (state) => !state.isDefaultValue)
   async function save(value: string | null) {
     await update.mutateAsync({
-      path: { workspaceId, id: automationId },
+      path: { workspaceId, automationId },
       body: { publicName: value },
     })
   }

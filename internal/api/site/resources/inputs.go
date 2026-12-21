@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -61,7 +60,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
-	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -124,12 +122,12 @@ import (
 // goverter:extend buttonsPtrIn
 // goverter:extend stringIn
 // goverter:extend stringPtrIn
-// goverter:extend emailPtrIn
 // goverter:extend entityIDPtrIn
 // goverter:extend nilStringPtrIn
 // goverter:extend nilEmailPtrIn
 // goverter:extend nilEntityIDPtrIn
 // goverter:extend boolIn
+// goverter:extend confirmationEmailPtrIn
 // goverter:extend boolPtrIn
 // goverter:extend entityIDIn
 // goverter:extend maxPerSecondPtrIn
@@ -148,6 +146,7 @@ import (
 // goverter:extend firstSenderConfigIn
 // goverter:extend integrationConfigSet
 // goverter:extend optNameIn
+// goverter:extend optTimeZoneNameIn
 // goverter:extend int32ToInt
 // goverter:extend timestampPtrIn
 // goverter:extend automationPathPtrIn
@@ -171,8 +170,8 @@ type Inputs interface {
 	// goverter:map ServerOnly.Value ServerOnly
 	CreateEventSourceInput(source *siteapi.SiteCreateEventSourceInput) eventsources.NewInput
 
-	// goverter:ignore Platform InputID
-	EventSourceTrust(source *siteapi.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput
+	// goverter:ignore InputID
+	EventSourceUpdate(source *siteapi.SiteUpdateEventSourceInput) eventsources.UpdateInput
 
 	// goverter:map NotifyMe Notify
 	// goverter:ignore CreatorID
@@ -232,8 +231,6 @@ type Inputs interface {
 
 	// goverter:map Authorization.Value Authorization
 	ConnectionUpdate(input *siteapi.UpdateConnectionInput) connections.UpdateInput
-	// goverter:ignore Origin
-	OrderSubscription(source *siteapi.SetOrderSubscriptionInput) connections.OrderSubscriptionInput
 
 	// The proof of identity comes from the session and the password typed, which the handler
 	// assigns.
@@ -248,6 +245,7 @@ type Inputs interface {
 	PasskeyRename(source *siteapi.SitePasskeyRenameInput) passkeys.RenameInput
 	// The proof of identity comes from the session and the password typed, which the handler
 	// assigns.
+	// goverter:map PasskeyId ID
 	// goverter:ignore Proof
 	PasskeyRemove(source siteapi.SitePasskeysRemoveParams) passkeys.RemoveInput
 	// The proof of identity comes from the session and the password typed, which the handler
@@ -257,9 +255,9 @@ type Inputs interface {
 
 	// The restoring User, the actor the Audit log records and whether the session is strong come
 	// from the session, which the handler assigns.
-	// goverter:map ID WorkspaceID
+	// goverter:map WorkspaceId WorkspaceID
 	// goverter:ignore UserID Actor StrongSession
-	WorkspaceRestore(source siteapi.SiteWorkspacesRestoreParams) workspaceview.RestoreInput
+	WorkspaceRestore(source siteapi.SiteWorkspaceDeletionsRestoreParams) workspaceview.RestoreInput
 	// The creating User and whether the session is strong come from the session, which the
 	// handler assigns.
 	// goverter:ignore UserID StrongSession
@@ -267,8 +265,6 @@ type Inputs interface {
 	// goverter:map PostalAddress PostalAddress | postalAddressPatch
 	WorkspaceUpdate(source *siteapi.SiteUpdateWorkspaceInput) workspaceview.UpdateInput
 	PostalAddress(source siteapi.PostalAddressInput) postaladdress.Address
-	// goverter:map Timezone Zone
-	TimezoneSet(source *siteapi.SiteWorkspaceTimezoneInput) workspaceview.SetTimezoneInput
 	// goverter:map EngagementTrackingDefault Default
 	EngagementTrackingDefaultSet(source *siteapi.SiteSetEngagementTrackingDefaultInput) workspaceview.SetEngagementTrackingDefaultInput
 	// The contract's constants carry the enum's name, so each value is named.
@@ -292,9 +288,13 @@ type Inputs interface {
 	SendingWindowChannelIn(source siteapi.SendingWindowChannel) channels.Channel
 	// goverter:enum:transform value
 	MessageEngagementIn(source siteapi.MessageEngagement) conditiontree.Engagement
-	ConfirmationEmailSet(source *siteapi.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput
+	// The switch takes the read (ADR 0205), so it names no revision.
+	// goverter:ignore Revision
 	// goverter:map Enabled On
 	ConfirmedOptInSet(source *siteapi.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput
+	// The confirmation email is saved inside the confirmed opt-in write, which names no revision (ADR 0205).
+	// goverter:ignore Revision
+	ConfirmationEmailSet(source *siteapi.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput
 	// Switching the requirement on: the caller sets Required.
 	// goverter:ignore Required
 	SecondFactorRequire(source *siteapi.SiteRequireSecondFactorInput) workspaceview.SetSecondFactorRequirementInput
@@ -307,17 +307,13 @@ type Inputs interface {
 	ResendVerification(source *siteapi.SiteResendVerificationInput) users.ResendInput
 	EmailChange(source *siteapi.SiteEmailChangeInput) users.EmailChangeInput
 	ProfileChange(source *siteapi.SiteUpdateMeInput) users.ProfileChange
-	// The User who asks is the session's, which the handler assigns.
-	// goverter:map CurrentPassword Password
-	// goverter:ignore UserID
-	UserDeletion(source *siteapi.SiteDeleteUserInput) userdeletion.Request
 	// The login email of the session the request carried is the session's, which the handler assigns.
 	// goverter:ignore SessionEmail
 	InvitationAcceptance(source *siteapi.SiteAcceptInvitationInput) users.InvitationAcceptance
 	// The flow and the session holder are the request's cookies, which the handler opens and
 	// assigns.
 	// goverter:ignore Flow Session
-	SigninCallback(source siteapi.SiteAuthSigninCallbackParams) signup.ProviderSignInInput
+	SigninCallback(source siteapi.SiteAuthSignInProviderCallbackParams) signup.ProviderSignInInput
 
 	// A Template's content, from which the server renders its body (ADR 0218); the body an update
 	// takes with the read is not read (ADR 0206).
@@ -343,7 +339,9 @@ type Inputs interface {
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt
 	ConsentEvidence(source *siteapi.ConsentEvidence) confirmations.Evidence
-	// A member's Engagement tracking observation of one of a Contact's Destinations (ADR 0120).
+	// A member's Engagement tracking observation of one of a Contact's Destinations (ADR 0120): the
+	// state is the operation's, a grant or a refusal, which the handler assigns.
+	// goverter:ignore State
 	EngagementTrackingByMember(source *siteapi.SiteRecordEngagementTrackingInput) engagementtracking.MemberInput
 	// goverter:enum:transform value
 	EngagementTrackingChannel(source siteapi.EngagementTrackingChannel) channels.Channel
@@ -476,7 +474,7 @@ type Inputs interface {
 	// goverter:map IntegrationId IntegrationID
 	// goverter:map Schedule | optLocalScheduleIn
 	// goverter:ignore WorkspaceZone
-	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
+	BroadcastOutsideWindow(source *siteapi.SiteSendingWindowForecastInput) (broadcasts.WindowInput, error)
 	// goverter:enum:map SiteTransactionalEmailDeliveryStateSent Sent
 	// goverter:enum:map SiteTransactionalEmailDeliveryStateFailed Failed
 	// goverter:enum:map SiteTransactionalEmailDeliveryStatePending Pending
@@ -500,8 +498,13 @@ type Inputs interface {
 	// goverter:map AutomationId AutomationID
 	// goverter:map ContactId ContactID | entityIDIn
 	SkippedEntriesFilter(source siteapi.SiteSkippedEntriesListParams) automations.SkippedEntriesFilter
-	// The Contact a Data export names by its id or its email.
-	ContactExport(source siteapi.SiteContactsExportParams) dataexport.OpenInput
+	// The Contact a Data export names by its id.
+	// goverter:map ContactId ID | entityKeyPtrIn
+	// goverter:ignore Email
+	ContactDataExport(source siteapi.SiteContactDataExportsCreateParams) dataexport.OpenInput
+	// The Contact a Data export names by the email address it holds.
+	// goverter:ignore ID
+	PrivacyDataExport(source *siteapi.SitePrivacyRequestInput) dataexport.OpenInput
 	// The page of a Segment's Contacts a list reads after its cursor (ADR 0138).
 	// goverter:map SegmentId SegmentID
 	// goverter:map Cursor | stringIn
@@ -731,10 +734,6 @@ type Inputs interface {
 	ContactImportRefusalChannelIn(source siteapi.ContactImportRefusalChannel) channels.Channel
 	// goverter:enum:transform value
 	ContactImportConsentChannelIn(source siteapi.ContactImportConsentChannel) channels.Channel
-	// The optional consent changed is the path's key, not the request's: the handler sets it.
-	// goverter:ignore Key
-	OptionalConsentChange(source *siteapi.SiteOptionalConsentChange) consentrecords.SetOptionalConsentInput
-
 	// Every answer was checked against the contract's enums when the request was decoded.
 	SignupSurvey(source *siteapi.SiteSignupSurveyInput) signupsurveyresponses.Answers
 
@@ -832,14 +831,17 @@ func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return c
 func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
 func stringIn(o siteapi.OptString) string                             { return o.Or("") }
 func stringPtrIn(o siteapi.OptString) *string                         { return o.Ptr() }
-func emailPtrIn(o siteapi.OptEmailAddress) *string                    { return (*string)(o.Ptr()) }
-func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return convert.KeyPtr[siteapi.EntityId](o) }
-func nilStringPtrIn(o siteapi.OptNilString) *string                   { return o.Ptr() }
-func nilEmailPatch(o siteapi.OptNilEmailAddress) patch.Field[string]  { return convert.StringPatch(o) }
-func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return (*string)(o.Ptr()) }
-func nilCountryIn(o siteapi.NilCountryCode) *string                   { return (*string)(o.Ptr()) }
-func nilCountryPtrIn(o siteapi.OptNilCountryCode) *string             { return (*string)(o.Ptr()) }
-func nilTimeZonePtrIn(o siteapi.OptNilTimeZoneName) *string           { return (*string)(o.Ptr()) }
+func entityKeyPtrIn(id siteapi.EntityId) *int64 {
+	key := convert.Key(id)
+	return &key
+}
+func entityIDPtrIn(o siteapi.OptEntityId) *int64                     { return convert.KeyPtr[siteapi.EntityId](o) }
+func nilStringPtrIn(o siteapi.OptNilString) *string                  { return o.Ptr() }
+func nilEmailPatch(o siteapi.OptNilEmailAddress) patch.Field[string] { return convert.StringPatch(o) }
+func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string             { return (*string)(o.Ptr()) }
+func nilCountryIn(o siteapi.NilCountryCode) *string                  { return (*string)(o.Ptr()) }
+func nilCountryPtrIn(o siteapi.OptNilCountryCode) *string            { return (*string)(o.Ptr()) }
+func nilTimeZonePtrIn(o siteapi.OptNilTimeZoneName) *string          { return (*string)(o.Ptr()) }
 
 // leftTopicsIn is the Topics the Contacts list keeps the contacts that left, none for no narrowing.
 func leftTopicsIn(ids []siteapi.EntityId) []int64 {
@@ -1515,6 +1517,9 @@ func integrationConfigSet(c Inputs, in siteapi.SiteIntegrationConfigInput) (patc
 // optNameIn is the name a create gives, blank when it leaves it to the module to name.
 func optNameIn(o siteapi.OptName) string { return string(o.Or("")) }
 
+// optTimeZoneNameIn is the time zone a Workspace update names, empty when it names none: the zone stays.
+func optTimeZoneNameIn(o siteapi.OptTimeZoneName) string { return string(o.Or("")) }
+
 // emailCreateContent is the content of a new email Broadcast (ADR 0210): an omitted one takes
 // email's defaults.
 func emailCreateContent(c Inputs, o siteapi.OptEmailBroadcastContentInput) broadcasts.ContentInput {
@@ -1848,3 +1853,12 @@ func onsiteFormURLRule(c Inputs, input siteapi.OptSiteOnsiteFormURLRule) onsitef
 // providerIDIn is the adapter id a contract's plain string names (the catalog's set is open, so the
 // contract carries no enum).
 func providerIDIn(v string) providers.ID { return providers.ID(v) }
+
+// confirmationEmailPtrIn is the confirmation email a request names, nil for none.
+func confirmationEmailPtrIn(c Inputs, o siteapi.OptSiteUpdateConfirmationEmailInput) *workspaces.SetConfirmationEmailInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return new(c.ConfirmationEmailSet(&v))
+}

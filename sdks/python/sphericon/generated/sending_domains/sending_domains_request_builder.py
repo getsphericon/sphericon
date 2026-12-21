@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.sending_domain_list import SendingDomainList
     from ..models.sending_domain_resource import SendingDomainResource
-    from .item.sending_domains_item_request_builder import SendingDomainsItemRequestBuilder
+    from .item.with_sending_domain_item_request_builder import WithSendingDomainItemRequestBuilder
     from .rates.rates_request_builder import RatesRequestBuilder
 
 class SendingDomainsRequestBuilder(BaseRequestBuilder):
@@ -34,19 +34,19 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/sending-domains{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> SendingDomainsItemRequestBuilder:
+    def by_sending_domain_id(self,sending_domain_id: str) -> WithSendingDomainItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.sendingDomains.item collection
-        param id: Unique identifier
-        Returns: SendingDomainsItemRequestBuilder
+        param sending_domain_id: The Sending domain ID.
+        Returns: WithSendingDomainItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.sending_domains_item_request_builder import SendingDomainsItemRequestBuilder
+        if sending_domain_id is None:
+            raise TypeError("sending_domain_id cannot be null.")
+        from .item.with_sending_domain_item_request_builder import WithSendingDomainItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return SendingDomainsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["sendingDomainId"] = sending_domain_id
+        return WithSendingDomainItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[SendingDomainsRequestBuilderGetQueryParameters]] = None) -> Optional[SendingDomainList]:
         """

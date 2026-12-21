@@ -8,14 +8,14 @@ module Sphericon
     module Rules
       module Item
         module Firings
-          # Builds and executes requests for operations under #rules#{-id}#firings
+          # Builds and executes requests for operations under #rules#{ruleId}#firings
           class FiringsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new FiringsRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/rules/{%2Did}/firings{?cursor,limit}")
+              super(path_parameters, request_adapter, "{+baseurl}/rules/{ruleId}/firings{?cursor,limit}")
             end
 
             # List a Rule's Firings, newest first. Needs the automations:read scope.

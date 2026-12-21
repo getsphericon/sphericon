@@ -11,7 +11,7 @@ namespace Sphericon;
 @parentResource(SiteWorkspaceResource)
 model SiteSuppressionResource {
   /** Unique identifier */
-  @key
+  @key("suppressionId")
   id: EntityId;
 
   /** The channel this suppression applies to */

@@ -3,14 +3,14 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteSecondFactorGetStatus,
-  handleSiteUserEmailChange,
+  handleSiteUserEmailChangesCreate,
   handleSiteUserGetMe,
-  handleSiteUserSignOutEverywhere,
+  handleSiteUserSessionsDelete,
   handleSiteUserUpdateMe,
-  handleSiteWorkspacesListDeleted,
+  handleSiteWorkspaceDeletionsList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -65,10 +65,12 @@ function serveProfile(
         identityProofFresh: false,
       },
     }),
-    handleSiteWorkspacesListDeleted({ body: [] }),
+    handleSiteWorkspaceDeletionsList({ body: [] }),
     handleSiteUserUpdateMe(async ({ request }) => serve('update', json)(request)),
-    handleSiteUserEmailChange(async ({ request }) => serve('emailChange', noContent)(request)),
-    handleSiteUserSignOutEverywhere(async ({ request }) =>
+    handleSiteUserEmailChangesCreate(async ({ request }) =>
+      serve('emailChange', noContent)(request),
+    ),
+    handleSiteUserSessionsDelete(async ({ request }) =>
       serve('signOutEverywhere', noContent)(request),
     ),
   )

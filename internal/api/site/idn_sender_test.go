@@ -32,13 +32,13 @@ func TestSiteABroadcastFromAnInternationalizedSendingDomainSendsFromItsASCIIForm
 
 	saved, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.SqIdnID, fixtures.BroadcastSqIdnDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.FromEmail = "Info@" + idnDomain
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: id})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, BroadcastId: id})
 	require.NoError(t, err)
 	assert.Equal(t, "info@"+idnDomainASCII, saved.Content.FromEmail, "shown back in its ASCII form")
-	_, err = c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: workspaceID, ID: id})
+	_, err = c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: workspaceID, BroadcastId: id})
 	require.NoError(t, err)
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastSqIdnDraftID))},
-		siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, ID: id})
+		siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, BroadcastId: id})
 	require.NoError(t, err)
 
 	env.DeliverQueuedBroadcasts(t)
@@ -73,7 +73,7 @@ func TestSiteAFromWhoseDomainDoesNotConvertIsRefusedOnItsField(t *testing.T) {
 
 	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.FromEmail = "info@xn--.example"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/fromEmail")
@@ -112,12 +112,12 @@ func TestSiteRemovingAnInternationalizedSendingDomainCountsASendFromItsUnicodeFo
 	id := idStr(fixtures.BroadcastSqIdnDraftID)
 	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.SqIdnID, fixtures.BroadcastSqIdnDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.FromEmail = "info@" + idnDomain
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: id})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, BroadcastId: id})
 	require.NoError(t, err)
-	_, err = c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: workspaceID, ID: id})
+	_, err = c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: workspaceID, BroadcastId: id})
 	require.NoError(t, err)
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastSqIdnDraftID))},
-		siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, ID: id})
+		siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, BroadcastId: id})
 	require.NoError(t, err)
 	domainID := env.Unscoped.SendingDomain.Query().Where(sendingdomain.Domain(idnDomainASCII)).OnlyIDX(ctx)
 

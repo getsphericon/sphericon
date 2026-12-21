@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /integrations/{id}/regenerate-key
+ * Builds and executes requests for operations under /integrations/{integrationId}/regenerate-key
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RegenerateKeyRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class RegenerateKeyRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RegenerateKeyRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/integrations/{id}/regenerate-key", pathParameters);
+        super(requestAdapter, "{+baseurl}/integrations/{integrationId}/regenerate-key", pathParameters);
     }
     /**
      * Instantiates a new {@link RegenerateKeyRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class RegenerateKeyRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public RegenerateKeyRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/integrations/{id}/regenerate-key", rawUrl);
+        super(requestAdapter, "{+baseurl}/integrations/{integrationId}/regenerate-key", rawUrl);
     }
     /**
      * Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider&apos;s refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.

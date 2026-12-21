@@ -244,7 +244,7 @@ function ContactFrame(props: ContactFrameProps) {
 function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactFrameProps) {
   const { t } = useTranslation()
   const { data: contact } = useSuspenseQuery(
-    siteContactsGetOptions({ path: { workspaceId, id: contactId } }),
+    siteContactsGetOptions({ path: { workspaceId, contactId } }),
   )
   const kind = useResourceKind('contact')
 

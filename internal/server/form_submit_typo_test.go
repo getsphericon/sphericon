@@ -35,6 +35,7 @@ func TestFormHostAcceptsOnlyAfterEmailTypoIsReviewed(t *testing.T) {
 		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 		var body map[string]string
 		require.NoError(t, json.Unmarshal(res.Body.Bytes(), &body))
+		assert.Equal(t, "emailSuggestion", body["outcome"])
 		assert.Equal(t, suggestion, body["suggestedEmail"])
 		assert.Equal(t, "no-store", res.Header().Get("Cache-Control"))
 	}
@@ -64,9 +65,9 @@ func TestFormHostAcceptsOnlyAfterEmailTypoIsReviewed(t *testing.T) {
 		{"ordinary-address", "ordinary@example.org", ""},
 	} {
 		res := send(choice.filling, choice.address, choice.reviewed)
-		require.Equal(t, http.StatusNoContent, res.Code, res.Body.String())
+		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 		res = send(choice.filling, choice.address, choice.reviewed)
-		require.Equal(t, http.StatusNoContent, res.Code, res.Body.String())
+		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 	}
 	destinations := []string{"choose@gmail.com", "keep@gmai.com", "ordinary@example.org"}
 	assert.Equal(t, destinations, lo.Map(submitted(), func(event *orchestrationevents.OnsiteFormSubmitted, _ int) string {

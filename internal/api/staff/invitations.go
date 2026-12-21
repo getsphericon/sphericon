@@ -28,7 +28,7 @@ func (h *Handlers) StaffInvitationsCreate(ctx context.Context, req *staffapi.Sta
 }
 
 func (h *Handlers) StaffInvitationsReissue(ctx context.Context, params staffapi.StaffInvitationsReissueParams) (*staffapi.StaffInvitationIssued, error) {
-	result, err := h.module.ReissueInvitation(ctx, auth.StaffSession(ctx), resources.EntityKey(params.ID))
+	result, err := h.module.ReissueInvitation(ctx, auth.StaffSession(ctx), resources.EntityKey(params.InvitationId))
 	if err != nil {
 		return nil, err
 	}
@@ -37,10 +37,10 @@ func (h *Handlers) StaffInvitationsReissue(ctx context.Context, params staffapi.
 }
 
 func (h *Handlers) StaffInvitationsCancel(ctx context.Context, params staffapi.StaffInvitationsCancelParams) error {
-	return h.module.CancelInvitation(ctx, auth.StaffSession(ctx), resources.EntityKey(params.ID))
+	return h.module.CancelInvitation(ctx, auth.StaffSession(ctx), resources.EntityKey(params.InvitationId))
 }
 
-func (h *Handlers) StaffActivationInspect(ctx context.Context, req *staffapi.StaffInvitationLinkInput) (*staffapi.StaffInvitationRecipient, error) {
+func (h *Handlers) StaffActivationLookupCreate(ctx context.Context, req *staffapi.StaffInvitationLinkInput) (*staffapi.StaffInvitationRecipient, error) {
 	email, err := h.module.InvitationRecipient(ctx, req.Token)
 	if err != nil {
 		return nil, err
@@ -48,8 +48,8 @@ func (h *Handlers) StaffActivationInspect(ctx context.Context, req *staffapi.Sta
 	return &staffapi.StaffInvitationRecipient{Email: staffapi.EmailAddress(email)}, nil
 }
 
-func (h *Handlers) StaffActivationStart(ctx context.Context, req *staffapi.StaffActivationStartInput) (*staffapi.StaffActivationStartResult, error) {
-	result, err := h.module.StartActivation(ctx, inputs.StaffActivationStart(req))
+func (h *Handlers) StaffActivationCreate(ctx context.Context, req *staffapi.StaffActivationStartInput) (*staffapi.StaffActivationStartResult, error) {
+	result, err := h.module.StartActivation(ctx, inputs.StaffActivationCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +57,7 @@ func (h *Handlers) StaffActivationStart(ctx context.Context, req *staffapi.Staff
 	return &response, nil
 }
 
-func (h *Handlers) StaffActivationConfirm(ctx context.Context, req *staffapi.StaffActivationConfirmInput) (*staffapi.StaffResourceHeaders, error) {
+func (h *Handlers) StaffActivationConfirmationCreate(ctx context.Context, req *staffapi.StaffActivationConfirmInput) (*staffapi.StaffResourceHeaders, error) {
 	member, err := h.module.ConfirmActivation(ctx, req.Challenge, req.Code)
 	if err != nil {
 		return nil, err

@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleStaffAuthReconfirmTotp,
+  handleStaffSessionTotpConfirmationCreate,
   handleStaffMembersGrant,
   handleStaffMembersList,
 } from '../generated/staff/msw.gen.ts'
@@ -41,11 +41,11 @@ test('granting a permission can confirm TOTP and retry on the same account', asy
       StaffPermission.JOBS_READ,
     ]),
     handleStaffMembersList(() => HttpResponse.json({ items: [member] })),
-    handleStaffMembersGrant(({ params: { id, permission } }) => {
-      attempts.push({ id, permission })
+    handleStaffMembersGrant(({ params: { memberId, permission } }) => {
+      attempts.push({ id: memberId, permission })
       return grant()
     }),
-    handleStaffAuthReconfirmTotp(async ({ request }) => {
+    handleStaffSessionTotpConfirmationCreate(async ({ request }) => {
       const { code } = await request.json()
       codes.push(code)
       return new HttpResponse(null, { status: 204 })

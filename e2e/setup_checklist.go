@@ -35,7 +35,7 @@ func (w *Workspace) waitForSetupCompletion() siteapi.NilTimestamp {
 
 func (w *Workspace) testSetupSender(id siteapi.EntityId) {
 	w.t.Helper()
-	result, err := w.site.SiteIntegrationsTestSend(w.t.Context(), siteapi.SiteIntegrationsTestSendParams{WorkspaceId: w.workspaceID, ID: id})
+	result, err := w.site.SiteIntegrationsTestSend(w.t.Context(), siteapi.SiteIntegrationsTestSendParams{WorkspaceId: w.workspaceID, IntegrationId: id})
 	require.NoError(w.t, err)
 	require.Equal(w.t, w.FromEmail, string(result.From))
 	message := w.Inbox.Wait(Match{To: w.OwnerEmail, Subject: "[Test] Sender setup"})
@@ -66,7 +66,7 @@ func (w *Workspace) pauseSetupAccount(name string) {
 		return string(record.Name) == name
 	})
 	require.True(w.t, found, "find the sending account %q", name)
-	paused, err := w.site.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true}, siteapi.SiteConnectionsSetPauseParams{WorkspaceId: w.workspaceID, ID: connection.ID})
+	paused, err := w.site.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: w.workspaceID, ConnectionId: connection.ID})
 	require.NoError(w.t, err)
 	require.True(w.t, paused.Paused)
 }

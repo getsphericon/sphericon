@@ -103,10 +103,14 @@ func (h formHandlers) FormPreviewRead(ctx context.Context, req *formsapi.FormPre
 	return new(h.resources.PreviewContent(content)), nil
 }
 
-func (h formHandlers) FormAudienceRead(ctx context.Context, req *formsapi.FormAudienceInput) ([]formsapi.EntityId, error) {
-	if !req.Granted {
-		return nil, errTrackerGrantRequired
+func (h formHandlers) FormAudienceRefusalCreate(ctx context.Context, req *formsapi.FormAudienceRefusalInput) ([]formsapi.EntityId, error) {
+	if _, err := h.collectAuth(ctx, req.Key); err != nil {
+		return nil, err
 	}
+	return []formsapi.EntityId{}, nil
+}
+
+func (h formHandlers) FormAudienceGrantCreate(ctx context.Context, req *formsapi.FormAudienceGrantInput) ([]formsapi.EntityId, error) {
 	ctx, err := h.collectAuth(ctx, req.Key)
 	if err != nil {
 		return nil, err
@@ -128,19 +132,22 @@ func (h formHandlers) FormChallengeCreate(ctx context.Context, params formsapi.F
 	return &out, nil
 }
 
-func (h formHandlers) FormSubmitCreate(ctx context.Context, req *formsapi.FormSubmitInput) (formsapi.FormSubmitCreateRes, error) {
+func (h formHandlers) FormSubmissionCreate(ctx context.Context, req *formsapi.FormSubmitInput) (*formsapi.FormSubmission, error) {
 	ctx, err := h.collectAuth(ctx, req.Key)
 	if err != nil {
 		return nil, err
 	}
 	err = h.submissions.Accept(ctx, auth.CollectScoped(ctx), h.resources.Submission(*req))
 	if typo, ok := errors.AsType[*onsiteforms.EmailTypoError](err); ok {
-		return &formsapi.FormEmailTypo{SuggestedEmail: formsapi.EmailAddress(typo.SuggestedEmail)}, nil
+		return &formsapi.FormSubmission{
+			Outcome:        formsapi.FormSubmissionOutcomeEmailSuggestion,
+			SuggestedEmail: formsapi.NewOptEmailAddress(formsapi.EmailAddress(typo.SuggestedEmail)),
+		}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	return &formsapi.FormSubmitCreateNoContent{}, nil
+	return &formsapi.FormSubmission{Outcome: formsapi.FormSubmissionOutcomeAccepted}, nil
 }
 
 func (h formHandlers) collectAuth(ctx context.Context, key string) (context.Context, error) {
@@ -151,12 +158,8 @@ func formFilling(id, version formsapi.EntityId, submissionID string) onsiteforms
 	return onsiteforms.Filling{ID: convert.Key(id), Version: convert.Key(version), FillingID: submissionID}
 }
 
-var errTrackerGrantRequired = errors.New("form audience requires Tracker consent")
-
 func (formHandlers) NewError(ctx context.Context, err error) *formsapi.ProblemDetailsStatusCodeWithHeaders {
 	switch {
-	case errors.Is(err, errTrackerGrantRequired):
-		err = &problem.Error{Status: http.StatusForbidden, Detail: err.Error()}
 	case errors.Is(err, auth.ErrUnauthorized):
 		err = &problem.Error{Status: http.StatusNotFound, Detail: http.StatusText(http.StatusNotFound)}
 	case errors.Is(err, onsiteforms.ErrProof), errors.Is(err, onsiteforms.ErrAnswers):

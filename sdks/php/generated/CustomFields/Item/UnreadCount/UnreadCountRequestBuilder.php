@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\CustomFieldUnreadCount;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /custom-fields/{id}/unread-count
+ * Builds and executes requests for operations under /custom-fields/{customFieldId}/unread-count
 */
 class UnreadCountRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class UnreadCountRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/custom-fields/{id}/unread-count?type={type}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/custom-fields/{customFieldId}/unread-count?type={type}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

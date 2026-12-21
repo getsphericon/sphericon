@@ -11,10 +11,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// EngagementTrackingCreate records an Engagement tracking consent the customer collected, as
-// imported (ADR 0120). A refusal applies from anyone; nothing here lifts one (ADR 0121).
-func (h *Handlers) EngagementTrackingCreate(ctx context.Context, req *externalapi.RecordEngagementTrackingInput, _ externalapi.EngagementTrackingCreateParams) (*externalapi.RecordedEngagementTrackingConsentHeaders, error) {
+// EngagementTrackingGrantsCreate records a grant of Engagement tracking the customer collected, as
+// imported (ADR 0120). A grant is refused over a standing refusal; nothing here lifts one (ADR 0121).
+func (h *Handlers) EngagementTrackingGrantsCreate(ctx context.Context, req *externalapi.RecordEngagementTrackingInput, _ externalapi.EngagementTrackingGrantsCreateParams) (*externalapi.RecordedEngagementTrackingConsentHeaders, error) {
+	return h.recordTracking(ctx, req, engagementtracking.Granted)
+}
+
+// EngagementTrackingRefusalsCreate records a refusal of Engagement tracking the customer collected,
+// as imported (ADR 0120). A refusal applies from anyone (ADR 0121).
+func (h *Handlers) EngagementTrackingRefusalsCreate(ctx context.Context, req *externalapi.RecordEngagementTrackingInput, _ externalapi.EngagementTrackingRefusalsCreateParams) (*externalapi.RecordedEngagementTrackingConsentHeaders, error) {
+	return h.recordTracking(ctx, req, engagementtracking.Denied)
+}
+
+func (h *Handlers) recordTracking(ctx context.Context, req *externalapi.RecordEngagementTrackingInput, state engagementtracking.State) (*externalapi.RecordedEngagementTrackingConsentHeaders, error) {
 	in := inputs.EngagementTracking(req)
+	in.State = state
 	in.Provenance = engagementtracking.Imported
 	recorded, err := h.Tracking.Record(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
@@ -35,7 +46,7 @@ func (h *Handlers) EngagementTrackingList(ctx context.Context, params externalap
 
 // EngagementTrackingGet reads a recorded Engagement tracking consent by its id.
 func (h *Handlers) EngagementTrackingGet(ctx context.Context, params externalapi.EngagementTrackingGetParams) (*externalapi.EngagementTrackingConsentResource, error) {
-	row, err := h.Tracking.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	row, err := h.Tracking.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.EngagementTrackingConsentId))
 	if err != nil {
 		return nil, err
 	}

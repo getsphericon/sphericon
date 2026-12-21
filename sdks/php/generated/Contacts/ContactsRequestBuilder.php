@@ -9,9 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Contacts\Batch\BatchRequestBuilder;
-use Sphericon\Generated\Contacts\Erasures\ErasuresRequestBuilder;
-use Sphericon\Generated\Contacts\Exports\ExportsRequestBuilder;
-use Sphericon\Generated\Contacts\Item\ContactItemRequestBuilder;
+use Sphericon\Generated\Contacts\Item\WithContactItemRequestBuilder;
 use Sphericon\Generated\Models\ContactList;
 use Sphericon\Generated\Models\ContactResource;
 use Sphericon\Generated\Models\CreateContactInput;
@@ -30,28 +28,14 @@ class ContactsRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The erasures property
-    */
-    public function erasures(): ErasuresRequestBuilder {
-        return new ErasuresRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The exports property
-    */
-    public function exports(): ExportsRequestBuilder {
-        return new ExportsRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
      * Gets an item from the Sphericon/Generated.contacts.item collection
      * @param string $contactId Unique identifier
-     * @return ContactItemRequestBuilder
+     * @return WithContactItemRequestBuilder
     */
-    public function byContactId(string $contactId): ContactItemRequestBuilder {
+    public function byContactId(string $contactId): WithContactItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['contact%2Did'] = $contactId;
-        return new ContactItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['contactId'] = $contactId;
+        return new WithContactItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

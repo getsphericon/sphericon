@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Connections
     {
         /// <summary>Gets an item from the Sphericon.Generated.connections.item collection</summary>
         /// <param name="position">The Connection ID.</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Connections.Item.ConnectionsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Connections.Item.ConnectionsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Connections.Item.WithConnectionItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Connections.Item.WithConnectionItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Connections.Item.ConnectionsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("connectionId", position);
+                return new global::Sphericon.Generated.Connections.Item.WithConnectionItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

@@ -94,7 +94,7 @@ func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 	starter := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
 
-	read := call(t, s, "templates_get", map[string]any{"id": testhelper.ID(starter.ID)})
+	read := call(t, s, "templates_get", map[string]any{"templateId": testhelper.ID(starter.ID)})
 	require.False(t, read.IsError, read.Text)
 	got := decode(t, read.Text)
 	// Message content reaches an agent wrapped (ADR 0132): it writes back the value inside.
@@ -148,7 +148,7 @@ func TestMCPInvalidAndHostileDocumentsAreRefusedAndStoreNothing(t *testing.T) {
 	assert.Contains(t, res.Text, "/doc/0/props/level")
 	assert.Contains(t, res.Text, "/doc/1/type")
 
-	res = call(t, s, "broadcasts_create", map[string]any{"body": map[string]any{"channel": "email", "name": "Hostile", "content": map[string]any{"channel": "email", "doc": hostile}}})
+	res = call(t, s, "email_broadcasts_create", map[string]any{"name": "Hostile", "content": map[string]any{"channel": "email", "doc": hostile}})
 	require.True(t, res.IsError)
 	assert.Contains(t, res.Text, "400")
 	assert.Contains(t, res.Text, "/content/doc/0/content/0/href")

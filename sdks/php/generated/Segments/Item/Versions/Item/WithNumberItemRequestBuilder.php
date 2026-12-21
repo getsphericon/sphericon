@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SegmentVersionResource;
 
 /**
- * Builds and executes requests for operations under /segments/{-id}/versions/{number}
+ * Builds and executes requests for operations under /segments/{segmentId}/versions/{number}
 */
 class WithNumberItemRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class WithNumberItemRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/segments/{%2Did}/versions/{number}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/segments/{segmentId}/versions/{number}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

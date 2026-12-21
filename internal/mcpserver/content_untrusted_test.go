@@ -49,7 +49,7 @@ func TestMCPWrapsATemplatesContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead))
 
-	res := call(t, s, "templates_get", map[string]any{"id": testhelper.ID(fixtures.TemplateAuthoredID)})
+	res := call(t, s, "templates_get", map[string]any{"templateId": testhelper.ID(fixtures.TemplateAuthoredID)})
 
 	require.False(t, res.IsError, res.Text)
 	tpl := decode(t, res.Text)
@@ -70,7 +70,7 @@ func TestMCPWrapsAnEmailBroadcastsContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsRead))
 
-	res := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastAuthoredID)})
+	res := call(t, s, "email_broadcasts_get", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastAuthoredID)})
 
 	require.False(t, res.IsError, res.Text)
 	content := object(t, decode(t, res.Text), "content")
@@ -93,7 +93,7 @@ func TestMCPWrapsATelegramBroadcastsContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
 
-	res := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastLacunaTelegramRichID)})
+	res := call(t, s, "telegram_broadcasts_get", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastLacunaTelegramRichID)})
 
 	require.False(t, res.IsError, res.Text)
 	content := object(t, decode(t, res.Text), "content")
@@ -110,7 +110,7 @@ func TestMCPWrapsAnSMSBroadcastsText(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsRead))
 
-	res := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastSmsDraftID)})
+	res := call(t, s, "sms_broadcasts_get", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastSmsDraftID)})
 
 	require.False(t, res.IsError, res.Text)
 	content := object(t, decode(t, res.Text), "content")
@@ -165,7 +165,7 @@ func TestMCPWrapsTheExcerptAnHTTPStepKeptOfAFailure(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
 
 	res := call(t, s, "enrollments_get", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationNotifySlackID), "enrollmentId": testhelper.ID(fixtures.AutomationRunHTTPFailedID),
+		"enrollmentId": testhelper.ID(fixtures.AutomationRunHTTPFailedID),
 	})
 
 	require.False(t, res.IsError, res.Text)
@@ -202,11 +202,11 @@ func TestATemplateReadsBackAsStoredOutsideMCP(t *testing.T) {
 	const subject = fixtures.TemplateWelcomeSubject
 	const text = "Welcome!"
 
-	inApp, err := site.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: id})
+	inApp, err := site.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, TemplateId: id})
 	require.NoError(t, err)
-	overAPI, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TemplateWelcomeID)})
+	overAPI, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateId: testhelper.EID[externalapi.EntityId](fixtures.TemplateWelcomeID)})
 	require.NoError(t, err)
-	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead)), "templates_get", map[string]any{"id": testhelper.ID(fixtures.TemplateWelcomeID)})
+	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead)), "templates_get", map[string]any{"templateId": testhelper.ID(fixtures.TemplateWelcomeID)})
 	require.False(t, res.IsError, res.Text)
 	byAgent := decode(t, res.Text)
 

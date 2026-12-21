@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/unschedule
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/unschedule
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class UnscheduleRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class UnscheduleRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public UnscheduleRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/unschedule", pathParameters);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/unschedule", pathParameters);
     }
     /**
      * Instantiates a new {@link UnscheduleRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class UnscheduleRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public UnscheduleRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/unschedule", rawUrl);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/unschedule", rawUrl);
     }
     /**
      * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment&apos;s version: scheduling again pins the segment&apos;s latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.

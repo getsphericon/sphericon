@@ -10,14 +10,14 @@ import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
-  siteAuthSignUpMutation,
-  siteLegalDocumentsSignupItemsOptions,
+  siteAuthSignUpsCreateMutation,
+  siteLegalDocumentsSignUpItemsListOptions,
 } from '../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteSignUpInput } from '../generated/site/zod.gen.ts'
 import { useBotCheck } from '../hooks/useBotCheck.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { useVerificationMailWait } from '../hooks/useVerificationMailWait.ts'
-import { Route as loginRoute } from '../routes/login.tsx'
+import { Route as loginRoute } from '../routes/sign-in.tsx'
 import { blankAnswers } from '../utils/signupItems.ts'
 import { AnchorLink } from './RouterLink.tsx'
 import { SignupItemFields } from './SignupItemFields.tsx'
@@ -42,7 +42,7 @@ export interface SignUpFormProps {
 
 export function SignUpForm({ email, verificationRequired, onSignedUp, joinLink }: SignUpFormProps) {
   const { t } = useTranslation()
-  const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
+  const { items } = useSuspenseQuery(siteLegalDocumentsSignUpItemsListOptions()).data
   // The confirmation must repeat the password. It is checked with the form, so a change of the
   // password checks it again and leaves the password's own error; while another field is invalid
   // too.
@@ -70,7 +70,7 @@ export function SignUpForm({ email, verificationRequired, onSignedUp, joinLink }
   const wait = useVerificationMailWait(address)
   const botCheck = useBotCheck('sign_up')
   const mutation = useResourceMutation({
-    mutation: siteAuthSignUpMutation(),
+    mutation: siteAuthSignUpsCreateMutation(),
     errorTitle: t(($) => $.signUp.errorTitle),
     form,
     onDone: async ({ nextRequestAt }, variables) => {

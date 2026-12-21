@@ -13,16 +13,16 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteAuthSigninPendingDeclineMutation,
-  siteAuthSigninPendingOptions,
-  siteAuthSigninPendingSubmitMutation,
-  siteLegalDocumentsSignupItemsOptions,
+  siteAuthPendingSignUpDeclineMutation,
+  siteAuthPendingSignUpGetOptions,
+  siteAuthPendingSignUpAcceptMutation,
+  siteLegalDocumentsSignUpItemsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SitePendingSignup } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
-import { Route as signinPendingRoute } from '../../routes/signin-pending.tsx'
+import { Route as signinPendingRoute } from '../../routes/sign-up/pending.tsx'
 import { isInvalidReferenceError } from '../../utils/apiErrors.ts'
 import { blankAnswers } from '../../utils/signupItems.ts'
 
@@ -57,11 +57,11 @@ export function SigninPendingPage() {
   const { t } = useTranslation()
   const { token = '' } = signinPendingRoute.useSearch()
   const pendingQuery = useQuery({
-    ...siteAuthSigninPendingOptions({ query: { token } }),
+    ...siteAuthPendingSignUpGetOptions({ query: { reference: token } }),
     retry: false,
   })
   // The Sign-up items do not depend on the pending sign-up: they start with it.
-  usePrefetchQuery(siteLegalDocumentsSignupItemsOptions())
+  usePrefetchQuery(siteLegalDocumentsSignUpItemsListOptions())
 
   if (isGone(pendingQuery.error)) {
     return <Gone />
@@ -90,7 +90,7 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { token = '', redirect } = signinPendingRoute.useSearch()
-  const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
+  const { items } = useSuspenseQuery(siteLegalDocumentsSignUpItemsListOptions()).data
   const form = useAppForm({
     defaultValues: { signupItems: blankAnswers(items) },
     validators: {
@@ -100,7 +100,7 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
   })
 
   const submitMutation = useResourceMutation({
-    mutation: siteAuthSigninPendingSubmitMutation(),
+    mutation: siteAuthPendingSignUpAcceptMutation(),
     errorTitle: t(($) => $.signinPending.errorTitle),
     // An expired sign-up says so on the page; a refused box shows under it.
     handleError: isGone,
@@ -112,7 +112,7 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
     await submitMutation.mutateAsync({ body: { token, signupItems } })
   }
   const declineMutation = useMutation({
-    ...siteAuthSigninPendingDeclineMutation(),
+    ...siteAuthPendingSignUpDeclineMutation(),
     onSuccess: async () => navigate({ to: signUpRoute.to }),
   })
 

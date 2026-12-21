@@ -70,7 +70,7 @@ func (r *contentHoldRun) ids() (workspaceID, broadcastID siteapi.EntityId) {
 func (r *contentHoldRun) read() *siteapi.SiteSmsBroadcastResource {
 	r.t.Helper()
 	ws, id := r.ids()
-	got, err := r.owner.SiteSmsBroadcastsGet(r.t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: ws, ID: id})
+	got, err := r.owner.SiteSmsBroadcastsGet(r.t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: ws, BroadcastId: id})
 	require.NoError(r.t, err)
 	return got
 }
@@ -138,7 +138,7 @@ func TestTenOfTwoHundredAreHeldAndContinueWakesOnlyPendingRecipients(t *testing.
 	assert.Equal(t, siteapi.AttentionContentRefusals{Refused: 10, Sent: 200, Left: 2}, item.ContentRefusals.Value)
 	assert.Equal(t, got.ContentHeldAt.Value, item.Since.Value)
 
-	params := siteapi.SiteBroadcastsContinueParams{WorkspaceId: ws, ID: id}
+	params := siteapi.SiteBroadcastsContinueParams{WorkspaceId: ws, BroadcastId: id}
 	// test writes: a stale Continue must leave the Broadcast held.
 	_, err = r.owner.SiteBroadcastsContinue(t.Context(), &siteapi.RevisionInput{Revision: got.Revision - 1}, params)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
@@ -177,12 +177,12 @@ func TestTheExternalAPIReadsTheContentHoldAndCancelsItsBroadcast(t *testing.T) {
 	token := r.env.ScopedBearerFor(t, fixtures.SmsContentHoldID, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	client := r.env.ExternalWithToken(t, token)
 	id := testhelper.EID[externalapi.EntityId](fixtures.BroadcastSmsContentHoldExactShareID)
-	reported, err := client.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: id})
+	reported, err := client.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: id})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.HoldReasonContentRefused, reported.HoldReason.Value)
 
 	// test writes: Cancel ends the held Broadcast and leaves its pending Recipients unsent.
-	cancelled, err := client.BroadcastsCancel(t.Context(), externalapi.BroadcastsCancelParams{ID: id})
+	cancelled, err := client.BroadcastsCancel(t.Context(), externalapi.BroadcastsCancelParams{BroadcastId: id})
 	require.NoError(t, err)
 	assert.EqualValues(t, 2, cancelled.Response.Unsent.Value)
 	r.report(11, "30007")
@@ -227,7 +227,7 @@ func TestConcurrentTwilioReportsCanTogetherTriggerTheContentHold(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.SmsContentHoldOwnerLenaEmail)
 	got, err := owner.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SmsContentHoldID),
-		ID:          testhelper.EID[siteapi.EntityId](id),
+		BroadcastId: testhelper.EID[siteapi.EntityId](id),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.HoldReasonContentRefused, got.HoldReason.Value)

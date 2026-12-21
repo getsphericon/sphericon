@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /segments/{-id}/versions/{number}
+ * Builds and executes requests for operations under /segments/{segmentId}/versions/{number}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithNumberItemRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class WithNumberItemRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public WithNumberItemRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments/{%2Did}/versions/{number}", pathParameters);
+        super(requestAdapter, "{+baseurl}/segments/{segmentId}/versions/{number}", pathParameters);
     }
     /**
      * Instantiates a new {@link WithNumberItemRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class WithNumberItemRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public WithNumberItemRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments/{%2Did}/versions/{number}", rawUrl);
+        super(requestAdapter, "{+baseurl}/segments/{segmentId}/versions/{number}", rawUrl);
     }
     /**
      * Read one version of a segment by its number. A version of another workspace&apos;s segment is not found. Needs the segments:read scope.

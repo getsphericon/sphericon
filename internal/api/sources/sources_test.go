@@ -207,7 +207,7 @@ func TestARevokedKeyAnswers401(t *testing.T) {
 	env := setup(t)
 	sources := testhelper.Module[*eventsources.Module](env)
 	// test writes: revoking the key is the operation whose 401 the test asserts
-	err := sources.RevokeKey(t.Context(), env.DB.Scoped(fixtures.StarkID), eventsources.Platform("segment"), fixtures.EventSourceStarkSegmentDefaultID)
+	err := sources.RevokeKey(t.Context(), env.DB.Scoped(fixtures.StarkID), fixtures.EventSourceStarkSegmentDefaultID)
 	require.NoError(t, err)
 
 	rec := deliverSegment(t, env, "track_server")

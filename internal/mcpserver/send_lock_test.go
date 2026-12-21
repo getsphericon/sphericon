@@ -120,7 +120,7 @@ func TestACustomFieldChangedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t
 			write := halcyonWriter(t, env, c.scopes)
 
 			write("contacts_update", map[string]any{
-				"id": testhelper.ID(fixtures.ContactHalcyonIdaID), "ifMatch": testhelper.ETag(1), "customFields": map[string]any{"mood": "sunny"},
+				"contactId": testhelper.ID(fixtures.ContactHalcyonIdaID), "ifMatch": testhelper.ETag(1), "customFields": map[string]any{"mood": "sunny"},
 			})
 			reactTo(t, env)
 			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnFieldChangedID, c.allowed)
@@ -279,7 +279,7 @@ func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendSatisfiesNoWaitFor
 			clock.Advance(2 * time.Hour)
 			// test writes: the Step run is the transition the test checks against the send lock
 			require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, halcyon, run.ID, wait.ID))
-			stepped, err := testhelper.Module[*automations.Module](env).Enrollment(ctx, halcyon, automationID, run.ID)
+			stepped, err := testhelper.Module[*automations.Module](env).Enrollment(ctx, halcyon, run.ID)
 			require.NoError(t, err)
 			ofTheWait, ok := lo.Find(stepped.Edges.StepRecords, func(r *ent.AutomationStepRecord) bool { return r.StepID == wait.ID })
 			require.True(t, ok)

@@ -10,7 +10,7 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
-func encodeAuthTokensBootstrapRequest(
+func encodeAuthInitialTokensCreateRequest(
 	req *CreateApiTokenInput,
 	r *http.Request,
 ) error {
@@ -66,7 +66,7 @@ func encodeAutomationsCreateRequest(
 	return nil
 }
 
-func encodeAutomationsDryRunHttpStepRequest(
+func encodeAutomationsPreviewHttpStepRequest(
 	req *DryRunHttpStepInput,
 	r *http.Request,
 ) error {
@@ -85,20 +85,6 @@ func encodeAutomationsUpdateRequest(
 	r *http.Request,
 ) error {
 	const contentType = "application/merge-patch+json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeBroadcastsCreateRequest(
-	req *CreateBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)
@@ -136,34 +122,6 @@ func encodeBroadcastsSetSegmentRequest(
 	return nil
 }
 
-func encodeBroadcastsTestSendRequest(
-	req *TestSendBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeBroadcastsUpdateRequest(
-	req *UpdateBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/merge-patch+json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeConfirmationsCreateRequest(
 	req *CreateConfirmationInput,
 	r *http.Request,
@@ -192,7 +150,7 @@ func encodeConnectionsCreateRequest(
 	return nil
 }
 
-func encodeConnectionsPreviewCustomerImportRequest(
+func encodeConnectionsCreateCustomerImportPreviewRequest(
 	req *CustomerImportPageInput,
 	r *http.Request,
 ) error {
@@ -234,53 +192,11 @@ func encodeConnectionsSenderOptionsRequest(
 	return nil
 }
 
-func encodeConnectionsSetCustomerImportRequest(
-	req *SetCustomerImportInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeConnectionsSetOrderSubscriptionRequest(
-	req *SetOrderSubscriptionInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeConnectionsSetPauseRequest(
-	req *SetConnectionPauseInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeConnectionsUpdateRequest(
 	req *UpdateConnectionInput,
 	r *http.Request,
 ) error {
-	const contentType = "application/json"
+	const contentType = "application/merge-patch+json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)
@@ -290,25 +206,11 @@ func encodeConnectionsUpdateRequest(
 	return nil
 }
 
-func encodeContactErasuresCreateRequest(
-	req *ContactErasureInput,
+func encodeConnectionsUpdateCustomerImportRequest(
+	req *SetCustomerImportInput,
 	r *http.Request,
 ) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeContactExportsCreateRequest(
-	req *ContactExportInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
+	const contentType = "application/merge-patch+json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)
@@ -374,11 +276,53 @@ func encodeCustomFieldsUpdateRequest(
 	return nil
 }
 
-func encodeDestinationsLookupRequest(
+func encodeDestinationLookupsCreateRequest(
 	req *LookupDestinationInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeEmailBroadcastsCreateRequest(
+	req *CreateEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeEmailBroadcastsTestSendRequest(
+	req *TestSendEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeEmailBroadcastsUpdateRequest(
+	req *UpdateEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)
@@ -416,7 +360,21 @@ func encodeEmailsSendRequest(
 	return nil
 }
 
-func encodeEngagementTrackingCreateRequest(
+func encodeEngagementTrackingGrantsCreateRequest(
+	req *RecordEngagementTrackingInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeEngagementTrackingRefusalsCreateRequest(
 	req *RecordEngagementTrackingInput,
 	r *http.Request,
 ) error {
@@ -486,6 +444,34 @@ func encodePreferenceLinksCreateRequest(
 	return nil
 }
 
+func encodePrivacyDataExportsCreateRequest(
+	req *PrivacyRequestInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodePrivacyErasuresCreateRequest(
+	req *PrivacyRequestInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeRulesCreateRequest(
 	req *CreateRuleInput,
 	r *http.Request,
@@ -500,7 +486,7 @@ func encodeRulesCreateRequest(
 	return nil
 }
 
-func encodeRulesDryRunRequest(
+func encodeRulesPreviewFiringRequest(
 	req *DryRunRuleInput,
 	r *http.Request,
 ) error {
@@ -598,6 +584,48 @@ func encodeSendingDomainsUpdateRequest(
 	return nil
 }
 
+func encodeSmsBroadcastsCreateRequest(
+	req *CreateSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSmsBroadcastsTestSendRequest(
+	req *TestSendSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSmsBroadcastsUpdateRequest(
+	req *UpdateSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSuppressionsCreateRequest(
 	req *CreateSuppressionInput,
 	r *http.Request,
@@ -617,6 +645,34 @@ func encodeTagsApplyRequest(
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeTelegramBroadcastsCreateRequest(
+	req *CreateTelegramBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeTelegramBroadcastsUpdateRequest(
+	req *UpdateTelegramBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)
@@ -710,7 +766,7 @@ func encodeTrackingDomainsCreateRequest(
 	return nil
 }
 
-func encodeUnsubscribesCreateRequest(
+func encodeUnsubscribeLiftsCreateRequest(
 	req *CreateUnsubscribeInput,
 	r *http.Request,
 ) error {
@@ -724,7 +780,7 @@ func encodeUnsubscribesCreateRequest(
 	return nil
 }
 
-func encodeUnsubscribesLiftRequest(
+func encodeUnsubscribesCreateRequest(
 	req *CreateUnsubscribeInput,
 	r *http.Request,
 ) error {

@@ -14,7 +14,7 @@ namespace Sphericon;
 @parentResource(SiteWorkspaceResource)
 model SiteAgentConnectionResource {
   /** Unique identifier */
-  @key
+  @key("agentConnectionId")
   id: EntityId;
 
   /** The application's name, as it registered itself (untrusted: show as text) */

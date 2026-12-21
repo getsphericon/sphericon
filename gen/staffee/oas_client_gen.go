@@ -33,13 +33,13 @@ type Invoker interface {
 	//
 	// The Sign-up survey answers, counted per question. Read only.
 	//
-	// GET /signup-survey
+	// GET /sign-up-survey
 	StaffSignupSurveyCounts(ctx context.Context) (*StaffSignupSurveyCounts, error)
 	// StaffSignupSurveyGet invokes StaffSignupSurvey_get operation.
 	//
 	// One User's answers. 404 when the User is unknown or has not answered the survey.
 	//
-	// GET /signup-survey/users/{userId}
+	// GET /sign-up-survey/users/{userId}
 	StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (*StaffSignupSurveyResponseResource, error)
 	// StaffWorkspaceAuditList invokes StaffWorkspaceAudit_list operation.
 	//
@@ -52,7 +52,7 @@ type Invoker interface {
 	//
 	// Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
 	//
-	// DELETE /workspaces/{workspaceId}/holds/{key}
+	// DELETE /workspaces/{workspaceId}/holds/{holdKey}
 	StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesClearSendCap invokes StaffWorkspaces_clearSendCap operation.
 	//
@@ -85,7 +85,7 @@ type Invoker interface {
 	//
 	// Set or renew a hold under a Workspace key owned by the signed-in Staff member.
 	//
-	// PUT /workspaces/{workspaceId}/holds/{key}
+	// PUT /workspaces/{workspaceId}/holds/{holdKey}
 	StaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesSetSendCap invokes StaffWorkspaces_setSendCap operation.
 	//
@@ -162,7 +162,7 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 //
 // The Sign-up survey answers, counted per question. Read only.
 //
-// GET /signup-survey
+// GET /sign-up-survey
 func (c *Client) StaffSignupSurveyCounts(ctx context.Context) (*StaffSignupSurveyCounts, error) {
 	res, err := c.sendStaffSignupSurveyCounts(ctx)
 	return res, err
@@ -172,7 +172,7 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupSurvey_counts"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/signup-survey"),
+		semconv.URLTemplateKey.String("/sign-up-survey"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -206,7 +206,7 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/signup-survey"
+	pathParts[0] = "/sign-up-survey"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -275,7 +275,7 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 //
 // One User's answers. 404 when the User is unknown or has not answered the survey.
 //
-// GET /signup-survey/users/{userId}
+// GET /sign-up-survey/users/{userId}
 func (c *Client) StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (*StaffSignupSurveyResponseResource, error) {
 	res, err := c.sendStaffSignupSurveyGet(ctx, params)
 	return res, err
@@ -285,7 +285,7 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupSurvey_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/signup-survey/users/{userId}"),
+		semconv.URLTemplateKey.String("/sign-up-survey/users/{userId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -319,7 +319,7 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [2]string
-	pathParts[0] = "/signup-survey/users/"
+	pathParts[0] = "/sign-up-survey/users/"
 	{
 		// Encode "userId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -600,7 +600,7 @@ func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWo
 //
 // Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
 //
-// DELETE /workspaces/{workspaceId}/holds/{key}
+// DELETE /workspaces/{workspaceId}/holds/{holdKey}
 func (c *Client) StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (*StaffWorkspaceChange, error) {
 	res, err := c.sendStaffWorkspacesClearHold(ctx, params)
 	return res, err
@@ -610,7 +610,7 @@ func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffW
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_clearHold"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{key}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{holdKey}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -668,14 +668,14 @@ func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffW
 	}
 	pathParts[2] = "/holds/"
 	{
-		// Encode "key" parameter.
+		// Encode "holdKey" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "key",
+			Param:   "holdKey",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Key))
+			return e.EncodeValue(conv.StringToString(params.HoldKey))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1354,7 +1354,7 @@ func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorksp
 //
 // Set or renew a hold under a Workspace key owned by the signed-in Staff member.
 //
-// PUT /workspaces/{workspaceId}/holds/{key}
+// PUT /workspaces/{workspaceId}/holds/{holdKey}
 func (c *Client) StaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams) (*StaffWorkspaceChange, error) {
 	res, err := c.sendStaffWorkspacesSetHold(ctx, request, params)
 	return res, err
@@ -1364,7 +1364,7 @@ func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldIn
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_setHold"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{key}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{holdKey}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -1422,14 +1422,14 @@ func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldIn
 	}
 	pathParts[2] = "/holds/"
 	{
-		// Encode "key" parameter.
+		// Encode "holdKey" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "key",
+			Param:   "holdKey",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Key))
+			return e.EncodeValue(conv.StringToString(params.HoldKey))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}

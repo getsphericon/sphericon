@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
-func (h *Handlers) SiteSegmentErasureOperationsGet(ctx context.Context, params siteapi.SiteSegmentErasureOperationsGetParams) (*siteapi.SiteSegmentErasure, error) {
+func (h *Handlers) SiteSegmentErasurePreviewsGet(ctx context.Context, params siteapi.SiteSegmentErasurePreviewsGetParams) (*siteapi.SiteSegmentErasure, error) {
 	view, err := h.Erasure.SegmentErasureStatus(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentId))
 	if err != nil {
 		return nil, err
@@ -17,7 +17,7 @@ func (h *Handlers) SiteSegmentErasureOperationsGet(ctx context.Context, params s
 	return new(mapper.SegmentErasureToResource(view)), nil
 }
 
-func (h *Handlers) SiteSegmentErasureOperationsStart(ctx context.Context, req *siteapi.SiteStartSegmentErasureInput, params siteapi.SiteSegmentErasureOperationsStartParams) (*siteapi.SiteSegmentErasure, error) {
+func (h *Handlers) SiteSegmentErasuresStart(ctx context.Context, req *siteapi.SiteStartSegmentErasureInput, params siteapi.SiteSegmentErasuresStartParams) (*siteapi.SiteSegmentErasure, error) {
 	member := callerMembership(ctx)
 	view, err := h.Erasure.StartSegmentErasure(ctx, workspaceScope(ctx), contacterasure.SegmentErasureConfirmation{
 		SegmentID: resources.EntityKey(params.SegmentId), Count: int(req.ConfirmedCount),
@@ -29,8 +29,16 @@ func (h *Handlers) SiteSegmentErasureOperationsStart(ctx context.Context, req *s
 	return new(mapper.SegmentErasureToResource(view)), nil
 }
 
-func (h *Handlers) SiteSegmentErasureOperationsStop(ctx context.Context, params siteapi.SiteSegmentErasureOperationsStopParams) (*siteapi.SiteSegmentErasureJob, error) {
-	job, err := h.Erasure.StopSegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentId), resources.EntityKey(params.ErasureId))
+func (h *Handlers) SiteSegmentErasureJobsGet(ctx context.Context, params siteapi.SiteSegmentErasureJobsGetParams) (*siteapi.SiteSegmentErasureJob, error) {
+	job, err := h.Erasure.SegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureId))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.SegmentErasureJobToResource(job)), nil
+}
+
+func (h *Handlers) SiteSegmentErasureJobsStop(ctx context.Context, params siteapi.SiteSegmentErasureJobsStopParams) (*siteapi.SiteSegmentErasureJob, error) {
+	job, err := h.Erasure.StopSegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureId))
 	if err != nil {
 		return nil, err
 	}

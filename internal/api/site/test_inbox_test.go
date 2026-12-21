@@ -55,7 +55,7 @@ func makeDefault(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, id
 	// test writes: the choice of the default Integration is the routing the callers assert: a send goes to the Test inbox or to the Integration chosen
 	_, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		IsDefault: siteapi.NewOptBool(true),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: idStr(id)})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: idStr(id)})
 	require.NoError(t, err)
 }
 
@@ -150,7 +150,7 @@ func TestSiteTestInboxIsCreatedWithoutCredentialsAndIsNotTheDefault(t *testing.T
 		Where(integration.WorkspaceID(fixtures.AcmeID), integration.ChannelEQ(channels.Email), integration.IsDefault(true)).IDsX(t.Context())
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, defaults, "the existing default is untouched")
 	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
-	reread, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	reread, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: created.ID})
 	require.NoError(t, err)
 	limit := reread.ProviderLimit.PerDay
 	assert.Equal(t, int32(200), limit.Limit.Value, "it reports its own ceiling")
@@ -303,7 +303,7 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexPinnedInboxID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: idStr(fixtures.BroadcastGlobexPinnedInboxID),
 	})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
@@ -314,7 +314,7 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 	readerCapture, found := lo.Find(captures, func(m *ent.CapturedMessage) bool { return m.Recipient == fixtures.ContactGlobexReaderEmail })
 	require.True(t, found)
 	captured, err := jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(readerCapture.ID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), CapturedMessageId: idStr(readerCapture.ID),
 	})
 	require.NoError(t, err)
 	assert.Regexp(t, "(?s)unsubscribe or change your preferences</a>.*100 Market Street.*<br>.*Springfield.*IL.*62701.*<br>.*United States", captured.HTML)
@@ -333,10 +333,10 @@ func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCapture
 	id := idStr(fixtures.BroadcastGlobexPinnedSmtpID)
 
 	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id)))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: id,
 	})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	review, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id})
+	review, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: id})
 
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/fromEmail", "the refusal is placed on the From")
 	require.NoError(t, reviewErr, "the review lists the refusal, it does not answer it")
@@ -356,9 +356,9 @@ func TestABroadcastThroughTheTestInboxIsNotRefusedForItsFrom(t *testing.T) {
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	id := idStr(fixtures.BroadcastGlobexPinnedInboxID)
 
-	_, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id})
+	_, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: id})
 	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id)))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: id,
 	})
 
 	require.NoError(t, reviewErr)
@@ -394,7 +394,7 @@ func TestDisablingTheTestInboxStopsCapturingAndKeepsWhatWasCaptured(t *testing.T
 
 	_, err := jane.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Enabled: siteapi.NewOptBool(false),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InboxFirstID), ID: idStr(fixtures.IntegrationInboxFirstInboxID)})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InboxFirstID), IntegrationId: idStr(fixtures.IntegrationInboxFirstInboxID)})
 	require.NoError(t, err)
 	_, err = sendInboxFirstTransactional(t, env, "grace@example.com")
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "without the Test inbox the send goes to the default, which refuses it")
@@ -402,7 +402,7 @@ func TestDisablingTheTestInboxStopsCapturingAndKeepsWhatWasCaptured(t *testing.T
 	captured := newInboxFirstCaptures(t, env, kept.ID)
 	assert.Empty(t, captured, "nothing is captured once the Test inbox is disabled")
 	_, err = jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InboxFirstID), ID: idStr(kept.ID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InboxFirstID), CapturedMessageId: idStr(kept.ID),
 	})
 	require.NoError(t, err, "what was captured stays readable")
 }
@@ -416,7 +416,7 @@ func TestAMarketingEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t *te
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.KantoID)
 
 	_, err := kenji.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastKantoInboxID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: workspace, ID: idStr(fixtures.BroadcastKantoInboxID),
+		WorkspaceId: workspace, BroadcastId: idStr(fixtures.BroadcastKantoInboxID),
 	})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
@@ -424,7 +424,7 @@ func TestAMarketingEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t *te
 	captures := newCapturesIn(t, env, fixtures.KantoID)
 	reader, found := lo.Find(captures, func(m *ent.CapturedMessage) bool { return m.Recipient == fixtures.ContactKantoReaderEmail })
 	require.True(t, found)
-	captured, err := kenji.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, ID: idStr(reader.ID)})
+	captured, err := kenji.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, CapturedMessageId: idStr(reader.ID)})
 	require.NoError(t, err)
 	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML) //nolint:gosmopolitan // the test asserts the native-script layout
 	assert.NotContains(t, captured.HTML, "Japan")
@@ -445,7 +445,7 @@ func TestAConfirmationEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t 
 
 	captures := newCapturesIn(t, env, fixtures.KantoID)
 	require.NotEmpty(t, captures)
-	captured, err := kenji.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, ID: idStr(captures[len(captures)-1].ID)})
+	captured, err := kenji.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, CapturedMessageId: idStr(captures[len(captures)-1].ID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CapturedMessageSurfaceConfirmation, captured.Surface)
 	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML) //nolint:gosmopolitan // the test asserts the native-script layout
@@ -465,7 +465,7 @@ func TestATransactionalSendInTheTestInboxCarriesNoFooterNoHeaderAndNoTag(t *test
 
 	captures := newCapturesIn(t, env, fixtures.KantoID)
 	require.NotEmpty(t, captures)
-	captured, err := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, ID: idStr(captures[0].ID)})
+	captured, err := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, CapturedMessageId: idStr(captures[0].ID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CapturedMessageSurfaceTransactional, captured.Surface)
 	assert.EqualValues(t, sent.ID, captured.OutboundMessageId.Value)

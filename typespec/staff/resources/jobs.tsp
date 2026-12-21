@@ -48,37 +48,37 @@ namespace StaffJobs {
   op list(...CursorQuery, @query state?: string): StaffJobList | Problem;
 
   @get
-  @route("/jobs/{id}")
+  @route("/jobs/{jobId}")
   @requiresStaffPermissions(#[StaffPermission.jobsRead])
-  op get(@path id: EntityId): StaffJob | Problem;
+  op get(@path jobId: EntityId): StaffJob | Problem;
 
   @post
-  @route("/jobs/{id}/retry")
+  @route("/jobs/{jobId}/retry")
   @requiresStaffPermissions(#[StaffPermission.jobsRetry])
-  op retry(@path id: EntityId): NoContentResponse | Problem;
+  op retry(@path jobId: EntityId): NoContentResponse | Problem;
 
   @post
-  @route("/jobs/{id}/cancel")
+  @route("/jobs/{jobId}/cancel")
   @requiresStaffPermissions(#[StaffPermission.jobsCancel])
-  op cancel(@path id: EntityId): NoContentResponse | Problem;
+  op cancel(@path jobId: EntityId): NoContentResponse | Problem;
 
   @delete
-  @route("/jobs/{id}")
+  @route("/jobs/{jobId}")
   @requiresStaffPermissions(#[StaffPermission.jobsDelete])
-  op delete(@path id: EntityId): NoContentResponse | Problem;
+  op delete(@path jobId: EntityId): NoContentResponse | Problem;
 
   @get
   @route("/queues")
   @requiresStaffPermissions(#[StaffPermission.jobsRead])
   op listQueues(): StaffJobQueueList | Problem;
 
-  @put
-  @route("/queues/{name}/pause")
+  @post
+  @route("/queues/{queueName}/pause")
   @requiresStaffPermissions(#[StaffPermission.queuesWrite])
-  op pauseQueue(@path name: string): NoContentResponse | Problem;
+  op pauseQueue(@path queueName: string): NoContentResponse | Problem;
 
-  @put
-  @route("/queues/{name}/resume")
+  @post
+  @route("/queues/{queueName}/resume")
   @requiresStaffPermissions(#[StaffPermission.queuesWrite])
-  op resumeQueue(@path name: string): NoContentResponse | Problem;
+  op resumeQueue(@path queueName: string): NoContentResponse | Problem;
 }

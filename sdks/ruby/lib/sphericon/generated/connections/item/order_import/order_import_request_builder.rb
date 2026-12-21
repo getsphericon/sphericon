@@ -2,20 +2,26 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
+require_relative "./run/run_request_builder"
 
 module Sphericon
   module Generated
     module Connections
       module Item
         module OrderImport
-          # Builds and executes requests for operations under #connections#{id}#order-import
+          # Builds and executes requests for operations under #connections#{connectionId}#order-import
           class OrderImportRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+            # The run property
+            def run
+              Sphericon::Generated::Connections::Item::OrderImport::Run::RunRequestBuilder.new(@path_parameters, @request_adapter)
+            end
+
             # Instantiates a new OrderImportRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/connections/{id}/order-import")
+              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/order-import")
             end
 
             # Read the saved progress of this store's historical order import.
@@ -23,16 +29,6 @@ module Sphericon
             # @return a Fiber of order_import_progress
             def get(request_configuration = nil)
               request_info = to_get_request_information(request_configuration)
-              error_mapping = {}
-              error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-              @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::OrderImportProgress.create_from_discriminator_value(pn) }, error_mapping)
-            end
-
-            # Import the next page of historical orders, resuming at the saved checkpoint.
-            # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-            # @return a Fiber of order_import_progress
-            def post(request_configuration = nil)
-              request_info = to_post_request_information(request_configuration)
               error_mapping = {}
               error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::OrderImportProgress.create_from_discriminator_value(pn) }, error_mapping)
@@ -50,22 +46,6 @@ module Sphericon
               request_info.url_template = @url_template
               request_info.path_parameters = @path_parameters
               request_info.http_method = :GET
-              request_info.headers.try_add("Accept", "application/json")
-              request_info
-            end
-
-            # Import the next page of historical orders, resuming at the saved checkpoint.
-            # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-            # @return a request_information
-            def to_post_request_information(request_configuration = nil)
-              request_info = MicrosoftKiotaAbstractions::RequestInformation.new
-              unless request_configuration.nil?
-                request_info.add_headers_from_raw_object(request_configuration.headers)
-                request_info.add_request_options(request_configuration.options)
-              end
-              request_info.url_template = @url_template
-              request_info.path_parameters = @path_parameters
-              request_info.http_method = :POST
               request_info.headers.try_add("Accept", "application/json")
               request_info
             end

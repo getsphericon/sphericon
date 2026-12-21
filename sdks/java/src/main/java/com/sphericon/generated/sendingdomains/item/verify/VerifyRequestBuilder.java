@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /sending-domains/{id}/verify
+ * Builds and executes requests for operations under /sending-domains/{sendingDomainId}/verify
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class VerifyRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class VerifyRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public VerifyRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/sending-domains/{id}/verify", pathParameters);
+        super(requestAdapter, "{+baseurl}/sending-domains/{sendingDomainId}/verify", pathParameters);
     }
     /**
      * Instantiates a new {@link VerifyRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class VerifyRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public VerifyRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/sending-domains/{id}/verify", rawUrl);
+        super(requestAdapter, "{+baseurl}/sending-domains/{sendingDomainId}/verify", rawUrl);
     }
     /**
      * Run a live DNS check now and answer once it is done: the domain as the check left it (`verified`, `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked again (404).

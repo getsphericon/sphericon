@@ -33,14 +33,14 @@ export function useContactActions(workspaceId: string, onErased?: () => Promise<
     canErase: can(workspace, 'contacts:erase'),
     exporting: exportMutation.isPending,
     // The File for a DownloadTrigger: the trigger sits in a menu, which unmounts on click.
-    exportFile: async (contactId: string) => exportMutation.mutateAsync({ id: contactId }),
+    exportFile: async (contactId: string) => exportMutation.mutateAsync({ contactId }),
     // `name` is what the confirmation calls the Contact, since a list row is not the page of it.
     erase: (contactId: string, name: string) =>
       confirm({
         title: t(($) => $.contacts.eraseConfirmTitle, { name }),
         description: t(($) => $.contacts.eraseConfirmDescription),
         confirmLabel: t(($) => $.contacts.erase),
-        onConfirm: () => eraseMutation.mutate({ path: { workspaceId, id: contactId } }),
+        onConfirm: () => eraseMutation.mutate({ path: { workspaceId, contactId } }),
       }),
   }
 }

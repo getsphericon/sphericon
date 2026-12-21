@@ -13,7 +13,7 @@ namespace Sphericon;
 @example(automationExample)
 model AutomationResource {
   /** Unique identifier */
-  @key
+  @key("automationId")
   id: EntityId;
 
   /** Automation name */
@@ -139,14 +139,13 @@ interface Automations
   ): ETagged<AutomationResource> | ApiProblem;
 
   /** Render an HTTP step's body for a Contact and validate it, calling nothing */
-  @collectionAction(AutomationResource, "dry-run-http-step")
-  @autoRoute
+  @route("/http-step-previews")
+  @post
   @requiresScopes(#[ApiTokenScope.automationsWrite, ApiTokenScope.contactsRead])
   @effect(Effect.read)
-  dryRunHttpStep(
-    ...ResourceCollectionParameters<AutomationResource>,
-    @body body: DryRunHttpStepInput,
-  ): RateLimited<DryRunHttpStepResult> | ApiProblem;
+  previewHttpStep(@body body: DryRunHttpStepInput):
+    | RateLimited<DryRunHttpStepResult>
+    | ApiProblem;
 }
 
 @@doc(
@@ -179,7 +178,7 @@ const automationExample: AutomationResource = #{
   updatedAt: "2026-03-14T09:30:00Z",
 };
 
-@route("/automations/{id}/path-preview")
+@route("/automations/{automationId}/path-preview")
 @tag("Automations")
 namespace AutomationPathPreviews {
   /** Preview one Contact's path through a draft or live Automation without running it. */
@@ -189,7 +188,7 @@ namespace AutomationPathPreviews {
   @mcp(#{ name: "automations_path_preview" })
   op preview(
     /** The Automation whose version to preview. */
-    @path id: EntityId,
+    @path automationId: EntityId,
 
     @body input: PathPreviewInput,
   ): RateLimited<PathPreviewResult> | ApiProblem;

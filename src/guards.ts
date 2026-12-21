@@ -3,8 +3,8 @@ import { redirect } from '@tanstack/react-router'
 
 import { requireUser } from './currentUser.ts'
 import { siteWorkspacesListOptions } from './generated/site/@tanstack/react-query.gen.ts'
-import { Route as loginRoute } from './routes/login.tsx'
-import { Route as signupSurveyRoute } from './routes/signup-survey.tsx'
+import { Route as loginRoute } from './routes/sign-in.tsx'
+import { Route as signupSurveyRoute } from './routes/sign-up_/survey.tsx'
 import { hasErrorStatus } from './utils/apiErrors.ts'
 
 // Their workspaces, read through the cache the layouts share.

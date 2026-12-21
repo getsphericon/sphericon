@@ -39,7 +39,7 @@ func TestSiteAutomationPublishFreezesConfirmationChannel(t *testing.T) {
 
 	// test writes: Publish freezes the actual selected Channel on the armed version.
 	live, err := editor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: acme(), ID: created.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: acme(), AutomationId: created.ID})
 	require.NoError(t, err)
 	armed := live.Live.Value.Trigger.OneOf.EventTrigger.Selection.OneOf.AutomationStartSystemSelection
 	assert.Equal(t, []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}, armed.Channels)

@@ -73,7 +73,7 @@ export const BroadcastShell = withFieldGroup({
     const segmentId = useSelector(group.store, (state) => state.values.segmentId)
 
     const selectedSegment = useQuery({
-      ...siteSegmentsGetOptions({ path: { workspaceId, id: segmentId ?? '' } }),
+      ...siteSegmentsGetOptions({ path: { workspaceId, segmentId: segmentId ?? '' } }),
       enabled: segmentId !== null,
       retry: false,
     })

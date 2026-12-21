@@ -65,7 +65,7 @@ func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing
 				return siteapi.AutomationHttpHeaderInput{Name: h.Name, Value: siteapi.NewOptString(h.Value)}
 			}),
 		})},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: res.ID})
 	require.NoError(t, err)
 	assert.True(t, updated.Draft.Value.Steps.Steps[0].OneOf.HttpStep.HasSecret)
 
@@ -109,15 +109,15 @@ func TestSiteHTTPStepDryRunRendersForAContactWithoutCalling(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteAutomationsDryRunHttpStepParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	params := siteapi.SiteAutomationsPreviewHttpStepParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 	contact := testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)
 
-	ok, err := c.SiteAutomationsDryRunHttpStep(ctx, &siteapi.DryRunHttpStepInput{Body: `{"name":"{{ first_name }}"}`, ContactId: contact}, params)
+	ok, err := c.SiteAutomationsPreviewHttpStep(ctx, &siteapi.DryRunHttpStepInput{Body: `{"name":"{{ first_name }}"}`, ContactId: contact}, params)
 	require.NoError(t, err)
 	rendered := ok
 	assert.JSONEq(t, `{"name":"Alice"}`, rendered.Body.Or(""))
 
-	bad, err := c.SiteAutomationsDryRunHttpStep(ctx, &siteapi.DryRunHttpStepInput{Body: `{"n": {{ nope }}}`, ContactId: contact}, params)
+	bad, err := c.SiteAutomationsPreviewHttpStep(ctx, &siteapi.DryRunHttpStepInput{Body: `{"n": {{ nope }}}`, ContactId: contact}, params)
 	require.NoError(t, err)
 	failed := bad
 	assert.Equal(t, siteapi.AutomationHttpErrorKindInvalidBody, failed.ErrorKind.Or(""))
@@ -178,6 +178,6 @@ func TestSiteAutomationRefusesInfrastructureEventsAsTrigger(t *testing.T) {
 	}
 
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(systemevent.EmailBounced))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AutomationWinBackID)})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(fixtures.AutomationWinBackID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

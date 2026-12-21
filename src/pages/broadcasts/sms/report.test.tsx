@@ -8,7 +8,7 @@ import {
   handleSiteBroadcastsContinue,
   handleSiteSmsBroadcastsGet,
 } from '../../../generated/site/msw.gen.ts'
-import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.tsx'
+import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   SMS_BROADCAST_FIGURES,
@@ -151,7 +151,7 @@ test('a content hold shows its figures and can be continued', async () => {
   serveContentHold()
   worker.use(
     handleSiteBroadcastsContinue(async ({ params, request }) => {
-      continued.push({ id: params.id, body: await request.json() })
+      continued.push({ id: params.broadcastId, body: await request.json() })
       return HttpResponse.json(broadcastSummary({ sendState: 'sending' }))
     }),
   )
@@ -176,7 +176,7 @@ test('a content hold can be cancelled with the remaining recipient count', async
   serveContentHold()
   worker.use(
     handleSiteBroadcastsCancel(({ params }) => {
-      cancelled.push(params.id)
+      cancelled.push(params.broadcastId)
       return HttpResponse.json(broadcastSummary({ sendState: 'cancelled', unsent: 42 }))
     }),
   )

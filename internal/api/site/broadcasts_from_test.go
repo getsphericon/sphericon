@@ -22,7 +22,7 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	createParams := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
-	updateParams := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)}
+	updateParams := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)}
 
 	create := func(from string) error {
 		_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
@@ -49,7 +49,7 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	require.NoError(t, err)
 
 	fromEdit := func(from string) *siteapi.SiteUpdateEmailBroadcastInput {
-		return testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(updateParams.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		return testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(updateParams.BroadcastId), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 			in.Content.FromEmail = from
 		})
 	}
@@ -64,8 +64,8 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 
 	// The draft's From lost its verification: the subject is still editable, the unchanged From
 	// written back with it.
-	lost := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftFromLostDomainID)}
-	res, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(lost.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+	lost := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftFromLostDomainID)}
+	res, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(lost.BroadcastId), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		require.Equal(t, "hello@"+fixtures.SendingDomainLostDomain, in.Content.FromEmail)
 		in.Content.Subject = "New subject"
 	}), lost)
@@ -83,7 +83,7 @@ func TestSiteBroadcastsTrimTheFromTheEditorSends(t *testing.T) {
 	res, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.FromEmail = "  news@" + fixtures.SendingDomainVerifiedDomain + " "
 		in.Content.FromName = "   "
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, "news@"+fixtures.SendingDomainVerifiedDomain, res.Content.FromEmail)
@@ -101,7 +101,7 @@ func TestSiteSchedulingABroadcastFromAnUnverifiedFromIsRefused(t *testing.T) {
 	id := int64(fixtures.BroadcastDraftFromLostDomainID)
 
 	_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, id)), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	details := testhelper.FieldDetails(refused.Errors)
@@ -120,7 +120,7 @@ func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
 	ctx := t.Context()
 	send := func(id int64) error {
 		_, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, id))},
-			siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+			siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
 		return err
 	}
 
@@ -133,7 +133,7 @@ func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
 	unverified := testhelper.SiteRefusal(t, lost, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(unverified.Errors), "/content/fromEmail")
 	draft, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{
-		WorkspaceId: idStr(fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftFromLostDomainID),
+		WorkspaceId: idStr(fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftFromLostDomainID),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateDraft, draft.SendState)

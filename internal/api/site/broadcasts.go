@@ -33,7 +33,7 @@ func (h *Handlers) SiteBroadcastsList(ctx context.Context, params siteapi.SiteBr
 
 // SiteBroadcastsGet reads a Broadcast of any Channel as its summary.
 func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBroadcastsGetParams) (*siteapi.SiteBroadcastSummary, error) {
-	v, err := h.BroadcastViews.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	v, err := h.BroadcastViews.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastId))
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,7 @@ func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBro
 func (h *Handlers) SiteBroadcastsArchive(ctx context.Context, params siteapi.SiteBroadcastsArchiveParams) (*siteapi.SiteBroadcastSummary, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.BroadcastId)
 	v, err := h.BroadcastViews.Archive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -57,7 +57,7 @@ func (h *Handlers) SiteBroadcastsArchive(ctx context.Context, params siteapi.Sit
 func (h *Handlers) SiteBroadcastsUnarchive(ctx context.Context, params siteapi.SiteBroadcastsUnarchiveParams) (*siteapi.SiteBroadcastSummary, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.BroadcastId)
 	v, err := h.BroadcastViews.Unarchive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -70,7 +70,7 @@ func (h *Handlers) SiteBroadcastsUnarchive(ctx context.Context, params siteapi.S
 func (h *Handlers) SiteBroadcastsSend(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteBroadcastsSendParams) (*siteapi.SiteBroadcastSummary, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.BroadcastId)
 
 	v, err := h.BroadcastViews.Send(ctx, ws, id, int64(req.Revision))
 	if err != nil {
@@ -85,7 +85,7 @@ func (h *Handlers) SiteBroadcastsSend(ctx context.Context, req *siteapi.Revision
 func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.SiteScheduleBroadcastInput, params siteapi.SiteBroadcastsScheduleParams) (*siteapi.SiteBroadcastSummary, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.BroadcastId)
 
 	in := inputs.BroadcastSchedule(req)
 	zone, err := workspaceZone(ctx)
@@ -103,7 +103,7 @@ func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.Site
 // SiteBroadcastsCancel ends a sending broadcast (ADR 0150) and answers it with the recipients it
 // left unsent.
 func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.SiteBroadcastsCancelParams) (*siteapi.SiteBroadcastSummary, error) {
-	v, err := h.BroadcastViews.Cancel(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	v, err := h.BroadcastViews.Cancel(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastId))
 	if err != nil {
 		return nil, err
 	}
@@ -112,17 +112,17 @@ func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.Site
 
 // SiteBroadcastsContinue lifts a Broadcast's review Hold with the revision its Member saw.
 func (h *Handlers) SiteBroadcastsContinue(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteBroadcastsContinueParams) (*siteapi.SiteBroadcastSummary, error) {
-	v, err := h.BroadcastViews.Continue(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), int64(req.Revision))
+	v, err := h.BroadcastViews.Continue(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastId), int64(req.Revision))
 	if err != nil {
 		return nil, err
 	}
 	return new(broadcastSummary(v)), nil
 }
 
-// SiteBroadcastsOutsideWindow answers how many of a Broadcast's recipients its Sending window would
+// SiteSendingWindowForecastsCreate answers how many of a Broadcast's recipients its Sending window would
 // hold at the moment the editor would schedule it, read as Schedule reads it, or now, and when the
 // last of them is reached (ADR 0134).
-func (h *Handlers) SiteBroadcastsOutsideWindow(ctx context.Context, req *siteapi.SiteBroadcastOutsideWindowInput, _ siteapi.SiteBroadcastsOutsideWindowParams) (*siteapi.SiteBroadcastOutsideWindowResult, error) {
+func (h *Handlers) SiteSendingWindowForecastsCreate(ctx context.Context, req *siteapi.SiteSendingWindowForecastInput, _ siteapi.SiteSendingWindowForecastsCreateParams) (*siteapi.SiteSendingWindowForecast, error) {
 	in, err := inputs.BroadcastOutsideWindow(req)
 	if err != nil {
 		return nil, err
@@ -141,7 +141,7 @@ func (h *Handlers) SiteBroadcastsOutsideWindow(ctx context.Context, req *siteapi
 // authors since it was last scheduled or sent, its Segment's last author and the hosts its message
 // reaches.
 func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.SiteBroadcastsReviewParams) (*siteapi.BroadcastReview, error) {
-	r, err := h.Broadcasts.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	r, err := h.Broadcasts.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastId))
 	if err != nil {
 		return nil, err
 	}

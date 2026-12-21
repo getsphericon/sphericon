@@ -130,7 +130,7 @@ union SenderAttachmentSettings {
 @parentResource(SiteWorkspaceResource)
 model SiteIntegrationResource {
   /** Unique identifier */
-  @key
+  @key("integrationId")
   id: EntityId;
 
   /** Human-readable label */

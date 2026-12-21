@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -94,6 +95,11 @@ type bearer struct{}
 
 func (bearer) BearerAuth(context.Context, externalapi.OperationName) (externalapi.BearerAuth, error) {
 	return externalapi.BearerAuth{Token: credentials.APIToken.Value(fixtures.ContractTokenPrefix, fixtures.ContractTokenSecret)}, nil
+}
+
+// BootstrapTokenAuth is skipped: this client never creates a first token.
+func (bearer) BootstrapTokenAuth(context.Context, externalapi.OperationName) (externalapi.BootstrapTokenAuth, error) {
+	return externalapi.BootstrapTokenAuth{}, ogenerrors.ErrSkipClientSecurity
 }
 
 // externalClient is the app's /api, called in process with the fixture token that carries every

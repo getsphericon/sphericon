@@ -7,8 +7,8 @@ import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { TypedConfirmation } from './TypedConfirmation.tsx'
 
 // DeleteWorkspaceControl deletes a Workspace once its name is typed (ADR 0043): a button that
-// opens the confirmation, which warns what the deletion freezes. The server checks the typed name
-// again. onDone runs once the Workspace is deleted.
+// opens the confirmation, which warns what the deletion freezes. The typed name is the dialog's
+// alone: the server checks none (ADR 0330). onDone runs once the Workspace is deleted.
 export function DeleteWorkspaceControl({
   workspace,
   label,
@@ -36,9 +36,7 @@ export function DeleteWorkspaceControl({
         confirmLabel={t(($) => $.settings.danger.confirmButton)}
         loading={deleteMutation.isPending}
         onCancel={close}
-        onConfirm={(typed) =>
-          deleteMutation.mutate({ path: { workspaceId: workspace.id }, body: { name: typed } })
-        }
+        onConfirm={() => deleteMutation.mutate({ path: { workspaceId: workspace.id } })}
       />
     ),
   )

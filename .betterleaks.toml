@@ -54,6 +54,7 @@ finding.secret contains "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" ||
 (password && path matches `^openapi/(site|staff)\.openapi\.json$` &&
   finding.line contains "operationId" && finding.secret in [
     "StaffMe_changePassword", "SiteAuth_forgotPassword", "SiteAuth_resetPassword",
+    "SiteAuth_passwordUpdate",
   ]) ||
 
 // Placeholder credentials in operator documentation.

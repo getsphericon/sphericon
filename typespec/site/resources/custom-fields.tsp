@@ -18,7 +18,7 @@ model SiteUpdateCustomFieldInput {
 @parentResource(SiteWorkspaceResource)
 model SiteCustomFieldResource {
   /** Unique identifier */
-  @key
+  @key("customFieldId")
   id: EntityId;
 
   /** Machine key — how values are addressed in custom fields and segment conditions */

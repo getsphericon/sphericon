@@ -58,8 +58,8 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	first, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
 	require.NoError(t, err)
 	// test writes: an Admin can preserve the source trust declaration through the Key lifecycle.
-	rotated, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{ServerOnly: true},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: workspace, Platform: platform, InputId: first.Resource.InputId})
+	rotated, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Website", ServerOnly: true},
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: workspace, InputId: first.Resource.InputId})
 	require.NoError(t, err)
 	assert.True(t, rotated.Resource.ServerOnly)
 	require.NotEmpty(t, rotated.Key.Value)
@@ -93,15 +93,13 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	builtin, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, siteapi.SiteEventSourcesAddInputParams{WorkspaceId: workspace, Platform: "segment"})
 	require.NoError(t, err)
 	// test writes: a trusted Segment Identify binds its Visitor to the same Contact for the export check.
-	trustedBuiltin, err := owner.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{ServerOnly: true},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: workspace, Platform: "segment", InputId: builtin.Resource.InputId})
+	trustedBuiltin, err := owner.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Website", ServerOnly: true},
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: workspace, InputId: builtin.Resource.InputId})
 	require.NoError(t, err)
 	post("segment", trustedBuiltin.Key.Value, `{"messageId":"same-id","type":"track","anonymousId":"same-visitor","event":"Segment viewed"}`, http.StatusOK)
 	post("segment", trustedBuiltin.Key.Value, `{"messageId":"bind","type":"identify","anonymousId":"same-visitor","userId":"example-cdp-person","traits":{"email":"example-cdp-person@example.com"}}`, http.StatusOK)
 	exporter := env.ExternalScoped(t, apitokens.ScopeContactsExport)
-	export, err := exporter.ContactExportsCreate(ctx, &externalapi.ContactExportInput{
-		Email: externalapi.NewOptEmailAddress("example-cdp-person@example.com"),
-	}, externalapi.ContactExportsCreateParams{})
+	export, err := exporter.PrivacyDataExportsCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("example-cdp-person@example.com")}, externalapi.PrivacyDataExportsCreateParams{})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, export)
 	assert.ElementsMatch(t, []string{"segment", examplecdp.ID}, lo.Map(doc.Visitors, func(visitor externalapi.ContactExportVisitor, _ int) string {
@@ -114,9 +112,7 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	post("segment", trustedBuiltin.Key.Value, `{"messageId":"anonymous","type":"track","anonymousId":"anonymous","event":"Segment viewed"}`, http.StatusOK)
 	eraser := env.ExternalScoped(t, apitokens.ScopeContactsErase)
 	erase := func(namespace string) error {
-		return eraser.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
-			VisitorId: externalapi.NewOptString("anonymous"), VisitorNamespace: externalapi.NewOptString(namespace),
-		}, externalapi.ContactErasuresCreateParams{})
+		return eraser.VisitorsDelete(ctx, externalapi.VisitorsDeleteParams{VisitorId: "anonymous", VisitorNamespace: externalapi.NewOptString(namespace)})
 	}
 	require.NoError(t, erase(examplecdp.ID))
 	testhelper.ExternalRefusal(t, erase(examplecdp.ID), http.StatusNotFound)
@@ -160,10 +156,10 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	}), platform)
 
 	// test writes: revoking the Key prevents its next delivery.
-	require.NoError(t, admin.SiteEventSourcesRevokeKey(ctx, siteapi.SiteEventSourcesRevokeKeyParams{WorkspaceId: workspace, Platform: platform, InputId: source.InputId}))
+	require.NoError(t, admin.SiteEventSourcesRevokeKeys(ctx, siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceId: workspace, InputId: source.InputId}))
 	post(examplecdp.ID, rotated.Key.Value, track, http.StatusUnauthorized)
 	// test writes: reconnection keeps the source identity and trust declaration.
-	reconnected, err := owner.SiteEventSourcesReissueKey(ctx, siteapi.SiteEventSourcesReissueKeyParams{WorkspaceId: workspace, Platform: platform, InputId: source.InputId})
+	reconnected, err := owner.SiteEventSourcesIssueKey(ctx, siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: workspace, InputId: source.InputId})
 	require.NoError(t, err)
 	assert.Equal(t, source.ID, reconnected.Resource.ID)
 	assert.True(t, reconnected.Resource.ServerOnly)

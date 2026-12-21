@@ -36,7 +36,7 @@ func TestSiteAutomationKeepsASetFieldAndANotifyStepAndRefusesAFieldOfNoCatalogue
 		Steps: testhelper.SitePathEdit(setField(fixtures.CustomFieldAcmePlanKey), notify),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: created.ID})
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, AutomationId: created.ID})
 	require.NoError(t, err)
 	_, refused := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Writes nothing", Trigger: testhelper.SiteTrigger("demo.requested"),
@@ -104,7 +104,7 @@ func TestSiteAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingNoWai
 		Steps: testhelper.SitePathEdit(wait, setField("purchase")),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: created.ID})
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, AutomationId: created.ID})
 	require.NoError(t, err)
 	_, refused := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Names no wait", Trigger: testhelper.SiteTrigger("demo.requested"),

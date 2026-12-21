@@ -13,7 +13,7 @@ import com.sphericon.generated.models.CreateWebhookInput;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.WebhookList;
 import com.sphericon.generated.models.WebhookResource;
-import com.sphericon.generated.webhooks.item.WebhooksItemRequestBuilder;
+import com.sphericon.generated.webhooks.item.WithWebhookItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,15 +25,15 @@ import java.util.Objects;
 public class WebhooksRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.webhooks.item collection
-     * @param id Unique identifier
-     * @return a {@link WebhooksItemRequestBuilder}
+     * @param webhookId Unique identifier
+     * @return a {@link WithWebhookItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public WebhooksItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithWebhookItemRequestBuilder byWebhookId(@jakarta.annotation.Nonnull final String webhookId) {
+        Objects.requireNonNull(webhookId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new WebhooksItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("webhookId", webhookId);
+        return new WithWebhookItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link WebhooksRequestBuilder} and sets the default values.

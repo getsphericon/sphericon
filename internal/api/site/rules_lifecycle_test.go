@@ -26,22 +26,22 @@ func TestSiteRulesDeleteKeepsARuleWithOrWithoutFirings(t *testing.T) {
 	fired, never := idStr(fixtures.RuleTagClickedID), idStr(fixtures.RuleInactiveID)
 
 	for _, id := range []siteapi.EntityId{fired, never} {
-		err := c.SiteRulesDelete(ctx, siteapi.SiteRulesDeleteParams{WorkspaceId: ws, ID: id})
+		err := c.SiteRulesDelete(ctx, siteapi.SiteRulesDeleteParams{WorkspaceId: ws, RuleId: id})
 		require.NoError(t, err)
 
-		res, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: ws, ID: id})
+		res, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: ws, RuleId: id})
 		require.NoError(t, err)
 		_, discardedAt := res.DiscardedAt.Get()
 		assert.True(t, discardedAt)
 		assert.Equal(t, siteapi.RuleActivityStateInactive, res.ActivityState)
 
-		again := c.SiteRulesDelete(ctx, siteapi.SiteRulesDeleteParams{WorkspaceId: ws, ID: id})
+		again := c.SiteRulesDelete(ctx, siteapi.SiteRulesDeleteParams{WorkspaceId: ws, RuleId: id})
 		require.NoError(t, again)
 		rename := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, res)
 		rename.Name = "renamed"
-		_, renamed := c.SiteRulesUpdate(ctx, &rename, siteapi.SiteRulesUpdateParams{WorkspaceId: ws, ID: id})
+		_, renamed := c.SiteRulesUpdate(ctx, &rename, siteapi.SiteRulesUpdateParams{WorkspaceId: ws, RuleId: id})
 		testhelper.SiteRefusal(t, renamed, http.StatusNotFound, "a deleted Rule changes no more")
-		_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteRulesPublishParams{WorkspaceId: ws, ID: id})
+		_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteRulesPublishParams{WorkspaceId: ws, RuleId: id})
 		testhelper.SiteRefusal(t, published, http.StatusNotFound, "a deleted Rule is never published again")
 	}
 	firings, err := c.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceId: ws, RuleId: fired})

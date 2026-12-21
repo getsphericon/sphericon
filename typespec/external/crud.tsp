@@ -81,7 +81,7 @@ model MergePatchBody<Input> {
 
 /**
  * Flat, token-scoped CRUD for the external (public) API. No parent nesting —
- * `/<segment>` and `/<segment>/{id}`. Every operation can be refused with 401
+ * `/<segment>` and `/<segment>/{<resource>Id}`. Every operation can be refused with 401
  * (bearer-token auth) and 403 (a token without the scope the operation declares,
  * ADR 0061), answered with the `ApiProblem` default response. `ReadScope` gates list and get,
  * `WriteScope` create and update. Every list reads by cursor (ADR 0222): it takes `CursorQuery` and

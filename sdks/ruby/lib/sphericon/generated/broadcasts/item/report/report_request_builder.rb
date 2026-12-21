@@ -2,22 +2,20 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
-require_relative "../../broadcasts"
-require_relative "../item"
 
 module Sphericon
   module Generated
     module Broadcasts
       module Item
         module Report
-          # Builds and executes requests for operations under #broadcasts#{id}#report
+          # Builds and executes requests for operations under #broadcasts#{broadcastId}#report
           class ReportRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new ReportRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{id}/report")
+              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{broadcastId}/report")
             end
 
             # Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient

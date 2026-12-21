@@ -86,7 +86,7 @@ function ListProbe() {
 }
 
 function DetailProbe() {
-  useQuery(siteSegmentsGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
+  useQuery(siteSegmentsGetOptions({ path: { workspaceId: '101', segmentId: testId(7) } }))
   return null
 }
 

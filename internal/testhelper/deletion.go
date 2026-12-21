@@ -35,14 +35,13 @@ func (env *TestEnv) RestoreDoomed(tb testing.TB) {
 	require.NoError(tb, err)
 }
 
-// DeleteFading deletes Fading, a live fixture Workspace, through the production deletion (ADR 0043) with
-// its typed name: a test whose subject is the live-to-deleted transition of a Workspace starts live here
+// DeleteFading deletes Fading, a live fixture Workspace, through the production deletion (ADR 0043): a test whose subject is the live-to-deleted transition of a Workspace starts live here
 // and ends in the window, where a refusal begins.
 func (env *TestEnv) DeleteFading(tb testing.TB) {
 	tb.Helper()
 	// test writes: the helper is the live-to-deleted transition of Fading that callers assert the refusals after
 	_, err := Module[*workspaceview.UseCase](env).Delete(tb.Context(), env.DB.Scoped(fixtures.FadingID),
-		events.Actor{Kind: events.ActorUser}, fixtures.FadingName)
+		events.Actor{Kind: events.ActorUser})
 	require.NoError(tb, err)
 }
 

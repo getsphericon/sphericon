@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\IntegrationResource;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /integrations/{id}/regenerate-key
+ * Builds and executes requests for operations under /integrations/{integrationId}/regenerate-key
 */
 class RegenerateKeyRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class RegenerateKeyRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/integrations/{id}/regenerate-key');
+        parent::__construct($requestAdapter, [], '{+baseurl}/integrations/{integrationId}/regenerate-key');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

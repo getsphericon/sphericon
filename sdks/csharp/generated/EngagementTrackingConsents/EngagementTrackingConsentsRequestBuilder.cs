@@ -20,14 +20,14 @@ namespace Sphericon.Generated.EngagementTrackingConsents
     {
         /// <summary>Gets an item from the Sphericon.Generated.engagementTrackingConsents.item collection</summary>
         /// <param name="position">The id of the engagement tracking consent</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.EngagementTrackingConsents.Item.EngagementTrackingConsentsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.EngagementTrackingConsents.Item.EngagementTrackingConsentsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.EngagementTrackingConsents.Item.WithEngagementTrackingConsentItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.EngagementTrackingConsents.Item.WithEngagementTrackingConsentItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.EngagementTrackingConsents.Item.EngagementTrackingConsentsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("engagementTrackingConsentId", position);
+                return new global::Sphericon.Generated.EngagementTrackingConsents.Item.WithEngagementTrackingConsentItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>
@@ -47,7 +47,7 @@ namespace Sphericon.Generated.EngagementTrackingConsents
         {
         }
         /// <summary>
-        /// List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        /// List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.EngagementTrackingConsentList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -70,32 +70,7 @@ namespace Sphericon.Generated.EngagementTrackingConsents
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.EngagementTrackingConsentList>(requestInfo, global::Sphericon.Generated.Models.EngagementTrackingConsentList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Record whether a destination agreed to have its opens and clicks tracked, as an `imported`consent collected outside sphericon (a consent banner, an account setting). A `denied` alwaysapplies, and is kept in the immutable `&lt;channel&gt;.engagement_tracking_denied` event; a `granted`is kept in `&lt;channel&gt;.engagement_tracking_granted` and is refused with a conflict over a standing`denied`: only the person can lift a refusal. An observation that occurred before the consentstanding changes nothing and is answered as `superseded`; of two of the same moment therefusal wins.
-        /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.RecordedEngagementTrackingConsent"/></returns>
-        /// <param name="body">An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`</param>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Sphericon.Generated.Models.RecordedEngagementTrackingConsent?> PostAsync(global::Sphericon.Generated.Models.RecordEngagementTrackingInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Sphericon.Generated.Models.RecordedEngagementTrackingConsent> PostAsync(global::Sphericon.Generated.Models.RecordEngagementTrackingInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = ToPostRequestInformation(body, requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.RecordedEngagementTrackingConsent>(requestInfo, global::Sphericon.Generated.Models.RecordedEngagementTrackingConsent.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        /// List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -114,28 +89,6 @@ namespace Sphericon.Generated.EngagementTrackingConsents
             return requestInfo;
         }
         /// <summary>
-        /// Record whether a destination agreed to have its opens and clicks tracked, as an `imported`consent collected outside sphericon (a consent banner, an account setting). A `denied` alwaysapplies, and is kept in the immutable `&lt;channel&gt;.engagement_tracking_denied` event; a `granted`is kept in `&lt;channel&gt;.engagement_tracking_granted` and is refused with a conflict over a standing`denied`: only the person can lift a refusal. An observation that occurred before the consentstanding changes nothing and is answered as `superseded`; of two of the same moment therefusal wins.
-        /// </summary>
-        /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.RecordEngagementTrackingInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
-        {
-#nullable restore
-#else
-        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.RecordEngagementTrackingInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
-        {
-#endif
-            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = new RequestInformation(Method.POST, UrlTemplate, PathParameters);
-            requestInfo.Configure(requestConfiguration);
-            requestInfo.Headers.TryAdd("Accept", "application/json");
-            requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
-            return requestInfo;
-        }
-        /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.EngagementTrackingConsents.EngagementTrackingConsentsRequestBuilder"/></returns>
@@ -145,7 +98,7 @@ namespace Sphericon.Generated.EngagementTrackingConsents
             return new global::Sphericon.Generated.EngagementTrackingConsents.EngagementTrackingConsentsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        /// List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class EngagementTrackingConsentsRequestBuilderGetQueryParameters 
@@ -170,14 +123,6 @@ namespace Sphericon.Generated.EngagementTrackingConsents
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class EngagementTrackingConsentsRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Sphericon.Generated.EngagementTrackingConsents.EngagementTrackingConsentsRequestBuilder.EngagementTrackingConsentsRequestBuilderGetQueryParameters>
-        {
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class EngagementTrackingConsentsRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

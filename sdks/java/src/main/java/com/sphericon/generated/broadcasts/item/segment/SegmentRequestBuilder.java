@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/segment
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/segment
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SegmentRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SegmentRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/segment", pathParameters);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/segment", pathParameters);
     }
     /**
      * Instantiates a new {@link SegmentRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SegmentRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/segment", rawUrl);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/segment", rawUrl);
     }
     /**
      * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
@@ -43,8 +43,8 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public BroadcastSummary post(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body) {
-        return post(body, null);
+    public BroadcastSummary put(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body) {
+        return put(body, null);
     }
     /**
      * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
@@ -54,9 +54,9 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public BroadcastSummary post(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
+    public BroadcastSummary put(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PutRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
-        final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
+        final RequestInformation requestInfo = toPutRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, BroadcastSummary::createFromDiscriminatorValue);
@@ -67,8 +67,8 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
-    public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body) {
-        return toPostRequestInformation(body, null);
+    public RequestInformation toPutRequestInformation(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body) {
+        return toPutRequestInformation(body, null);
     }
     /**
      * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
@@ -77,10 +77,10 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
-    public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
+    public RequestInformation toPutRequestInformation(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PutRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
-        final RequestInformation requestInfo = new RequestInformation(HttpMethod.POST, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, PostRequestConfiguration::new);
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.PUT, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, PutRequestConfiguration::new);
         requestInfo.headers.tryAdd("Accept", "application/json");
         requestInfo.setContentFromParsable(requestAdapter, "application/json", body);
         return requestInfo;
@@ -99,6 +99,6 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
      * Configuration for the request such as headers, query parameters, and middleware options.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
-    public class PostRequestConfiguration extends BaseRequestConfiguration {
+    public class PutRequestConfiguration extends BaseRequestConfiguration {
     }
 }

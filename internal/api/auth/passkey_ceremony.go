@@ -11,15 +11,14 @@ import (
 // between `begin` and `finish` (ADR 0052).
 const PasskeyCeremonyCookie = "PASSKEY"
 
-// PasskeyRegistrationPath is the prefix of the registration operations that use the cookie;
-// the browser sends it to nothing else.
-const PasskeyRegistrationPath = paths.Site + "/me/passkeys/registration"
+// PasskeyCeremonyPath is the prefix of the registration and Passkey check operations that use the
+// cookie: `/me` holds the challenges and what they end in, a path matches whole segments, and a
+// ceremony is sealed for its purpose, so a registration's cookie finishes no check.
+const PasskeyCeremonyPath = paths.Site + "/me"
 
-// PasskeyCheckPath is the prefix of the Passkey check operations that use the cookie.
-const PasskeyCheckPath = paths.Site + "/me/passkeys/check"
-
-// PasskeyLoginPath is the prefix of the login operations that use the cookie.
-const PasskeyLoginPath = paths.Site + "/auth/passkey"
+// PasskeyLoginPath is the prefix of the Passkey challenge and sign-in operations that use the cookie: `/session`
+// holds both, and a path matches whole segments, so `/session/passkey` would miss the challenge.
+const PasskeyLoginPath = paths.Site + "/session"
 
 // PasskeyCeremony wraps the sealed ceremony in its cookie: httpOnly, SameSite=Strict (a
 // ceremony begins and finishes in one page), living for ttl and sent only to path.

@@ -192,12 +192,12 @@ func TestRevokingTheKeyClosesTheIntakeAndIssuingOneAgainKeepsTheVisitorsBindings
 	deliverSegment(t, env, "identify_anonymous")
 
 	// test writes: revoking the key is the operation that closes the intake, which the test asserts
-	require.NoError(t, sources.RevokeKey(t.Context(), scoped, "segment", fixtures.EventSourceStarkSegmentDefaultID))
+	require.NoError(t, sources.RevokeKey(t.Context(), scoped, fixtures.EventSourceStarkSegmentDefaultID))
 	closed := deliverSegment(t, env, "track_anonymous")
 	require.Equal(t, http.StatusUnauthorized, closed.Code, closed.Body.String())
 
 	// test writes: issuing the key again is the operation whose reopened intake and kept bindings the test asserts
-	issued, err := sources.ReissueKey(t.Context(), scoped, "segment", fixtures.EventSourceStarkSegmentDefaultID)
+	issued, err := sources.ReissueKey(t.Context(), scoped, fixtures.EventSourceStarkSegmentDefaultID)
 	require.NoError(t, err)
 	deliverOK(t, env, delivery{path: segmentPath, key: issued.Key, body: recorded(t, "segment", "track_anonymous")})
 	got7 := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")

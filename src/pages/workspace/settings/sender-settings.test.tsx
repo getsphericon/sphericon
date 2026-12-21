@@ -131,7 +131,7 @@ function senderConnection(id: string, providerId: string, name: string): Connect
 const list = (items: SiteIntegrationResource[]) => [
   ((listed = items[0]), handleSiteIntegrationsList({ body: items })),
   handleSiteIntegrationsGet(({ params }) => {
-    const found = items.find((item) => item.id === params.id)
+    const found = items.find((item) => item.id === params.integrationId)
     return found ? HttpResponse.json(found) : problem(404)
   }),
 ]
@@ -393,7 +393,7 @@ test('regenerates the hook URL after a confirmation', async () => {
   worker.use(
     ...list([smtp]),
     handleSiteIntegrationsRegenerateKey(({ params }) => {
-      calls.push(params.id)
+      calls.push(params.integrationId)
       return HttpResponse.json({ ...smtp, hookUrl: 'https://app.test/hooks/omik_two' })
     }),
   )

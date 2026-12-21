@@ -49,7 +49,7 @@ func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexPinnedInboxID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: idStr(fixtures.BroadcastGlobexPinnedInboxID),
 	})
 	require.NoError(t, err)
 
@@ -57,7 +57,7 @@ func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	got, err := jane.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: idStr(fixtures.BroadcastGlobexPinnedInboxID),
 	})
 	require.NoError(t, err)
 

@@ -31,38 +31,38 @@ func TestExternalConsentRecordsAreReadBackByTheIDTheirCreateAnswered(t *testing.
 	require.NoError(t, err)
 	confirmed, err := c.ConfirmationsCreate(ctx, smsConsent("+1 415 555 0901"), externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
-	tracked, err := c.EngagementTrackingCreate(ctx, trackingOf("read-back@example.com", externalapi.EngagementTrackingStateDenied, trackingAt), externalapi.EngagementTrackingCreateParams{})
+	tracked, err := recordTracking(ctx, c, externalapi.EngagementTrackingStateDenied, trackingOf("read-back@example.com", trackingAt))
 	require.NoError(t, err)
 
 	t.Run("Suppression", func(t *testing.T) {
-		got, err := c.SuppressionsGet(ctx, externalapi.SuppressionsGetParams{ID: suppressed.Response.ID})
+		got, err := c.SuppressionsGet(ctx, externalapi.SuppressionsGetParams{SuppressionId: suppressed.Response.ID})
 		require.NoError(t, err)
 		assert.Equal(t, &suppressed.Response, got)
-		_, err = foreign.SuppressionsGet(ctx, externalapi.SuppressionsGetParams{ID: suppressed.Response.ID})
+		_, err = foreign.SuppressionsGet(ctx, externalapi.SuppressionsGetParams{SuppressionId: suppressed.Response.ID})
 		testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	})
 	t.Run("Unsubscribe", func(t *testing.T) {
-		got, err := c.UnsubscribesGet(ctx, externalapi.UnsubscribesGetParams{ID: unsubscribed.Response.ID})
+		got, err := c.UnsubscribesGet(ctx, externalapi.UnsubscribesGetParams{UnsubscribeId: unsubscribed.Response.ID})
 		require.NoError(t, err)
 		assert.Equal(t, &unsubscribed.Response, got)
-		_, err = foreign.UnsubscribesGet(ctx, externalapi.UnsubscribesGetParams{ID: unsubscribed.Response.ID})
+		_, err = foreign.UnsubscribesGet(ctx, externalapi.UnsubscribesGetParams{UnsubscribeId: unsubscribed.Response.ID})
 		testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	})
 	t.Run("Confirmation", func(t *testing.T) {
-		got, err := c.ConfirmationsGet(ctx, externalapi.ConfirmationsGetParams{ID: confirmed.Response.ID})
+		got, err := c.ConfirmationsGet(ctx, externalapi.ConfirmationsGetParams{ConfirmationId: confirmed.Response.ID})
 		require.NoError(t, err)
 		assert.Equal(t, &confirmed.Response, got)
-		_, err = foreign.ConfirmationsGet(ctx, externalapi.ConfirmationsGetParams{ID: confirmed.Response.ID})
+		_, err = foreign.ConfirmationsGet(ctx, externalapi.ConfirmationsGetParams{ConfirmationId: confirmed.Response.ID})
 		testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	})
 	t.Run("Engagement tracking consent", func(t *testing.T) {
-		got, err := c.EngagementTrackingGet(ctx, externalapi.EngagementTrackingGetParams{ID: tracked.Response.ID})
+		got, err := c.EngagementTrackingGet(ctx, externalapi.EngagementTrackingGetParams{EngagementTrackingConsentId: tracked.Response.ID})
 		require.NoError(t, err)
 		assert.Equal(t, tracked.Response.ID, got.ID)
 		assert.Equal(t, externalapi.EngagementTrackingStateDenied, got.State)
 		assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, got.Provenance)
 		assert.Equal(t, "read-back@example.com", got.Destination)
-		_, err = foreign.EngagementTrackingGet(ctx, externalapi.EngagementTrackingGetParams{ID: tracked.Response.ID})
+		_, err = foreign.EngagementTrackingGet(ctx, externalapi.EngagementTrackingGetParams{EngagementTrackingConsentId: tracked.Response.ID})
 		testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	})
 }
@@ -112,7 +112,7 @@ func TestExternalDestinationLookupAnswersTheStateOfAnAddressWithAndWithoutAConta
 	ctx := t.Context()
 	lookup := func(channel externalapi.ConsentChannel, destination string) *externalapi.DestinationState {
 		t.Helper()
-		state, err := c.DestinationsLookup(ctx, &externalapi.LookupDestinationInput{Channel: externalapi.NewOptConsentChannel(channel), Destination: destination})
+		state, err := c.DestinationLookupsCreate(ctx, &externalapi.LookupDestinationInput{Channel: externalapi.NewOptConsentChannel(channel), Destination: destination})
 		require.NoError(t, err)
 		return state
 	}
@@ -128,7 +128,7 @@ func TestExternalDestinationLookupAnswersTheStateOfAnAddressWithAndWithoutAConta
 		require.NoError(t, err)
 		_, err = c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
 		require.NoError(t, err)
-		_, err = c.EngagementTrackingCreate(ctx, trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, trackingAt), externalapi.EngagementTrackingCreateParams{})
+		_, err = recordTracking(ctx, c, externalapi.EngagementTrackingStateDenied, trackingOf(fixtures.ContactAliceEmail, trackingAt))
 		require.NoError(t, err)
 
 		after := lookup(externalapi.ConsentChannelEmail, fixtures.ContactAliceEmail)
@@ -167,7 +167,7 @@ func TestExternalDestinationLookupAnswersTheStateOfAnAddressWithAndWithoutAConta
 	})
 
 	t.Run("an address that is none", func(t *testing.T) {
-		_, err := c.DestinationsLookup(ctx, &externalapi.LookupDestinationInput{Destination: "not an address"})
+		_, err := c.DestinationLookupsCreate(ctx, &externalapi.LookupDestinationInput{Destination: "not an address"})
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	})
 }

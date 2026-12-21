@@ -2,14 +2,14 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteAuthSigninPending,
-  handleSiteAuthSigninPendingDecline,
-  handleSiteAuthSigninPendingSubmit,
-  handleSiteLegalDocumentsSignupItems,
+  handleSiteAuthPendingSignUpGet,
+  handleSiteAuthPendingSignUpDecline,
+  handleSiteAuthPendingSignUpAccept,
+  handleSiteLegalDocumentsSignUpItemsList,
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
-import { Route as signinPendingRoute } from '../../routes/signin-pending.tsx'
+import { Route as signinPendingRoute } from '../../routes/sign-up/pending.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -39,10 +39,10 @@ const SIGNUP_ITEMS = [
 
 function pendingSignup() {
   worker.use(
-    handleSiteAuthSigninPending({
+    handleSiteAuthPendingSignUpGet({
       body: { provider: 'Google', email: 'nina@gmail.com', name: 'Nina' },
     }),
-    handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
   )
 }
 
@@ -50,7 +50,7 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   pendingSignup()
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSigninPendingSubmit(async ({ request }) => {
+    handleSiteAuthPendingSignUpAccept(async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 204 })
     }),
@@ -87,12 +87,12 @@ test('the Sign-up items are read while the pending sign-up is', async () => {
   const reads: string[] = []
   const held = Promise.withResolvers<undefined>()
   worker.use(
-    handleSiteAuthSigninPending(async () => {
+    handleSiteAuthPendingSignUpGet(async () => {
       reads.push('pending')
       await held.promise
       return HttpResponse.json({ provider: 'Google', email: 'nina@gmail.com', name: 'Nina' })
     }),
-    handleSiteLegalDocumentsSignupItems(() => {
+    handleSiteLegalDocumentsSignUpItemsList(() => {
       reads.push('items')
       return HttpResponse.json({ items: SIGNUP_ITEMS })
     }),
@@ -107,7 +107,7 @@ test('the Sign-up items are read while the pending sign-up is', async () => {
 test('shows the refusal of a required acceptance under its box, and clears it once ticked', async () => {
   pendingSignup()
   worker.use(
-    handleSiteAuthSigninPendingSubmit(() =>
+    handleSiteAuthPendingSignUpAccept(() =>
       problem(400, {
         detail: 'accept the Terms of service to sign up',
         errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
@@ -133,7 +133,7 @@ test('declining sends the reference and goes back to sign up', async () => {
   pendingSignup()
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSigninPendingDecline(async ({ request }) => {
+    handleSiteAuthPendingSignUpDecline(async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 204 })
     }),
@@ -150,10 +150,10 @@ test('declining sends the reference and goes back to sign up', async () => {
 
 test('an expired sign-up says so and offers to start again', async () => {
   worker.use(
-    handleSiteAuthSigninPending(() =>
+    handleSiteAuthPendingSignUpGet(() =>
       problem(400, { code: 'invalid_reference', detail: 'this sign-up has expired' }),
     ),
-    handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
   )
   const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
@@ -169,7 +169,7 @@ test('an expired sign-up says so and offers to start again', async () => {
 test('a sign-up that expired before the answers came says so in place of the page', async () => {
   pendingSignup()
   worker.use(
-    handleSiteAuthSigninPendingSubmit(() =>
+    handleSiteAuthPendingSignUpAccept(() =>
       problem(400, { code: 'invalid_reference', detail: 'this sign-up has expired' }),
     ),
   )

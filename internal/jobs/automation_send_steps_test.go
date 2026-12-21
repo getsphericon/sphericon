@@ -32,7 +32,7 @@ import (
 func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64) *externalapi.AutomationReport {
 	t.Helper()
 	ws := env.Unscoped.Automation.GetX(t.Context(), automationID).WorkspaceID
-	report, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeAutomationsRead)).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](automationID)})
+	report, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeAutomationsRead)).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: testhelper.EID[externalapi.EntityId](automationID)})
 	require.NoError(t, err)
 	return report
 }

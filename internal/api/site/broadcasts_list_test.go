@@ -91,12 +91,12 @@ func TestSiteBroadcastListNamesTheAudience(t *testing.T) {
 	assert.True(t, named.Value.ArchivedAt.Null, "a live Segment is not archived")
 
 	_, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed audience")},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, ID: idStr(fixtures.SegmentProPlanID)})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: idStr(fixtures.SegmentProPlanID)})
 	require.NoError(t, err)
 	renamed := segmentOf(fixtures.BroadcastProSegmentID).Segment
 	assert.Equal(t, siteapi.Name("Renamed audience"), renamed.Value.Name, "a rename shows at once")
 
-	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: ws, ID: idStr(fixtures.SegmentProPlanID)})
+	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: ws, SegmentId: idStr(fixtures.SegmentProPlanID)})
 	require.NoError(t, err)
 	archived := segmentOf(fixtures.BroadcastProSegmentID).Segment
 	assert.False(t, archived.Value.ArchivedAt.Null, "an archived Segment is marked")

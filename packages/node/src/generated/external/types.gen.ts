@@ -3625,17 +3625,6 @@ export type BroadcastReport = {
 };
 
 /**
- * A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{id}`, and its `content` is its Channel's
- */
-export type BroadcastResource = ({
-  channel: 'email';
-} & EmailBroadcastResource) | ({
-  channel: 'sms';
-} & SmsBroadcastResource) | ({
-  channel: 'telegram';
-} & TelegramBroadcastResource);
-
-/**
  * What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.
  */
 export type BroadcastReview = {
@@ -3707,7 +3696,7 @@ export type BroadcastSendState = typeof BroadcastSendState[keyof typeof Broadcas
 /**
  * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
  * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
- * its content, which `GET /broadcasts/{id}` answers.
+ * its content, which `GET /<channel>-broadcasts/{broadcastId}` answers.
  */
 export type BroadcastSummary = {
   /**
@@ -4321,24 +4310,24 @@ export const ConfirmationProvenance = {
 export type ConfirmationProvenance = typeof ConfirmationProvenance[keyof typeof ConfirmationProvenance];
 
 /**
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
+ */
+export const ConfirmationRequestOutcome = { SENT: 'sent', ALREADY_CONFIRMED: 'alreadyConfirmed' } as const;
+
+/**
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
+ */
+export type ConfirmationRequestOutcome = typeof ConfirmationRequestOutcome[keyof typeof ConfirmationRequestOutcome];
+
+/**
  * The answer to a Confirmation request
  */
 export type ConfirmationRequestResult = {
   /**
    * Whether a confirmation email is on its way or the address is confirmed already
    */
-  status: ConfirmationRequestStatus;
+  outcome: ConfirmationRequestOutcome;
 };
-
-/**
- * What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
- */
-export const ConfirmationRequestStatus = { ACCEPTED: 'accepted', CONFIRMED: 'confirmed' } as const;
-
-/**
- * What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
- */
-export type ConfirmationRequestStatus = typeof ConfirmationRequestStatus[keyof typeof ConfirmationRequestStatus];
 
 /**
  * A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number that has one
@@ -5118,28 +5107,6 @@ export type ContactErasedWebhookEvent = {
   data: ContactErasedWebhookData;
 };
 
-/**
- * The Contact an Erasure names: exactly one of `id`, `email` or `visitorId`.
- */
-export type ContactErasureInput = {
-  /**
-   * The contact's id
-   */
-  id?: EntityId;
-  /**
-   * The email address to erase (also anonymizes delivery records to an address that never had a contact)
-   */
-  email?: EmailAddress;
-  /**
-   * The anonymous visitor id to erase: an anonymous visitor and its events
-   */
-  visitorId?: string;
-  /**
-   * Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
-   */
-  visitorNamespace?: string;
-};
-
 export const ContactEventFieldKind = { CORE: 'core', CUSTOM: 'custom' } as const;
 
 export type ContactEventFieldKind = typeof ContactEventFieldKind[keyof typeof ContactEventFieldKind];
@@ -5319,10 +5286,10 @@ export type ContactExportDocument = {
 };
 
 /**
- * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON, streamed
+ * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON. The server streams it, writing each member as it reads it, so a Contact with a long history is never held whole (ADR 0021).
  */
 export type ContactExportDownload = {
-  body: string;
+  body: ContactExportDocument;
 };
 
 /**
@@ -5377,20 +5344,6 @@ export type ContactExportEvent = {
    * Creation timestamp
    */
   createdAt: Timestamp;
-};
-
-/**
- * The Contact a Data export names: exactly one of `id` or `email`.
- */
-export type ContactExportInput = {
-  /**
-   * The contact's id
-   */
-  id?: EntityId;
-  /**
-   * The contact's email address
-   */
-  email?: EmailAddress;
 };
 
 /**
@@ -5592,13 +5545,6 @@ export type ContactExportTag = {
    * Creation timestamp
    */
   createdAt: Timestamp;
-};
-
-/**
- * The same download described by its document type, for typed clients
- */
-export type ContactExportTypedDownload = {
-  body: ContactExportDocument;
 };
 
 /**
@@ -6222,17 +6168,6 @@ export type CreateBroadcastFields = {
 };
 
 /**
- * Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it.
- */
-export type CreateBroadcastInput = ({
-  channel: 'email';
-} & CreateEmailBroadcastInput) | ({
-  channel: 'sms';
-} & CreateSmsBroadcastInput) | ({
-  channel: 'telegram';
-} & CreateTelegramBroadcastInput);
-
-/**
  * Request body for recording consent collected outside sphericon
  */
 export type CreateConfirmationInput = {
@@ -6335,10 +6270,6 @@ export type CreateContactInput = {
  * Request body for creating an email broadcast: an omitted field takes its default
  */
 export type CreateEmailBroadcastInput = {
-  /**
-   * The Channel the broadcast sends on: `content` is email's
-   */
-  channel: 'email';
   /**
    * Internal broadcast name
    */
@@ -6459,10 +6390,6 @@ export type CreateSendingDomainInput = {
  */
 export type CreateSmsBroadcastInput = {
   /**
-   * The Channel the broadcast sends on: `content` is SMS's
-   */
-  channel: 'sms';
-  /**
    * Internal broadcast name
    */
   name: Name;
@@ -6502,10 +6429,6 @@ export type CreateSuppressionInput = {
  * Request body for creating a Telegram broadcast: an omitted field takes its default
  */
 export type CreateTelegramBroadcastInput = {
-  /**
-   * The Channel the broadcast sends on: `content` is Telegram's
-   */
-  channel: 'telegram';
   /**
    * Internal broadcast name
    */
@@ -11245,7 +11168,7 @@ export type MessageReferenceEventProperties = {
 
 /**
  * One email the Workspace sent or tried to send: the record of a transactional send, which
- * `POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the delivery
+ * `POST /emails` answers and `GET /messages/{messageId}` reads again. Its `deliveryState` moves as the delivery
  * does: `pending`, then `sent`, then `delivered` or `bounced`.
  */
 export type MessageResource = {
@@ -12338,6 +12261,13 @@ export type OrderRevenueTestInput = {
   line?: LineFilterInput;
 };
 
+/**
+ * Where a Connection's live paid order subscription stands.
+ */
+export type OrderSubscription = {
+  state: OrderSubscriptionState;
+};
+
 export const OrderSubscriptionState = {
   INACTIVE: 'inactive',
   REGISTERING: 'registering',
@@ -12766,6 +12696,16 @@ export type PreviewWaitOutcomes = {
 };
 
 /**
+ * The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
+ */
+export type PrivacyRequestInput = {
+  /**
+   * The email address, as typed
+   */
+  email: EmailAddress;
+};
+
+/**
  * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
  * status is the response's and the body's `status`, and `code` tells apart the answers a client
  * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
@@ -13189,7 +13129,7 @@ export type RateTriple = {
 };
 
 /**
- * An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
+ * An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to
  */
 export type RecordEngagementTrackingInput = {
   /**
@@ -13200,10 +13140,6 @@ export type RecordEngagementTrackingInput = {
    * The Destination that consented or refused: an email address on `email`, a phone number with its country code on `sms`, the Telegram user id a chat's Binding names on `telegram`
    */
   destination: string;
-  /**
-   * Whether the person agreed to have their opens and clicks tracked, or refused
-   */
-  state: EngagementTrackingState;
   /**
    * When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now
    */
@@ -14847,13 +14783,6 @@ export type SetBroadcastSegmentInput = {
   segmentId: EntityId;
 };
 
-/**
- * Change whether the Connection permits attached uses to run.
- */
-export type SetConnectionPauseInput = {
-  paused: boolean;
-};
-
 export type SetCustomerImportInput = {
   mode: CustomerImportMode;
   fields: Array<string>;
@@ -15075,13 +15004,6 @@ export type SetFieldValueInput = ({
 } & SetFieldClearInput) | ({
   kind: 'property';
 } & SetFieldPropertyInput);
-
-/**
- * Register or release live paid order delivery.
- */
-export type SetOrderSubscriptionInput = {
-  active: boolean;
-};
 
 /**
  * Set the Workspace's Tracking domain
@@ -17282,22 +17204,9 @@ export type TemplateResource = {
 };
 
 /**
- * Request body for a Test send, by the broadcast's `channel`. Telegram has no Test send: the author would need a Binding of their own (ADR 0080).
- */
-export type TestSendBroadcastInput = ({
-  channel: 'email';
-} & TestSendEmailBroadcastInput) | ({
-  channel: 'sms';
-} & TestSendSmsBroadcastInput);
-
-/**
  * Request body for the Test send of an email broadcast
  */
 export type TestSendEmailBroadcastInput = {
-  /**
-   * The Channel of the broadcast: email
-   */
-  channel: 'email';
   /**
    * Address to send the rendered preview to
    */
@@ -17339,10 +17248,6 @@ export type TestSendSender = typeof TestSendSender[keyof typeof TestSendSender];
  * Request body for the Test send of an SMS broadcast
  */
 export type TestSendSmsBroadcastInput = {
-  /**
-   * The Channel of the broadcast: SMS
-   */
-  channel: 'sms';
   /**
    * Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
    */
@@ -17690,17 +17595,6 @@ export type UpdateBroadcastFields = {
 };
 
 /**
- * Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's `channel`: a field it leaves out keeps its value and `null` clears it
- */
-export type UpdateBroadcastInput = ({
-  channel: 'email';
-} & UpdateEmailBroadcastInput) | ({
-  channel: 'sms';
-} & UpdateSmsBroadcastInput) | ({
-  channel: 'telegram';
-} & UpdateTelegramBroadcastInput);
-
-/**
  * Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
  */
 export type UpdateConnectionInput = {
@@ -17786,10 +17680,6 @@ export type UpdateCustomFieldInput = {
  * Request body for updating a draft email broadcast
  */
 export type UpdateEmailBroadcastInput = {
-  /**
-   * The broadcast's Channel, which an update cannot change: another is refused with 400
-   */
-  channel: 'email';
   /**
    * Internal broadcast name
    */
@@ -17889,10 +17779,6 @@ export type UpdateSendingDomainInput = {
  */
 export type UpdateSmsBroadcastInput = {
   /**
-   * The broadcast's Channel, which an update cannot change: another is refused with 400
-   */
-  channel: 'sms';
-  /**
    * Internal broadcast name
    */
   name?: Name;
@@ -17918,10 +17804,6 @@ export type UpdateSmsBroadcastInput = {
  * Request body for updating a draft Telegram broadcast
  */
 export type UpdateTelegramBroadcastInput = {
-  /**
-   * The broadcast's Channel, which an update cannot change: another is refused with 400
-   */
-  channel: 'telegram';
   /**
    * Internal broadcast name
    */
@@ -19128,6 +19010,11 @@ export type CapturedMessageResourceKey = EntityId;
 export type ContactResourceKey = EntityId;
 
 /**
+ * Unique identifier
+ */
+export type EmailBroadcastResourceKey = EntityId;
+
+/**
  * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
  */
 export type IdempotencyKeyHeader = string;
@@ -19162,7 +19049,12 @@ export type SegmentResourceKey = EntityId;
 /**
  * Unique identifier
  */
-export type SendingDomainResourceKey = EntityId;
+export type SmsBroadcastResourceKey = EntityId;
+
+/**
+ * Unique identifier
+ */
+export type TelegramBroadcastResourceKey = EntityId;
 
 /**
  * Unique identifier
@@ -19281,193 +19173,6 @@ export type AuditEntriesListResponses = {
 
 export type AuditEntriesListResponse = AuditEntriesListResponses[keyof AuditEntriesListResponses];
 
-export type AuthMeGetData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/auth/me';
-};
-
-export type AuthMeGetErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthMeGetError = AuthMeGetErrors[keyof AuthMeGetErrors];
-
-export type AuthMeGetResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: ApiTokenInfo;
-};
-
-export type AuthMeGetResponse = AuthMeGetResponses[keyof AuthMeGetResponses];
-
-export type AuthTokensListData = {
-  body?: never;
-  path?: never;
-  query?: {
-    /**
-     * The `nextCursor` of the page before, opaque; absent for the first page
-     */
-    cursor?: string;
-    /**
-     * Most items on the page: 25 when absent, at most 100; a larger limit is refused
-     */
-    limit?: number;
-  };
-  url: '/auth/tokens';
-};
-
-export type AuthTokensListErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthTokensListError = AuthTokensListErrors[keyof AuthTokensListErrors];
-
-export type AuthTokensListResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: ApiTokenList;
-};
-
-export type AuthTokensListResponse = AuthTokensListResponses[keyof AuthTokensListResponses];
-
-export type AuthTokensCreateData = {
-  body: CreateApiTokenInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/auth/tokens';
-};
-
-export type AuthTokensCreateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthTokensCreateError = AuthTokensCreateErrors[keyof AuthTokensCreateErrors];
-
-export type AuthTokensCreateResponses = {
-  /**
-   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
-   */
-  201: CreateApiTokenResponse;
-};
-
-export type AuthTokensCreateResponse = AuthTokensCreateResponses[keyof AuthTokensCreateResponses];
-
-export type AuthTokensBootstrapData = {
-  body: CreateApiTokenInput;
-  headers: {
-    /**
-     * The one-time bootstrap token that authorizes creating the first API token
-     */
-    'X-Bootstrap-Token': string;
-  };
-  path?: never;
-  query?: never;
-  url: '/auth/tokens/bootstrap';
-};
-
-export type AuthTokensBootstrapErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthTokensBootstrapError = AuthTokensBootstrapErrors[keyof AuthTokensBootstrapErrors];
-
-export type AuthTokensBootstrapResponses = {
-  /**
-   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
-   */
-  201: CreateApiTokenResponse;
-};
-
-export type AuthTokensBootstrapResponse = AuthTokensBootstrapResponses[keyof AuthTokensBootstrapResponses];
-
-export type AuthTokensDeleteData = {
-  body?: never;
-  path: {
-    /**
-     * The id of the API token
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/auth/tokens/{id}';
-};
-
-export type AuthTokensDeleteErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthTokensDeleteError = AuthTokensDeleteErrors[keyof AuthTokensDeleteErrors];
-
-export type AuthTokensDeleteResponses = {
-  /**
-   * A `204` that declares the API's headers
-   */
-  204: void;
-};
-
-export type AuthTokensDeleteResponse = AuthTokensDeleteResponses[keyof AuthTokensDeleteResponses];
-
-export type AuthTokensGetData = {
-  body?: never;
-  path: {
-    /**
-     * The id of the API token
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/auth/tokens/{id}';
-};
-
-export type AuthTokensGetErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AuthTokensGetError = AuthTokensGetErrors[keyof AuthTokensGetErrors];
-
-export type AuthTokensGetResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: ApiTokenInfo;
-};
-
-export type AuthTokensGetResponse = AuthTokensGetResponses[keyof AuthTokensGetResponses];
-
 export type AutomationsListData = {
   body?: never;
   path?: never;
@@ -19540,14 +19245,19 @@ export type AutomationsCreateResponses = {
 
 export type AutomationsCreateResponse = AutomationsCreateResponses[keyof AutomationsCreateResponses];
 
-export type AutomationsDryRunHttpStepData = {
-  body: DryRunHttpStepInput;
-  path?: never;
+export type AutomationsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
   query?: never;
-  url: '/automations/dry-run-http-step';
+  url: '/automations/{automationId}';
 };
 
-export type AutomationsDryRunHttpStepErrors = {
+export type AutomationsGetErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -19555,16 +19265,133 @@ export type AutomationsDryRunHttpStepErrors = {
   default: ProblemDetails;
 };
 
-export type AutomationsDryRunHttpStepError = AutomationsDryRunHttpStepErrors[keyof AutomationsDryRunHttpStepErrors];
+export type AutomationsGetError = AutomationsGetErrors[keyof AutomationsGetErrors];
 
-export type AutomationsDryRunHttpStepResponses = {
+export type AutomationsGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
    */
-  200: DryRunHttpStepResult;
+  200: AutomationResource;
 };
 
-export type AutomationsDryRunHttpStepResponse = AutomationsDryRunHttpStepResponses[keyof AutomationsDryRunHttpStepResponses];
+export type AutomationsGetResponse = AutomationsGetResponses[keyof AutomationsGetResponses];
+
+export type AutomationsUpdateData = {
+  body: UpdateAutomationInput;
+  headers: {
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/automations/{automationId}';
+};
+
+export type AutomationsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AutomationsUpdateError = AutomationsUpdateErrors[keyof AutomationsUpdateErrors];
+
+export type AutomationsUpdateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: AutomationResource;
+};
+
+export type AutomationsUpdateResponse = AutomationsUpdateResponses[keyof AutomationsUpdateResponses];
+
+export type AutomationsArchiveData = {
+  body?: never;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/automations/{automationId}/archive';
+};
+
+export type AutomationsArchiveErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AutomationsArchiveError = AutomationsArchiveErrors[keyof AutomationsArchiveErrors];
+
+export type AutomationsArchiveResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: AutomationResource;
+};
+
+export type AutomationsArchiveResponse = AutomationsArchiveResponses[keyof AutomationsArchiveResponses];
+
+export type AutomationsDeactivateData = {
+  body?: never;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/automations/{automationId}/deactivate';
+};
+
+export type AutomationsDeactivateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AutomationsDeactivateError = AutomationsDeactivateErrors[keyof AutomationsDeactivateErrors];
+
+export type AutomationsDeactivateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: AutomationResource;
+};
+
+export type AutomationsDeactivateResponse = AutomationsDeactivateResponses[keyof AutomationsDeactivateResponses];
 
 export type EnrollmentsListData = {
   body?: never;
@@ -19610,23 +19437,19 @@ export type EnrollmentsListResponses = {
 
 export type EnrollmentsListResponse = EnrollmentsListResponses[keyof EnrollmentsListResponses];
 
-export type EnrollmentsGetData = {
-  body?: never;
+export type AutomationPathPreviewsPreviewData = {
+  body: PathPreviewInput;
   path: {
     /**
-     * The id of the Automation the Enrollment belongs to
+     * The Automation whose version to preview.
      */
     automationId: EntityId;
-    /**
-     * The id of the Enrollment to read
-     */
-    enrollmentId: EntityId;
   };
   query?: never;
-  url: '/automations/{automationId}/enrollments/{enrollmentId}';
+  url: '/automations/{automationId}/path-preview';
 };
 
-export type EnrollmentsGetErrors = {
+export type AutomationPathPreviewsPreviewErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -19634,34 +19457,42 @@ export type EnrollmentsGetErrors = {
   default: ProblemDetails;
 };
 
-export type EnrollmentsGetError = EnrollmentsGetErrors[keyof EnrollmentsGetErrors];
+export type AutomationPathPreviewsPreviewError = AutomationPathPreviewsPreviewErrors[keyof AutomationPathPreviewsPreviewErrors];
 
-export type EnrollmentsGetResponses = {
+export type AutomationPathPreviewsPreviewResponses = {
   /**
    * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
-  200: EnrollmentResource;
+  200: PathPreviewResult;
 };
 
-export type EnrollmentsGetResponse = EnrollmentsGetResponses[keyof EnrollmentsGetResponses];
+export type AutomationPathPreviewsPreviewResponse = AutomationPathPreviewsPreviewResponses[keyof AutomationPathPreviewsPreviewResponses];
 
-export type EnrollmentsTimelineData = {
+export type AutomationsPublishData = {
   body?: never;
+  headers: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
   path: {
     /**
-     * The id of the Automation the Enrollment belongs to
+     * Unique identifier
      */
     automationId: EntityId;
-    /**
-     * The id of the Enrollment whose timeline to read
-     */
-    enrollmentId: EntityId;
   };
   query?: never;
-  url: '/automations/{automationId}/enrollments/{enrollmentId}/timeline';
+  url: '/automations/{automationId}/publish';
 };
 
-export type EnrollmentsTimelineErrors = {
+export type AutomationsPublishErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -19669,16 +19500,132 @@ export type EnrollmentsTimelineErrors = {
   default: ProblemDetails;
 };
 
-export type EnrollmentsTimelineError = EnrollmentsTimelineErrors[keyof EnrollmentsTimelineErrors];
+export type AutomationsPublishError = AutomationsPublishErrors[keyof AutomationsPublishErrors];
 
-export type EnrollmentsTimelineResponses = {
+export type AutomationsPublishResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: AutomationResource;
+};
+
+export type AutomationsPublishResponse = AutomationsPublishResponses[keyof AutomationsPublishResponses];
+
+export type AutomationsReportData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: {
+    /**
+     * The period the results are read over (defaults to 30d)
+     */
+    period?: AutomationReportPeriod;
+    /**
+     * The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version
+     */
+    version?: number;
+  };
+  url: '/automations/{automationId}/report';
+};
+
+export type AutomationsReportErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AutomationsReportError = AutomationsReportErrors[keyof AutomationsReportErrors];
+
+export type AutomationsReportResponses = {
   /**
    * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
-  200: EnrollmentTimeline;
+  200: AutomationReport;
 };
 
-export type EnrollmentsTimelineResponse = EnrollmentsTimelineResponses[keyof EnrollmentsTimelineResponses];
+export type AutomationsReportResponse = AutomationsReportResponses[keyof AutomationsReportResponses];
+
+export type AutomationsRevertData = {
+  body?: never;
+  headers: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/automations/{automationId}/revert';
+};
+
+export type AutomationsRevertErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AutomationsRevertError = AutomationsRevertErrors[keyof AutomationsRevertErrors];
+
+export type AutomationsRevertResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: AutomationResource;
+};
+
+export type AutomationsRevertResponse = AutomationsRevertResponses[keyof AutomationsRevertResponses];
+
+export type AutomationsReviewData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    automationId: EntityId;
+  };
+  query?: never;
+  url: '/automations/{automationId}/review';
+};
+
+export type AutomationsReviewErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AutomationsReviewError = AutomationsReviewErrors[keyof AutomationsReviewErrors];
+
+export type AutomationsReviewResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: AutomationDraftReview;
+};
+
+export type AutomationsReviewResponse = AutomationsReviewResponses[keyof AutomationsReviewResponses];
 
 export type SkippedEntriesListData = {
   body?: never;
@@ -19724,344 +19671,6 @@ export type SkippedEntriesListResponses = {
 
 export type SkippedEntriesListResponse = SkippedEntriesListResponses[keyof SkippedEntriesListResponses];
 
-export type AutomationsGetData = {
-  body?: never;
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/automations/{id}';
-};
-
-export type AutomationsGetErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AutomationsGetError = AutomationsGetErrors[keyof AutomationsGetErrors];
-
-export type AutomationsGetResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: AutomationResource;
-};
-
-export type AutomationsGetResponse = AutomationsGetResponses[keyof AutomationsGetResponses];
-
-export type AutomationsUpdateData = {
-  body: UpdateAutomationInput;
-  headers: {
-    /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
-     */
-    'If-Match': string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/automations/{id}';
-};
-
-export type AutomationsUpdateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AutomationsUpdateError = AutomationsUpdateErrors[keyof AutomationsUpdateErrors];
-
-export type AutomationsUpdateResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: AutomationResource;
-};
-
-export type AutomationsUpdateResponse = AutomationsUpdateResponses[keyof AutomationsUpdateResponses];
-
-export type AutomationsArchiveData = {
-  body?: never;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/automations/{id}/archive';
-};
-
-export type AutomationsArchiveErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AutomationsArchiveError = AutomationsArchiveErrors[keyof AutomationsArchiveErrors];
-
-export type AutomationsArchiveResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: AutomationResource;
-};
-
-export type AutomationsArchiveResponse = AutomationsArchiveResponses[keyof AutomationsArchiveResponses];
-
-export type AutomationsDeactivateData = {
-  body?: never;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/automations/{id}/deactivate';
-};
-
-export type AutomationsDeactivateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AutomationsDeactivateError = AutomationsDeactivateErrors[keyof AutomationsDeactivateErrors];
-
-export type AutomationsDeactivateResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: AutomationResource;
-};
-
-export type AutomationsDeactivateResponse = AutomationsDeactivateResponses[keyof AutomationsDeactivateResponses];
-
-export type AutomationPathPreviewsPreviewData = {
-  body: PathPreviewInput;
-  path: {
-    /**
-     * The Automation whose version to preview.
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/automations/{id}/path-preview';
-};
-
-export type AutomationPathPreviewsPreviewErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AutomationPathPreviewsPreviewError = AutomationPathPreviewsPreviewErrors[keyof AutomationPathPreviewsPreviewErrors];
-
-export type AutomationPathPreviewsPreviewResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: PathPreviewResult;
-};
-
-export type AutomationPathPreviewsPreviewResponse = AutomationPathPreviewsPreviewResponses[keyof AutomationPathPreviewsPreviewResponses];
-
-export type AutomationsPublishData = {
-  body?: never;
-  headers: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-    /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
-     */
-    'If-Match': string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/automations/{id}/publish';
-};
-
-export type AutomationsPublishErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AutomationsPublishError = AutomationsPublishErrors[keyof AutomationsPublishErrors];
-
-export type AutomationsPublishResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: AutomationResource;
-};
-
-export type AutomationsPublishResponse = AutomationsPublishResponses[keyof AutomationsPublishResponses];
-
-export type AutomationsReportData = {
-  body?: never;
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: {
-    /**
-     * The period the results are read over (defaults to 30d)
-     */
-    period?: AutomationReportPeriod;
-    /**
-     * The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version
-     */
-    version?: number;
-  };
-  url: '/automations/{id}/report';
-};
-
-export type AutomationsReportErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AutomationsReportError = AutomationsReportErrors[keyof AutomationsReportErrors];
-
-export type AutomationsReportResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: AutomationReport;
-};
-
-export type AutomationsReportResponse = AutomationsReportResponses[keyof AutomationsReportResponses];
-
-export type AutomationsRevertData = {
-  body?: never;
-  headers: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-    /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
-     */
-    'If-Match': string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/automations/{id}/revert';
-};
-
-export type AutomationsRevertErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AutomationsRevertError = AutomationsRevertErrors[keyof AutomationsRevertErrors];
-
-export type AutomationsRevertResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: AutomationResource;
-};
-
-export type AutomationsRevertResponse = AutomationsRevertResponses[keyof AutomationsRevertResponses];
-
-export type AutomationsReviewData = {
-  body?: never;
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/automations/{id}/review';
-};
-
-export type AutomationsReviewErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type AutomationsReviewError = AutomationsReviewErrors[keyof AutomationsReviewErrors];
-
-export type AutomationsReviewResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: AutomationDraftReview;
-};
-
-export type AutomationsReviewResponse = AutomationsReviewResponses[keyof AutomationsReviewResponses];
-
 export type AutomationsUnarchiveData = {
   body?: never;
   headers?: {
@@ -20074,10 +19683,10 @@ export type AutomationsUnarchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    automationId: EntityId;
   };
   query?: never;
-  url: '/automations/{id}/unarchive';
+  url: '/automations/{automationId}/unarchive';
 };
 
 export type AutomationsUnarchiveErrors = {
@@ -20170,49 +19779,16 @@ export type BroadcastsListResponses = {
 
 export type BroadcastsListResponse = BroadcastsListResponses[keyof BroadcastsListResponses];
 
-export type BroadcastsCreateData = {
-  body: CreateBroadcastInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/broadcasts';
-};
-
-export type BroadcastsCreateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type BroadcastsCreateError = BroadcastsCreateErrors[keyof BroadcastsCreateErrors];
-
-export type BroadcastsCreateResponses = {
-  /**
-   * The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
-   * where it is read in `Location` and its Revision in `ETag`.
-   */
-  201: BroadcastResource;
-};
-
-export type BroadcastsCreateResponse = BroadcastsCreateResponses[keyof BroadcastsCreateResponses];
-
 export type BroadcastsGetData = {
   body?: never;
   path: {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/broadcasts/{id}';
+  url: '/broadcasts/{broadcastId}';
 };
 
 export type BroadcastsGetErrors = {
@@ -20230,50 +19806,10 @@ export type BroadcastsGetResponses = {
    * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
    * the Revision as its `ETag`.
    */
-  200: BroadcastResource;
+  200: BroadcastSummary;
 };
 
 export type BroadcastsGetResponse = BroadcastsGetResponses[keyof BroadcastsGetResponses];
-
-export type BroadcastsUpdateData = {
-  body: UpdateBroadcastInput;
-  headers: {
-    /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
-     */
-    'If-Match': string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/broadcasts/{id}';
-};
-
-export type BroadcastsUpdateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type BroadcastsUpdateError = BroadcastsUpdateErrors[keyof BroadcastsUpdateErrors];
-
-export type BroadcastsUpdateResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: BroadcastResource;
-};
-
-export type BroadcastsUpdateResponse = BroadcastsUpdateResponses[keyof BroadcastsUpdateResponses];
 
 export type BroadcastsArchiveData = {
   body?: never;
@@ -20287,10 +19823,10 @@ export type BroadcastsArchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/broadcasts/{id}/archive';
+  url: '/broadcasts/{broadcastId}/archive';
 };
 
 export type BroadcastsArchiveErrors = {
@@ -20325,10 +19861,10 @@ export type BroadcastsCancelData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/broadcasts/{id}/cancel';
+  url: '/broadcasts/{broadcastId}/cancel';
 };
 
 export type BroadcastsCancelErrors = {
@@ -20357,10 +19893,10 @@ export type BroadcastsReportData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/broadcasts/{id}/report';
+  url: '/broadcasts/{broadcastId}/report';
 };
 
 export type BroadcastsReportErrors = {
@@ -20388,10 +19924,10 @@ export type BroadcastsReviewData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/broadcasts/{id}/review';
+  url: '/broadcasts/{broadcastId}/review';
 };
 
 export type BroadcastsReviewErrors = {
@@ -20431,10 +19967,10 @@ export type BroadcastsScheduleData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/broadcasts/{id}/schedule';
+  url: '/broadcasts/{broadcastId}/schedule';
 };
 
 export type BroadcastsScheduleErrors = {
@@ -20461,10 +19997,6 @@ export type BroadcastsSetSegmentData = {
   body: SetBroadcastSegmentInput;
   headers: {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-    /**
      * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
      * write is made only if the resource is still at it. Required: `428` without it, `412` when the
      * resource has moved since
@@ -20475,10 +20007,10 @@ export type BroadcastsSetSegmentData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/broadcasts/{id}/segment';
+  url: '/broadcasts/{broadcastId}/segment';
 };
 
 export type BroadcastsSetSegmentErrors = {
@@ -20501,47 +20033,6 @@ export type BroadcastsSetSegmentResponses = {
 
 export type BroadcastsSetSegmentResponse = BroadcastsSetSegmentResponses[keyof BroadcastsSetSegmentResponses];
 
-export type BroadcastsTestSendData = {
-  body: TestSendBroadcastInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/broadcasts/{id}/test-send';
-};
-
-export type BroadcastsTestSendErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type BroadcastsTestSendError = BroadcastsTestSendErrors[keyof BroadcastsTestSendErrors];
-
-export type BroadcastsTestSendResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: TestSendEmailBroadcastResult;
-  /**
-   * A `204` that declares the API's headers
-   */
-  204: void;
-};
-
-export type BroadcastsTestSendResponse = BroadcastsTestSendResponses[keyof BroadcastsTestSendResponses];
-
 export type BroadcastsUnarchiveData = {
   body?: never;
   headers?: {
@@ -20554,10 +20045,10 @@ export type BroadcastsUnarchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/broadcasts/{id}/unarchive';
+  url: '/broadcasts/{broadcastId}/unarchive';
 };
 
 export type BroadcastsUnarchiveErrors = {
@@ -20592,10 +20083,10 @@ export type BroadcastsUnscheduleData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    broadcastId: EntityId;
   };
   query?: never;
-  url: '/broadcasts/{id}/unschedule';
+  url: '/broadcasts/{broadcastId}/unschedule';
 };
 
 export type BroadcastsUnscheduleErrors = {
@@ -20685,10 +20176,10 @@ export type CapturedMessagesDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    capturedMessageId: EntityId;
   };
   query?: never;
-  url: '/captured-messages/{id}';
+  url: '/captured-messages/{capturedMessageId}';
 };
 
 export type CapturedMessagesDeleteErrors = {
@@ -20716,10 +20207,10 @@ export type CapturedMessagesGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    capturedMessageId: EntityId;
   };
   query?: never;
-  url: '/captured-messages/{id}';
+  url: '/captured-messages/{capturedMessageId}';
 };
 
 export type CapturedMessagesGetErrors = {
@@ -20814,10 +20305,10 @@ export type ConfirmationsGetData = {
     /**
      * The id of the confirmation
      */
-    id: EntityId;
+    confirmationId: EntityId;
   };
   query?: never;
-  url: '/confirmations/{id}';
+  url: '/confirmations/{confirmationId}';
 };
 
 export type ConfirmationsGetErrors = {
@@ -20912,10 +20403,10 @@ export type ConnectionsDeleteData = {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}';
+  url: '/connections/{connectionId}';
 };
 
 export type ConnectionsDeleteErrors = {
@@ -20943,10 +20434,10 @@ export type ConnectionsGetData = {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}';
+  url: '/connections/{connectionId}';
 };
 
 export type ConnectionsGetErrors = {
@@ -20974,10 +20465,10 @@ export type ConnectionsUpdateData = {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}';
+  url: '/connections/{connectionId}';
 };
 
 export type ConnectionsUpdateErrors = {
@@ -20999,16 +20490,47 @@ export type ConnectionsUpdateResponses = {
 
 export type ConnectionsUpdateResponse = ConnectionsUpdateResponses[keyof ConnectionsUpdateResponses];
 
+export type ConnectionsDeleteAuthorizationData = {
+  body?: never;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    connectionId: EntityId;
+  };
+  query?: never;
+  url: '/connections/{connectionId}/authorization';
+};
+
+export type ConnectionsDeleteAuthorizationErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsDeleteAuthorizationError = ConnectionsDeleteAuthorizationErrors[keyof ConnectionsDeleteAuthorizationErrors];
+
+export type ConnectionsDeleteAuthorizationResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type ConnectionsDeleteAuthorizationResponse = ConnectionsDeleteAuthorizationResponses[keyof ConnectionsDeleteAuthorizationResponses];
+
 export type ConnectionsCheckData = {
   body?: never;
   path: {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}/check';
+  url: '/connections/{connectionId}/check';
 };
 
 export type ConnectionsCheckErrors = {
@@ -21030,16 +20552,146 @@ export type ConnectionsCheckResponses = {
 
 export type ConnectionsCheckResponse = ConnectionsCheckResponses[keyof ConnectionsCheckResponses];
 
+export type ConnectionsGetCustomerImportData = {
+  body?: never;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    connectionId: EntityId;
+  };
+  query?: never;
+  url: '/connections/{connectionId}/customer-import';
+};
+
+export type ConnectionsGetCustomerImportErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsGetCustomerImportError = ConnectionsGetCustomerImportErrors[keyof ConnectionsGetCustomerImportErrors];
+
+export type ConnectionsGetCustomerImportResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: CustomerImportSettings;
+};
+
+export type ConnectionsGetCustomerImportResponse = ConnectionsGetCustomerImportResponses[keyof ConnectionsGetCustomerImportResponses];
+
+export type ConnectionsUpdateCustomerImportData = {
+  body: SetCustomerImportInput;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    connectionId: EntityId;
+  };
+  query?: never;
+  url: '/connections/{connectionId}/customer-import';
+};
+
+export type ConnectionsUpdateCustomerImportErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsUpdateCustomerImportError = ConnectionsUpdateCustomerImportErrors[keyof ConnectionsUpdateCustomerImportErrors];
+
+export type ConnectionsUpdateCustomerImportResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: CustomerImportSettings;
+};
+
+export type ConnectionsUpdateCustomerImportResponse = ConnectionsUpdateCustomerImportResponses[keyof ConnectionsUpdateCustomerImportResponses];
+
+export type ConnectionsCreateCustomerImportPreviewData = {
+  body: CustomerImportPageInput;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    connectionId: EntityId;
+  };
+  query?: never;
+  url: '/connections/{connectionId}/customer-import/previews';
+};
+
+export type ConnectionsCreateCustomerImportPreviewErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsCreateCustomerImportPreviewError = ConnectionsCreateCustomerImportPreviewErrors[keyof ConnectionsCreateCustomerImportPreviewErrors];
+
+export type ConnectionsCreateCustomerImportPreviewResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: CustomerImportPreview;
+};
+
+export type ConnectionsCreateCustomerImportPreviewResponse = ConnectionsCreateCustomerImportPreviewResponses[keyof ConnectionsCreateCustomerImportPreviewResponses];
+
+export type ConnectionsRunCustomerImportData = {
+  body: CustomerImportPageInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * The Connection ID.
+     */
+    connectionId: EntityId;
+  };
+  query?: never;
+  url: '/connections/{connectionId}/customer-import/run';
+};
+
+export type ConnectionsRunCustomerImportErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsRunCustomerImportError = ConnectionsRunCustomerImportErrors[keyof ConnectionsRunCustomerImportErrors];
+
+export type ConnectionsRunCustomerImportResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: CustomerImportPage;
+};
+
+export type ConnectionsRunCustomerImportResponse = ConnectionsRunCustomerImportResponses[keyof ConnectionsRunCustomerImportResponses];
+
 export type ConnectionsDependenciesData = {
   body?: never;
   path: {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}/dependencies';
+  url: '/connections/{connectionId}/dependencies';
 };
 
 export type ConnectionsDependenciesErrors = {
@@ -21067,7 +20719,7 @@ export type ConnectionsListStoreOrderEventsData = {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: {
     /**
@@ -21075,7 +20727,7 @@ export type ConnectionsListStoreOrderEventsData = {
      */
     before?: EntityId;
   };
-  url: '/connections/{id}/order-events';
+  url: '/connections/{connectionId}/order-events';
 };
 
 export type ConnectionsListStoreOrderEventsErrors = {
@@ -21097,57 +20749,16 @@ export type ConnectionsListStoreOrderEventsResponses = {
 
 export type ConnectionsListStoreOrderEventsResponse = ConnectionsListStoreOrderEventsResponses[keyof ConnectionsListStoreOrderEventsResponses];
 
-export type ConnectionsRetryStoreOrderEventData = {
-  body?: never;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path: {
-    /**
-     * The Connection ID.
-     */
-    id: EntityId;
-    /**
-     * The failed order delivery ID.
-     */
-    eventId: EntityId;
-  };
-  query?: never;
-  url: '/connections/{id}/order-events/{eventId}/retry';
-};
-
-export type ConnectionsRetryStoreOrderEventErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type ConnectionsRetryStoreOrderEventError = ConnectionsRetryStoreOrderEventErrors[keyof ConnectionsRetryStoreOrderEventErrors];
-
-export type ConnectionsRetryStoreOrderEventResponses = {
-  /**
-   * A `204` that declares the API's headers
-   */
-  204: void;
-};
-
-export type ConnectionsRetryStoreOrderEventResponse = ConnectionsRetryStoreOrderEventResponses[keyof ConnectionsRetryStoreOrderEventResponses];
-
 export type ConnectionsGetOrderImportData = {
   body?: never;
   path: {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}/order-import';
+  url: '/connections/{connectionId}/order-import';
 };
 
 export type ConnectionsGetOrderImportErrors = {
@@ -21181,10 +20792,10 @@ export type ConnectionsRunOrderImportData = {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}/order-import';
+  url: '/connections/{connectionId}/order-import/run';
 };
 
 export type ConnectionsRunOrderImportErrors = {
@@ -21206,19 +20817,19 @@ export type ConnectionsRunOrderImportResponses = {
 
 export type ConnectionsRunOrderImportResponse = ConnectionsRunOrderImportResponses[keyof ConnectionsRunOrderImportResponses];
 
-export type ConnectionsPreviewCustomerImportData = {
-  body: CustomerImportPageInput;
+export type ConnectionsDeleteOrderSubscriptionData = {
+  body?: never;
   path: {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}/preview-customer-import';
+  url: '/connections/{connectionId}/order-subscription';
 };
 
-export type ConnectionsPreviewCustomerImportErrors = {
+export type ConnectionsDeleteOrderSubscriptionErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -21226,18 +20837,80 @@ export type ConnectionsPreviewCustomerImportErrors = {
   default: ProblemDetails;
 };
 
-export type ConnectionsPreviewCustomerImportError = ConnectionsPreviewCustomerImportErrors[keyof ConnectionsPreviewCustomerImportErrors];
+export type ConnectionsDeleteOrderSubscriptionError = ConnectionsDeleteOrderSubscriptionErrors[keyof ConnectionsDeleteOrderSubscriptionErrors];
 
-export type ConnectionsPreviewCustomerImportResponses = {
+export type ConnectionsDeleteOrderSubscriptionResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type ConnectionsDeleteOrderSubscriptionResponse = ConnectionsDeleteOrderSubscriptionResponses[keyof ConnectionsDeleteOrderSubscriptionResponses];
+
+export type ConnectionsGetOrderSubscriptionData = {
+  body?: never;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    connectionId: EntityId;
+  };
+  query?: never;
+  url: '/connections/{connectionId}/order-subscription';
+};
+
+export type ConnectionsGetOrderSubscriptionErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsGetOrderSubscriptionError = ConnectionsGetOrderSubscriptionErrors[keyof ConnectionsGetOrderSubscriptionErrors];
+
+export type ConnectionsGetOrderSubscriptionResponses = {
   /**
    * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
-  200: CustomerImportPreview;
+  200: OrderSubscription;
 };
 
-export type ConnectionsPreviewCustomerImportResponse = ConnectionsPreviewCustomerImportResponses[keyof ConnectionsPreviewCustomerImportResponses];
+export type ConnectionsGetOrderSubscriptionResponse = ConnectionsGetOrderSubscriptionResponses[keyof ConnectionsGetOrderSubscriptionResponses];
 
-export type ConnectionsRevokeOAuthData = {
+export type ConnectionsPutOrderSubscriptionData = {
+  body?: never;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    connectionId: EntityId;
+  };
+  query?: never;
+  url: '/connections/{connectionId}/order-subscription';
+};
+
+export type ConnectionsPutOrderSubscriptionErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsPutOrderSubscriptionError = ConnectionsPutOrderSubscriptionErrors[keyof ConnectionsPutOrderSubscriptionErrors];
+
+export type ConnectionsPutOrderSubscriptionResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: OrderSubscription;
+};
+
+export type ConnectionsPutOrderSubscriptionResponse = ConnectionsPutOrderSubscriptionResponses[keyof ConnectionsPutOrderSubscriptionResponses];
+
+export type ConnectionsPauseData = {
   body?: never;
   headers?: {
     /**
@@ -21249,13 +20922,13 @@ export type ConnectionsRevokeOAuthData = {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}/revoke-oauth';
+  url: '/connections/{connectionId}/pause';
 };
 
-export type ConnectionsRevokeOAuthErrors = {
+export type ConnectionsPauseErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -21263,19 +20936,19 @@ export type ConnectionsRevokeOAuthErrors = {
   default: ProblemDetails;
 };
 
-export type ConnectionsRevokeOAuthError = ConnectionsRevokeOAuthErrors[keyof ConnectionsRevokeOAuthErrors];
+export type ConnectionsPauseError = ConnectionsPauseErrors[keyof ConnectionsPauseErrors];
 
-export type ConnectionsRevokeOAuthResponses = {
+export type ConnectionsPauseResponses = {
   /**
-   * A `204` that declares the API's headers
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
-  204: void;
+  200: ConnectionResource;
 };
 
-export type ConnectionsRevokeOAuthResponse = ConnectionsRevokeOAuthResponses[keyof ConnectionsRevokeOAuthResponses];
+export type ConnectionsPauseResponse = ConnectionsPauseResponses[keyof ConnectionsPauseResponses];
 
-export type ConnectionsRunCustomerImportData = {
-  body: CustomerImportPageInput;
+export type ConnectionsResumeData = {
+  body?: never;
   headers?: {
     /**
      * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
@@ -21286,13 +20959,13 @@ export type ConnectionsRunCustomerImportData = {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}/run-customer-import';
+  url: '/connections/{connectionId}/resume';
 };
 
-export type ConnectionsRunCustomerImportErrors = {
+export type ConnectionsResumeErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -21300,16 +20973,16 @@ export type ConnectionsRunCustomerImportErrors = {
   default: ProblemDetails;
 };
 
-export type ConnectionsRunCustomerImportError = ConnectionsRunCustomerImportErrors[keyof ConnectionsRunCustomerImportErrors];
+export type ConnectionsResumeError = ConnectionsResumeErrors[keyof ConnectionsResumeErrors];
 
-export type ConnectionsRunCustomerImportResponses = {
+export type ConnectionsResumeResponses = {
   /**
    * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
-  200: CustomerImportPage;
+  200: ConnectionResource;
 };
 
-export type ConnectionsRunCustomerImportResponse = ConnectionsRunCustomerImportResponses[keyof ConnectionsRunCustomerImportResponses];
+export type ConnectionsResumeResponse = ConnectionsResumeResponses[keyof ConnectionsResumeResponses];
 
 export type ConnectionsSenderOptionsData = {
   body: ConnectionOptionsInput;
@@ -21317,10 +20990,10 @@ export type ConnectionsSenderOptionsData = {
     /**
      * The Connection ID.
      */
-    id: EntityId;
+    connectionId: EntityId;
   };
   query?: never;
-  url: '/connections/{id}/sender-options';
+  url: '/connections/{connectionId}/sender-options';
 };
 
 export type ConnectionsSenderOptionsErrors = {
@@ -21341,117 +21014,6 @@ export type ConnectionsSenderOptionsResponses = {
 };
 
 export type ConnectionsSenderOptionsResponse = ConnectionsSenderOptionsResponses[keyof ConnectionsSenderOptionsResponses];
-
-export type ConnectionsSetCustomerImportData = {
-  body: SetCustomerImportInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path: {
-    /**
-     * The Connection ID.
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/connections/{id}/set-customer-import';
-};
-
-export type ConnectionsSetCustomerImportErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type ConnectionsSetCustomerImportError = ConnectionsSetCustomerImportErrors[keyof ConnectionsSetCustomerImportErrors];
-
-export type ConnectionsSetCustomerImportResponses = {
-  /**
-   * A `204` that declares the API's headers
-   */
-  204: void;
-};
-
-export type ConnectionsSetCustomerImportResponse = ConnectionsSetCustomerImportResponses[keyof ConnectionsSetCustomerImportResponses];
-
-export type ConnectionsSetOrderSubscriptionData = {
-  body: SetOrderSubscriptionInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path: {
-    /**
-     * The Connection ID.
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/connections/{id}/set-order-subscription';
-};
-
-export type ConnectionsSetOrderSubscriptionErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type ConnectionsSetOrderSubscriptionError = ConnectionsSetOrderSubscriptionErrors[keyof ConnectionsSetOrderSubscriptionErrors];
-
-export type ConnectionsSetOrderSubscriptionResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: ConnectionResource;
-};
-
-export type ConnectionsSetOrderSubscriptionResponse = ConnectionsSetOrderSubscriptionResponses[keyof ConnectionsSetOrderSubscriptionResponses];
-
-export type ConnectionsSetPauseData = {
-  body: SetConnectionPauseInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path: {
-    /**
-     * The Connection ID.
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/connections/{id}/set-pause';
-};
-
-export type ConnectionsSetPauseErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type ConnectionsSetPauseError = ConnectionsSetPauseErrors[keyof ConnectionsSetPauseErrors];
-
-export type ConnectionsSetPauseResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: ConnectionResource;
-};
-
-export type ConnectionsSetPauseResponse = ConnectionsSetPauseResponses[keyof ConnectionsSetPauseResponses];
 
 export type ContactsListData = {
   body?: never;
@@ -21553,20 +21115,19 @@ export type ContactsBatchUpsertResponses = {
 
 export type ContactsBatchUpsertResponse = ContactsBatchUpsertResponses[keyof ContactsBatchUpsertResponses];
 
-export type ContactErasuresCreateData = {
-  body: ContactErasureInput;
-  headers?: {
+export type ContactsDeleteData = {
+  body?: never;
+  path: {
     /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     * Unique identifier
      */
-    'Idempotency-Key'?: string;
+    contactId: EntityId;
   };
-  path?: never;
   query?: never;
-  url: '/contacts/erasures';
+  url: '/contacts/{contactId}';
 };
 
-export type ContactErasuresCreateErrors = {
+export type ContactsDeleteErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -21574,25 +21135,30 @@ export type ContactErasuresCreateErrors = {
   default: ProblemDetails;
 };
 
-export type ContactErasuresCreateError = ContactErasuresCreateErrors[keyof ContactErasuresCreateErrors];
+export type ContactsDeleteError = ContactsDeleteErrors[keyof ContactsDeleteErrors];
 
-export type ContactErasuresCreateResponses = {
+export type ContactsDeleteResponses = {
   /**
    * A `204` that declares the API's headers
    */
   204: void;
 };
 
-export type ContactErasuresCreateResponse = ContactErasuresCreateResponses[keyof ContactErasuresCreateResponses];
+export type ContactsDeleteResponse = ContactsDeleteResponses[keyof ContactsDeleteResponses];
 
-export type ContactExportsCreateData = {
-  body: ContactExportInput;
-  path?: never;
+export type ContactsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    contactId: EntityId;
+  };
   query?: never;
-  url: '/contacts/exports';
+  url: '/contacts/{contactId}';
 };
 
-export type ContactExportsCreateErrors = {
+export type ContactsGetErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -21600,16 +21166,57 @@ export type ContactExportsCreateErrors = {
   default: ProblemDetails;
 };
 
-export type ContactExportsCreateError = ContactExportsCreateErrors[keyof ContactExportsCreateErrors];
+export type ContactsGetError = ContactsGetErrors[keyof ContactsGetErrors];
 
-export type ContactExportsCreateResponses = {
+export type ContactsGetResponses = {
   /**
-   * The download of `ContactExportDownload` with the rate limit headers
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
    */
-  200: ContactExportDocument;
+  200: ContactResource;
 };
 
-export type ContactExportsCreateResponse = ContactExportsCreateResponses[keyof ContactExportsCreateResponses];
+export type ContactsGetResponse = ContactsGetResponses[keyof ContactsGetResponses];
+
+export type ContactsUpdateData = {
+  body: UpdateContactInput;
+  headers: {
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    contactId: EntityId;
+  };
+  query?: never;
+  url: '/contacts/{contactId}';
+};
+
+export type ContactsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ContactsUpdateError = ContactsUpdateErrors[keyof ContactsUpdateErrors];
+
+export type ContactsUpdateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: ContactResource;
+};
+
+export type ContactsUpdateResponse = ContactsUpdateResponses[keyof ContactsUpdateResponses];
 
 export type ConfirmationRequestsCreateData = {
   body?: never;
@@ -21644,10 +21251,6 @@ export type ConfirmationRequestsCreateResponses = {
    * The request has succeeded.
    */
   200: ConfirmationRequestResult;
-  /**
-   * The request has been accepted for processing, but processing has not yet completed.
-   */
-  202: ConfirmationRequestResult;
 };
 
 export type ConfirmationRequestsCreateResponse = ConfirmationRequestsCreateResponses[keyof ConfirmationRequestsCreateResponses];
@@ -21682,6 +21285,37 @@ export type ContactConsentsGetResponses = {
 };
 
 export type ContactConsentsGetResponse = ContactConsentsGetResponses[keyof ContactConsentsGetResponses];
+
+export type ContactDataExportsCreateData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the contact
+     */
+    contactId: EntityId;
+  };
+  query?: never;
+  url: '/contacts/{contactId}/data-exports';
+};
+
+export type ContactDataExportsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ContactDataExportsCreateError = ContactDataExportsCreateErrors[keyof ContactDataExportsCreateErrors];
+
+export type ContactDataExportsCreateResponses = {
+  /**
+   * The download of `ContactExportDownload` with the rate limit headers
+   */
+  200: ContactExportDocument;
+};
+
+export type ContactDataExportsCreateResponse = ContactDataExportsCreateResponses[keyof ContactDataExportsCreateResponses];
 
 export type TagsListForContactData = {
   body?: never;
@@ -21832,109 +21466,6 @@ export type TelegramStartLinksIssueResponses = {
 
 export type TelegramStartLinksIssueResponse = TelegramStartLinksIssueResponses[keyof TelegramStartLinksIssueResponses];
 
-export type ContactsDeleteData = {
-  body?: never;
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/contacts/{id}';
-};
-
-export type ContactsDeleteErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type ContactsDeleteError = ContactsDeleteErrors[keyof ContactsDeleteErrors];
-
-export type ContactsDeleteResponses = {
-  /**
-   * A `204` that declares the API's headers
-   */
-  204: void;
-};
-
-export type ContactsDeleteResponse = ContactsDeleteResponses[keyof ContactsDeleteResponses];
-
-export type ContactsGetData = {
-  body?: never;
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/contacts/{id}';
-};
-
-export type ContactsGetErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type ContactsGetError = ContactsGetErrors[keyof ContactsGetErrors];
-
-export type ContactsGetResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: ContactResource;
-};
-
-export type ContactsGetResponse = ContactsGetResponses[keyof ContactsGetResponses];
-
-export type ContactsUpdateData = {
-  body: UpdateContactInput;
-  headers: {
-    /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
-     */
-    'If-Match': string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/contacts/{id}';
-};
-
-export type ContactsUpdateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type ContactsUpdateError = ContactsUpdateErrors[keyof ContactsUpdateErrors];
-
-export type ContactsUpdateResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: ContactResource;
-};
-
-export type ContactsUpdateResponse = ContactsUpdateResponses[keyof ContactsUpdateResponses];
-
 export type CustomFieldsListData = {
   body?: never;
   path?: never;
@@ -21976,10 +21507,10 @@ export type CustomFieldsGetData = {
     /**
      * The id of the custom field
      */
-    id: EntityId;
+    customFieldId: EntityId;
   };
   query?: never;
-  url: '/custom-fields/{id}';
+  url: '/custom-fields/{customFieldId}';
 };
 
 export type CustomFieldsGetErrors = {
@@ -22016,10 +21547,10 @@ export type CustomFieldsUpdateData = {
     /**
      * The id of the custom field
      */
-    id: EntityId;
+    customFieldId: EntityId;
   };
   query?: never;
-  url: '/custom-fields/{id}';
+  url: '/custom-fields/{customFieldId}';
 };
 
 export type CustomFieldsUpdateErrors = {
@@ -22048,7 +21579,7 @@ export type CustomFieldsUnreadCountData = {
     /**
      * The id of the custom field
      */
-    id: EntityId;
+    customFieldId: EntityId;
   };
   query: {
     /**
@@ -22056,7 +21587,7 @@ export type CustomFieldsUnreadCountData = {
      */
     type: CustomFieldType;
   };
-  url: '/custom-fields/{id}/unread-count';
+  url: '/custom-fields/{customFieldId}/unread-count';
 };
 
 export type CustomFieldsUnreadCountErrors = {
@@ -22078,14 +21609,14 @@ export type CustomFieldsUnreadCountResponses = {
 
 export type CustomFieldsUnreadCountResponse = CustomFieldsUnreadCountResponses[keyof CustomFieldsUnreadCountResponses];
 
-export type DestinationsLookupData = {
+export type DestinationLookupsCreateData = {
   body: LookupDestinationInput;
   path?: never;
   query?: never;
-  url: '/destinations/lookup';
+  url: '/destination-lookups';
 };
 
-export type DestinationsLookupErrors = {
+export type DestinationLookupsCreateErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -22093,16 +21624,184 @@ export type DestinationsLookupErrors = {
   default: ProblemDetails;
 };
 
-export type DestinationsLookupError = DestinationsLookupErrors[keyof DestinationsLookupErrors];
+export type DestinationLookupsCreateError = DestinationLookupsCreateErrors[keyof DestinationLookupsCreateErrors];
 
-export type DestinationsLookupResponses = {
+export type DestinationLookupsCreateResponses = {
   /**
    * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: DestinationState;
 };
 
-export type DestinationsLookupResponse = DestinationsLookupResponses[keyof DestinationsLookupResponses];
+export type DestinationLookupsCreateResponse = DestinationLookupsCreateResponses[keyof DestinationLookupsCreateResponses];
+
+export type EmailBroadcastsCreateData = {
+  body: CreateEmailBroadcastInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/email-broadcasts';
+};
+
+export type EmailBroadcastsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EmailBroadcastsCreateError = EmailBroadcastsCreateErrors[keyof EmailBroadcastsCreateErrors];
+
+export type EmailBroadcastsCreateResponses = {
+  /**
+   * The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
+   * where it is read in `Location` and its Revision in `ETag`.
+   */
+  201: EmailBroadcastResource;
+};
+
+export type EmailBroadcastsCreateResponse = EmailBroadcastsCreateResponses[keyof EmailBroadcastsCreateResponses];
+
+export type EmailBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/email-broadcasts/{broadcastId}';
+};
+
+export type EmailBroadcastsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EmailBroadcastsGetError = EmailBroadcastsGetErrors[keyof EmailBroadcastsGetErrors];
+
+export type EmailBroadcastsGetResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: EmailBroadcastResource;
+};
+
+export type EmailBroadcastsGetResponse = EmailBroadcastsGetResponses[keyof EmailBroadcastsGetResponses];
+
+export type EmailBroadcastsUpdateData = {
+  body: UpdateEmailBroadcastInput;
+  headers: {
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/email-broadcasts/{broadcastId}';
+};
+
+export type EmailBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EmailBroadcastsUpdateError = EmailBroadcastsUpdateErrors[keyof EmailBroadcastsUpdateErrors];
+
+export type EmailBroadcastsUpdateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: EmailBroadcastResource;
+};
+
+export type EmailBroadcastsUpdateResponse = EmailBroadcastsUpdateResponses[keyof EmailBroadcastsUpdateResponses];
+
+export type EmailBroadcastsTestSendData = {
+  body: TestSendEmailBroadcastInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/email-broadcasts/{broadcastId}/test-send';
+};
+
+export type EmailBroadcastsTestSendErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EmailBroadcastsTestSendError = EmailBroadcastsTestSendErrors[keyof EmailBroadcastsTestSendErrors];
+
+export type EmailBroadcastsTestSendResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: TestSendEmailBroadcastResult;
+};
+
+export type EmailBroadcastsTestSendResponse = EmailBroadcastsTestSendResponses[keyof EmailBroadcastsTestSendResponses];
+
+export type EmailLintLintData = {
+  body: LintEmailInput;
+  path?: never;
+  query?: never;
+  url: '/email-lint-reports';
+};
+
+export type EmailLintLintErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EmailLintLintError = EmailLintLintErrors[keyof EmailLintLintErrors];
+
+export type EmailLintLintResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: LintEmailResult;
+};
+
+export type EmailLintLintResponse = EmailLintLintResponses[keyof EmailLintLintResponses];
 
 export type EmailsSendData = {
   body: SendTransactionalEmailInput;
@@ -22135,32 +21834,6 @@ export type EmailsSendResponses = {
 };
 
 export type EmailsSendResponse = EmailsSendResponses[keyof EmailsSendResponses];
-
-export type EmailLintLintData = {
-  body: LintEmailInput;
-  path?: never;
-  query?: never;
-  url: '/emails/lint';
-};
-
-export type EmailLintLintErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type EmailLintLintError = EmailLintLintErrors[keyof EmailLintLintErrors];
-
-export type EmailLintLintResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: LintEmailResult;
-};
-
-export type EmailLintLintResponse = EmailLintLintResponses[keyof EmailLintLintResponses];
 
 export type EmailSchemaGetData = {
   body?: never;
@@ -22223,48 +21896,16 @@ export type EngagementTrackingListResponses = {
 
 export type EngagementTrackingListResponse = EngagementTrackingListResponses[keyof EngagementTrackingListResponses];
 
-export type EngagementTrackingCreateData = {
-  body: RecordEngagementTrackingInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/engagement-tracking-consents';
-};
-
-export type EngagementTrackingCreateErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type EngagementTrackingCreateError = EngagementTrackingCreateErrors[keyof EngagementTrackingCreateErrors];
-
-export type EngagementTrackingCreateResponses = {
-  /**
-   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
-   */
-  201: RecordedEngagementTrackingConsent;
-};
-
-export type EngagementTrackingCreateResponse = EngagementTrackingCreateResponses[keyof EngagementTrackingCreateResponses];
-
 export type EngagementTrackingGetData = {
   body?: never;
   path: {
     /**
      * The id of the engagement tracking consent
      */
-    id: EntityId;
+    engagementTrackingConsentId: EntityId;
   };
   query?: never;
-  url: '/engagement-tracking-consents/{id}';
+  url: '/engagement-tracking-consents/{engagementTrackingConsentId}';
 };
 
 export type EngagementTrackingGetErrors = {
@@ -22285,6 +21926,132 @@ export type EngagementTrackingGetResponses = {
 };
 
 export type EngagementTrackingGetResponse = EngagementTrackingGetResponses[keyof EngagementTrackingGetResponses];
+
+export type EngagementTrackingGrantsCreateData = {
+  body: RecordEngagementTrackingInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/engagement-tracking-grants';
+};
+
+export type EngagementTrackingGrantsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EngagementTrackingGrantsCreateError = EngagementTrackingGrantsCreateErrors[keyof EngagementTrackingGrantsCreateErrors];
+
+export type EngagementTrackingGrantsCreateResponses = {
+  /**
+   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
+   */
+  201: RecordedEngagementTrackingConsent;
+};
+
+export type EngagementTrackingGrantsCreateResponse = EngagementTrackingGrantsCreateResponses[keyof EngagementTrackingGrantsCreateResponses];
+
+export type EngagementTrackingRefusalsCreateData = {
+  body: RecordEngagementTrackingInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/engagement-tracking-refusals';
+};
+
+export type EngagementTrackingRefusalsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EngagementTrackingRefusalsCreateError = EngagementTrackingRefusalsCreateErrors[keyof EngagementTrackingRefusalsCreateErrors];
+
+export type EngagementTrackingRefusalsCreateResponses = {
+  /**
+   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
+   */
+  201: RecordedEngagementTrackingConsent;
+};
+
+export type EngagementTrackingRefusalsCreateResponse = EngagementTrackingRefusalsCreateResponses[keyof EngagementTrackingRefusalsCreateResponses];
+
+export type EnrollmentsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the Enrollment to read
+     */
+    enrollmentId: EntityId;
+  };
+  query?: never;
+  url: '/enrollments/{enrollmentId}';
+};
+
+export type EnrollmentsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EnrollmentsGetError = EnrollmentsGetErrors[keyof EnrollmentsGetErrors];
+
+export type EnrollmentsGetResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: EnrollmentResource;
+};
+
+export type EnrollmentsGetResponse = EnrollmentsGetResponses[keyof EnrollmentsGetResponses];
+
+export type EnrollmentsTimelineData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the Enrollment whose timeline to read
+     */
+    enrollmentId: EntityId;
+  };
+  query?: never;
+  url: '/enrollments/{enrollmentId}/timeline';
+};
+
+export type EnrollmentsTimelineErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EnrollmentsTimelineError = EnrollmentsTimelineErrors[keyof EnrollmentsTimelineErrors];
+
+export type EnrollmentsTimelineResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: EnrollmentTimeline;
+};
+
+export type EnrollmentsTimelineResponse = EnrollmentsTimelineResponses[keyof EnrollmentsTimelineResponses];
 
 export type EventsCreateData = {
   body: RecordEventsInput;
@@ -22352,6 +22119,58 @@ export type EventActionsListResponses = {
 };
 
 export type EventActionsListResponse = EventActionsListResponses[keyof EventActionsListResponses];
+
+export type AutomationsPreviewHttpStepData = {
+  body: DryRunHttpStepInput;
+  path?: never;
+  query?: never;
+  url: '/http-step-previews';
+};
+
+export type AutomationsPreviewHttpStepErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AutomationsPreviewHttpStepError = AutomationsPreviewHttpStepErrors[keyof AutomationsPreviewHttpStepErrors];
+
+export type AutomationsPreviewHttpStepResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: DryRunHttpStepResult;
+};
+
+export type AutomationsPreviewHttpStepResponse = AutomationsPreviewHttpStepResponses[keyof AutomationsPreviewHttpStepResponses];
+
+export type AuthInitialTokensCreateData = {
+  body: CreateApiTokenInput;
+  path?: never;
+  query?: never;
+  url: '/initial-tokens';
+};
+
+export type AuthInitialTokensCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthInitialTokensCreateError = AuthInitialTokensCreateErrors[keyof AuthInitialTokensCreateErrors];
+
+export type AuthInitialTokensCreateResponses = {
+  /**
+   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
+   */
+  201: CreateApiTokenResponse;
+};
+
+export type AuthInitialTokensCreateResponse = AuthInitialTokensCreateResponses[keyof AuthInitialTokensCreateResponses];
 
 export type IntegrationsListData = {
   body?: never;
@@ -22427,10 +22246,10 @@ export type IntegrationsDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    integrationId: EntityId;
   };
   query?: never;
-  url: '/integrations/{id}';
+  url: '/integrations/{integrationId}';
 };
 
 export type IntegrationsDeleteErrors = {
@@ -22458,10 +22277,10 @@ export type IntegrationsGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    integrationId: EntityId;
   };
   query?: never;
-  url: '/integrations/{id}';
+  url: '/integrations/{integrationId}';
 };
 
 export type IntegrationsGetErrors = {
@@ -22498,10 +22317,10 @@ export type IntegrationsUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    integrationId: EntityId;
   };
   query?: never;
-  url: '/integrations/{id}';
+  url: '/integrations/{integrationId}';
 };
 
 export type IntegrationsUpdateErrors = {
@@ -22536,10 +22355,10 @@ export type IntegrationsRegenerateKeyData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    integrationId: EntityId;
   };
   query?: never;
-  url: '/integrations/{id}/regenerate-key';
+  url: '/integrations/{integrationId}/regenerate-key';
 };
 
 export type IntegrationsRegenerateKeyErrors = {
@@ -22562,16 +22381,42 @@ export type IntegrationsRegenerateKeyResponses = {
 
 export type IntegrationsRegenerateKeyResponse = IntegrationsRegenerateKeyResponses[keyof IntegrationsRegenerateKeyResponses];
 
+export type AuthMeGetData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/me';
+};
+
+export type AuthMeGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthMeGetError = AuthMeGetErrors[keyof AuthMeGetErrors];
+
+export type AuthMeGetResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ApiTokenInfo;
+};
+
+export type AuthMeGetResponse = AuthMeGetResponses[keyof AuthMeGetResponses];
+
 export type MessagesGetData = {
   body?: never;
   path: {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    messageId: EntityId;
   };
   query?: never;
-  url: '/messages/{id}';
+  url: '/messages/{messageId}';
 };
 
 export type MessagesGetErrors = {
@@ -22592,6 +22437,43 @@ export type MessagesGetResponses = {
 };
 
 export type MessagesGetResponse = MessagesGetResponses[keyof MessagesGetResponses];
+
+export type ConnectionsRetryStoreOrderEventData = {
+  body?: never;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * The failed order delivery ID.
+     */
+    orderEventId: EntityId;
+  };
+  query?: never;
+  url: '/order-events/{orderEventId}/retry';
+};
+
+export type ConnectionsRetryStoreOrderEventErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsRetryStoreOrderEventError = ConnectionsRetryStoreOrderEventErrors[keyof ConnectionsRetryStoreOrderEventErrors];
+
+export type ConnectionsRetryStoreOrderEventResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type ConnectionsRetryStoreOrderEventResponse = ConnectionsRetryStoreOrderEventResponses[keyof ConnectionsRetryStoreOrderEventResponses];
 
 export type PreferenceLinksCreateData = {
   body: CreatePreferenceLinkInput;
@@ -22624,6 +22506,64 @@ export type PreferenceLinksCreateResponses = {
 };
 
 export type PreferenceLinksCreateResponse = PreferenceLinksCreateResponses[keyof PreferenceLinksCreateResponses];
+
+export type PrivacyDataExportsCreateData = {
+  body: PrivacyRequestInput;
+  path?: never;
+  query?: never;
+  url: '/privacy-data-exports';
+};
+
+export type PrivacyDataExportsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type PrivacyDataExportsCreateError = PrivacyDataExportsCreateErrors[keyof PrivacyDataExportsCreateErrors];
+
+export type PrivacyDataExportsCreateResponses = {
+  /**
+   * The download of `ContactExportDownload` with the rate limit headers
+   */
+  200: ContactExportDocument;
+};
+
+export type PrivacyDataExportsCreateResponse = PrivacyDataExportsCreateResponses[keyof PrivacyDataExportsCreateResponses];
+
+export type PrivacyErasuresCreateData = {
+  body: PrivacyRequestInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/privacy-erasures';
+};
+
+export type PrivacyErasuresCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type PrivacyErasuresCreateError = PrivacyErasuresCreateErrors[keyof PrivacyErasuresCreateErrors];
+
+export type PrivacyErasuresCreateResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type PrivacyErasuresCreateResponse = PrivacyErasuresCreateResponses[keyof PrivacyErasuresCreateResponses];
 
 export type ConnectionsCatalogData = {
   body?: never;
@@ -22725,10 +22665,10 @@ export type RulesDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    ruleId: EntityId;
   };
   query?: never;
-  url: '/rules/{id}';
+  url: '/rules/{ruleId}';
 };
 
 export type RulesDeleteErrors = {
@@ -22756,10 +22696,10 @@ export type RulesGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    ruleId: EntityId;
   };
   query?: never;
-  url: '/rules/{id}';
+  url: '/rules/{ruleId}';
 };
 
 export type RulesGetErrors = {
@@ -22796,10 +22736,10 @@ export type RulesUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    ruleId: EntityId;
   };
   query?: never;
-  url: '/rules/{id}';
+  url: '/rules/{ruleId}';
 };
 
 export type RulesUpdateErrors = {
@@ -22834,10 +22774,10 @@ export type RulesDeactivateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    ruleId: EntityId;
   };
   query?: never;
-  url: '/rules/{id}/deactivate';
+  url: '/rules/{ruleId}/deactivate';
 };
 
 export type RulesDeactivateErrors = {
@@ -22860,19 +22800,19 @@ export type RulesDeactivateResponses = {
 
 export type RulesDeactivateResponse = RulesDeactivateResponses[keyof RulesDeactivateResponses];
 
-export type RulesDryRunData = {
+export type RulesPreviewFiringData = {
   body: DryRunRuleInput;
   path: {
     /**
-     * Unique identifier
+     * The id of the Rule to dry-run
      */
-    id: EntityId;
+    ruleId: EntityId;
   };
   query?: never;
-  url: '/rules/{id}/dry-run';
+  url: '/rules/{ruleId}/firing-previews';
 };
 
-export type RulesDryRunErrors = {
+export type RulesPreviewFiringErrors = {
   /**
    * The answer of every request /api refuses or fails: the `Problem`, which also declares the
    * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
@@ -22880,135 +22820,16 @@ export type RulesDryRunErrors = {
   default: ProblemDetails;
 };
 
-export type RulesDryRunError = RulesDryRunErrors[keyof RulesDryRunErrors];
+export type RulesPreviewFiringError = RulesPreviewFiringErrors[keyof RulesPreviewFiringErrors];
 
-export type RulesDryRunResponses = {
+export type RulesPreviewFiringResponses = {
   /**
    * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: RuleDryRunResource;
 };
 
-export type RulesDryRunResponse = RulesDryRunResponses[keyof RulesDryRunResponses];
-
-export type RulesPublishData = {
-  body?: never;
-  headers: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-    /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
-     */
-    'If-Match': string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/rules/{id}/publish';
-};
-
-export type RulesPublishErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type RulesPublishError = RulesPublishErrors[keyof RulesPublishErrors];
-
-export type RulesPublishResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: RuleResource;
-};
-
-export type RulesPublishResponse = RulesPublishResponses[keyof RulesPublishResponses];
-
-export type RulesRevertData = {
-  body?: never;
-  headers: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-    /**
-     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-     * resource has moved since
-     */
-    'If-Match': string;
-  };
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/rules/{id}/revert';
-};
-
-export type RulesRevertErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type RulesRevertError = RulesRevertErrors[keyof RulesRevertErrors];
-
-export type RulesRevertResponses = {
-  /**
-   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
-   * the Revision as its `ETag`.
-   */
-  200: RuleResource;
-};
-
-export type RulesRevertResponse = RulesRevertResponses[keyof RulesRevertResponses];
-
-export type RulesReviewData = {
-  body?: never;
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/rules/{id}/review';
-};
-
-export type RulesReviewErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type RulesReviewError = RulesReviewErrors[keyof RulesReviewErrors];
-
-export type RulesReviewResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: RuleDraftReview;
-};
-
-export type RulesReviewResponse = RulesReviewResponses[keyof RulesReviewResponses];
+export type RulesPreviewFiringResponse = RulesPreviewFiringResponses[keyof RulesPreviewFiringResponses];
 
 export type RuleFiringsListData = {
   body?: never;
@@ -23049,6 +22870,125 @@ export type RuleFiringsListResponses = {
 };
 
 export type RuleFiringsListResponse = RuleFiringsListResponses[keyof RuleFiringsListResponses];
+
+export type RulesPublishData = {
+  body?: never;
+  headers: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    ruleId: EntityId;
+  };
+  query?: never;
+  url: '/rules/{ruleId}/publish';
+};
+
+export type RulesPublishErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type RulesPublishError = RulesPublishErrors[keyof RulesPublishErrors];
+
+export type RulesPublishResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: RuleResource;
+};
+
+export type RulesPublishResponse = RulesPublishResponses[keyof RulesPublishResponses];
+
+export type RulesRevertData = {
+  body?: never;
+  headers: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    ruleId: EntityId;
+  };
+  query?: never;
+  url: '/rules/{ruleId}/revert';
+};
+
+export type RulesRevertErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type RulesRevertError = RulesRevertErrors[keyof RulesRevertErrors];
+
+export type RulesRevertResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: RuleResource;
+};
+
+export type RulesRevertResponse = RulesRevertResponses[keyof RulesRevertResponses];
+
+export type RulesReviewData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    ruleId: EntityId;
+  };
+  query?: never;
+  url: '/rules/{ruleId}/review';
+};
+
+export type RulesReviewErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type RulesReviewError = RulesReviewErrors[keyof RulesReviewErrors];
+
+export type RulesReviewResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: RuleDraftReview;
+};
+
+export type RulesReviewResponse = RulesReviewResponses[keyof RulesReviewResponses];
 
 export type SegmentsListData = {
   body?: never;
@@ -23154,10 +23094,10 @@ export type SegmentsGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    segmentId: EntityId;
   };
   query?: never;
-  url: '/segments/{id}';
+  url: '/segments/{segmentId}';
 };
 
 export type SegmentsGetErrors = {
@@ -23194,10 +23134,10 @@ export type SegmentsUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    segmentId: EntityId;
   };
   query?: never;
-  url: '/segments/{id}';
+  url: '/segments/{segmentId}';
 };
 
 export type SegmentsUpdateErrors = {
@@ -23232,10 +23172,10 @@ export type SegmentsArchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    segmentId: EntityId;
   };
   query?: never;
-  url: '/segments/{id}/archive';
+  url: '/segments/{segmentId}/archive';
 };
 
 export type SegmentsArchiveErrors = {
@@ -23270,10 +23210,10 @@ export type SegmentsUnarchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    segmentId: EntityId;
   };
   query?: never;
-  url: '/segments/{id}/unarchive';
+  url: '/segments/{segmentId}/unarchive';
 };
 
 export type SegmentsUnarchiveErrors = {
@@ -23504,12 +23444,12 @@ export type SendingDomainsDeleteData = {
   body?: never;
   path: {
     /**
-     * Unique identifier
+     * The Sending domain ID.
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/sending-domains/{id}';
+  url: '/sending-domains/{sendingDomainId}';
 };
 
 export type SendingDomainsDeleteErrors = {
@@ -23535,12 +23475,12 @@ export type SendingDomainsGetData = {
   body?: never;
   path: {
     /**
-     * Unique identifier
+     * The Sending domain ID.
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/sending-domains/{id}';
+  url: '/sending-domains/{sendingDomainId}';
 };
 
 export type SendingDomainsGetErrors = {
@@ -23566,12 +23506,12 @@ export type SendingDomainsUpdateData = {
   body: UpdateSendingDomainInput;
   path: {
     /**
-     * Unique identifier
+     * The Sending domain ID.
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/sending-domains/{id}';
+  url: '/sending-domains/{sendingDomainId}';
 };
 
 export type SendingDomainsUpdateErrors = {
@@ -23603,12 +23543,12 @@ export type SendingDomainsVerifyData = {
   };
   path: {
     /**
-     * Unique identifier
+     * The Sending domain ID.
      */
-    id: EntityId;
+    sendingDomainId: EntityId;
   };
   query?: never;
-  url: '/sending-domains/{id}/verify';
+  url: '/sending-domains/{sendingDomainId}/verify';
 };
 
 export type SendingDomainsVerifyErrors = {
@@ -23629,6 +23569,148 @@ export type SendingDomainsVerifyResponses = {
 };
 
 export type SendingDomainsVerifyResponse = SendingDomainsVerifyResponses[keyof SendingDomainsVerifyResponses];
+
+export type SmsBroadcastsCreateData = {
+  body: CreateSmsBroadcastInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/sms-broadcasts';
+};
+
+export type SmsBroadcastsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type SmsBroadcastsCreateError = SmsBroadcastsCreateErrors[keyof SmsBroadcastsCreateErrors];
+
+export type SmsBroadcastsCreateResponses = {
+  /**
+   * The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
+   * where it is read in `Location` and its Revision in `ETag`.
+   */
+  201: SmsBroadcastResource;
+};
+
+export type SmsBroadcastsCreateResponse = SmsBroadcastsCreateResponses[keyof SmsBroadcastsCreateResponses];
+
+export type SmsBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/sms-broadcasts/{broadcastId}';
+};
+
+export type SmsBroadcastsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type SmsBroadcastsGetError = SmsBroadcastsGetErrors[keyof SmsBroadcastsGetErrors];
+
+export type SmsBroadcastsGetResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: SmsBroadcastResource;
+};
+
+export type SmsBroadcastsGetResponse = SmsBroadcastsGetResponses[keyof SmsBroadcastsGetResponses];
+
+export type SmsBroadcastsUpdateData = {
+  body: UpdateSmsBroadcastInput;
+  headers: {
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/sms-broadcasts/{broadcastId}';
+};
+
+export type SmsBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type SmsBroadcastsUpdateError = SmsBroadcastsUpdateErrors[keyof SmsBroadcastsUpdateErrors];
+
+export type SmsBroadcastsUpdateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: SmsBroadcastResource;
+};
+
+export type SmsBroadcastsUpdateResponse = SmsBroadcastsUpdateResponses[keyof SmsBroadcastsUpdateResponses];
+
+export type SmsBroadcastsTestSendData = {
+  body: TestSendSmsBroadcastInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/sms-broadcasts/{broadcastId}/test-send';
+};
+
+export type SmsBroadcastsTestSendErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type SmsBroadcastsTestSendError = SmsBroadcastsTestSendErrors[keyof SmsBroadcastsTestSendErrors];
+
+export type SmsBroadcastsTestSendResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type SmsBroadcastsTestSendResponse = SmsBroadcastsTestSendResponses[keyof SmsBroadcastsTestSendResponses];
 
 export type SuppressionsListData = {
   body?: never;
@@ -23703,10 +23785,10 @@ export type SuppressionsGetData = {
     /**
      * The id of the suppression
      */
-    id: EntityId;
+    suppressionId: EntityId;
   };
   query?: never;
-  url: '/suppressions/{id}';
+  url: '/suppressions/{suppressionId}';
 };
 
 export type SuppressionsGetErrors = {
@@ -23769,10 +23851,10 @@ export type TagsDeleteData = {
     /**
      * The id of the tag
      */
-    id: EntityId;
+    tagId: EntityId;
   };
   query?: never;
-  url: '/tags/{id}';
+  url: '/tags/{tagId}';
 };
 
 export type TagsDeleteErrors = {
@@ -23793,6 +23875,111 @@ export type TagsDeleteResponses = {
 };
 
 export type TagsDeleteResponse = TagsDeleteResponses[keyof TagsDeleteResponses];
+
+export type TelegramBroadcastsCreateData = {
+  body: CreateTelegramBroadcastInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/telegram-broadcasts';
+};
+
+export type TelegramBroadcastsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TelegramBroadcastsCreateError = TelegramBroadcastsCreateErrors[keyof TelegramBroadcastsCreateErrors];
+
+export type TelegramBroadcastsCreateResponses = {
+  /**
+   * The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
+   * where it is read in `Location` and its Revision in `ETag`.
+   */
+  201: TelegramBroadcastResource;
+};
+
+export type TelegramBroadcastsCreateResponse = TelegramBroadcastsCreateResponses[keyof TelegramBroadcastsCreateResponses];
+
+export type TelegramBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/telegram-broadcasts/{broadcastId}';
+};
+
+export type TelegramBroadcastsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TelegramBroadcastsGetError = TelegramBroadcastsGetErrors[keyof TelegramBroadcastsGetErrors];
+
+export type TelegramBroadcastsGetResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TelegramBroadcastResource;
+};
+
+export type TelegramBroadcastsGetResponse = TelegramBroadcastsGetResponses[keyof TelegramBroadcastsGetResponses];
+
+export type TelegramBroadcastsUpdateData = {
+  body: UpdateTelegramBroadcastInput;
+  headers: {
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/telegram-broadcasts/{broadcastId}';
+};
+
+export type TelegramBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TelegramBroadcastsUpdateError = TelegramBroadcastsUpdateErrors[keyof TelegramBroadcastsUpdateErrors];
+
+export type TelegramBroadcastsUpdateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TelegramBroadcastResource;
+};
+
+export type TelegramBroadcastsUpdateResponse = TelegramBroadcastsUpdateResponses[keyof TelegramBroadcastsUpdateResponses];
 
 export type TemplatesListData = {
   body?: never;
@@ -23872,10 +24059,10 @@ export type TemplatesDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    templateId: EntityId;
   };
   query?: never;
-  url: '/templates/{id}';
+  url: '/templates/{templateId}';
 };
 
 export type TemplatesDeleteErrors = {
@@ -23903,10 +24090,10 @@ export type TemplatesGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    templateId: EntityId;
   };
   query?: never;
-  url: '/templates/{id}';
+  url: '/templates/{templateId}';
 };
 
 export type TemplatesGetErrors = {
@@ -23943,10 +24130,10 @@ export type TemplatesUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    templateId: EntityId;
   };
   query?: never;
-  url: '/templates/{id}';
+  url: '/templates/{templateId}';
 };
 
 export type TemplatesUpdateErrors = {
@@ -23968,6 +24155,135 @@ export type TemplatesUpdateResponses = {
 };
 
 export type TemplatesUpdateResponse = TemplatesUpdateResponses[keyof TemplatesUpdateResponses];
+
+export type AuthTokensListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * The `nextCursor` of the page before, opaque; absent for the first page
+     */
+    cursor?: string;
+    /**
+     * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     */
+    limit?: number;
+  };
+  url: '/tokens';
+};
+
+export type AuthTokensListErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthTokensListError = AuthTokensListErrors[keyof AuthTokensListErrors];
+
+export type AuthTokensListResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ApiTokenList;
+};
+
+export type AuthTokensListResponse = AuthTokensListResponses[keyof AuthTokensListResponses];
+
+export type AuthTokensCreateData = {
+  body: CreateApiTokenInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/tokens';
+};
+
+export type AuthTokensCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthTokensCreateError = AuthTokensCreateErrors[keyof AuthTokensCreateErrors];
+
+export type AuthTokensCreateResponses = {
+  /**
+   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
+   */
+  201: CreateApiTokenResponse;
+};
+
+export type AuthTokensCreateResponse = AuthTokensCreateResponses[keyof AuthTokensCreateResponses];
+
+export type AuthTokensDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the API token
+     */
+    tokenId: EntityId;
+  };
+  query?: never;
+  url: '/tokens/{tokenId}';
+};
+
+export type AuthTokensDeleteErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthTokensDeleteError = AuthTokensDeleteErrors[keyof AuthTokensDeleteErrors];
+
+export type AuthTokensDeleteResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type AuthTokensDeleteResponse = AuthTokensDeleteResponses[keyof AuthTokensDeleteResponses];
+
+export type AuthTokensGetData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the API token
+     */
+    tokenId: EntityId;
+  };
+  query?: never;
+  url: '/tokens/{tokenId}';
+};
+
+export type AuthTokensGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AuthTokensGetError = AuthTokensGetErrors[keyof AuthTokensGetErrors];
+
+export type AuthTokensGetResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ApiTokenInfo;
+};
+
+export type AuthTokensGetResponse = AuthTokensGetResponses[keyof AuthTokensGetResponses];
 
 export type TopicsListData = {
   body?: never;
@@ -24047,10 +24363,10 @@ export type TopicsGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    topicId: EntityId;
   };
   query?: never;
-  url: '/topics/{id}';
+  url: '/topics/{topicId}';
 };
 
 export type TopicsGetErrors = {
@@ -24087,10 +24403,10 @@ export type TopicsUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    topicId: EntityId;
   };
   query?: never;
-  url: '/topics/{id}';
+  url: '/topics/{topicId}';
 };
 
 export type TopicsUpdateErrors = {
@@ -24125,10 +24441,10 @@ export type TopicsArchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    topicId: EntityId;
   };
   query?: never;
-  url: '/topics/{id}/archive';
+  url: '/topics/{topicId}/archive';
 };
 
 export type TopicsArchiveErrors = {
@@ -24163,10 +24479,10 @@ export type TopicsUnarchiveData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    topicId: EntityId;
   };
   query?: never;
-  url: '/topics/{id}/unarchive';
+  url: '/topics/{topicId}/unarchive';
 };
 
 export type TopicsUnarchiveErrors = {
@@ -24253,10 +24569,10 @@ export type TrackingDomainsRemoveData = {
     /**
      * The id of the Tracking domain to remove
      */
-    id: EntityId;
+    trackingDomainId: EntityId;
   };
   query?: never;
-  url: '/tracking-domains/{id}';
+  url: '/tracking-domains/{trackingDomainId}';
 };
 
 export type TrackingDomainsRemoveErrors = {
@@ -24284,10 +24600,10 @@ export type TrackingDomainsGetData = {
     /**
      * The id of the Tracking domain
      */
-    id: EntityId;
+    trackingDomainId: EntityId;
   };
   query?: never;
-  url: '/tracking-domains/{id}';
+  url: '/tracking-domains/{trackingDomainId}';
 };
 
 export type TrackingDomainsGetErrors = {
@@ -24321,10 +24637,10 @@ export type TrackingDomainsVerifyData = {
     /**
      * The id of the Tracking domain to check
      */
-    id: EntityId;
+    trackingDomainId: EntityId;
   };
   query?: never;
-  url: '/tracking-domains/{id}/verify';
+  url: '/tracking-domains/{trackingDomainId}/verify';
 };
 
 export type TrackingDomainsVerifyErrors = {
@@ -24345,6 +24661,38 @@ export type TrackingDomainsVerifyResponses = {
 };
 
 export type TrackingDomainsVerifyResponse = TrackingDomainsVerifyResponses[keyof TrackingDomainsVerifyResponses];
+
+export type UnsubscribeLiftsCreateData = {
+  body: CreateUnsubscribeInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/unsubscribe-lifts';
+};
+
+export type UnsubscribeLiftsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type UnsubscribeLiftsCreateError = UnsubscribeLiftsCreateErrors[keyof UnsubscribeLiftsCreateErrors];
+
+export type UnsubscribeLiftsCreateResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: LiftUnsubscribeResult;
+};
+
+export type UnsubscribeLiftsCreateResponse = UnsubscribeLiftsCreateResponses[keyof UnsubscribeLiftsCreateResponses];
 
 export type UnsubscribesListData = {
   body?: never;
@@ -24413,48 +24761,16 @@ export type UnsubscribesCreateResponses = {
 
 export type UnsubscribesCreateResponse = UnsubscribesCreateResponses[keyof UnsubscribesCreateResponses];
 
-export type UnsubscribesLiftData = {
-  body: CreateUnsubscribeInput;
-  headers?: {
-    /**
-     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-     */
-    'Idempotency-Key'?: string;
-  };
-  path?: never;
-  query?: never;
-  url: '/unsubscribes/lift';
-};
-
-export type UnsubscribesLiftErrors = {
-  /**
-   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
-   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
-   */
-  default: ProblemDetails;
-};
-
-export type UnsubscribesLiftError = UnsubscribesLiftErrors[keyof UnsubscribesLiftErrors];
-
-export type UnsubscribesLiftResponses = {
-  /**
-   * A success response whose body is `Body` and which declares the API's headers: a `200`
-   */
-  200: LiftUnsubscribeResult;
-};
-
-export type UnsubscribesLiftResponse = UnsubscribesLiftResponses[keyof UnsubscribesLiftResponses];
-
 export type UnsubscribesGetData = {
   body?: never;
   path: {
     /**
      * The id of the unsubscribe
      */
-    id: EntityId;
+    unsubscribeId: EntityId;
   };
   query?: never;
-  url: '/unsubscribes/{id}';
+  url: '/unsubscribes/{unsubscribeId}';
 };
 
 export type UnsubscribesGetErrors = {
@@ -24475,6 +24791,42 @@ export type UnsubscribesGetResponses = {
 };
 
 export type UnsubscribesGetResponse = UnsubscribesGetResponses[keyof UnsubscribesGetResponses];
+
+export type VisitorsDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * The anonymous visitor id
+     */
+    visitorId: string;
+  };
+  query?: {
+    /**
+     * Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
+     */
+    visitorNamespace?: string;
+  };
+  url: '/visitors/{visitorId}';
+};
+
+export type VisitorsDeleteErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type VisitorsDeleteError = VisitorsDeleteErrors[keyof VisitorsDeleteErrors];
+
+export type VisitorsDeleteResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type VisitorsDeleteResponse = VisitorsDeleteResponses[keyof VisitorsDeleteResponses];
 
 export type WebhooksListData = {
   body?: never;
@@ -24550,10 +24902,10 @@ export type WebhooksDeleteData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    webhookId: EntityId;
   };
   query?: never;
-  url: '/webhooks/{id}';
+  url: '/webhooks/{webhookId}';
 };
 
 export type WebhooksDeleteErrors = {
@@ -24581,10 +24933,10 @@ export type WebhooksGetData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    webhookId: EntityId;
   };
   query?: never;
-  url: '/webhooks/{id}';
+  url: '/webhooks/{webhookId}';
 };
 
 export type WebhooksGetErrors = {
@@ -24621,10 +24973,10 @@ export type WebhooksUpdateData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    webhookId: EntityId;
   };
   query?: never;
-  url: '/webhooks/{id}';
+  url: '/webhooks/{webhookId}';
 };
 
 export type WebhooksUpdateErrors = {
@@ -24659,10 +25011,10 @@ export type WebhooksRegenerateSecretData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    webhookId: EntityId;
   };
   query?: never;
-  url: '/webhooks/{id}/regenerate-secret';
+  url: '/webhooks/{webhookId}/regenerate-secret';
 };
 
 export type WebhooksRegenerateSecretErrors = {
@@ -24697,10 +25049,10 @@ export type WebhooksTestData = {
     /**
      * Unique identifier
      */
-    id: EntityId;
+    webhookId: EntityId;
   };
   query?: never;
-  url: '/webhooks/{id}/test';
+  url: '/webhooks/{webhookId}/test';
 };
 
 export type WebhooksTestErrors = {

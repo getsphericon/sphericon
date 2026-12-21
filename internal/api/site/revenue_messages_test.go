@@ -23,7 +23,7 @@ import (
 // broadcastRevenue reads an email Broadcast's Revenue on email's own read.
 func broadcastRevenue(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, id int64) siteapi.MessageRevenue {
 	t.Helper()
-	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: ws, ID: idStr(id)})
+	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: ws, BroadcastId: idStr(id)})
 	require.NoError(t, err)
 	return res.Stats.Revenue
 }
@@ -200,9 +200,9 @@ func TestRestatementKeepsTheOrdersOriginalCreditAndHonorsItsWithdrawal(t *testin
 	assert.EqualValues(t, 1, credited.Orders)
 
 	// test writes: the refusal of tracking recorded over the API is the withdrawal under test: the credit of the click leaves with it, and the refund restates over what is left
-	_, err = api.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelEmail, Destination: buyer, State: externalapi.EngagementTrackingStateDenied,
-	}, externalapi.EngagementTrackingCreateParams{})
+	_, err = testhelper.RecordTracking(t.Context(), api, externalapi.EngagementTrackingStateDenied, &externalapi.RecordEngagementTrackingInput{
+		Channel: externalapi.EngagementTrackingChannelEmail, Destination: buyer,
+	})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 	send(30*time.Hour, "Order Refunded", "10")

@@ -25,32 +25,32 @@ namespace TrackingDomains {
 
   /** Read a Tracking domain of the Workspace, with the records to publish */
   @get
-  @route("/{id}")
+  @route("/{trackingDomainId}")
   @requiresScopes(#[ApiTokenScope.trackingDomainsRead])
   op get(
     /** The id of the Tracking domain */
-    @path id: EntityId,
+    @path trackingDomainId: EntityId,
   ): RateLimited<TrackingDomainResource> | ApiProblem;
 
   /** Check the host now and answer once the check is done: the Tracking domain as it left it. A replacement that reaches `serving` becomes current. Verification is never set by the caller. */
   @post
-  @route("/{id}/verify")
+  @route("/{trackingDomainId}/verify")
   @requiresScopes(#[ApiTokenScope.trackingDomainsWrite])
   @effect(Effect.change)
   op verify(
     ...IdempotencyKeyHeader,
 
     /** The id of the Tracking domain to check */
-    @path id: EntityId,
+    @path trackingDomainId: EntityId,
   ): RateLimited<TrackingDomainResource> | ApiProblem;
 
   /** Remove a Tracking domain by its role. The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working. */
   @delete
-  @route("/{id}")
+  @route("/{trackingDomainId}")
   @requiresScopes(#[ApiTokenScope.trackingDomainsWrite])
   @effect(Effect.remove)
   op remove(
     /** The id of the Tracking domain to remove */
-    @path id: EntityId,
+    @path trackingDomainId: EntityId,
   ): NoContentRateLimited | ApiProblem;
 }

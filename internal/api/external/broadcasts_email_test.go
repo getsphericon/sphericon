@@ -22,7 +22,7 @@ func TestExternalEmailBroadcastReadHoldsOnlyEmailFields(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: draftBroadcast})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: draftBroadcast})
 	require.NoError(t, err)
 	resource, content := testhelper.JSONKeys(t, read), testhelper.JSONKeys(t, &read.Content)
 

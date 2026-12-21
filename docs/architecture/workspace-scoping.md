@@ -89,7 +89,8 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    (`@requiresPermissions`, generated into `operationAccess`). Two operations name their
    Workspace elsewhere: `SiteOAuthDecide` (in its body: `oauthclients.Module.Decide` admits the User
    to it through `admission.Module.Admit` as the middleware does) and `SiteWorkspacesCreate` /
-   `SiteWorkspacesRestore` (a Workspace that was not live before);
+   `SiteWorkspaceDeletionsRestore` (a Workspace that was not live before: marked `@ofDeletedWorkspace`, it has
+   `workspaceId` in its path and no Membership for Access to load, ADR 0330);
 2. external (and MCP, which rides the same token auth): `ExternalSecurityHandler.HandleBearerAuth`
    in `internal/api/auth/auth.go`, read with `auth.TokenScoped(ctx)`. A User's own token (an API
    token with a `membership_id`, ADR 0061: an Agent connection, which names its `oauth_client_id`, or a

@@ -27,6 +27,13 @@ extern dec untrusted(target: Reflection.ModelProperty);
 extern dec allowedWhileWithheld(target: Reflection.Operation);
 
 /**
+ * The operation names a Workspace in its deletion window (ADR 0043), as `x-of-deleted-workspace`: the
+ * caller holds no live Membership of it, so Access loads none and the operation declares no
+ * Permissions (ADR 0330). The module restores it only for one of its Owners.
+ */
+extern dec ofDeletedWorkspace(target: Reflection.Operation);
+
+/**
  * The server limits the operation per client address under the policy, as `x-rate-limit`: `login`,
  * one budget every step of a login shares; `forgot_password`, the reset requests'; `signup`, Sign-up's own hourly budget; `human`, a budget
  * of its own for each public form a person submits
@@ -67,8 +74,8 @@ extern dec sunset(
 /**
  * What every operation of the surface declares, checked at compile, one or more rules. `scopes`:
  * its scopes, `#[]` for none. `workspacePermissions`: an operation with `workspaceId` in its path
- * declares its Permissions, `#[]` for any member, and no other operation declares Permissions or
- * `@allowedWhileWithheld`. `staffPermissions`: an operation that takes a sign-in declares its Staff
+ * declares its Permissions, `#[]` for any member, or is `@ofDeletedWorkspace` and declares none, and no other operation declares Permissions,
+ * `@allowedWhileWithheld` or `@ofDeletedWorkspace`. `staffPermissions`: an operation that takes a sign-in declares its Staff
  * permissions, `#[]` for any signed-in Staff member, and one with `@useAuth(NoAuth)` declares none
  * (ADR 0230). `problem`: it returns its success type `| Problem`, the one `default`
  * response every refusal and failure is answered with (ADR 0103). `effect`: every non-GET declares

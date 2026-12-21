@@ -1,24 +1,19 @@
 package users
 
 import (
-	"context"
 	"fmt"
 	"strings"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // The rules that refuse a User deletion (ADR 0050). A deletion answers each as a
 // *DeletionRefusedError, whose answer names the Workspaces the User solely owns.
 var (
-	// ErrDeletionEmailMismatch: the email typed to confirm is not the User's own.
-	ErrDeletionEmailMismatch = validation.RefuseField(fieldname.Email, "users: the typed email is not the user's", i18n.ErrorsDeleteUserEmailMismatch)
 	// ErrDeletionUsePassword: a deletion link asked for a User who has a password, which
 	// confirms the deletion instead.
 	ErrDeletionUsePassword = validation.Refuse("users: the user confirms the deletion with the password", i18n.ErrorsDeleteUserUsePassword)
@@ -58,17 +53,4 @@ func refuseDeletion(reason *validation.RefusalError) error {
 // listed (ErrSoleOwner), for the use case that reads them under its lock.
 func RefuseSoleOwner(live []*ent.Workspace) error {
 	return &DeletionRefusedError{Reason: ErrSoleOwner, Workspaces: live}
-}
-
-// DeletionSubject is the User userID who asks to delete themself, once typedEmail, the email
-// they typed to confirm, is theirs (ErrDeletionEmailMismatch otherwise).
-func (a *Module) DeletionSubject(ctx context.Context, userID int64, typedEmail string) (*ent.User, error) {
-	u, err := a.User(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	if typed, err := emailaddress.Parse(typedEmail); err != nil || typed != u.Email {
-		return nil, refuseDeletion(ErrDeletionEmailMismatch)
-	}
-	return u, nil
 }

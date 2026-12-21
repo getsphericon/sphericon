@@ -52,26 +52,26 @@ func TestExternalTopicsAreCreatedRenamedArchivedAndRestored(t *testing.T) {
 	assert.Equal(t, testhelper.ETag(int64(created.Response.Revision)), created.ETag)
 	assertListed(t, c, false, "Receipts")
 
-	read, err := c.TopicsGet(ctx, externalapi.TopicsGetParams{ID: created.Response.ID})
+	read, err := c.TopicsGet(ctx, externalapi.TopicsGetParams{TopicId: created.Response.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "Receipts", read.Response.Name)
 
 	renamed, err := c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("Invoices")},
-		externalapi.TopicsUpdateParams{ID: created.Response.ID, IfMatch: read.ETag})
+		externalapi.TopicsUpdateParams{TopicId: created.Response.ID, IfMatch: read.ETag})
 	require.NoError(t, err)
 	assert.Equal(t, "Invoices", renamed.Response.Name)
 
 	_, err = c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("Stale")},
-		externalapi.TopicsUpdateParams{ID: created.Response.ID, IfMatch: read.ETag})
+		externalapi.TopicsUpdateParams{TopicId: created.Response.ID, IfMatch: read.ETag})
 	testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
 
-	archived, err := c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{ID: created.Response.ID})
+	archived, err := c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{TopicId: created.Response.ID})
 	require.NoError(t, err)
 	assert.False(t, archived.Response.ArchivedAt.IsNull())
 	assertNotListed(t, c, false, "Invoices")
 	assertListed(t, c, true, "Invoices")
 
-	restored, err := c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{ID: created.Response.ID})
+	restored, err := c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicId: created.Response.ID})
 	require.NoError(t, err)
 	assert.True(t, restored.Response.ArchivedAt.IsNull())
 	assertListed(t, c, false, "Invoices")
@@ -91,7 +91,7 @@ func TestExternalATopicNameIsUniqueAmongTheTopicsThatAreNotArchived(t *testing.T
 	_, err = c.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: fixtures.TopicArchivedName}, externalapi.TopicsCreateParams{})
 	require.NoError(t, err, "an archived Topic leaves its name free")
 
-	_, err = c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{ID: entityIDString(fixtures.TopicArchivedID)})
+	_, err = c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicId: entityIDString(fixtures.TopicArchivedID)})
 	conflict = testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, conflict.Detail.Value, fixtures.TopicArchivedName)
 }
@@ -117,17 +117,17 @@ func TestExternalTopicsScopes(t *testing.T) {
 	ro := env.ExternalScoped(t, apitokens.ScopeTopicsRead)
 	_, err := ro.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: "x"}, externalapi.TopicsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{}, externalapi.TopicsUpdateParams{ID: id, IfMatch: testhelper.ETag(1)})
+	_, err = ro.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{}, externalapi.TopicsUpdateParams{TopicId: id, IfMatch: testhelper.ETag(1)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.TopicsArchive(ctx, externalapi.TopicsArchiveParams{ID: id})
+	_, err = ro.TopicsArchive(ctx, externalapi.TopicsArchiveParams{TopicId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{ID: id})
+	_, err = ro.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	wo := env.ExternalScoped(t, apitokens.ScopeTopicsWrite)
 	_, err = wo.TopicsList(ctx, externalapi.TopicsListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = wo.TopicsGet(ctx, externalapi.TopicsGetParams{ID: id})
+	_, err = wo.TopicsGet(ctx, externalapi.TopicsGetParams{TopicId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	other := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
@@ -142,13 +142,13 @@ func TestExternalATopicOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeTopicsRead, apitokens.ScopeTopicsWrite)
 	id := entityIDString(fixtures.TopicGlobexID)
 
-	_, err := c.TopicsGet(ctx, externalapi.TopicsGetParams{ID: id})
+	_, err := c.TopicsGet(ctx, externalapi.TopicsGetParams{TopicId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("pwned")}, externalapi.TopicsUpdateParams{ID: id, IfMatch: testhelper.ETag(1)})
+	_, err = c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("pwned")}, externalapi.TopicsUpdateParams{TopicId: id, IfMatch: testhelper.ETag(1)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{ID: id})
+	_, err = c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{TopicId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{ID: id})
+	_, err = c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	list, err := c.TopicsList(ctx, externalapi.TopicsListParams{})
 	require.NoError(t, err)
@@ -165,11 +165,11 @@ func TestExternalEachTopicWriteIsAuditedUnderTheToken(t *testing.T) {
 
 	created, err := c.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: "Receipts"}, externalapi.TopicsCreateParams{})
 	require.NoError(t, err)
-	_, err = c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("Invoices")}, externalapi.TopicsUpdateParams{ID: created.Response.ID, IfMatch: created.ETag})
+	_, err = c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("Invoices")}, externalapi.TopicsUpdateParams{TopicId: created.Response.ID, IfMatch: created.ETag})
 	require.NoError(t, err)
-	_, err = c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{ID: created.Response.ID})
+	_, err = c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{TopicId: created.Response.ID})
 	require.NoError(t, err)
-	_, err = c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{ID: created.Response.ID})
+	_, err = c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicId: created.Response.ID})
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)

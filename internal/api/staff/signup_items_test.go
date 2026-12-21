@@ -40,7 +40,7 @@ func addItem(t *testing.T, c *staffapi.Client, in staffapi.StaffSignupItemInput)
 func saveDraft(t *testing.T, c *staffapi.Client, id staffapi.EntityId, markdown string) *staffapi.StaffSignupItemResource {
 	t.Helper()
 	// test writes: saving the draft is the operation under test: every caller asserts the document it holds or its refusal
-	item, err := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: staffapi.LegalDocumentMarkdown(markdown)}, staffapi.StaffSignupItemsSaveDraftParams{ID: id})
+	item, err := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: staffapi.LegalDocumentMarkdown(markdown)}, staffapi.StaffSignupItemsSaveDraftParams{SignupItemId: id})
 	require.NoError(t, err)
 	return item
 }
@@ -49,7 +49,7 @@ func saveDraft(t *testing.T, c *staffapi.Client, id staffapi.EntityId, markdown 
 func publish(t *testing.T, c *staffapi.Client, id staffapi.EntityId, label string) (*staffapi.StaffSignupItemResource, error) {
 	t.Helper()
 	// test writes: publishing the item version is the operation under test: every caller asserts what it publishes or its refusal
-	return c.StaffSignupItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: staffapi.LegalDocumentLabel(label)}, staffapi.StaffSignupItemsPublishParams{ID: id})
+	return c.StaffSignupItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: staffapi.LegalDocumentLabel(label)}, staffapi.StaffSignupItemsPublishParams{SignupItemId: id})
 }
 
 // published publishes the item's draft under label, which must succeed.
@@ -63,7 +63,7 @@ func published(t *testing.T, c *staffapi.Client, id staffapi.EntityId, label str
 // visibleItems is what a visitor's sign-up form reads.
 func (h *harness) visibleItems(t *testing.T) []siteapi.SiteSignupItem {
 	t.Helper()
-	res, err := h.env.SiteAnonymous(t).SiteLegalDocumentsSignupItems(t.Context())
+	res, err := h.env.SiteAnonymous(t).SiteLegalDocumentsSignUpItemsList(t.Context())
 	require.NoError(t, err)
 	return res.Items
 }
@@ -244,7 +244,7 @@ func TestThereIsNoOperationThatChangesOrRemovesAPublishedVersion(t *testing.T) {
 	before := h.readDocument(t, fixtures.ServiceTermsKey)
 
 	for _, method := range []string{http.MethodPut, http.MethodPatch, http.MethodDelete} {
-		rec := request(t, h.env.Server, method, "/staff/signup-items/"+strconv.FormatInt(fixtures.ServiceTermsID, 10)+"/versions", cookie)
+		rec := request(t, h.env.Server, method, "/staff/sign-up-items/"+strconv.FormatInt(fixtures.ServiceTermsID, 10)+"/versions", cookie)
 		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code, method)
 	}
 	after := h.readDocument(t, fixtures.ServiceTermsKey)
@@ -291,7 +291,7 @@ func TestPublishingAnItemWithoutADraftIsRefused(t *testing.T) {
 func TestABlankDraftIsNoDraftToPublish(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	read, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{ID: testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID)})
+	read, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{SignupItemId: testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID)})
 	require.NoError(t, err)
 	assert.Empty(t, read.Draft, "no draft is written yet")
 
@@ -365,7 +365,7 @@ func TestAnUnknownItemIsNotFound(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 
-	_, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{ID: testhelper.EID[staffapi.EntityId](999999)})
+	_, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{SignupItemId: testhelper.EID[staffapi.EntityId](999999)})
 
 	testhelper.StaffRefusal(t, err, http.StatusNotFound)
 }

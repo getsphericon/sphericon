@@ -85,7 +85,7 @@ func TestAnAddressIssuedBeforeTheBaseChangesKeepsServing(t *testing.T) {
 	before := uploadedTo(t, sam, testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID), file)
 
 	err := sam.SiteTrackingDomainsRemove(t.Context(), siteapi.SiteTrackingDomainsRemoveParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID), ID: testhelper.EID[siteapi.EntityId](fixtures.TrackingDomainServingID)})
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID), TrackingDomainId: testhelper.EID[siteapi.EntityId](fixtures.TrackingDomainServingID)})
 	require.NoError(t, err)
 	after := uploadedTo(t, sam, testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID), pngFile(t, 2, 2))
 	onItsHost := fetch(t, env, before.URL)

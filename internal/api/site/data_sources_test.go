@@ -32,7 +32,7 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 	paused, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Paused"}, params)
 	require.NoError(t, err)
 	require.NoError(t, owner.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{
-		WorkspaceId: acme(), Platform: "segment", InputId: paused.Resource.InputId,
+		WorkspaceId: acme(), InputId: paused.Resource.InputId,
 	}))
 
 	latest := clock.Now()
@@ -42,7 +42,7 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 	require.NoError(t, err)
 	postEventSourceInput(t, env, archived.Key, body, http.StatusOK)
 	require.NoError(t, owner.SiteEventSourcesArchive(ctx, siteapi.SiteEventSourcesArchiveParams{
-		WorkspaceId: acme(), Platform: "segment", InputId: archived.Resource.InputId,
+		WorkspaceId: acme(), InputId: archived.Resource.InputId,
 	}))
 
 	read := func() siteapi.SiteDataSourceSummary {
@@ -62,7 +62,7 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 
 	for _, inputID := range []siteapi.EntityId{healthy.Resource.InputId, quiet.Resource.InputId} {
 		require.NoError(t, owner.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{
-			WorkspaceId: acme(), Platform: "segment", InputId: inputID,
+			WorkspaceId: acme(), InputId: inputID,
 		}))
 	}
 	summary = read()

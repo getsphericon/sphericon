@@ -119,12 +119,12 @@ func checkVonageBroadcast(t *testing.T, remote, dropResponse bool) {
 				in.IntegrationId = selection
 			})
 			// test writes: choose the Vonage route and send the fixture Broadcast through its workers
-			saved, err := actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](id)})
+			saved, err := actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: workspace, BroadcastId: testhelper.EID[siteapi.EntityId](id)})
 			require.NoError(t, err)
 			assert.Equal(t, selection, saved.IntegrationId)
 			// test writes: queue dispatch, then disable the chosen sender before its worker starts.
 			_, err = actor.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: saved.Revision},
-				siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, ID: saved.ID})
+				siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, BroadcastId: saved.ID})
 			require.NoError(t, err)
 			deliverVonageBroadcast(t, env, actor, workspace, saved.ID, route.ID, tc.disable)
 			calls.Lock()
@@ -228,7 +228,7 @@ func TestPublishNamesEverySMSStepMissingItsUnsubscribeTag(t *testing.T) {
 	require.NoError(t, err)
 
 	// test writes: Publish refuses the draft and identifies each SMS step missing its unsubscribe tag.
-	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: draft.Response.ID, IfMatch: draft.ETag})
+	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationId: draft.Response.ID, IfMatch: draft.ETag})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	fields := testhelper.FieldDetails(refused.Errors)
 	assert.ElementsMatch(t, []string{"/steps/steps/0/text", "/steps/steps/1/text", "/steps/steps/3/text"}, lo.Keys(fields))
@@ -254,7 +254,7 @@ func publishSMSAutomation(t *testing.T, actor *externalapi.Client, step external
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 	// test writes: Publish activates the SMS step that the worker sends.
-	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: draft.Response.ID, IfMatch: draft.ETag})
+	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationId: draft.Response.ID, IfMatch: draft.ETag})
 	require.NoError(t, err)
 	return draft.Response.ID
 }
@@ -284,11 +284,11 @@ func checkVonageHistoryAfterRemoval(
 	for _, sender := range []*siteapi.SiteIntegrationResource{primary, override} {
 		// test writes: archive the routes so the account can be removed after sending.
 		require.NoError(t, actor.SiteIntegrationsDelete(ctx,
-			siteapi.SiteIntegrationsDeleteParams{WorkspaceId: workspace, ID: sender.ID}))
+			siteapi.SiteIntegrationsDeleteParams{WorkspaceId: workspace, IntegrationId: sender.ID}))
 	}
 	// test writes: remove the account and verify the delivery history remains.
 	require.NoError(t, actor.SiteConnectionsDelete(ctx, siteapi.SiteConnectionsDeleteParams{
-		WorkspaceId: workspace, ID: override.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""),
+		WorkspaceId: workspace, ConnectionId: override.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""),
 	}))
 	assertVonageBroadcastDelivery(t, env, broadcastID, override.ID, false, state, messageID)
 }
@@ -299,20 +299,20 @@ func setVonageAutomationAccountPause(t *testing.T, actor *siteapi.Client, worksp
 		return
 	}
 	ctx := t.Context()
-	params := siteapi.SiteConnectionsSetPauseParams{WorkspaceId: workspace, ID: account}
+	pauseParams := siteapi.SiteConnectionsPauseParams{WorkspaceId: workspace, ConnectionId: account}
 	// test writes: pause the account and exercise removal while the Automation still uses it.
-	paused, err := actor.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true}, params)
+	paused, err := actor.SiteConnectionsPause(ctx, pauseParams)
 	require.NoError(t, err)
 	assert.True(t, paused.Paused)
 	// test writes: the account removal is refused while the Automation still has a route.
 	testhelper.SiteRefusal(t, actor.SiteConnectionsDelete(ctx,
-		siteapi.SiteConnectionsDeleteParams{WorkspaceId: workspace, ID: account}), http.StatusConflict)
+		siteapi.SiteConnectionsDeleteParams{WorkspaceId: workspace, ConnectionId: account}), http.StatusConflict)
 	// test writes: an active Automation keeps its sender in use while the account is paused.
 	testhelper.SiteRefusal(t, actor.SiteIntegrationsDelete(ctx,
-		siteapi.SiteIntegrationsDeleteParams{WorkspaceId: workspace, ID: sender}), http.StatusConflict)
+		siteapi.SiteIntegrationsDeleteParams{WorkspaceId: workspace, IntegrationId: sender}), http.StatusConflict)
 	if resume {
 		// test writes: resume the account before the worker resolves the route.
-		resumed, err := actor.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{}, params)
+		resumed, err := actor.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams(pauseParams))
 		require.NoError(t, err)
 		assert.False(t, resumed.Paused)
 	}
@@ -347,7 +347,7 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 		var err error
 		// test writes: the account's first sender is the default route the test selects from.
 		first, err = actor.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: first.ID})
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: first.ID})
 		require.NoError(t, err)
 	}
 	return first, create(override, false)
@@ -362,7 +362,7 @@ func deliverVonageBroadcast(t *testing.T, env *testhelper.TestEnv, actor *siteap
 		return
 	}
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
-	read, err := actor.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: workspace, ID: broadcast})
+	read, err := actor.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: workspace, BroadcastId: broadcast})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.HoldReasonNoIntegration, read.HoldReason.Value)
 }
@@ -381,7 +381,7 @@ func assertVonageBroadcastDelivery(t *testing.T, env *testhelper.TestEnv, id int
 func assertVonageAutomationDelivery(t *testing.T, env *testhelper.TestEnv, actor *externalapi.Client, id externalapi.EntityId, route siteapi.EntityId, unavailable bool) {
 	t.Helper()
 	if unavailable {
-		figures, err := actor.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: id})
+		figures, err := actor.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: id})
 		require.NoError(t, err)
 		assert.EqualValues(t, 1, figures.Results.Current.Entered)
 		assert.Zero(t, figures.Results.Current.Completed)
@@ -401,7 +401,7 @@ func disableVonageSender(t *testing.T, actor *siteapi.Client, workspace, id site
 	// test writes: disable only the selected sender after its work was queued.
 	_, err := actor.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Enabled: siteapi.NewOptBool(false),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: id})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: id})
 	require.NoError(t, err)
 }
 

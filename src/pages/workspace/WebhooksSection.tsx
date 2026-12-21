@@ -336,7 +336,7 @@ function TestEventForm({
   async function send(value: TestEventValues) {
     if (id !== null) {
       await testMutation.mutateAsync({
-        path: { workspaceId, id },
+        path: { workspaceId, webhookId: id },
         body: value,
       })
     }
@@ -509,7 +509,7 @@ export function WebhookActions({
   const sendTest = t(($) => $.settings.webhooks.sendTest)
   const openTest = () => setTesting(true)
   const confirm = useConfirmation()
-  const path = { workspaceId, id: record.id }
+  const path = { workspaceId, webhookId: record.id }
 
   const updateMutation = useResourceMutation({
     mutation: siteWebhooksUpdateMutation(),
@@ -517,7 +517,7 @@ export function WebhookActions({
   })
   const deleteEndpoint = useDeleteResource({
     mutation: siteWebhooksDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, webhookId: id }),
     errorTitle: t(($) => $.settings.webhooks.deleteError),
     title: t(($) => $.settings.webhooks.deleteConfirmTitle),
     consequence: t(($) => $.settings.webhooks.deleteConfirmDescription),
@@ -704,7 +704,7 @@ function LoadedWebhookForm({
   async function save(values: WebhookValues) {
     const body = values
     if (record) {
-      await update.mutateAsync({ path: { workspaceId, id: record.id }, body })
+      await update.mutateAsync({ path: { workspaceId, webhookId: record.id }, body })
     } else {
       await mutation.mutateAsync({ path: { workspaceId }, body })
     }

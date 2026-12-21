@@ -4,7 +4,6 @@ package generated
 
 import (
 	"fmt"
-	"io"
 	"time"
 	"uuid"
 
@@ -12145,6 +12144,31 @@ func (s *BooleanPropertyTestKind) UnmarshalText(data []byte) error {
 	}
 }
 
+type BootstrapTokenAuth struct {
+	APIKey string
+	Roles  []string
+}
+
+// GetAPIKey returns the value of APIKey.
+func (s *BootstrapTokenAuth) GetAPIKey() string {
+	return s.APIKey
+}
+
+// GetRoles returns the value of Roles.
+func (s *BootstrapTokenAuth) GetRoles() []string {
+	return s.Roles
+}
+
+// SetAPIKey sets the value of APIKey.
+func (s *BootstrapTokenAuth) SetAPIKey(val string) {
+	s.APIKey = val
+}
+
+// SetRoles sets the value of Roles.
+func (s *BootstrapTokenAuth) SetRoles(val []string) {
+	s.Roles = val
+}
+
 // A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
 // reaches the Branch, the Event the Enrollment began with and the messages the Enrollment was sent
 // match.
@@ -14724,201 +14748,6 @@ func (s *BroadcastReportHeaders) SetResponse(val BroadcastReport) {
 	s.Response = val
 }
 
-// A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{id}`, and
-// its `content` is its Channel's.
-// Ref: #/components/schemas/BroadcastResource
-type BroadcastResource struct {
-	OneOf BroadcastResourceSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *BroadcastResource) GetOneOf() BroadcastResourceSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *BroadcastResource) SetOneOf(val BroadcastResourceSum) {
-	s.OneOf = val
-}
-
-// BroadcastResourceHeaders wraps BroadcastResource with response headers.
-type BroadcastResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           BroadcastResource
-}
-
-// GetETag returns the value of ETag.
-func (s *BroadcastResourceHeaders) GetETag() string {
-	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetLocation returns the value of Location.
-func (s *BroadcastResourceHeaders) GetLocation() string {
-	return s.Location
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *BroadcastResourceHeaders) GetResponse() BroadcastResource {
-	return s.Response
-}
-
-// SetETag sets the value of ETag.
-func (s *BroadcastResourceHeaders) SetETag(val string) {
-	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetLocation sets the value of Location.
-func (s *BroadcastResourceHeaders) SetLocation(val string) {
-	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *BroadcastResourceHeaders) SetResponse(val BroadcastResource) {
-	s.Response = val
-}
-
-// BroadcastResourceSum represents sum type.
-type BroadcastResourceSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                      BroadcastResourceSumType
-	EmailBroadcastResource    EmailBroadcastResource
-	SmsBroadcastResource      SmsBroadcastResource
-	TelegramBroadcastResource TelegramBroadcastResource
-}
-
-// BroadcastResourceSumType is oneOf type of BroadcastResourceSum.
-type BroadcastResourceSumType string
-
-// Possible values for BroadcastResourceSumType.
-const (
-	EmailBroadcastResourceBroadcastResourceSum    BroadcastResourceSumType = "email"
-	SmsBroadcastResourceBroadcastResourceSum      BroadcastResourceSumType = "sms"
-	TelegramBroadcastResourceBroadcastResourceSum BroadcastResourceSumType = "telegram"
-)
-
-// IsEmailBroadcastResource reports whether BroadcastResourceSum is EmailBroadcastResource.
-func (s BroadcastResourceSum) IsEmailBroadcastResource() bool {
-	return s.Type == EmailBroadcastResourceBroadcastResourceSum
-}
-
-// IsSmsBroadcastResource reports whether BroadcastResourceSum is SmsBroadcastResource.
-func (s BroadcastResourceSum) IsSmsBroadcastResource() bool {
-	return s.Type == SmsBroadcastResourceBroadcastResourceSum
-}
-
-// IsTelegramBroadcastResource reports whether BroadcastResourceSum is TelegramBroadcastResource.
-func (s BroadcastResourceSum) IsTelegramBroadcastResource() bool {
-	return s.Type == TelegramBroadcastResourceBroadcastResourceSum
-}
-
-// SetEmailBroadcastResource sets BroadcastResourceSum to EmailBroadcastResource.
-func (s *BroadcastResourceSum) SetEmailBroadcastResource(v EmailBroadcastResource) {
-	s.Type = EmailBroadcastResourceBroadcastResourceSum
-	s.EmailBroadcastResource = v
-}
-
-// GetEmailBroadcastResource returns EmailBroadcastResource and true boolean if BroadcastResourceSum is EmailBroadcastResource.
-func (s BroadcastResourceSum) GetEmailBroadcastResource() (v EmailBroadcastResource, ok bool) {
-	if !s.IsEmailBroadcastResource() {
-		return v, false
-	}
-	return s.EmailBroadcastResource, true
-}
-
-// NewEmailBroadcastResourceBroadcastResourceSum returns new BroadcastResourceSum from EmailBroadcastResource.
-func NewEmailBroadcastResourceBroadcastResourceSum(v EmailBroadcastResource) BroadcastResourceSum {
-	var s BroadcastResourceSum
-	s.SetEmailBroadcastResource(v)
-	return s
-}
-
-// SetSmsBroadcastResource sets BroadcastResourceSum to SmsBroadcastResource.
-func (s *BroadcastResourceSum) SetSmsBroadcastResource(v SmsBroadcastResource) {
-	s.Type = SmsBroadcastResourceBroadcastResourceSum
-	s.SmsBroadcastResource = v
-}
-
-// GetSmsBroadcastResource returns SmsBroadcastResource and true boolean if BroadcastResourceSum is SmsBroadcastResource.
-func (s BroadcastResourceSum) GetSmsBroadcastResource() (v SmsBroadcastResource, ok bool) {
-	if !s.IsSmsBroadcastResource() {
-		return v, false
-	}
-	return s.SmsBroadcastResource, true
-}
-
-// NewSmsBroadcastResourceBroadcastResourceSum returns new BroadcastResourceSum from SmsBroadcastResource.
-func NewSmsBroadcastResourceBroadcastResourceSum(v SmsBroadcastResource) BroadcastResourceSum {
-	var s BroadcastResourceSum
-	s.SetSmsBroadcastResource(v)
-	return s
-}
-
-// SetTelegramBroadcastResource sets BroadcastResourceSum to TelegramBroadcastResource.
-func (s *BroadcastResourceSum) SetTelegramBroadcastResource(v TelegramBroadcastResource) {
-	s.Type = TelegramBroadcastResourceBroadcastResourceSum
-	s.TelegramBroadcastResource = v
-}
-
-// GetTelegramBroadcastResource returns TelegramBroadcastResource and true boolean if BroadcastResourceSum is TelegramBroadcastResource.
-func (s BroadcastResourceSum) GetTelegramBroadcastResource() (v TelegramBroadcastResource, ok bool) {
-	if !s.IsTelegramBroadcastResource() {
-		return v, false
-	}
-	return s.TelegramBroadcastResource, true
-}
-
-// NewTelegramBroadcastResourceBroadcastResourceSum returns new BroadcastResourceSum from TelegramBroadcastResource.
-func NewTelegramBroadcastResourceBroadcastResourceSum(v TelegramBroadcastResource) BroadcastResourceSum {
-	var s BroadcastResourceSum
-	s.SetTelegramBroadcastResource(v)
-	return s
-}
-
 // What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it
 // since it was last scheduled or sent, who last changed its segment, how many recipients it would take
 // and every reason Schedule would refuse it now. It is answered for any broadcast that can be read,
@@ -15321,7 +15150,7 @@ func (s *BroadcastSendState) UnmarshalText(data []byte) error {
 
 // A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
 // answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without its
-// content, which `GET /broadcasts/{id}` answers.
+// content, which `GET /<channel>-broadcasts/{broadcastId}` answers.
 // Ref: #/components/schemas/BroadcastSummary
 type BroadcastSummary struct {
 	// Unique identifier.
@@ -15625,126 +15454,6 @@ func (s *BroadcastSummaryHeaders) SetSphericonVersion(val OptApiVersion) {
 func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
 }
-
-// BroadcastsGetOKHeaders wraps BroadcastResource with response headers.
-type BroadcastsGetOKHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           BroadcastResource
-}
-
-// GetETag returns the value of ETag.
-func (s *BroadcastsGetOKHeaders) GetETag() string {
-	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastsGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *BroadcastsGetOKHeaders) GetResponse() BroadcastResource {
-	return s.Response
-}
-
-// SetETag sets the value of ETag.
-func (s *BroadcastsGetOKHeaders) SetETag(val string) {
-	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *BroadcastsGetOKHeaders) SetResponse(val BroadcastResource) {
-	s.Response = val
-}
-
-// BroadcastsTestSendNoContent is response for BroadcastsTestSend operation.
-type BroadcastsTestSendNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastsTestSendNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastsTestSendNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastsTestSendNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastsTestSendNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastsTestSendNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastsTestSendNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastsTestSendNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastsTestSendNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-func (*BroadcastsTestSendNoContent) broadcastsTestSendRes() {}
 
 // How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
 // Ref: #/components/schemas/CallbackSetup
@@ -17445,21 +17154,65 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 	}
 }
 
+// What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address
+// already holds a Confirmation and gets none (`alreadyConfirmed`).
+// Ref: #/components/schemas/ConfirmationRequestOutcome
+type ConfirmationRequestOutcome string
+
+const (
+	ConfirmationRequestOutcomeSent             ConfirmationRequestOutcome = "sent"
+	ConfirmationRequestOutcomeAlreadyConfirmed ConfirmationRequestOutcome = "alreadyConfirmed"
+)
+
+// AllValues returns all ConfirmationRequestOutcome values.
+func (ConfirmationRequestOutcome) AllValues() []ConfirmationRequestOutcome {
+	return []ConfirmationRequestOutcome{
+		ConfirmationRequestOutcomeSent,
+		ConfirmationRequestOutcomeAlreadyConfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConfirmationRequestOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case ConfirmationRequestOutcomeSent:
+		return []byte(s), nil
+	case ConfirmationRequestOutcomeAlreadyConfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConfirmationRequestOutcome) UnmarshalText(data []byte) error {
+	switch ConfirmationRequestOutcome(data) {
+	case ConfirmationRequestOutcomeSent:
+		*s = ConfirmationRequestOutcomeSent
+		return nil
+	case ConfirmationRequestOutcomeAlreadyConfirmed:
+		*s = ConfirmationRequestOutcomeAlreadyConfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The answer to a Confirmation request.
 // Ref: #/components/schemas/ConfirmationRequestResult
 type ConfirmationRequestResult struct {
 	// Whether a confirmation email is on its way or the address is confirmed already.
-	Status ConfirmationRequestStatus `json:"status"`
+	Outcome ConfirmationRequestOutcome `json:"outcome"`
 }
 
-// GetStatus returns the value of Status.
-func (s *ConfirmationRequestResult) GetStatus() ConfirmationRequestStatus {
-	return s.Status
+// GetOutcome returns the value of Outcome.
+func (s *ConfirmationRequestResult) GetOutcome() ConfirmationRequestOutcome {
+	return s.Outcome
 }
 
-// SetStatus sets the value of Status.
-func (s *ConfirmationRequestResult) SetStatus(val ConfirmationRequestStatus) {
-	s.Status = val
+// SetOutcome sets the value of Outcome.
+func (s *ConfirmationRequestResult) SetOutcome(val ConfirmationRequestOutcome) {
+	s.Outcome = val
 }
 
 // ConfirmationRequestResultHeaders wraps ConfirmationRequestResult with response headers.
@@ -17520,58 +17273,6 @@ func (s *ConfirmationRequestResultHeaders) SetSphericonVersion(val OptApiVersion
 func (s *ConfirmationRequestResultHeaders) SetResponse(val ConfirmationRequestResult) {
 	s.Response = val
 }
-
-// What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the
-// address already holds a Confirmation and gets none (`confirmed`).
-// Ref: #/components/schemas/ConfirmationRequestStatus
-type ConfirmationRequestStatus string
-
-const (
-	ConfirmationRequestStatusAccepted  ConfirmationRequestStatus = "accepted"
-	ConfirmationRequestStatusConfirmed ConfirmationRequestStatus = "confirmed"
-)
-
-// AllValues returns all ConfirmationRequestStatus values.
-func (ConfirmationRequestStatus) AllValues() []ConfirmationRequestStatus {
-	return []ConfirmationRequestStatus{
-		ConfirmationRequestStatusAccepted,
-		ConfirmationRequestStatusConfirmed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConfirmationRequestStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case ConfirmationRequestStatusAccepted:
-		return []byte(s), nil
-	case ConfirmationRequestStatusConfirmed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConfirmationRequestStatus) UnmarshalText(data []byte) error {
-	switch ConfirmationRequestStatus(data) {
-	case ConfirmationRequestStatusAccepted:
-		*s = ConfirmationRequestStatusAccepted
-		return nil
-	case ConfirmationRequestStatusConfirmed:
-		*s = ConfirmationRequestStatusConfirmed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type ConfirmationRequestsCreateAccepted ConfirmationRequestResultHeaders
-
-func (*ConfirmationRequestsCreateAccepted) confirmationRequestsCreateRes() {}
-
-type ConfirmationRequestsCreateOK ConfirmationRequestResultHeaders
-
-func (*ConfirmationRequestsCreateOK) confirmationRequestsCreateRes() {}
 
 // A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number
 // that has one.
@@ -18772,6 +18473,54 @@ func (s *ConnectionSettings) init() ConnectionSettings {
 	return m
 }
 
+// ConnectionsDeleteAuthorizationNoContent is response for ConnectionsDeleteAuthorization operation.
+type ConnectionsDeleteAuthorizationNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ConnectionsDeleteAuthorizationNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConnectionsDeleteAuthorizationNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConnectionsDeleteAuthorizationNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ConnectionsDeleteAuthorizationNoContent) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ConnectionsDeleteAuthorizationNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConnectionsDeleteAuthorizationNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConnectionsDeleteAuthorizationNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ConnectionsDeleteAuthorizationNoContent) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
 // ConnectionsDeleteNoContent is response for ConnectionsDelete operation.
 type ConnectionsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -18817,6 +18566,54 @@ func (s *ConnectionsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 
 // SetSphericonVersion sets the value of SphericonVersion.
 func (s *ConnectionsDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// ConnectionsDeleteOrderSubscriptionNoContent is response for ConnectionsDeleteOrderSubscription operation.
+type ConnectionsDeleteOrderSubscriptionNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetSphericonVersion(val OptApiVersion) {
 	s.SphericonVersion = val
 }
 
@@ -18924,102 +18721,6 @@ func (s *ConnectionsRetryStoreOrderEventNoContent) SetRateLimitPolicy(val OptStr
 
 // SetSphericonVersion sets the value of SphericonVersion.
 func (s *ConnectionsRetryStoreOrderEventNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// ConnectionsRevokeOAuthNoContent is response for ConnectionsRevokeOAuth operation.
-type ConnectionsRevokeOAuthNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConnectionsRevokeOAuthNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ConnectionsRevokeOAuthNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConnectionsRevokeOAuthNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConnectionsRevokeOAuthNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConnectionsRevokeOAuthNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ConnectionsRevokeOAuthNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConnectionsRevokeOAuthNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConnectionsRevokeOAuthNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// ConnectionsSetCustomerImportNoContent is response for ConnectionsSetCustomerImport operation.
-type ConnectionsSetCustomerImportNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConnectionsSetCustomerImportNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ConnectionsSetCustomerImportNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConnectionsSetCustomerImportNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConnectionsSetCustomerImportNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConnectionsSetCustomerImportNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ConnectionsSetCustomerImportNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConnectionsSetCustomerImportNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConnectionsSetCustomerImportNoContent) SetSphericonVersion(val OptApiVersion) {
 	s.SphericonVersion = val
 }
 
@@ -19915,108 +19616,6 @@ func (s *ContactEngagementTrackingInput) SetSMS(val OptEngagementTrackingObserva
 	s.SMS = val
 }
 
-// The Contact an Erasure names: exactly one of `id`, `email` or `visitorId`.
-// Ref: #/components/schemas/ContactErasureInput
-type ContactErasureInput struct {
-	// The contact's id.
-	ID OptEntityId `json:"id"`
-	// The email address to erase (also anonymizes delivery records to an address that never had a contact).
-	Email OptEmailAddress `json:"email"`
-	// The anonymous visitor id to erase: an anonymous visitor and its events.
-	VisitorId OptString `json:"visitorId"`
-	// Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in
-	// two namespaces is two visitors; a platform with no Event source in the Workspace names nothing.
-	VisitorNamespace OptString `json:"visitorNamespace"`
-}
-
-// GetID returns the value of ID.
-func (s *ContactErasureInput) GetID() OptEntityId {
-	return s.ID
-}
-
-// GetEmail returns the value of Email.
-func (s *ContactErasureInput) GetEmail() OptEmailAddress {
-	return s.Email
-}
-
-// GetVisitorId returns the value of VisitorId.
-func (s *ContactErasureInput) GetVisitorId() OptString {
-	return s.VisitorId
-}
-
-// GetVisitorNamespace returns the value of VisitorNamespace.
-func (s *ContactErasureInput) GetVisitorNamespace() OptString {
-	return s.VisitorNamespace
-}
-
-// SetID sets the value of ID.
-func (s *ContactErasureInput) SetID(val OptEntityId) {
-	s.ID = val
-}
-
-// SetEmail sets the value of Email.
-func (s *ContactErasureInput) SetEmail(val OptEmailAddress) {
-	s.Email = val
-}
-
-// SetVisitorId sets the value of VisitorId.
-func (s *ContactErasureInput) SetVisitorId(val OptString) {
-	s.VisitorId = val
-}
-
-// SetVisitorNamespace sets the value of VisitorNamespace.
-func (s *ContactErasureInput) SetVisitorNamespace(val OptString) {
-	s.VisitorNamespace = val
-}
-
-// ContactErasuresCreateNoContent is response for ContactErasuresCreate operation.
-type ContactErasuresCreateNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactErasuresCreateNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactErasuresCreateNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactErasuresCreateNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactErasuresCreateNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactErasuresCreateNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactErasuresCreateNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactErasuresCreateNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactErasuresCreateNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
 // The contact's place in one broadcast's audience (how its send ended, and whether it was opened or
 // clicked, is in `outboundMessages`).
 // Ref: #/components/schemas/ContactExportBroadcastRecipient
@@ -20542,8 +20141,6 @@ func (s *ContactExportDocumentHeaders) SetResponse(val ContactExportDocument) {
 	s.Response = val
 }
 
-func (*ContactExportDocumentHeaders) contactExportsCreateRes() {}
-
 // An event tracked for the contact or its visitors.
 // Ref: #/components/schemas/ContactExportEvent
 type ContactExportEvent struct {
@@ -20691,35 +20288,6 @@ func (s *ContactExportEvent) SetBackfill(val bool) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportEvent) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
-}
-
-// The Contact a Data export names: exactly one of `id` or `email`.
-// Ref: #/components/schemas/ContactExportInput
-type ContactExportInput struct {
-	// The contact's id.
-	ID OptEntityId `json:"id"`
-	// The contact's email address.
-	Email OptEmailAddress `json:"email"`
-}
-
-// GetID returns the value of ID.
-func (s *ContactExportInput) GetID() OptEntityId {
-	return s.ID
-}
-
-// GetEmail returns the value of Email.
-func (s *ContactExportInput) GetEmail() OptEmailAddress {
-	return s.Email
-}
-
-// SetID sets the value of ID.
-func (s *ContactExportInput) SetID(val OptEntityId) {
-	s.ID = val
-}
-
-// SetEmail sets the value of Email.
-func (s *ContactExportInput) SetEmail(val OptEmailAddress) {
-	s.Email = val
 }
 
 // Delivery metadata of one outbound message; the rendered message is not included.
@@ -21443,81 +21011,6 @@ func (s *ContactExportVisitor) SetLastSeenAt(val Timestamp) {
 func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
-
-type ContactExportsCreateOKApplicationOctetStream struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s ContactExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// ContactExportsCreateOKApplicationOctetStreamHeaders wraps ContactExportsCreateOKApplicationOctetStream with response headers.
-type ContactExportsCreateOKApplicationOctetStreamHeaders struct {
-	ContentDisposition string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ContactExportsCreateOKApplicationOctetStream
-}
-
-// GetContentDisposition returns the value of ContentDisposition.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
-	return s.ContentDisposition
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetResponse() ContactExportsCreateOKApplicationOctetStream {
-	return s.Response
-}
-
-// SetContentDisposition sets the value of ContentDisposition.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
-	s.ContentDisposition = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetResponse(val ContactExportsCreateOKApplicationOctetStream) {
-	s.Response = val
-}
-
-func (*ContactExportsCreateOKApplicationOctetStreamHeaders) contactExportsCreateRes() {}
 
 // A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It counts
 // no total: follow `nextCursor` until it is null.
@@ -23030,120 +22523,6 @@ func (s *CreateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
 }
 
-// Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its
-// Channel's is refused with 400 and a pointer to it.
-// Ref: #/components/schemas/CreateBroadcastInput
-type CreateBroadcastInput struct {
-	OneOf CreateBroadcastInputSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *CreateBroadcastInput) GetOneOf() CreateBroadcastInputSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *CreateBroadcastInput) SetOneOf(val CreateBroadcastInputSum) {
-	s.OneOf = val
-}
-
-// CreateBroadcastInputSum represents sum type.
-type CreateBroadcastInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                         CreateBroadcastInputSumType
-	CreateEmailBroadcastInput    CreateEmailBroadcastInput
-	CreateSmsBroadcastInput      CreateSmsBroadcastInput
-	CreateTelegramBroadcastInput CreateTelegramBroadcastInput
-}
-
-// CreateBroadcastInputSumType is oneOf type of CreateBroadcastInputSum.
-type CreateBroadcastInputSumType string
-
-// Possible values for CreateBroadcastInputSumType.
-const (
-	CreateEmailBroadcastInputCreateBroadcastInputSum    CreateBroadcastInputSumType = "email"
-	CreateSmsBroadcastInputCreateBroadcastInputSum      CreateBroadcastInputSumType = "sms"
-	CreateTelegramBroadcastInputCreateBroadcastInputSum CreateBroadcastInputSumType = "telegram"
-)
-
-// IsCreateEmailBroadcastInput reports whether CreateBroadcastInputSum is CreateEmailBroadcastInput.
-func (s CreateBroadcastInputSum) IsCreateEmailBroadcastInput() bool {
-	return s.Type == CreateEmailBroadcastInputCreateBroadcastInputSum
-}
-
-// IsCreateSmsBroadcastInput reports whether CreateBroadcastInputSum is CreateSmsBroadcastInput.
-func (s CreateBroadcastInputSum) IsCreateSmsBroadcastInput() bool {
-	return s.Type == CreateSmsBroadcastInputCreateBroadcastInputSum
-}
-
-// IsCreateTelegramBroadcastInput reports whether CreateBroadcastInputSum is CreateTelegramBroadcastInput.
-func (s CreateBroadcastInputSum) IsCreateTelegramBroadcastInput() bool {
-	return s.Type == CreateTelegramBroadcastInputCreateBroadcastInputSum
-}
-
-// SetCreateEmailBroadcastInput sets CreateBroadcastInputSum to CreateEmailBroadcastInput.
-func (s *CreateBroadcastInputSum) SetCreateEmailBroadcastInput(v CreateEmailBroadcastInput) {
-	s.Type = CreateEmailBroadcastInputCreateBroadcastInputSum
-	s.CreateEmailBroadcastInput = v
-}
-
-// GetCreateEmailBroadcastInput returns CreateEmailBroadcastInput and true boolean if CreateBroadcastInputSum is CreateEmailBroadcastInput.
-func (s CreateBroadcastInputSum) GetCreateEmailBroadcastInput() (v CreateEmailBroadcastInput, ok bool) {
-	if !s.IsCreateEmailBroadcastInput() {
-		return v, false
-	}
-	return s.CreateEmailBroadcastInput, true
-}
-
-// NewCreateEmailBroadcastInputCreateBroadcastInputSum returns new CreateBroadcastInputSum from CreateEmailBroadcastInput.
-func NewCreateEmailBroadcastInputCreateBroadcastInputSum(v CreateEmailBroadcastInput) CreateBroadcastInputSum {
-	var s CreateBroadcastInputSum
-	s.SetCreateEmailBroadcastInput(v)
-	return s
-}
-
-// SetCreateSmsBroadcastInput sets CreateBroadcastInputSum to CreateSmsBroadcastInput.
-func (s *CreateBroadcastInputSum) SetCreateSmsBroadcastInput(v CreateSmsBroadcastInput) {
-	s.Type = CreateSmsBroadcastInputCreateBroadcastInputSum
-	s.CreateSmsBroadcastInput = v
-}
-
-// GetCreateSmsBroadcastInput returns CreateSmsBroadcastInput and true boolean if CreateBroadcastInputSum is CreateSmsBroadcastInput.
-func (s CreateBroadcastInputSum) GetCreateSmsBroadcastInput() (v CreateSmsBroadcastInput, ok bool) {
-	if !s.IsCreateSmsBroadcastInput() {
-		return v, false
-	}
-	return s.CreateSmsBroadcastInput, true
-}
-
-// NewCreateSmsBroadcastInputCreateBroadcastInputSum returns new CreateBroadcastInputSum from CreateSmsBroadcastInput.
-func NewCreateSmsBroadcastInputCreateBroadcastInputSum(v CreateSmsBroadcastInput) CreateBroadcastInputSum {
-	var s CreateBroadcastInputSum
-	s.SetCreateSmsBroadcastInput(v)
-	return s
-}
-
-// SetCreateTelegramBroadcastInput sets CreateBroadcastInputSum to CreateTelegramBroadcastInput.
-func (s *CreateBroadcastInputSum) SetCreateTelegramBroadcastInput(v CreateTelegramBroadcastInput) {
-	s.Type = CreateTelegramBroadcastInputCreateBroadcastInputSum
-	s.CreateTelegramBroadcastInput = v
-}
-
-// GetCreateTelegramBroadcastInput returns CreateTelegramBroadcastInput and true boolean if CreateBroadcastInputSum is CreateTelegramBroadcastInput.
-func (s CreateBroadcastInputSum) GetCreateTelegramBroadcastInput() (v CreateTelegramBroadcastInput, ok bool) {
-	if !s.IsCreateTelegramBroadcastInput() {
-		return v, false
-	}
-	return s.CreateTelegramBroadcastInput, true
-}
-
-// NewCreateTelegramBroadcastInputCreateBroadcastInputSum returns new CreateBroadcastInputSum from CreateTelegramBroadcastInput.
-func NewCreateTelegramBroadcastInputCreateBroadcastInputSum(v CreateTelegramBroadcastInput) CreateBroadcastInputSum {
-	var s CreateBroadcastInputSum
-	s.SetCreateTelegramBroadcastInput(v)
-	return s
-}
-
 // Request body for recording consent collected outside sphericon.
 // Ref: #/components/schemas/CreateConfirmationInput
 type CreateConfirmationInput struct {
@@ -23430,8 +22809,6 @@ func (s *CreateContactInput) SetCustomFields(val OptNilJsonObject) {
 // Request body for creating an email broadcast: an omitted field takes its default.
 // Ref: #/components/schemas/CreateEmailBroadcastInput
 type CreateEmailBroadcastInput struct {
-	// The Channel the broadcast sends on: `content` is email's.
-	Channel CreateEmailBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
@@ -23447,11 +22824,6 @@ type CreateEmailBroadcastInput struct {
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; omitted is an empty subject and body from the integration's default sender.
 	Content OptEmailBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *CreateEmailBroadcastInput) GetChannel() CreateEmailBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -23479,11 +22851,6 @@ func (s *CreateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *CreateEmailBroadcastInput) SetChannel(val CreateEmailBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *CreateEmailBroadcastInput) SetName(val Name) {
 	s.Name = val
@@ -23507,41 +22874,6 @@ func (s *CreateEmailBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *CreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput) {
 	s.Content = val
-}
-
-// The Channel the broadcast sends on: `content` is email's.
-type CreateEmailBroadcastInputChannel string
-
-const (
-	CreateEmailBroadcastInputChannelEmail CreateEmailBroadcastInputChannel = "email"
-)
-
-// AllValues returns all CreateEmailBroadcastInputChannel values.
-func (CreateEmailBroadcastInputChannel) AllValues() []CreateEmailBroadcastInputChannel {
-	return []CreateEmailBroadcastInputChannel{
-		CreateEmailBroadcastInputChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateEmailBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateEmailBroadcastInputChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch CreateEmailBroadcastInputChannel(data) {
-	case CreateEmailBroadcastInputChannelEmail:
-		*s = CreateEmailBroadcastInputChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Sender settings submitted on creation, discriminated by `kind`.
@@ -23835,8 +23167,6 @@ func (s *CreateSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
 // SMS integration is refused with 400.
 // Ref: #/components/schemas/CreateSmsBroadcastInput
 type CreateSmsBroadcastInput struct {
-	// The Channel the broadcast sends on: `content` is SMS's.
-	Channel CreateSmsBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
@@ -23852,11 +23182,6 @@ type CreateSmsBroadcastInput struct {
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; omitted is an empty text with link tracking on.
 	Content OptSmsBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *CreateSmsBroadcastInput) GetChannel() CreateSmsBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -23884,11 +23209,6 @@ func (s *CreateSmsBroadcastInput) GetContent() OptSmsBroadcastContentInput {
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *CreateSmsBroadcastInput) SetChannel(val CreateSmsBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *CreateSmsBroadcastInput) SetName(val Name) {
 	s.Name = val
@@ -23912,41 +23232,6 @@ func (s *CreateSmsBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *CreateSmsBroadcastInput) SetContent(val OptSmsBroadcastContentInput) {
 	s.Content = val
-}
-
-// The Channel the broadcast sends on: `content` is SMS's.
-type CreateSmsBroadcastInputChannel string
-
-const (
-	CreateSmsBroadcastInputChannelSMS CreateSmsBroadcastInputChannel = "sms"
-)
-
-// AllValues returns all CreateSmsBroadcastInputChannel values.
-func (CreateSmsBroadcastInputChannel) AllValues() []CreateSmsBroadcastInputChannel {
-	return []CreateSmsBroadcastInputChannel{
-		CreateSmsBroadcastInputChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateSmsBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateSmsBroadcastInputChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateSmsBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch CreateSmsBroadcastInputChannel(data) {
-	case CreateSmsBroadcastInputChannelSMS:
-		*s = CreateSmsBroadcastInputChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Request body for suppressing a destination.
@@ -23982,8 +23267,6 @@ func (s *CreateSuppressionInput) SetDestination(val string) {
 // Request body for creating a Telegram broadcast: an omitted field takes its default.
 // Ref: #/components/schemas/CreateTelegramBroadcastInput
 type CreateTelegramBroadcastInput struct {
-	// The Channel the broadcast sends on: `content` is Telegram's.
-	Channel CreateTelegramBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
@@ -24000,11 +23283,6 @@ type CreateTelegramBroadcastInput struct {
 	// What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and
 	// no unsubscribe button.
 	Content OptTelegramBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *CreateTelegramBroadcastInput) GetChannel() CreateTelegramBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -24032,11 +23310,6 @@ func (s *CreateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentI
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *CreateTelegramBroadcastInput) SetChannel(val CreateTelegramBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *CreateTelegramBroadcastInput) SetName(val Name) {
 	s.Name = val
@@ -24060,41 +23333,6 @@ func (s *CreateTelegramBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *CreateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastContentInput) {
 	s.Content = val
-}
-
-// The Channel the broadcast sends on: `content` is Telegram's.
-type CreateTelegramBroadcastInputChannel string
-
-const (
-	CreateTelegramBroadcastInputChannelTelegram CreateTelegramBroadcastInputChannel = "telegram"
-)
-
-// AllValues returns all CreateTelegramBroadcastInputChannel values.
-func (CreateTelegramBroadcastInputChannel) AllValues() []CreateTelegramBroadcastInputChannel {
-	return []CreateTelegramBroadcastInputChannel{
-		CreateTelegramBroadcastInputChannelTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateTelegramBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateTelegramBroadcastInputChannelTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateTelegramBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch CreateTelegramBroadcastInputChannel(data) {
-	case CreateTelegramBroadcastInputChannelTelegram:
-		*s = CreateTelegramBroadcastInputChannelTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Request body for creating a template.
@@ -25799,6 +25037,65 @@ func (s *CustomerImportSettings) SetMode(val CustomerImportMode) {
 // SetFields sets the value of Fields.
 func (s *CustomerImportSettings) SetFields(val []string) {
 	s.Fields = val
+}
+
+// CustomerImportSettingsHeaders wraps CustomerImportSettings with response headers.
+type CustomerImportSettingsHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           CustomerImportSettings
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CustomerImportSettingsHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CustomerImportSettingsHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CustomerImportSettingsHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *CustomerImportSettingsHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *CustomerImportSettingsHeaders) GetResponse() CustomerImportSettings {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CustomerImportSettingsHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CustomerImportSettingsHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CustomerImportSettingsHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *CustomerImportSettingsHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CustomerImportSettingsHeaders) SetResponse(val CustomerImportSettings) {
+	s.Response = val
 }
 
 // A customer action in a customer-owned namespace.
@@ -27878,6 +27175,157 @@ func (s *EmailBroadcastResourceChannel) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// EmailBroadcastResourceHeaders wraps EmailBroadcastResource with response headers.
+type EmailBroadcastResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           EmailBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *EmailBroadcastResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EmailBroadcastResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *EmailBroadcastResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EmailBroadcastResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EmailBroadcastResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *EmailBroadcastResourceHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *EmailBroadcastResourceHeaders) GetResponse() EmailBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *EmailBroadcastResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EmailBroadcastResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *EmailBroadcastResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EmailBroadcastResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EmailBroadcastResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *EmailBroadcastResourceHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EmailBroadcastResourceHeaders) SetResponse(val EmailBroadcastResource) {
+	s.Response = val
+}
+
+// EmailBroadcastsGetOKHeaders wraps EmailBroadcastResource with response headers.
+type EmailBroadcastsGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           EmailBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *EmailBroadcastsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EmailBroadcastsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EmailBroadcastsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EmailBroadcastsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *EmailBroadcastsGetOKHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *EmailBroadcastsGetOKHeaders) GetResponse() EmailBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *EmailBroadcastsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EmailBroadcastsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EmailBroadcastsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EmailBroadcastsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *EmailBroadcastsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EmailBroadcastsGetOKHeaders) SetResponse(val EmailBroadcastResource) {
+	s.Response = val
 }
 
 // The email's document and style described to an agent (ADR 0218): what it writes as `doc` and `style`.
@@ -37629,7 +37077,7 @@ func (s *MessageEngagement) UnmarshalText(data []byte) error {
 }
 
 // One email the Workspace sent or tried to send: the record of a transactional send, which
-// `POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the
+// `POST /emails` answers and `GET /messages/{messageId}` reads again. Its `deliveryState` moves as the
 // delivery does: `pending`, then `sent`, then `delivered` or `bounced`.
 // Ref: #/components/schemas/MessageResource
 type MessageResource struct {
@@ -51285,6 +50733,81 @@ func (s *OrderRevenueTestMeasure) UnmarshalText(data []byte) error {
 	}
 }
 
+// Where a Connection's live paid order subscription stands.
+// Ref: #/components/schemas/OrderSubscription
+type OrderSubscription struct {
+	State OrderSubscriptionState `json:"state"`
+}
+
+// GetState returns the value of State.
+func (s *OrderSubscription) GetState() OrderSubscriptionState {
+	return s.State
+}
+
+// SetState sets the value of State.
+func (s *OrderSubscription) SetState(val OrderSubscriptionState) {
+	s.State = val
+}
+
+// OrderSubscriptionHeaders wraps OrderSubscription with response headers.
+type OrderSubscriptionHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           OrderSubscription
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *OrderSubscriptionHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *OrderSubscriptionHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *OrderSubscriptionHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *OrderSubscriptionHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *OrderSubscriptionHeaders) GetResponse() OrderSubscription {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *OrderSubscriptionHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *OrderSubscriptionHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *OrderSubscriptionHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *OrderSubscriptionHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *OrderSubscriptionHeaders) SetResponse(val OrderSubscription) {
+	s.Response = val
+}
+
 // Ref: #/components/schemas/OrderSubscriptionState
 type OrderSubscriptionState string
 
@@ -53751,6 +53274,72 @@ func (s *PreviewWaitOutcomes) init() PreviewWaitOutcomes {
 	return m
 }
 
+// PrivacyErasuresCreateNoContent is response for PrivacyErasuresCreate operation.
+type PrivacyErasuresCreateNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *PrivacyErasuresCreateNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *PrivacyErasuresCreateNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *PrivacyErasuresCreateNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *PrivacyErasuresCreateNoContent) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *PrivacyErasuresCreateNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *PrivacyErasuresCreateNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *PrivacyErasuresCreateNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *PrivacyErasuresCreateNoContent) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// The email address a Privacy request names. It travels in the body: no address is ever put in a URL
+// (ADR 0222, ADR 0330).
+// Ref: #/components/schemas/PrivacyRequestInput
+type PrivacyRequestInput struct {
+	// The email address, as typed.
+	Email EmailAddress `json:"email"`
+}
+
+// GetEmail returns the value of Email.
+func (s *PrivacyRequestInput) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// SetEmail sets the value of Email.
+func (s *PrivacyRequestInput) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
 // The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
 // status. Every problem carries one `code`, and so does each of its field errors. Within an API
 // version the catalog only grows: a client treats a value it does not know as the generic code of the
@@ -55518,7 +55107,7 @@ func (s *RateTriple) SetRate(val NilFloat64) {
 }
 
 // An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as
-// `imported`.
+// `imported`: a grant or a refusal, by the operation it is sent to.
 // Ref: #/components/schemas/RecordEngagementTrackingInput
 type RecordEngagementTrackingInput struct {
 	// The Channel the consent is for.
@@ -55526,8 +55115,6 @@ type RecordEngagementTrackingInput struct {
 	// The Destination that consented or refused: an email address on `email`, a phone number with its
 	// country code on `sms`, the Telegram user id a chat's Binding names on `telegram`.
 	Destination string `json:"destination"`
-	// Whether the person agreed to have their opens and clicks tracked, or refused.
-	State EngagementTrackingState `json:"state"`
 	// When the person gave or refused the consent; now when omitted. A grant may not be in the future; a
 	// refusal dated in the future is taken as now.
 	OccurredAt OptNilTimestamp `json:"occurredAt"`
@@ -55543,11 +55130,6 @@ func (s *RecordEngagementTrackingInput) GetDestination() string {
 	return s.Destination
 }
 
-// GetState returns the value of State.
-func (s *RecordEngagementTrackingInput) GetState() EngagementTrackingState {
-	return s.State
-}
-
 // GetOccurredAt returns the value of OccurredAt.
 func (s *RecordEngagementTrackingInput) GetOccurredAt() OptNilTimestamp {
 	return s.OccurredAt
@@ -55561,11 +55143,6 @@ func (s *RecordEngagementTrackingInput) SetChannel(val EngagementTrackingChannel
 // SetDestination sets the value of Destination.
 func (s *RecordEngagementTrackingInput) SetDestination(val string) {
 	s.Destination = val
-}
-
-// SetState sets the value of State.
-func (s *RecordEngagementTrackingInput) SetState(val EngagementTrackingState) {
-	s.State = val
 }
 
 // SetOccurredAt sets the value of OccurredAt.
@@ -63389,22 +62966,6 @@ func (s *SetBroadcastSegmentInput) SetSegmentId(val EntityId) {
 	s.SegmentId = val
 }
 
-// Change whether the Connection permits attached uses to run.
-// Ref: #/components/schemas/SetConnectionPauseInput
-type SetConnectionPauseInput struct {
-	Paused bool `json:"paused"`
-}
-
-// GetPaused returns the value of Paused.
-func (s *SetConnectionPauseInput) GetPaused() bool {
-	return s.Paused
-}
-
-// SetPaused sets the value of Paused.
-func (s *SetConnectionPauseInput) SetPaused(val bool) {
-	s.Paused = val
-}
-
 // Ref: #/components/schemas/SetCustomerImportInput
 type SetCustomerImportInput struct {
 	Mode   CustomerImportMode `json:"mode"`
@@ -64743,22 +64304,6 @@ func NewSetFieldPropertySetFieldValueSum(v SetFieldProperty) SetFieldValueSum {
 	return s
 }
 
-// Register or release live paid order delivery.
-// Ref: #/components/schemas/SetOrderSubscriptionInput
-type SetOrderSubscriptionInput struct {
-	Active bool `json:"active"`
-}
-
-// GetActive returns the value of Active.
-func (s *SetOrderSubscriptionInput) GetActive() bool {
-	return s.Active
-}
-
-// SetActive sets the value of Active.
-func (s *SetOrderSubscriptionInput) SetActive(val bool) {
-	s.Active = val
-}
-
 // Set the Workspace's Tracking domain.
 // Ref: #/components/schemas/SetTrackingDomainInput
 type SetTrackingDomainInput struct {
@@ -65573,6 +65118,205 @@ func (s *SmsBroadcastResourceChannel) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// SmsBroadcastResourceHeaders wraps SmsBroadcastResource with response headers.
+type SmsBroadcastResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           SmsBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *SmsBroadcastResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SmsBroadcastResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *SmsBroadcastResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SmsBroadcastResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SmsBroadcastResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *SmsBroadcastResourceHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *SmsBroadcastResourceHeaders) GetResponse() SmsBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *SmsBroadcastResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SmsBroadcastResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *SmsBroadcastResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SmsBroadcastResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SmsBroadcastResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *SmsBroadcastResourceHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SmsBroadcastResourceHeaders) SetResponse(val SmsBroadcastResource) {
+	s.Response = val
+}
+
+// SmsBroadcastsGetOKHeaders wraps SmsBroadcastResource with response headers.
+type SmsBroadcastsGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           SmsBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *SmsBroadcastsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SmsBroadcastsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SmsBroadcastsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SmsBroadcastsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *SmsBroadcastsGetOKHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *SmsBroadcastsGetOKHeaders) GetResponse() SmsBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *SmsBroadcastsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SmsBroadcastsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SmsBroadcastsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SmsBroadcastsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *SmsBroadcastsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SmsBroadcastsGetOKHeaders) SetResponse(val SmsBroadcastResource) {
+	s.Response = val
+}
+
+// SmsBroadcastsTestSendNoContent is response for SmsBroadcastsTestSend operation.
+type SmsBroadcastsTestSendNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SmsBroadcastsTestSendNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SmsBroadcastsTestSendNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SmsBroadcastsTestSendNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *SmsBroadcastsTestSendNoContent) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SmsBroadcastsTestSendNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SmsBroadcastsTestSendNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SmsBroadcastsTestSendNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *SmsBroadcastsTestSendNoContent) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
 }
 
 // A Step that sends an SMS through the Integration it names.
@@ -69765,6 +69509,157 @@ func (s *TelegramBroadcastResourceChannel) UnmarshalText(data []byte) error {
 	}
 }
 
+// TelegramBroadcastResourceHeaders wraps TelegramBroadcastResource with response headers.
+type TelegramBroadcastResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           TelegramBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *TelegramBroadcastResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TelegramBroadcastResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *TelegramBroadcastResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TelegramBroadcastResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TelegramBroadcastResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *TelegramBroadcastResourceHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *TelegramBroadcastResourceHeaders) GetResponse() TelegramBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *TelegramBroadcastResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TelegramBroadcastResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *TelegramBroadcastResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TelegramBroadcastResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TelegramBroadcastResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *TelegramBroadcastResourceHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TelegramBroadcastResourceHeaders) SetResponse(val TelegramBroadcastResource) {
+	s.Response = val
+}
+
+// TelegramBroadcastsGetOKHeaders wraps TelegramBroadcastResource with response headers.
+type TelegramBroadcastsGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           TelegramBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *TelegramBroadcastsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TelegramBroadcastsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TelegramBroadcastsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TelegramBroadcastsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *TelegramBroadcastsGetOKHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *TelegramBroadcastsGetOKHeaders) GetResponse() TelegramBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *TelegramBroadcastsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TelegramBroadcastsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TelegramBroadcastsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TelegramBroadcastsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *TelegramBroadcastsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TelegramBroadcastsGetOKHeaders) SetResponse(val TelegramBroadcastResource) {
+	s.Response = val
+}
+
 // A link button under a Telegram message: an inline URL button on a row of its own.
 // Ref: #/components/schemas/TelegramButton
 type TelegramButton struct {
@@ -70671,104 +70566,11 @@ func (s *TemplatesGetOKHeaders) SetResponse(val TemplateResource) {
 	s.Response = val
 }
 
-// Request body for a Test send, by the broadcast's `channel`. Telegram has no Test send: the author
-// would need a Binding of their own (ADR 0080).
-// Ref: #/components/schemas/TestSendBroadcastInput
-type TestSendBroadcastInput struct {
-	OneOf TestSendBroadcastInputSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *TestSendBroadcastInput) GetOneOf() TestSendBroadcastInputSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *TestSendBroadcastInput) SetOneOf(val TestSendBroadcastInputSum) {
-	s.OneOf = val
-}
-
-// TestSendBroadcastInputSum represents sum type.
-type TestSendBroadcastInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                        TestSendBroadcastInputSumType
-	TestSendEmailBroadcastInput TestSendEmailBroadcastInput
-	TestSendSmsBroadcastInput   TestSendSmsBroadcastInput
-}
-
-// TestSendBroadcastInputSumType is oneOf type of TestSendBroadcastInputSum.
-type TestSendBroadcastInputSumType string
-
-// Possible values for TestSendBroadcastInputSumType.
-const (
-	TestSendEmailBroadcastInputTestSendBroadcastInputSum TestSendBroadcastInputSumType = "email"
-	TestSendSmsBroadcastInputTestSendBroadcastInputSum   TestSendBroadcastInputSumType = "sms"
-)
-
-// IsTestSendEmailBroadcastInput reports whether TestSendBroadcastInputSum is TestSendEmailBroadcastInput.
-func (s TestSendBroadcastInputSum) IsTestSendEmailBroadcastInput() bool {
-	return s.Type == TestSendEmailBroadcastInputTestSendBroadcastInputSum
-}
-
-// IsTestSendSmsBroadcastInput reports whether TestSendBroadcastInputSum is TestSendSmsBroadcastInput.
-func (s TestSendBroadcastInputSum) IsTestSendSmsBroadcastInput() bool {
-	return s.Type == TestSendSmsBroadcastInputTestSendBroadcastInputSum
-}
-
-// SetTestSendEmailBroadcastInput sets TestSendBroadcastInputSum to TestSendEmailBroadcastInput.
-func (s *TestSendBroadcastInputSum) SetTestSendEmailBroadcastInput(v TestSendEmailBroadcastInput) {
-	s.Type = TestSendEmailBroadcastInputTestSendBroadcastInputSum
-	s.TestSendEmailBroadcastInput = v
-}
-
-// GetTestSendEmailBroadcastInput returns TestSendEmailBroadcastInput and true boolean if TestSendBroadcastInputSum is TestSendEmailBroadcastInput.
-func (s TestSendBroadcastInputSum) GetTestSendEmailBroadcastInput() (v TestSendEmailBroadcastInput, ok bool) {
-	if !s.IsTestSendEmailBroadcastInput() {
-		return v, false
-	}
-	return s.TestSendEmailBroadcastInput, true
-}
-
-// NewTestSendEmailBroadcastInputTestSendBroadcastInputSum returns new TestSendBroadcastInputSum from TestSendEmailBroadcastInput.
-func NewTestSendEmailBroadcastInputTestSendBroadcastInputSum(v TestSendEmailBroadcastInput) TestSendBroadcastInputSum {
-	var s TestSendBroadcastInputSum
-	s.SetTestSendEmailBroadcastInput(v)
-	return s
-}
-
-// SetTestSendSmsBroadcastInput sets TestSendBroadcastInputSum to TestSendSmsBroadcastInput.
-func (s *TestSendBroadcastInputSum) SetTestSendSmsBroadcastInput(v TestSendSmsBroadcastInput) {
-	s.Type = TestSendSmsBroadcastInputTestSendBroadcastInputSum
-	s.TestSendSmsBroadcastInput = v
-}
-
-// GetTestSendSmsBroadcastInput returns TestSendSmsBroadcastInput and true boolean if TestSendBroadcastInputSum is TestSendSmsBroadcastInput.
-func (s TestSendBroadcastInputSum) GetTestSendSmsBroadcastInput() (v TestSendSmsBroadcastInput, ok bool) {
-	if !s.IsTestSendSmsBroadcastInput() {
-		return v, false
-	}
-	return s.TestSendSmsBroadcastInput, true
-}
-
-// NewTestSendSmsBroadcastInputTestSendBroadcastInputSum returns new TestSendBroadcastInputSum from TestSendSmsBroadcastInput.
-func NewTestSendSmsBroadcastInputTestSendBroadcastInputSum(v TestSendSmsBroadcastInput) TestSendBroadcastInputSum {
-	var s TestSendBroadcastInputSum
-	s.SetTestSendSmsBroadcastInput(v)
-	return s
-}
-
 // Request body for the Test send of an email broadcast.
 // Ref: #/components/schemas/TestSendEmailBroadcastInput
 type TestSendEmailBroadcastInput struct {
-	// The Channel of the broadcast: email.
-	Channel TestSendEmailBroadcastInputChannel `json:"channel"`
 	// Address to send the rendered preview to.
 	Email EmailAddress `json:"email"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *TestSendEmailBroadcastInput) GetChannel() TestSendEmailBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetEmail returns the value of Email.
@@ -70776,49 +70578,9 @@ func (s *TestSendEmailBroadcastInput) GetEmail() EmailAddress {
 	return s.Email
 }
 
-// SetChannel sets the value of Channel.
-func (s *TestSendEmailBroadcastInput) SetChannel(val TestSendEmailBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetEmail sets the value of Email.
 func (s *TestSendEmailBroadcastInput) SetEmail(val EmailAddress) {
 	s.Email = val
-}
-
-// The Channel of the broadcast: email.
-type TestSendEmailBroadcastInputChannel string
-
-const (
-	TestSendEmailBroadcastInputChannelEmail TestSendEmailBroadcastInputChannel = "email"
-)
-
-// AllValues returns all TestSendEmailBroadcastInputChannel values.
-func (TestSendEmailBroadcastInputChannel) AllValues() []TestSendEmailBroadcastInputChannel {
-	return []TestSendEmailBroadcastInputChannel{
-		TestSendEmailBroadcastInputChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TestSendEmailBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case TestSendEmailBroadcastInputChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TestSendEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch TestSendEmailBroadcastInputChannel(data) {
-	case TestSendEmailBroadcastInputChannelEmail:
-		*s = TestSendEmailBroadcastInputChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // What the Test send of an email broadcast did.
@@ -70925,8 +70687,6 @@ func (s *TestSendEmailBroadcastResultHeaders) SetResponse(val TestSendEmailBroad
 	s.Response = val
 }
 
-func (*TestSendEmailBroadcastResultHeaders) broadcastsTestSendRes() {}
-
 // The sender that made a Test send (ADR 0256, ADR 0041).
 // Ref: #/components/schemas/TestSendSender
 type TestSendSender string
@@ -70973,16 +70733,9 @@ func (s *TestSendSender) UnmarshalText(data []byte) error {
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/TestSendSmsBroadcastInput
 type TestSendSmsBroadcastInput struct {
-	// The Channel of the broadcast: SMS.
-	Channel TestSendSmsBroadcastInputChannel `json:"channel"`
 	// Phone number to send the rendered text to, in international format with its country code
 	// (+14155550100); a value that is no such number is a 400.
 	Phone string `json:"phone"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *TestSendSmsBroadcastInput) GetChannel() TestSendSmsBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetPhone returns the value of Phone.
@@ -70990,49 +70743,9 @@ func (s *TestSendSmsBroadcastInput) GetPhone() string {
 	return s.Phone
 }
 
-// SetChannel sets the value of Channel.
-func (s *TestSendSmsBroadcastInput) SetChannel(val TestSendSmsBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetPhone sets the value of Phone.
 func (s *TestSendSmsBroadcastInput) SetPhone(val string) {
 	s.Phone = val
-}
-
-// The Channel of the broadcast: SMS.
-type TestSendSmsBroadcastInputChannel string
-
-const (
-	TestSendSmsBroadcastInputChannelSMS TestSendSmsBroadcastInputChannel = "sms"
-)
-
-// AllValues returns all TestSendSmsBroadcastInputChannel values.
-func (TestSendSmsBroadcastInputChannel) AllValues() []TestSendSmsBroadcastInputChannel {
-	return []TestSendSmsBroadcastInputChannel{
-		TestSendSmsBroadcastInputChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TestSendSmsBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case TestSendSmsBroadcastInputChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TestSendSmsBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch TestSendSmsBroadcastInputChannel(data) {
-	case TestSendSmsBroadcastInputChannelSMS:
-		*s = TestSendSmsBroadcastInputChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Request body for sending a sample event to a webhook endpoint.
@@ -72607,120 +72320,6 @@ func (s *UpdateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
 }
 
-// Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's
-// `channel`: a field it leaves out keeps its value and `null` clears it.
-// Ref: #/components/schemas/UpdateBroadcastInput
-type UpdateBroadcastInput struct {
-	OneOf UpdateBroadcastInputSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *UpdateBroadcastInput) GetOneOf() UpdateBroadcastInputSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *UpdateBroadcastInput) SetOneOf(val UpdateBroadcastInputSum) {
-	s.OneOf = val
-}
-
-// UpdateBroadcastInputSum represents sum type.
-type UpdateBroadcastInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                         UpdateBroadcastInputSumType
-	UpdateEmailBroadcastInput    UpdateEmailBroadcastInput
-	UpdateSmsBroadcastInput      UpdateSmsBroadcastInput
-	UpdateTelegramBroadcastInput UpdateTelegramBroadcastInput
-}
-
-// UpdateBroadcastInputSumType is oneOf type of UpdateBroadcastInputSum.
-type UpdateBroadcastInputSumType string
-
-// Possible values for UpdateBroadcastInputSumType.
-const (
-	UpdateEmailBroadcastInputUpdateBroadcastInputSum    UpdateBroadcastInputSumType = "email"
-	UpdateSmsBroadcastInputUpdateBroadcastInputSum      UpdateBroadcastInputSumType = "sms"
-	UpdateTelegramBroadcastInputUpdateBroadcastInputSum UpdateBroadcastInputSumType = "telegram"
-)
-
-// IsUpdateEmailBroadcastInput reports whether UpdateBroadcastInputSum is UpdateEmailBroadcastInput.
-func (s UpdateBroadcastInputSum) IsUpdateEmailBroadcastInput() bool {
-	return s.Type == UpdateEmailBroadcastInputUpdateBroadcastInputSum
-}
-
-// IsUpdateSmsBroadcastInput reports whether UpdateBroadcastInputSum is UpdateSmsBroadcastInput.
-func (s UpdateBroadcastInputSum) IsUpdateSmsBroadcastInput() bool {
-	return s.Type == UpdateSmsBroadcastInputUpdateBroadcastInputSum
-}
-
-// IsUpdateTelegramBroadcastInput reports whether UpdateBroadcastInputSum is UpdateTelegramBroadcastInput.
-func (s UpdateBroadcastInputSum) IsUpdateTelegramBroadcastInput() bool {
-	return s.Type == UpdateTelegramBroadcastInputUpdateBroadcastInputSum
-}
-
-// SetUpdateEmailBroadcastInput sets UpdateBroadcastInputSum to UpdateEmailBroadcastInput.
-func (s *UpdateBroadcastInputSum) SetUpdateEmailBroadcastInput(v UpdateEmailBroadcastInput) {
-	s.Type = UpdateEmailBroadcastInputUpdateBroadcastInputSum
-	s.UpdateEmailBroadcastInput = v
-}
-
-// GetUpdateEmailBroadcastInput returns UpdateEmailBroadcastInput and true boolean if UpdateBroadcastInputSum is UpdateEmailBroadcastInput.
-func (s UpdateBroadcastInputSum) GetUpdateEmailBroadcastInput() (v UpdateEmailBroadcastInput, ok bool) {
-	if !s.IsUpdateEmailBroadcastInput() {
-		return v, false
-	}
-	return s.UpdateEmailBroadcastInput, true
-}
-
-// NewUpdateEmailBroadcastInputUpdateBroadcastInputSum returns new UpdateBroadcastInputSum from UpdateEmailBroadcastInput.
-func NewUpdateEmailBroadcastInputUpdateBroadcastInputSum(v UpdateEmailBroadcastInput) UpdateBroadcastInputSum {
-	var s UpdateBroadcastInputSum
-	s.SetUpdateEmailBroadcastInput(v)
-	return s
-}
-
-// SetUpdateSmsBroadcastInput sets UpdateBroadcastInputSum to UpdateSmsBroadcastInput.
-func (s *UpdateBroadcastInputSum) SetUpdateSmsBroadcastInput(v UpdateSmsBroadcastInput) {
-	s.Type = UpdateSmsBroadcastInputUpdateBroadcastInputSum
-	s.UpdateSmsBroadcastInput = v
-}
-
-// GetUpdateSmsBroadcastInput returns UpdateSmsBroadcastInput and true boolean if UpdateBroadcastInputSum is UpdateSmsBroadcastInput.
-func (s UpdateBroadcastInputSum) GetUpdateSmsBroadcastInput() (v UpdateSmsBroadcastInput, ok bool) {
-	if !s.IsUpdateSmsBroadcastInput() {
-		return v, false
-	}
-	return s.UpdateSmsBroadcastInput, true
-}
-
-// NewUpdateSmsBroadcastInputUpdateBroadcastInputSum returns new UpdateBroadcastInputSum from UpdateSmsBroadcastInput.
-func NewUpdateSmsBroadcastInputUpdateBroadcastInputSum(v UpdateSmsBroadcastInput) UpdateBroadcastInputSum {
-	var s UpdateBroadcastInputSum
-	s.SetUpdateSmsBroadcastInput(v)
-	return s
-}
-
-// SetUpdateTelegramBroadcastInput sets UpdateBroadcastInputSum to UpdateTelegramBroadcastInput.
-func (s *UpdateBroadcastInputSum) SetUpdateTelegramBroadcastInput(v UpdateTelegramBroadcastInput) {
-	s.Type = UpdateTelegramBroadcastInputUpdateBroadcastInputSum
-	s.UpdateTelegramBroadcastInput = v
-}
-
-// GetUpdateTelegramBroadcastInput returns UpdateTelegramBroadcastInput and true boolean if UpdateBroadcastInputSum is UpdateTelegramBroadcastInput.
-func (s UpdateBroadcastInputSum) GetUpdateTelegramBroadcastInput() (v UpdateTelegramBroadcastInput, ok bool) {
-	if !s.IsUpdateTelegramBroadcastInput() {
-		return v, false
-	}
-	return s.UpdateTelegramBroadcastInput, true
-}
-
-// NewUpdateTelegramBroadcastInputUpdateBroadcastInputSum returns new UpdateBroadcastInputSum from UpdateTelegramBroadcastInput.
-func NewUpdateTelegramBroadcastInputUpdateBroadcastInputSum(v UpdateTelegramBroadcastInput) UpdateBroadcastInputSum {
-	var s UpdateBroadcastInputSum
-	s.SetUpdateTelegramBroadcastInput(v)
-	return s
-}
-
 // Update the Connection's name. Supplied settings are verified for the same Provider account before
 // saving.
 // Ref: #/components/schemas/UpdateConnectionInput
@@ -72936,8 +72535,6 @@ func (s *UpdateCustomFieldInput) SetType(val OptCustomFieldType) {
 // Request body for updating a draft email broadcast.
 // Ref: #/components/schemas/UpdateEmailBroadcastInput
 type UpdateEmailBroadcastInput struct {
-	// The broadcast's Channel, which an update cannot change: another is refused with 400.
-	Channel UpdateEmailBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name OptName `json:"name"`
 	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
@@ -72952,11 +72549,6 @@ type UpdateEmailBroadcastInput struct {
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
 	Content OptEmailBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *UpdateEmailBroadcastInput) GetChannel() UpdateEmailBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -72984,11 +72576,6 @@ func (s *UpdateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *UpdateEmailBroadcastInput) SetChannel(val UpdateEmailBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *UpdateEmailBroadcastInput) SetName(val OptName) {
 	s.Name = val
@@ -73012,41 +72599,6 @@ func (s *UpdateEmailBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *UpdateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput) {
 	s.Content = val
-}
-
-// The broadcast's Channel, which an update cannot change: another is refused with 400.
-type UpdateEmailBroadcastInputChannel string
-
-const (
-	UpdateEmailBroadcastInputChannelEmail UpdateEmailBroadcastInputChannel = "email"
-)
-
-// AllValues returns all UpdateEmailBroadcastInputChannel values.
-func (UpdateEmailBroadcastInputChannel) AllValues() []UpdateEmailBroadcastInputChannel {
-	return []UpdateEmailBroadcastInputChannel{
-		UpdateEmailBroadcastInputChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s UpdateEmailBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case UpdateEmailBroadcastInputChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *UpdateEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch UpdateEmailBroadcastInputChannel(data) {
-	case UpdateEmailBroadcastInputChannelEmail:
-		*s = UpdateEmailBroadcastInputChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep
@@ -73266,8 +72818,6 @@ func (s *UpdateSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
 // Request body for updating a draft SMS broadcast.
 // Ref: #/components/schemas/UpdateSmsBroadcastInput
 type UpdateSmsBroadcastInput struct {
-	// The broadcast's Channel, which an update cannot change: another is refused with 400.
-	Channel UpdateSmsBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name OptName `json:"name"`
 	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
@@ -73282,11 +72832,6 @@ type UpdateSmsBroadcastInput struct {
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
 	Content OptSmsBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *UpdateSmsBroadcastInput) GetChannel() UpdateSmsBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -73314,11 +72859,6 @@ func (s *UpdateSmsBroadcastInput) GetContent() OptSmsBroadcastContentInput {
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *UpdateSmsBroadcastInput) SetChannel(val UpdateSmsBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *UpdateSmsBroadcastInput) SetName(val OptName) {
 	s.Name = val
@@ -73344,46 +72884,9 @@ func (s *UpdateSmsBroadcastInput) SetContent(val OptSmsBroadcastContentInput) {
 	s.Content = val
 }
 
-// The broadcast's Channel, which an update cannot change: another is refused with 400.
-type UpdateSmsBroadcastInputChannel string
-
-const (
-	UpdateSmsBroadcastInputChannelSMS UpdateSmsBroadcastInputChannel = "sms"
-)
-
-// AllValues returns all UpdateSmsBroadcastInputChannel values.
-func (UpdateSmsBroadcastInputChannel) AllValues() []UpdateSmsBroadcastInputChannel {
-	return []UpdateSmsBroadcastInputChannel{
-		UpdateSmsBroadcastInputChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s UpdateSmsBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case UpdateSmsBroadcastInputChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *UpdateSmsBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch UpdateSmsBroadcastInputChannel(data) {
-	case UpdateSmsBroadcastInputChannelSMS:
-		*s = UpdateSmsBroadcastInputChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Request body for updating a draft Telegram broadcast.
 // Ref: #/components/schemas/UpdateTelegramBroadcastInput
 type UpdateTelegramBroadcastInput struct {
-	// The broadcast's Channel, which an update cannot change: another is refused with 400.
-	Channel UpdateTelegramBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name OptName `json:"name"`
 	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
@@ -73398,11 +72901,6 @@ type UpdateTelegramBroadcastInput struct {
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
 	Content OptTelegramBroadcastContentInput `json:"content"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *UpdateTelegramBroadcastInput) GetChannel() UpdateTelegramBroadcastInputChannel {
-	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -73430,11 +72928,6 @@ func (s *UpdateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentI
 	return s.Content
 }
 
-// SetChannel sets the value of Channel.
-func (s *UpdateTelegramBroadcastInput) SetChannel(val UpdateTelegramBroadcastInputChannel) {
-	s.Channel = val
-}
-
 // SetName sets the value of Name.
 func (s *UpdateTelegramBroadcastInput) SetName(val OptName) {
 	s.Name = val
@@ -73458,41 +72951,6 @@ func (s *UpdateTelegramBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *UpdateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastContentInput) {
 	s.Content = val
-}
-
-// The broadcast's Channel, which an update cannot change: another is refused with 400.
-type UpdateTelegramBroadcastInputChannel string
-
-const (
-	UpdateTelegramBroadcastInputChannelTelegram UpdateTelegramBroadcastInputChannel = "telegram"
-)
-
-// AllValues returns all UpdateTelegramBroadcastInputChannel values.
-func (UpdateTelegramBroadcastInputChannel) AllValues() []UpdateTelegramBroadcastInputChannel {
-	return []UpdateTelegramBroadcastInputChannel{
-		UpdateTelegramBroadcastInputChannelTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s UpdateTelegramBroadcastInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case UpdateTelegramBroadcastInputChannelTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *UpdateTelegramBroadcastInputChannel) UnmarshalText(data []byte) error {
-	switch UpdateTelegramBroadcastInputChannel(data) {
-	case UpdateTelegramBroadcastInputChannelTelegram:
-		*s = UpdateTelegramBroadcastInputChannelTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Request body for updating a template.
@@ -74065,6 +73523,54 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 }
 
 type VersionNumber int
+
+// VisitorsDeleteNoContent is response for VisitorsDelete operation.
+type VisitorsDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *VisitorsDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *VisitorsDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *VisitorsDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *VisitorsDeleteNoContent) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *VisitorsDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *VisitorsDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *VisitorsDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *VisitorsDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
 
 // An Event matcher that a Wait for event awaits (ADR 0124).
 // Ref: #/components/schemas/WaitEventMatcher

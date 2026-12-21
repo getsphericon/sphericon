@@ -241,7 +241,7 @@ test('each opt-out row names its source, how, and its message, a dash where ther
   await expect.element(broadcasts).toBeVisible()
   await expect
     .element(broadcasts.getByRole('link', { name: 'Spring sale' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${BROADCAST_ID}/report`)
+    .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${BROADCAST_ID}/report`)
   await expect.element(screen.getByText(ONLY_THE_PERSON)).toBeVisible()
 })
 
@@ -279,7 +279,7 @@ test('the section sends a confirmation request after confirming, and the address
     emailConsent({ state: 'needs_confirmation' }),
     handleSiteConfirmationRequestsCreate(({ params }) => {
       asked.push(params.contactId)
-      return HttpResponse.json({ status: 'accepted' }, { status: 202 })
+      return HttpResponse.json({ outcome: 'sent' })
     }),
   )
 

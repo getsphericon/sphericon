@@ -75,7 +75,7 @@ func TestSiteBumpedEpochEndsTheUsersExistingSessions(t *testing.T) {
 	require.Equal(t, http.StatusOK, oldStatus)
 
 	// The sign-out everywhere is the transition under test: it ends the sessions minted before it.
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserSignOutEverywhere(t.Context())
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserSessionsDelete(t.Context())
 	require.NoError(t, err)
 
 	bumpedStatus := workspacesStatus(t, env, old)

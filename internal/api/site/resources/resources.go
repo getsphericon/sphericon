@@ -461,9 +461,11 @@ type Converter interface {
 	// added on either side alone fails generation, here or in ChannelStateIn.
 	// goverter:enum:transform value
 	ChannelStateToResource(source eligibility.State) siteapi.ChannelState
-	// A Confirmation request's status as the contract words it.
-	// goverter:enum:transform value
-	ConfirmationRequestStatusToResource(source confirmationrequests.Status) siteapi.ConfirmationRequestStatus
+	// A Confirmation request's status as the contract words its outcome: the contract's constants
+	// carry the enum's name, so each value is named.
+	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
+	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
+	ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) siteapi.ConfirmationRequestOutcome
 	// Only SMS has a Sending window (channels.Channel.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
@@ -475,7 +477,25 @@ type Converter interface {
 	// goverter:map FromName | textOf
 	// goverter:map Subject | textOf
 	// goverter:map Intro | textOf
-	ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) siteapi.SiteConfirmationEmailResource
+	ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) siteapi.SiteConfirmationEmail
+	// The confirmed opt-in singleton (ADR 0013): the policy, what turning it off asks and the
+	// confirmation email, with the Workspace's revision.
+	// goverter:map Workspace.RequireConfirmedOptIn Enabled
+	// goverter:map Workspace ConfirmationEmail | confirmationEmailOf
+	// goverter:map Workspace.Revision Revision
+	ConfirmedOptInToResource(source workspaceview.Summary) siteapi.SiteConfirmedOptInResource
+	// The singletons of the Workspace's settings (ADR 0330): each form's own fields of the
+	// Workspace the View reads, with its revision.
+	// goverter:autoMap Summary.Workspace
+	EngagementTrackingDefaultToResource(source workspaceview.View) siteapi.SiteEngagementTrackingDefaultResource
+	// goverter:autoMap Summary.Workspace
+	TrackerConsentToResource(source workspaceview.View) siteapi.SiteTrackerConsentResource
+	// goverter:autoMap Summary.Workspace
+	// goverter:useEmptyOnNil:slice
+	LinkIdentityToResource(source workspaceview.View) siteapi.SiteLinkIdentityResource
+	// goverter:autoMap Summary
+	// goverter:autoMap Summary.Workspace
+	SecondFactorRequirementToResource(source workspaceview.View) siteapi.SiteSecondFactorRequirementResource
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:map Currency ReportingCurrency
 	// goverter:useEmptyOnNil:slice
@@ -1188,7 +1208,7 @@ type Converter interface {
 	EngagementTrackingDecisionToResource(source engagementtracking.Decision) siteapi.EngagementTrackingDecision
 	// goverter:enum:transform value
 	EngagementTrackingOutcomeToResource(source engagementtracking.Outcome) siteapi.EngagementTrackingOutcome
-	OutsideWindowToResource(source broadcasts.OutsideWindow) siteapi.SiteBroadcastOutsideWindowResult
+	OutsideWindowToResource(source broadcasts.OutsideWindow) siteapi.SiteSendingWindowForecast
 	SmsLengthLimitToResource(source sms.Limit) siteapi.SiteSmsLengthLimit
 	SmsOptOutToResource(source *confirmations.SMSOptOut) siteapi.SmsOptOut
 	// goverter:enum:transform value
@@ -1426,6 +1446,11 @@ type Converter interface {
 	EventSourceToResource(source eventsources.InputView) siteapi.SiteEventSourceResource
 	EventSourcesToResources(source []eventsources.InputView) []siteapi.SiteEventSourceResource
 	EventSourcePreviousKeyToResource(source eventsources.PreviousKey) siteapi.SiteEventSourcePreviousKey
+	// goverter:useEmptyOnNil:slice
+	EventSourceKeysToResources(source []eventsources.KeyView) []siteapi.SiteEventSourceKeyResource
+	// goverter:map ExpiresAt | nilTimestamp
+	// goverter:map LastUsedAt | nilTimestamp
+	EventSourceKeyToResource(source eventsources.KeyView) siteapi.SiteEventSourceKeyResource
 
 	// The View carries the row and the records the module builds for it.
 	// goverter:autoMap Domain
@@ -3148,6 +3173,11 @@ func versionNumber(v int64) siteapi.VersionNumber {
 // nilVersionNumber is the Segment version a use pinned (ADR 0316), null while it pins none.
 func nilVersionNumber(v *int64) siteapi.NilVersionNumber {
 	return convert.NilVia[siteapi.NilVersionNumber](v, versionNumber)
+}
+
+// confirmationEmailOf is the confirmation email of the Workspace as its form holds it.
+func confirmationEmailOf(c Converter, ws *ent.Workspace) siteapi.SiteConfirmationEmail {
+	return c.ConfirmationEmailToResource(workspaces.ConfirmationEmailSettingsOf(ws))
 }
 
 // revision is a row's revision (ADR 0119) as the contract carries it.

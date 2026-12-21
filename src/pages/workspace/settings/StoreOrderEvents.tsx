@@ -22,7 +22,7 @@ export function StoreOrderEvents({
   canRetry: boolean
 }) {
   const { t } = useTranslation()
-  const path = { workspaceId, id: connectionId }
+  const path = { workspaceId, connectionId }
   const history = suspenseInfinite(siteConnectionsListStoreOrderEventsInfiniteOptions({ path }))
   const retry = useResourceMutation({
     mutation: siteConnectionsRetryStoreOrderEventMutation(),
@@ -75,9 +75,9 @@ export function StoreOrderEvents({
                 <Button
                   size="compact-xs"
                   variant="subtle"
-                  loading={retry.isPending && retry.variables.path.eventId === event.id}
+                  loading={retry.isPending && retry.variables.path.orderEventId === event.id}
                   disabled={retry.isPending}
-                  onClick={() => retry.mutate({ path: { ...path, eventId: event.id } })}
+                  onClick={() => retry.mutate({ path: { workspaceId, orderEventId: event.id } })}
                 >
                   {t(($) => $.settings.orderEvents.retry)}
                 </Button>

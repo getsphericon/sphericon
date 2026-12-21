@@ -89,44 +89,45 @@ namespace StaffInvitations {
 
   /** Invalidate an invitation and any activation in progress. */
   @delete
-  @route("/{id}")
+  @route("/{invitationId}")
   @requiresStaffPermissions(#[StaffPermission.staffInvitationsCancel])
-  op cancel(@path id: EntityId): NoContentResponse | Problem;
+  op cancel(@path invitationId: EntityId): NoContentResponse | Problem;
 
   /** Replace an unconsumed invitation's link, keeping the address and initial permissions. */
   @post
-  @route("/{id}/reissue")
+  @route("/{invitationId}/reissue")
   @requiresStaffPermissions(#[StaffPermission.staffInvitationsCreate])
-  op reissue(@path id: EntityId): StaffInvitationIssued | Problem;
+  op reissue(@path invitationId: EntityId): StaffInvitationIssued | Problem;
 }
 
-@route("/auth/activation")
+// The paths are hand-written: a lookup and a confirmation are nouns of their own, and an
+// activation is created (ADR 0330).
 @tag("StaffMember Auth")
 namespace StaffActivation {
   /** Identify the fixed recipient of a valid invitation link. */
   @post
-  @route("/inspect")
+  @route("/activation-lookups")
   @useAuth(NoAuth)
   @rateLimited("login")
-  op inspect(@body body: StaffInvitationLinkInput):
+  op lookupCreate(@body body: StaffInvitationLinkInput):
     | StaffInvitationRecipient
     | Problem;
 
   /** Choose a password and receive the authenticator key to confirm. */
   @post
-  @route("/start")
+  @route("/activations")
   @useAuth(NoAuth)
   @rateLimited("login")
-  op start(@body body: StaffActivationStartInput):
+  op create(@body body: StaffActivationStartInput):
     | StaffActivationStartResult
     | Problem;
 
   /** Confirm a current authenticator code and start a Staff session. */
   @post
-  @route("/confirm")
+  @route("/activation-confirmations")
   @useAuth(NoAuth)
   @rateLimited("login")
-  op confirm(@body body: StaffActivationConfirmInput):
+  op confirmationCreate(@body body: StaffActivationConfirmInput):
     | {
         @statusCode statusCode: 200;
         @header("Set-Cookie") setCookie: string;

@@ -27,20 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
-// Request is a User's ask to delete themself.
-type Request struct {
-	// UserID is the signed-in User who asks.
-	UserID int64
-	// Email is the address the User typed to confirm; it must be their own.
-	Email string
-	// Password proves a User who has one.
-	Password string
-	// Token is the mailed deletion link that proves a User with no password.
-	Token string
-	// Code is the Second factor code (a TOTP code or a Recovery code) of a User who has one.
-	Code string
-}
-
 // UseCase deletes Users.
 type UseCase struct {
 	bus         *events.Bus
@@ -69,20 +55,56 @@ func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module
 	}
 }
 
-// Delete erases the User who asks at once and for good, after their proof:
+// ProvePassword is the fresh proof of a User with a password (ADR 0176, ADR 0330): the password
+// proven through the login module's prove path (a wrong one is login.ErrPasswordIncorrect and
+// counted on the Login throttle; while its delay runs the refusal is its *ratelimit.WaitError and
+// nothing is checked) and, with a Second factor, a code (ProveCode). The caller records the
+// proof in the session; DELETE /me reads it there.
+func (uc *UseCase) ProvePassword(ctx context.Context, userID int64, password, code string) error {
+	u, err := uc.users.User(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if err := uc.login.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email.String(), PasswordHash: u.PasswordHash, Password: password}); err != nil {
+		return err
+	}
+	return uc.proveCode(ctx, u, code)
+}
+
+// ProveLink is the fresh proof of a User with no password (ADR 0176, ADR 0050): the token of the
+// mailed deletion link (users.ErrConfirmLinkInvalid), after the Login throttle is consulted,
+// since nothing in that proof feeds it (ADR 0025), and, with a Second factor, a code (ProveCode).
+func (uc *UseCase) ProveLink(ctx context.Context, userID int64, token, code string) error {
+	u, err := uc.users.User(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if err := uc.login.CheckThrottle(ctx, u.Email.String()); err != nil {
+		return err
+	}
+	if err := uc.links.CheckDeletionLink(token, u); err != nil {
+		return err
+	}
+	return uc.proveCode(ctx, u, code)
+}
+
+// proveCode spends the Second factor code of u, a wrong one counted like a wrong password (ADR
+// 0025); a blank one is secondfactors.ErrInvalidCode, not counted.
+func (uc *UseCase) proveCode(ctx context.Context, u *ent.User, code string) error {
+	err := uc.factors.ProveCode(ctx, u.ID, code)
+	if errors.Is(err, secondfactors.ErrDeletionCodeInvalid) {
+		if cerr := uc.login.CountFailure(ctx, u.Email.String()); cerr != nil {
+			return cerr
+		}
+	}
+	return err
+}
+
+// Delete erases the User who asks at once and for good. The caller has checked the session's
+// fresh proof (users.IdentityProof.FreshForDeletionAt): the proof is the session's, so nothing
+// is proven here.
 //
-//   - the typed email must be theirs (users.ErrDeletionEmailMismatch);
-//   - a User with a password proves it through the login module's prove path (a wrong one is
-//     login.ErrPasswordIncorrect and counted on the Login throttle); a User with none proves the
-//     mailbox with the deletion link (users.ErrConfirmLinkInvalid), after the Login throttle is
-//     consulted, since nothing in that proof feeds it (ADR 0025). While the delay runs the
-//     refusal is its *ratelimit.WaitError and nothing is checked;
-//   - a User with a Second factor confirms with a code, spent inside the deletion's transaction
-//     so only if it commits; a wrong one is secondfactors.ErrDeletionCodeInvalid, counted like a
-//     wrong password, and a blank one secondfactors.ErrInvalidCode, not counted.
-//
-// The transaction opens the User's deletion on its locked row (usersunchecked.Module.DeletionIn), which
-// re-checks the proof there: a password set or removed since it was read is users.ErrProofStale.
+// The transaction opens the User's deletion on its locked row (usersunchecked.Module.DeletionIn).
 // It then locks the Owner rows of every Workspace the User belongs to, in ascending Workspace id
 // order, so two co-Owners deleting at once serialize on the Workspace and cannot deadlock: the
 // later one reads the earlier one's outcome. Only then does it read the Memberships and Roles the
@@ -92,39 +114,18 @@ func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module
 // through its Workspace's scope with the User as actor of a `membership.delete` Audit entry, and
 // the User's Internal Contacts (ADR 0231) are erased in every Workspace that holds one, and the
 // deletion is applied, which publishes identityevents.UserDeleted.
-func (uc *UseCase) Delete(ctx context.Context, req Request) error {
-	u, err := uc.users.DeletionSubject(ctx, req.UserID, req.Email)
+func (uc *UseCase) Delete(ctx context.Context, userID int64) error {
+	u, err := uc.users.User(ctx, userID)
 	if err != nil {
 		return err
 	}
-	hadPassword := u.PasswordHash != ""
-	if hadPassword {
-		if err := uc.login.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email.String(), PasswordHash: u.PasswordHash, Password: req.Password}); err != nil {
-			return err
-		}
-	} else {
-		if err := uc.login.CheckThrottle(ctx, u.Email.String()); err != nil {
-			return err
-		}
-		if err := uc.links.CheckDeletionLink(req.Token, u); err != nil {
-			return err
-		}
-	}
-
-	err = uc.bus.WithinPurgeTx(ctx, func(tx *ent.Client) error {
-		return uc.deleteIn(ctx, tx, u, req.Code)
+	return uc.bus.WithinPurgeTx(ctx, func(tx *ent.Client) error {
+		return uc.deleteIn(ctx, tx, u)
 	})
-	if errors.Is(err, secondfactors.ErrDeletionCodeInvalid) {
-		// The wrong code is counted like a wrong password (ADR 0025), after the rollback.
-		if cerr := uc.login.CountFailure(ctx, u.Email.String()); cerr != nil {
-			return cerr
-		}
-	}
-	return err
 }
 
-// deleteIn is the deletion's transaction tx, for the User proven as read for the proof.
-func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.User, code string) error {
+// deleteIn is the deletion's transaction tx, for the User as read.
+func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.User) error {
 	userID := proven.ID
 	deletion, err := uc.removal.DeletionIn(ctx, tx, proven)
 	if err != nil {
@@ -144,9 +145,6 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 	}
 	if len(live) > 0 {
 		return users.RefuseSoleOwner(live)
-	}
-	if err := uc.factors.DeletionCode(ctx, tx, deletion.User(), code); err != nil {
-		return err
 	}
 	for _, m := range owned.Held {
 		ts := tx.Scoped(m.WorkspaceID)

@@ -7,19 +7,14 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 )
 
 // ConfirmationRequestsCreate asks for a double opt-in confirmation email to a Contact (ADR 0013):
-// 202 while it is on its way, 200 when the address is confirmed already.
-func (h *Handlers) ConfirmationRequestsCreate(ctx context.Context, params externalapi.ConfirmationRequestsCreateParams) (externalapi.ConfirmationRequestsCreateRes, error) {
+// the outcome is sent while it is on its way, alreadyConfirmed when the address is confirmed already.
+func (h *Handlers) ConfirmationRequestsCreate(ctx context.Context, params externalapi.ConfirmationRequestsCreateParams) (*externalapi.ConfirmationRequestResult, error) {
 	status, err := h.ConfirmationRequests.AskByWorkspace(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactId))
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConfirmationRequestStatusToResource(status)
-	if status == confirmationrequests.Confirmed {
-		return &externalapi.ConfirmationRequestsCreateOK{Status: resource}, nil
-	}
-	return &externalapi.ConfirmationRequestsCreateAccepted{Status: resource}, nil
+	return &externalapi.ConfirmationRequestResult{Outcome: mapper.ConfirmationRequestOutcomeToResource(status)}, nil
 }

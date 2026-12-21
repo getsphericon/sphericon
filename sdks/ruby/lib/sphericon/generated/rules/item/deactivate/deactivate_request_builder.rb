@@ -8,14 +8,14 @@ module Sphericon
     module Rules
       module Item
         module Deactivate
-          # Builds and executes requests for operations under #rules#{-id}#deactivate
+          # Builds and executes requests for operations under #rules#{ruleId}#deactivate
           class DeactivateRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new DeactivateRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/rules/{%2Did}/deactivate")
+              super(path_parameters, request_adapter, "{+baseurl}/rules/{ruleId}/deactivate")
             end
 
             # Deactivate a Rule: it stops firing. Needs the automations:write scope.

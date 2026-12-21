@@ -15,7 +15,7 @@ import {
 import type { SiteTelegramBroadcastResource } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateTelegramBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
+import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
 import type { BroadcastAction } from '../BroadcastEditor.tsx'
@@ -42,7 +42,7 @@ export function TelegramBroadcastEditPage() {
 function TelegramBroadcastEdit() {
   const { workspaceId, broadcastId } = telegramEditRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteTelegramBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    siteTelegramBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
   )
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (
@@ -61,7 +61,7 @@ function TelegramBroadcastEdit() {
 function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroadcastResource }) {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = telegramEditRoute.useParams()
-  const path = { workspaceId, id: broadcastId }
+  const path = { workspaceId, broadcastId }
 
   const values: TelegramBroadcastValues = broadcast
   const submits = useSubmitActions<BroadcastAction>()

@@ -1347,7 +1347,7 @@ export type StaffSignupSurveyCountsData = {
   body?: never;
   path?: never;
   query?: never;
-  url: '/signup-survey';
+  url: '/sign-up-survey';
 };
 
 export type StaffSignupSurveyCountsErrors = {
@@ -1379,7 +1379,7 @@ export type StaffSignupSurveyGetData = {
     userId: EntityId;
   };
   query?: never;
-  url: '/signup-survey/users/{userId}';
+  url: '/sign-up-survey/users/{userId}';
 };
 
 export type StaffSignupSurveyGetErrors = {
@@ -1587,10 +1587,10 @@ export type StaffWorkspacesClearHoldData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    key: string;
+    holdKey: string;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/holds/{key}';
+  url: '/workspaces/{workspaceId}/holds/{holdKey}';
 };
 
 export type StaffWorkspacesClearHoldErrors = {
@@ -1620,10 +1620,10 @@ export type StaffWorkspacesSetHoldData = {
   body: HoldInput;
   path: {
     workspaceId: EntityId;
-    key: string;
+    holdKey: string;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/holds/{key}';
+  url: '/workspaces/{workspaceId}/holds/{holdKey}';
 };
 
 export type StaffWorkspacesSetHoldErrors = {

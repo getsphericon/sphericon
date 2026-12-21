@@ -27,7 +27,7 @@ test('an admin states it after a confirmation that says what is affirmed', async
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteWorkspacesStateConsent(({ params }) => {
       sent.push(params.workspaceId)
-      return HttpResponse.json(workspace())
+      return HttpResponse.json({ statedAt: '2026-03-01T00:00:00Z', statedBy: null })
     }),
   )
 

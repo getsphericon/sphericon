@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.confirmation_resource import ConfirmationResource
     from ..models.create_confirmation_input import CreateConfirmationInput
     from ..models.problem_details import ProblemDetails
-    from .item.confirmations_item_request_builder import ConfirmationsItemRequestBuilder
+    from .item.with_confirmation_item_request_builder import WithConfirmationItemRequestBuilder
 
 class ConfirmationsRequestBuilder(BaseRequestBuilder):
     """
@@ -33,23 +33,23 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/confirmations{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> ConfirmationsItemRequestBuilder:
+    def by_confirmation_id(self,confirmation_id: str) -> WithConfirmationItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.confirmations.item collection
-        param id: The id of the confirmation
-        Returns: ConfirmationsItemRequestBuilder
+        param confirmation_id: The id of the confirmation
+        Returns: WithConfirmationItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.confirmations_item_request_builder import ConfirmationsItemRequestBuilder
+        if confirmation_id is None:
+            raise TypeError("confirmation_id cannot be null.")
+        from .item.with_confirmation_item_request_builder import WithConfirmationItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return ConfirmationsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["confirmationId"] = confirmation_id
+        return WithConfirmationItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[ConfirmationsRequestBuilderGetQueryParameters]] = None) -> Optional[ConfirmationList]:
         """
-        List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[ConfirmationList]
         """
@@ -92,7 +92,7 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ConfirmationsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -129,7 +129,7 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class ConfirmationsRequestBuilderGetQueryParameters():
         """
-        List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         """
         # The `nextCursor` of the page before, opaque; absent for the first page
         cursor: Optional[str] = None

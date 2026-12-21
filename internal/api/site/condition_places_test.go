@@ -61,9 +61,9 @@ func TestSiteConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 		siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	updated, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(segment)},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: created.ID})
 	require.NoError(t, err)
-	readSegment, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	readSegment, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: created.ID})
 	require.NoError(t, err)
 	ruled, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 		Name: siteapi.NewOptName("Every leaf"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "checkout"),
@@ -74,9 +74,9 @@ func TestSiteConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	ruleUpdate := ruleEdit(t, c, ruled.ID)
 	ruleUpdate.Condition = rule
 	updatedRule, err := c.SiteRulesUpdate(ctx, &ruleUpdate,
-		siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: ruled.ID})
+		siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: ruled.ID})
 	require.NoError(t, err)
-	readRule, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: ruled.ID})
+	readRule, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: ruled.ID})
 	require.NoError(t, err)
 	createdDraft, _ := ruled.Draft.Get()
 	updatedDraft, _ := updatedRule.Draft.Get()

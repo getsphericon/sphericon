@@ -37,7 +37,7 @@ func (h *Handlers) SegmentsCreate(ctx context.Context, req *externalapi.CreateSe
 
 func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsGetParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SegmentId)
 	s, err := h.Segments.Get(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -47,7 +47,7 @@ func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsG
 
 func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSegmentInput, params externalapi.SegmentsUpdateParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SegmentId)
 	in, err := inputs.SegmentUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -62,7 +62,7 @@ func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSe
 // SegmentsArchive archives a segment (ADR 0049); a draft Broadcast refuses it with 409.
 func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.SegmentsArchiveParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SegmentId)
 	s, err := h.Segments.Archive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -73,7 +73,7 @@ func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.Segme
 // SegmentsUnarchive restores an archived segment to the list.
 func (h *Handlers) SegmentsUnarchive(ctx context.Context, params externalapi.SegmentsUnarchiveParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SegmentId)
 	s, err := h.Segments.Unarchive(ctx, ws, id)
 	if err != nil {
 		return nil, err

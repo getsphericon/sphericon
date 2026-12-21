@@ -25,7 +25,7 @@ func readerBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBro
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	rhea := env.SiteActor(t, fixtures.ReaderMailOwnerEmail)
-	b, err := rhea.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReaderMailID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastReaderMailID)})
+	b, err := rhea.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReaderMailID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastReaderMailID)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -36,9 +36,9 @@ func refuseReader(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ReaderMailID, apitokens.ScopeContactsWrite))
 	// test writes: the refusal recorded through /api is the operation under test: its reach-back deletes the opens, clicks and credit of the reader's earlier email
-	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactReaderMailReaderEmail, State: externalapi.EngagementTrackingStateDenied,
-	}, externalapi.EngagementTrackingCreateParams{})
+	_, err := testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, &externalapi.RecordEngagementTrackingInput{
+		Channel: externalapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactReaderMailReaderEmail,
+	})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 }
@@ -101,10 +101,9 @@ func TestARefusalKeepsTheEnrollmentItsDestinationsOpenStarted(t *testing.T) {
 
 	acme := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsWrite))
 	// test writes: the refusal recorded through /api is the operation whose effect on the report the test asserts
-	_, err := acme.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
+	_, err := testhelper.RecordTracking(t.Context(), acme, externalapi.EngagementTrackingStateDenied, &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: "alice.automation@example.com",
-		State: externalapi.EngagementTrackingStateDenied,
-	}, externalapi.EngagementTrackingCreateParams{})
+	})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 

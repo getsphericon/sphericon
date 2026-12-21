@@ -16,11 +16,10 @@ from warnings import warn
 if TYPE_CHECKING:
     from ....models.problem_details import ProblemDetails
     from ....models.store_order_event_history import StoreOrderEventHistory
-    from .item.with_event_item_request_builder import WithEventItemRequestBuilder
 
 class OrderEventsRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /connections/{id}/order-events
+    Builds and executes requests for operations under /connections/{connectionId}/order-events
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -29,21 +28,7 @@ class OrderEventsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections/{id}/order-events{?before}", path_parameters)
-    
-    def by_event_id(self,event_id: str) -> WithEventItemRequestBuilder:
-        """
-        Gets an item from the sphericon.generated.connections.item.orderEvents.item collection
-        param event_id: The failed order delivery ID.
-        Returns: WithEventItemRequestBuilder
-        """
-        if event_id is None:
-            raise TypeError("event_id cannot be null.")
-        from .item.with_event_item_request_builder import WithEventItemRequestBuilder
-
-        url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["eventId"] = event_id
-        return WithEventItemRequestBuilder(self.request_adapter, url_tpl_params)
+        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[OrderEventsRequestBuilderGetQueryParameters]] = None) -> Optional[StoreOrderEventHistory]:
         """

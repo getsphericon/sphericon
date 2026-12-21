@@ -19,7 +19,7 @@ func TestSiteAnAccountEmailOnAnInternationalizedDomainIsStoredInASCIIAndFoundByI
 	signUpAndVerify(t, env, "Ada Lovelace", "Ada@"+idnDomain, formPassword)
 
 	stored := userByEmail(t, env, "ada@"+idnDomainASCII)
-	_, err := env.SiteAnonymous(t).SiteAuthLogin(t.Context(), &siteapi.SiteLoginInput{Email: "ADA@" + idnDomain, Password: formPassword})
+	_, err := env.SiteAnonymous(t).SiteAuthSessionCreate(t.Context(), &siteapi.SiteLoginInput{Email: "ADA@" + idnDomain, Password: formPassword})
 	require.NoError(t, err)
 	assert.Equal(t, "ada@"+idnDomainASCII, string(stored.Email))
 }

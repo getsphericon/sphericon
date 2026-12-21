@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Confirmations\Item\ConfirmationsItemRequestBuilder;
+use Sphericon\Generated\Confirmations\Item\WithConfirmationItemRequestBuilder;
 use Sphericon\Generated\Models\ConfirmationList;
 use Sphericon\Generated\Models\ConfirmationResource;
 use Sphericon\Generated\Models\CreateConfirmationInput;
@@ -21,13 +21,13 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.confirmations.item collection
-     * @param string $id The id of the confirmation
-     * @return ConfirmationsItemRequestBuilder
+     * @param string $confirmationId The id of the confirmation
+     * @return WithConfirmationItemRequestBuilder
     */
-    public function byId(string $id): ConfirmationsItemRequestBuilder {
+    public function byConfirmationId(string $confirmationId): WithConfirmationItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new ConfirmationsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['confirmationId'] = $confirmationId;
+        return new WithConfirmationItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**
@@ -45,7 +45,7 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param ConfirmationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ConfirmationList|null>
      * @throws Exception
@@ -74,7 +74,7 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param ConfirmationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

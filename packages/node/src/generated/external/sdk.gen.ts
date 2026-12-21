@@ -3,7 +3,7 @@
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { AttentionGetData, AttentionGetErrors, AttentionGetResponses, AuditEntriesListData, AuditEntriesListErrors, AuditEntriesListResponses, AuthMeGetData, AuthMeGetErrors, AuthMeGetResponses, AuthTokensBootstrapData, AuthTokensBootstrapErrors, AuthTokensBootstrapResponses, AuthTokensCreateData, AuthTokensCreateErrors, AuthTokensCreateResponses, AuthTokensDeleteData, AuthTokensDeleteErrors, AuthTokensDeleteResponses, AuthTokensGetData, AuthTokensGetErrors, AuthTokensGetResponses, AuthTokensListData, AuthTokensListErrors, AuthTokensListResponses, AutomationPathPreviewsPreviewData, AutomationPathPreviewsPreviewErrors, AutomationPathPreviewsPreviewResponses, AutomationsArchiveData, AutomationsArchiveErrors, AutomationsArchiveResponses, AutomationsCreateData, AutomationsCreateErrors, AutomationsCreateResponses, AutomationsDeactivateData, AutomationsDeactivateErrors, AutomationsDeactivateResponses, AutomationsDryRunHttpStepData, AutomationsDryRunHttpStepErrors, AutomationsDryRunHttpStepResponses, AutomationsGetData, AutomationsGetErrors, AutomationsGetResponses, AutomationsListData, AutomationsListErrors, AutomationsListResponses, AutomationsPublishData, AutomationsPublishErrors, AutomationsPublishResponses, AutomationsReportData, AutomationsReportErrors, AutomationsReportResponses, AutomationsRevertData, AutomationsRevertErrors, AutomationsRevertResponses, AutomationsReviewData, AutomationsReviewErrors, AutomationsReviewResponses, AutomationsUnarchiveData, AutomationsUnarchiveErrors, AutomationsUnarchiveResponses, AutomationsUpdateData, AutomationsUpdateErrors, AutomationsUpdateResponses, BrandKitGetData, BrandKitGetErrors, BrandKitGetResponses, BroadcastsArchiveData, BroadcastsArchiveErrors, BroadcastsArchiveResponses, BroadcastsCancelData, BroadcastsCancelErrors, BroadcastsCancelResponses, BroadcastsCreateData, BroadcastsCreateErrors, BroadcastsCreateResponses, BroadcastsGetData, BroadcastsGetErrors, BroadcastsGetResponses, BroadcastsListData, BroadcastsListErrors, BroadcastsListResponses, BroadcastsReportData, BroadcastsReportErrors, BroadcastsReportResponses, BroadcastsReviewData, BroadcastsReviewErrors, BroadcastsReviewResponses, BroadcastsScheduleData, BroadcastsScheduleErrors, BroadcastsScheduleResponses, BroadcastsSetSegmentData, BroadcastsSetSegmentErrors, BroadcastsSetSegmentResponses, BroadcastsTestSendData, BroadcastsTestSendErrors, BroadcastsTestSendResponses, BroadcastsUnarchiveData, BroadcastsUnarchiveErrors, BroadcastsUnarchiveResponses, BroadcastsUnscheduleData, BroadcastsUnscheduleErrors, BroadcastsUnscheduleResponses, BroadcastsUpdateData, BroadcastsUpdateErrors, BroadcastsUpdateResponses, CapturedMessagesDeleteAllData, CapturedMessagesDeleteAllErrors, CapturedMessagesDeleteAllResponses, CapturedMessagesDeleteData, CapturedMessagesDeleteErrors, CapturedMessagesDeleteResponses, CapturedMessagesGetData, CapturedMessagesGetErrors, CapturedMessagesGetResponses, CapturedMessagesListData, CapturedMessagesListErrors, CapturedMessagesListResponses, ConfirmationRequestsCreateData, ConfirmationRequestsCreateErrors, ConfirmationRequestsCreateResponses, ConfirmationsCreateData, ConfirmationsCreateErrors, ConfirmationsCreateResponses, ConfirmationsGetData, ConfirmationsGetErrors, ConfirmationsGetResponses, ConfirmationsListData, ConfirmationsListErrors, ConfirmationsListResponses, ConnectionsCatalogData, ConnectionsCatalogErrors, ConnectionsCatalogResponses, ConnectionsCheckData, ConnectionsCheckErrors, ConnectionsCheckResponses, ConnectionsCreateData, ConnectionsCreateErrors, ConnectionsCreateResponses, ConnectionsDeleteData, ConnectionsDeleteErrors, ConnectionsDeleteResponses, ConnectionsDependenciesData, ConnectionsDependenciesErrors, ConnectionsDependenciesResponses, ConnectionsGetData, ConnectionsGetErrors, ConnectionsGetOrderImportData, ConnectionsGetOrderImportErrors, ConnectionsGetOrderImportResponses, ConnectionsGetResponses, ConnectionsListData, ConnectionsListErrors, ConnectionsListResponses, ConnectionsListStoreOrderEventsData, ConnectionsListStoreOrderEventsErrors, ConnectionsListStoreOrderEventsResponses, ConnectionsPreviewCustomerImportData, ConnectionsPreviewCustomerImportErrors, ConnectionsPreviewCustomerImportResponses, ConnectionsRetryStoreOrderEventData, ConnectionsRetryStoreOrderEventErrors, ConnectionsRetryStoreOrderEventResponses, ConnectionsRevokeOAuthData, ConnectionsRevokeOAuthErrors, ConnectionsRevokeOAuthResponses, ConnectionsRunCustomerImportData, ConnectionsRunCustomerImportErrors, ConnectionsRunCustomerImportResponses, ConnectionsRunOrderImportData, ConnectionsRunOrderImportErrors, ConnectionsRunOrderImportResponses, ConnectionsSenderOptionsData, ConnectionsSenderOptionsErrors, ConnectionsSenderOptionsResponses, ConnectionsSetCustomerImportData, ConnectionsSetCustomerImportErrors, ConnectionsSetCustomerImportResponses, ConnectionsSetOrderSubscriptionData, ConnectionsSetOrderSubscriptionErrors, ConnectionsSetOrderSubscriptionResponses, ConnectionsSetPauseData, ConnectionsSetPauseErrors, ConnectionsSetPauseResponses, ConnectionsUpdateData, ConnectionsUpdateErrors, ConnectionsUpdateResponses, ContactConsentsGetData, ContactConsentsGetErrors, ContactConsentsGetResponses, ContactErasuresCreateData, ContactErasuresCreateErrors, ContactErasuresCreateResponses, ContactExportsCreateData, ContactExportsCreateErrors, ContactExportsCreateResponses, ContactsBatchUpsertData, ContactsBatchUpsertErrors, ContactsBatchUpsertResponses, ContactsCreateData, ContactsCreateErrors, ContactsCreateResponses, ContactsDeleteData, ContactsDeleteErrors, ContactsDeleteResponses, ContactsGetData, ContactsGetErrors, ContactsGetResponses, ContactsListData, ContactsListErrors, ContactsListResponses, ContactsUpdateData, ContactsUpdateErrors, ContactsUpdateResponses, CustomFieldsGetData, CustomFieldsGetErrors, CustomFieldsGetResponses, CustomFieldsListData, CustomFieldsListErrors, CustomFieldsListResponses, CustomFieldsUnreadCountData, CustomFieldsUnreadCountErrors, CustomFieldsUnreadCountResponses, CustomFieldsUpdateData, CustomFieldsUpdateErrors, CustomFieldsUpdateResponses, DestinationsLookupData, DestinationsLookupErrors, DestinationsLookupResponses, EmailLintLintData, EmailLintLintErrors, EmailLintLintResponses, EmailSchemaGetData, EmailSchemaGetErrors, EmailSchemaGetResponses, EmailsSendData, EmailsSendErrors, EmailsSendResponses, EngagementTrackingCreateData, EngagementTrackingCreateErrors, EngagementTrackingCreateResponses, EngagementTrackingGetData, EngagementTrackingGetErrors, EngagementTrackingGetResponses, EngagementTrackingListData, EngagementTrackingListErrors, EngagementTrackingListResponses, EnrollmentsGetData, EnrollmentsGetErrors, EnrollmentsGetResponses, EnrollmentsListData, EnrollmentsListErrors, EnrollmentsListResponses, EnrollmentsTimelineData, EnrollmentsTimelineErrors, EnrollmentsTimelineResponses, EventActionsListData, EventActionsListErrors, EventActionsListResponses, EventsCreateData, EventsCreateErrors, EventsCreateResponses, IntegrationsCreateData, IntegrationsCreateErrors, IntegrationsCreateResponses, IntegrationsDeleteData, IntegrationsDeleteErrors, IntegrationsDeleteResponses, IntegrationsGetData, IntegrationsGetErrors, IntegrationsGetResponses, IntegrationsListData, IntegrationsListErrors, IntegrationsListResponses, IntegrationsRegenerateKeyData, IntegrationsRegenerateKeyErrors, IntegrationsRegenerateKeyResponses, IntegrationsUpdateData, IntegrationsUpdateErrors, IntegrationsUpdateResponses, MessagesGetData, MessagesGetErrors, MessagesGetResponses, PreferenceLinksCreateData, PreferenceLinksCreateErrors, PreferenceLinksCreateResponses, RuleFiringsListData, RuleFiringsListErrors, RuleFiringsListResponses, RulesCreateData, RulesCreateErrors, RulesCreateResponses, RulesDeactivateData, RulesDeactivateErrors, RulesDeactivateResponses, RulesDeleteData, RulesDeleteErrors, RulesDeleteResponses, RulesDryRunData, RulesDryRunErrors, RulesDryRunResponses, RulesGetData, RulesGetErrors, RulesGetResponses, RulesListData, RulesListErrors, RulesListResponses, RulesPublishData, RulesPublishErrors, RulesPublishResponses, RulesRevertData, RulesRevertErrors, RulesRevertResponses, RulesReviewData, RulesReviewErrors, RulesReviewResponses, RulesUpdateData, RulesUpdateErrors, RulesUpdateResponses, SegmentsArchiveData, SegmentsArchiveErrors, SegmentsArchiveResponses, SegmentsCreateData, SegmentsCreateErrors, SegmentsCreateResponses, SegmentsGetData, SegmentsGetErrors, SegmentsGetResponses, SegmentsListData, SegmentsListErrors, SegmentsListResponses, SegmentsPreviewData, SegmentsPreviewErrors, SegmentsPreviewResponses, SegmentsUnarchiveData, SegmentsUnarchiveErrors, SegmentsUnarchiveResponses, SegmentsUpdateData, SegmentsUpdateErrors, SegmentsUpdateResponses, SegmentUsesListData, SegmentUsesListErrors, SegmentUsesListResponses, SegmentVersionsGetData, SegmentVersionsGetErrors, SegmentVersionsGetResponses, SegmentVersionsListData, SegmentVersionsListErrors, SegmentVersionsListResponses, SendingDomainRatesListData, SendingDomainRatesListErrors, SendingDomainRatesListResponses, SendingDomainsCreateData, SendingDomainsCreateErrors, SendingDomainsCreateResponses, SendingDomainsDeleteData, SendingDomainsDeleteErrors, SendingDomainsDeleteResponses, SendingDomainsGetData, SendingDomainsGetErrors, SendingDomainsGetResponses, SendingDomainsListData, SendingDomainsListErrors, SendingDomainsListResponses, SendingDomainsUpdateData, SendingDomainsUpdateErrors, SendingDomainsUpdateResponses, SendingDomainsVerifyData, SendingDomainsVerifyErrors, SendingDomainsVerifyResponses, SkippedEntriesListData, SkippedEntriesListErrors, SkippedEntriesListResponses, SuppressionsCreateData, SuppressionsCreateErrors, SuppressionsCreateResponses, SuppressionsGetData, SuppressionsGetErrors, SuppressionsGetResponses, SuppressionsListData, SuppressionsListErrors, SuppressionsListResponses, TagsApplyData, TagsApplyErrors, TagsApplyResponses, TagsDeleteData, TagsDeleteErrors, TagsDeleteResponses, TagsListData, TagsListErrors, TagsListForContactData, TagsListForContactErrors, TagsListForContactResponses, TagsListResponses, TagsRemoveData, TagsRemoveErrors, TagsRemoveResponses, TelegramStartLinksIssueData, TelegramStartLinksIssueErrors, TelegramStartLinksIssueResponses, TemplatesCreateData, TemplatesCreateErrors, TemplatesCreateResponses, TemplatesDeleteData, TemplatesDeleteErrors, TemplatesDeleteResponses, TemplatesGetData, TemplatesGetErrors, TemplatesGetResponses, TemplatesListData, TemplatesListErrors, TemplatesListResponses, TemplatesUpdateData, TemplatesUpdateErrors, TemplatesUpdateResponses, TopicsArchiveData, TopicsArchiveErrors, TopicsArchiveResponses, TopicsCreateData, TopicsCreateErrors, TopicsCreateResponses, TopicsGetData, TopicsGetErrors, TopicsGetResponses, TopicsListData, TopicsListErrors, TopicsListResponses, TopicsUnarchiveData, TopicsUnarchiveErrors, TopicsUnarchiveResponses, TopicsUpdateData, TopicsUpdateErrors, TopicsUpdateResponses, TrackingDomainsCreateData, TrackingDomainsCreateErrors, TrackingDomainsCreateResponses, TrackingDomainsGetData, TrackingDomainsGetErrors, TrackingDomainsGetResponses, TrackingDomainsListData, TrackingDomainsListErrors, TrackingDomainsListResponses, TrackingDomainsRemoveData, TrackingDomainsRemoveErrors, TrackingDomainsRemoveResponses, TrackingDomainsVerifyData, TrackingDomainsVerifyErrors, TrackingDomainsVerifyResponses, UnsubscribesCreateData, UnsubscribesCreateErrors, UnsubscribesCreateResponses, UnsubscribesGetData, UnsubscribesGetErrors, UnsubscribesGetResponses, UnsubscribesLiftData, UnsubscribesLiftErrors, UnsubscribesLiftResponses, UnsubscribesListData, UnsubscribesListErrors, UnsubscribesListResponses, WebhooksCreateData, WebhooksCreateErrors, WebhooksCreateResponses, WebhooksDeleteData, WebhooksDeleteErrors, WebhooksDeleteResponses, WebhooksGetData, WebhooksGetErrors, WebhooksGetResponses, WebhooksListData, WebhooksListErrors, WebhooksListResponses, WebhooksRegenerateSecretData, WebhooksRegenerateSecretErrors, WebhooksRegenerateSecretResponses, WebhooksTestData, WebhooksTestErrors, WebhooksTestResponses, WebhooksUpdateData, WebhooksUpdateErrors, WebhooksUpdateResponses, WorkspaceControlGroupReportData, WorkspaceControlGroupReportErrors, WorkspaceControlGroupReportResponses, WorkspaceGetData, WorkspaceGetErrors, WorkspaceGetResponses, WorkspaceSendingRulesData, WorkspaceSendingRulesErrors, WorkspaceSendingRulesResponses } from './types.gen.ts';
+import type { AttentionGetData, AttentionGetErrors, AttentionGetResponses, AuditEntriesListData, AuditEntriesListErrors, AuditEntriesListResponses, AuthInitialTokensCreateData, AuthInitialTokensCreateErrors, AuthInitialTokensCreateResponses, AuthMeGetData, AuthMeGetErrors, AuthMeGetResponses, AuthTokensCreateData, AuthTokensCreateErrors, AuthTokensCreateResponses, AuthTokensDeleteData, AuthTokensDeleteErrors, AuthTokensDeleteResponses, AuthTokensGetData, AuthTokensGetErrors, AuthTokensGetResponses, AuthTokensListData, AuthTokensListErrors, AuthTokensListResponses, AutomationPathPreviewsPreviewData, AutomationPathPreviewsPreviewErrors, AutomationPathPreviewsPreviewResponses, AutomationsArchiveData, AutomationsArchiveErrors, AutomationsArchiveResponses, AutomationsCreateData, AutomationsCreateErrors, AutomationsCreateResponses, AutomationsDeactivateData, AutomationsDeactivateErrors, AutomationsDeactivateResponses, AutomationsGetData, AutomationsGetErrors, AutomationsGetResponses, AutomationsListData, AutomationsListErrors, AutomationsListResponses, AutomationsPreviewHttpStepData, AutomationsPreviewHttpStepErrors, AutomationsPreviewHttpStepResponses, AutomationsPublishData, AutomationsPublishErrors, AutomationsPublishResponses, AutomationsReportData, AutomationsReportErrors, AutomationsReportResponses, AutomationsRevertData, AutomationsRevertErrors, AutomationsRevertResponses, AutomationsReviewData, AutomationsReviewErrors, AutomationsReviewResponses, AutomationsUnarchiveData, AutomationsUnarchiveErrors, AutomationsUnarchiveResponses, AutomationsUpdateData, AutomationsUpdateErrors, AutomationsUpdateResponses, BrandKitGetData, BrandKitGetErrors, BrandKitGetResponses, BroadcastsArchiveData, BroadcastsArchiveErrors, BroadcastsArchiveResponses, BroadcastsCancelData, BroadcastsCancelErrors, BroadcastsCancelResponses, BroadcastsGetData, BroadcastsGetErrors, BroadcastsGetResponses, BroadcastsListData, BroadcastsListErrors, BroadcastsListResponses, BroadcastsReportData, BroadcastsReportErrors, BroadcastsReportResponses, BroadcastsReviewData, BroadcastsReviewErrors, BroadcastsReviewResponses, BroadcastsScheduleData, BroadcastsScheduleErrors, BroadcastsScheduleResponses, BroadcastsSetSegmentData, BroadcastsSetSegmentErrors, BroadcastsSetSegmentResponses, BroadcastsUnarchiveData, BroadcastsUnarchiveErrors, BroadcastsUnarchiveResponses, BroadcastsUnscheduleData, BroadcastsUnscheduleErrors, BroadcastsUnscheduleResponses, CapturedMessagesDeleteAllData, CapturedMessagesDeleteAllErrors, CapturedMessagesDeleteAllResponses, CapturedMessagesDeleteData, CapturedMessagesDeleteErrors, CapturedMessagesDeleteResponses, CapturedMessagesGetData, CapturedMessagesGetErrors, CapturedMessagesGetResponses, CapturedMessagesListData, CapturedMessagesListErrors, CapturedMessagesListResponses, ConfirmationRequestsCreateData, ConfirmationRequestsCreateErrors, ConfirmationRequestsCreateResponses, ConfirmationsCreateData, ConfirmationsCreateErrors, ConfirmationsCreateResponses, ConfirmationsGetData, ConfirmationsGetErrors, ConfirmationsGetResponses, ConfirmationsListData, ConfirmationsListErrors, ConfirmationsListResponses, ConnectionsCatalogData, ConnectionsCatalogErrors, ConnectionsCatalogResponses, ConnectionsCheckData, ConnectionsCheckErrors, ConnectionsCheckResponses, ConnectionsCreateCustomerImportPreviewData, ConnectionsCreateCustomerImportPreviewErrors, ConnectionsCreateCustomerImportPreviewResponses, ConnectionsCreateData, ConnectionsCreateErrors, ConnectionsCreateResponses, ConnectionsDeleteAuthorizationData, ConnectionsDeleteAuthorizationErrors, ConnectionsDeleteAuthorizationResponses, ConnectionsDeleteData, ConnectionsDeleteErrors, ConnectionsDeleteOrderSubscriptionData, ConnectionsDeleteOrderSubscriptionErrors, ConnectionsDeleteOrderSubscriptionResponses, ConnectionsDeleteResponses, ConnectionsDependenciesData, ConnectionsDependenciesErrors, ConnectionsDependenciesResponses, ConnectionsGetCustomerImportData, ConnectionsGetCustomerImportErrors, ConnectionsGetCustomerImportResponses, ConnectionsGetData, ConnectionsGetErrors, ConnectionsGetOrderImportData, ConnectionsGetOrderImportErrors, ConnectionsGetOrderImportResponses, ConnectionsGetOrderSubscriptionData, ConnectionsGetOrderSubscriptionErrors, ConnectionsGetOrderSubscriptionResponses, ConnectionsGetResponses, ConnectionsListData, ConnectionsListErrors, ConnectionsListResponses, ConnectionsListStoreOrderEventsData, ConnectionsListStoreOrderEventsErrors, ConnectionsListStoreOrderEventsResponses, ConnectionsPauseData, ConnectionsPauseErrors, ConnectionsPauseResponses, ConnectionsPutOrderSubscriptionData, ConnectionsPutOrderSubscriptionErrors, ConnectionsPutOrderSubscriptionResponses, ConnectionsResumeData, ConnectionsResumeErrors, ConnectionsResumeResponses, ConnectionsRetryStoreOrderEventData, ConnectionsRetryStoreOrderEventErrors, ConnectionsRetryStoreOrderEventResponses, ConnectionsRunCustomerImportData, ConnectionsRunCustomerImportErrors, ConnectionsRunCustomerImportResponses, ConnectionsRunOrderImportData, ConnectionsRunOrderImportErrors, ConnectionsRunOrderImportResponses, ConnectionsSenderOptionsData, ConnectionsSenderOptionsErrors, ConnectionsSenderOptionsResponses, ConnectionsUpdateCustomerImportData, ConnectionsUpdateCustomerImportErrors, ConnectionsUpdateCustomerImportResponses, ConnectionsUpdateData, ConnectionsUpdateErrors, ConnectionsUpdateResponses, ContactConsentsGetData, ContactConsentsGetErrors, ContactConsentsGetResponses, ContactDataExportsCreateData, ContactDataExportsCreateErrors, ContactDataExportsCreateResponses, ContactsBatchUpsertData, ContactsBatchUpsertErrors, ContactsBatchUpsertResponses, ContactsCreateData, ContactsCreateErrors, ContactsCreateResponses, ContactsDeleteData, ContactsDeleteErrors, ContactsDeleteResponses, ContactsGetData, ContactsGetErrors, ContactsGetResponses, ContactsListData, ContactsListErrors, ContactsListResponses, ContactsUpdateData, ContactsUpdateErrors, ContactsUpdateResponses, CustomFieldsGetData, CustomFieldsGetErrors, CustomFieldsGetResponses, CustomFieldsListData, CustomFieldsListErrors, CustomFieldsListResponses, CustomFieldsUnreadCountData, CustomFieldsUnreadCountErrors, CustomFieldsUnreadCountResponses, CustomFieldsUpdateData, CustomFieldsUpdateErrors, CustomFieldsUpdateResponses, DestinationLookupsCreateData, DestinationLookupsCreateErrors, DestinationLookupsCreateResponses, EmailBroadcastsCreateData, EmailBroadcastsCreateErrors, EmailBroadcastsCreateResponses, EmailBroadcastsGetData, EmailBroadcastsGetErrors, EmailBroadcastsGetResponses, EmailBroadcastsTestSendData, EmailBroadcastsTestSendErrors, EmailBroadcastsTestSendResponses, EmailBroadcastsUpdateData, EmailBroadcastsUpdateErrors, EmailBroadcastsUpdateResponses, EmailLintLintData, EmailLintLintErrors, EmailLintLintResponses, EmailSchemaGetData, EmailSchemaGetErrors, EmailSchemaGetResponses, EmailsSendData, EmailsSendErrors, EmailsSendResponses, EngagementTrackingGetData, EngagementTrackingGetErrors, EngagementTrackingGetResponses, EngagementTrackingGrantsCreateData, EngagementTrackingGrantsCreateErrors, EngagementTrackingGrantsCreateResponses, EngagementTrackingListData, EngagementTrackingListErrors, EngagementTrackingListResponses, EngagementTrackingRefusalsCreateData, EngagementTrackingRefusalsCreateErrors, EngagementTrackingRefusalsCreateResponses, EnrollmentsGetData, EnrollmentsGetErrors, EnrollmentsGetResponses, EnrollmentsListData, EnrollmentsListErrors, EnrollmentsListResponses, EnrollmentsTimelineData, EnrollmentsTimelineErrors, EnrollmentsTimelineResponses, EventActionsListData, EventActionsListErrors, EventActionsListResponses, EventsCreateData, EventsCreateErrors, EventsCreateResponses, IntegrationsCreateData, IntegrationsCreateErrors, IntegrationsCreateResponses, IntegrationsDeleteData, IntegrationsDeleteErrors, IntegrationsDeleteResponses, IntegrationsGetData, IntegrationsGetErrors, IntegrationsGetResponses, IntegrationsListData, IntegrationsListErrors, IntegrationsListResponses, IntegrationsRegenerateKeyData, IntegrationsRegenerateKeyErrors, IntegrationsRegenerateKeyResponses, IntegrationsUpdateData, IntegrationsUpdateErrors, IntegrationsUpdateResponses, MessagesGetData, MessagesGetErrors, MessagesGetResponses, PreferenceLinksCreateData, PreferenceLinksCreateErrors, PreferenceLinksCreateResponses, PrivacyDataExportsCreateData, PrivacyDataExportsCreateErrors, PrivacyDataExportsCreateResponses, PrivacyErasuresCreateData, PrivacyErasuresCreateErrors, PrivacyErasuresCreateResponses, RuleFiringsListData, RuleFiringsListErrors, RuleFiringsListResponses, RulesCreateData, RulesCreateErrors, RulesCreateResponses, RulesDeactivateData, RulesDeactivateErrors, RulesDeactivateResponses, RulesDeleteData, RulesDeleteErrors, RulesDeleteResponses, RulesGetData, RulesGetErrors, RulesGetResponses, RulesListData, RulesListErrors, RulesListResponses, RulesPreviewFiringData, RulesPreviewFiringErrors, RulesPreviewFiringResponses, RulesPublishData, RulesPublishErrors, RulesPublishResponses, RulesRevertData, RulesRevertErrors, RulesRevertResponses, RulesReviewData, RulesReviewErrors, RulesReviewResponses, RulesUpdateData, RulesUpdateErrors, RulesUpdateResponses, SegmentsArchiveData, SegmentsArchiveErrors, SegmentsArchiveResponses, SegmentsCreateData, SegmentsCreateErrors, SegmentsCreateResponses, SegmentsGetData, SegmentsGetErrors, SegmentsGetResponses, SegmentsListData, SegmentsListErrors, SegmentsListResponses, SegmentsPreviewData, SegmentsPreviewErrors, SegmentsPreviewResponses, SegmentsUnarchiveData, SegmentsUnarchiveErrors, SegmentsUnarchiveResponses, SegmentsUpdateData, SegmentsUpdateErrors, SegmentsUpdateResponses, SegmentUsesListData, SegmentUsesListErrors, SegmentUsesListResponses, SegmentVersionsGetData, SegmentVersionsGetErrors, SegmentVersionsGetResponses, SegmentVersionsListData, SegmentVersionsListErrors, SegmentVersionsListResponses, SendingDomainRatesListData, SendingDomainRatesListErrors, SendingDomainRatesListResponses, SendingDomainsCreateData, SendingDomainsCreateErrors, SendingDomainsCreateResponses, SendingDomainsDeleteData, SendingDomainsDeleteErrors, SendingDomainsDeleteResponses, SendingDomainsGetData, SendingDomainsGetErrors, SendingDomainsGetResponses, SendingDomainsListData, SendingDomainsListErrors, SendingDomainsListResponses, SendingDomainsUpdateData, SendingDomainsUpdateErrors, SendingDomainsUpdateResponses, SendingDomainsVerifyData, SendingDomainsVerifyErrors, SendingDomainsVerifyResponses, SkippedEntriesListData, SkippedEntriesListErrors, SkippedEntriesListResponses, SmsBroadcastsCreateData, SmsBroadcastsCreateErrors, SmsBroadcastsCreateResponses, SmsBroadcastsGetData, SmsBroadcastsGetErrors, SmsBroadcastsGetResponses, SmsBroadcastsTestSendData, SmsBroadcastsTestSendErrors, SmsBroadcastsTestSendResponses, SmsBroadcastsUpdateData, SmsBroadcastsUpdateErrors, SmsBroadcastsUpdateResponses, SuppressionsCreateData, SuppressionsCreateErrors, SuppressionsCreateResponses, SuppressionsGetData, SuppressionsGetErrors, SuppressionsGetResponses, SuppressionsListData, SuppressionsListErrors, SuppressionsListResponses, TagsApplyData, TagsApplyErrors, TagsApplyResponses, TagsDeleteData, TagsDeleteErrors, TagsDeleteResponses, TagsListData, TagsListErrors, TagsListForContactData, TagsListForContactErrors, TagsListForContactResponses, TagsListResponses, TagsRemoveData, TagsRemoveErrors, TagsRemoveResponses, TelegramBroadcastsCreateData, TelegramBroadcastsCreateErrors, TelegramBroadcastsCreateResponses, TelegramBroadcastsGetData, TelegramBroadcastsGetErrors, TelegramBroadcastsGetResponses, TelegramBroadcastsUpdateData, TelegramBroadcastsUpdateErrors, TelegramBroadcastsUpdateResponses, TelegramStartLinksIssueData, TelegramStartLinksIssueErrors, TelegramStartLinksIssueResponses, TemplatesCreateData, TemplatesCreateErrors, TemplatesCreateResponses, TemplatesDeleteData, TemplatesDeleteErrors, TemplatesDeleteResponses, TemplatesGetData, TemplatesGetErrors, TemplatesGetResponses, TemplatesListData, TemplatesListErrors, TemplatesListResponses, TemplatesUpdateData, TemplatesUpdateErrors, TemplatesUpdateResponses, TopicsArchiveData, TopicsArchiveErrors, TopicsArchiveResponses, TopicsCreateData, TopicsCreateErrors, TopicsCreateResponses, TopicsGetData, TopicsGetErrors, TopicsGetResponses, TopicsListData, TopicsListErrors, TopicsListResponses, TopicsUnarchiveData, TopicsUnarchiveErrors, TopicsUnarchiveResponses, TopicsUpdateData, TopicsUpdateErrors, TopicsUpdateResponses, TrackingDomainsCreateData, TrackingDomainsCreateErrors, TrackingDomainsCreateResponses, TrackingDomainsGetData, TrackingDomainsGetErrors, TrackingDomainsGetResponses, TrackingDomainsListData, TrackingDomainsListErrors, TrackingDomainsListResponses, TrackingDomainsRemoveData, TrackingDomainsRemoveErrors, TrackingDomainsRemoveResponses, TrackingDomainsVerifyData, TrackingDomainsVerifyErrors, TrackingDomainsVerifyResponses, UnsubscribeLiftsCreateData, UnsubscribeLiftsCreateErrors, UnsubscribeLiftsCreateResponses, UnsubscribesCreateData, UnsubscribesCreateErrors, UnsubscribesCreateResponses, UnsubscribesGetData, UnsubscribesGetErrors, UnsubscribesGetResponses, UnsubscribesListData, UnsubscribesListErrors, UnsubscribesListResponses, VisitorsDeleteData, VisitorsDeleteErrors, VisitorsDeleteResponses, WebhooksCreateData, WebhooksCreateErrors, WebhooksCreateResponses, WebhooksDeleteData, WebhooksDeleteErrors, WebhooksDeleteResponses, WebhooksGetData, WebhooksGetErrors, WebhooksGetResponses, WebhooksListData, WebhooksListErrors, WebhooksListResponses, WebhooksRegenerateSecretData, WebhooksRegenerateSecretErrors, WebhooksRegenerateSecretResponses, WebhooksTestData, WebhooksTestErrors, WebhooksTestResponses, WebhooksUpdateData, WebhooksUpdateErrors, WebhooksUpdateResponses, WorkspaceControlGroupReportData, WorkspaceControlGroupReportErrors, WorkspaceControlGroupReportResponses, WorkspaceGetData, WorkspaceGetErrors, WorkspaceGetResponses, WorkspaceSendingRulesData, WorkspaceSendingRulesErrors, WorkspaceSendingRulesResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -38,67 +38,6 @@ export const auditEntriesList = <ThrowOnError extends boolean = false>(options?:
 });
 
 /**
- * Read the API token the call is made with: its name, scopes and when it was last used
- */
-export const authMeGet = <ThrowOnError extends boolean = false>(options?: Options<AuthMeGetData, ThrowOnError>): RequestResult<AuthMeGetResponses, AuthMeGetErrors, ThrowOnError> => (options?.client ?? client).get<AuthMeGetResponses, AuthMeGetErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/auth/me',
-  ...options
-});
-
-/**
- * List the Workspace's API tokens, newest first, a page at a time
- */
-export const authTokensList = <ThrowOnError extends boolean = false>(options?: Options<AuthTokensListData, ThrowOnError>): RequestResult<AuthTokensListResponses, AuthTokensListErrors, ThrowOnError> => (options?.client ?? client).get<AuthTokensListResponses, AuthTokensListErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/auth/tokens',
-  ...options
-});
-
-/**
- * Create an API token for the Workspace; its secret is shown once, in this answer
- */
-export const authTokensCreate = <ThrowOnError extends boolean = false>(options: Options<AuthTokensCreateData, ThrowOnError>): RequestResult<AuthTokensCreateResponses, AuthTokensCreateErrors, ThrowOnError> => (options.client ?? client).post<AuthTokensCreateResponses, AuthTokensCreateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/auth/tokens',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
- */
-export const authTokensBootstrap = <ThrowOnError extends boolean = false>(options: Options<AuthTokensBootstrapData, ThrowOnError>): RequestResult<AuthTokensBootstrapResponses, AuthTokensBootstrapErrors, ThrowOnError> => (options.client ?? client).post<AuthTokensBootstrapResponses, AuthTokensBootstrapErrors, ThrowOnError>({
-  url: '/auth/tokens/bootstrap',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Revoke and delete an API token of the Workspace by id
- */
-export const authTokensDelete = <ThrowOnError extends boolean = false>(options: Options<AuthTokensDeleteData, ThrowOnError>): RequestResult<AuthTokensDeleteResponses, AuthTokensDeleteErrors, ThrowOnError> => (options.client ?? client).delete<AuthTokensDeleteResponses, AuthTokensDeleteErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/auth/tokens/{id}',
-  ...options
-});
-
-/**
- * Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret
- */
-export const authTokensGet = <ThrowOnError extends boolean = false>(options: Options<AuthTokensGetData, ThrowOnError>): RequestResult<AuthTokensGetResponses, AuthTokensGetErrors, ThrowOnError> => (options.client ?? client).get<AuthTokensGetResponses, AuthTokensGetErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/auth/tokens/{id}',
-  ...options
-});
-
-/**
  * List resources, newest first, a page at a time (ADR 0222)
  */
 export const automationsList = <ThrowOnError extends boolean = false>(options?: Options<AutomationsListData, ThrowOnError>): RequestResult<AutomationsListResponses, AutomationsListErrors, ThrowOnError> => (options?.client ?? client).get<AutomationsListResponses, AutomationsListErrors, ThrowOnError>({
@@ -121,16 +60,43 @@ export const automationsCreate = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * Render an HTTP step's body for a Contact and validate it, calling nothing
+ * Get a resource by ID. The answer's `ETag` is its Revision
  */
-export const automationsDryRunHttpStep = <ThrowOnError extends boolean = false>(options: Options<AutomationsDryRunHttpStepData, ThrowOnError>): RequestResult<AutomationsDryRunHttpStepResponses, AutomationsDryRunHttpStepErrors, ThrowOnError> => (options.client ?? client).post<AutomationsDryRunHttpStepResponses, AutomationsDryRunHttpStepErrors, ThrowOnError>({
+export const automationsGet = <ThrowOnError extends boolean = false>(options: Options<AutomationsGetData, ThrowOnError>): RequestResult<AutomationsGetResponses, AutomationsGetErrors, ThrowOnError> => (options.client ?? client).get<AutomationsGetResponses, AutomationsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/dry-run-http-step',
+  url: '/automations/{automationId}',
+  ...options
+});
+
+/**
+ * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+ */
+export const automationsUpdate = <ThrowOnError extends boolean = false>(options: Options<AutomationsUpdateData, ThrowOnError>): RequestResult<AutomationsUpdateResponses, AutomationsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<AutomationsUpdateResponses, AutomationsUpdateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/automations/{automationId}',
   ...options,
   headers: {
-    'Content-Type': 'application/json',
+    'Content-Type': 'application/merge-patch+json',
     ...options.headers
   }
+});
+
+/**
+ * Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or an active rule enrolls contacts in it (`usedBy` names them).
+ */
+export const automationsArchive = <ThrowOnError extends boolean = false>(options: Options<AutomationsArchiveData, ThrowOnError>): RequestResult<AutomationsArchiveResponses, AutomationsArchiveErrors, ThrowOnError> => (options.client ?? client).post<AutomationsArchiveResponses, AutomationsArchiveErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/automations/{automationId}/archive',
+  ...options
+});
+
+/**
+ * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.
+ */
+export const automationsDeactivate = <ThrowOnError extends boolean = false>(options: Options<AutomationsDeactivateData, ThrowOnError>): RequestResult<AutomationsDeactivateResponses, AutomationsDeactivateErrors, ThrowOnError> => (options.client ?? client).post<AutomationsDeactivateResponses, AutomationsDeactivateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/automations/{automationId}/deactivate',
+  ...options
 });
 
 /**
@@ -143,20 +109,55 @@ export const enrollmentsList = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
- * Get one Enrollment of an Automation. Needs the enrollments:read scope.
+ * Preview one Contact's path through a draft or live Automation without running it.
  */
-export const enrollmentsGet = <ThrowOnError extends boolean = false>(options: Options<EnrollmentsGetData, ThrowOnError>): RequestResult<EnrollmentsGetResponses, EnrollmentsGetErrors, ThrowOnError> => (options.client ?? client).get<EnrollmentsGetResponses, EnrollmentsGetErrors, ThrowOnError>({
+export const automationPathPreviewsPreview = <ThrowOnError extends boolean = false>(options: Options<AutomationPathPreviewsPreviewData, ThrowOnError>): RequestResult<AutomationPathPreviewsPreviewResponses, AutomationPathPreviewsPreviewErrors, ThrowOnError> => (options.client ?? client).post<AutomationPathPreviewsPreviewResponses, AutomationPathPreviewsPreviewErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{automationId}/enrollments/{enrollmentId}',
+  url: '/automations/{automationId}/path-preview',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope.
+ */
+export const automationsPublish = <ThrowOnError extends boolean = false>(options: Options<AutomationsPublishData, ThrowOnError>): RequestResult<AutomationsPublishResponses, AutomationsPublishErrors, ThrowOnError> => (options.client ?? client).post<AutomationsPublishResponses, AutomationsPublishErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/automations/{automationId}/publish',
   ...options
 });
 
 /**
- * Read an Enrollment's recorded path. Needs the automations:read scope.
+ * Read the report: the engagement of the automation's emails over its whole history, the orders
+ * and revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,
+ * goal_reached, exited and failed enrollments, their average duration and the revenue credited),
+ * each with the period just before it, and each Split of a version (the live one by default) with
+ * its paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.
  */
-export const enrollmentsTimeline = <ThrowOnError extends boolean = false>(options: Options<EnrollmentsTimelineData, ThrowOnError>): RequestResult<EnrollmentsTimelineResponses, EnrollmentsTimelineErrors, ThrowOnError> => (options.client ?? client).get<EnrollmentsTimelineResponses, EnrollmentsTimelineErrors, ThrowOnError>({
+export const automationsReport = <ThrowOnError extends boolean = false>(options: Options<AutomationsReportData, ThrowOnError>): RequestResult<AutomationsReportResponses, AutomationsReportErrors, ThrowOnError> => (options.client ?? client).get<AutomationsReportResponses, AutomationsReportErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{automationId}/enrollments/{enrollmentId}/timeline',
+  url: '/automations/{automationId}/report',
+  ...options
+});
+
+/**
+ * Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.
+ */
+export const automationsRevert = <ThrowOnError extends boolean = false>(options: Options<AutomationsRevertData, ThrowOnError>): RequestResult<AutomationsRevertResponses, AutomationsRevertErrors, ThrowOnError> => (options.client ?? client).post<AutomationsRevertResponses, AutomationsRevertErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/automations/{automationId}/revert',
+  ...options
+});
+
+/**
+ * Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+ */
+export const automationsReview = <ThrowOnError extends boolean = false>(options: Options<AutomationsReviewData, ThrowOnError>): RequestResult<AutomationsReviewResponses, AutomationsReviewErrors, ThrowOnError> => (options.client ?? client).get<AutomationsReviewResponses, AutomationsReviewErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/automations/{automationId}/review',
   ...options
 });
 
@@ -171,104 +172,11 @@ export const skippedEntriesList = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Get a resource by ID. The answer's `ETag` is its Revision
- */
-export const automationsGet = <ThrowOnError extends boolean = false>(options: Options<AutomationsGetData, ThrowOnError>): RequestResult<AutomationsGetResponses, AutomationsGetErrors, ThrowOnError> => (options.client ?? client).get<AutomationsGetResponses, AutomationsGetErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{id}',
-  ...options
-});
-
-/**
- * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
- */
-export const automationsUpdate = <ThrowOnError extends boolean = false>(options: Options<AutomationsUpdateData, ThrowOnError>): RequestResult<AutomationsUpdateResponses, AutomationsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<AutomationsUpdateResponses, AutomationsUpdateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{id}',
-  ...options,
-  headers: {
-    'Content-Type': 'application/merge-patch+json',
-    ...options.headers
-  }
-});
-
-/**
- * Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or an active rule enrolls contacts in it (`usedBy` names them).
- */
-export const automationsArchive = <ThrowOnError extends boolean = false>(options: Options<AutomationsArchiveData, ThrowOnError>): RequestResult<AutomationsArchiveResponses, AutomationsArchiveErrors, ThrowOnError> => (options.client ?? client).post<AutomationsArchiveResponses, AutomationsArchiveErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{id}/archive',
-  ...options
-});
-
-/**
- * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.
- */
-export const automationsDeactivate = <ThrowOnError extends boolean = false>(options: Options<AutomationsDeactivateData, ThrowOnError>): RequestResult<AutomationsDeactivateResponses, AutomationsDeactivateErrors, ThrowOnError> => (options.client ?? client).post<AutomationsDeactivateResponses, AutomationsDeactivateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{id}/deactivate',
-  ...options
-});
-
-/**
- * Preview one Contact's path through a draft or live Automation without running it.
- */
-export const automationPathPreviewsPreview = <ThrowOnError extends boolean = false>(options: Options<AutomationPathPreviewsPreviewData, ThrowOnError>): RequestResult<AutomationPathPreviewsPreviewResponses, AutomationPathPreviewsPreviewErrors, ThrowOnError> => (options.client ?? client).post<AutomationPathPreviewsPreviewResponses, AutomationPathPreviewsPreviewErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{id}/path-preview',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope.
- */
-export const automationsPublish = <ThrowOnError extends boolean = false>(options: Options<AutomationsPublishData, ThrowOnError>): RequestResult<AutomationsPublishResponses, AutomationsPublishErrors, ThrowOnError> => (options.client ?? client).post<AutomationsPublishResponses, AutomationsPublishErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{id}/publish',
-  ...options
-});
-
-/**
- * Read the report: the engagement of the automation's emails over its whole history, the orders
- * and revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,
- * goal_reached, exited and failed enrollments, their average duration and the revenue credited),
- * each with the period just before it, and each Split of a version (the live one by default) with
- * its paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.
- */
-export const automationsReport = <ThrowOnError extends boolean = false>(options: Options<AutomationsReportData, ThrowOnError>): RequestResult<AutomationsReportResponses, AutomationsReportErrors, ThrowOnError> => (options.client ?? client).get<AutomationsReportResponses, AutomationsReportErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{id}/report',
-  ...options
-});
-
-/**
- * Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.
- */
-export const automationsRevert = <ThrowOnError extends boolean = false>(options: Options<AutomationsRevertData, ThrowOnError>): RequestResult<AutomationsRevertResponses, AutomationsRevertErrors, ThrowOnError> => (options.client ?? client).post<AutomationsRevertResponses, AutomationsRevertErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{id}/revert',
-  ...options
-});
-
-/**
- * Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope.
- */
-export const automationsReview = <ThrowOnError extends boolean = false>(options: Options<AutomationsReviewData, ThrowOnError>): RequestResult<AutomationsReviewResponses, AutomationsReviewErrors, ThrowOnError> => (options.client ?? client).get<AutomationsReviewResponses, AutomationsReviewErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{id}/review',
-  ...options
-});
-
-/**
  * Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll again
  */
 export const automationsUnarchive = <ThrowOnError extends boolean = false>(options: Options<AutomationsUnarchiveData, ThrowOnError>): RequestResult<AutomationsUnarchiveResponses, AutomationsUnarchiveErrors, ThrowOnError> => (options.client ?? client).post<AutomationsUnarchiveResponses, AutomationsUnarchiveErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/automations/{id}/unarchive',
+  url: '/automations/{automationId}/unarchive',
   ...options
 });
 
@@ -285,7 +193,7 @@ export const brandKitGet = <ThrowOnError extends boolean = false>(options?: Opti
 });
 
 /**
- * List the broadcasts of every Channel, each as its summary
+ * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).
  */
 export const broadcastsList = <ThrowOnError extends boolean = false>(options?: Options<BroadcastsListData, ThrowOnError>): RequestResult<BroadcastsListResponses, BroadcastsListErrors, ThrowOnError> => (options?.client ?? client).get<BroadcastsListResponses, BroadcastsListErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -294,38 +202,12 @@ export const broadcastsList = <ThrowOnError extends boolean = false>(options?: O
 });
 
 /**
- * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
- */
-export const broadcastsCreate = <ThrowOnError extends boolean = false>(options: Options<BroadcastsCreateData, ThrowOnError>): RequestResult<BroadcastsCreateResponses, BroadcastsCreateErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsCreateResponses, BroadcastsCreateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision
+ * Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision
  */
 export const broadcastsGet = <ThrowOnError extends boolean = false>(options: Options<BroadcastsGetData, ThrowOnError>): RequestResult<BroadcastsGetResponses, BroadcastsGetErrors, ThrowOnError> => (options.client ?? client).get<BroadcastsGetResponses, BroadcastsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}',
+  url: '/broadcasts/{broadcastId}',
   ...options
-});
-
-/**
- * Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
- */
-export const broadcastsUpdate = <ThrowOnError extends boolean = false>(options: Options<BroadcastsUpdateData, ThrowOnError>): RequestResult<BroadcastsUpdateResponses, BroadcastsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<BroadcastsUpdateResponses, BroadcastsUpdateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}',
-  ...options,
-  headers: {
-    'Content-Type': 'application/merge-patch+json',
-    ...options.headers
-  }
 });
 
 /**
@@ -333,7 +215,7 @@ export const broadcastsUpdate = <ThrowOnError extends boolean = false>(options: 
  */
 export const broadcastsArchive = <ThrowOnError extends boolean = false>(options: Options<BroadcastsArchiveData, ThrowOnError>): RequestResult<BroadcastsArchiveResponses, BroadcastsArchiveErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsArchiveResponses, BroadcastsArchiveErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}/archive',
+  url: '/broadcasts/{broadcastId}/archive',
   ...options
 });
 
@@ -342,7 +224,7 @@ export const broadcastsArchive = <ThrowOnError extends boolean = false>(options:
  */
 export const broadcastsCancel = <ThrowOnError extends boolean = false>(options: Options<BroadcastsCancelData, ThrowOnError>): RequestResult<BroadcastsCancelResponses, BroadcastsCancelErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsCancelResponses, BroadcastsCancelErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}/cancel',
+  url: '/broadcasts/{broadcastId}/cancel',
   ...options
 });
 
@@ -351,7 +233,7 @@ export const broadcastsCancel = <ThrowOnError extends boolean = false>(options: 
  */
 export const broadcastsReport = <ThrowOnError extends boolean = false>(options: Options<BroadcastsReportData, ThrowOnError>): RequestResult<BroadcastsReportResponses, BroadcastsReportErrors, ThrowOnError> => (options.client ?? client).get<BroadcastsReportResponses, BroadcastsReportErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}/report',
+  url: '/broadcasts/{broadcastId}/report',
   ...options
 });
 
@@ -360,7 +242,7 @@ export const broadcastsReport = <ThrowOnError extends boolean = false>(options: 
  */
 export const broadcastsReview = <ThrowOnError extends boolean = false>(options: Options<BroadcastsReviewData, ThrowOnError>): RequestResult<BroadcastsReviewResponses, BroadcastsReviewErrors, ThrowOnError> => (options.client ?? client).get<BroadcastsReviewResponses, BroadcastsReviewErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}/review',
+  url: '/broadcasts/{broadcastId}/review',
   ...options
 });
 
@@ -369,7 +251,7 @@ export const broadcastsReview = <ThrowOnError extends boolean = false>(options: 
  */
 export const broadcastsSchedule = <ThrowOnError extends boolean = false>(options: Options<BroadcastsScheduleData, ThrowOnError>): RequestResult<BroadcastsScheduleResponses, BroadcastsScheduleErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsScheduleResponses, BroadcastsScheduleErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}/schedule',
+  url: '/broadcasts/{broadcastId}/schedule',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -380,22 +262,9 @@ export const broadcastsSchedule = <ThrowOnError extends boolean = false>(options
 /**
  * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
  */
-export const broadcastsSetSegment = <ThrowOnError extends boolean = false>(options: Options<BroadcastsSetSegmentData, ThrowOnError>): RequestResult<BroadcastsSetSegmentResponses, BroadcastsSetSegmentErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsSetSegmentResponses, BroadcastsSetSegmentErrors, ThrowOnError>({
+export const broadcastsSetSegment = <ThrowOnError extends boolean = false>(options: Options<BroadcastsSetSegmentData, ThrowOnError>): RequestResult<BroadcastsSetSegmentResponses, BroadcastsSetSegmentErrors, ThrowOnError> => (options.client ?? client).put<BroadcastsSetSegmentResponses, BroadcastsSetSegmentErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}/segment',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Email is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that made it and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
- */
-export const broadcastsTestSend = <ThrowOnError extends boolean = false>(options: Options<BroadcastsTestSendData, ThrowOnError>): RequestResult<BroadcastsTestSendResponses, BroadcastsTestSendErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsTestSendResponses, BroadcastsTestSendErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}/test-send',
+  url: '/broadcasts/{broadcastId}/segment',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -408,7 +277,7 @@ export const broadcastsTestSend = <ThrowOnError extends boolean = false>(options
  */
 export const broadcastsUnarchive = <ThrowOnError extends boolean = false>(options: Options<BroadcastsUnarchiveData, ThrowOnError>): RequestResult<BroadcastsUnarchiveResponses, BroadcastsUnarchiveErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsUnarchiveResponses, BroadcastsUnarchiveErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}/unarchive',
+  url: '/broadcasts/{broadcastId}/unarchive',
   ...options
 });
 
@@ -417,7 +286,7 @@ export const broadcastsUnarchive = <ThrowOnError extends boolean = false>(option
  */
 export const broadcastsUnschedule = <ThrowOnError extends boolean = false>(options: Options<BroadcastsUnscheduleData, ThrowOnError>): RequestResult<BroadcastsUnscheduleResponses, BroadcastsUnscheduleErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsUnscheduleResponses, BroadcastsUnscheduleErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/broadcasts/{id}/unschedule',
+  url: '/broadcasts/{broadcastId}/unschedule',
   ...options
 });
 
@@ -444,7 +313,7 @@ export const capturedMessagesList = <ThrowOnError extends boolean = false>(optio
  */
 export const capturedMessagesDelete = <ThrowOnError extends boolean = false>(options: Options<CapturedMessagesDeleteData, ThrowOnError>): RequestResult<CapturedMessagesDeleteResponses, CapturedMessagesDeleteErrors, ThrowOnError> => (options.client ?? client).delete<CapturedMessagesDeleteResponses, CapturedMessagesDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/captured-messages/{id}',
+  url: '/captured-messages/{capturedMessageId}',
   ...options
 });
 
@@ -453,12 +322,12 @@ export const capturedMessagesDelete = <ThrowOnError extends boolean = false>(opt
  */
 export const capturedMessagesGet = <ThrowOnError extends boolean = false>(options: Options<CapturedMessagesGetData, ThrowOnError>): RequestResult<CapturedMessagesGetResponses, CapturedMessagesGetErrors, ThrowOnError> => (options.client ?? client).get<CapturedMessagesGetResponses, CapturedMessagesGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/captured-messages/{id}',
+  url: '/captured-messages/{capturedMessageId}',
   ...options
 });
 
 /**
- * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+ * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
  */
 export const confirmationsList = <ThrowOnError extends boolean = false>(options?: Options<ConfirmationsListData, ThrowOnError>): RequestResult<ConfirmationsListResponses, ConfirmationsListErrors, ThrowOnError> => (options?.client ?? client).get<ConfirmationsListResponses, ConfirmationsListErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -491,7 +360,7 @@ export const confirmationsCreate = <ThrowOnError extends boolean = false>(option
  */
 export const confirmationsGet = <ThrowOnError extends boolean = false>(options: Options<ConfirmationsGetData, ThrowOnError>): RequestResult<ConfirmationsGetResponses, ConfirmationsGetErrors, ThrowOnError> => (options.client ?? client).get<ConfirmationsGetResponses, ConfirmationsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/confirmations/{id}',
+  url: '/confirmations/{confirmationId}',
   ...options
 });
 
@@ -522,7 +391,7 @@ export const connectionsCreate = <ThrowOnError extends boolean = false>(options:
  */
 export const connectionsDelete = <ThrowOnError extends boolean = false>(options: Options<ConnectionsDeleteData, ThrowOnError>): RequestResult<ConnectionsDeleteResponses, ConnectionsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<ConnectionsDeleteResponses, ConnectionsDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}',
+  url: '/connections/{connectionId}',
   ...options
 });
 
@@ -531,16 +400,69 @@ export const connectionsDelete = <ThrowOnError extends boolean = false>(options:
  */
 export const connectionsGet = <ThrowOnError extends boolean = false>(options: Options<ConnectionsGetData, ThrowOnError>): RequestResult<ConnectionsGetResponses, ConnectionsGetErrors, ThrowOnError> => (options.client ?? client).get<ConnectionsGetResponses, ConnectionsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}',
+  url: '/connections/{connectionId}',
   ...options
 });
 
 /**
  * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
  */
-export const connectionsUpdate = <ThrowOnError extends boolean = false>(options: Options<ConnectionsUpdateData, ThrowOnError>): RequestResult<ConnectionsUpdateResponses, ConnectionsUpdateErrors, ThrowOnError> => (options.client ?? client).put<ConnectionsUpdateResponses, ConnectionsUpdateErrors, ThrowOnError>({
+export const connectionsUpdate = <ThrowOnError extends boolean = false>(options: Options<ConnectionsUpdateData, ThrowOnError>): RequestResult<ConnectionsUpdateResponses, ConnectionsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<ConnectionsUpdateResponses, ConnectionsUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}',
+  url: '/connections/{connectionId}',
+  ...options,
+  headers: {
+    'Content-Type': 'application/merge-patch+json',
+    ...options.headers
+  }
+});
+
+/**
+ * Revoke the Provider authorization for a Connection after releasing its live subscription.
+ */
+export const connectionsDeleteAuthorization = <ThrowOnError extends boolean = false>(options: Options<ConnectionsDeleteAuthorizationData, ThrowOnError>): RequestResult<ConnectionsDeleteAuthorizationResponses, ConnectionsDeleteAuthorizationErrors, ThrowOnError> => (options.client ?? client).delete<ConnectionsDeleteAuthorizationResponses, ConnectionsDeleteAuthorizationErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/connections/{connectionId}/authorization',
+  ...options
+});
+
+/**
+ * Test saved account access without sending a message or changing settings.
+ */
+export const connectionsCheck = <ThrowOnError extends boolean = false>(options: Options<ConnectionsCheckData, ThrowOnError>): RequestResult<ConnectionsCheckResponses, ConnectionsCheckErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsCheckResponses, ConnectionsCheckErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/connections/{connectionId}/check',
+  ...options
+});
+
+/**
+ * Read the saved import mode and the fields selected for manual import.
+ */
+export const connectionsGetCustomerImport = <ThrowOnError extends boolean = false>(options: Options<ConnectionsGetCustomerImportData, ThrowOnError>): RequestResult<ConnectionsGetCustomerImportResponses, ConnectionsGetCustomerImportErrors, ThrowOnError> => (options.client ?? client).get<ConnectionsGetCustomerImportResponses, ConnectionsGetCustomerImportErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/connections/{connectionId}/customer-import',
+  ...options
+});
+
+/**
+ * Save the import mode and the fields selected for manual import. The answer reads back what was saved.
+ */
+export const connectionsUpdateCustomerImport = <ThrowOnError extends boolean = false>(options: Options<ConnectionsUpdateCustomerImportData, ThrowOnError>): RequestResult<ConnectionsUpdateCustomerImportResponses, ConnectionsUpdateCustomerImportErrors, ThrowOnError> => (options.client ?? client).patch<ConnectionsUpdateCustomerImportResponses, ConnectionsUpdateCustomerImportErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/connections/{connectionId}/customer-import',
+  ...options,
+  headers: {
+    'Content-Type': 'application/merge-patch+json',
+    ...options.headers
+  }
+});
+
+/**
+ * Preview the fields in a page from the connected store.
+ */
+export const connectionsCreateCustomerImportPreview = <ThrowOnError extends boolean = false>(options: Options<ConnectionsCreateCustomerImportPreviewData, ThrowOnError>): RequestResult<ConnectionsCreateCustomerImportPreviewResponses, ConnectionsCreateCustomerImportPreviewErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsCreateCustomerImportPreviewResponses, ConnectionsCreateCustomerImportPreviewErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/connections/{connectionId}/customer-import/previews',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -549,12 +471,16 @@ export const connectionsUpdate = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * Test saved account access without sending a message or changing settings.
+ * Import one page of customers using the saved configuration.
  */
-export const connectionsCheck = <ThrowOnError extends boolean = false>(options: Options<ConnectionsCheckData, ThrowOnError>): RequestResult<ConnectionsCheckResponses, ConnectionsCheckErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsCheckResponses, ConnectionsCheckErrors, ThrowOnError>({
+export const connectionsRunCustomerImport = <ThrowOnError extends boolean = false>(options: Options<ConnectionsRunCustomerImportData, ThrowOnError>): RequestResult<ConnectionsRunCustomerImportResponses, ConnectionsRunCustomerImportErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsRunCustomerImportResponses, ConnectionsRunCustomerImportErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/check',
-  ...options
+  url: '/connections/{connectionId}/customer-import/run',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
 });
 
 /**
@@ -562,7 +488,7 @@ export const connectionsCheck = <ThrowOnError extends boolean = false>(options: 
  */
 export const connectionsDependencies = <ThrowOnError extends boolean = false>(options: Options<ConnectionsDependenciesData, ThrowOnError>): RequestResult<ConnectionsDependenciesResponses, ConnectionsDependenciesErrors, ThrowOnError> => (options.client ?? client).get<ConnectionsDependenciesResponses, ConnectionsDependenciesErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/dependencies',
+  url: '/connections/{connectionId}/dependencies',
   ...options
 });
 
@@ -571,16 +497,7 @@ export const connectionsDependencies = <ThrowOnError extends boolean = false>(op
  */
 export const connectionsListStoreOrderEvents = <ThrowOnError extends boolean = false>(options: Options<ConnectionsListStoreOrderEventsData, ThrowOnError>): RequestResult<ConnectionsListStoreOrderEventsResponses, ConnectionsListStoreOrderEventsErrors, ThrowOnError> => (options.client ?? client).get<ConnectionsListStoreOrderEventsResponses, ConnectionsListStoreOrderEventsErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/order-events',
-  ...options
-});
-
-/**
- * Requeue a store order delivery that exhausted its processing retries.
- */
-export const connectionsRetryStoreOrderEvent = <ThrowOnError extends boolean = false>(options: Options<ConnectionsRetryStoreOrderEventData, ThrowOnError>): RequestResult<ConnectionsRetryStoreOrderEventResponses, ConnectionsRetryStoreOrderEventErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsRetryStoreOrderEventResponses, ConnectionsRetryStoreOrderEventErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/order-events/{eventId}/retry',
+  url: '/connections/{connectionId}/order-events',
   ...options
 });
 
@@ -589,7 +506,7 @@ export const connectionsRetryStoreOrderEvent = <ThrowOnError extends boolean = f
  */
 export const connectionsGetOrderImport = <ThrowOnError extends boolean = false>(options: Options<ConnectionsGetOrderImportData, ThrowOnError>): RequestResult<ConnectionsGetOrderImportResponses, ConnectionsGetOrderImportErrors, ThrowOnError> => (options.client ?? client).get<ConnectionsGetOrderImportResponses, ConnectionsGetOrderImportErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/order-import',
+  url: '/connections/{connectionId}/order-import',
   ...options
 });
 
@@ -598,43 +515,53 @@ export const connectionsGetOrderImport = <ThrowOnError extends boolean = false>(
  */
 export const connectionsRunOrderImport = <ThrowOnError extends boolean = false>(options: Options<ConnectionsRunOrderImportData, ThrowOnError>): RequestResult<ConnectionsRunOrderImportResponses, ConnectionsRunOrderImportErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsRunOrderImportResponses, ConnectionsRunOrderImportErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/order-import',
+  url: '/connections/{connectionId}/order-import/run',
   ...options
 });
 
 /**
- * Preview the fields in a page from the connected store.
+ * Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing.
  */
-export const connectionsPreviewCustomerImport = <ThrowOnError extends boolean = false>(options: Options<ConnectionsPreviewCustomerImportData, ThrowOnError>): RequestResult<ConnectionsPreviewCustomerImportResponses, ConnectionsPreviewCustomerImportErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsPreviewCustomerImportResponses, ConnectionsPreviewCustomerImportErrors, ThrowOnError>({
+export const connectionsDeleteOrderSubscription = <ThrowOnError extends boolean = false>(options: Options<ConnectionsDeleteOrderSubscriptionData, ThrowOnError>): RequestResult<ConnectionsDeleteOrderSubscriptionResponses, ConnectionsDeleteOrderSubscriptionErrors, ThrowOnError> => (options.client ?? client).delete<ConnectionsDeleteOrderSubscriptionResponses, ConnectionsDeleteOrderSubscriptionErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/preview-customer-import',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Revoke the Provider authorization for a Connection after releasing its live subscription.
- */
-export const connectionsRevokeOAuth = <ThrowOnError extends boolean = false>(options: Options<ConnectionsRevokeOAuthData, ThrowOnError>): RequestResult<ConnectionsRevokeOAuthResponses, ConnectionsRevokeOAuthErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsRevokeOAuthResponses, ConnectionsRevokeOAuthErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/revoke-oauth',
+  url: '/connections/{connectionId}/order-subscription',
   ...options
 });
 
 /**
- * Import one page of customers using the saved configuration.
+ * Read where this Connection's paid order subscription stands.
  */
-export const connectionsRunCustomerImport = <ThrowOnError extends boolean = false>(options: Options<ConnectionsRunCustomerImportData, ThrowOnError>): RequestResult<ConnectionsRunCustomerImportResponses, ConnectionsRunCustomerImportErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsRunCustomerImportResponses, ConnectionsRunCustomerImportErrors, ThrowOnError>({
+export const connectionsGetOrderSubscription = <ThrowOnError extends boolean = false>(options: Options<ConnectionsGetOrderSubscriptionData, ThrowOnError>): RequestResult<ConnectionsGetOrderSubscriptionResponses, ConnectionsGetOrderSubscriptionErrors, ThrowOnError> => (options.client ?? client).get<ConnectionsGetOrderSubscriptionResponses, ConnectionsGetOrderSubscriptionErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/run-customer-import',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
+  url: '/connections/{connectionId}/order-subscription',
+  ...options
+});
+
+/**
+ * Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing.
+ */
+export const connectionsPutOrderSubscription = <ThrowOnError extends boolean = false>(options: Options<ConnectionsPutOrderSubscriptionData, ThrowOnError>): RequestResult<ConnectionsPutOrderSubscriptionResponses, ConnectionsPutOrderSubscriptionErrors, ThrowOnError> => (options.client ?? client).put<ConnectionsPutOrderSubscriptionResponses, ConnectionsPutOrderSubscriptionErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/connections/{connectionId}/order-subscription',
+  ...options
+});
+
+/**
+ * Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
+ */
+export const connectionsPause = <ThrowOnError extends boolean = false>(options: Options<ConnectionsPauseData, ThrowOnError>): RequestResult<ConnectionsPauseResponses, ConnectionsPauseErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsPauseResponses, ConnectionsPauseErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/connections/{connectionId}/pause',
+  ...options
+});
+
+/**
+ * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+ */
+export const connectionsResume = <ThrowOnError extends boolean = false>(options: Options<ConnectionsResumeData, ThrowOnError>): RequestResult<ConnectionsResumeResponses, ConnectionsResumeErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsResumeResponses, ConnectionsResumeErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/connections/{connectionId}/resume',
+  ...options
 });
 
 /**
@@ -642,46 +569,7 @@ export const connectionsRunCustomerImport = <ThrowOnError extends boolean = fals
  */
 export const connectionsSenderOptions = <ThrowOnError extends boolean = false>(options: Options<ConnectionsSenderOptionsData, ThrowOnError>): RequestResult<ConnectionsSenderOptionsResponses, ConnectionsSenderOptionsErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsSenderOptionsResponses, ConnectionsSenderOptionsErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/sender-options',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Save the import mode and the fields selected for manual import.
- */
-export const connectionsSetCustomerImport = <ThrowOnError extends boolean = false>(options: Options<ConnectionsSetCustomerImportData, ThrowOnError>): RequestResult<ConnectionsSetCustomerImportResponses, ConnectionsSetCustomerImportErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsSetCustomerImportResponses, ConnectionsSetCustomerImportErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/set-customer-import',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Register or release this Connection's live paid order subscription.
- */
-export const connectionsSetOrderSubscription = <ThrowOnError extends boolean = false>(options: Options<ConnectionsSetOrderSubscriptionData, ThrowOnError>): RequestResult<ConnectionsSetOrderSubscriptionResponses, ConnectionsSetOrderSubscriptionErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsSetOrderSubscriptionResponses, ConnectionsSetOrderSubscriptionErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/set-order-subscription',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
- * Pause or resume all attached uses.
- */
-export const connectionsSetPause = <ThrowOnError extends boolean = false>(options: Options<ConnectionsSetPauseData, ThrowOnError>): RequestResult<ConnectionsSetPauseResponses, ConnectionsSetPauseErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsSetPauseResponses, ConnectionsSetPauseErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/connections/{id}/set-pause',
+  url: '/connections/{connectionId}/sender-options',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -728,34 +616,33 @@ export const contactsBatchUpsert = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that
- * never had a contact) or by `visitorId` (an anonymous visitor and its events), exactly one of
- * the three, named in the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id
- * apply. Requires the contacts:erase scope.
+ * Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Requires the contacts:erase scope.
  */
-export const contactErasuresCreate = <ThrowOnError extends boolean = false>(options: Options<ContactErasuresCreateData, ThrowOnError>): RequestResult<ContactErasuresCreateResponses, ContactErasuresCreateErrors, ThrowOnError> => (options.client ?? client).post<ContactErasuresCreateResponses, ContactErasuresCreateErrors, ThrowOnError>({
+export const contactsDelete = <ThrowOnError extends boolean = false>(options: Options<ContactsDeleteData, ThrowOnError>): RequestResult<ContactsDeleteResponses, ContactsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<ContactsDeleteResponses, ContactsDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/contacts/erasures',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
+  url: '/contacts/{contactId}',
+  ...options
 });
 
 /**
- * Export everything held about one contact as a streamed JSON download: the
- * contact, its custom fields, tags, visitors, all events, its opt-outs
- * (unsubscribes, suppressions, confirmations) and delivery metadata. Rendered
- * message bodies are not included. The body names the contact by exactly one of
- * `id` or `email`: no address is ever put in a URL (ADR 0222).
+ * Get a resource by ID. The answer's `ETag` is its Revision
  */
-export const contactExportsCreate = <ThrowOnError extends boolean = false>(options: Options<ContactExportsCreateData, ThrowOnError>): RequestResult<ContactExportsCreateResponses, ContactExportsCreateErrors, ThrowOnError> => (options.client ?? client).post<ContactExportsCreateResponses, ContactExportsCreateErrors, ThrowOnError>({
+export const contactsGet = <ThrowOnError extends boolean = false>(options: Options<ContactsGetData, ThrowOnError>): RequestResult<ContactsGetResponses, ContactsGetErrors, ThrowOnError> => (options.client ?? client).get<ContactsGetResponses, ContactsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/contacts/exports',
+  url: '/contacts/{contactId}',
+  ...options
+});
+
+/**
+ * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+ * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+ */
+export const contactsUpdate = <ThrowOnError extends boolean = false>(options: Options<ContactsUpdateData, ThrowOnError>): RequestResult<ContactsUpdateResponses, ContactsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<ContactsUpdateResponses, ContactsUpdateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/contacts/{contactId}',
   ...options,
   headers: {
-    'Content-Type': 'application/json',
+    'Content-Type': 'application/merge-patch+json',
     ...options.headers
   }
 });
@@ -764,7 +651,7 @@ export const contactExportsCreate = <ThrowOnError extends boolean = false>(optio
  * Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is
  * sent by a job through the Workspace's confirmation email, whose link records a Confirmation with
  * provenance `double_opt_in` when the person presses Confirm. An address that already holds a
- * Confirmation gets no mail and the answer is `confirmed` (200). 409 `confirmation_email_required`
+ * Confirmation gets no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome `sent` when the email is on its way. 409 `confirmation_email_required`
  * while the Workspace has no confirmation email set up; 409 when the address opted out of
  * everything or is suppressed, naming which: soliciting a person who left is itself a violation,
  * and only the person returns, through a form or the Preference page. 400 when the contact has no
@@ -794,6 +681,19 @@ export const confirmationRequestsCreate = <ThrowOnError extends boolean = false>
 export const contactConsentsGet = <ThrowOnError extends boolean = false>(options: Options<ContactConsentsGetData, ThrowOnError>): RequestResult<ContactConsentsGetResponses, ContactConsentsGetErrors, ThrowOnError> => (options.client ?? client).get<ContactConsentsGetResponses, ContactConsentsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
   url: '/contacts/{contactId}/consent',
+  ...options
+});
+
+/**
+ * Export everything held about one contact as a streamed JSON download: the
+ * contact, its custom fields, tags, visitors, all events, its opt-outs
+ * (unsubscribes, suppressions, confirmations) and delivery metadata. Rendered
+ * message bodies are not included. The download is `application/json`, a
+ * `ContactExportDocument`.
+ */
+export const contactDataExportsCreate = <ThrowOnError extends boolean = false>(options: Options<ContactDataExportsCreateData, ThrowOnError>): RequestResult<ContactDataExportsCreateResponses, ContactDataExportsCreateErrors, ThrowOnError> => (options.client ?? client).post<ContactDataExportsCreateResponses, ContactDataExportsCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/contacts/{contactId}/data-exports',
   ...options
 });
 
@@ -842,38 +742,6 @@ export const telegramStartLinksIssue = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Requires the contacts:erase scope.
- */
-export const contactsDelete = <ThrowOnError extends boolean = false>(options: Options<ContactsDeleteData, ThrowOnError>): RequestResult<ContactsDeleteResponses, ContactsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<ContactsDeleteResponses, ContactsDeleteErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/contacts/{id}',
-  ...options
-});
-
-/**
- * Get a resource by ID. The answer's `ETag` is its Revision
- */
-export const contactsGet = <ThrowOnError extends boolean = false>(options: Options<ContactsGetData, ThrowOnError>): RequestResult<ContactsGetResponses, ContactsGetErrors, ThrowOnError> => (options.client ?? client).get<ContactsGetResponses, ContactsGetErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/contacts/{id}',
-  ...options
-});
-
-/**
- * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
- * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
- */
-export const contactsUpdate = <ThrowOnError extends boolean = false>(options: Options<ContactsUpdateData, ThrowOnError>): RequestResult<ContactsUpdateResponses, ContactsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<ContactsUpdateResponses, ContactsUpdateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/contacts/{id}',
-  ...options,
-  headers: {
-    'Content-Type': 'application/merge-patch+json',
-    ...options.headers
-  }
-});
-
-/**
  * List the workspace's custom field definitions, newest first, a page at a time
  */
 export const customFieldsList = <ThrowOnError extends boolean = false>(options?: Options<CustomFieldsListData, ThrowOnError>): RequestResult<CustomFieldsListResponses, CustomFieldsListErrors, ThrowOnError> => (options?.client ?? client).get<CustomFieldsListResponses, CustomFieldsListErrors, ThrowOnError>({
@@ -887,7 +755,7 @@ export const customFieldsList = <ThrowOnError extends boolean = false>(options?:
  */
 export const customFieldsGet = <ThrowOnError extends boolean = false>(options: Options<CustomFieldsGetData, ThrowOnError>): RequestResult<CustomFieldsGetResponses, CustomFieldsGetErrors, ThrowOnError> => (options.client ?? client).get<CustomFieldsGetResponses, CustomFieldsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/custom-fields/{id}',
+  url: '/custom-fields/{customFieldId}',
   ...options
 });
 
@@ -896,7 +764,7 @@ export const customFieldsGet = <ThrowOnError extends boolean = false>(options: O
  */
 export const customFieldsUpdate = <ThrowOnError extends boolean = false>(options: Options<CustomFieldsUpdateData, ThrowOnError>): RequestResult<CustomFieldsUpdateResponses, CustomFieldsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<CustomFieldsUpdateResponses, CustomFieldsUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/custom-fields/{id}',
+  url: '/custom-fields/{customFieldId}',
   ...options,
   headers: {
     'Content-Type': 'application/merge-patch+json',
@@ -909,7 +777,7 @@ export const customFieldsUpdate = <ThrowOnError extends boolean = false>(options
  */
 export const customFieldsUnreadCount = <ThrowOnError extends boolean = false>(options: Options<CustomFieldsUnreadCountData, ThrowOnError>): RequestResult<CustomFieldsUnreadCountResponses, CustomFieldsUnreadCountErrors, ThrowOnError> => (options.client ?? client).get<CustomFieldsUnreadCountResponses, CustomFieldsUnreadCountErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/custom-fields/{id}/unread-count',
+  url: '/custom-fields/{customFieldId}/unread-count',
   ...options
 });
 
@@ -920,9 +788,75 @@ export const customFieldsUnreadCount = <ThrowOnError extends boolean = false>(op
  * one suppressed before the person signed up, and it answers the rows the send path reads. It
  * only reads and takes no `Idempotency-Key`.
  */
-export const destinationsLookup = <ThrowOnError extends boolean = false>(options: Options<DestinationsLookupData, ThrowOnError>): RequestResult<DestinationsLookupResponses, DestinationsLookupErrors, ThrowOnError> => (options.client ?? client).post<DestinationsLookupResponses, DestinationsLookupErrors, ThrowOnError>({
+export const destinationLookupsCreate = <ThrowOnError extends boolean = false>(options: Options<DestinationLookupsCreateData, ThrowOnError>): RequestResult<DestinationLookupsCreateResponses, DestinationLookupsCreateErrors, ThrowOnError> => (options.client ?? client).post<DestinationLookupsCreateResponses, DestinationLookupsCreateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/destinations/lookup',
+  url: '/destination-lookups',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Create a draft email broadcast
+ */
+export const emailBroadcastsCreate = <ThrowOnError extends boolean = false>(options: Options<EmailBroadcastsCreateData, ThrowOnError>): RequestResult<EmailBroadcastsCreateResponses, EmailBroadcastsCreateErrors, ThrowOnError> => (options.client ?? client).post<EmailBroadcastsCreateResponses, EmailBroadcastsCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/email-broadcasts',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Read an email broadcast with its content. The answer's `ETag` is its Revision
+ */
+export const emailBroadcastsGet = <ThrowOnError extends boolean = false>(options: Options<EmailBroadcastsGetData, ThrowOnError>): RequestResult<EmailBroadcastsGetResponses, EmailBroadcastsGetErrors, ThrowOnError> => (options.client ?? client).get<EmailBroadcastsGetResponses, EmailBroadcastsGetErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/email-broadcasts/{broadcastId}',
+  ...options
+});
+
+/**
+ * Update a draft email broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
+ */
+export const emailBroadcastsUpdate = <ThrowOnError extends boolean = false>(options: Options<EmailBroadcastsUpdateData, ThrowOnError>): RequestResult<EmailBroadcastsUpdateResponses, EmailBroadcastsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<EmailBroadcastsUpdateResponses, EmailBroadcastsUpdateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/email-broadcasts/{broadcastId}',
+  ...options,
+  headers: {
+    'Content-Type': 'application/merge-patch+json',
+    ...options.headers
+  }
+});
+
+/**
+ * Send a rendered preview of an email broadcast with sample merge data to the address given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. It is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that made it and whether a Test inbox captured it. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address is refused with 400 (ADR 0132).
+ */
+export const emailBroadcastsTestSend = <ThrowOnError extends boolean = false>(options: Options<EmailBroadcastsTestSendData, ThrowOnError>): RequestResult<EmailBroadcastsTestSendResponses, EmailBroadcastsTestSendErrors, ThrowOnError> => (options.client ?? client).post<EmailBroadcastsTestSendResponses, EmailBroadcastsTestSendErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/email-broadcasts/{broadcastId}/test-send',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Lint a message before a person sees it: the same lint that runs when a message is saved
+ * and when a send is planned, plus warnings about a missing image description, low contrast,
+ * text hidden from the reader or invisible characters, a link or image at a name reserved for
+ * examples (such as example.com) or not on `https`, a link through a URL shortener, a message of
+ * images with no text of its own, and a no-reply `fromEmail`. Nothing is saved. The message's
+ * text is untrusted data in the result.
+ */
+export const emailLintLint = <ThrowOnError extends boolean = false>(options: Options<EmailLintLintData, ThrowOnError>): RequestResult<EmailLintLintResponses, EmailLintLintErrors, ThrowOnError> => (options.client ?? client).post<EmailLintLintResponses, EmailLintLintErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/email-lint-reports',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -932,7 +866,7 @@ export const destinationsLookup = <ThrowOnError extends boolean = false>(options
 
 /**
  * Send a transactional email and answer `202` with the Message once the send is made, not
- * queued: the answer holds the delivery the provider's answer gave, and `GET /messages/{id}`
+ * queued: the answer holds the delivery the provider's answer gave, and `GET /messages/{messageId}`
  * reads it again as it moves. The referenced Template's current
  * content is rendered with the supplied variables at send time. Respects the workspace
  * Suppression list (a suppressed destination answers a Message with status `skipped` and
@@ -959,24 +893,6 @@ export const emailsSend = <ThrowOnError extends boolean = false>(options: Option
 });
 
 /**
- * Lint a message before a person sees it: the same lint that runs when a message is saved
- * and when a send is planned, plus warnings about a missing image description, low contrast,
- * text hidden from the reader or invisible characters, a link or image at a name reserved for
- * examples (such as example.com) or not on `https`, a link through a URL shortener, a message of
- * images with no text of its own, and a no-reply `fromEmail`. Nothing is saved. The message's
- * text is untrusted data in the result.
- */
-export const emailLintLint = <ThrowOnError extends boolean = false>(options: Options<EmailLintLintData, ThrowOnError>): RequestResult<EmailLintLintResponses, EmailLintLintErrors, ThrowOnError> => (options.client ?? client).post<EmailLintLintResponses, EmailLintLintErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/emails/lint',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
-});
-
-/**
  * Read the JSON Schema of an email's document and of its style, with the rules they leave to
  * words and a valid document. They are the schemas the server validates a document and a style
  * by, so a document and a style that follow them and the rules are not refused. Write them as
@@ -989,7 +905,7 @@ export const emailSchemaGet = <ThrowOnError extends boolean = false>(options?: O
 });
 
 /**
- * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+ * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
  */
 export const engagementTrackingList = <ThrowOnError extends boolean = false>(options?: Options<EngagementTrackingListData, ThrowOnError>): RequestResult<EngagementTrackingListResponses, EngagementTrackingListErrors, ThrowOnError> => (options?.client ?? client).get<EngagementTrackingListResponses, EngagementTrackingListErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -998,17 +914,24 @@ export const engagementTrackingList = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Record whether a destination agreed to have its opens and clicks tracked, as an `imported`
- * consent collected outside sphericon (a consent banner, an account setting). A `denied` always
- * applies, and is kept in the immutable `<channel>.engagement_tracking_denied` event; a `granted`
- * is kept in `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing
- * `denied`: only the person can lift a refusal. An observation that occurred before the consent
- * standing changes nothing and is answered as `superseded`; of two of the same moment the
- * refusal wins.
+ * Read an Engagement tracking consent by its id, the one a create answered
  */
-export const engagementTrackingCreate = <ThrowOnError extends boolean = false>(options: Options<EngagementTrackingCreateData, ThrowOnError>): RequestResult<EngagementTrackingCreateResponses, EngagementTrackingCreateErrors, ThrowOnError> => (options.client ?? client).post<EngagementTrackingCreateResponses, EngagementTrackingCreateErrors, ThrowOnError>({
+export const engagementTrackingGet = <ThrowOnError extends boolean = false>(options: Options<EngagementTrackingGetData, ThrowOnError>): RequestResult<EngagementTrackingGetResponses, EngagementTrackingGetErrors, ThrowOnError> => (options.client ?? client).get<EngagementTrackingGetResponses, EngagementTrackingGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/engagement-tracking-consents',
+  url: '/engagement-tracking-consents/{engagementTrackingConsentId}',
+  ...options
+});
+
+/**
+ * Record that a destination agreed to have its opens and clicks tracked, as an `imported`
+ * consent collected outside sphericon (a consent banner, an account setting). It is kept in
+ * `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing
+ * refusal: only the person can lift one. An observation that occurred before the consent
+ * standing changes nothing and is answered as `superseded`.
+ */
+export const engagementTrackingGrantsCreate = <ThrowOnError extends boolean = false>(options: Options<EngagementTrackingGrantsCreateData, ThrowOnError>): RequestResult<EngagementTrackingGrantsCreateResponses, EngagementTrackingGrantsCreateErrors, ThrowOnError> => (options.client ?? client).post<EngagementTrackingGrantsCreateResponses, EngagementTrackingGrantsCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/engagement-tracking-grants',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -1017,11 +940,37 @@ export const engagementTrackingCreate = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * Read an Engagement tracking consent by its id, the one a create answered
+ * Record that a destination refused to have its opens and clicks tracked, as an `imported`
+ * consent collected outside sphericon. A refusal always applies, and is kept in the immutable
+ * `<channel>.engagement_tracking_denied` event. An observation that occurred before the consent
+ * standing changes nothing and is answered as `superseded`; of two of the same moment the
+ * refusal wins.
  */
-export const engagementTrackingGet = <ThrowOnError extends boolean = false>(options: Options<EngagementTrackingGetData, ThrowOnError>): RequestResult<EngagementTrackingGetResponses, EngagementTrackingGetErrors, ThrowOnError> => (options.client ?? client).get<EngagementTrackingGetResponses, EngagementTrackingGetErrors, ThrowOnError>({
+export const engagementTrackingRefusalsCreate = <ThrowOnError extends boolean = false>(options: Options<EngagementTrackingRefusalsCreateData, ThrowOnError>): RequestResult<EngagementTrackingRefusalsCreateResponses, EngagementTrackingRefusalsCreateErrors, ThrowOnError> => (options.client ?? client).post<EngagementTrackingRefusalsCreateResponses, EngagementTrackingRefusalsCreateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/engagement-tracking-consents/{id}',
+  url: '/engagement-tracking-refusals',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Get one Enrollment. Needs the enrollments:read scope.
+ */
+export const enrollmentsGet = <ThrowOnError extends boolean = false>(options: Options<EnrollmentsGetData, ThrowOnError>): RequestResult<EnrollmentsGetResponses, EnrollmentsGetErrors, ThrowOnError> => (options.client ?? client).get<EnrollmentsGetResponses, EnrollmentsGetErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/enrollments/{enrollmentId}',
+  ...options
+});
+
+/**
+ * Read an Enrollment's recorded path. Needs the automations:read scope.
+ */
+export const enrollmentsTimeline = <ThrowOnError extends boolean = false>(options: Options<EnrollmentsTimelineData, ThrowOnError>): RequestResult<EnrollmentsTimelineResponses, EnrollmentsTimelineErrors, ThrowOnError> => (options.client ?? client).get<EnrollmentsTimelineResponses, EnrollmentsTimelineErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/enrollments/{enrollmentId}/timeline',
   ...options
 });
 
@@ -1051,6 +1000,32 @@ export const eventActionsList = <ThrowOnError extends boolean = false>(options?:
 });
 
 /**
+ * Render an HTTP step's body for a Contact and validate it, calling nothing
+ */
+export const automationsPreviewHttpStep = <ThrowOnError extends boolean = false>(options: Options<AutomationsPreviewHttpStepData, ThrowOnError>): RequestResult<AutomationsPreviewHttpStepResponses, AutomationsPreviewHttpStepErrors, ThrowOnError> => (options.client ?? client).post<AutomationsPreviewHttpStepResponses, AutomationsPreviewHttpStepErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/http-step-previews',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
+ */
+export const authInitialTokensCreate = <ThrowOnError extends boolean = false>(options: Options<AuthInitialTokensCreateData, ThrowOnError>): RequestResult<AuthInitialTokensCreateResponses, AuthInitialTokensCreateErrors, ThrowOnError> => (options.client ?? client).post<AuthInitialTokensCreateResponses, AuthInitialTokensCreateErrors, ThrowOnError>({
+  security: [{ name: 'X-Bootstrap-Token', type: 'apiKey' }],
+  url: '/initial-tokens',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
  * List integrations with pagination
  */
 export const integrationsList = <ThrowOnError extends boolean = false>(options?: Options<IntegrationsListData, ThrowOnError>): RequestResult<IntegrationsListResponses, IntegrationsListErrors, ThrowOnError> => (options?.client ?? client).get<IntegrationsListResponses, IntegrationsListErrors, ThrowOnError>({
@@ -1077,7 +1052,7 @@ export const integrationsCreate = <ThrowOnError extends boolean = false>(options
  */
 export const integrationsDelete = <ThrowOnError extends boolean = false>(options: Options<IntegrationsDeleteData, ThrowOnError>): RequestResult<IntegrationsDeleteResponses, IntegrationsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<IntegrationsDeleteResponses, IntegrationsDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/integrations/{id}',
+  url: '/integrations/{integrationId}',
   ...options
 });
 
@@ -1086,7 +1061,7 @@ export const integrationsDelete = <ThrowOnError extends boolean = false>(options
  */
 export const integrationsGet = <ThrowOnError extends boolean = false>(options: Options<IntegrationsGetData, ThrowOnError>): RequestResult<IntegrationsGetResponses, IntegrationsGetErrors, ThrowOnError> => (options.client ?? client).get<IntegrationsGetResponses, IntegrationsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/integrations/{id}',
+  url: '/integrations/{integrationId}',
   ...options
 });
 
@@ -1095,7 +1070,7 @@ export const integrationsGet = <ThrowOnError extends boolean = false>(options: O
  */
 export const integrationsUpdate = <ThrowOnError extends boolean = false>(options: Options<IntegrationsUpdateData, ThrowOnError>): RequestResult<IntegrationsUpdateResponses, IntegrationsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<IntegrationsUpdateResponses, IntegrationsUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/integrations/{id}',
+  url: '/integrations/{integrationId}',
   ...options,
   headers: {
     'Content-Type': 'application/merge-patch+json',
@@ -1108,7 +1083,16 @@ export const integrationsUpdate = <ThrowOnError extends boolean = false>(options
  */
 export const integrationsRegenerateKey = <ThrowOnError extends boolean = false>(options: Options<IntegrationsRegenerateKeyData, ThrowOnError>): RequestResult<IntegrationsRegenerateKeyResponses, IntegrationsRegenerateKeyErrors, ThrowOnError> => (options.client ?? client).post<IntegrationsRegenerateKeyResponses, IntegrationsRegenerateKeyErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/integrations/{id}/regenerate-key',
+  url: '/integrations/{integrationId}/regenerate-key',
+  ...options
+});
+
+/**
+ * Read the API token the call is made with: its name, scopes and when it was last used
+ */
+export const authMeGet = <ThrowOnError extends boolean = false>(options?: Options<AuthMeGetData, ThrowOnError>): RequestResult<AuthMeGetResponses, AuthMeGetErrors, ThrowOnError> => (options?.client ?? client).get<AuthMeGetResponses, AuthMeGetErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/me',
   ...options
 });
 
@@ -1117,7 +1101,16 @@ export const integrationsRegenerateKey = <ThrowOnError extends boolean = false>(
  */
 export const messagesGet = <ThrowOnError extends boolean = false>(options: Options<MessagesGetData, ThrowOnError>): RequestResult<MessagesGetResponses, MessagesGetErrors, ThrowOnError> => (options.client ?? client).get<MessagesGetResponses, MessagesGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/messages/{id}',
+  url: '/messages/{messageId}',
+  ...options
+});
+
+/**
+ * Requeue a store order delivery that exhausted its processing retries.
+ */
+export const connectionsRetryStoreOrderEvent = <ThrowOnError extends boolean = false>(options: Options<ConnectionsRetryStoreOrderEventData, ThrowOnError>): RequestResult<ConnectionsRetryStoreOrderEventResponses, ConnectionsRetryStoreOrderEventErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsRetryStoreOrderEventResponses, ConnectionsRetryStoreOrderEventErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/order-events/{orderEventId}/retry',
   ...options
 });
 
@@ -1135,6 +1128,36 @@ export const messagesGet = <ThrowOnError extends boolean = false>(options: Optio
 export const preferenceLinksCreate = <ThrowOnError extends boolean = false>(options: Options<PreferenceLinksCreateData, ThrowOnError>): RequestResult<PreferenceLinksCreateResponses, PreferenceLinksCreateErrors, ThrowOnError> => (options.client ?? client).post<PreferenceLinksCreateResponses, PreferenceLinksCreateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
   url: '/preference-links',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Export everything held about the contact that holds one email address (a Privacy request), as
+ * `POST /contacts/{contactId}/data-exports` does. The address travels in the body, so that no
+ * personal data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
+ */
+export const privacyDataExportsCreate = <ThrowOnError extends boolean = false>(options: Options<PrivacyDataExportsCreateData, ThrowOnError>): RequestResult<PrivacyDataExportsCreateResponses, PrivacyDataExportsCreateErrors, ThrowOnError> => (options.client ?? client).post<PrivacyDataExportsCreateResponses, PrivacyDataExportsCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/privacy-data-exports',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the
+ * contact that holds it, and it also anonymizes delivery records to an address that never had a
+ * contact. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+ */
+export const privacyErasuresCreate = <ThrowOnError extends boolean = false>(options: Options<PrivacyErasuresCreateData, ThrowOnError>): RequestResult<PrivacyErasuresCreateResponses, PrivacyErasuresCreateErrors, ThrowOnError> => (options.client ?? client).post<PrivacyErasuresCreateResponses, PrivacyErasuresCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/privacy-erasures',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -1178,7 +1201,7 @@ export const rulesCreate = <ThrowOnError extends boolean = false>(options: Optio
  */
 export const rulesDelete = <ThrowOnError extends boolean = false>(options: Options<RulesDeleteData, ThrowOnError>): RequestResult<RulesDeleteResponses, RulesDeleteErrors, ThrowOnError> => (options.client ?? client).delete<RulesDeleteResponses, RulesDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/rules/{id}',
+  url: '/rules/{ruleId}',
   ...options
 });
 
@@ -1187,7 +1210,7 @@ export const rulesDelete = <ThrowOnError extends boolean = false>(options: Optio
  */
 export const rulesGet = <ThrowOnError extends boolean = false>(options: Options<RulesGetData, ThrowOnError>): RequestResult<RulesGetResponses, RulesGetErrors, ThrowOnError> => (options.client ?? client).get<RulesGetResponses, RulesGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/rules/{id}',
+  url: '/rules/{ruleId}',
   ...options
 });
 
@@ -1197,7 +1220,7 @@ export const rulesGet = <ThrowOnError extends boolean = false>(options: Options<
  */
 export const rulesUpdate = <ThrowOnError extends boolean = false>(options: Options<RulesUpdateData, ThrowOnError>): RequestResult<RulesUpdateResponses, RulesUpdateErrors, ThrowOnError> => (options.client ?? client).patch<RulesUpdateResponses, RulesUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/rules/{id}',
+  url: '/rules/{ruleId}',
   ...options,
   headers: {
     'Content-Type': 'application/merge-patch+json',
@@ -1210,16 +1233,16 @@ export const rulesUpdate = <ThrowOnError extends boolean = false>(options: Optio
  */
 export const rulesDeactivate = <ThrowOnError extends boolean = false>(options: Options<RulesDeactivateData, ThrowOnError>): RequestResult<RulesDeactivateResponses, RulesDeactivateErrors, ThrowOnError> => (options.client ?? client).post<RulesDeactivateResponses, RulesDeactivateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/rules/{id}/deactivate',
+  url: '/rules/{ruleId}/deactivate',
   ...options
 });
 
 /**
  * Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope.
  */
-export const rulesDryRun = <ThrowOnError extends boolean = false>(options: Options<RulesDryRunData, ThrowOnError>): RequestResult<RulesDryRunResponses, RulesDryRunErrors, ThrowOnError> => (options.client ?? client).post<RulesDryRunResponses, RulesDryRunErrors, ThrowOnError>({
+export const rulesPreviewFiring = <ThrowOnError extends boolean = false>(options: Options<RulesPreviewFiringData, ThrowOnError>): RequestResult<RulesPreviewFiringResponses, RulesPreviewFiringErrors, ThrowOnError> => (options.client ?? client).post<RulesPreviewFiringResponses, RulesPreviewFiringErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/rules/{id}/dry-run',
+  url: '/rules/{ruleId}/firing-previews',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -1228,11 +1251,20 @@ export const rulesDryRun = <ThrowOnError extends boolean = false>(options: Optio
 });
 
 /**
+ * List a Rule's Firings, newest first. Needs the automations:read scope.
+ */
+export const ruleFiringsList = <ThrowOnError extends boolean = false>(options: Options<RuleFiringsListData, ThrowOnError>): RequestResult<RuleFiringsListResponses, RuleFiringsListErrors, ThrowOnError> => (options.client ?? client).get<RuleFiringsListResponses, RuleFiringsListErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/rules/{ruleId}/firings',
+  ...options
+});
+
+/**
  * Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope.
  */
 export const rulesPublish = <ThrowOnError extends boolean = false>(options: Options<RulesPublishData, ThrowOnError>): RequestResult<RulesPublishResponses, RulesPublishErrors, ThrowOnError> => (options.client ?? client).post<RulesPublishResponses, RulesPublishErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/rules/{id}/publish',
+  url: '/rules/{ruleId}/publish',
   ...options
 });
 
@@ -1241,7 +1273,7 @@ export const rulesPublish = <ThrowOnError extends boolean = false>(options: Opti
  */
 export const rulesRevert = <ThrowOnError extends boolean = false>(options: Options<RulesRevertData, ThrowOnError>): RequestResult<RulesRevertResponses, RulesRevertErrors, ThrowOnError> => (options.client ?? client).post<RulesRevertResponses, RulesRevertErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/rules/{id}/revert',
+  url: '/rules/{ruleId}/revert',
   ...options
 });
 
@@ -1250,16 +1282,7 @@ export const rulesRevert = <ThrowOnError extends boolean = false>(options: Optio
  */
 export const rulesReview = <ThrowOnError extends boolean = false>(options: Options<RulesReviewData, ThrowOnError>): RequestResult<RulesReviewResponses, RulesReviewErrors, ThrowOnError> => (options.client ?? client).get<RulesReviewResponses, RulesReviewErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/rules/{id}/review',
-  ...options
-});
-
-/**
- * List a Rule's Firings, newest first. Needs the automations:read scope.
- */
-export const ruleFiringsList = <ThrowOnError extends boolean = false>(options: Options<RuleFiringsListData, ThrowOnError>): RequestResult<RuleFiringsListResponses, RuleFiringsListErrors, ThrowOnError> => (options.client ?? client).get<RuleFiringsListResponses, RuleFiringsListErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/rules/{ruleId}/firings',
+  url: '/rules/{ruleId}/review',
   ...options
 });
 
@@ -1303,7 +1326,7 @@ export const segmentsPreview = <ThrowOnError extends boolean = false>(options: O
  */
 export const segmentsGet = <ThrowOnError extends boolean = false>(options: Options<SegmentsGetData, ThrowOnError>): RequestResult<SegmentsGetResponses, SegmentsGetErrors, ThrowOnError> => (options.client ?? client).get<SegmentsGetResponses, SegmentsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/segments/{id}',
+  url: '/segments/{segmentId}',
   ...options
 });
 
@@ -1313,7 +1336,7 @@ export const segmentsGet = <ThrowOnError extends boolean = false>(options: Optio
  */
 export const segmentsUpdate = <ThrowOnError extends boolean = false>(options: Options<SegmentsUpdateData, ThrowOnError>): RequestResult<SegmentsUpdateResponses, SegmentsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<SegmentsUpdateResponses, SegmentsUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/segments/{id}',
+  url: '/segments/{segmentId}',
   ...options,
   headers: {
     'Content-Type': 'application/merge-patch+json',
@@ -1326,7 +1349,7 @@ export const segmentsUpdate = <ThrowOnError extends boolean = false>(options: Op
  */
 export const segmentsArchive = <ThrowOnError extends boolean = false>(options: Options<SegmentsArchiveData, ThrowOnError>): RequestResult<SegmentsArchiveResponses, SegmentsArchiveErrors, ThrowOnError> => (options.client ?? client).post<SegmentsArchiveResponses, SegmentsArchiveErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/segments/{id}/archive',
+  url: '/segments/{segmentId}/archive',
   ...options
 });
 
@@ -1335,7 +1358,7 @@ export const segmentsArchive = <ThrowOnError extends boolean = false>(options: O
  */
 export const segmentsUnarchive = <ThrowOnError extends boolean = false>(options: Options<SegmentsUnarchiveData, ThrowOnError>): RequestResult<SegmentsUnarchiveResponses, SegmentsUnarchiveErrors, ThrowOnError> => (options.client ?? client).post<SegmentsUnarchiveResponses, SegmentsUnarchiveErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/segments/{id}/unarchive',
+  url: '/segments/{segmentId}/unarchive',
   ...options
 });
 
@@ -1402,7 +1425,7 @@ export const sendingDomainRatesList = <ThrowOnError extends boolean = false>(opt
  */
 export const sendingDomainsDelete = <ThrowOnError extends boolean = false>(options: Options<SendingDomainsDeleteData, ThrowOnError>): RequestResult<SendingDomainsDeleteResponses, SendingDomainsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<SendingDomainsDeleteResponses, SendingDomainsDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sending-domains/{id}',
+  url: '/sending-domains/{sendingDomainId}',
   ...options
 });
 
@@ -1411,7 +1434,7 @@ export const sendingDomainsDelete = <ThrowOnError extends boolean = false>(optio
  */
 export const sendingDomainsGet = <ThrowOnError extends boolean = false>(options: Options<SendingDomainsGetData, ThrowOnError>): RequestResult<SendingDomainsGetResponses, SendingDomainsGetErrors, ThrowOnError> => (options.client ?? client).get<SendingDomainsGetResponses, SendingDomainsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sending-domains/{id}',
+  url: '/sending-domains/{sendingDomainId}',
   ...options
 });
 
@@ -1420,7 +1443,7 @@ export const sendingDomainsGet = <ThrowOnError extends boolean = false>(options:
  */
 export const sendingDomainsUpdate = <ThrowOnError extends boolean = false>(options: Options<SendingDomainsUpdateData, ThrowOnError>): RequestResult<SendingDomainsUpdateResponses, SendingDomainsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<SendingDomainsUpdateResponses, SendingDomainsUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sending-domains/{id}',
+  url: '/sending-domains/{sendingDomainId}',
   ...options,
   headers: {
     'Content-Type': 'application/merge-patch+json',
@@ -1433,12 +1456,60 @@ export const sendingDomainsUpdate = <ThrowOnError extends boolean = false>(optio
  */
 export const sendingDomainsVerify = <ThrowOnError extends boolean = false>(options: Options<SendingDomainsVerifyData, ThrowOnError>): RequestResult<SendingDomainsVerifyResponses, SendingDomainsVerifyErrors, ThrowOnError> => (options.client ?? client).post<SendingDomainsVerifyResponses, SendingDomainsVerifyErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/sending-domains/{id}/verify',
+  url: '/sending-domains/{sendingDomainId}/verify',
   ...options
 });
 
 /**
- * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+ * Create a draft SMS broadcast
+ */
+export const smsBroadcastsCreate = <ThrowOnError extends boolean = false>(options: Options<SmsBroadcastsCreateData, ThrowOnError>): RequestResult<SmsBroadcastsCreateResponses, SmsBroadcastsCreateErrors, ThrowOnError> => (options.client ?? client).post<SmsBroadcastsCreateResponses, SmsBroadcastsCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/sms-broadcasts',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Read an SMS broadcast with its content. The answer's `ETag` is its Revision
+ */
+export const smsBroadcastsGet = <ThrowOnError extends boolean = false>(options: Options<SmsBroadcastsGetData, ThrowOnError>): RequestResult<SmsBroadcastsGetResponses, SmsBroadcastsGetErrors, ThrowOnError> => (options.client ?? client).get<SmsBroadcastsGetResponses, SmsBroadcastsGetErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/sms-broadcasts/{broadcastId}',
+  ...options
+});
+
+/**
+ * Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
+ */
+export const smsBroadcastsUpdate = <ThrowOnError extends boolean = false>(options: Options<SmsBroadcastsUpdateData, ThrowOnError>): RequestResult<SmsBroadcastsUpdateResponses, SmsBroadcastsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<SmsBroadcastsUpdateResponses, SmsBroadcastsUpdateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/sms-broadcasts/{broadcastId}',
+  ...options,
+  headers: {
+    'Content-Type': 'application/merge-patch+json',
+    ...options.headers
+  }
+});
+
+/**
+ * Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).
+ */
+export const smsBroadcastsTestSend = <ThrowOnError extends boolean = false>(options: Options<SmsBroadcastsTestSendData, ThrowOnError>): RequestResult<SmsBroadcastsTestSendResponses, SmsBroadcastsTestSendErrors, ThrowOnError> => (options.client ?? client).post<SmsBroadcastsTestSendResponses, SmsBroadcastsTestSendErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/sms-broadcasts/{broadcastId}/test-send',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
  */
 export const suppressionsList = <ThrowOnError extends boolean = false>(options?: Options<SuppressionsListData, ThrowOnError>): RequestResult<SuppressionsListResponses, SuppressionsListErrors, ThrowOnError> => (options?.client ?? client).get<SuppressionsListResponses, SuppressionsListErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -1466,7 +1537,7 @@ export const suppressionsCreate = <ThrowOnError extends boolean = false>(options
  */
 export const suppressionsGet = <ThrowOnError extends boolean = false>(options: Options<SuppressionsGetData, ThrowOnError>): RequestResult<SuppressionsGetResponses, SuppressionsGetErrors, ThrowOnError> => (options.client ?? client).get<SuppressionsGetResponses, SuppressionsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/suppressions/{id}',
+  url: '/suppressions/{suppressionId}',
   ...options
 });
 
@@ -1484,8 +1555,43 @@ export const tagsList = <ThrowOnError extends boolean = false>(options?: Options
  */
 export const tagsDelete = <ThrowOnError extends boolean = false>(options: Options<TagsDeleteData, ThrowOnError>): RequestResult<TagsDeleteResponses, TagsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<TagsDeleteResponses, TagsDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/tags/{id}',
+  url: '/tags/{tagId}',
   ...options
+});
+
+/**
+ * Create a draft Telegram broadcast
+ */
+export const telegramBroadcastsCreate = <ThrowOnError extends boolean = false>(options: Options<TelegramBroadcastsCreateData, ThrowOnError>): RequestResult<TelegramBroadcastsCreateResponses, TelegramBroadcastsCreateErrors, ThrowOnError> => (options.client ?? client).post<TelegramBroadcastsCreateResponses, TelegramBroadcastsCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/telegram-broadcasts',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Read a Telegram broadcast with its content. The answer's `ETag` is its Revision
+ */
+export const telegramBroadcastsGet = <ThrowOnError extends boolean = false>(options: Options<TelegramBroadcastsGetData, ThrowOnError>): RequestResult<TelegramBroadcastsGetResponses, TelegramBroadcastsGetErrors, ThrowOnError> => (options.client ?? client).get<TelegramBroadcastsGetResponses, TelegramBroadcastsGetErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/telegram-broadcasts/{broadcastId}',
+  ...options
+});
+
+/**
+ * Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
+ */
+export const telegramBroadcastsUpdate = <ThrowOnError extends boolean = false>(options: Options<TelegramBroadcastsUpdateData, ThrowOnError>): RequestResult<TelegramBroadcastsUpdateResponses, TelegramBroadcastsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<TelegramBroadcastsUpdateResponses, TelegramBroadcastsUpdateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/telegram-broadcasts/{broadcastId}',
+  ...options,
+  headers: {
+    'Content-Type': 'application/merge-patch+json',
+    ...options.headers
+  }
 });
 
 /**
@@ -1515,7 +1621,7 @@ export const templatesCreate = <ThrowOnError extends boolean = false>(options: O
  */
 export const templatesDelete = <ThrowOnError extends boolean = false>(options: Options<TemplatesDeleteData, ThrowOnError>): RequestResult<TemplatesDeleteResponses, TemplatesDeleteErrors, ThrowOnError> => (options.client ?? client).delete<TemplatesDeleteResponses, TemplatesDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/templates/{id}',
+  url: '/templates/{templateId}',
   ...options
 });
 
@@ -1524,7 +1630,7 @@ export const templatesDelete = <ThrowOnError extends boolean = false>(options: O
  */
 export const templatesGet = <ThrowOnError extends boolean = false>(options: Options<TemplatesGetData, ThrowOnError>): RequestResult<TemplatesGetResponses, TemplatesGetErrors, ThrowOnError> => (options.client ?? client).get<TemplatesGetResponses, TemplatesGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/templates/{id}',
+  url: '/templates/{templateId}',
   ...options
 });
 
@@ -1534,12 +1640,52 @@ export const templatesGet = <ThrowOnError extends boolean = false>(options: Opti
  */
 export const templatesUpdate = <ThrowOnError extends boolean = false>(options: Options<TemplatesUpdateData, ThrowOnError>): RequestResult<TemplatesUpdateResponses, TemplatesUpdateErrors, ThrowOnError> => (options.client ?? client).patch<TemplatesUpdateResponses, TemplatesUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/templates/{id}',
+  url: '/templates/{templateId}',
   ...options,
   headers: {
     'Content-Type': 'application/merge-patch+json',
     ...options.headers
   }
+});
+
+/**
+ * List the Workspace's API tokens, newest first, a page at a time
+ */
+export const authTokensList = <ThrowOnError extends boolean = false>(options?: Options<AuthTokensListData, ThrowOnError>): RequestResult<AuthTokensListResponses, AuthTokensListErrors, ThrowOnError> => (options?.client ?? client).get<AuthTokensListResponses, AuthTokensListErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/tokens',
+  ...options
+});
+
+/**
+ * Create an API token for the Workspace; its secret is shown once, in this answer
+ */
+export const authTokensCreate = <ThrowOnError extends boolean = false>(options: Options<AuthTokensCreateData, ThrowOnError>): RequestResult<AuthTokensCreateResponses, AuthTokensCreateErrors, ThrowOnError> => (options.client ?? client).post<AuthTokensCreateResponses, AuthTokensCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/tokens',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Revoke and delete an API token of the Workspace by id
+ */
+export const authTokensDelete = <ThrowOnError extends boolean = false>(options: Options<AuthTokensDeleteData, ThrowOnError>): RequestResult<AuthTokensDeleteResponses, AuthTokensDeleteErrors, ThrowOnError> => (options.client ?? client).delete<AuthTokensDeleteResponses, AuthTokensDeleteErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/tokens/{tokenId}',
+  ...options
+});
+
+/**
+ * Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret
+ */
+export const authTokensGet = <ThrowOnError extends boolean = false>(options: Options<AuthTokensGetData, ThrowOnError>): RequestResult<AuthTokensGetResponses, AuthTokensGetErrors, ThrowOnError> => (options.client ?? client).get<AuthTokensGetResponses, AuthTokensGetErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/tokens/{tokenId}',
+  ...options
 });
 
 /**
@@ -1569,7 +1715,7 @@ export const topicsCreate = <ThrowOnError extends boolean = false>(options: Opti
  */
 export const topicsGet = <ThrowOnError extends boolean = false>(options: Options<TopicsGetData, ThrowOnError>): RequestResult<TopicsGetResponses, TopicsGetErrors, ThrowOnError> => (options.client ?? client).get<TopicsGetResponses, TopicsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/topics/{id}',
+  url: '/topics/{topicId}',
   ...options
 });
 
@@ -1579,7 +1725,7 @@ export const topicsGet = <ThrowOnError extends boolean = false>(options: Options
  */
 export const topicsUpdate = <ThrowOnError extends boolean = false>(options: Options<TopicsUpdateData, ThrowOnError>): RequestResult<TopicsUpdateResponses, TopicsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<TopicsUpdateResponses, TopicsUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/topics/{id}',
+  url: '/topics/{topicId}',
   ...options,
   headers: {
     'Content-Type': 'application/merge-patch+json',
@@ -1592,7 +1738,7 @@ export const topicsUpdate = <ThrowOnError extends boolean = false>(options: Opti
  */
 export const topicsArchive = <ThrowOnError extends boolean = false>(options: Options<TopicsArchiveData, ThrowOnError>): RequestResult<TopicsArchiveResponses, TopicsArchiveErrors, ThrowOnError> => (options.client ?? client).post<TopicsArchiveResponses, TopicsArchiveErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/topics/{id}/archive',
+  url: '/topics/{topicId}/archive',
   ...options
 });
 
@@ -1601,7 +1747,7 @@ export const topicsArchive = <ThrowOnError extends boolean = false>(options: Opt
  */
 export const topicsUnarchive = <ThrowOnError extends boolean = false>(options: Options<TopicsUnarchiveData, ThrowOnError>): RequestResult<TopicsUnarchiveResponses, TopicsUnarchiveErrors, ThrowOnError> => (options.client ?? client).post<TopicsUnarchiveResponses, TopicsUnarchiveErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/topics/{id}/unarchive',
+  url: '/topics/{topicId}/unarchive',
   ...options
 });
 
@@ -1632,7 +1778,7 @@ export const trackingDomainsCreate = <ThrowOnError extends boolean = false>(opti
  */
 export const trackingDomainsRemove = <ThrowOnError extends boolean = false>(options: Options<TrackingDomainsRemoveData, ThrowOnError>): RequestResult<TrackingDomainsRemoveResponses, TrackingDomainsRemoveErrors, ThrowOnError> => (options.client ?? client).delete<TrackingDomainsRemoveResponses, TrackingDomainsRemoveErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/tracking-domains/{id}',
+  url: '/tracking-domains/{trackingDomainId}',
   ...options
 });
 
@@ -1641,7 +1787,7 @@ export const trackingDomainsRemove = <ThrowOnError extends boolean = false>(opti
  */
 export const trackingDomainsGet = <ThrowOnError extends boolean = false>(options: Options<TrackingDomainsGetData, ThrowOnError>): RequestResult<TrackingDomainsGetResponses, TrackingDomainsGetErrors, ThrowOnError> => (options.client ?? client).get<TrackingDomainsGetResponses, TrackingDomainsGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/tracking-domains/{id}',
+  url: '/tracking-domains/{trackingDomainId}',
   ...options
 });
 
@@ -1650,36 +1796,8 @@ export const trackingDomainsGet = <ThrowOnError extends boolean = false>(options
  */
 export const trackingDomainsVerify = <ThrowOnError extends boolean = false>(options: Options<TrackingDomainsVerifyData, ThrowOnError>): RequestResult<TrackingDomainsVerifyResponses, TrackingDomainsVerifyErrors, ThrowOnError> => (options.client ?? client).post<TrackingDomainsVerifyResponses, TrackingDomainsVerifyErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/tracking-domains/{id}/verify',
+  url: '/tracking-domains/{trackingDomainId}/verify',
   ...options
-});
-
-/**
- * List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
- */
-export const unsubscribesList = <ThrowOnError extends boolean = false>(options?: Options<UnsubscribesListData, ThrowOnError>): RequestResult<UnsubscribesListResponses, UnsubscribesListErrors, ThrowOnError> => (options?.client ?? client).get<UnsubscribesListResponses, UnsubscribesListErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/unsubscribes',
-  ...options
-});
-
-/**
- * Record that a destination unsubscribed from a sending source, for an opt-out that reached you
- * by any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,
- * an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`
- * and may be left out. Idempotent. An opt-out recorded by an
- * API token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connection
- * records is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`
- * one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
- */
-export const unsubscribesCreate = <ThrowOnError extends boolean = false>(options: Options<UnsubscribesCreateData, ThrowOnError>): RequestResult<UnsubscribesCreateResponses, UnsubscribesCreateErrors, ThrowOnError> => (options.client ?? client).post<UnsubscribesCreateResponses, UnsubscribesCreateErrors, ThrowOnError>({
-  security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/unsubscribes',
-  ...options,
-  headers: {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
 });
 
 /**
@@ -1694,9 +1812,37 @@ export const unsubscribesCreate = <ThrowOnError extends boolean = false>(options
  * Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
  * consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
  */
-export const unsubscribesLift = <ThrowOnError extends boolean = false>(options: Options<UnsubscribesLiftData, ThrowOnError>): RequestResult<UnsubscribesLiftResponses, UnsubscribesLiftErrors, ThrowOnError> => (options.client ?? client).post<UnsubscribesLiftResponses, UnsubscribesLiftErrors, ThrowOnError>({
+export const unsubscribeLiftsCreate = <ThrowOnError extends boolean = false>(options: Options<UnsubscribeLiftsCreateData, ThrowOnError>): RequestResult<UnsubscribeLiftsCreateResponses, UnsubscribeLiftsCreateErrors, ThrowOnError> => (options.client ?? client).post<UnsubscribeLiftsCreateResponses, UnsubscribeLiftsCreateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/unsubscribes/lift',
+  url: '/unsubscribe-lifts',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
+ */
+export const unsubscribesList = <ThrowOnError extends boolean = false>(options?: Options<UnsubscribesListData, ThrowOnError>): RequestResult<UnsubscribesListResponses, UnsubscribesListErrors, ThrowOnError> => (options?.client ?? client).get<UnsubscribesListResponses, UnsubscribesListErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/unsubscribes',
+  ...options
+});
+
+/**
+ * Record that a destination unsubscribed from a sending source, for an opt-out that reached you
+ * by any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,
+ * an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`
+ * and may be left out. Idempotent. An opt-out recorded by an
+ * API token has the `via` `api`, which `POST /unsubscribe-lifts` can lift; one an Agent connection
+ * records is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`
+ * one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
+ */
+export const unsubscribesCreate = <ThrowOnError extends boolean = false>(options: Options<UnsubscribesCreateData, ThrowOnError>): RequestResult<UnsubscribesCreateResponses, UnsubscribesCreateErrors, ThrowOnError> => (options.client ?? client).post<UnsubscribesCreateResponses, UnsubscribesCreateErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/unsubscribes',
   ...options,
   headers: {
     'Content-Type': 'application/json',
@@ -1709,7 +1855,17 @@ export const unsubscribesLift = <ThrowOnError extends boolean = false>(options: 
  */
 export const unsubscribesGet = <ThrowOnError extends boolean = false>(options: Options<UnsubscribesGetData, ThrowOnError>): RequestResult<UnsubscribesGetResponses, UnsubscribesGetErrors, ThrowOnError> => (options.client ?? client).get<UnsubscribesGetResponses, UnsubscribesGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/unsubscribes/{id}',
+  url: '/unsubscribes/{unsubscribeId}',
+  ...options
+});
+
+/**
+ * Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a
+ * customer data platform gave it. It needs no contact. Requires the contacts:erase scope.
+ */
+export const visitorsDelete = <ThrowOnError extends boolean = false>(options: Options<VisitorsDeleteData, ThrowOnError>): RequestResult<VisitorsDeleteResponses, VisitorsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<VisitorsDeleteResponses, VisitorsDeleteErrors, ThrowOnError>({
+  security: [{ scheme: 'bearer', type: 'http' }],
+  url: '/visitors/{visitorId}',
   ...options
 });
 
@@ -1740,7 +1896,7 @@ export const webhooksCreate = <ThrowOnError extends boolean = false>(options: Op
  */
 export const webhooksDelete = <ThrowOnError extends boolean = false>(options: Options<WebhooksDeleteData, ThrowOnError>): RequestResult<WebhooksDeleteResponses, WebhooksDeleteErrors, ThrowOnError> => (options.client ?? client).delete<WebhooksDeleteResponses, WebhooksDeleteErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/webhooks/{id}',
+  url: '/webhooks/{webhookId}',
   ...options
 });
 
@@ -1749,7 +1905,7 @@ export const webhooksDelete = <ThrowOnError extends boolean = false>(options: Op
  */
 export const webhooksGet = <ThrowOnError extends boolean = false>(options: Options<WebhooksGetData, ThrowOnError>): RequestResult<WebhooksGetResponses, WebhooksGetErrors, ThrowOnError> => (options.client ?? client).get<WebhooksGetResponses, WebhooksGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/webhooks/{id}',
+  url: '/webhooks/{webhookId}',
   ...options
 });
 
@@ -1758,7 +1914,7 @@ export const webhooksGet = <ThrowOnError extends boolean = false>(options: Optio
  */
 export const webhooksUpdate = <ThrowOnError extends boolean = false>(options: Options<WebhooksUpdateData, ThrowOnError>): RequestResult<WebhooksUpdateResponses, WebhooksUpdateErrors, ThrowOnError> => (options.client ?? client).patch<WebhooksUpdateResponses, WebhooksUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/webhooks/{id}',
+  url: '/webhooks/{webhookId}',
   ...options,
   headers: {
     'Content-Type': 'application/merge-patch+json',
@@ -1771,7 +1927,7 @@ export const webhooksUpdate = <ThrowOnError extends boolean = false>(options: Op
  */
 export const webhooksRegenerateSecret = <ThrowOnError extends boolean = false>(options: Options<WebhooksRegenerateSecretData, ThrowOnError>): RequestResult<WebhooksRegenerateSecretResponses, WebhooksRegenerateSecretErrors, ThrowOnError> => (options.client ?? client).post<WebhooksRegenerateSecretResponses, WebhooksRegenerateSecretErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/webhooks/{id}/regenerate-secret',
+  url: '/webhooks/{webhookId}/regenerate-secret',
   ...options
 });
 
@@ -1780,7 +1936,7 @@ export const webhooksRegenerateSecret = <ThrowOnError extends boolean = false>(o
  */
 export const webhooksTest = <ThrowOnError extends boolean = false>(options: Options<WebhooksTestData, ThrowOnError>): RequestResult<WebhooksTestResponses, WebhooksTestErrors, ThrowOnError> => (options.client ?? client).post<WebhooksTestResponses, WebhooksTestErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
-  url: '/webhooks/{id}/test',
+  url: '/webhooks/{webhookId}/test',
   ...options,
   headers: {
     'Content-Type': 'application/json',

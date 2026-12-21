@@ -51,7 +51,7 @@ func (h *Handlers) TagsRemove(ctx context.Context, params externalapi.TagsRemove
 // TagsDelete deletes a Tag from the catalogue through the Tag deletion use case, which refuses
 // while a Segment, an Automation, a Rule or an armed Broadcast names it (ADR 0049).
 func (h *Handlers) TagsDelete(ctx context.Context, params externalapi.TagsDeleteParams) error {
-	err := h.TagDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	err := h.TagDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TagId))
 	if err != nil {
 		return err
 	}

@@ -36,7 +36,7 @@ export function useAccountAccess({
 }) {
   const { t } = useTranslation()
   const notify = useNotify()
-  const request = { path: { workspaceId, id: connectionId } }
+  const request = { path: { workspaceId, connectionId } }
   const check = useQuery(
     queryOptions({
       // The generated key names the check, followed by what its answer depends on beyond the

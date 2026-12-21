@@ -67,9 +67,7 @@ func exportedTextClickOf(t *testing.T, env *testhelper.TestEnv, owner string, wo
 	t.Helper()
 	lena := env.SiteActor(t, owner)
 	// test writes: the Contact export is the operation under test: the caller asserts the version and step a text click names
-	res, err := lena.SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](contactID)),
-	})
+	res, err := lena.SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ContactId: testhelper.EID[siteapi.EntityId](contactID)})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 	clicks := lo.Filter(doc.Events, func(e siteapi.ContactExportEvent, _ int) bool { return e.Action == systemevent.MessageClicked })

@@ -15,7 +15,7 @@ namespace Sphericon;
 @parentResource(SiteWorkspaceResource)
 model SitePersonalTokenResource {
   /** Unique identifier */
-  @key
+  @key("personalTokenId")
   id: EntityId;
 
   /** Human-readable label */

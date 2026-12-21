@@ -8,7 +8,6 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Emails\Lint\LintRequestBuilder;
 use Sphericon\Generated\Emails\Schema\SchemaRequestBuilder;
 use Sphericon\Generated\Models\MessageResource;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -19,13 +18,6 @@ use Sphericon\Generated\Models\SendTransactionalEmailInput;
 */
 class EmailsRequestBuilder extends BaseRequestBuilder 
 {
-    /**
-     * The lint property
-    */
-    public function lint(): LintRequestBuilder {
-        return new LintRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
     /**
      * The schema property
     */
@@ -48,7 +40,7 @@ class EmailsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Send a transactional email and answer `202` with the Message once the send is made, notqueued: the answer holds the delivery the provider's answer gave, and `GET /messages/{id}`reads it again as it moves. The referenced Template's currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key answers with the Messagethe first request made (its recorded answer, or its current state when the answer was lostafter the send) and sends no second email, a key whose first request is still in flightreturns `409`, and a key repeated with a different body returns `422`. A request without akey sends each time.A provider that did not take the message answers `503`: nothing was sent and the send is notqueued, so send it again; the key is freed for that retry.
+     * Send a transactional email and answer `202` with the Message once the send is made, notqueued: the answer holds the delivery the provider's answer gave, and `GET /messages/{messageId}`reads it again as it moves. The referenced Template's currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key answers with the Messagethe first request made (its recorded answer, or its current state when the answer was lostafter the send) and sends no second email, a key whose first request is still in flightreturns `409`, and a key repeated with a different body returns `422`. A request without akey sends each time.A provider that did not take the message answers `503`: nothing was sent and the send is notqueued, so send it again; the key is freed for that retry.
      * @param SendTransactionalEmailInput $body Send a single transactional email by rendering a referenced template.
      * @param EmailsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<MessageResource|null>
@@ -63,7 +55,7 @@ class EmailsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Send a transactional email and answer `202` with the Message once the send is made, notqueued: the answer holds the delivery the provider's answer gave, and `GET /messages/{id}`reads it again as it moves. The referenced Template's currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key answers with the Messagethe first request made (its recorded answer, or its current state when the answer was lostafter the send) and sends no second email, a key whose first request is still in flightreturns `409`, and a key repeated with a different body returns `422`. A request without akey sends each time.A provider that did not take the message answers `503`: nothing was sent and the send is notqueued, so send it again; the key is freed for that retry.
+     * Send a transactional email and answer `202` with the Message once the send is made, notqueued: the answer holds the delivery the provider's answer gave, and `GET /messages/{messageId}`reads it again as it moves. The referenced Template's currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key answers with the Messagethe first request made (its recorded answer, or its current state when the answer was lostafter the send) and sends no second email, a key whose first request is still in flightreturns `409`, and a key repeated with a different body returns `422`. A request without akey sends each time.A provider that did not take the message answers `503`: nothing was sent and the send is notqueued, so send it again; the key is freed for that retry.
      * @param SendTransactionalEmailInput $body Send a single transactional email by rendering a referenced template.
      * @param EmailsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

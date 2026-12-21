@@ -33,6 +33,6 @@ func (h *Handlers) SiteSuppressionsCreate(ctx context.Context, req *siteapi.Site
 func (h *Handlers) SiteSuppressionsDelete(ctx context.Context, params siteapi.SiteSuppressionsDeleteParams) error {
 	s := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.SuppressionId)
 	return h.Suppressions.Remove(ctx, s, id)
 }

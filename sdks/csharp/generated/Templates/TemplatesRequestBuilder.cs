@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Templates
     {
         /// <summary>Gets an item from the Sphericon.Generated.templates.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Templates.Item.TemplatesItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Templates.Item.TemplatesItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Templates.Item.WithTemplateItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Templates.Item.WithTemplateItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Templates.Item.TemplatesItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("templateId", position);
+                return new global::Sphericon.Generated.Templates.Item.WithTemplateItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

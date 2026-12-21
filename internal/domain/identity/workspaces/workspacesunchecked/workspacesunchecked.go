@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 // Module is the workspaces module's unchecked operations, which date their moves by the clock it
@@ -53,13 +54,17 @@ type Edit struct {
 	name          string
 	postalAddress patch.Field[postaladdress.Address]
 	clears        bool
+	// timezone is the zone the edit sets; empty keeps the stored one.
+	timezone string
 }
 
-// EditInput is the edit made on Revision (ADR 0119): the Name, and the PostalAddress, which is kept, set or cleared.
+// EditInput is the edit made on Revision (ADR 0119): the Name, the PostalAddress, which is kept,
+// set or cleared, and the Timezone, an IANA zone name that is kept while empty (ADR 0057).
 type EditInput struct {
 	Revision      *int64
 	Name          string
 	PostalAddress patch.Field[postaladdress.Address]
+	Timezone      string
 }
 
 // EditIn opens the edit under the Workspace lock l: in.Name is held to the name rule
@@ -76,6 +81,15 @@ func (m *Module) EditIn(ctx context.Context, l *ent.WorkspaceLocked, in EditInpu
 		return nil, err
 	}
 	e := &Edit{revision: in.Revision, name: name, postalAddress: in.PostalAddress}
+	if in.Timezone != "" {
+		// A zone equal to the stored one is the form's read sent back: it changes nothing.
+		if err := workspaces.CheckZone(in.Timezone); err != nil {
+			return nil, err
+		}
+		if in.Timezone != timezone.Name(stored.Timezone) {
+			e.timezone = in.Timezone
+		}
+	}
 	if a, ok := in.PostalAddress.Get(); ok {
 		if current := workspaces.PostalAddress(stored); current != nil && *current == a {
 			e.postalAddress = patch.Keep[postaladdress.Address]()
@@ -97,12 +111,19 @@ func (m *Module) EditIn(ctx context.Context, l *ent.WorkspaceLocked, in EditInpu
 // empty one over none clears nothing.
 func (e *Edit) ClearsPostalAddress() bool { return e.clears }
 
+// ChangesTimezone reports whether the edit sets a zone other than the stored one, which takes the
+// Permission workspace:timezone beside the one of the edit.
+func (e *Edit) ChangesTimezone() bool { return e.timezone != "" }
+
 // ApplyEdit writes the edit e, opened under the Workspace lock l, through the scope's tenant edit
 // and returns the Workspace as it now reads: workspaces.ErrRevisionChanged when the Workspace has
 // moved past the revision, nothing written for an edit that changes nothing, and a change recorded
 // as a `workspace.update` Audit entry of the scope's actor (ADR 0022).
 func (m *Module) ApplyEdit(ctx context.Context, l *ent.WorkspaceLocked, e *Edit) (*ent.Workspace, error) {
 	upd := l.Scope().EditWorkspaceAt(e.revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetName(e.name)
+	if e.timezone != "" {
+		upd.SetTimezone(e.timezone)
+	}
 	if e.postalAddress.Changes() {
 		address, _ := e.postalAddress.Get()
 		setOrClear(&address.Country, upd.SetPostalCountry, upd.ClearPostalCountry)
@@ -123,16 +144,14 @@ type Deletion struct {
 	workspace *ent.Workspace
 }
 
-// DeletionIn opens a deletion after matching the typed name. Non-key updates such as discard
-// remain compatible with foreign-key checks for Event writes.
-func (*Module) DeletionIn(ctx context.Context, tx *ent.Client, id int64, typedName string) (*Deletion, error) {
+// DeletionIn opens a deletion. The typed name is the console's confirmation, never the server's
+// (ADR 0330). Non-key updates such as discard remain compatible with foreign-key checks for Event
+// writes.
+func (*Module) DeletionIn(ctx context.Context, tx *ent.Client, id int64) (*Deletion, error) {
 	ws, err := tx.Workspace.Query().Where(workspace.ID(id)).
 		ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).Only(ctx)
 	if err != nil {
 		return nil, err
-	}
-	if typedName != ws.Name {
-		return nil, workspaces.ErrNameMismatch
 	}
 	return &Deletion{workspace: ws}, nil
 }

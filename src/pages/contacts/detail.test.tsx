@@ -5,11 +5,12 @@ import { page as browserPage } from 'vitest/browser'
 import {
   handleSiteContactConsentsGet,
   handleSiteContactsDelete,
-  handleSiteContactsExport,
+  handleSiteContactDataExportsCreate,
   handleSiteContactsGet,
-  handleSiteEngagementTrackingCreate,
+  handleSiteEngagementTrackingGrantsCreate,
+  handleSiteEngagementTrackingRefusalsCreate,
   handleSiteEventsList,
-  handleSiteEventsContactTimeline,
+  handleSiteContactTimelinesGet,
   handleSiteIntegrationsList,
   handleSiteSmsConsentsConfirm,
   handleSiteContactOptOutsCreate,
@@ -79,7 +80,7 @@ const ADA: SiteContactResource = {
 beforeEach(() => {
   worker.use(
     holding([]),
-    handleSiteEventsContactTimeline({ body: { days: [], points: [] } }),
+    handleSiteContactTimelinesGet({ body: { days: [], points: [] } }),
     handleSiteTelegramListBindings({ body: [] }),
     handleSiteContactConsentsGet({ body: NO_CONSENT }),
     handleSiteIntegrationsList({ body: [] }),
@@ -121,9 +122,8 @@ test('the timeline shows daily counts even when the selected log page is empty',
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
-    handleSiteEventsContactTimeline(({ request }) => {
+    handleSiteContactTimelinesGet(({ request }) => {
       const query = new URL(request.url).searchParams
-      expect(query.get('contactId')).toBe(testId(9))
       expect(query.get('includeMachine')).toBe('true')
       expect(query.has('page')).toBe(false)
       return HttpResponse.json({
@@ -341,7 +341,7 @@ test('moving to another contact resets the events page to the first', async () =
   ])
   const eventRequests: { contactId: string | null; page: string | null }[] = []
   worker.use(
-    handleSiteContactsGet(({ params }) => HttpResponse.json(contacts.get(params.id))),
+    handleSiteContactsGet(({ params }) => HttpResponse.json(contacts.get(params.contactId))),
     handleSiteEventsList(({ request }) => {
       const { searchParams } = new URL(request.url)
       eventRequests.push({
@@ -435,7 +435,7 @@ test('contacts:erase erases a contact only after confirming the irreversible act
     NO_EVENTS,
     holding(['contacts:erase']),
     handleSiteContactsDelete(({ params }) => {
-      erased.push(params.id)
+      erased.push(params.contactId)
       return new HttpResponse(null, { status: 204 })
     }),
   )
@@ -462,7 +462,7 @@ test('exporting a contact saves the document under the filename the server sugge
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
     holding(['contacts:export']),
-    handleSiteContactsExport(() =>
+    handleSiteContactDataExportsCreate(() =>
       HttpResponse.json(
         { id: testId(9) },
         {
@@ -801,7 +801,7 @@ test('records a refusal of tracking once the address is typed, saying what it de
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
     tracking({}),
-    handleSiteEngagementTrackingCreate(
+    handleSiteEngagementTrackingRefusalsCreate(
       recording(bodies, {
         outcome: 'applied',
         consent: {
@@ -827,7 +827,7 @@ test('records a refusal of tracking once the address is typed, saying what it de
   await confirm.click()
 
   await expect.element(screen.getByText('Refusal of tracking recorded')).toBeInTheDocument()
-  expect(bodies).toEqual([{ channel: 'email', destination: 'ada@example.com', state: 'denied' }])
+  expect(bodies).toEqual([{ channel: 'email', destination: 'ada@example.com' }])
 })
 
 test('a grant the server refuses over a refusal recorded meanwhile says why and reads it', async () => {
@@ -843,7 +843,7 @@ test('a grant the server refuses over a refusal recorded meanwhile says why and 
         ]),
       ),
     ),
-    handleSiteEngagementTrackingCreate(() => {
+    handleSiteEngagementTrackingGrantsCreate(() => {
       standing = { state: 'denied', provenance: 'imported', effective: 'dont_track' }
       return problem(409, {
         title: 'Conflict',

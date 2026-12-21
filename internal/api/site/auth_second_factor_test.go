@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const secondStepPath = "/site/auth/second-factor"
+const secondStepPath = "/site/session/second-factor"
 
 type loginRes struct {
 	Outcome   string `json:"outcome"`

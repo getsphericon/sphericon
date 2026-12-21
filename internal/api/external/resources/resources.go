@@ -546,9 +546,10 @@ type Converter interface {
 	// A page of a Connection's order event history: its cursor is absent on the last page.
 	// goverter:map NextBefore NextBefore | nextBefore
 	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) externalapi.StoreOrderEventHistory
-	// A Confirmation request's status as the contract words it.
-	// goverter:enum:transform value
-	ConfirmationRequestStatusToResource(source confirmationrequests.Status) externalapi.ConfirmationRequestStatus
+	// A Confirmation request's status as the contract words its outcome.
+	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
+	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
+	ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) externalapi.ConfirmationRequestOutcome
 	// goverter:useEmptyOnNil:slice
 	ProviderCatalogListPage(source pagination.Page[providercatalog.Entry]) *externalapi.ProviderCatalogList
 	// goverter:map . Response
@@ -661,7 +662,7 @@ type Converter interface {
 	TelegramBroadcastContentToResource(source *ent.Broadcast) externalapi.TelegramBroadcastContent
 	// The SMS content of an SMS Broadcast, which its resource carries.
 	SmsBroadcastContentToResource(source *ent.Broadcast) externalapi.SmsBroadcastContent
-	// A Broadcast as `/broadcasts/{id}` answers it: its content is its Channel's.
+	// A Broadcast as `/<channel>-broadcasts/{broadcastId}` answers it: its content is its Channel's.
 	// goverter:map . Content
 	// goverter:map . Schedule | nilSchedule
 	EmailBroadcastToResource(source *ent.Broadcast) externalapi.EmailBroadcastResource
@@ -671,19 +672,37 @@ type Converter interface {
 	// goverter:map . Content
 	// goverter:map . Schedule | nilSchedule
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
-	// A Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
+	// An email Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
-	// goverter:map . Response | broadcastResource
-	BroadcastETagged(source *ent.Broadcast) externalapi.BroadcastsGetOKHeaders
+	// goverter:map . Response | emailBroadcastResource
+	EmailBroadcastETagged(source *ent.Broadcast) externalapi.EmailBroadcastsGetOKHeaders
+	// An email Broadcast a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Location | emailBroadcastLocation
+	// goverter:map . Response | emailBroadcastResource
+	EmailBroadcastCreated(source *ent.Broadcast) externalapi.EmailBroadcastResourceHeaders
+	// An SMS Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | smsBroadcastResource
+	SmsBroadcastETagged(source *ent.Broadcast) externalapi.SmsBroadcastsGetOKHeaders
+	// An SMS Broadcast a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Location | smsBroadcastLocation
+	// goverter:map . Response | smsBroadcastResource
+	SmsBroadcastCreated(source *ent.Broadcast) externalapi.SmsBroadcastResourceHeaders
+	// A Telegram Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | telegramBroadcastResource
+	TelegramBroadcastETagged(source *ent.Broadcast) externalapi.TelegramBroadcastsGetOKHeaders
+	// A Telegram Broadcast a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Location | telegramBroadcastLocation
+	// goverter:map . Response | telegramBroadcastResource
+	TelegramBroadcastCreated(source *ent.Broadcast) externalapi.TelegramBroadcastResourceHeaders
 	// A Broadcast summary a write answers: its Revision is the ETag a later write names (ADR 0222).
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response | keepSummary
 	BroadcastSummarized(source *externalapi.BroadcastSummary) externalapi.BroadcastSummaryHeaders
-	// A Broadcast a create answers: where it is read and its Revision as the ETag.
-	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
-	// goverter:map . Location | broadcastLocation
-	// goverter:map . Response | broadcastResource
-	BroadcastCreated(source *ent.Broadcast) externalapi.BroadcastResourceHeaders
 	// An Automation a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | automationResource
@@ -1797,23 +1816,32 @@ func unsubscribeResource(c Converter, u *ent.Unsubscribe) externalapi.Unsubscrib
 	return c.UnsubscribeToResource(u)
 }
 
-// broadcastResource is a Broadcast as its Channel's resource, the shape `channel` chooses.
-func broadcastResource(c Converter, b *ent.Broadcast) externalapi.BroadcastResource {
-	switch b.Channel {
-	case channels.SMS:
-		return externalapi.BroadcastResource{OneOf: externalapi.NewSmsBroadcastResourceBroadcastResourceSum(c.SmsBroadcastToResource(b))}
-	case channels.Telegram:
-		return externalapi.BroadcastResource{OneOf: externalapi.NewTelegramBroadcastResourceBroadcastResourceSum(c.TelegramBroadcastToResource(b))}
-	case channels.Email:
-		// An email Broadcast is the resource below: it is the one every Channel's switch ends on, so
-		// the cases above are the exceptions.
-	}
-	return externalapi.BroadcastResource{OneOf: externalapi.NewEmailBroadcastResourceBroadcastResourceSum(c.EmailBroadcastToResource(b))}
+// emailBroadcastResource, smsBroadcastResource and telegramBroadcastResource are a Broadcast as its
+// Channel's resource, which the wrappers of an answer carry.
+func emailBroadcastResource(c Converter, b *ent.Broadcast) externalapi.EmailBroadcastResource {
+	return c.EmailBroadcastToResource(b)
 }
 
-// broadcastLocation is where the Broadcast is read.
-func broadcastLocation(b *ent.Broadcast) string {
-	return apilinks.BroadcastsGet(convert.ID[string](b.ID)).String()
+func smsBroadcastResource(c Converter, b *ent.Broadcast) externalapi.SmsBroadcastResource {
+	return c.SmsBroadcastToResource(b)
+}
+
+func telegramBroadcastResource(c Converter, b *ent.Broadcast) externalapi.TelegramBroadcastResource {
+	return c.TelegramBroadcastToResource(b)
+}
+
+// emailBroadcastLocation, smsBroadcastLocation and telegramBroadcastLocation are where a Broadcast
+// of the Channel is read.
+func emailBroadcastLocation(b *ent.Broadcast) string {
+	return apilinks.EmailBroadcastsGet(convert.ID[string](b.ID)).String()
+}
+
+func smsBroadcastLocation(b *ent.Broadcast) string {
+	return apilinks.SmsBroadcastsGet(convert.ID[string](b.ID)).String()
+}
+
+func telegramBroadcastLocation(b *ent.Broadcast) string {
+	return apilinks.TelegramBroadcastsGet(convert.ID[string](b.ID)).String()
 }
 
 // emailContentChannel is the Channel email's content names.

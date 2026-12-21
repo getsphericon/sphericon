@@ -780,7 +780,7 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
   const link = backend.getByRole('link', { name: 'Open event sources' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
-    path: `/workspaces/101/settings/data-sources/platforms/segment/${testId(12)}`,
+    path: `/workspaces/101/settings/data-sources/platforms/segment/inputs/${testId(12)}`,
     search: {},
   })
   await expect

@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/topics_item_request_builder"
+require_relative "./item/with_topic_item_request_builder"
 
 module Sphericon
   module Generated
@@ -10,14 +10,14 @@ module Sphericon
       # Builds and executes requests for operations under #topics
       class TopicsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.topics.item collection
-        # @param id Unique identifier
-        # @return a topics_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param topic_id Unique identifier
+        # @return a with_topic_item_request_builder
+        def by_topic_id(topic_id)
+          raise StandardError, "topic_id cannot be null" if topic_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Topics::Item::TopicsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["topicId"] = topic_id
+          Sphericon::Generated::Topics::Item::WithTopicItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new TopicsRequestBuilder and sets the default values.

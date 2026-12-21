@@ -9,7 +9,6 @@ using Microsoft.Kiota.Serialization.Multipart;
 using Microsoft.Kiota.Serialization.Text;
 using Sphericon.Generated.Attention;
 using Sphericon.Generated.AuditEntries;
-using Sphericon.Generated.Auth;
 using Sphericon.Generated.Automations;
 using Sphericon.Generated.BrandKit;
 using Sphericon.Generated.Broadcasts;
@@ -18,23 +17,39 @@ using Sphericon.Generated.Confirmations;
 using Sphericon.Generated.Connections;
 using Sphericon.Generated.Contacts;
 using Sphericon.Generated.CustomFields;
-using Sphericon.Generated.Destinations;
+using Sphericon.Generated.DestinationLookups;
+using Sphericon.Generated.EmailBroadcasts;
+using Sphericon.Generated.EmailLintReports;
 using Sphericon.Generated.Emails;
 using Sphericon.Generated.EngagementTrackingConsents;
+using Sphericon.Generated.EngagementTrackingGrants;
+using Sphericon.Generated.EngagementTrackingRefusals;
+using Sphericon.Generated.Enrollments;
 using Sphericon.Generated.Events;
+using Sphericon.Generated.HttpStepPreviews;
+using Sphericon.Generated.InitialTokens;
 using Sphericon.Generated.Integrations;
+using Sphericon.Generated.Me;
 using Sphericon.Generated.Messages;
+using Sphericon.Generated.OrderEvents;
 using Sphericon.Generated.PreferenceLinks;
+using Sphericon.Generated.PrivacyDataExports;
+using Sphericon.Generated.PrivacyErasures;
 using Sphericon.Generated.ProviderCatalog;
 using Sphericon.Generated.Rules;
 using Sphericon.Generated.Segments;
 using Sphericon.Generated.SendingDomains;
+using Sphericon.Generated.SmsBroadcasts;
 using Sphericon.Generated.Suppressions;
 using Sphericon.Generated.Tags;
+using Sphericon.Generated.TelegramBroadcasts;
 using Sphericon.Generated.Templates;
+using Sphericon.Generated.Tokens;
 using Sphericon.Generated.Topics;
 using Sphericon.Generated.TrackingDomains;
+using Sphericon.Generated.UnsubscribeLifts;
 using Sphericon.Generated.Unsubscribes;
+using Sphericon.Generated.Visitors;
 using Sphericon.Generated.Webhooks;
 using Sphericon.Generated.Workspace;
 using System.Collections.Generic;
@@ -58,11 +73,6 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.AuditEntries.AuditEntriesRequestBuilder AuditEntries
         {
             get => new global::Sphericon.Generated.AuditEntries.AuditEntriesRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The auth property</summary>
-        public global::Sphericon.Generated.Auth.AuthRequestBuilder Auth
-        {
-            get => new global::Sphericon.Generated.Auth.AuthRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The automations property</summary>
         public global::Sphericon.Generated.Automations.AutomationsRequestBuilder Automations
@@ -104,10 +114,20 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.CustomFields.CustomFieldsRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The destinations property</summary>
-        public global::Sphericon.Generated.Destinations.DestinationsRequestBuilder Destinations
+        /// <summary>The destinationLookups property</summary>
+        public global::Sphericon.Generated.DestinationLookups.DestinationLookupsRequestBuilder DestinationLookups
         {
-            get => new global::Sphericon.Generated.Destinations.DestinationsRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.DestinationLookups.DestinationLookupsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The emailBroadcasts property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.EmailBroadcastsRequestBuilder EmailBroadcasts
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.EmailBroadcastsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The emailLintReports property</summary>
+        public global::Sphericon.Generated.EmailLintReports.EmailLintReportsRequestBuilder EmailLintReports
+        {
+            get => new global::Sphericon.Generated.EmailLintReports.EmailLintReportsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The emails property</summary>
         public global::Sphericon.Generated.Emails.EmailsRequestBuilder Emails
@@ -119,25 +139,70 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.EngagementTrackingConsents.EngagementTrackingConsentsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The engagementTrackingGrants property</summary>
+        public global::Sphericon.Generated.EngagementTrackingGrants.EngagementTrackingGrantsRequestBuilder EngagementTrackingGrants
+        {
+            get => new global::Sphericon.Generated.EngagementTrackingGrants.EngagementTrackingGrantsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The engagementTrackingRefusals property</summary>
+        public global::Sphericon.Generated.EngagementTrackingRefusals.EngagementTrackingRefusalsRequestBuilder EngagementTrackingRefusals
+        {
+            get => new global::Sphericon.Generated.EngagementTrackingRefusals.EngagementTrackingRefusalsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The enrollments property</summary>
+        public global::Sphericon.Generated.Enrollments.EnrollmentsRequestBuilder Enrollments
+        {
+            get => new global::Sphericon.Generated.Enrollments.EnrollmentsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The events property</summary>
         public global::Sphericon.Generated.Events.EventsRequestBuilder Events
         {
             get => new global::Sphericon.Generated.Events.EventsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The httpStepPreviews property</summary>
+        public global::Sphericon.Generated.HttpStepPreviews.HttpStepPreviewsRequestBuilder HttpStepPreviews
+        {
+            get => new global::Sphericon.Generated.HttpStepPreviews.HttpStepPreviewsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The initialTokens property</summary>
+        public global::Sphericon.Generated.InitialTokens.InitialTokensRequestBuilder InitialTokens
+        {
+            get => new global::Sphericon.Generated.InitialTokens.InitialTokensRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The integrations property</summary>
         public global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder Integrations
         {
             get => new global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The me property</summary>
+        public global::Sphericon.Generated.Me.MeRequestBuilder Me
+        {
+            get => new global::Sphericon.Generated.Me.MeRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The messages property</summary>
         public global::Sphericon.Generated.Messages.MessagesRequestBuilder Messages
         {
             get => new global::Sphericon.Generated.Messages.MessagesRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The orderEvents property</summary>
+        public global::Sphericon.Generated.OrderEvents.OrderEventsRequestBuilder OrderEvents
+        {
+            get => new global::Sphericon.Generated.OrderEvents.OrderEventsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The preferenceLinks property</summary>
         public global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder PreferenceLinks
         {
             get => new global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The privacyDataExports property</summary>
+        public global::Sphericon.Generated.PrivacyDataExports.PrivacyDataExportsRequestBuilder PrivacyDataExports
+        {
+            get => new global::Sphericon.Generated.PrivacyDataExports.PrivacyDataExportsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The privacyErasures property</summary>
+        public global::Sphericon.Generated.PrivacyErasures.PrivacyErasuresRequestBuilder PrivacyErasures
+        {
+            get => new global::Sphericon.Generated.PrivacyErasures.PrivacyErasuresRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The providerCatalog property</summary>
         public global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder ProviderCatalog
@@ -159,6 +224,11 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.SendingDomains.SendingDomainsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The smsBroadcasts property</summary>
+        public global::Sphericon.Generated.SmsBroadcasts.SmsBroadcastsRequestBuilder SmsBroadcasts
+        {
+            get => new global::Sphericon.Generated.SmsBroadcasts.SmsBroadcastsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The suppressions property</summary>
         public global::Sphericon.Generated.Suppressions.SuppressionsRequestBuilder Suppressions
         {
@@ -169,10 +239,20 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.Tags.TagsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The telegramBroadcasts property</summary>
+        public global::Sphericon.Generated.TelegramBroadcasts.TelegramBroadcastsRequestBuilder TelegramBroadcasts
+        {
+            get => new global::Sphericon.Generated.TelegramBroadcasts.TelegramBroadcastsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The templates property</summary>
         public global::Sphericon.Generated.Templates.TemplatesRequestBuilder Templates
         {
             get => new global::Sphericon.Generated.Templates.TemplatesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The tokens property</summary>
+        public global::Sphericon.Generated.Tokens.TokensRequestBuilder Tokens
+        {
+            get => new global::Sphericon.Generated.Tokens.TokensRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The topics property</summary>
         public global::Sphericon.Generated.Topics.TopicsRequestBuilder Topics
@@ -184,10 +264,20 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.TrackingDomains.TrackingDomainsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The unsubscribeLifts property</summary>
+        public global::Sphericon.Generated.UnsubscribeLifts.UnsubscribeLiftsRequestBuilder UnsubscribeLifts
+        {
+            get => new global::Sphericon.Generated.UnsubscribeLifts.UnsubscribeLiftsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The unsubscribes property</summary>
         public global::Sphericon.Generated.Unsubscribes.UnsubscribesRequestBuilder Unsubscribes
         {
             get => new global::Sphericon.Generated.Unsubscribes.UnsubscribesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The visitors property</summary>
+        public global::Sphericon.Generated.Visitors.VisitorsRequestBuilder Visitors
+        {
+            get => new global::Sphericon.Generated.Visitors.VisitorsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The webhooks property</summary>
         public global::Sphericon.Generated.Webhooks.WebhooksRequestBuilder Webhooks

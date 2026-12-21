@@ -62,7 +62,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 	connection := config.ConnectionId.Or("")
 	require.NotEmpty(t, connection)
 
-	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: created.ID})
+	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, created.Config, read.Config)
 	editable, ok := read.EditableSettings.Get()
@@ -74,7 +74,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
 			genericSender(connection, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "news@example.com"}),
 		)},
-	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: created.ID})
+	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, IntegrationId: created.ID})
 	require.NoError(t, err)
 	updatedConfig, ok := updated.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
@@ -98,7 +98,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 			Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
 				genericSender(connection, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": "+15555550100"}),
 			)},
-		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: created.ID})
+		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, IntegrationId: created.ID})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	})
 
@@ -126,7 +126,7 @@ func TestSiteGenericSenderReadsCallbacksWithAnAdapterOfAMadeUpProvider(t *testin
 	// test writes: the Inbound adapter is set on the account's own sender.
 	created, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: first.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: first.ID})
 
 	require.NoError(t, err)
 	require.False(t, created.Inbound.Null)

@@ -56,17 +56,17 @@ namespace SiteJoinDomains {
    * its record is still published, otherwise the domain moves here. 400 when the record is
    * not found, 409 when a concurrent check changed the domain first. */
   @post
-  @route("/{id}/verify")
+  @route("/{joinDomainId}/verify")
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op verify(@path workspaceId: EntityId, @path id: EntityId):
+  op verify(@path workspaceId: EntityId, @path joinDomainId: EntityId):
     | SiteJoinDomainResource
     | Problem;
 
   /** Remove a Join domain (owner and admin only): only the claim goes, no Membership is touched. */
   @delete
-  @route("/{id}")
+  @route("/{joinDomainId}")
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op remove(@path workspaceId: EntityId, @path id: EntityId):
+  op remove(@path workspaceId: EntityId, @path joinDomainId: EntityId):
     | NoContentResponse
     | Problem;
 }

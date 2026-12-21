@@ -20,7 +20,7 @@ func (h *Handlers) SiteEnrollmentsList(ctx context.Context, params siteapi.SiteE
 
 func (h *Handlers) SiteEnrollmentsGet(ctx context.Context, params siteapi.SiteEnrollmentsGetParams) (*siteapi.EnrollmentResource, error) {
 	ws := workspaceScope(ctx)
-	r, err := h.Automations.Enrollment(ctx, ws, resources.EntityKey(params.AutomationId), resources.EntityKey(params.EnrollmentId))
+	r, err := h.Automations.Enrollment(ctx, ws, resources.EntityKey(params.EnrollmentId))
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +37,7 @@ func (h *Handlers) SiteSkippedEntriesList(ctx context.Context, params siteapi.Si
 }
 
 func (h *Handlers) SiteAutomationPathPreviewsPreview(ctx context.Context, req *siteapi.PathPreviewInput, params siteapi.SiteAutomationPathPreviewsPreviewParams) (*siteapi.PathPreviewResult, error) {
-	result, err := h.Automations.PathPreview(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), resources.PreviewAutomation(inputs, req))
+	result, err := h.Automations.PathPreview(ctx, workspaceScope(ctx), resources.EntityKey(params.AutomationId), resources.PreviewAutomation(inputs, req))
 	if err != nil {
 		return nil, err
 	}

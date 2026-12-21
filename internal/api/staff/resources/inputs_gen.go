@@ -100,7 +100,7 @@ func (c *InputsImpl) SignupItemUpdate(source *staff.StaffSignupItemUpdate) signu
 	}
 	return signupitemsUpdateInput
 }
-func (c *InputsImpl) StaffActivationStart(source *staff.StaffActivationStartInput) staffmembers.ActivationInput {
+func (c *InputsImpl) StaffActivationCreate(source *staff.StaffActivationStartInput) staffmembers.ActivationInput {
 	var staffmembersActivationInput staffmembers.ActivationInput
 	if source != nil {
 		staffmembersActivationInput.Token = (*source).Token

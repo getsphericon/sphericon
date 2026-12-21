@@ -14,7 +14,7 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteEmailBroadcastResource } from '../../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
+import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
 import type { BroadcastAction } from '../BroadcastEditor.tsx'
@@ -43,7 +43,7 @@ export function EmailBroadcastEditPage() {
 function EmailBroadcastEdit() {
   const { workspaceId, broadcastId } = emailEditRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteEmailBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    siteEmailBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
   )
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (
@@ -58,7 +58,7 @@ function EmailBroadcastEdit() {
 function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastResource }) {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = emailEditRoute.useParams()
-  const path = { workspaceId, id: broadcastId }
+  const path = { workspaceId, broadcastId }
 
   // The read Broadcast is the form's values as it is; it is typed as the values its fields edit.
   const values: EmailBroadcastValues = broadcast

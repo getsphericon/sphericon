@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Broadcasts
     {
         /// <summary>Gets an item from the Sphericon.Generated.broadcasts.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Broadcasts.Item.BroadcastsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Broadcasts.Item.BroadcastsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Broadcasts.Item.BroadcastsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("broadcastId", position);
+                return new global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>
@@ -47,7 +47,7 @@ namespace Sphericon.Generated.Broadcasts
         {
         }
         /// <summary>
-        /// List the broadcasts of every Channel, each as its summary
+        /// List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -70,32 +70,7 @@ namespace Sphericon.Generated.Broadcasts
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastList>(requestInfo, global::Sphericon.Generated.Models.BroadcastList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
-        /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastResource"/></returns>
-        /// <param name="body">Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel&apos;s is refused with 400 and a pointer to it.</param>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Sphericon.Generated.Models.BroadcastResource?> PostAsync(global::Sphericon.Generated.Models.CreateBroadcastInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Sphericon.Generated.Models.BroadcastResource> PostAsync(global::Sphericon.Generated.Models.CreateBroadcastInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = ToPostRequestInformation(body, requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastResource>(requestInfo, global::Sphericon.Generated.Models.BroadcastResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// List the broadcasts of every Channel, each as its summary
+        /// List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -114,28 +89,6 @@ namespace Sphericon.Generated.Broadcasts
             return requestInfo;
         }
         /// <summary>
-        /// Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
-        /// </summary>
-        /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel&apos;s is refused with 400 and a pointer to it.</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.CreateBroadcastInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
-        {
-#nullable restore
-#else
-        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.CreateBroadcastInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
-        {
-#endif
-            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = new RequestInformation(Method.POST, UrlTemplate, PathParameters);
-            requestInfo.Configure(requestConfiguration);
-            requestInfo.Headers.TryAdd("Accept", "application/json");
-            requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
-            return requestInfo;
-        }
-        /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder"/></returns>
@@ -145,7 +98,7 @@ namespace Sphericon.Generated.Broadcasts
             return new global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List the broadcasts of every Channel, each as its summary
+        /// List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class BroadcastsRequestBuilderGetQueryParameters 
@@ -187,14 +140,6 @@ namespace Sphericon.Generated.Broadcasts
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class BroadcastsRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder.BroadcastsRequestBuilderGetQueryParameters>
-        {
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class BroadcastsRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

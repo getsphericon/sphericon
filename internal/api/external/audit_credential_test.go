@@ -23,7 +23,7 @@ func renameContact(t *testing.T, env *testhelper.TestEnv, bearer string, contact
 	// test writes: the Contact update through the credential is the operation under test: every caller asserts the audit entry it records with that credential
 	_, err := env.ExternalWithToken(t, bearer).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: entityIDString(contactID), IfMatch: testhelper.ETag(revision)})
+		externalapi.ContactsUpdateParams{ContactId: entityIDString(contactID), IfMatch: testhelper.ETag(revision)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 }

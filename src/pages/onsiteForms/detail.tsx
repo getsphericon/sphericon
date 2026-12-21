@@ -31,7 +31,7 @@ function OnsiteFormDetail() {
   const kind = useResourceKind('onsiteForm')
   const { workspaceId, onsiteFormId } = Route.useParams()
   const { data: form } = useSuspenseQuery(
-    siteOnsiteFormsGetOptions({ path: { workspaceId, id: onsiteFormId } }),
+    siteOnsiteFormsGetOptions({ path: { workspaceId, onsiteFormId } }),
   )
   return (
     <Stack>

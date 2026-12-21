@@ -8,14 +8,14 @@ module Sphericon
     module Integrations
       module Item
         module RegenerateKey
-          # Builds and executes requests for operations under #integrations#{id}#regenerate-key
+          # Builds and executes requests for operations under #integrations#{integrationId}#regenerate-key
           class RegenerateKeyRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new RegenerateKeyRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/integrations/{id}/regenerate-key")
+              super(path_parameters, request_adapter, "{+baseurl}/integrations/{integrationId}/regenerate-key")
             end
 
             # Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.

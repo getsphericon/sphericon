@@ -8,7 +8,7 @@ import {
   handleSiteCustomFieldsList,
   handleSiteEventsActions,
   handleSiteEventsList,
-  handleSiteRulesDryRun,
+  handleSiteRulesPreviewFiring,
   handleSiteRulesGet,
   handleSiteRulesUpdate,
 } from '../../generated/site/msw.gen.ts'
@@ -84,7 +84,7 @@ function serve(rule: SiteRuleResource, events: SiteEventResource[] = []) {
 
 test('a dry run that would not fire says why and lists no actions', async () => {
   serve(STORED, [SIGNED_UP])
-  worker.use(handleSiteRulesDryRun({ body: { outcome: 'not_triggered', actions: [] } }))
+  worker.use(handleSiteRulesPreviewFiring({ body: { outcome: 'not_triggered', actions: [] } }))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await screen.getByRole('button', { name: 'Try on an event' }).click()
@@ -101,7 +101,7 @@ test('a dry run that would not fire says why and lists no actions', async () => 
 
 test('a failed dry run shows the problem', async () => {
   serve(STORED, [SIGNED_UP])
-  worker.use(handleSiteRulesDryRun(() => problem(404, { detail: 'event not found' })))
+  worker.use(handleSiteRulesPreviewFiring(() => problem(404, { detail: 'event not found' })))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await screen.getByRole('button', { name: 'Try on an event' }).click()

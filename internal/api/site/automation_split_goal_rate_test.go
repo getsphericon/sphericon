@@ -104,7 +104,7 @@ func TestTheSplitIsReadPerVersionAndANewVersionStartsAtZero(t *testing.T) {
 	first := w.report(t)
 	// test writes: the Owner publishing the Automation again, its Split unchanged but for the Event that enrolls, is the new version whose figures start again
 	_, err := w.owner.SiteAutomationsUpdate(t.Context(), &siteapi.SiteUpdateAutomationInput{Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("cart_abandoned"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: w.id})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: w.id})
 	require.NoError(t, err)
 	w.publish(t)
 

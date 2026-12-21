@@ -15,12 +15,11 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
-  siteWorkspacesGetConfirmationEmailOptions,
+  siteWorkspacesGetConfirmedOptInOptions,
   siteWorkspacesSetConfirmedOptInMutation,
-  siteWorkspacesUpdateConfirmationEmailMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
-  SiteConfirmationEmailResource,
+  SiteConfirmationEmail,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateConfirmationEmailInput } from '../../../generated/site/zod.gen.ts'
@@ -44,7 +43,8 @@ function ConfirmationEmailForm({
 }) {
   const { t } = useTranslation()
   const path = { workspaceId }
-  const { data: email } = useSuspenseQuery(siteWorkspacesGetConfirmationEmailOptions({ path }))
+  const { data } = useSuspenseQuery(siteWorkspacesGetConfirmedOptInOptions({ path }))
+  const email = data.confirmationEmail
   const values: ConfirmationEmailValues = email
   const form = useAppForm({
     defaultValues: values,
@@ -55,7 +55,7 @@ function ConfirmationEmailForm({
     },
   })
   const mutation = useResourceMutation({
-    mutation: siteWorkspacesUpdateConfirmationEmailMutation(),
+    mutation: siteWorkspacesSetConfirmedOptInMutation(),
     successMessage: t(($) => $.settings.saved),
     errorTitle: t(($) => $.settings.confirmedOptIn.saveErrorTitle),
     form,
@@ -63,7 +63,7 @@ function ConfirmationEmailForm({
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: ConfirmationEmailValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({ path, body: { enabled: data.enabled, confirmationEmail: value } })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -123,7 +123,7 @@ function ConfirmationEmailForm({
 
 // What the confirmation email sends: its sender, its subject and its introduction, a blank one as
 // its default, which is what goes out.
-function ConfirmationEmailLines({ email }: { email: SiteConfirmationEmailResource }) {
+function ConfirmationEmailLines({ email }: { email: SiteConfirmationEmail }) {
   return (
     <Stack gap={0}>
       <Text size="sm">{`${email.fromName || email.defaults.fromName} <${email.fromEmail}>`}</Text>
@@ -144,11 +144,12 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
     successMessage: t(($) => $.settings.confirmedOptIn.saved),
     errorTitle: t(($) => $.settings.confirmedOptIn.errorTitle),
   })
-  const { data: email } = useSuspenseQuery(
-    siteWorkspacesGetConfirmationEmailOptions({ path: { workspaceId: workspace.id } }),
+  const { data } = useSuspenseQuery(
+    siteWorkspacesGetConfirmedOptInOptions({ path: { workspaceId: workspace.id } }),
   )
+  const email = data.confirmationEmail
   const setUp = email.fromEmail !== ''
-  const enabled = workspace.requireConfirmedOptIn
+  const enabled = data.enabled
   const blocked = !enabled && !setUp
   const reasonId = useId()
   const set = (on: boolean, statesConsent?: boolean) =>
@@ -184,7 +185,7 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
             if (!event.currentTarget.checked) {
               // Turning it off can make the Consent statement required (ADR 0268): the same
               // dialog states it, and only when it is needed.
-              if (workspace.consentStatementRequiredWithoutConfirmedOptIn) {
+              if (data.consentStatementRequiredWithoutConfirmedOptIn) {
                 confirm({
                   title: t(($) => $.settings.confirmedOptIn.stateTitle),
                   description: t(($) => $.settings.confirmedOptIn.stateDescription),

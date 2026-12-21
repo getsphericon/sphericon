@@ -23,9 +23,9 @@ func (h *Handlers) SitePasskeysList(ctx context.Context) (*siteapi.SitePasskeyLi
 	return new(mapper.PasskeyListToResource(resources.PasskeyList{Rows: rows, Available: h.Passkeys.Available(), Standing: resources.Standing{PasswordSet: passwordSet, IdentityProofFresh: proofFresh}})), nil
 }
 
-// SitePasskeysBeginRegistration answers the creation options for the browser and sets the
+// SitePasskeysChallengeCreate answers the creation options for the browser and sets the
 // ceremony cookie. It writes nothing.
-func (h *Handlers) SitePasskeysBeginRegistration(ctx context.Context) (*siteapi.SitePasskeyRegistrationBegunHeaders, error) {
+func (h *Handlers) SitePasskeysChallengeCreate(ctx context.Context) (*siteapi.SitePasskeyRegistrationBegunHeaders, error) {
 	u := auth.GetSiteAuth(ctx).User
 	begun, err := h.Passkeys.BeginRegistration(ctx, u)
 	if err != nil {
@@ -36,15 +36,15 @@ func (h *Handlers) SitePasskeysBeginRegistration(ctx context.Context) (*siteapi.
 		return nil, err
 	}
 	return &siteapi.SitePasskeyRegistrationBegunHeaders{
-		SetCookie: h.ceremonyCookie(auth.PasskeyRegistrationPath, begun.Ceremony),
+		SetCookie: h.ceremonyCookie(auth.PasskeyCeremonyPath, begun.Ceremony),
 		Response:  siteapi.SitePasskeyRegistrationBegun{Options: options},
 	}, nil
 }
 
-// SitePasskeysFinishRegistration stores the Passkey once the User proves their identity (the
+// SitePasskeysCreate stores the Passkey once the User proves their identity (the
 // password, or a fresh provider login) and the authenticator's response checks out; the owner
 // is told by mail. Every session of the User goes on.
-func (h *Handlers) SitePasskeysFinishRegistration(ctx context.Context, req *siteapi.SitePasskeyRegistrationInput, params siteapi.SitePasskeysFinishRegistrationParams) (*siteapi.SitePasskey, error) {
+func (h *Handlers) SitePasskeysCreate(ctx context.Context, req *siteapi.SitePasskeyRegistrationInput, params siteapi.SitePasskeysCreateParams) (*siteapi.SitePasskey, error) {
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	response, err := req.Credential.MarshalJSON()
 	if err != nil {
@@ -57,9 +57,9 @@ func (h *Handlers) SitePasskeysFinishRegistration(ctx context.Context, req *site
 	return new(mapper.PasskeyToResource(row)), nil
 }
 
-// SitePasskeysBeginCheck answers the request options of a fresh Passkey check of the session
+// SitePasskeysCheckChallengeCreate answers the request options of a fresh Passkey check of the session
 // User, who holds at least one Passkey, and sets the ceremony cookie.
-func (h *Handlers) SitePasskeysBeginCheck(ctx context.Context) (*siteapi.SitePasskeyCheckBegunHeaders, error) {
+func (h *Handlers) SitePasskeysCheckChallengeCreate(ctx context.Context) (*siteapi.SitePasskeyCheckBegunHeaders, error) {
 	u := auth.GetSiteAuth(ctx).User
 	begun, err := h.Passkeys.BeginCheck(ctx, u)
 	if err != nil {
@@ -70,16 +70,16 @@ func (h *Handlers) SitePasskeysBeginCheck(ctx context.Context) (*siteapi.SitePas
 		return nil, err
 	}
 	return &siteapi.SitePasskeyCheckBegunHeaders{
-		SetCookie: h.ceremonyCookie(auth.PasskeyCheckPath, begun.Ceremony),
+		SetCookie: h.ceremonyCookie(auth.PasskeyCeremonyPath, begun.Ceremony),
 		Response:  siteapi.SitePasskeyCheckBegun{Options: options},
 	}, nil
 }
 
-// SitePasskeysFinishCheck verifies a fresh Passkey check of the session's own User (the
+// SitePasskeysChecksCreate verifies a fresh Passkey check of the session's own User (the
 // passkeys module's Check, whose every refusal is the one 403). The acting session is reissued
 // with the time of the check, which stands in for the password for a few minutes
 // (users.IdentityProof.FreshAt).
-func (h *Handlers) SitePasskeysFinishCheck(ctx context.Context, req *siteapi.SitePasskeyCheckInput, params siteapi.SitePasskeysFinishCheckParams) (*siteapi.SitePasskeysFinishCheckNoContent, error) {
+func (h *Handlers) SitePasskeysChecksCreate(ctx context.Context, req *siteapi.SitePasskeyCheckInput, params siteapi.SitePasskeysChecksCreateParams) (*siteapi.SitePasskeysChecksCreateNoContent, error) {
 	siteAuth := auth.GetSiteAuth(ctx)
 	u := siteAuth.User
 	response, err := req.Credential.MarshalJSON()
@@ -97,7 +97,7 @@ func (h *Handlers) SitePasskeysFinishCheck(ctx context.Context, req *siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SitePasskeysFinishCheckNoContent{SetCookie: cookie.String()}, nil
+	return &siteapi.SitePasskeysChecksCreateNoContent{SetCookie: cookie.String()}, nil
 }
 
 // decodeOptions reads the browser options a ceremony's begin step produced into the
@@ -117,7 +117,7 @@ func (h *Handlers) ceremonyCookie(path, ceremony string) string {
 func (h *Handlers) SitePasskeysRename(ctx context.Context, req *siteapi.SitePasskeyRenameInput, params siteapi.SitePasskeysRenameParams) (*siteapi.SitePasskey, error) {
 	userID := auth.GetSiteAuth(ctx).User.ID
 	in := inputs.PasskeyRename(req)
-	in.ID = resources.EntityKey(params.ID)
+	in.ID = resources.EntityKey(params.PasskeyId)
 	row, err := h.Passkeys.Rename(ctx, userID, in)
 	if err != nil {
 		return nil, err

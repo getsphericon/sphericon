@@ -20,13 +20,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
-type OrderSubscriptionInput struct {
+type orderSubscriptionInput struct {
 	Active bool
 	Origin origin.Origin
 }
 
-// SetOrderSubscription registers or releases the exact callback owned by this Connection.
-func (m *Module) SetOrderSubscription(ctx context.Context, s *ent.Scoped, id int64, input OrderSubscriptionInput) (*ent.Connection, error) {
+// SubscribeOrders registers the exact callback owned by this Connection, at the app's origin.
+func (m *Module) SubscribeOrders(ctx context.Context, s *ent.Scoped, id int64, appOrigin origin.Origin) (*ent.Connection, error) {
+	return m.setOrderSubscription(ctx, s, id, orderSubscriptionInput{Active: true, Origin: appOrigin})
+}
+
+// UnsubscribeOrders releases the exact callback owned by this Connection, at the app's origin.
+func (m *Module) UnsubscribeOrders(ctx context.Context, s *ent.Scoped, id int64, appOrigin origin.Origin) (*ent.Connection, error) {
+	return m.setOrderSubscription(ctx, s, id, orderSubscriptionInput{Origin: appOrigin})
+}
+
+func (m *Module) setOrderSubscription(ctx context.Context, s *ent.Scoped, id int64, input orderSubscriptionInput) (*ent.Connection, error) {
 	pending, complete := ordersubscription.Releasing, ordersubscription.Inactive
 	if input.Active {
 		pending, complete = ordersubscription.Registering, ordersubscription.Active
@@ -115,7 +124,7 @@ func (m *Module) OrderCallbackSetup(ctx context.Context, store *ent.Connection) 
 }
 
 func (m *Module) prepareSubscription(
-	ctx context.Context, s *ent.Scoped, id int64, input OrderSubscriptionInput,
+	ctx context.Context, s *ent.Scoped, id int64, input orderSubscriptionInput,
 	pending, complete ordersubscription.State,
 ) (*ent.Connection, error) {
 	var row *ent.Connection

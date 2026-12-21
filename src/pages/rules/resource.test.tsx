@@ -11,7 +11,7 @@ import {
   handleSiteEventsActions,
   handleSiteEventsList,
   handleSiteMembershipsList,
-  handleSiteRulesDryRun,
+  handleSiteRulesPreviewFiring,
   handleSiteRulesCreate,
   handleSiteRulesGet,
   handleSiteRulesPublish,
@@ -110,7 +110,7 @@ function serveCatalogue() {
 }
 
 function RefetchRule() {
-  const query = useQuery(siteRulesGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
+  const query = useQuery(siteRulesGetOptions({ path: { workspaceId: '101', ruleId: testId(7) } }))
   return (
     <>
       <button
@@ -219,7 +219,7 @@ test('Publish from the editor confirms with the draft review', async () => {
       body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada Lovelace')] },
     }),
     handleSiteRulesPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.ruleId)
       return HttpResponse.json(
         ruleRead({ ...STORED, activityState: 'active', live: STORED.draft, draft: null }),
       )
@@ -296,7 +296,7 @@ test("Publish of a draft whose review is refused shows the refusal under the Act
       problem(400, { errors: { 'actions[0].automationId': ['automation not found'] } }),
     ),
     handleSiteRulesPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.ruleId)
       return HttpResponse.json(ENROLLING)
     }),
   )
@@ -524,7 +524,7 @@ test('trying the rule on a recorded event shows whether it would fire and which 
     handleSiteEventsList({
       body: page([RECORDED_EVENT]),
     }),
-    handleSiteRulesDryRun(
+    handleSiteRulesPreviewFiring(
       recording(bodies, {
         outcome: 'would_fire',
         actions: [{ type: 'apply_tag', summary: 'Apply tag "new"' }],
@@ -554,7 +554,7 @@ test('trying the rule with no event picked says one is needed, and a refusal sho
     handleSiteRulesGet({ body: STORED }),
     handleSiteRulesUpdate(recording(saved, STORED)),
     handleSiteEventsList({ body: page([RECORDED_EVENT]) }),
-    handleSiteRulesDryRun(async ({ request }) => {
+    handleSiteRulesPreviewFiring(async ({ request }) => {
       tried.push(await request.json())
       return answer
     }),
@@ -618,7 +618,7 @@ test('after a revert the editor shows the live version', async () => {
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(stored)),
     handleSiteRulesRevert(({ params }) => {
-      reverted.push(params.id)
+      reverted.push(params.ruleId)
       stored = afterRevert
       return HttpResponse.json(afterRevert)
     }),

@@ -263,7 +263,7 @@ test('publishing an inactive automation calls the API and refreshes the list', a
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.automationId)
       return HttpResponse.json({ ...NURTURE, activityState: 'active' })
     }),
   )
@@ -307,7 +307,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
     handleSiteAutomationsList({ body: page([NURTURE]) }),
     handleSiteTopicsList({ body: page([]) }),
     handleSiteAutomationsReview(({ params }) => {
-      reviewed.push(params.id)
+      reviewed.push(params.automationId)
       return HttpResponse.json({
         publicationDecision: 'publish',
         revision: 1,
@@ -317,7 +317,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
     }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.automationId)
       return HttpResponse.json({ ...NURTURE, activityState: 'active' })
     }),
   )
@@ -477,7 +477,7 @@ test('deactivating an active automation asks first with the active enrollments i
       return HttpResponse.json(page([], 7))
     }),
     handleSiteAutomationsDeactivate(({ params }) => {
-      deactivated.push(params.id)
+      deactivated.push(params.automationId)
       return HttpResponse.json({
         ...WELCOME,
         publicationDecision: 'resume',
@@ -532,7 +532,7 @@ test('the archived filter lists archived automations and restores one', async ()
       )
     }),
     handleSiteAutomationsUnarchive(({ params }) => {
-      restored.push(params.id)
+      restored.push(params.automationId)
       return HttpResponse.json(NURTURE)
     }),
   )
@@ -559,7 +559,7 @@ test('archiving an automation calls archive and refreshes the list', async () =>
       return HttpResponse.json(page([NURTURE]))
     }),
     handleSiteAutomationsArchive(({ params }) => {
-      archived.push(params.id)
+      archived.push(params.automationId)
       return HttpResponse.json({ ...NURTURE, publicationDecision: 'archived', archivedAt: NOW })
     }),
   )

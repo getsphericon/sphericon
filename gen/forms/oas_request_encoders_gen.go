@@ -10,8 +10,22 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
-func encodeFormAudienceReadRequest(
-	req *FormAudienceInput,
+func encodeFormAudienceGrantCreateRequest(
+	req *FormAudienceGrantInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeFormAudienceRefusalCreateRequest(
+	req *FormAudienceRefusalInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -38,7 +52,7 @@ func encodeFormPreviewReadRequest(
 	return nil
 }
 
-func encodeFormSubmitCreateRequest(
+func encodeFormSubmissionCreateRequest(
 	req *FormSubmitInput,
 	r *http.Request,
 ) error {

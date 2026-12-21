@@ -157,7 +157,7 @@ func (a *Agent) CopyStarter(name string) Draft {
 	require.NotEmpty(a.w.t, id, "the starter Template %q is listed", name)
 
 	// Message content reaches an agent wrapped as data (ADR 0132): it writes back the value inside.
-	tpl := a.mustCall("templates_get", map[string]any{"id": id})
+	tpl := a.mustCall("templates_get", map[string]any{"templateId": id})
 	doc, isDoc := a.untrusted(tpl, "doc").([]any)
 	require.True(a.w.t, isDoc, "the starter Template carries its document of Email blocks")
 	copied := a.mustCall("templates_create", map[string]any{
@@ -232,15 +232,14 @@ func codesOf(tb testing.TB, v any) []string {
 // activation.
 func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityId {
 	a.w.t.Helper()
-	out := a.mustCall("broadcasts_create", map[string]any{"body": map[string]any{
-		"channel": "email",
+	out := a.mustCall("email_broadcasts_create", map[string]any{
 		// The audience is chosen later (ADR 0202): the person's activation sets it.
 		"name": "e2e agent draft " + uniq(),
 		"content": map[string]any{
 			"channel": "email", "subject": d.Subject, "style": d.Style, "doc": d.Doc,
 			"fromName": a.w.FromName, "fromEmail": a.w.FromEmail,
 		},
-	}})
+	})
 	require.Equal(a.w.t, "draft", out["sendState"])
 	id, err := strconv.ParseInt(jsonID(out["id"]), 10, 64)
 	require.NoError(a.w.t, err)
@@ -250,7 +249,7 @@ func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityId {
 // TrySchedule tries to schedule the Broadcast and returns why the tool refused, or "" when it ran.
 func (a *Agent) TrySchedule(id externalapi.EntityId) string {
 	a.w.t.Helper()
-	_, failure := a.call("broadcasts_schedule", map[string]any{"id": jsonID(string(id)), "schedule": map[string]any{kindKey: "moment", "at": "2099-01-01T00:00:00Z"}})
+	_, failure := a.call("broadcasts_schedule", map[string]any{"broadcastId": jsonID(string(id)), "schedule": map[string]any{kindKey: "moment", "at": "2099-01-01T00:00:00Z"}})
 	return failure
 }
 

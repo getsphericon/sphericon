@@ -65,7 +65,7 @@ func sendRows(t *testing.T, env *testhelper.TestEnv) keptSends {
 // sentBroadcastReport is the sent Broadcast's report on /api.
 func sentBroadcastReport(t *testing.T, api *externalapi.Client) *externalapi.BroadcastReport {
 	t.Helper()
-	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentID)})
+	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentID)})
 	require.NoError(t, err)
 	return report
 }
@@ -82,7 +82,7 @@ type automationFigures struct {
 
 func onboardingReport(t *testing.T, api *externalapi.Client) automationFigures {
 	t.Helper()
-	r, err := api.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationOnboardingDripID)})
+	r, err := api.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: testhelper.EID[externalapi.EntityId](fixtures.AutomationOnboardingDripID)})
 	require.NoError(t, err)
 	return automationFigures{
 		Channels: r.Channels,

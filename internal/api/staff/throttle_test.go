@@ -27,12 +27,12 @@ func throttledHarness(t *testing.T, ipLimit int) *harness {
 
 func (h *harness) rawPasswordStep(t *testing.T, email, password string) *httptest.ResponseRecorder {
 	t.Helper()
-	return post(t, h.env.Server, "/staff/auth/login", `{"email":"`+email+`","password":"`+password+`"}`)
+	return post(t, h.env.Server, "/staff/session", `{"email":"`+email+`","password":"`+password+`"}`)
 }
 
 func (h *harness) rawSecondStep(t *testing.T, challenge, code string) *httptest.ResponseRecorder {
 	t.Helper()
-	return post(t, h.env.Server, "/staff/auth/second-factor", `{"challenge":"`+challenge+`","code":"`+code+`"}`)
+	return post(t, h.env.Server, "/staff/session/second-factor", `{"challenge":"`+challenge+`","code":"`+code+`"}`)
 }
 
 func (h *harness) failPasswords(t *testing.T, email string, times int) {
@@ -83,7 +83,7 @@ func TestStaffFailuresNeverCountAgainstTheUserOfTheSameAddress(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, attemptkind.StaffLogin, attempt.Kind)
 
-	rec := post(t, h.env.Server, "/site/auth/login",
+	rec := post(t, h.env.Server, "/site/session",
 		`{"email":"`+fixtures.OwnerJohnEmail+`","password":"`+fixtures.OwnerJohnPassword+`"}`)
 	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 }
@@ -114,7 +114,7 @@ func TestWithoutLimitsNothingIsThrottled(t *testing.T) {
 func TestUserFailuresNeverCountAgainstTheStaffMemberOfTheSameAddress(t *testing.T) {
 	h := throttledHarness(t, 0)
 	for range loginFailures {
-		rec := post(t, h.env.Server, "/site/auth/login",
+		rec := post(t, h.env.Server, "/site/session",
 			`{"email":"`+fixtures.OwnerJohnEmail+`","password":"wrong-password"}`)
 		require.Equal(t, http.StatusUnauthorized, rec.Code)
 	}

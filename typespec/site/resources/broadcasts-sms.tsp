@@ -1,11 +1,13 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
 // An SMS Broadcast's own contract (ADR 0210): its resource, create, update and figures, and its
 // Test send. What every Channel shares (Send, Schedule, Cancel, the review, archiving) stays on
-// `/broadcasts/{id}`.
+// `/broadcasts/{broadcastId}`.
 
 /**
  * The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its
@@ -32,6 +34,9 @@ model SiteSmsBroadcastFigures {
 }
 
 /** An SMS broadcast as its editor and its report read it (ADR 0210) */
+@resource("sms-broadcasts")
+@segment("sms-broadcasts")
+@parentResource(SiteWorkspaceResource)
 model SiteSmsBroadcastResource {
   ...SiteBroadcastStateOf<SiteSmsBroadcastFigures>;
   ...SiteBroadcastFieldsOf<SiteSmsBroadcastContent>;
@@ -64,13 +69,17 @@ model SiteTestSendSmsBroadcastInput {
  * An SMS broadcast's create, read, save and Test send (ADR 0210). A broadcast of another Channel is
  * not found through them (404), as one that does not exist.
  */
-@route("/workspaces/{workspaceId}/broadcasts/sms")
 @tag("Site Broadcasts")
 interface SiteSmsBroadcasts {
   /** Create a draft SMS broadcast, which sends on SMS from then on */
+  @createsResource(SiteSmsBroadcastResource)
   @post
+  @autoRoute
   @requiresPermissions(#[])
-  create(@path workspaceId: EntityId, @body body: SiteCreateSmsBroadcastInput):
+  create(
+    ...ResourceCollectionParameters<SiteSmsBroadcastResource>,
+    @body body: SiteCreateSmsBroadcastInput,
+  ):
     | {
         @statusCode statusCode: 201;
         @body body: SiteSmsBroadcastResource;
@@ -78,20 +87,21 @@ interface SiteSmsBroadcasts {
     | Problem;
 
   /** Read an SMS broadcast, its progress included while it is sending */
+  @readsResource(SiteSmsBroadcastResource)
   @get
-  @route("/{id}")
+  @autoRoute
   @requiresPermissions(#[])
-  get(@path workspaceId: EntityId, @path id: EntityId):
+  get(...ResourceParameters<SiteSmsBroadcastResource>):
     | SiteSmsBroadcastResource
     | Problem;
 
   /** Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
+  @updatesResource(SiteSmsBroadcastResource)
   @put
-  @route("/{id}")
+  @autoRoute
   @requiresPermissions(#[])
   update(
-    @path workspaceId: EntityId,
-    @path id: EntityId,
+    ...ResourceParameters<SiteSmsBroadcastResource>,
     @body body: SiteUpdateSmsBroadcastInput,
   ): SiteSmsBroadcastResource | Problem;
 
@@ -100,12 +110,11 @@ interface SiteSmsBroadcasts {
    * Integration, with sample merge data. It skips Send-eligibility and leaves no message and no
    * figure.
    */
-  @post
-  @route("/{id}/test-send")
+  @action("test-send")
+  @autoRoute
   @requiresPermissions(#[])
   testSend(
-    @path workspaceId: EntityId,
-    @path id: EntityId,
+    ...ResourceParameters<SiteSmsBroadcastResource>,
     @body body: SiteTestSendSmsBroadcastInput,
   ): NoContentResponse | Problem;
 }

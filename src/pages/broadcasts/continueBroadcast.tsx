@@ -32,7 +32,7 @@ export function useContinueBroadcast(workspaceId: string) {
       cancelLabel: t(($) => $.broadcasts.continue.keep),
       onConfirm: () =>
         continueBroadcast.mutate({
-          path: { workspaceId, id: broadcast.id },
+          path: { workspaceId, broadcastId: broadcast.id },
           body: { revision: broadcast.revision },
         }),
     })

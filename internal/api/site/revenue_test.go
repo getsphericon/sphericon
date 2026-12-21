@@ -210,7 +210,7 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	require.NotNil(t, linked.ContactID)
 
 	// test writes: the erasure is the operation under test: the orders are unlinked and the amounts stay
-	err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
+	err := s.api.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: fixtures.ContactAliceEmail}, externalapi.PrivacyErasuresCreateParams{})
 	require.NoError(t, err)
 
 	kept := env.DB.Scoped(fixtures.ShopfrontID).Order().Query().Where(order.OrderID("A-1")).OnlyX(t.Context())
@@ -330,7 +330,7 @@ func TestErasureKeepsTheRevenueOfOrdersStillWaitingForTheirWorker(t *testing.T) 
 	s.send(refund)
 
 	// test writes: the erasure is the operation under test: the orders are unlinked and the amounts stay
-	err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(buyer)}, externalapi.ContactErasuresCreateParams{})
+	err := s.api.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: buyer}, externalapi.PrivacyErasuresCreateParams{})
 	require.NoError(t, err)
 	// A waiting financial job survives erasure. Its identifiers are opaque and its fields
 	// cannot expose the original subject, destination, arbitrary properties or client IDs.

@@ -42,7 +42,7 @@ func TestAMemberSendsAConfirmationRequestFromTheConsole(t *testing.T) {
 	res, err := env.SiteActor(t, fixtures.SqMemberEmail).SiteConfirmationRequestsCreate(t.Context(),
 		siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactSqConfirmerAliceID)})
 	require.NoError(t, err)
-	assert.Equal(t, &siteapi.SiteConfirmationRequestsCreateAccepted{Status: siteapi.ConfirmationRequestStatusAccepted}, res)
+	assert.Equal(t, &siteapi.ConfirmationRequestResult{Outcome: siteapi.ConfirmationRequestOutcomeSent}, res)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 
 	mail := env.CustomerMail.Messages()
@@ -72,13 +72,13 @@ func TestAQueuedConfirmationRenewalDoesNotFollowTheContactToANewAddress(t *testi
 	clock.Advance(8 * 24 * time.Hour)
 	renewed, err := env.SiteAnonymous(t).SitePublicConfirmationsRenew(ctx, siteapi.SitePublicConfirmationsRenewParams{Token: token})
 	require.NoError(t, err)
-	require.Equal(t, siteapi.ConfirmationRequestStatusAccepted, renewed.Status)
+	require.Equal(t, siteapi.ConfirmationRequestOutcomeSent, renewed.Outcome)
 
 	// test writes: the address change after the person's request is the transition under test.
 	body := testhelper.SiteContactEdit(ctx, t, member, fixtures.SqConfirmerID, fixtures.ContactSqConfirmerAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = "changed@example.com"
 	})
-	_, err = member.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: workspaceID, ID: contactID})
+	_, err = member.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: workspaceID, ContactId: contactID})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 	assert.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
@@ -103,7 +103,7 @@ func TestTheRenewalOfAnExpiredLinkReachesAnAddressThatLeftEverything(t *testing.
 
 	renewed, err := anon.SitePublicConfirmationsRenew(ctx, siteapi.SitePublicConfirmationsRenewParams{Token: expired})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.ConfirmationRequestStatusAccepted, renewed.Status)
+	assert.Equal(t, siteapi.ConfirmationRequestOutcomeSent, renewed.Outcome)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 	mail := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(mail)
@@ -146,7 +146,7 @@ func TestTheRenewalSaysNothingAboutTheAddress(t *testing.T) {
 			renewed, err := env.SiteAnonymous(t).SitePublicConfirmationsRenew(t.Context(), siteapi.SitePublicConfirmationsRenewParams{Token: token})
 			require.NoError(t, err)
 			after := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
-			assert.Equal(t, siteapi.ConfirmationRequestStatusAccepted, renewed.Status)
+			assert.Equal(t, siteapi.ConfirmationRequestOutcomeSent, renewed.Outcome)
 			assert.Equal(t, jobRowIDs(before), jobRowIDs(after), "nothing more is queued")
 		})
 	}

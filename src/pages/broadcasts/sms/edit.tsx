@@ -15,7 +15,7 @@ import {
 import type { SiteSmsBroadcastResource } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateSmsBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { Route as smsEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
+import { Route as smsEditRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
 import type { BroadcastAction } from '../BroadcastEditor.tsx'
@@ -43,7 +43,7 @@ export function SmsBroadcastEditPage() {
 function SmsBroadcastEdit() {
   const { workspaceId, broadcastId } = smsEditRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteSmsBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    siteSmsBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
   )
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (
@@ -58,7 +58,7 @@ function SmsBroadcastEdit() {
 function SmsBroadcastEditForm({ broadcast }: { broadcast: SiteSmsBroadcastResource }) {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = smsEditRoute.useParams()
-  const path = { workspaceId, id: broadcastId }
+  const path = { workspaceId, broadcastId }
 
   const values: SmsBroadcastValues = broadcast
   const submits = useSubmitActions<BroadcastAction>()

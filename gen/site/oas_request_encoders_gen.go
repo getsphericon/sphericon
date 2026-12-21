@@ -24,7 +24,7 @@ func encodeSiteAuditSetRetentionRequest(
 	return nil
 }
 
-func encodeSiteAuthConfirmEmailChangeRequest(
+func encodeSiteAuthEmailChangeConfirmationsCreateRequest(
 	req *SiteConfirmEmailChangeInput,
 	r *http.Request,
 ) error {
@@ -38,133 +38,7 @@ func encodeSiteAuthConfirmEmailChangeRequest(
 	return nil
 }
 
-func encodeSiteAuthForgotPasswordRequest(
-	req *SiteForgotPasswordInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAuthLoginRequest(
-	req *SiteLoginInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAuthResendVerificationRequest(
-	req *SiteResendVerificationInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAuthResetPasswordRequest(
-	req *SiteResetPasswordInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAuthSecondFactorRequest(
-	req *SiteLoginSecondFactorInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAuthSignUpRequest(
-	req *SiteSignUpInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAuthSigninNotMeRequest(
-	req *SiteSigninNotMeInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAuthSigninPendingDeclineRequest(
-	req *SiteSigninPendingDeclineInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAuthSigninPendingSubmitRequest(
-	req *SiteSigninPendingSubmitInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAuthUndoEmailChangeRequest(
+func encodeSiteAuthEmailChangeReversalsCreateRequest(
 	req *SiteUndoEmailChangeInput,
 	r *http.Request,
 ) error {
@@ -178,8 +52,148 @@ func encodeSiteAuthUndoEmailChangeRequest(
 	return nil
 }
 
-func encodeSiteAuthVerifyEmailRequest(
+func encodeSiteAuthEmailVerificationsCreateRequest(
 	req *SiteVerifyEmailInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAuthLinkedIdentityRevocationsCreateRequest(
+	req *SiteSigninNotMeInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAuthPasswordResetsCreateRequest(
+	req *SiteForgotPasswordInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAuthPasswordUpdateRequest(
+	req *SiteResetPasswordInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAuthPendingSignUpAcceptRequest(
+	req *SiteSigninPendingSubmitInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAuthPendingSignUpDeclineRequest(
+	req *SiteSigninPendingDeclineInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAuthSessionCreateRequest(
+	req *SiteLoginInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAuthSessionPasskeyCreateRequest(
+	req *SitePasskeyLoginInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAuthSessionSecondFactorCreateRequest(
+	req *SiteLoginSecondFactorInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAuthSignUpsCreateRequest(
+	req *SiteSignUpInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAuthVerificationEmailsCreateRequest(
+	req *SiteResendVerificationInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -206,6 +220,20 @@ func encodeSiteAutomationPathPreviewsPreviewRequest(
 	return nil
 }
 
+func encodeSiteAutomationsCheckUnknownPathRequest(
+	req *BranchUnknownPathInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteAutomationsCreateRequest(
 	req *CreateAutomationInput,
 	r *http.Request,
@@ -220,7 +248,7 @@ func encodeSiteAutomationsCreateRequest(
 	return nil
 }
 
-func encodeSiteAutomationsDryRunHttpStepRequest(
+func encodeSiteAutomationsPreviewHttpStepRequest(
 	req *DryRunHttpStepInput,
 	r *http.Request,
 ) error {
@@ -236,20 +264,6 @@ func encodeSiteAutomationsDryRunHttpStepRequest(
 
 func encodeSiteAutomationsPublishRequest(
 	req *RevisionInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteAutomationsUnknownPathRequest(
-	req *BranchUnknownPathInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -304,20 +318,6 @@ func encodeSiteBroadcastsContinueRequest(
 	return nil
 }
 
-func encodeSiteBroadcastsOutsideWindowRequest(
-	req *SiteBroadcastOutsideWindowInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteBroadcastsScheduleRequest(
 	req *SiteScheduleBroadcastInput,
 	r *http.Request,
@@ -346,20 +346,6 @@ func encodeSiteBroadcastsSendRequest(
 	return nil
 }
 
-func encodeSiteConnectionsCompleteOAuthRequest(
-	req *SiteCompleteConnectionOAuthInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteConnectionsCreateRequest(
 	req *SiteCreateConnectionInput,
 	r *http.Request,
@@ -374,8 +360,36 @@ func encodeSiteConnectionsCreateRequest(
 	return nil
 }
 
-func encodeSiteConnectionsPreviewCustomerImportRequest(
+func encodeSiteConnectionsCreateCustomerImportPreviewRequest(
 	req *CustomerImportPageInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteConnectionsCreateOAuthAttemptRequest(
+	req *SiteStartConnectionOAuthInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteConnectionsCreateOAuthAttemptCompletionRequest(
+	req *SiteCompleteConnectionOAuthInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -430,64 +444,22 @@ func encodeSiteConnectionsSenderOptionsRequest(
 	return nil
 }
 
-func encodeSiteConnectionsSetCustomerImportRequest(
-	req *SetCustomerImportInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteConnectionsSetOrderSubscriptionRequest(
-	req *SetOrderSubscriptionInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteConnectionsSetPauseRequest(
-	req *SetConnectionPauseInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteConnectionsStartOAuthRequest(
-	req *SiteStartConnectionOAuthInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteConnectionsUpdateRequest(
 	req *UpdateConnectionInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteConnectionsUpdateCustomerImportRequest(
+	req *SetCustomerImportInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -664,7 +636,21 @@ func encodeSiteEmailPreviewRenderRequest(
 	return nil
 }
 
-func encodeSiteEngagementTrackingCreateRequest(
+func encodeSiteEngagementTrackingGrantsCreateRequest(
+	req *SiteRecordEngagementTrackingInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteEngagementTrackingRefusalsCreateRequest(
 	req *SiteRecordEngagementTrackingInput,
 	r *http.Request,
 ) error {
@@ -692,20 +678,6 @@ func encodeSiteEventSourcesAddInputRequest(
 	return nil
 }
 
-func encodeSiteEventSourcesRenameInputRequest(
-	req *SiteEventSourceInputName,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteEventSourcesUpdateRequest(
 	req *SiteUpdateEventSourceInput,
 	r *http.Request,
@@ -720,7 +692,7 @@ func encodeSiteEventSourcesUpdateRequest(
 	return nil
 }
 
-func encodeSiteIdentitiesLinkRequest(
+func encodeSiteIdentitiesLinksCreateRequest(
 	req *SiteIdentityLinkInput,
 	r *http.Request,
 ) error {
@@ -926,8 +898,8 @@ func encodeSiteOnsiteFormsUpdateRequest(
 	return nil
 }
 
-func encodeSiteOptionalConsentsSetRequest(
-	req *SiteOptionalConsentChange,
+func encodeSiteOptionalConsentsAcceptRequest(
+	req *SiteOptionalConsentAcceptance,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -940,8 +912,8 @@ func encodeSiteOptionalConsentsSetRequest(
 	return nil
 }
 
-func encodeSitePasskeyLoginFinishRequest(
-	req *SitePasskeyLoginInput,
+func encodeSiteOptionalConsentsWithdrawRequest(
+	req *SiteOptionalConsentWithdrawal,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -954,7 +926,7 @@ func encodeSitePasskeyLoginFinishRequest(
 	return nil
 }
 
-func encodeSitePasskeysFinishCheckRequest(
+func encodeSitePasskeysChecksCreateRequest(
 	req *SitePasskeyCheckInput,
 	r *http.Request,
 ) error {
@@ -968,7 +940,7 @@ func encodeSitePasskeysFinishCheckRequest(
 	return nil
 }
 
-func encodeSitePasskeysFinishRegistrationRequest(
+func encodeSitePasskeysCreateRequest(
 	req *SitePasskeyRegistrationInput,
 	r *http.Request,
 ) error {
@@ -1012,6 +984,48 @@ func encodeSitePasskeysRenameRequest(
 
 func encodeSitePersonalTokensCreateRequest(
 	req *SiteCreatePersonalTokenInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSitePrivacyDataExportsCreateRequest(
+	req *SitePrivacyRequestInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSitePrivacyErasuresCreateRequest(
+	req *SitePrivacyRequestInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSitePrivacyLookupsCreateRequest(
+	req *SitePrivacyLookupInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1080,7 +1094,7 @@ func encodeSiteRulesCreateRequest(
 	return nil
 }
 
-func encodeSiteRulesDryRunRequest(
+func encodeSiteRulesPreviewFiringRequest(
 	req *DryRunRuleInput,
 	r *http.Request,
 ) error {
@@ -1178,7 +1192,7 @@ func encodeSiteSecondFactorStartEnrollmentRequest(
 	return nil
 }
 
-func encodeSiteSegmentErasureOperationsStartRequest(
+func encodeSiteSegmentErasuresStartRequest(
 	req *SiteStartSegmentErasureInput,
 	r *http.Request,
 ) error {
@@ -1262,7 +1276,21 @@ func encodeSiteSendingDomainsUpdateRequest(
 	return nil
 }
 
-func encodeSiteSignupSurveySubmitRequest(
+func encodeSiteSendingWindowForecastsCreateRequest(
+	req *SiteSendingWindowForecastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteSignupSurveyCreateRequest(
 	req *SiteSignupSurveyInput,
 	r *http.Request,
 ) error {
@@ -1528,8 +1556,8 @@ func encodeSiteTrackingDomainsSetRequest(
 	return nil
 }
 
-func encodeSiteUserDeleteUserRequest(
-	req *SiteDeleteUserInput,
+func encodeSiteUserDeletionLinkProofsCreateRequest(
+	req *SiteDeletionLinkProofInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1542,22 +1570,22 @@ func encodeSiteUserDeleteUserRequest(
 	return nil
 }
 
-func encodeSiteUserDeleteUserLinkRequest(
-	req *SiteDeleteUserLinkInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteUserEmailChangeRequest(
+func encodeSiteUserEmailChangesCreateRequest(
 	req *SiteEmailChangeInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteUserPasswordProofsCreateRequest(
+	req *SitePasswordProofInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1640,20 +1668,6 @@ func encodeSiteWorkspacesCreateRequest(
 	return nil
 }
 
-func encodeSiteWorkspacesDeleteRequest(
-	req *SiteDeleteWorkspaceInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteWorkspacesReplaceSendingRulesRequest(
 	req *SiteReplaceSendingRulesInput,
 	r *http.Request,
@@ -1724,20 +1738,6 @@ func encodeSiteWorkspacesSetLinkIdentityRequest(
 	return nil
 }
 
-func encodeSiteWorkspacesSetTimezoneRequest(
-	req *SiteWorkspaceTimezoneInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteWorkspacesSetTrackerConsentRequest(
 	req *SiteSetTrackerConsentInput,
 	r *http.Request,
@@ -1754,20 +1754,6 @@ func encodeSiteWorkspacesSetTrackerConsentRequest(
 
 func encodeSiteWorkspacesUpdateRequest(
 	req *SiteUpdateWorkspaceInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteWorkspacesUpdateConfirmationEmailRequest(
-	req *SiteUpdateConfirmationEmailInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

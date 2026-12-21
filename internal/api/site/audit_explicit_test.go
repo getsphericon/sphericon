@@ -71,7 +71,7 @@ func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
 	assert.JSONEq(t, `{"role":{"to":"admin"}}`, string(diff))
 	assert.NotContains(t, string(diff), created.InviteUrl, "the link is a credential and never logged")
 
-	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Resource.ID})
+	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: created.Resource.ID})
 	require.NoError(t, err)
 
 	revoked := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionInvitationRevoke)
@@ -162,10 +162,10 @@ func TestAuditPasswordResetIsRecorded(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteAnonymous(t)
-	err := c.SiteAuthForgotPassword(ctx, &siteapi.SiteForgotPasswordInput{Email: fixtures.MemberMaryEmail})
+	err := c.SiteAuthPasswordResetsCreate(ctx, &siteapi.SiteForgotPasswordInput{Email: fixtures.MemberMaryEmail})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
-	err = c.SiteAuthResetPassword(ctx, &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "reset-pass-123"})
+	err = c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "reset-pass-123"})
 	require.NoError(t, err)
 
 	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionUserPasswordChange)
@@ -262,7 +262,7 @@ func walkJoinLink(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client) 
 func deactivateReactivateAndDeleteAcmeAdmin(t *testing.T, owner *siteapi.Client) {
 	t.Helper()
 	ctx := t.Context()
-	admin := siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeAdminMembershipID)}
+	admin := siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), MembershipId: idStr(fixtures.AcmeAdminMembershipID)}
 	// test writes: the Deactivation is one of the explicit audit paths the test walks
 	_, err := owner.SiteMembershipsDeactivate(ctx, admin)
 	require.NoError(t, err)
@@ -294,7 +294,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{ // invitation.revoke
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Invitations[0].Resource.ID})
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: created.Invitations[0].Resource.ID})
 	require.NoError(t, err)
 	err = env.SiteAnonymous(t).SitePublicInvitationsAccept(ctx, // invitation.accept
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Ivy"), Password: siteapi.NewOptString("ivy-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
@@ -323,17 +323,17 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	err = env.SiteActor(t, fixtures.ResetOwnerOlgaEmail).SiteMembershipsResetSecondFactor(ctx, // user.second_factor_reset
-		siteapi.SiteMembershipsResetSecondFactorParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.OllivandersID), ID: idStr(fixtures.OllivandersReeseMembershipID)})
+		siteapi.SiteMembershipsResetSecondFactorParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.OllivandersID), MembershipId: idStr(fixtures.OllivandersReeseMembershipID)})
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesCreate(ctx, &siteapi.SiteCreateWorkspaceInput{Name: "Acme Three"}) // workspace.create
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Name: "Acme Two"}, // workspace.update
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	_, err = owner.SiteWorkspacesDelete(ctx, &siteapi.SiteDeleteWorkspaceInput{Name: "Acme Two"}, // workspace.delete
+	_, err = owner.SiteWorkspacesDelete(ctx, // workspace.delete
 		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	_, err = owner.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{ID: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}) // workspace.restore
+	_, err = owner.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}) // workspace.restore
 	require.NoError(t, err)
 	// test writes: the suspension is one of the explicit audit paths the test walks
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse"}) // workspace.suspend
@@ -366,8 +366,8 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("explicit.import@example.org")}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
-	_, err = owner.SiteContactsExport(ctx, siteapi.SiteContactsExportParams{ // contact.export
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID))})
+	_, err = owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{ // contact.export
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID)})
 	require.NoError(t, err)
 
 	server := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
@@ -377,24 +377,23 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 	// test writes: the lift is the operation under test: it is the explicit path that writes the entry
-	_, err = server.UnsubscribesLift(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesLiftParams{}) // unsubscribe.lift
+	_, err = server.UnsubscribeLiftsCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribeLiftsCreateParams{}) // unsubscribe.lift
 	require.NoError(t, err)
 
 	connectionWorkspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	connectionID := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
-	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: connectionWorkspace, ID: connectionID})
+	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
 	require.NoError(t, err) // connection.setup_failed
 	// test writes: pausing a Connection records the changed setting.
-	_, err = owner.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true},
-		siteapi.SiteConnectionsSetPauseParams{WorkspaceId: connectionWorkspace, ID: connectionID})
+	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
 	require.NoError(t, err) // connection.configure
 
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
 		Name:          "Acme Vonage account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-fixture-secret"}),
 	}, siteapi.SiteConnectionsUpdateParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		ID:          testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID),
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID),
 	})
 	require.NoError(t, err)
 
@@ -402,7 +401,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteSystemWebhook(systemevent.ContactCreated)}, // webhook_endpoint.test
-		siteapi.SiteWebhooksTestParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.WebhookCodebasicsID)})
+		siteapi.SiteWebhooksTestParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 
 	b := signedIn(t, env, fake, mary)                         // user.login by a provider
@@ -411,11 +410,11 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	unlinked := b.Delete(t, identitiesPath+"/"+identities.Items[0].ID) // user.identity_unlink
 	require.Equal(t, http.StatusNoContent, unlinked.StatusCode)
 
-	_, err = owner.SiteUserSignOutEverywhere(ctx) // user.sign_out_everywhere
+	_, err = owner.SiteUserSessionsDelete(ctx) // user.sign_out_everywhere
 	require.NoError(t, err)
 
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	_, err = olga.SiteSegmentErasureOperationsStart(ctx, // segment.erasure
+	_, err = olga.SiteSegmentErasuresStart(ctx, // segment.erasure
 		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})

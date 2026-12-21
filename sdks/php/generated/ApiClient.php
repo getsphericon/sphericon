@@ -16,7 +16,6 @@ use Microsoft\Kiota\Serialization\Text\TextParseNodeFactory;
 use Microsoft\Kiota\Serialization\Text\TextSerializationWriterFactory;
 use Sphericon\Generated\Attention\AttentionRequestBuilder;
 use Sphericon\Generated\AuditEntries\AuditEntriesRequestBuilder;
-use Sphericon\Generated\Auth\AuthRequestBuilder;
 use Sphericon\Generated\Automations\AutomationsRequestBuilder;
 use Sphericon\Generated\BrandKit\BrandKitRequestBuilder;
 use Sphericon\Generated\Broadcasts\BroadcastsRequestBuilder;
@@ -25,23 +24,39 @@ use Sphericon\Generated\Confirmations\ConfirmationsRequestBuilder;
 use Sphericon\Generated\Connections\ConnectionsRequestBuilder;
 use Sphericon\Generated\Contacts\ContactsRequestBuilder;
 use Sphericon\Generated\CustomFields\CustomFieldsRequestBuilder;
-use Sphericon\Generated\Destinations\DestinationsRequestBuilder;
+use Sphericon\Generated\DestinationLookups\DestinationLookupsRequestBuilder;
+use Sphericon\Generated\EmailBroadcasts\EmailBroadcastsRequestBuilder;
+use Sphericon\Generated\EmailLintReports\EmailLintReportsRequestBuilder;
 use Sphericon\Generated\Emails\EmailsRequestBuilder;
 use Sphericon\Generated\EngagementTrackingConsents\EngagementTrackingConsentsRequestBuilder;
+use Sphericon\Generated\EngagementTrackingGrants\EngagementTrackingGrantsRequestBuilder;
+use Sphericon\Generated\EngagementTrackingRefusals\EngagementTrackingRefusalsRequestBuilder;
+use Sphericon\Generated\Enrollments\EnrollmentsRequestBuilder;
 use Sphericon\Generated\Events\EventsRequestBuilder;
+use Sphericon\Generated\HttpStepPreviews\HttpStepPreviewsRequestBuilder;
+use Sphericon\Generated\InitialTokens\InitialTokensRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
+use Sphericon\Generated\Me\MeRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
+use Sphericon\Generated\OrderEvents\OrderEventsRequestBuilder;
 use Sphericon\Generated\PreferenceLinks\PreferenceLinksRequestBuilder;
+use Sphericon\Generated\PrivacyDataExports\PrivacyDataExportsRequestBuilder;
+use Sphericon\Generated\PrivacyErasures\PrivacyErasuresRequestBuilder;
 use Sphericon\Generated\ProviderCatalog\ProviderCatalogRequestBuilder;
 use Sphericon\Generated\Rules\RulesRequestBuilder;
 use Sphericon\Generated\Segments\SegmentsRequestBuilder;
 use Sphericon\Generated\SendingDomains\SendingDomainsRequestBuilder;
+use Sphericon\Generated\SmsBroadcasts\SmsBroadcastsRequestBuilder;
 use Sphericon\Generated\Suppressions\SuppressionsRequestBuilder;
 use Sphericon\Generated\Tags\TagsRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\TelegramBroadcastsRequestBuilder;
 use Sphericon\Generated\Templates\TemplatesRequestBuilder;
+use Sphericon\Generated\Tokens\TokensRequestBuilder;
 use Sphericon\Generated\Topics\TopicsRequestBuilder;
 use Sphericon\Generated\TrackingDomains\TrackingDomainsRequestBuilder;
+use Sphericon\Generated\UnsubscribeLifts\UnsubscribeLiftsRequestBuilder;
 use Sphericon\Generated\Unsubscribes\UnsubscribesRequestBuilder;
+use Sphericon\Generated\Visitors\VisitorsRequestBuilder;
 use Sphericon\Generated\Webhooks\WebhooksRequestBuilder;
 use Sphericon\Generated\Workspace\WorkspaceRequestBuilder;
 
@@ -62,13 +77,6 @@ class ApiClient extends BaseRequestBuilder
     */
     public function auditEntries(): AuditEntriesRequestBuilder {
         return new AuditEntriesRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The auth property
-    */
-    public function auth(): AuthRequestBuilder {
-        return new AuthRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -128,10 +136,24 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
-     * The destinations property
+     * The destinationLookups property
     */
-    public function destinations(): DestinationsRequestBuilder {
-        return new DestinationsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function destinationLookups(): DestinationLookupsRequestBuilder {
+        return new DestinationLookupsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The emailBroadcasts property
+    */
+    public function emailBroadcasts(): EmailBroadcastsRequestBuilder {
+        return new EmailBroadcastsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The emailLintReports property
+    */
+    public function emailLintReports(): EmailLintReportsRequestBuilder {
+        return new EmailLintReportsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -149,10 +171,45 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The engagementTrackingGrants property
+    */
+    public function engagementTrackingGrants(): EngagementTrackingGrantsRequestBuilder {
+        return new EngagementTrackingGrantsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The engagementTrackingRefusals property
+    */
+    public function engagementTrackingRefusals(): EngagementTrackingRefusalsRequestBuilder {
+        return new EngagementTrackingRefusalsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The enrollments property
+    */
+    public function enrollments(): EnrollmentsRequestBuilder {
+        return new EnrollmentsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The events property
     */
     public function events(): EventsRequestBuilder {
         return new EventsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The httpStepPreviews property
+    */
+    public function httpStepPreviews(): HttpStepPreviewsRequestBuilder {
+        return new HttpStepPreviewsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The initialTokens property
+    */
+    public function initialTokens(): InitialTokensRequestBuilder {
+        return new InitialTokensRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -163,6 +220,13 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The me property
+    */
+    public function me(): MeRequestBuilder {
+        return new MeRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The messages property
     */
     public function messages(): MessagesRequestBuilder {
@@ -170,10 +234,31 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The orderEvents property
+    */
+    public function orderEvents(): OrderEventsRequestBuilder {
+        return new OrderEventsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The preferenceLinks property
     */
     public function preferenceLinks(): PreferenceLinksRequestBuilder {
         return new PreferenceLinksRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The privacyDataExports property
+    */
+    public function privacyDataExports(): PrivacyDataExportsRequestBuilder {
+        return new PrivacyDataExportsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The privacyErasures property
+    */
+    public function privacyErasures(): PrivacyErasuresRequestBuilder {
+        return new PrivacyErasuresRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -205,6 +290,13 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The smsBroadcasts property
+    */
+    public function smsBroadcasts(): SmsBroadcastsRequestBuilder {
+        return new SmsBroadcastsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The suppressions property
     */
     public function suppressions(): SuppressionsRequestBuilder {
@@ -219,10 +311,24 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The telegramBroadcasts property
+    */
+    public function telegramBroadcasts(): TelegramBroadcastsRequestBuilder {
+        return new TelegramBroadcastsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The templates property
     */
     public function templates(): TemplatesRequestBuilder {
         return new TemplatesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The tokens property
+    */
+    public function tokens(): TokensRequestBuilder {
+        return new TokensRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -240,10 +346,24 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The unsubscribeLifts property
+    */
+    public function unsubscribeLifts(): UnsubscribeLiftsRequestBuilder {
+        return new UnsubscribeLiftsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The unsubscribes property
     */
     public function unsubscribes(): UnsubscribesRequestBuilder {
         return new UnsubscribesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The visitors property
+    */
+    public function visitors(): VisitorsRequestBuilder {
+        return new VisitorsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

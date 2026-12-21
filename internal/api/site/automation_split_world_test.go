@@ -126,7 +126,7 @@ func (w *acmeSplit) publish(t *testing.T) {
 	t.Helper()
 	// test writes: see newAcmeSplitOf
 	_, err := w.owner.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(w.env.AutomationRevision(t.Context(), t, testhelper.Key(w.id)))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: w.id})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: w.id})
 	require.NoError(t, err)
 }
 

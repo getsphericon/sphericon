@@ -190,6 +190,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                      | `x-grant-permissions`      | `common/scopes.tsp`              |
   | `@problemStatuses` on ProblemCode, `@status(<HTTP status>)` and `@generic` on a member                 | `x-statuses`               | `lib/main.tsp`                   |
   | `@allowedWhileWithheld`                                                                                | `x-allowed-while-withheld` | `lib/main.tsp`                   |
+  | `@ofDeletedWorkspace`                                                                                  | `x-of-deleted-workspace`   | `lib/main.tsp`                   |
   | `@rateLimited("login" \| "forgot_password" \| "signup" \| "human")` on an operation                    | `x-rate-limit`             | `lib/main.tsp`                   |
   | `@sunset(#{ deprecated, sunset })` on a `#deprecated` operation                                        | `x-sunset`                 | `lib/main.tsp`                   |
   | `@untrusted`                                                                                           | `x-untrusted`              | `lib/main.tsp`                   |

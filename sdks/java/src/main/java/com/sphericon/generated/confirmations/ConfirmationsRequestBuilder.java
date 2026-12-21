@@ -9,7 +9,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.confirmations.item.ConfirmationsItemRequestBuilder;
+import com.sphericon.generated.confirmations.item.WithConfirmationItemRequestBuilder;
 import com.sphericon.generated.models.ConfirmationList;
 import com.sphericon.generated.models.ConfirmationResource;
 import com.sphericon.generated.models.CreateConfirmationInput;
@@ -25,15 +25,15 @@ import java.util.Objects;
 public class ConfirmationsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.confirmations.item collection
-     * @param id The id of the confirmation
-     * @return a {@link ConfirmationsItemRequestBuilder}
+     * @param confirmationId The id of the confirmation
+     * @return a {@link WithConfirmationItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public ConfirmationsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithConfirmationItemRequestBuilder byConfirmationId(@jakarta.annotation.Nonnull final String confirmationId) {
+        Objects.requireNonNull(confirmationId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new ConfirmationsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("confirmationId", confirmationId);
+        return new WithConfirmationItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link ConfirmationsRequestBuilder} and sets the default values.
@@ -52,7 +52,7 @@ public class ConfirmationsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/confirmations{?cursor,limit}", rawUrl);
     }
     /**
-     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @return a {@link ConfirmationList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -61,7 +61,7 @@ public class ConfirmationsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ConfirmationList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -99,7 +99,7 @@ public class ConfirmationsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ConfirmationResource::createFromDiscriminatorValue);
     }
     /**
-     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -107,7 +107,7 @@ public class ConfirmationsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -153,7 +153,7 @@ public class ConfirmationsRequestBuilder extends BaseRequestBuilder {
         return new ConfirmationsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

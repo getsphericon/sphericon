@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class ReportRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /broadcasts/{id}/report
+    Builds and executes requests for operations under /broadcasts/{broadcastId}/report
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class ReportRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/broadcasts/{id}/report", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/broadcasts/{broadcastId}/report", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastReport]:
         """

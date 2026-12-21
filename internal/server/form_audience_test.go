@@ -19,11 +19,12 @@ import (
 
 func TestFormAudienceWithoutGrantReturnsNoPersonalAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
-	body := strings.NewReader(`{"key":"` + fixtures.AcmeCollectKey + `","visitorId":"100","granted":false,"versions":[]}`)
-	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/audience", body)
+	body := strings.NewReader(`{"key":"` + fixtures.AcmeCollectKey + `","visitorId":"100"}`)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/audience-refusals", body)
 	request.Header.Set("Content-Type", "application/json")
 	response := env.Serve(request)
-	assert.Equal(t, http.StatusForbidden, response.Code)
+	assert.Equal(t, http.StatusOK, response.Code)
+	assert.JSONEq(t, "[]", response.Body.String())
 	assert.Equal(t, "no-store", response.Header().Get("Cache-Control"))
 }
 
@@ -59,9 +60,9 @@ func TestFormAudienceUsesWorkspaceMembershipAfterIdentify(t *testing.T) {
 	const device = "form-audience-identify"
 	eligible := func(key string) []formsapi.EntityId {
 		t.Helper()
-		payload, err := json.Marshal(&formsapi.FormAudienceInput{Key: key, VisitorId: device, Granted: true, Versions: versionIDs})
+		payload, err := json.Marshal(&formsapi.FormAudienceGrantInput{Key: key, VisitorId: device, Versions: versionIDs})
 		require.NoError(t, err)
-		request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/audience", bytes.NewReader(payload))
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/audience-grants", bytes.NewReader(payload))
 		request.Header.Set("Content-Type", "application/json")
 		response := env.Serve(request)
 		require.Equal(t, http.StatusOK, response.Code)

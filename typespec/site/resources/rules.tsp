@@ -232,7 +232,7 @@ model SiteRuleDraftReview {
 @parentResource(SiteWorkspaceResource)
 model SiteRuleResource {
   /** Unique identifier */
-  @key
+  @key("ruleId")
   id: EntityId;
 
   ...SiteRuleFieldsAsIs;
@@ -308,12 +308,14 @@ interface SiteRules
     | Problem;
 
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. */
-  @action("dry-run")
-  @autoRoute
+  @route("/workspaces/{workspaceId}/rules/{ruleId}/firing-previews")
+  @post
   @requiresPermissions(#[])
-  dryRun(...ResourceParameters<SiteRuleResource>, @body body: DryRunRuleInput):
-    | RuleDryRunResource
-    | Problem;
+  previewFiring(
+    @path workspaceId: EntityId,
+    @path ruleId: EntityId,
+    @body body: DryRunRuleInput,
+  ): RuleDryRunResource | Problem;
 
   /** Deactivate a Rule: it stops firing */
   @action("deactivate")

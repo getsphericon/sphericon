@@ -13,9 +13,9 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteUserEmailChangeMutation,
+  siteUserEmailChangesCreateMutation,
   siteUserGetMeOptions,
-  siteUserSignOutEverywhereMutation,
+  siteUserSessionsDeleteMutation,
   siteUserUpdateMeMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
@@ -23,7 +23,7 @@ import { zSiteEmailChangeInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { resolveLocale } from '../../i18n.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { browserTimeZone, TIME_ZONES } from '../../utils/datetime.ts'
 import { regionalFormatOptions } from '../../utils/regionalFormats.ts'
 import { DeleteUserSection } from './DeleteUserForm.tsx'
@@ -170,7 +170,7 @@ function EmailForm({ onClose }: { onClose: () => void }) {
     },
   })
   const changeMutation = useResourceMutation({
-    mutation: siteUserEmailChangeMutation(),
+    mutation: siteUserEmailChangesCreateMutation(),
     successMessage: t(($) => $.profile.changeEmailSuccess),
     errorTitle: t(($) => $.profile.changeEmailErrorTitle),
     form,
@@ -248,7 +248,7 @@ function SessionsSection() {
   const queryClient = useQueryClient()
 
   const signOut = useResourceMutation({
-    mutation: siteUserSignOutEverywhereMutation(),
+    mutation: siteUserSessionsDeleteMutation(),
     // The session ends: nothing of it is refreshed, the cache is cleared below.
     invalidate: false,
     errorTitle: t(($) => $.profile.signOutEverywhereErrorTitle),

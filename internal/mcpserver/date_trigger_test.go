@@ -61,7 +61,7 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 			s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, c.scopes...))
 
 			written := call(t, s, "contacts_update", map[string]any{
-				"id": testhelper.ID(fixtures.ContactAliceID), "ifMatch": testhelper.ETag(1), "birthday": "1990-03-14",
+				"contactId": testhelper.ID(fixtures.ContactAliceID), "ifMatch": testhelper.ETag(1), "birthday": "1990-03-14",
 			})
 			require.False(t, written.IsError, written.Text)
 			clock.Set(time.Date(2027, time.March, 14, 10, 5, 0, 0, time.UTC))
@@ -88,10 +88,10 @@ func TestMCPEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
 
 	dated := call(t, s, "enrollments_get", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationBirthdayGreetingID), "enrollmentId": testhelper.ID(fixtures.AutomationRunBirthdayGreetingAliceID),
+		"enrollmentId": testhelper.ID(fixtures.AutomationRunBirthdayGreetingAliceID),
 	})
 	evented := call(t, s, "enrollments_get", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationWelcomeSeriesID), "enrollmentId": testhelper.ID(fixtures.AutomationRunWelcomeCompletedID),
+		"enrollmentId": testhelper.ID(fixtures.AutomationRunWelcomeCompletedID),
 	})
 
 	require.False(t, dated.IsError, dated.Text)

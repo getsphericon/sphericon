@@ -42,7 +42,7 @@ func (h *harness) trySetHoldFor(t *testing.T, key, reasonCode string, d time.Dur
 	// test writes: the hold set through the service API is what its callers check: its result, the hold list after it, its renewal or refusal
 	return h.holdClient(t).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: reasonCode, Message: "Sending is paused for now.", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(d)),
-	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: acme, Key: key})
+	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: acme, HoldKey: key})
 }
 
 // setHold is trySetHold for a call that is expected to succeed.
@@ -56,7 +56,7 @@ func (h *harness) setHold(t *testing.T, key string, d time.Duration) *serviceapi
 func (h *harness) clearHold(t *testing.T, key string) bool {
 	t.Helper()
 	// test writes: the hold clear through the service API is what its callers check: whether it changed anything, and the sending, hold list and audit trail after it
-	cleared, err := h.holdClient(t).ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceId: acme, Key: key})
+	cleared, err := h.holdClient(t).ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceId: acme, HoldKey: key})
 	require.NoError(t, err)
 	return cleared.Changed
 }
@@ -217,10 +217,10 @@ func TestHoldsOfAnUnknownWorkspaceAreNotFound(t *testing.T) {
 	// test writes: the hold set on an unknown Workspace is the operation under test, refused as not found
 	_, err = c.ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "r", Message: "m", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
-	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999), Key: "k"})
+	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999), HoldKey: "k"})
 	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
 	// test writes: the hold clear on an unknown Workspace is the operation under test, refused as not found
-	_, err = c.ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999), Key: "k"})
+	_, err = c.ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999), HoldKey: "k"})
 	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
 }
 
@@ -232,7 +232,7 @@ func TestHoldsNeedTheWriteHoldsScope(t *testing.T) {
 	// test writes: the hold set with a read-only credential is the operation under test, refused for its scope
 	_, err = h.env.ServiceClient(t, readOnly).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "r", Message: "m", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
-	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: acme, Key: "k"})
+	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: acme, HoldKey: "k"})
 	require.Error(t, err)
 	stored := h.env.Unscoped.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
 	assert.Empty(t, stored)

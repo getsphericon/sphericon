@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/publish
+ * Builds and executes requests for operations under /automations/{automationId}/publish
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class PublishRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class PublishRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public PublishRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/publish", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/publish", pathParameters);
     }
     /**
      * Instantiates a new {@link PublishRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class PublishRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public PublishRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/publish", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/publish", rawUrl);
     }
     /**
      * Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step&apos;s channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration&apos;s, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope.

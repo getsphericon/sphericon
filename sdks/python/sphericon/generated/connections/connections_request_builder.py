@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.connection_resource import ConnectionResource
     from ..models.create_connection_input import CreateConnectionInput
     from ..models.problem_details import ProblemDetails
-    from .item.connections_item_request_builder import ConnectionsItemRequestBuilder
+    from .item.with_connection_item_request_builder import WithConnectionItemRequestBuilder
 
 class ConnectionsRequestBuilder(BaseRequestBuilder):
     """
@@ -33,19 +33,19 @@ class ConnectionsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/connections{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> ConnectionsItemRequestBuilder:
+    def by_connection_id(self,connection_id: str) -> WithConnectionItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.connections.item collection
-        param id: The Connection ID.
-        Returns: ConnectionsItemRequestBuilder
+        param connection_id: The Connection ID.
+        Returns: WithConnectionItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.connections_item_request_builder import ConnectionsItemRequestBuilder
+        if connection_id is None:
+            raise TypeError("connection_id cannot be null.")
+        from .item.with_connection_item_request_builder import WithConnectionItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return ConnectionsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["connectionId"] = connection_id
+        return WithConnectionItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[ConnectionsRequestBuilderGetQueryParameters]] = None) -> Optional[ConnectionList]:
         """

@@ -26,7 +26,7 @@ response:
 require "sphericon"
 
 client = Sphericon.connect("https://example.com/api", ENV.fetch("SPHERICON_API_TOKEN"))
-token = client.auth.me.get.resume
+token = client.me.get.resume
 puts token.name
 ```
 

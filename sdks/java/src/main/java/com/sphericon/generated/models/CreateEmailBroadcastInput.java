@@ -44,14 +44,6 @@ public class CreateEmailBroadcastInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
-     * Gets the channel property value. The Channel the broadcast sends on: `content` is email&apos;s
-     * @return a {@link CreateEmailBroadcastInputChannel}
-     */
-    @jakarta.annotation.Nullable
-    public CreateEmailBroadcastInputChannel getChannel() {
-        return this.backingStore.get("channel");
-    }
-    /**
      * Gets the content property value. What the broadcast says; omitted is an empty subject and body from the integration&apos;s default sender
      * @return a {@link EmailBroadcastContentInput}
      */
@@ -65,8 +57,7 @@ public class CreateEmailBroadcastInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
-        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(CreateEmailBroadcastInputChannel::forValue)); });
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("content", (n) -> { this.setContent(n.getObjectValue(EmailBroadcastContentInput::createFromDiscriminatorValue)); });
         deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
@@ -112,7 +103,6 @@ public class CreateEmailBroadcastInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeEnumValue("channel", this.getChannel());
         writer.writeObjectValue("content", this.getContent());
         writer.writeObjectValue("integrationId", this.getIntegrationId());
         writer.writeStringValue("name", this.getName());
@@ -126,13 +116,6 @@ public class CreateEmailBroadcastInput implements BackedModel, Parsable {
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
-    }
-    /**
-     * Sets the channel property value. The Channel the broadcast sends on: `content` is email&apos;s
-     * @param value Value to set for the channel property.
-     */
-    public void setChannel(@jakarta.annotation.Nullable final CreateEmailBroadcastInputChannel value) {
-        this.backingStore.set("channel", value);
     }
     /**
      * Sets the content property value. What the broadcast says; omitted is an empty subject and body from the integration&apos;s default sender

@@ -26,7 +26,7 @@ func TestLinkingAProviderAccountMailsTheOwnerTheNotice(t *testing.T) {
 	recipients := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.To })
 	require.Equal(t, []string{fixtures.MemberMaryEmail}, recipients)
 	assert.Contains(t, sent[0].Subject, "sign-in provider was linked")
-	assert.Contains(t, sent[0].Text, "/signin-not-me?token=")
+	assert.Contains(t, sent[0].Text, "/sign-in-not-me?token=")
 }
 
 // A provider account the User holds already is no new way to sign in: nobody is told.

@@ -10,7 +10,7 @@ import type {
   SiteEmailBroadcastFigures,
   SiteEmailBroadcastResource,
 } from '../../../generated/site/types.gen.ts'
-import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
+import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
 import type { ReportTab } from '../report.tsx'
@@ -60,7 +60,7 @@ function EmailBroadcastReport() {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = emailReportRoute.useParams()
   const broadcast = useSuspenseQuery(
-    siteEmailBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    siteEmailBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
   ).data
   const subject = subjectLine(broadcast)
   return (

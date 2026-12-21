@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/archive
+ * Builds and executes requests for operations under /automations/{automationId}/archive
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ArchiveRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ArchiveRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/archive", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/archive", pathParameters);
     }
     /**
      * Instantiates a new {@link ArchiveRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ArchiveRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/archive", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/archive", rawUrl);
     }
     /**
      * Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or an active rule enrolls contacts in it (`usedBy` names them).

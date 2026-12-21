@@ -2,22 +2,20 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
-require_relative "../../broadcasts"
-require_relative "../item"
 
 module Sphericon
   module Generated
     module Broadcasts
       module Item
         module Cancel
-          # Builds and executes requests for operations under #broadcasts#{id}#cancel
+          # Builds and executes requests for operations under #broadcasts#{broadcastId}#cancel
           class CancelRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new CancelRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{id}/cancel")
+              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{broadcastId}/cancel")
             end
 
             # Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.

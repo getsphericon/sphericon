@@ -60,38 +60,44 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 			bounced := testhelper.EID[siteapi.EntityId](fixtures.ContactBouncedID)
 
-			start, err := owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+			start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
 				ProviderId: provider, Name: "Customer store", Account: shopifyFixtureShop,
-			}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			redirect, err := url.Parse(start.AuthorizationUrl)
 			require.NoError(t, err)
 			// test writes: this store obtains its own OAuth credentials and saves the customer import's mode and field selection.
-			account, err := owner.SiteConnectionsCompleteOAuth(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
+			account, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: shopifyCallback(t, shopifyFixtureShop, redirect.Query().Get("state")),
-			}, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: acme})
 			require.NoError(t, err)
 
 			pageInput := &siteapi.CustomerImportPageInput{}
-			_, err = other.SiteConnectionsPreviewCustomerImport(ctx, pageInput, siteapi.SiteConnectionsPreviewCustomerImportParams{WorkspaceId: globex, ID: account.ID})
+			_, err = other.SiteConnectionsCreateCustomerImportPreview(ctx, pageInput, siteapi.SiteConnectionsCreateCustomerImportPreviewParams{WorkspaceId: globex, ConnectionId: account.ID})
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			assert.Zero(t, reads.Load())
 
-			previewParams := siteapi.SiteConnectionsPreviewCustomerImportParams{WorkspaceId: acme, ID: account.ID}
-			preview, err := owner.SiteConnectionsPreviewCustomerImport(ctx, pageInput, previewParams)
+			previewParams := siteapi.SiteConnectionsCreateCustomerImportPreviewParams{WorkspaceId: acme, ConnectionId: account.ID}
+			preview, err := owner.SiteConnectionsCreateCustomerImportPreview(ctx, pageInput, previewParams)
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.CustomerImportModeDisabled, preview.Settings.Mode)
 			assert.Contains(t, preview.Fields, siteapi.CustomerImportField{Key: provider + ".custom.loyalty", Example: "gold"})
 			assert.NotContains(t, fmt.Sprint(preview.Fields), "fixture-never-import")
 
-			runParams := siteapi.SiteConnectionsRunCustomerImportParams{WorkspaceId: acme, ID: account.ID}
+			runParams := siteapi.SiteConnectionsRunCustomerImportParams{WorkspaceId: acme, ConnectionId: account.ID}
 			_, err = owner.SiteConnectionsRunCustomerImport(ctx, pageInput, runParams)
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 			settings := &siteapi.SetCustomerImportInput{
 				Mode: siteapi.CustomerImportModeManual, Fields: []string{"email", "firstName", provider + ".custom.loyalty"},
 			}
-			setParams := siteapi.SiteConnectionsSetCustomerImportParams{WorkspaceId: acme, ID: account.ID}
-			require.NoError(t, owner.SiteConnectionsSetCustomerImport(ctx, settings, setParams))
+			setParams := siteapi.SiteConnectionsUpdateCustomerImportParams{WorkspaceId: acme, ConnectionId: account.ID}
+			saved, err := owner.SiteConnectionsUpdateCustomerImport(ctx, settings, setParams)
+			require.NoError(t, err)
+			assert.Equal(t, settings.Mode, saved.Mode)
+			assert.ElementsMatch(t, settings.Fields, saved.Fields)
+			read, err := owner.SiteConnectionsGetCustomerImport(ctx, siteapi.SiteConnectionsGetCustomerImportParams(setParams))
+			require.NoError(t, err)
+			assert.Equal(t, saved, read)
 			lastSync := func() siteapi.NilTimestamp {
 				t.Helper()
 				rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: acme})
@@ -116,20 +122,21 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			assert.False(t, lastSync().Null)
 			assert.Equal(t, &siteapi.CustomerImportPage{Updated: 1}, page)
 
-			contactParams := siteapi.SiteContactsGetParams{WorkspaceId: acme, ID: bounced}
+			contactParams := siteapi.SiteContactsGetParams{WorkspaceId: acme, ContactId: bounced}
 			first, err := owner.SiteContactsGet(ctx, contactParams)
 			require.NoError(t, err)
 			assert.Equal(t, "Ada", first.FirstName)
 			assert.JSONEq(t, `"gold"`, string(first.CustomFields.Value[provider+".custom.loyalty"]))
 			assert.NotContains(t, first.CustomFields.Value, provider+".custom.region")
 
-			preview, err = owner.SiteConnectionsPreviewCustomerImport(ctx, pageInput, previewParams)
+			preview, err = owner.SiteConnectionsCreateCustomerImportPreview(ctx, pageInput, previewParams)
 			require.NoError(t, err)
 			assert.Equal(t, settings.Mode, preview.Settings.Mode)
 			assert.ElementsMatch(t, settings.Fields, preview.Settings.Fields)
-			require.NoError(t, owner.SiteConnectionsSetCustomerImport(ctx, &siteapi.SetCustomerImportInput{
+			_, err = owner.SiteConnectionsUpdateCustomerImport(ctx, &siteapi.SetCustomerImportInput{
 				Mode: siteapi.CustomerImportModeAll, Fields: []string{},
-			}, setParams))
+			}, setParams)
+			require.NoError(t, err)
 			page, err = owner.SiteConnectionsRunCustomerImport(ctx, pageInput, runParams)
 			require.NoError(t, err)
 			assert.Equal(t, &siteapi.CustomerImportPage{Updated: 1}, page)

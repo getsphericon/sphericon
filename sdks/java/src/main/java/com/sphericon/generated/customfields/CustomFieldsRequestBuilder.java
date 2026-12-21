@@ -9,7 +9,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.customfields.item.CustomFieldsItemRequestBuilder;
+import com.sphericon.generated.customfields.item.WithCustomFieldItemRequestBuilder;
 import com.sphericon.generated.models.CustomFieldList;
 import com.sphericon.generated.models.ProblemDetails;
 import java.util.Collection;
@@ -23,15 +23,15 @@ import java.util.Objects;
 public class CustomFieldsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.customFields.item collection
-     * @param id The id of the custom field
-     * @return a {@link CustomFieldsItemRequestBuilder}
+     * @param customFieldId The id of the custom field
+     * @return a {@link WithCustomFieldItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public CustomFieldsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithCustomFieldItemRequestBuilder byCustomFieldId(@jakarta.annotation.Nonnull final String customFieldId) {
+        Objects.requireNonNull(customFieldId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new CustomFieldsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("customFieldId", customFieldId);
+        return new WithCustomFieldItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link CustomFieldsRequestBuilder} and sets the default values.

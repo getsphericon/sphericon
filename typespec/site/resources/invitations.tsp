@@ -17,7 +17,7 @@ enum SiteInvitableRole {
 @parentResource(SiteWorkspaceResource)
 model SiteInvitationResource {
   /** Unique identifier */
-  @key
+  @key("invitationId")
   id: EntityId;
 
   /** The invited email address */

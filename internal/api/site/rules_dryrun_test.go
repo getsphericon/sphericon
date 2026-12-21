@@ -16,15 +16,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteRulesDryRunShowsTheActionsAndWritesNothing(t *testing.T) {
+func TestSiteRulesPreviewFiringShowsTheActionsAndWritesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	firings := env.Unscoped.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
 	tags := contactTagPairs(t, env)
-	params := siteapi.SiteRulesDryRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)}
+	params := siteapi.SiteRulesPreviewFiringParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)}
 
-	out, err := c.SiteRulesDryRun(ctx, &siteapi.DryRunRuleInput{EventId: testhelper.EID[siteapi.EntityId](fixtures.EventRuleClickLiamID)}, params)
+	out, err := c.SiteRulesPreviewFiring(ctx, &siteapi.DryRunRuleInput{EventId: testhelper.EID[siteapi.EntityId](fixtures.EventRuleClickLiamID)}, params)
 
 	require.NoError(t, err)
 	res := out
@@ -56,13 +56,13 @@ func contactTagPairs(t *testing.T, env *testhelper.TestEnv) []contactTagPair {
 	return pairs
 }
 
-func TestSiteRulesDryRunSaysWhyItWouldNotFire(t *testing.T) {
+func TestSiteRulesPreviewFiringSaysWhyItWouldNotFire(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteRulesDryRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.RuleVipOnlyID)}
+	params := siteapi.SiteRulesPreviewFiringParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleVipOnlyID)}
 
-	out, err := c.SiteRulesDryRun(ctx, &siteapi.DryRunRuleInput{EventId: testhelper.EID[siteapi.EntityId](fixtures.EventRuleVipLiamID)}, params)
+	out, err := c.SiteRulesPreviewFiring(ctx, &siteapi.DryRunRuleInput{EventId: testhelper.EID[siteapi.EntityId](fixtures.EventRuleVipLiamID)}, params)
 
 	require.NoError(t, err)
 	res := out
@@ -70,12 +70,12 @@ func TestSiteRulesDryRunSaysWhyItWouldNotFire(t *testing.T) {
 	assert.Empty(t, res.Actions)
 }
 
-func TestSiteRulesDryRunRefusesAnotherWorkspacesEvent(t *testing.T) {
+func TestSiteRulesPreviewFiringRefusesAnotherWorkspacesEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteRulesDryRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)}
+	params := siteapi.SiteRulesPreviewFiringParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)}
 
-	_, err := c.SiteRulesDryRun(t.Context(), &siteapi.DryRunRuleInput{EventId: testhelper.EID[siteapi.EntityId](fixtures.EventGlobexID)}, params)
+	_, err := c.SiteRulesPreviewFiring(t.Context(), &siteapi.DryRunRuleInput{EventId: testhelper.EID[siteapi.EntityId](fixtures.EventGlobexID)}, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

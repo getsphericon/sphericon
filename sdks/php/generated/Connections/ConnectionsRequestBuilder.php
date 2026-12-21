@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Connections\Item\ConnectionsItemRequestBuilder;
+use Sphericon\Generated\Connections\Item\WithConnectionItemRequestBuilder;
 use Sphericon\Generated\Models\ConnectionList;
 use Sphericon\Generated\Models\ConnectionResource;
 use Sphericon\Generated\Models\CreateConnectionInput;
@@ -21,13 +21,13 @@ class ConnectionsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.connections.item collection
-     * @param string $id The Connection ID.
-     * @return ConnectionsItemRequestBuilder
+     * @param string $connectionId The Connection ID.
+     * @return WithConnectionItemRequestBuilder
     */
-    public function byId(string $id): ConnectionsItemRequestBuilder {
+    public function byConnectionId(string $connectionId): WithConnectionItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new ConnectionsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['connectionId'] = $connectionId;
+        return new WithConnectionItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

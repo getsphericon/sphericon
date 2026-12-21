@@ -108,7 +108,7 @@ func sesSender(id externalapi.EntityId, extra ...string) externalapi.GenericConf
 // updateParams addresses Integration id with the revision it has now.
 func updateParams(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id externalapi.EntityId) externalapi.IntegrationsUpdateParams {
 	t.Helper()
-	return externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))}
+	return externalapi.IntegrationsUpdateParams{IntegrationId: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))}
 }
 
 func createSMTP(t *testing.T, c *externalapi.Client, name string, isDefault bool) *externalapi.IntegrationResource {
@@ -133,11 +133,11 @@ func TestExternalIntegrationsWritesNeedTheWriteScope(t *testing.T) {
 	_, err = reader.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("x")}, updateParams(ctx, t, env, id))
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	err = reader.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: id})
+	err = reader.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	writer := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
-	_, err = writer.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: id})
+	_, err = writer.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "write does not imply read")
 
 	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ID(fixtures.IntegrationAcmeSesID)).Only(ctx)
@@ -164,7 +164,7 @@ func TestExternalIntegrationsCreateNeverReturnsSecrets(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotContains(t, row.ConfigEncrypted, smtpSecret, "the password is sealed at rest")
 
-	get, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: created.ID})
+	get, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: created.ID})
 	require.NoError(t, err)
 	list, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
@@ -197,7 +197,7 @@ func TestExternalIntegrationsNewDefaultReplacesTheOldOne(t *testing.T) {
 	created := createSMTP(t, c, "New default", true)
 	assert.True(t, created.IsDefault)
 
-	old, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: entityIDString(fixtures.IntegrationAcmeDefaultID)})
+	old, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: entityIDString(fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)
 	assert.False(t, old.Response.IsDefault, "one default per channel")
 }
@@ -242,13 +242,13 @@ func TestExternalIntegrationsAreWorkspaceIsolated(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	globex := entityIDString(fixtures.IntegrationGlobexID)
 
-	_, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: globex})
+	_, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: globex})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("hijacked")}, updateParams(ctx, t, env, globex))
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: globex})
+	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: globex})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	row, err := env.Unscoped.Integration.Get(ctx, fixtures.IntegrationGlobexID)
@@ -295,7 +295,7 @@ func TestExternalIntegrationsSESConfigurationSet(t *testing.T) {
 	assert.Equal(t, "marketing", created.Response.Config.OneOf.GenericConfig.Values["configurationSet"])
 	assert.Equal(t, []externalapi.SenderWarning{{Code: externalapi.SenderWarningCodeSettingNotFound, Property: "configurationSet"}}, created.Response.Warnings)
 
-	got, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: created.Response.ID})
+	got, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: created.Response.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "marketing", got.Response.Config.OneOf.GenericConfig.Values["configurationSet"])
 	assert.Equal(t, created.Response.Warnings, got.Response.Warnings)
@@ -308,7 +308,7 @@ func TestExternalSESConnectionRefusesAChangeOfEndpoint(t *testing.T) {
 	// test writes: an authorized endpoint belongs to this Connection and cannot change in place.
 	_, err := c.ConnectionsUpdate(t.Context(), &externalapi.UpdateConnectionInput{
 		Name: "SES", Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"endpoint": "https://other.example.com"}),
-	}, externalapi.ConnectionsUpdateParams{ID: id})
+	}, externalapi.ConnectionsUpdateParams{ConnectionId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }
 

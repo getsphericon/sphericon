@@ -48,7 +48,7 @@ func createTopic(t *testing.T, c *siteapi.Client, name string) (*siteapi.SiteTop
 }
 
 func topicParams(id int64) siteapi.SiteTopicsUpdateParams {
-	return siteapi.SiteTopicsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(id)}
+	return siteapi.SiteTopicsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TopicId: idStr(id)}
 }
 
 // Any Member manages Topics in the console: one is created, renamed, archived and restored, and the
@@ -217,14 +217,14 @@ func TestSiteADraftOfAnArchivedTopicIsRefusedSchedulingAndSendingNow(t *testing.
 	revision := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastBcTopicDraftArchivedTopicID))
 
 	_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: revision, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspace, ID: id})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspace, BroadcastId: id})
 	scheduleProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: revision}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, ID: id})
+	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: revision}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, BroadcastId: id})
 	sendProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	assert.Contains(t, testhelper.FieldDetails(scheduleProblem.Errors), "/topicId", "the refusal is placed on topicId")
 	assert.Contains(t, testhelper.FieldDetails(sendProblem.Errors), "/topicId", "the refusal is placed on topicId")
-	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: workspace, ID: id})
+	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: workspace, BroadcastId: id})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateDraft, got.SendState)
 }

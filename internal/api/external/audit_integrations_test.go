@@ -72,12 +72,12 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 			OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(genericSender("smtp", cfg.ConnectionId.Value, "another@example.com")),
 		}),
 	},
-		externalapi.IntegrationsUpdateParams{ID: created.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(created.ID)))})
+		externalapi.IntegrationsUpdateParams{IntegrationId: created.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(created.ID)))})
 	require.NoError(t, err)
 	updated, err := scoped.Integration().Get(ctx, row.ID)
 	require.NoError(t, err)
 	require.NotEqual(t, row.ConfigEncrypted, updated.ConfigEncrypted, "the update sealed a new config")
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: created.ID})
+	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: created.ID})
 	require.NoError(t, err)
 
 	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, created.ID, "Audited mailer",
@@ -99,14 +99,14 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")},
-		externalapi.SendingDomainsUpdateParams{ID: created.ID})
+		externalapi.SendingDomainsUpdateParams{SendingDomainId: created.ID})
 	require.NoError(t, err)
 	updated, err := scoped.SendingDomain().Get(ctx, row.ID)
 	require.NoError(t, err)
 	// A verify only records a check result; it is not an audited edit.
-	_, err = c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{ID: created.ID})
+	_, err = c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainId: created.ID})
 	require.NoError(t, err)
-	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: created.ID})
+	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{SendingDomainId: created.ID})
 	require.NoError(t, err)
 
 	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite}, created.ID, "audited.example.com",

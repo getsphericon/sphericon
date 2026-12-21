@@ -8,14 +8,14 @@ module Sphericon
     module Topics
       module Item
         module Archive
-          # Builds and executes requests for operations under #topics#{id}#archive
+          # Builds and executes requests for operations under #topics#{topicId}#archive
           class ArchiveRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new ArchiveRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/topics/{id}/archive")
+              super(path_parameters, request_adapter, "{+baseurl}/topics/{topicId}/archive")
             end
 
             # Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.

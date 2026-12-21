@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/archive
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/archive
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ArchiveRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ArchiveRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/archive", pathParameters);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/archive", pathParameters);
     }
     /**
      * Instantiates a new {@link ArchiveRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ArchiveRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/archive", rawUrl);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/archive", rawUrl);
     }
     /**
      * Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.

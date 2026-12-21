@@ -2,22 +2,20 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
-require_relative "../../broadcasts"
-require_relative "../item"
 
 module Sphericon
   module Generated
     module Broadcasts
       module Item
         module Archive
-          # Builds and executes requests for operations under #broadcasts#{id}#archive
+          # Builds and executes requests for operations under #broadcasts#{broadcastId}#archive
           class ArchiveRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Instantiates a new ArchiveRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{id}/archive")
+              super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{broadcastId}/archive")
             end
 
             # Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.

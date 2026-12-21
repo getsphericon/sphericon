@@ -26,7 +26,7 @@ enum SiteMembershipSource {
 @parentResource(SiteWorkspaceResource)
 model SiteMembershipResource {
   /** Unique identifier */
-  @key
+  @key("membershipId")
   id: EntityId;
 
   /** The member's User id */

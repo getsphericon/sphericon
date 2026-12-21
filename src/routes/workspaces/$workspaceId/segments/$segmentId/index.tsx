@@ -14,7 +14,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segment
   loader: async ({ context, params }) => {
     await preload(
       context.queryClient,
-      siteSegmentsGetOptions({ path: { workspaceId: params.workspaceId, id: params.segmentId } }),
+      siteSegmentsGetOptions({
+        path: { workspaceId: params.workspaceId, segmentId: params.segmentId },
+      }),
     )
   },
   head: (context) =>

@@ -9,11 +9,9 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.engagementtrackingconsents.item.EngagementTrackingConsentsItemRequestBuilder;
+import com.sphericon.generated.engagementtrackingconsents.item.WithEngagementTrackingConsentItemRequestBuilder;
 import com.sphericon.generated.models.EngagementTrackingConsentList;
 import com.sphericon.generated.models.ProblemDetails;
-import com.sphericon.generated.models.RecordedEngagementTrackingConsent;
-import com.sphericon.generated.models.RecordEngagementTrackingInput;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,15 +23,15 @@ import java.util.Objects;
 public class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.engagementTrackingConsents.item collection
-     * @param id The id of the engagement tracking consent
-     * @return a {@link EngagementTrackingConsentsItemRequestBuilder}
+     * @param engagementTrackingConsentId The id of the engagement tracking consent
+     * @return a {@link WithEngagementTrackingConsentItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public EngagementTrackingConsentsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithEngagementTrackingConsentItemRequestBuilder byEngagementTrackingConsentId(@jakarta.annotation.Nonnull final String engagementTrackingConsentId) {
+        Objects.requireNonNull(engagementTrackingConsentId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new EngagementTrackingConsentsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("engagementTrackingConsentId", engagementTrackingConsentId);
+        return new WithEngagementTrackingConsentItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link EngagementTrackingConsentsRequestBuilder} and sets the default values.
@@ -52,7 +50,7 @@ public class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
         super(requestAdapter, "{+baseurl}/engagement-tracking-consents{?cursor,limit}", rawUrl);
     }
     /**
-     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @return a {@link EngagementTrackingConsentList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -61,7 +59,7 @@ public class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
         return get(null);
     }
     /**
-     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link EngagementTrackingConsentList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -74,32 +72,7 @@ public class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
         return this.requestAdapter.send(requestInfo, errorMapping, EngagementTrackingConsentList::createFromDiscriminatorValue);
     }
     /**
-     * Record whether a destination agreed to have its opens and clicks tracked, as an `imported`consent collected outside sphericon (a consent banner, an account setting). A `denied` alwaysapplies, and is kept in the immutable `&lt;channel&gt;.engagement_tracking_denied` event; a `granted`is kept in `&lt;channel&gt;.engagement_tracking_granted` and is refused with a conflict over a standing`denied`: only the person can lift a refusal. An observation that occurred before the consentstanding changes nothing and is answered as `superseded`; of two of the same moment therefusal wins.
-     * @param body An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
-     * @return a {@link RecordedEngagementTrackingConsent}
-     * @throws ProblemDetails When receiving a 4XX or 5XX status code
-     */
-    @jakarta.annotation.Nullable
-    public RecordedEngagementTrackingConsent post(@jakarta.annotation.Nonnull final RecordEngagementTrackingInput body) {
-        return post(body, null);
-    }
-    /**
-     * Record whether a destination agreed to have its opens and clicks tracked, as an `imported`consent collected outside sphericon (a consent banner, an account setting). A `denied` alwaysapplies, and is kept in the immutable `&lt;channel&gt;.engagement_tracking_denied` event; a `granted`is kept in `&lt;channel&gt;.engagement_tracking_granted` and is refused with a conflict over a standing`denied`: only the person can lift a refusal. An observation that occurred before the consentstanding changes nothing and is answered as `superseded`; of two of the same moment therefusal wins.
-     * @param body An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
-     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link RecordedEngagementTrackingConsent}
-     * @throws ProblemDetails When receiving a 4XX or 5XX status code
-     */
-    @jakarta.annotation.Nullable
-    public RecordedEngagementTrackingConsent post(@jakarta.annotation.Nonnull final RecordEngagementTrackingInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
-        Objects.requireNonNull(body);
-        final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
-        final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
-        errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, RecordedEngagementTrackingConsent::createFromDiscriminatorValue);
-    }
-    /**
-     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -107,7 +80,7 @@ public class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
         return toGetRequestInformation(null);
     }
     /**
-     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -116,30 +89,6 @@ public class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
         final RequestInformation requestInfo = new RequestInformation(HttpMethod.GET, urlTemplate, pathParameters);
         requestInfo.configure(requestConfiguration, GetRequestConfiguration::new, x -> x.queryParameters);
         requestInfo.headers.tryAdd("Accept", "application/json");
-        return requestInfo;
-    }
-    /**
-     * Record whether a destination agreed to have its opens and clicks tracked, as an `imported`consent collected outside sphericon (a consent banner, an account setting). A `denied` alwaysapplies, and is kept in the immutable `&lt;channel&gt;.engagement_tracking_denied` event; a `granted`is kept in `&lt;channel&gt;.engagement_tracking_granted` and is refused with a conflict over a standing`denied`: only the person can lift a refusal. An observation that occurred before the consentstanding changes nothing and is answered as `superseded`; of two of the same moment therefusal wins.
-     * @param body An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
-     * @return a {@link RequestInformation}
-     */
-    @jakarta.annotation.Nonnull
-    public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final RecordEngagementTrackingInput body) {
-        return toPostRequestInformation(body, null);
-    }
-    /**
-     * Record whether a destination agreed to have its opens and clicks tracked, as an `imported`consent collected outside sphericon (a consent banner, an account setting). A `denied` alwaysapplies, and is kept in the immutable `&lt;channel&gt;.engagement_tracking_denied` event; a `granted`is kept in `&lt;channel&gt;.engagement_tracking_granted` and is refused with a conflict over a standing`denied`: only the person can lift a refusal. An observation that occurred before the consentstanding changes nothing and is answered as `superseded`; of two of the same moment therefusal wins.
-     * @param body An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
-     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link RequestInformation}
-     */
-    @jakarta.annotation.Nonnull
-    public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final RecordEngagementTrackingInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
-        Objects.requireNonNull(body);
-        final RequestInformation requestInfo = new RequestInformation(HttpMethod.POST, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, PostRequestConfiguration::new);
-        requestInfo.headers.tryAdd("Accept", "application/json");
-        requestInfo.setContentFromParsable(requestAdapter, "application/json", body);
         return requestInfo;
     }
     /**
@@ -153,7 +102,7 @@ public class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
         return new EngagementTrackingConsentsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
@@ -189,11 +138,5 @@ public class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
          */
         @jakarta.annotation.Nullable
         public GetQueryParameters queryParameters = new GetQueryParameters();
-    }
-    /**
-     * Configuration for the request such as headers, query parameters, and middleware options.
-     */
-    @jakarta.annotation.Generated("com.microsoft.kiota")
-    public class PostRequestConfiguration extends BaseRequestConfiguration {
     }
 }

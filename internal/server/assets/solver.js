@@ -21,23 +21,22 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 // ../../node_modules/.pnpm/altcha-lib@2.10.0/node_modules/altcha-lib/dist/esm/v1/helpers.js
 var e = new TextEncoder();
-function t(e) {
-	return [...new Uint8Array(e)].map((e) => e.toString(16).padStart(2, "0")).join("");
-}
-async function n(t, n) {
+async function t(t, n) {
 	return crypto.subtle.digest(t.toUpperCase(), typeof n == "string" ? e.encode(n) : new Uint8Array(n));
 }
-async function r(e, r) {
-	return t(await n(e, r));
+async function n(e, n) {
+	return function(e) {
+		return [...new Uint8Array(e)].map((e) => e.toString(16).padStart(2, "0")).join("");
+	}(await t(e, n));
 }
 // ../../node_modules/.pnpm/altcha-lib@2.10.0/node_modules/altcha-lib/dist/esm/v1/index.js
-function i(e, t, n = "SHA-256", i = 1e6, a = 0) {
+function r(e, t, r = "SHA-256", i = 1e6, a = 0) {
 	let o = new AbortController(), s = Date.now();
 	return {
 		promise: (async () => {
 			for (let c = a; c <= i; c += 1) {
 				if (o.signal.aborted) return null;
-				if (await r(n, t + c) === e) return {
+				if (await n(r, t + c) === e) return {
 					number: c,
 					took: Date.now() - s
 				};
@@ -47,4 +46,4 @@ function i(e, t, n = "SHA-256", i = 1e6, a = 0) {
 		controller: o
 	};
 }
-export { i as solveChallenge };
+export { r as solveChallenge };

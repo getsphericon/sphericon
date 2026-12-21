@@ -5,6 +5,13 @@ build: [2323]
 
 # The external API follows HTTP's standards, then Stripe's practice
 
+> **Amended by [[0330-every-url-follows-resource-routing]]:** Broadcasts are per Channel on `/api` too
+> (`/email-broadcasts`, `/sms-broadcasts`, `/telegram-broadcasts`), replacing the "One resource per
+> thing" `oneOf`; the lookup, Erasure and Data export names change (`/destination-lookups`,
+> `/privacy-erasures`, `/privacy-data-exports`, `/contacts/{contactId}/data-exports`). A `PUT` sets a
+> value that can be absent (a Connection's order subscription, a Broadcast's segment); a resource
+> addressed by its id is still updated only with `PATCH`.
+
 > Amended by [[0245-a-send-goes-out-at-most-once-and-an-unanswered-one-is-unconfirmed]]: a takeover
 > of an `Idempotency-Key` keeps its row and raises its generation, a Transactional message is keyed
 > by that row, and a Hold is not replayed.

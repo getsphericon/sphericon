@@ -5,8 +5,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import {
-  siteWorkspacesListDeletedOptions,
-  siteWorkspacesRestoreMutation,
+  siteWorkspaceDeletionsListOptions,
+  siteWorkspaceDeletionsRestoreMutation,
 } from '../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
@@ -19,9 +19,9 @@ export function DeletedWorkspacesMenuSection() {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const deleted = useQuery(siteWorkspacesListDeletedOptions())
+  const deleted = useQuery(siteWorkspaceDeletionsListOptions())
   const restoreMutation = useResourceMutation({
-    mutation: siteWorkspacesRestoreMutation(),
+    mutation: siteWorkspaceDeletionsRestoreMutation(),
     successMessage: t(($) => $.userMenu.restored),
     errorTitle: t(($) => $.userMenu.restoreErrorTitle),
     onDone: async (restored) =>
@@ -44,7 +44,7 @@ export function DeletedWorkspacesMenuSection() {
           leftSection={<IconRestore size={16} />}
           aria-label={t(($) => $.userMenu.restore, { name: workspace.name })}
           disabled={restoreMutation.isPending}
-          onClick={() => restoreMutation.mutate({ path: { id: workspace.id } })}
+          onClick={() => restoreMutation.mutate({ path: { workspaceId: workspace.id } })}
         >
           <Group gap="xs" wrap="nowrap">
             <Text size="sm">{workspace.name}</Text>

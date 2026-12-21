@@ -3,23 +3,23 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ClientOptions, StaffActivationConfirmData, StaffActivationConfirmResponses, StaffActivationInspectData, StaffActivationInspectResponses, StaffActivationStartData, StaffActivationStartResponses, StaffAuthLoginData, StaffAuthLoginResponses, StaffAuthLogoutResponses, StaffAuthReconfirmTotpData, StaffAuthReconfirmTotpResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetActivityDestinationResponses, StaffInstanceGetEmailFiguresResponses, StaffInstanceGetLicenseResponses, StaffInstanceGetStateResponses, StaffInstanceGetWriteOptionsResponses, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetSignUpData, StaffInstanceSetSignUpResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryResponses, StaffInvitationsCancelResponses, StaffInvitationsCreateData, StaffInvitationsCreateResponses, StaffInvitationsListResponses, StaffInvitationsReissueResponses, StaffJobsCancelResponses, StaffJobsDeleteResponses, StaffJobsGetResponses, StaffJobsListQueuesResponses, StaffJobsListResponses, StaffJobsPauseQueueResponses, StaffJobsResumeQueueResponses, StaffJobsRetryResponses, StaffMeChangePasswordData, StaffMeChangePasswordResponses, StaffMeGetResponses, StaffMembersDisableResponses, StaffMembersGrantResponses, StaffMembersListResponses, StaffMembersRevokeResponses, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorResponses, StaffMeStartAuthenticatorReplacementResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteResponses, StaffSignupItemsGetResponses, StaffSignupItemsListResponses, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateResponses } from './types.gen.ts';
+import type { ClientOptions, StaffActivationConfirmationCreateData, StaffActivationConfirmationCreateResponses, StaffActivationCreateData, StaffActivationCreateResponses, StaffActivationLookupCreateData, StaffActivationLookupCreateResponses, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetActivityDestinationResponses, StaffInstanceGetEmailFiguresResponses, StaffInstanceGetLicenseResponses, StaffInstanceGetSignUpResponses, StaffInstanceGetStateResponses, StaffInstanceGetTelemetryResponses, StaffInstanceGetWriteOptionsResponses, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetSignUpData, StaffInstanceSetSignUpResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryResponses, StaffInvitationsCancelResponses, StaffInvitationsCreateData, StaffInvitationsCreateResponses, StaffInvitationsListResponses, StaffInvitationsReissueResponses, StaffJobsCancelResponses, StaffJobsDeleteResponses, StaffJobsGetResponses, StaffJobsListQueuesResponses, StaffJobsListResponses, StaffJobsPauseQueueResponses, StaffJobsResumeQueueResponses, StaffJobsRetryResponses, StaffMeChangePasswordData, StaffMeChangePasswordResponses, StaffMeGetResponses, StaffMembersDisableResponses, StaffMembersGrantResponses, StaffMembersListResponses, StaffMembersRevokeResponses, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorResponses, StaffMeStartAuthenticatorReplacementResponses, StaffSessionCreateData, StaffSessionCreateResponses, StaffSessionDeleteResponses, StaffSessionSecondFactorCreateData, StaffSessionSecondFactorCreateResponses, StaffSessionTotpConfirmationCreateData, StaffSessionTotpConfirmationCreateResponses, StaffSignupItemOrderingReplaceData, StaffSignupItemOrderingReplaceResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteResponses, StaffSignupItemsGetResponses, StaffSignupItemsListResponses, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateResponses } from './types.gen.ts';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
   baseUrl?: ClientOptions['baseUrl'];
   responseFallback?: 'error' | 'passthrough';
 };
 
-export type HandleStaffActivationConfirmResponse = {
-  body: StaffActivationConfirmResponses[200];
+export type HandleStaffActivationConfirmationCreateResponse = {
+  body: StaffActivationConfirmationCreateResponses[200];
   status?: 200;
 };
 
 /**
- * Handler for the `POST /auth/activation/confirm` operation.
+ * Handler for the `POST /activation-confirmations` operation.
  */
-export function handleStaffActivationConfirm(response?: HandleStaffActivationConfirmResponse | HttpResponseResolver<never, StaffActivationConfirmData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<never, StaffActivationConfirmData['body']>(`${options?.baseUrl ?? '*'}/auth/activation/confirm`, info => {
+export function handleStaffActivationConfirmationCreate(response?: HandleStaffActivationConfirmationCreateResponse | HttpResponseResolver<never, StaffActivationConfirmationCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffActivationConfirmationCreateData['body']>(`${options?.baseUrl ?? '*'}/activation-confirmations`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -37,16 +37,16 @@ export function handleStaffActivationConfirm(response?: HandleStaffActivationCon
   }, options);
 }
 
-export type HandleStaffActivationInspectResponse = {
-  body: StaffActivationInspectResponses[200];
+export type HandleStaffActivationLookupCreateResponse = {
+  body: StaffActivationLookupCreateResponses[200];
   status?: 200;
 };
 
 /**
- * Handler for the `POST /auth/activation/inspect` operation.
+ * Handler for the `POST /activation-lookups` operation.
  */
-export function handleStaffActivationInspect(response?: HandleStaffActivationInspectResponse | HttpResponseResolver<never, StaffActivationInspectData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<never, StaffActivationInspectData['body']>(`${options?.baseUrl ?? '*'}/auth/activation/inspect`, info => {
+export function handleStaffActivationLookupCreate(response?: HandleStaffActivationLookupCreateResponse | HttpResponseResolver<never, StaffActivationLookupCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffActivationLookupCreateData['body']>(`${options?.baseUrl ?? '*'}/activation-lookups`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -64,124 +64,16 @@ export function handleStaffActivationInspect(response?: HandleStaffActivationIns
   }, options);
 }
 
-export type HandleStaffActivationStartResponse = {
-  body: StaffActivationStartResponses[200];
+export type HandleStaffActivationCreateResponse = {
+  body: StaffActivationCreateResponses[200];
   status?: 200;
 };
 
 /**
- * Handler for the `POST /auth/activation/start` operation.
+ * Handler for the `POST /activations` operation.
  */
-export function handleStaffActivationStart(response?: HandleStaffActivationStartResponse | HttpResponseResolver<never, StaffActivationStartData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<never, StaffActivationStartData['body']>(`${options?.baseUrl ?? '*'}/auth/activation/start`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleStaffAuthLoginResponse = {
-  body: StaffAuthLoginResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /auth/login` operation.
- */
-export function handleStaffAuthLogin(response?: HandleStaffAuthLoginResponse | HttpResponseResolver<never, StaffAuthLoginData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<never, StaffAuthLoginData['body']>(`${options?.baseUrl ?? '*'}/auth/login`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleStaffAuthLogoutResponse = {
-  body: StaffAuthLogoutResponses[204];
-  status?: 204;
-};
-
-/**
- * Handler for the `POST /auth/logout` operation.
- */
-export function handleStaffAuthLogout(response?: HandleStaffAuthLogoutResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<never, never>(`${options?.baseUrl ?? '*'}/auth/logout`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return new HttpResponse(body, { status: response?.status ?? 204 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleStaffAuthReconfirmTotpResponse = {
-  body: StaffAuthReconfirmTotpResponses[204];
-  status?: 204;
-};
-
-/**
- * Handler for the `POST /auth/reconfirm-totp` operation.
- */
-export function handleStaffAuthReconfirmTotp(response?: HandleStaffAuthReconfirmTotpResponse | HttpResponseResolver<never, StaffAuthReconfirmTotpData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<never, StaffAuthReconfirmTotpData['body']>(`${options?.baseUrl ?? '*'}/auth/reconfirm-totp`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return new HttpResponse(body, { status: response?.status ?? 204 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
-export type HandleStaffAuthSecondFactorResponse = {
-  body: StaffAuthSecondFactorResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `POST /auth/second-factor` operation.
- */
-export function handleStaffAuthSecondFactor(response?: HandleStaffAuthSecondFactorResponse | HttpResponseResolver<never, StaffAuthSecondFactorData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<never, StaffAuthSecondFactorData['body']>(`${options?.baseUrl ?? '*'}/auth/second-factor`, info => {
+export function handleStaffActivationCreate(response?: HandleStaffActivationCreateResponse | HttpResponseResolver<never, StaffActivationCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffActivationCreateData['body']>(`${options?.baseUrl ?? '*'}/activations`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -496,6 +388,33 @@ export function handleStaffInstanceAcknowledgeNotice(response?: HandleStaffInsta
   }, options);
 }
 
+export type HandleStaffInstanceGetSignUpResponse = {
+  body: StaffInstanceGetSignUpResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /instance/sign-up` operation.
+ */
+export function handleStaffInstanceGetSignUp(response?: HandleStaffInstanceGetSignUpResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/instance/sign-up`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
 export type HandleStaffInstanceSetSignUpResponse = {
   body: StaffInstanceSetSignUpResponses[200];
   status?: 200;
@@ -506,6 +425,33 @@ export type HandleStaffInstanceSetSignUpResponse = {
  */
 export function handleStaffInstanceSetSignUp(response?: HandleStaffInstanceSetSignUpResponse | HttpResponseResolver<never, StaffInstanceSetSignUpData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<never, StaffInstanceSetSignUpData['body']>(`${options?.baseUrl ?? '*'}/instance/sign-up`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInstanceGetTelemetryResponse = {
+  body: StaffInstanceGetTelemetryResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /instance/telemetry` operation.
+ */
+export function handleStaffInstanceGetTelemetry(response?: HandleStaffInstanceGetTelemetryResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/instance/telemetry`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -664,14 +610,14 @@ export type HandleStaffInvitationsCancelResponse = {
 };
 
 /**
- * Handler for the `DELETE /invitations/{id}` operation.
+ * Handler for the `DELETE /invitations/{invitationId}` operation.
  */
 export function handleStaffInvitationsCancel(response?: HandleStaffInvitationsCancelResponse | HttpResponseResolver<{
-  id: string;
+  invitationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/invitations/:id`, info => {
+    invitationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/invitations/:invitationId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -695,14 +641,14 @@ export type HandleStaffInvitationsReissueResponse = {
 };
 
 /**
- * Handler for the `POST /invitations/{id}/reissue` operation.
+ * Handler for the `POST /invitations/{invitationId}/reissue` operation.
  */
 export function handleStaffInvitationsReissue(response?: HandleStaffInvitationsReissueResponse | HttpResponseResolver<{
-  id: string;
+  invitationId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/invitations/:id/reissue`, info => {
+    invitationId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/invitations/:invitationId/reissue`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -753,14 +699,14 @@ export type HandleStaffJobsDeleteResponse = {
 };
 
 /**
- * Handler for the `DELETE /job-queue/jobs/{id}` operation.
+ * Handler for the `DELETE /job-queue/jobs/{jobId}` operation.
  */
 export function handleStaffJobsDelete(response?: HandleStaffJobsDeleteResponse | HttpResponseResolver<{
-  id: string;
+  jobId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id`, info => {
+    jobId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:jobId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -784,14 +730,14 @@ export type HandleStaffJobsGetResponse = {
 };
 
 /**
- * Handler for the `GET /job-queue/jobs/{id}` operation.
+ * Handler for the `GET /job-queue/jobs/{jobId}` operation.
  */
 export function handleStaffJobsGet(response?: HandleStaffJobsGetResponse | HttpResponseResolver<{
-  id: string;
+  jobId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id`, info => {
+    jobId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:jobId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -815,14 +761,14 @@ export type HandleStaffJobsCancelResponse = {
 };
 
 /**
- * Handler for the `POST /job-queue/jobs/{id}/cancel` operation.
+ * Handler for the `POST /job-queue/jobs/{jobId}/cancel` operation.
  */
 export function handleStaffJobsCancel(response?: HandleStaffJobsCancelResponse | HttpResponseResolver<{
-  id: string;
+  jobId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id/cancel`, info => {
+    jobId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:jobId/cancel`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -846,14 +792,14 @@ export type HandleStaffJobsRetryResponse = {
 };
 
 /**
- * Handler for the `POST /job-queue/jobs/{id}/retry` operation.
+ * Handler for the `POST /job-queue/jobs/{jobId}/retry` operation.
  */
 export function handleStaffJobsRetry(response?: HandleStaffJobsRetryResponse | HttpResponseResolver<{
-  id: string;
+  jobId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id/retry`, info => {
+    jobId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:jobId/retry`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -904,14 +850,14 @@ export type HandleStaffJobsPauseQueueResponse = {
 };
 
 /**
- * Handler for the `PUT /job-queue/queues/{name}/pause` operation.
+ * Handler for the `POST /job-queue/queues/{queueName}/pause` operation.
  */
 export function handleStaffJobsPauseQueue(response?: HandleStaffJobsPauseQueueResponse | HttpResponseResolver<{
-  name: string;
+  queueName: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.put<{
-    name: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/queues/:name/pause`, info => {
+  return http.post<{
+    queueName: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/queues/:queueName/pause`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -935,14 +881,14 @@ export type HandleStaffJobsResumeQueueResponse = {
 };
 
 /**
- * Handler for the `PUT /job-queue/queues/{name}/resume` operation.
+ * Handler for the `POST /job-queue/queues/{queueName}/resume` operation.
  */
 export function handleStaffJobsResumeQueue(response?: HandleStaffJobsResumeQueueResponse | HttpResponseResolver<{
-  name: string;
+  queueName: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.put<{
-    name: string;
-  }, never>(`${options?.baseUrl ?? '*'}/job-queue/queues/:name/resume`, info => {
+  return http.post<{
+    queueName: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/queues/:queueName/resume`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1047,10 +993,10 @@ export type HandleStaffMeChangePasswordResponse = {
 };
 
 /**
- * Handler for the `POST /me/password` operation.
+ * Handler for the `PUT /me/password` operation.
  */
 export function handleStaffMeChangePassword(response?: HandleStaffMeChangePasswordResponse | HttpResponseResolver<never, StaffMeChangePasswordData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<never, StaffMeChangePasswordData['body']>(`${options?.baseUrl ?? '*'}/me/password`, info => {
+  return http.put<never, StaffMeChangePasswordData['body']>(`${options?.baseUrl ?? '*'}/me/password`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1101,14 +1047,14 @@ export type HandleStaffMembersDisableResponse = {
 };
 
 /**
- * Handler for the `POST /members/{id}/disable` operation.
+ * Handler for the `POST /members/{memberId}/disable` operation.
  */
 export function handleStaffMembersDisable(response?: HandleStaffMembersDisableResponse | HttpResponseResolver<{
-  id: string;
+  memberId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/members/:id/disable`, info => {
+    memberId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/members/:memberId/disable`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1132,16 +1078,16 @@ export type HandleStaffMembersRevokeResponse = {
 };
 
 /**
- * Handler for the `DELETE /members/{id}/grants/{permission}` operation.
+ * Handler for the `DELETE /members/{memberId}/grants/{permission}` operation.
  */
 export function handleStaffMembersRevoke(response?: HandleStaffMembersRevokeResponse | HttpResponseResolver<{
-  id: string;
+  memberId: string;
   permission: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
-    id: string;
+    memberId: string;
     permission: string;
-  }, never>(`${options?.baseUrl ?? '*'}/members/:id/grants/:permission`, info => {
+  }, never>(`${options?.baseUrl ?? '*'}/members/:memberId/grants/:permission`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1165,16 +1111,16 @@ export type HandleStaffMembersGrantResponse = {
 };
 
 /**
- * Handler for the `PUT /members/{id}/grants/{permission}` operation.
+ * Handler for the `PUT /members/{memberId}/grants/{permission}` operation.
  */
 export function handleStaffMembersGrant(response?: HandleStaffMembersGrantResponse | HttpResponseResolver<{
-  id: string;
+  memberId: string;
   permission: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
-    id: string;
+    memberId: string;
     permission: string;
-  }, never>(`${options?.baseUrl ?? '*'}/members/:id/grants/:permission`, info => {
+  }, never>(`${options?.baseUrl ?? '*'}/members/:memberId/grants/:permission`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1192,16 +1138,151 @@ export function handleStaffMembersGrant(response?: HandleStaffMembersGrantRespon
   }, options);
 }
 
+export type HandleStaffSessionDeleteResponse = {
+  body: StaffSessionDeleteResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `DELETE /session` operation.
+ */
+export function handleStaffSessionDelete(response?: HandleStaffSessionDeleteResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.delete<never, never>(`${options?.baseUrl ?? '*'}/session`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffSessionCreateResponse = {
+  body: StaffSessionCreateResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /session` operation.
+ */
+export function handleStaffSessionCreate(response?: HandleStaffSessionCreateResponse | HttpResponseResolver<never, StaffSessionCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffSessionCreateData['body']>(`${options?.baseUrl ?? '*'}/session`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffSessionSecondFactorCreateResponse = {
+  body: StaffSessionSecondFactorCreateResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /session/second-factor` operation.
+ */
+export function handleStaffSessionSecondFactorCreate(response?: HandleStaffSessionSecondFactorCreateResponse | HttpResponseResolver<never, StaffSessionSecondFactorCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffSessionSecondFactorCreateData['body']>(`${options?.baseUrl ?? '*'}/session/second-factor`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffSessionTotpConfirmationCreateResponse = {
+  body: StaffSessionTotpConfirmationCreateResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `POST /session/totp-confirmations` operation.
+ */
+export function handleStaffSessionTotpConfirmationCreate(response?: HandleStaffSessionTotpConfirmationCreateResponse | HttpResponseResolver<never, StaffSessionTotpConfirmationCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffSessionTotpConfirmationCreateData['body']>(`${options?.baseUrl ?? '*'}/session/totp-confirmations`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffSignupItemOrderingReplaceResponse = {
+  body: StaffSignupItemOrderingReplaceResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `PUT /sign-up-item-order` operation.
+ */
+export function handleStaffSignupItemOrderingReplace(response?: HandleStaffSignupItemOrderingReplaceResponse | HttpResponseResolver<never, StaffSignupItemOrderingReplaceData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.put<never, StaffSignupItemOrderingReplaceData['body']>(`${options?.baseUrl ?? '*'}/sign-up-item-order`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
 export type HandleStaffSignupItemsListResponse = {
   body: StaffSignupItemsListResponses[200];
   status?: 200;
 };
 
 /**
- * Handler for the `GET /signup-items` operation.
+ * Handler for the `GET /sign-up-items` operation.
  */
 export function handleStaffSignupItemsList(response?: HandleStaffSignupItemsListResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.get<never, never>(`${options?.baseUrl ?? '*'}/signup-items`, info => {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/sign-up-items`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1225,10 +1306,10 @@ export type HandleStaffSignupItemsCreateResponse = {
 };
 
 /**
- * Handler for the `POST /signup-items` operation.
+ * Handler for the `POST /sign-up-items` operation.
  */
 export function handleStaffSignupItemsCreate(response?: HandleStaffSignupItemsCreateResponse | HttpResponseResolver<never, StaffSignupItemsCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.post<never, StaffSignupItemsCreateData['body']>(`${options?.baseUrl ?? '*'}/signup-items`, info => {
+  return http.post<never, StaffSignupItemsCreateData['body']>(`${options?.baseUrl ?? '*'}/sign-up-items`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1246,47 +1327,20 @@ export function handleStaffSignupItemsCreate(response?: HandleStaffSignupItemsCr
   }, options);
 }
 
-export type HandleStaffSignupItemsReorderResponse = {
-  body: StaffSignupItemsReorderResponses[200];
-  status?: 200;
-};
-
-/**
- * Handler for the `PUT /signup-items/order` operation.
- */
-export function handleStaffSignupItemsReorder(response?: HandleStaffSignupItemsReorderResponse | HttpResponseResolver<never, StaffSignupItemsReorderData['body']>, options?: RequestHandlerOptions): HttpHandler {
-  return http.put<never, StaffSignupItemsReorderData['body']>(`${options?.baseUrl ?? '*'}/signup-items/order`, info => {
-    if (typeof response === 'function') {
-      return response(info);
-    }
-    const body = response?.body;
-    if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
-    }
-    if (options?.responseFallback === 'passthrough') {
-      return;
-    }
-    return new Response('Not Implemented', {
-      status: 501,
-      statusText: 'Not Implemented'
-    });
-  }, options);
-}
-
 export type HandleStaffSignupItemsDeleteResponse = {
   body: StaffSignupItemsDeleteResponses[204];
   status?: 204;
 };
 
 /**
- * Handler for the `DELETE /signup-items/{id}` operation.
+ * Handler for the `DELETE /sign-up-items/{signupItemId}` operation.
  */
 export function handleStaffSignupItemsDelete(response?: HandleStaffSignupItemsDeleteResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/signup-items/:id`, info => {
+    signupItemId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/sign-up-items/:signupItemId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1310,14 +1364,14 @@ export type HandleStaffSignupItemsGetResponse = {
 };
 
 /**
- * Handler for the `GET /signup-items/{id}` operation.
+ * Handler for the `GET /sign-up-items/{signupItemId}` operation.
  */
 export function handleStaffSignupItemsGet(response?: HandleStaffSignupItemsGetResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/signup-items/:id`, info => {
+    signupItemId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/sign-up-items/:signupItemId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1341,14 +1395,14 @@ export type HandleStaffSignupItemsUpdateResponse = {
 };
 
 /**
- * Handler for the `PATCH /signup-items/{id}` operation.
+ * Handler for the `PATCH /sign-up-items/{signupItemId}` operation.
  */
 export function handleStaffSignupItemsUpdate(response?: HandleStaffSignupItemsUpdateResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, StaffSignupItemsUpdateData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.patch<{
-    id: string;
-  }, StaffSignupItemsUpdateData['body']>(`${options?.baseUrl ?? '*'}/signup-items/:id`, info => {
+    signupItemId: string;
+  }, StaffSignupItemsUpdateData['body']>(`${options?.baseUrl ?? '*'}/sign-up-items/:signupItemId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1372,14 +1426,14 @@ export type HandleStaffSignupItemsSaveDraftResponse = {
 };
 
 /**
- * Handler for the `PUT /signup-items/{id}/draft` operation.
+ * Handler for the `PUT /sign-up-items/{signupItemId}/draft` operation.
  */
 export function handleStaffSignupItemsSaveDraft(response?: HandleStaffSignupItemsSaveDraftResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, StaffSignupItemsSaveDraftData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
-    id: string;
-  }, StaffSignupItemsSaveDraftData['body']>(`${options?.baseUrl ?? '*'}/signup-items/:id/draft`, info => {
+    signupItemId: string;
+  }, StaffSignupItemsSaveDraftData['body']>(`${options?.baseUrl ?? '*'}/sign-up-items/:signupItemId/draft`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1403,14 +1457,14 @@ export type HandleStaffSignupItemsListVersionsResponse = {
 };
 
 /**
- * Handler for the `GET /signup-items/{id}/versions` operation.
+ * Handler for the `GET /sign-up-items/{signupItemId}/versions` operation.
  */
 export function handleStaffSignupItemsListVersions(response?: HandleStaffSignupItemsListVersionsResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
-    id: string;
-  }, never>(`${options?.baseUrl ?? '*'}/signup-items/:id/versions`, info => {
+    signupItemId: string;
+  }, never>(`${options?.baseUrl ?? '*'}/sign-up-items/:signupItemId/versions`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1434,14 +1488,14 @@ export type HandleStaffSignupItemsPublishResponse = {
 };
 
 /**
- * Handler for the `POST /signup-items/{id}/versions` operation.
+ * Handler for the `POST /sign-up-items/{signupItemId}/versions` operation.
  */
 export function handleStaffSignupItemsPublish(response?: HandleStaffSignupItemsPublishResponse | HttpResponseResolver<{
-  id: string;
+  signupItemId: string;
 }, StaffSignupItemsPublishData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<{
-    id: string;
-  }, StaffSignupItemsPublishData['body']>(`${options?.baseUrl ?? '*'}/signup-items/:id/versions`, info => {
+    signupItemId: string;
+  }, StaffSignupItemsPublishData['body']>(`${options?.baseUrl ?? '*'}/sign-up-items/:signupItemId/versions`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1461,33 +1515,17 @@ export function handleStaffSignupItemsPublish(response?: HandleStaffSignupItemsP
 
 export type MswHandlerFactories = {
   /**
-   * Handler for the `POST /auth/activation/confirm` operation.
+   * Handler for the `POST /activation-confirmations` operation.
    */
-  staffActivationConfirm: typeof handleStaffActivationConfirm;
+  staffActivationConfirmationCreate: typeof handleStaffActivationConfirmationCreate;
   /**
-   * Handler for the `POST /auth/activation/inspect` operation.
+   * Handler for the `POST /activation-lookups` operation.
    */
-  staffActivationInspect: typeof handleStaffActivationInspect;
+  staffActivationLookupCreate: typeof handleStaffActivationLookupCreate;
   /**
-   * Handler for the `POST /auth/activation/start` operation.
+   * Handler for the `POST /activations` operation.
    */
-  staffActivationStart: typeof handleStaffActivationStart;
-  /**
-   * Handler for the `POST /auth/login` operation.
-   */
-  staffAuthLogin: typeof handleStaffAuthLogin;
-  /**
-   * Handler for the `POST /auth/logout` operation.
-   */
-  staffAuthLogout: typeof handleStaffAuthLogout;
-  /**
-   * Handler for the `POST /auth/reconfirm-totp` operation.
-   */
-  staffAuthReconfirmTotp: typeof handleStaffAuthReconfirmTotp;
-  /**
-   * Handler for the `POST /auth/second-factor` operation.
-   */
-  staffAuthSecondFactor: typeof handleStaffAuthSecondFactor;
+  staffActivationCreate: typeof handleStaffActivationCreate;
   /**
    * Handler for the `GET /instance` operation.
    */
@@ -1533,9 +1571,17 @@ export type MswHandlerFactories = {
    */
   staffInstanceAcknowledgeNotice: typeof handleStaffInstanceAcknowledgeNotice;
   /**
+   * Handler for the `GET /instance/sign-up` operation.
+   */
+  staffInstanceGetSignUp: typeof handleStaffInstanceGetSignUp;
+  /**
    * Handler for the `PUT /instance/sign-up` operation.
    */
   staffInstanceSetSignUp: typeof handleStaffInstanceSetSignUp;
+  /**
+   * Handler for the `GET /instance/telemetry` operation.
+   */
+  staffInstanceGetTelemetry: typeof handleStaffInstanceGetTelemetry;
   /**
    * Handler for the `PUT /instance/telemetry` operation.
    */
@@ -1557,11 +1603,11 @@ export type MswHandlerFactories = {
    */
   staffInvitationsCreate: typeof handleStaffInvitationsCreate;
   /**
-   * Handler for the `DELETE /invitations/{id}` operation.
+   * Handler for the `DELETE /invitations/{invitationId}` operation.
    */
   staffInvitationsCancel: typeof handleStaffInvitationsCancel;
   /**
-   * Handler for the `POST /invitations/{id}/reissue` operation.
+   * Handler for the `POST /invitations/{invitationId}/reissue` operation.
    */
   staffInvitationsReissue: typeof handleStaffInvitationsReissue;
   /**
@@ -1569,19 +1615,19 @@ export type MswHandlerFactories = {
    */
   staffJobsList: typeof handleStaffJobsList;
   /**
-   * Handler for the `DELETE /job-queue/jobs/{id}` operation.
+   * Handler for the `DELETE /job-queue/jobs/{jobId}` operation.
    */
   staffJobsDelete: typeof handleStaffJobsDelete;
   /**
-   * Handler for the `GET /job-queue/jobs/{id}` operation.
+   * Handler for the `GET /job-queue/jobs/{jobId}` operation.
    */
   staffJobsGet: typeof handleStaffJobsGet;
   /**
-   * Handler for the `POST /job-queue/jobs/{id}/cancel` operation.
+   * Handler for the `POST /job-queue/jobs/{jobId}/cancel` operation.
    */
   staffJobsCancel: typeof handleStaffJobsCancel;
   /**
-   * Handler for the `POST /job-queue/jobs/{id}/retry` operation.
+   * Handler for the `POST /job-queue/jobs/{jobId}/retry` operation.
    */
   staffJobsRetry: typeof handleStaffJobsRetry;
   /**
@@ -1589,11 +1635,11 @@ export type MswHandlerFactories = {
    */
   staffJobsListQueues: typeof handleStaffJobsListQueues;
   /**
-   * Handler for the `PUT /job-queue/queues/{name}/pause` operation.
+   * Handler for the `POST /job-queue/queues/{queueName}/pause` operation.
    */
   staffJobsPauseQueue: typeof handleStaffJobsPauseQueue;
   /**
-   * Handler for the `PUT /job-queue/queues/{name}/resume` operation.
+   * Handler for the `POST /job-queue/queues/{queueName}/resume` operation.
    */
   staffJobsResumeQueue: typeof handleStaffJobsResumeQueue;
   /**
@@ -1609,7 +1655,7 @@ export type MswHandlerFactories = {
    */
   staffMeStartAuthenticatorReplacement: typeof handleStaffMeStartAuthenticatorReplacement;
   /**
-   * Handler for the `POST /me/password` operation.
+   * Handler for the `PUT /me/password` operation.
    */
   staffMeChangePassword: typeof handleStaffMeChangePassword;
   /**
@@ -1617,51 +1663,67 @@ export type MswHandlerFactories = {
    */
   staffMembersList: typeof handleStaffMembersList;
   /**
-   * Handler for the `POST /members/{id}/disable` operation.
+   * Handler for the `POST /members/{memberId}/disable` operation.
    */
   staffMembersDisable: typeof handleStaffMembersDisable;
   /**
-   * Handler for the `DELETE /members/{id}/grants/{permission}` operation.
+   * Handler for the `DELETE /members/{memberId}/grants/{permission}` operation.
    */
   staffMembersRevoke: typeof handleStaffMembersRevoke;
   /**
-   * Handler for the `PUT /members/{id}/grants/{permission}` operation.
+   * Handler for the `PUT /members/{memberId}/grants/{permission}` operation.
    */
   staffMembersGrant: typeof handleStaffMembersGrant;
   /**
-   * Handler for the `GET /signup-items` operation.
+   * Handler for the `DELETE /session` operation.
+   */
+  staffSessionDelete: typeof handleStaffSessionDelete;
+  /**
+   * Handler for the `POST /session` operation.
+   */
+  staffSessionCreate: typeof handleStaffSessionCreate;
+  /**
+   * Handler for the `POST /session/second-factor` operation.
+   */
+  staffSessionSecondFactorCreate: typeof handleStaffSessionSecondFactorCreate;
+  /**
+   * Handler for the `POST /session/totp-confirmations` operation.
+   */
+  staffSessionTotpConfirmationCreate: typeof handleStaffSessionTotpConfirmationCreate;
+  /**
+   * Handler for the `PUT /sign-up-item-order` operation.
+   */
+  staffSignupItemOrderingReplace: typeof handleStaffSignupItemOrderingReplace;
+  /**
+   * Handler for the `GET /sign-up-items` operation.
    */
   staffSignupItemsList: typeof handleStaffSignupItemsList;
   /**
-   * Handler for the `POST /signup-items` operation.
+   * Handler for the `POST /sign-up-items` operation.
    */
   staffSignupItemsCreate: typeof handleStaffSignupItemsCreate;
   /**
-   * Handler for the `PUT /signup-items/order` operation.
-   */
-  staffSignupItemsReorder: typeof handleStaffSignupItemsReorder;
-  /**
-   * Handler for the `DELETE /signup-items/{id}` operation.
+   * Handler for the `DELETE /sign-up-items/{signupItemId}` operation.
    */
   staffSignupItemsDelete: typeof handleStaffSignupItemsDelete;
   /**
-   * Handler for the `GET /signup-items/{id}` operation.
+   * Handler for the `GET /sign-up-items/{signupItemId}` operation.
    */
   staffSignupItemsGet: typeof handleStaffSignupItemsGet;
   /**
-   * Handler for the `PATCH /signup-items/{id}` operation.
+   * Handler for the `PATCH /sign-up-items/{signupItemId}` operation.
    */
   staffSignupItemsUpdate: typeof handleStaffSignupItemsUpdate;
   /**
-   * Handler for the `PUT /signup-items/{id}/draft` operation.
+   * Handler for the `PUT /sign-up-items/{signupItemId}/draft` operation.
    */
   staffSignupItemsSaveDraft: typeof handleStaffSignupItemsSaveDraft;
   /**
-   * Handler for the `GET /signup-items/{id}/versions` operation.
+   * Handler for the `GET /sign-up-items/{signupItemId}/versions` operation.
    */
   staffSignupItemsListVersions: typeof handleStaffSignupItemsListVersions;
   /**
-   * Handler for the `POST /signup-items/{id}/versions` operation.
+   * Handler for the `POST /sign-up-items/{signupItemId}/versions` operation.
    */
   staffSignupItemsPublish: typeof handleStaffSignupItemsPublish;
 };
@@ -1681,13 +1743,9 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     return (response, options) => handler(response, { ...config, ...options });
   }
   const pick: CreateMswHandlersResult['pick'] = {
-    staffActivationConfirm: wrap(handleStaffActivationConfirm),
-    staffActivationInspect: wrap(handleStaffActivationInspect),
-    staffActivationStart: wrap(handleStaffActivationStart),
-    staffAuthLogin: wrap(handleStaffAuthLogin),
-    staffAuthLogout: wrap(handleStaffAuthLogout),
-    staffAuthReconfirmTotp: wrap(handleStaffAuthReconfirmTotp),
-    staffAuthSecondFactor: wrap(handleStaffAuthSecondFactor),
+    staffActivationConfirmationCreate: wrap(handleStaffActivationConfirmationCreate),
+    staffActivationLookupCreate: wrap(handleStaffActivationLookupCreate),
+    staffActivationCreate: wrap(handleStaffActivationCreate),
     staffInstanceGetState: wrap(handleStaffInstanceGetState),
     staffInstanceClearActivityDestination: wrap(handleStaffInstanceClearActivityDestination),
     staffInstanceGetActivityDestination: wrap(handleStaffInstanceGetActivityDestination),
@@ -1699,7 +1757,9 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     staffInstanceGetEmailFigures: wrap(handleStaffInstanceGetEmailFigures),
     staffInstanceGetLicense: wrap(handleStaffInstanceGetLicense),
     staffInstanceAcknowledgeNotice: wrap(handleStaffInstanceAcknowledgeNotice),
+    staffInstanceGetSignUp: wrap(handleStaffInstanceGetSignUp),
     staffInstanceSetSignUp: wrap(handleStaffInstanceSetSignUp),
+    staffInstanceGetTelemetry: wrap(handleStaffInstanceGetTelemetry),
     staffInstanceSetTelemetry: wrap(handleStaffInstanceSetTelemetry),
     staffInstancePreviewTelemetryReport: wrap(handleStaffInstancePreviewTelemetryReport),
     staffInstanceGetWriteOptions: wrap(handleStaffInstanceGetWriteOptions),
@@ -1723,9 +1783,13 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     staffMembersDisable: wrap(handleStaffMembersDisable),
     staffMembersRevoke: wrap(handleStaffMembersRevoke),
     staffMembersGrant: wrap(handleStaffMembersGrant),
+    staffSessionDelete: wrap(handleStaffSessionDelete),
+    staffSessionCreate: wrap(handleStaffSessionCreate),
+    staffSessionSecondFactorCreate: wrap(handleStaffSessionSecondFactorCreate),
+    staffSessionTotpConfirmationCreate: wrap(handleStaffSessionTotpConfirmationCreate),
+    staffSignupItemOrderingReplace: wrap(handleStaffSignupItemOrderingReplace),
     staffSignupItemsList: wrap(handleStaffSignupItemsList),
     staffSignupItemsCreate: wrap(handleStaffSignupItemsCreate),
-    staffSignupItemsReorder: wrap(handleStaffSignupItemsReorder),
     staffSignupItemsDelete: wrap(handleStaffSignupItemsDelete),
     staffSignupItemsGet: wrap(handleStaffSignupItemsGet),
     staffSignupItemsUpdate: wrap(handleStaffSignupItemsUpdate),
@@ -1749,9 +1813,6 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
       invoke(pick.staffJobsResumeQueue, overrides.staffJobsResumeQueue),
       invoke(pick.staffMembersRevoke, overrides.staffMembersRevoke),
       invoke(pick.staffMembersGrant, overrides.staffMembersGrant),
-      invoke(pick.staffActivationConfirm, overrides.staffActivationConfirm),
-      invoke(pick.staffActivationInspect, overrides.staffActivationInspect),
-      invoke(pick.staffActivationStart, overrides.staffActivationStart),
       invoke(pick.staffInstanceAcknowledgeNotice, overrides.staffInstanceAcknowledgeNotice),
       invoke(pick.staffInstancePreviewTelemetryReport, overrides.staffInstancePreviewTelemetryReport),
       invoke(pick.staffMeStartAuthenticatorReplacement, overrides.staffMeStartAuthenticatorReplacement),
@@ -1762,10 +1823,6 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
       invoke(pick.staffSignupItemsSaveDraft, overrides.staffSignupItemsSaveDraft),
       invoke(pick.staffSignupItemsListVersions, overrides.staffSignupItemsListVersions),
       invoke(pick.staffSignupItemsPublish, overrides.staffSignupItemsPublish),
-      invoke(pick.staffAuthLogin, overrides.staffAuthLogin),
-      invoke(pick.staffAuthLogout, overrides.staffAuthLogout),
-      invoke(pick.staffAuthReconfirmTotp, overrides.staffAuthReconfirmTotp),
-      invoke(pick.staffAuthSecondFactor, overrides.staffAuthSecondFactor),
       invoke(pick.staffInstanceClearActivityDestination, overrides.staffInstanceClearActivityDestination),
       invoke(pick.staffInstanceGetActivityDestination, overrides.staffInstanceGetActivityDestination),
       invoke(pick.staffInstanceSetActivityDestination, overrides.staffInstanceSetActivityDestination),
@@ -1775,23 +1832,32 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
       invoke(pick.staffInstanceSetDefaultSendCap, overrides.staffInstanceSetDefaultSendCap),
       invoke(pick.staffInstanceGetEmailFigures, overrides.staffInstanceGetEmailFigures),
       invoke(pick.staffInstanceGetLicense, overrides.staffInstanceGetLicense),
+      invoke(pick.staffInstanceGetSignUp, overrides.staffInstanceGetSignUp),
       invoke(pick.staffInstanceSetSignUp, overrides.staffInstanceSetSignUp),
+      invoke(pick.staffInstanceGetTelemetry, overrides.staffInstanceGetTelemetry),
       invoke(pick.staffInstanceSetTelemetry, overrides.staffInstanceSetTelemetry),
       invoke(pick.staffInstanceGetWriteOptions, overrides.staffInstanceGetWriteOptions),
       invoke(pick.staffJobsList, overrides.staffJobsList),
       invoke(pick.staffJobsListQueues, overrides.staffJobsListQueues),
       invoke(pick.staffMeReplaceAuthenticator, overrides.staffMeReplaceAuthenticator),
       invoke(pick.staffMeChangePassword, overrides.staffMeChangePassword),
-      invoke(pick.staffSignupItemsReorder, overrides.staffSignupItemsReorder),
+      invoke(pick.staffSessionSecondFactorCreate, overrides.staffSessionSecondFactorCreate),
+      invoke(pick.staffSessionTotpConfirmationCreate, overrides.staffSessionTotpConfirmationCreate),
       invoke(pick.staffInvitationsCancel, overrides.staffInvitationsCancel),
       invoke(pick.staffSignupItemsDelete, overrides.staffSignupItemsDelete),
       invoke(pick.staffSignupItemsGet, overrides.staffSignupItemsGet),
       invoke(pick.staffSignupItemsUpdate, overrides.staffSignupItemsUpdate),
+      invoke(pick.staffActivationConfirmationCreate, overrides.staffActivationConfirmationCreate),
+      invoke(pick.staffActivationLookupCreate, overrides.staffActivationLookupCreate),
+      invoke(pick.staffActivationCreate, overrides.staffActivationCreate),
       invoke(pick.staffInstanceGetState, overrides.staffInstanceGetState),
       invoke(pick.staffInvitationsList, overrides.staffInvitationsList),
       invoke(pick.staffInvitationsCreate, overrides.staffInvitationsCreate),
       invoke(pick.staffMeGet, overrides.staffMeGet),
       invoke(pick.staffMembersList, overrides.staffMembersList),
+      invoke(pick.staffSessionDelete, overrides.staffSessionDelete),
+      invoke(pick.staffSessionCreate, overrides.staffSessionCreate),
+      invoke(pick.staffSignupItemOrderingReplace, overrides.staffSignupItemOrderingReplace),
       invoke(pick.staffSignupItemsList, overrides.staffSignupItemsList),
       invoke(pick.staffSignupItemsCreate, overrides.staffSignupItemsCreate)
     ];

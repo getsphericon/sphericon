@@ -20,14 +20,14 @@ namespace Sphericon.Generated.Confirmations
     {
         /// <summary>Gets an item from the Sphericon.Generated.confirmations.item collection</summary>
         /// <param name="position">The id of the confirmation</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Confirmations.Item.ConfirmationsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Confirmations.Item.ConfirmationsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Confirmations.Item.WithConfirmationItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Confirmations.Item.WithConfirmationItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.Confirmations.Item.ConfirmationsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("confirmationId", position);
+                return new global::Sphericon.Generated.Confirmations.Item.WithConfirmationItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>
@@ -47,7 +47,7 @@ namespace Sphericon.Generated.Confirmations
         {
         }
         /// <summary>
-        /// List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        /// List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ConfirmationList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -95,7 +95,7 @@ namespace Sphericon.Generated.Confirmations
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ConfirmationResource>(requestInfo, global::Sphericon.Generated.Models.ConfirmationResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        /// List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -145,7 +145,7 @@ namespace Sphericon.Generated.Confirmations
             return new global::Sphericon.Generated.Confirmations.ConfirmationsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        /// List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ConfirmationsRequestBuilderGetQueryParameters 

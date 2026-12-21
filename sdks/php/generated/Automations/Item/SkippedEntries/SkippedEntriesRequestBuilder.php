@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SkippedEntryList;
 
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/skipped-entries
+ * Builds and executes requests for operations under /automations/{automationId}/skipped-entries
 */
 class SkippedEntriesRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class SkippedEntriesRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/skipped-entries{?contactId,cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automationId}/skipped-entries{?contactId,cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

@@ -12,7 +12,7 @@ export function useSenderActions(workspaceId: string) {
   // A deleted provider is never restored: the person types its name to confirm.
   const deleteIntegration = useDeleteResource({
     mutation: siteIntegrationsDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, integrationId: id }),
     successMessage: t(($) => $.settings.integrations.deleted),
     errorTitle: t(($) => $.settings.integrations.deleteError),
     consequence: t(($) => $.settings.integrations.deleteConsequence),
@@ -29,6 +29,6 @@ export function useSenderActions(workspaceId: string) {
     deleteIntegration,
     isPending: update.isPending,
     makeDefault: (id: string) =>
-      update.mutate({ path: { workspaceId, id }, body: { isDefault: true } }),
+      update.mutate({ path: { workspaceId, integrationId: id }, body: { isDefault: true } }),
   }
 }

@@ -47,7 +47,7 @@ model SiteLoginInput {
 
 /** What a login granted (ADR 0020). `session`: the session cookie is set.
  * `challenge`: the password was right but the User has a Second factor; no session
- * exists yet, and the `challenge` goes with a code to `/auth/second-factor`. */
+ * exists yet, and the `challenge` goes with a code to `/session/second-factor`. */
 enum SiteLoginOutcome {
   session,
   challenge,
@@ -182,7 +182,7 @@ model SiteSigninProviders {
   turnstileSiteKey?: string;
 }
 
-/** Why a provider sign-in did not start a session. The callback redirects to `/login` with
+/** Why a provider sign-in did not start a session. The callback redirects to `/sign-in` with
  * one of these as the `error` query parameter, and the SPA renders it through i18n. */
 enum SiteSigninError {
   /** The person denied consent at the provider */
@@ -230,7 +230,8 @@ model SiteVerificationRequestAccepted {
   nextRequestAt?: Timestamp;
 }
 
-@route("/auth")
+// The paths are hand-written: a session and a password are singletons of the caller, and the
+// rest are nouns of a flow with no keyed resource to route from.
 @tag("Site Auth")
 namespace SiteAuth {
   /** Create an Unverified User (ADR 0030): no session, no Workspace. A verification
@@ -238,7 +239,7 @@ namespace SiteAuth {
    * (ADR 0223). An address wait refuses the request with 429, Retry-After, and the
    * problem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the
    * owner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,
-   * scoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the
+   * scoped to `/site`, which holds verify and resend), which binds the link to this browser, so the
    * header does not say whether the address is taken either. The password is required
    * (400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no
    * mail to carry that notice and no link: the request creates a Verified User with its
@@ -252,9 +253,9 @@ namespace SiteAuth {
    * not answer. */
   @useAuth(NoAuth)
   @post
-  @route("/sign-up")
+  @route("/sign-ups")
   @rateLimited("signup")
-  op signUp(@body body: SiteSignUpInput):
+  op signUpsCreate(@body body: SiteSignUpInput):
     | {
         @statusCode statusCode: 202;
 
@@ -275,9 +276,9 @@ namespace SiteAuth {
    * `email_verification_required`, with no challenge or session. */
   @useAuth(NoAuth)
   @post
-  @route("/login")
+  @route("/session")
   @rateLimited("login")
-  op login(@body body: SiteLoginInput):
+  op sessionCreate(@body body: SiteLoginInput):
     | {
         @statusCode statusCode: 200;
 
@@ -295,9 +296,9 @@ namespace SiteAuth {
    * while its delay runs (ADR 0020, ADR 0025). */
   @useAuth(NoAuth)
   @post
-  @route("/second-factor")
+  @route("/session/second-factor")
   @rateLimited("login")
-  op secondFactor(@body body: SiteLoginSecondFactorInput):
+  op sessionSecondFactorCreate(@body body: SiteLoginSecondFactorInput):
     | {
         @statusCode statusCode: 200;
 
@@ -313,8 +314,8 @@ namespace SiteAuth {
    * pages. Public; empty when none is configured. */
   @useAuth(NoAuth)
   @get
-  @route("/signin-providers")
-  op signinProviders():
+  @route("/sign-in-providers")
+  op signInProvidersList():
     | {
         @statusCode statusCode: 200;
         @body body: SiteSigninProviders;
@@ -323,13 +324,13 @@ namespace SiteAuth {
 
   /** Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
    * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
-   * (httpOnly, SameSite=Lax, scoped to the signin prefix) and redirects (302) the browser to
+   * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
    * the provider. `return_to` is honoured only as a relative in-app path; anything else
    * is dropped. 404 for a provider that is not configured. */
   @useAuth(NoAuth)
   @get
-  @route("/signin/{provider}/start")
-  op signinStart(
+  @route("/sign-in-providers/{provider}/authorization")
+  op signInProviderAuthorizationGet(
     @path provider: string,
 
     /** A relative in-app path to land on after signing in */
@@ -358,19 +359,19 @@ namespace SiteAuth {
 
   /** Where the provider sends the browser back (the redirect URI derived from the app URL).
    * Always answers 302: to `return_to` (or `/`) with the session cookie when the sign-in
-   * succeeds, and to `/login?error=<code>` (see SiteSigninError) when it does not. A known
+   * succeeds, and to `/sign-in?error=<code>` (see SiteSigninError) when it does not. A known
    * identity signs in; a new, trusted email creates a Verified User with its first Workspace
    * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
-   * redirect is to `/signin-pending?token=<reference>` (plus `redirect` when the flow had a
+   * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
    * `return_to`), the screen that asks the items and completes the sign-up through
-   * `/auth/signin-pending` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
-   * to `/login/second-factor?challenge=<token>`, the challenge of `/auth/second-factor` (ADR 0020), which
+   * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+   * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
    * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
    * stray visit reaches the handler and gets the same redirect as any other refusal. */
   @useAuth(NoAuth)
   @get
-  @route("/signin/{provider}/callback")
-  op signinCallback(
+  @route("/sign-in-providers/{provider}/callback")
+  op signInProviderCallback(
     @path provider: string,
 
     /** The authorization code */
@@ -405,8 +406,8 @@ namespace SiteAuth {
    * an expired, completed, declined or forged one answers 400. */
   @useAuth(NoAuth)
   @get
-  @route("/signin-pending")
-  op signinPending(@query token: string): SitePendingSignup | Problem;
+  @route("/pending-sign-up")
+  op pendingSignUpGet(@query reference: string): SitePendingSignup | Problem;
 
   /** Complete a pending sign-up with the answers to the Sign-up items: creates the User with its
    * Verified email, its Linked identity, its first Workspace (and the Membership of the
@@ -417,8 +418,8 @@ namespace SiteAuth {
    * and so does one whose address or provider account was taken meanwhile. */
   @useAuth(NoAuth)
   @post
-  @route("/signin-pending")
-  op signinPendingSubmit(@body body: SiteSigninPendingSubmitInput):
+  @route("/pending-sign-up/accept")
+  op pendingSignUpAccept(@body body: SiteSigninPendingSubmitInput):
     | {
         @statusCode statusCode: 204;
 
@@ -431,16 +432,16 @@ namespace SiteAuth {
    * token that names nothing any more. */
   @useAuth(NoAuth)
   @post
-  @route("/signin-pending/decline")
-  op signinPendingDecline(@body body: SiteSigninPendingDeclineInput):
+  @route("/pending-sign-up/decline")
+  op pendingSignUpDecline(@body body: SiteSigninPendingDeclineInput):
     | NoContentResponse
     | Problem;
 
   /** End the session on this browser: clears the session cookie. */
   @useAuth(NoAuth)
-  @post
-  @route("/logout")
-  op logout():
+  @delete
+  @route("/session")
+  op sessionDelete():
     | {
         @statusCode statusCode: 204;
 
@@ -455,19 +456,19 @@ namespace SiteAuth {
    * exist. Answers 429 over the per-IP limit. */
   @useAuth(NoAuth)
   @post
-  @route("/forgot-password")
+  @route("/password-resets")
   @rateLimited("forgot_password")
-  op forgotPassword(@body body: SiteForgotPasswordInput):
+  op passwordResetsCreate(@body body: SiteForgotPasswordInput):
     | AcceptedResponse
     | Problem;
 
   /** Set a new password from a reset token. A password outside the length rule answers 400
    * with the field error; an invalid or expired token answers 400. */
   @useAuth(NoAuth)
-  @post
-  @route("/reset-password")
+  @put
+  @route("/password")
   @rateLimited("human")
-  op resetPassword(@body body: SiteResetPasswordInput): OkResponse | Problem;
+  op passwordUpdate(@body body: SiteResetPasswordInput): OkResponse | Problem;
 
   /** Complete a Sign-up from the verification link (the token is the
    * credential): stamps the Verified email, ends every earlier session, creates the
@@ -481,11 +482,11 @@ namespace SiteAuth {
    * Rate limited by the human-endpoint limit. */
   @useAuth(NoAuth)
   @post
-  @route("/verify-email")
+  @route("/email-verifications")
   @rateLimited("human")
-  op verifyEmail(
+  op emailVerificationsCreate(
     /** The Sign-up browser cookie of the browser that signed up, if any. Its path is the
-     * auth prefix shared with resend, and it is SameSite=Strict: not sent on the
+     * `/site` prefix shared with resend, and it is SameSite=Strict: not sent on the
      * cross-site click from the mail, but sent on the page's own later request. */
     @cookie("SIGN_UP_BROWSER") signUpBrowser?: string,
 
@@ -508,9 +509,9 @@ namespace SiteAuth {
    * When verification is off, the per-address budget is silent and acceptance carries no `nextRequestAt`. */
   @useAuth(NoAuth)
   @post
-  @route("/resend-verification")
+  @route("/verification-emails")
   @rateLimited("human")
-  op resendVerification(
+  op verificationEmailsCreate(
     /** The Sign-up browser cookie of the browser asking, if any: the new link binds to
      * whatever cookie the caller holds and then signs that browser in without a
      * password */
@@ -531,8 +532,8 @@ namespace SiteAuth {
    * response. The link alone never starts a session. */
   @useAuth(NoAuth)
   @post
-  @route("/confirm-email-change")
-  op confirmEmailChange(
+  @route("/email-change-confirmations")
+  op emailChangeConfirmationsCreate(
     /** The confirming browser's session, if any */
     @cookie("JWT") session?: string,
 
@@ -549,8 +550,8 @@ namespace SiteAuth {
   /** Restore the former login address, end every session and remove the password. */
   @useAuth(NoAuth)
   @post
-  @route("/undo-email-change")
-  op undoEmailChange(@body body: SiteUndoEmailChangeInput):
+  @route("/email-change-reversals")
+  op emailChangeReversalsCreate(@body body: SiteUndoEmailChangeInput):
     | OkResponse
     | Problem;
 
@@ -560,6 +561,8 @@ namespace SiteAuth {
    * whose identity is gone answers 400. */
   @useAuth(NoAuth)
   @post
-  @route("/signin-not-me")
-  op signinNotMe(@body body: SiteSigninNotMeInput): OkResponse | Problem;
+  @route("/linked-identity-revocations")
+  op linkedIdentityRevocationsCreate(@body body: SiteSigninNotMeInput):
+    | OkResponse
+    | Problem;
 }

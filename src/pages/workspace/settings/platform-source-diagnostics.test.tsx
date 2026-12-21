@@ -13,7 +13,7 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { Route as liveRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as overviewRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.inputs.$inputId.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace } from '../../../test/payloads.ts'

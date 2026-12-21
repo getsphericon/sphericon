@@ -13,7 +13,7 @@ import com.sphericon.generated.models.CreateRuleInput;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.RuleList;
 import com.sphericon.generated.models.RuleResource;
-import com.sphericon.generated.rules.item.ItemRequestBuilder;
+import com.sphericon.generated.rules.item.WithRuleItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,15 +25,15 @@ import java.util.Objects;
 public class RulesRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.rules.item collection
-     * @param id Unique identifier
-     * @return a {@link ItemRequestBuilder}
+     * @param ruleId Unique identifier
+     * @return a {@link WithRuleItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public ItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithRuleItemRequestBuilder byRuleId(@jakarta.annotation.Nonnull final String ruleId) {
+        Objects.requireNonNull(ruleId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("%2Did", id);
-        return new ItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("ruleId", ruleId);
+        return new WithRuleItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link RulesRequestBuilder} and sets the default values.

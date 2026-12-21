@@ -57,7 +57,7 @@ function SenderDetails({
 }) {
   const [{ data: sender }, { data: workspace }] = useSuspenseQueries({
     queries: [
-      siteIntegrationsGetOptions({ path: { workspaceId, id: senderId } }),
+      siteIntegrationsGetOptions({ path: { workspaceId, integrationId: senderId } }),
       workspaceOptions(workspaceId),
     ],
   })

@@ -51,7 +51,7 @@ func ownerClient(t *testing.T, env *testhelper.TestEnv) *siteapi.Client {
 func joinSignUp(t *testing.T, env *testhelper.TestEnv, token, email string) error {
 	t.Helper()
 	// test writes: the sign-up from a link is the operation under test: every caller asserts who is a member afterwards
-	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Link Joiner", Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(formPassword),
 		SignupItems: testhelper.RequiredSignupAnswers(), JoinLink: siteapi.NewOptString(token),
 	})
@@ -63,9 +63,9 @@ func verifyJoiner(t *testing.T, env *testhelper.TestEnv) signedUp {
 	t.Helper()
 	_, body := lastSystemEmail(t, env)
 	// test writes: the verify link is when the Membership of a join by link is made, the operation under test
-	ok, err := env.SiteAnonymous(t).SiteAuthVerifyEmail(t.Context(), &siteapi.SiteVerifyEmailInput{
+	ok, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), &siteapi.SiteVerifyEmailInput{
 		Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword),
-	}, siteapi.SiteAuthVerifyEmailParams{})
+	}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 	require.NoError(t, err)
 	cookie, err := http.ParseSetCookie(ok.SetCookie)
 	require.NoError(t, err)
@@ -216,7 +216,7 @@ func TestAClosedSignUpFromTheLinkStillPassesTheBotCheck(t *testing.T) {
 		}
 		raw, err := json.Marshal(body)
 		require.NoError(t, err)
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(string(raw)))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(string(raw)))
 		req.Header.Set("Content-Type", "application/json")
 		return env.Serve(req)
 	}
@@ -277,9 +277,9 @@ func TestALinkRevokedOrReplacedBeforeTheAddressIsVerifiedLeavesAClosedInstanceNo
 			_, body := lastSystemEmail(t, env)
 
 			// test writes: following the verify link is the operation under test
-			_, err := env.SiteAnonymous(t).SiteAuthVerifyEmail(t.Context(), &siteapi.SiteVerifyEmailInput{
+			_, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), &siteapi.SiteVerifyEmailInput{
 				Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword),
-			}, siteapi.SiteAuthVerifyEmailParams{})
+			}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 
 			testhelper.SiteRefusal(t, err, http.StatusForbidden)
 			verified, err := env.Unscoped.User.Query().Where(entuser.Email("newbie@example.com"), entuser.EmailVerifiedAtNotNil()).Exist(t.Context())
@@ -296,8 +296,8 @@ func TestALinkRevokedOrReplacedBeforeTheAddressIsVerifiedLeavesAClosedInstanceNo
 func resendLena(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	// test writes: the resend is how she gets a verification mail, whose link is the operation under test
-	_, err := env.SiteAnonymous(t).SiteAuthResendVerification(t.Context(),
-		&siteapi.SiteResendVerificationInput{Email: fixtures.LinkedUnverifiedLenaEmail}, siteapi.SiteAuthResendVerificationParams{})
+	_, err := env.SiteAnonymous(t).SiteAuthVerificationEmailsCreate(t.Context(),
+		&siteapi.SiteResendVerificationInput{Email: fixtures.LinkedUnverifiedLenaEmail}, siteapi.SiteAuthVerificationEmailsCreateParams{})
 	require.NoError(t, err)
 }
 
@@ -317,9 +317,9 @@ func TestALinkThatEndedBeforeTheAddressIsVerifiedLeavesAClosedInstanceNoAccountI
 	_, body := lastSystemEmail(t, env)
 
 	// test writes: following the verify link is the operation under test
-	_, err := env.SiteAnonymous(t).SiteAuthVerifyEmail(t.Context(), &siteapi.SiteVerifyEmailInput{
+	_, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), &siteapi.SiteVerifyEmailInput{
 		Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword),
-	}, siteapi.SiteAuthVerifyEmailParams{})
+	}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	lena, err := env.Unscoped.User.Query().Where(entuser.ID(fixtures.LinkedUnverifiedLenaID)).Only(t.Context())
@@ -468,7 +468,7 @@ func TestAProviderSignInFromTheLinkOfADeactivatedMemberIsRefused(t *testing.T) {
 	joined := acmeMembersNamed(acmeMembers(t, owner), newcomer.Email)
 	require.Equal(t, []memberFacts{linkJoiner(newcomer.Email)}, membershipFacts(joined))
 	// test writes: the Deactivation is the state under test
-	_, err := owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acmeID, ID: joined[0].ID})
+	_, err := owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acmeID, MembershipId: joined[0].ID})
 	require.NoError(t, err)
 
 	resp := signInFromJoinLink(t, fake, env.NewRedirectBrowser(t), newcomer, token)

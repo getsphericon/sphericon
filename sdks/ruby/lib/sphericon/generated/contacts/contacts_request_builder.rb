@@ -3,9 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./batch/batch_request_builder"
-require_relative "./erasures/erasures_request_builder"
-require_relative "./exports/exports_request_builder"
-require_relative "./item/contact_item_request_builder"
+require_relative "./item/with_contact_item_request_builder"
 
 module Sphericon
   module Generated
@@ -17,25 +15,15 @@ module Sphericon
           Sphericon::Generated::Contacts::Batch::BatchRequestBuilder.new(@path_parameters, @request_adapter)
         end
 
-        # The erasures property
-        def erasures
-          Sphericon::Generated::Contacts::Erasures::ErasuresRequestBuilder.new(@path_parameters, @request_adapter)
-        end
-
-        # The exports property
-        def exports
-          Sphericon::Generated::Contacts::Exports::ExportsRequestBuilder.new(@path_parameters, @request_adapter)
-        end
-
         # Gets an item from the Sphericon::Generated.contacts.item collection
         # @param contact_id Unique identifier
-        # @return a contact_item_request_builder
+        # @return a with_contact_item_request_builder
         def by_contact_id(contact_id)
           raise StandardError, "contact_id cannot be null" if contact_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["contact%2Did"] = contact_id
-          Sphericon::Generated::Contacts::Item::ContactItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["contactId"] = contact_id
+          Sphericon::Generated::Contacts::Item::WithContactItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new ContactsRequestBuilder and sets the default values.

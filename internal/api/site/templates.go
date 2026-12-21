@@ -34,7 +34,7 @@ func (h *Handlers) SiteTemplatesCreate(ctx context.Context, req *siteapi.SiteCre
 func (h *Handlers) SiteTemplatesGet(ctx context.Context, params siteapi.SiteTemplatesGetParams) (*siteapi.SiteEmailTemplateResource, error) {
 	scoped := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.TemplateId)
 	saved, err := h.TemplateViews.Get(ctx, scoped, id)
 	if err != nil {
 		return nil, err
@@ -45,7 +45,7 @@ func (h *Handlers) SiteTemplatesGet(ctx context.Context, params siteapi.SiteTemp
 func (h *Handlers) SiteTemplatesUpdate(ctx context.Context, req *siteapi.SiteUpdateTemplateInput, params siteapi.SiteTemplatesUpdateParams) (*siteapi.SiteEmailTemplateResource, error) {
 	scoped := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.TemplateId)
 
 	saved, err := h.TemplateViews.Update(ctx, scoped, id, inputs.TemplateUpdate(req))
 	if err != nil {
@@ -57,7 +57,7 @@ func (h *Handlers) SiteTemplatesUpdate(ctx context.Context, req *siteapi.SiteUpd
 func (h *Handlers) SiteTemplatesDelete(ctx context.Context, params siteapi.SiteTemplatesDeleteParams) error {
 	scoped := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.TemplateId)
 	return h.Templates.Delete(ctx, scoped, id)
 }
 

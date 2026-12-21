@@ -18,8 +18,8 @@ import (
 
 const (
 	passkeysPath          = "/site/me/passkeys"
-	passkeyBeginPath      = "/site/me/passkeys/registration"
-	passkeyFinishPath     = "/site/me/passkeys/registration/finish"
+	passkeyBeginPath      = "/site/me/passkey-challenge"
+	passkeyFinishPath     = "/site/me/passkeys"
 	passkeyCeremonyCookie = "PASSKEY"
 )
 

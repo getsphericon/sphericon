@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 @dataclass
 class MessageResource(AdditionalDataHolder, BackedModel, Parsable):
     """
-    One email the Workspace sent or tried to send: the record of a transactional send, which`POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the deliverydoes: `pending`, then `sent`, then `delivered` or `bounced`.
+    One email the Workspace sent or tried to send: the record of a transactional send, which`POST /emails` answers and `GET /messages/{messageId}` reads again. Its `deliveryState` moves as the deliverydoes: `pending`, then `sent`, then `delivered` or `bounced`.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

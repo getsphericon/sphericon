@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 class SegmentRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /broadcasts/{id}/segment
+    Builds and executes requests for operations under /broadcasts/{broadcastId}/segment
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -29,9 +29,9 @@ class SegmentRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/broadcasts/{id}/segment", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/broadcasts/{broadcastId}/segment", path_parameters)
     
-    async def post(self,body: SetBroadcastSegmentInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastSummary]:
+    async def put(self,body: SetBroadcastSegmentInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastSummary]:
         """
         Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
         param body: Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`.
@@ -40,7 +40,7 @@ class SegmentRequestBuilder(BaseRequestBuilder):
         """
         if body is None:
             raise TypeError("body cannot be null.")
-        request_info = self.to_post_request_information(
+        request_info = self.to_put_request_information(
             body, request_configuration
         )
         from ....models.problem_details import ProblemDetails
@@ -54,7 +54,7 @@ class SegmentRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, BroadcastSummary, error_mapping)
     
-    def to_post_request_information(self,body: SetBroadcastSegmentInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_put_request_information(self,body: SetBroadcastSegmentInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
         Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
         param body: Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`.
@@ -63,7 +63,7 @@ class SegmentRequestBuilder(BaseRequestBuilder):
         """
         if body is None:
             raise TypeError("body cannot be null.")
-        request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
+        request_info = RequestInformation(Method.PUT, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
         request_info.headers.try_add("Accept", "application/json")
         request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
@@ -80,7 +80,7 @@ class SegmentRequestBuilder(BaseRequestBuilder):
         return SegmentRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class SegmentRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class SegmentRequestBuilderPutRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

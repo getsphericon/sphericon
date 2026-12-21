@@ -35,7 +35,7 @@ func TestSiteAutomationStepsNameTheirIntegration(t *testing.T) {
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	res := created
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: res.ID}
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: res.ID}
 	renamed, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Name: siteapi.NewOptName("Renamed")}, params)
 	require.NoError(t, err)
 	kept := renamed
@@ -70,7 +70,7 @@ func TestSiteAutomationsRefuseAStepsUnknownIntegration(t *testing.T) {
 	_, create := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger("signup"), Steps: steps},
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	_, update := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: steps},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.AutomationWelcomeSeriesID)})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: idStr(fixtures.AutomationWelcomeSeriesID)})
 
 	testhelper.SiteRefusal(t, create, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, update, http.StatusBadRequest)

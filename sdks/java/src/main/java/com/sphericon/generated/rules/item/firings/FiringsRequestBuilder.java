@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /rules/{-id}/firings
+ * Builds and executes requests for operations under /rules/{ruleId}/firings
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class FiringsRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class FiringsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public FiringsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/firings{?cursor,limit}", pathParameters);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link FiringsRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class FiringsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public FiringsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/firings{?cursor,limit}", rawUrl);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?cursor,limit}", rawUrl);
     }
     /**
      * List a Rule&apos;s Firings, newest first. Needs the automations:read scope.

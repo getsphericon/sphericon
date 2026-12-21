@@ -30,7 +30,7 @@ export function OrderImport(props: OrderImportProps) {
 function OrderImportProgress({ workspaceId, connectionId, paused }: OrderImportProps) {
   const { t } = useTranslation()
   const client = useQueryClient()
-  const path = { workspaceId, id: connectionId }
+  const path = { workspaceId, connectionId }
   const options = siteConnectionsGetOrderImportOptions({ path })
   const { data: status } = useSuspenseQuery(options)
   const request = useRef<AbortController>(null)

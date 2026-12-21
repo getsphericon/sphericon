@@ -21,7 +21,7 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 	ctx := t.Context()
 	id := int64(fixtures.BroadcastDispatchBobSentID)
 	getOf := func(id int64) siteapi.SiteEmailBroadcastResource {
-		got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DispatchID), ID: testhelper.EID[siteapi.EntityId](id)})
+		got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DispatchID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
 		require.NoError(t, err)
 		res := got
 		return *res
@@ -51,7 +51,7 @@ func TestSiteBroadcastProgressUnderASendCap(t *testing.T) {
 	c := env.SiteActor(t, fixtures.ThrottledOwnerEmail)
 	ctx := t.Context()
 
-	res, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ThrottledID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastThrottledBobSentID)})
+	res, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ThrottledID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastThrottledBobSentID)})
 	require.NoError(t, err)
 
 	progress, ok := res.Progress.Get()
@@ -68,7 +68,7 @@ func TestSiteHeldBroadcastProgressHasNoETAAndNoLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.ThrottledOwnerEmail)
 
-	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ThrottledID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastThrottledHeldID)})
+	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ThrottledID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastThrottledHeldID)})
 	require.NoError(t, err)
 
 	got := *res

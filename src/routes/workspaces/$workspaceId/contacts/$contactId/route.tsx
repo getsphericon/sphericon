@@ -8,7 +8,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts/$contact
   loader: async ({ context, params }) => {
     await preload(
       context.queryClient,
-      siteContactsGetOptions({ path: { workspaceId: params.workspaceId, id: params.contactId } }),
+      siteContactsGetOptions({
+        path: { workspaceId: params.workspaceId, contactId: params.contactId },
+      }),
     )
   },
 })

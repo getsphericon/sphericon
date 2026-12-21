@@ -64,7 +64,7 @@ func TestComplaintSampleInANewWorkspace(t *testing.T) {
 	hook.Secret = endpoint.Secret
 	// test writes: the delivery of the selected sample is the behavior under test.
 	result, err := w.site.SiteWebhooksTest(t.Context(), &siteapi.TestWebhookInput{EventType: selection},
-		siteapi.SiteWebhooksTestParams{WorkspaceId: w.workspaceID, ID: endpoint.ID})
+		siteapi.SiteWebhooksTestParams{WorkspaceId: w.workspaceID, WebhookId: endpoint.ID})
 	require.NoError(t, err)
 	require.True(t, result.Delivered)
 	call := hook.Wait()

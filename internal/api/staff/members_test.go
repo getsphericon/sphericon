@@ -39,7 +39,7 @@ func TestStaffGrantAndRevocationApplyToAnExistingSession(t *testing.T) {
 	manager := h.console(t)
 	reader := h.staffReader(t)
 	grants := staffapi.StaffMembersGrantParams{
-		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionInstanceAuditLogRead,
+		MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionInstanceAuditLogRead,
 	}
 	revokes := staffapi.StaffMembersRevokeParams(grants)
 	audit := func(client *staffapi.Client) error {
@@ -56,10 +56,10 @@ func TestStaffGrantAndRevocationApplyToAnExistingSession(t *testing.T) {
 		fmt.Sprintf(`{"id":{"to":%d},"email":{"to":%q},"permission":{"to":"instance_audit_log.read"}}`, fixtures.StaffAlsoCustomerID, fixtures.StaffAlsoCustomerEmail))
 
 	require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionStaffGrantsRevoke,
+		MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionStaffGrantsRevoke,
 	}))
 	require.NoError(t, reader.StaffMembersRevoke(t.Context(), staffapi.StaffMembersRevokeParams{
-		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), Permission: grants.Permission,
+		MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), Permission: grants.Permission,
 	}))
 	requireProblem(t, audit(manager), http.StatusForbidden)
 	require.NoError(t, audit(reader))
@@ -68,24 +68,24 @@ func TestStaffGrantAndRevocationApplyToAnExistingSession(t *testing.T) {
 	requireProblem(t, audit(reader), http.StatusForbidden)
 
 	require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionStaffGrantsGrant,
+		MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionStaffGrantsGrant,
 	}))
 	requireProblem(t, reader.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffJobsReaderID), Permission: staffapi.StaffPermissionInstanceAuditLogRead,
+		MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffJobsReaderID), Permission: staffapi.StaffPermissionInstanceAuditLogRead,
 	}), http.StatusForbidden)
 }
 
 func TestStaffGrantAndDisableRequireRecentTOTP(t *testing.T) {
 	h := newHarness(t)
 	manager := h.console(t)
-	grant := staffapi.StaffMembersGrantParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionJobsRead}
-	disable := staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)}
+	grant := staffapi.StaffMembersGrantParams{MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionJobsRead}
+	disable := staffapi.StaffMembersDisableParams{MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)}
 
 	h.clock.Advance(5 * time.Minute)
 	requireActivityReconfirmation(t, manager.StaffMembersGrant(t.Context(), grant))
 	requireActivityReconfirmation(t, manager.StaffMembersDisable(t.Context(), disable))
 
-	confirmed, err := manager.StaffAuthReconfirmTOTP(t.Context(), &staffapi.StaffReconfirmTOTPInput{
+	confirmed, err := manager.StaffSessionTotpConfirmationCreate(t.Context(), &staffapi.StaffReconfirmTOTPInput{
 		Code: h.code(t, fixtures.StaffEnrolledTotpSecret),
 	})
 	require.NoError(t, err)
@@ -99,11 +99,11 @@ func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *te
 	manager := h.console(t)
 	first := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 	reader := h.env.StaffWithToken(t, first.Value)
-	disable := staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)}
+	disable := staffapi.StaffMembersDisableParams{MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)}
 	requireProblem(t, reader.StaffMembersDisable(t.Context(), disable), http.StatusForbidden)
 
 	require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionStaffInvitationsCreate,
+		MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionStaffInvitationsCreate,
 	}))
 	_, err := reader.StaffInvitationsCreate(t.Context(), &staffapi.StaffInvitationInput{
 		Email: "staff-disabled-actor@example.com", Permissions: []staffapi.StaffPermission{},
@@ -157,7 +157,7 @@ func TestPendingInvitationsAndUnconfirmedAccountsDoNotReplaceLastAccessManager(t
 	}
 	for _, permission := range permissions {
 		require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-			ID: testhelper.EID[staffapi.EntityId](fixtures.StaffFreshID), Permission: permission,
+			MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffFreshID), Permission: permission,
 		}))
 	}
 	_, err := manager.StaffInvitationsCreate(t.Context(), &staffapi.StaffInvitationInput{
@@ -165,10 +165,10 @@ func TestPendingInvitationsAndUnconfirmedAccountsDoNotReplaceLastAccessManager(t
 	})
 	require.NoError(t, err)
 
-	requireProblem(t, manager.StaffMembersDisable(t.Context(), staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID)}), http.StatusConflict)
+	requireProblem(t, manager.StaffMembersDisable(t.Context(), staffapi.StaffMembersDisableParams{MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID)}), http.StatusConflict)
 	for _, permission := range permissions {
 		requireProblem(t, manager.StaffMembersRevoke(t.Context(), staffapi.StaffMembersRevokeParams{
-			ID: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), Permission: permission,
+			MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), Permission: permission,
 		}), http.StatusConflict)
 	}
 	entries := auditPage(t, manager, staffapi.StaffInstanceListAuditEntriesParams{
@@ -189,18 +189,18 @@ func TestConcurrentStaffRevokeAndDisableKeepAnAccessManager(t *testing.T) {
 		staffapi.StaffPermissionStaffMembersDisable,
 	} {
 		require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-			ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: permission,
+			MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: permission,
 		}))
 	}
 
 	errs := h.env.QueueBehindKey(t, staffmembers.AccessLockKey,
 		testhelper.Writer{Name: "revoke", Run: func() error {
 			return manager.StaffMembersRevoke(t.Context(), staffapi.StaffMembersRevokeParams{
-				ID: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), Permission: staffapi.StaffPermissionStaffMembersRead,
+				MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), Permission: staffapi.StaffPermissionStaffMembersRead,
 			})
 		}},
 		testhelper.Writer{Name: "disable", Run: func() error {
-			return other.StaffMembersDisable(t.Context(), staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)})
+			return other.StaffMembersDisable(t.Context(), staffapi.StaffMembersDisableParams{MemberId: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)})
 		}},
 	)
 	require.NoError(t, errs["revoke"])

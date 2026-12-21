@@ -28,7 +28,7 @@ func TestSiteConnectionCheckReportsAMadeUpProvidersWarningAsACodeAndProperty(t *
 		return created.ID
 	}
 	check := func(id siteapi.EntityId) *siteapi.ConnectionCheck {
-		report, err := owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceId: workspace, ID: id})
+		report, err := owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceId: workspace, ConnectionId: id})
 		require.NoError(t, err)
 		return report
 	}

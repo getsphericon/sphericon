@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SetTrackingDomainInput;
 use Sphericon\Generated\Models\TrackingDomainList;
 use Sphericon\Generated\Models\TrackingDomainResource;
-use Sphericon\Generated\TrackingDomains\Item\TrackingDomainsItemRequestBuilder;
+use Sphericon\Generated\TrackingDomains\Item\WithTrackingDomainItemRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /tracking-domains
@@ -21,13 +21,13 @@ class TrackingDomainsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.trackingDomains.item collection
-     * @param string $id The id of the Tracking domain
-     * @return TrackingDomainsItemRequestBuilder
+     * @param string $trackingDomainId The id of the Tracking domain
+     * @return WithTrackingDomainItemRequestBuilder
     */
-    public function byId(string $id): TrackingDomainsItemRequestBuilder {
+    public function byTrackingDomainId(string $trackingDomainId): WithTrackingDomainItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new TrackingDomainsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['trackingDomainId'] = $trackingDomainId;
+        return new WithTrackingDomainItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

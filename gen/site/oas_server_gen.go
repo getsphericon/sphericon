@@ -12,7 +12,7 @@ type Handler interface {
 	//
 	// Revoke an Agent connection: the caller's own, or anyone's with members:manage.
 	//
-	// DELETE /workspaces/{workspaceId}/agent-connections/{id}
+	// DELETE /workspaces/{workspaceId}/agent-connections/{agentConnectionId}
 	SiteAgentConnectionsDelete(ctx context.Context, params SiteAgentConnectionsDeleteParams) error
 	// SiteAgentConnectionsList implements SiteAgentConnections_list operation.
 	//
@@ -134,163 +134,22 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/audit-entries/retention
 	SiteAuditSetRetention(ctx context.Context, req *SiteAuditRetentionInput, params SiteAuditSetRetentionParams) (*SiteAuditRetention, error)
-	// SiteAuthConfirmEmailChange implements SiteAuth_confirmEmailChange operation.
+	// SiteAuthEmailChangeConfirmationsCreate implements SiteAuth_emailChangeConfirmationsCreate operation.
 	//
 	// Confirm an email change from the token sent to the new address. Public: the link may be opened from
 	// a browser without a session. The change ends every session of the user (ADR 0020); when the request
 	// carries a valid session of that same user, it continues under the fresh cookie set in this response.
 	// The link alone never starts a session.
 	//
-	// POST /auth/confirm-email-change
-	SiteAuthConfirmEmailChange(ctx context.Context, req *SiteConfirmEmailChangeInput, params SiteAuthConfirmEmailChangeParams) (*SiteAuthConfirmEmailChangeOK, error)
-	// SiteAuthForgotPassword implements SiteAuth_forgotPassword operation.
-	//
-	// Request a password-reset link. An address no account can be mailed at answers 400 with the field
-	// error. Any other answers 202 regardless of whether the email matches an account and even when the
-	// address has used its hourly mail budget, to avoid leaking which addresses exist. Answers 429 over
-	// the per-IP limit.
-	//
-	// POST /auth/forgot-password
-	SiteAuthForgotPassword(ctx context.Context, req *SiteForgotPasswordInput) error
-	// SiteAuthLogin implements SiteAuth_login operation.
-	//
-	// Check the password. A User without a Second factor gets a session (outcome `session`, the JWT cookie
-	// set here); a User with one gets outcome `challenge`, a short-lived single-use challenge for the
-	// second step and no cookie (ADR 0020). Unknown email and wrong password answer the same 401; failures
-	// feed the Login throttle, which answers 429 even for a correct password while its delay runs (ADR
-	// 0025). Only a started session resets the throttle's counter. A correct password for an Unverified
-	// User (ADR 0030) gets 403 with code `email_verification_required`, with no challenge or session.
-	//
-	// POST /auth/login
-	SiteAuthLogin(ctx context.Context, req *SiteLoginInput) (*SiteLoginResultHeaders, error)
-	// SiteAuthLogout implements SiteAuth_logout operation.
-	//
-	// End the session on this browser: clears the session cookie.
-	//
-	// POST /auth/logout
-	SiteAuthLogout(ctx context.Context) (*SiteAuthLogoutNoContent, error)
-	// SiteAuthResendVerification implements SiteAuth_resendVerification operation.
-	//
-	// Send the verification link again to an Unverified User. Answers 202 the same way whether the address
-	// is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
-	// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
-	// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
-	// `nextRequestAt`.
-	//
-	// POST /auth/resend-verification
-	SiteAuthResendVerification(ctx context.Context, req *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (*SiteVerificationRequestAccepted, error)
-	// SiteAuthResetPassword implements SiteAuth_resetPassword operation.
-	//
-	// Set a new password from a reset token. A password outside the length rule answers 400 with the field
-	// error; an invalid or expired token answers 400.
-	//
-	// POST /auth/reset-password
-	SiteAuthResetPassword(ctx context.Context, req *SiteResetPasswordInput) error
-	// SiteAuthSecondFactor implements SiteAuth_secondFactor operation.
-	//
-	// The second login step of a User with a Second factor: verify the challenge and a TOTP or Recovery
-	// code, then start the session. An expired, reused or forged challenge and a wrong code answer the
-	// same 401; wrong codes feed the Login throttle of the User's address, which answers 429 even for a
-	// correct code while its delay runs (ADR 0020, ADR 0025).
-	//
-	// POST /auth/second-factor
-	SiteAuthSecondFactor(ctx context.Context, req *SiteLoginSecondFactorInput) (*SiteLoginResultHeaders, error)
-	// SiteAuthSignUp implements SiteAuth_signUp operation.
-	//
-	// Create an Unverified User (ADR 0030): no session, no Workspace. A verification mail request is
-	// accepted (202) subject to the same address wait as verification resend (ADR 0223). An address wait
-	// refuses the request with 429, Retry-After, and the problem's `nextRequestAt`, the field the accepted
-	// response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the owner
-	// of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie
-	// (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify and resend), which binds the
-	// link to this browser, so the header does not say whether the address is taken either. The password
-	// is required (400 otherwise). On an Instance that does not require email verification (the selfhosted
-	// Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
-	// its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
-	// address answers 409. While the Instance has no User sign-up is open; after that a Staff member's
-	// switch decides, by default open in the saas Mode and closed in the selfhosted Mode (ADR 0237). A
-	// closed sign-up answers 403 `signup_closed` for every address alike, before the address is read. With
-	// the operator's Turnstile keys set the bot check runs next, before the address check, the budgets and
-	// any write (ADR 0237): 400 `bot_check_failed` for a missing or refused token, 503
-	// `bot_check_unavailable` with `Retry-After` when Cloudflare does not answer.
-	//
-	// POST /auth/sign-up
-	SiteAuthSignUp(ctx context.Context, req *SiteSignUpInput) (*SiteVerificationRequestAcceptedHeaders, error)
-	// SiteAuthSigninCallback implements SiteAuth_signinCallback operation.
-	//
-	// Where the provider sends the browser back (the redirect URI derived from the app URL). Always
-	// answers 302: to `return_to` (or `/`) with the session cookie when the sign-in succeeds, and to
-	// `/login?error=<code>` (see SiteSigninError) when it does not. A known identity signs in; a new,
-	// trusted email creates a Verified User with its first Workspace and no mail; while the Instance has
-	// Sign-up items in effect it creates no User yet and the redirect is to
-	// `/signin-pending?token=<reference>` (plus `redirect` when the flow had a `return_to`), the screen
-	// that asks the items and completes the sign-up through `/auth/signin-pending` (ADR 0062). A User with
-	// a Second factor gets no session and no cookie: the redirect is to
-	// `/login/second-factor?challenge=<token>`, the challenge of `/auth/second-factor` (ADR 0020), which a
-	// TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a
-	// denied consent (`error` only) or a stray visit reaches the handler and gets the same redirect as any
-	// other refusal.
-	//
-	// GET /auth/signin/{provider}/callback
-	SiteAuthSigninCallback(ctx context.Context, params SiteAuthSigninCallbackParams) (*SiteAuthSigninCallbackFound, error)
-	// SiteAuthSigninNotMe implements SiteAuth_signinNotMe operation.
-	//
-	// Undo a link from the notice mailed to the owner (ADR 0048, ADR 0176): the token names one Linked
-	// identity of the User, which is unlinked, and every session of the User ends. Public: the link may be
-	// opened from a browser without a session. A link works once; one whose identity is gone answers 400.
-	//
-	// POST /auth/signin-not-me
-	SiteAuthSigninNotMe(ctx context.Context, req *SiteSigninNotMeInput) error
-	// SiteAuthSigninPending implements SiteAuth_signinPending operation.
-	//
-	// A pending sign-up of a Sign-in provider (ADR 0062), for the screen that asks the Sign-up items. The
-	// token is the signed reference of the callback's redirect, valid for ten minutes; an expired,
-	// completed, declined or forged one answers 400.
-	//
-	// GET /auth/signin-pending
-	SiteAuthSigninPending(ctx context.Context, params SiteAuthSigninPendingParams) (*SitePendingSignup, error)
-	// SiteAuthSigninPendingDecline implements SiteAuth_signinPendingDecline operation.
-	//
-	// Decline a pending sign-up: it is deleted and nothing is created. Answers 204 also for a token that
-	// names nothing any more.
-	//
-	// POST /auth/signin-pending/decline
-	SiteAuthSigninPendingDecline(ctx context.Context, req *SiteSigninPendingDeclineInput) error
-	// SiteAuthSigninPendingSubmit implements SiteAuth_signinPendingSubmit operation.
-	//
-	// Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
-	// email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
-	// from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
-	// A required acceptance not ticked answers 400 under the box of its answer (`signupItems[0].accepted`)
-	// and keeps the pending sign-up; an item not in effect or a stale version answers 400 under
-	// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
-	// address or provider account was taken meanwhile.
-	//
-	// POST /auth/signin-pending
-	SiteAuthSigninPendingSubmit(ctx context.Context, req *SiteSigninPendingSubmitInput) (*SiteAuthSigninPendingSubmitNoContent, error)
-	// SiteAuthSigninProviders implements SiteAuth_signinProviders operation.
-	//
-	// The Sign-in providers this Instance offers, for the buttons of the login and sign-up pages. Public;
-	// empty when none is configured.
-	//
-	// GET /auth/signin-providers
-	SiteAuthSigninProviders(ctx context.Context) (*SiteSigninProviders, error)
-	// SiteAuthSigninStart implements SiteAuth_signinStart operation.
-	//
-	// Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and `nonce`, keeps
-	// them (with the validated `return_to`) in a short-lived signed cookie (httpOnly, SameSite=Lax, scoped
-	// to the signin prefix) and redirects (302) the browser to the provider. `return_to` is honoured only
-	// as a relative in-app path; anything else is dropped. 404 for a provider that is not configured.
-	//
-	// GET /auth/signin/{provider}/start
-	SiteAuthSigninStart(ctx context.Context, params SiteAuthSigninStartParams) (*SiteAuthSigninStartFound, error)
-	// SiteAuthUndoEmailChange implements SiteAuth_undoEmailChange operation.
+	// POST /email-change-confirmations
+	SiteAuthEmailChangeConfirmationsCreate(ctx context.Context, req *SiteConfirmEmailChangeInput, params SiteAuthEmailChangeConfirmationsCreateParams) (*SiteAuthEmailChangeConfirmationsCreateOK, error)
+	// SiteAuthEmailChangeReversalsCreate implements SiteAuth_emailChangeReversalsCreate operation.
 	//
 	// Restore the former login address, end every session and remove the password.
 	//
-	// POST /auth/undo-email-change
-	SiteAuthUndoEmailChange(ctx context.Context, req *SiteUndoEmailChangeInput) error
-	// SiteAuthVerifyEmail implements SiteAuth_verifyEmail operation.
+	// POST /email-change-reversals
+	SiteAuthEmailChangeReversalsCreate(ctx context.Context, req *SiteUndoEmailChangeInput) error
+	// SiteAuthEmailVerificationsCreate implements SiteAuth_emailVerificationsCreate operation.
 	//
 	// Complete a Sign-up from the verification link (the token is the credential): stamps the Verified
 	// email, ends every earlier session, creates the User's first Workspace, sends the welcome email and
@@ -301,8 +160,169 @@ type Handler interface {
 	// length rule answers 400, and the link stays valid too. A link is single use and scoped to the
 	// address it was sent to. Rate limited by the human-endpoint limit.
 	//
-	// POST /auth/verify-email
-	SiteAuthVerifyEmail(ctx context.Context, req *SiteVerifyEmailInput, params SiteAuthVerifyEmailParams) (*SiteVerifyEmailResultHeaders, error)
+	// POST /email-verifications
+	SiteAuthEmailVerificationsCreate(ctx context.Context, req *SiteVerifyEmailInput, params SiteAuthEmailVerificationsCreateParams) (*SiteVerifyEmailResultHeaders, error)
+	// SiteAuthLinkedIdentityRevocationsCreate implements SiteAuth_linkedIdentityRevocationsCreate operation.
+	//
+	// Undo a link from the notice mailed to the owner (ADR 0048, ADR 0176): the token names one Linked
+	// identity of the User, which is unlinked, and every session of the User ends. Public: the link may be
+	// opened from a browser without a session. A link works once; one whose identity is gone answers 400.
+	//
+	// POST /linked-identity-revocations
+	SiteAuthLinkedIdentityRevocationsCreate(ctx context.Context, req *SiteSigninNotMeInput) error
+	// SiteAuthPasswordResetsCreate implements SiteAuth_passwordResetsCreate operation.
+	//
+	// Request a password-reset link. An address no account can be mailed at answers 400 with the field
+	// error. Any other answers 202 regardless of whether the email matches an account and even when the
+	// address has used its hourly mail budget, to avoid leaking which addresses exist. Answers 429 over
+	// the per-IP limit.
+	//
+	// POST /password-resets
+	SiteAuthPasswordResetsCreate(ctx context.Context, req *SiteForgotPasswordInput) error
+	// SiteAuthPasswordUpdate implements SiteAuth_passwordUpdate operation.
+	//
+	// Set a new password from a reset token. A password outside the length rule answers 400 with the field
+	// error; an invalid or expired token answers 400.
+	//
+	// PUT /password
+	SiteAuthPasswordUpdate(ctx context.Context, req *SiteResetPasswordInput) error
+	// SiteAuthPendingSignUpAccept implements SiteAuth_pendingSignUpAccept operation.
+	//
+	// Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
+	// email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
+	// from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
+	// A required acceptance not ticked answers 400 under the box of its answer (`signupItems[0].accepted`)
+	// and keeps the pending sign-up; an item not in effect or a stale version answers 400 under
+	// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
+	// address or provider account was taken meanwhile.
+	//
+	// POST /pending-sign-up/accept
+	SiteAuthPendingSignUpAccept(ctx context.Context, req *SiteSigninPendingSubmitInput) (*SiteAuthPendingSignUpAcceptNoContent, error)
+	// SiteAuthPendingSignUpDecline implements SiteAuth_pendingSignUpDecline operation.
+	//
+	// Decline a pending sign-up: it is deleted and nothing is created. Answers 204 also for a token that
+	// names nothing any more.
+	//
+	// POST /pending-sign-up/decline
+	SiteAuthPendingSignUpDecline(ctx context.Context, req *SiteSigninPendingDeclineInput) error
+	// SiteAuthPendingSignUpGet implements SiteAuth_pendingSignUpGet operation.
+	//
+	// A pending sign-up of a Sign-in provider (ADR 0062), for the screen that asks the Sign-up items. The
+	// token is the signed reference of the callback's redirect, valid for ten minutes; an expired,
+	// completed, declined or forged one answers 400.
+	//
+	// GET /pending-sign-up
+	SiteAuthPendingSignUpGet(ctx context.Context, params SiteAuthPendingSignUpGetParams) (*SitePendingSignup, error)
+	// SiteAuthSessionCreate implements SiteAuth_sessionCreate operation.
+	//
+	// Check the password. A User without a Second factor gets a session (outcome `session`, the JWT cookie
+	// set here); a User with one gets outcome `challenge`, a short-lived single-use challenge for the
+	// second step and no cookie (ADR 0020). Unknown email and wrong password answer the same 401; failures
+	// feed the Login throttle, which answers 429 even for a correct password while its delay runs (ADR
+	// 0025). Only a started session resets the throttle's counter. A correct password for an Unverified
+	// User (ADR 0030) gets 403 with code `email_verification_required`, with no challenge or session.
+	//
+	// POST /session
+	SiteAuthSessionCreate(ctx context.Context, req *SiteLoginInput) (*SiteLoginResultHeaders, error)
+	// SiteAuthSessionDelete implements SiteAuth_sessionDelete operation.
+	//
+	// End the session on this browser: clears the session cookie.
+	//
+	// DELETE /session
+	SiteAuthSessionDelete(ctx context.Context) (*SiteAuthSessionDeleteNoContent, error)
+	// SiteAuthSessionPasskeyChallengeCreate implements SiteAuth_sessionPasskeyChallengeCreate operation.
+	//
+	// Begin a Passkey login: the request options for the browser, with the challenge in a signed, httpOnly
+	// cookie. Anonymous and stateless: nothing is written until the login finishes, so the call cannot be
+	// used to fill a table (ADR 0052). 404 when the Instance has no host name a Passkey can be bound to.
+	//
+	// POST /session/passkey-challenge
+	SiteAuthSessionPasskeyChallengeCreate(ctx context.Context) (*SitePasskeyLoginBegunHeaders, error)
+	// SiteAuthSessionPasskeyCreate implements SiteAuth_sessionPasskeyCreate operation.
+	//
+	// Finish a Passkey login: the authenticator's response, with no email and no password. The User is
+	// found by the credential id; the authenticator must have verified the person and the challenge must
+	// not have been used before. A Passkey replaces the password and the Second factor, so the session
+	// cookie is set at once (ADR 0052). Every failure (an unknown credential, a response that does not
+	// verify, a spent or expired challenge, an Unverified User) answers the same 401 and counts against no
+	// one; while a known User's Login throttle delay runs the answer is 429 (ADR 0025).
+	//
+	// POST /session/passkey
+	SiteAuthSessionPasskeyCreate(ctx context.Context, req *SitePasskeyLoginInput, params SiteAuthSessionPasskeyCreateParams) (*SiteLoginResultHeaders, error)
+	// SiteAuthSessionSecondFactorCreate implements SiteAuth_sessionSecondFactorCreate operation.
+	//
+	// The second login step of a User with a Second factor: verify the challenge and a TOTP or Recovery
+	// code, then start the session. An expired, reused or forged challenge and a wrong code answer the
+	// same 401; wrong codes feed the Login throttle of the User's address, which answers 429 even for a
+	// correct code while its delay runs (ADR 0020, ADR 0025).
+	//
+	// POST /session/second-factor
+	SiteAuthSessionSecondFactorCreate(ctx context.Context, req *SiteLoginSecondFactorInput) (*SiteLoginResultHeaders, error)
+	// SiteAuthSignInProviderAuthorizationGet implements SiteAuth_signInProviderAuthorizationGet operation.
+	//
+	// Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and `nonce`, keeps
+	// them (with the validated `return_to`) in a short-lived signed cookie (httpOnly, SameSite=Lax, scoped
+	// to `/site/sign-in-providers`) and redirects (302) the browser to the provider. `return_to` is
+	// honoured only as a relative in-app path; anything else is dropped. 404 for a provider that is not
+	// configured.
+	//
+	// GET /sign-in-providers/{provider}/authorization
+	SiteAuthSignInProviderAuthorizationGet(ctx context.Context, params SiteAuthSignInProviderAuthorizationGetParams) (*SiteAuthSignInProviderAuthorizationGetFound, error)
+	// SiteAuthSignInProviderCallback implements SiteAuth_signInProviderCallback operation.
+	//
+	// Where the provider sends the browser back (the redirect URI derived from the app URL). Always
+	// answers 302: to `return_to` (or `/`) with the session cookie when the sign-in succeeds, and to
+	// `/sign-in?error=<code>` (see SiteSigninError) when it does not. A known identity signs in; a new,
+	// trusted email creates a Verified User with its first Workspace and no mail; while the Instance has
+	// Sign-up items in effect it creates no User yet and the redirect is to
+	// `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a `return_to`), the screen
+	// that asks the items and completes the sign-up through `/pending-sign-up/accept` (ADR 0062). A User
+	// with a Second factor gets no session and no cookie: the redirect is to
+	// `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020),
+	// which a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that
+	// a denied consent (`error` only) or a stray visit reaches the handler and gets the same redirect as
+	// any other refusal.
+	//
+	// GET /sign-in-providers/{provider}/callback
+	SiteAuthSignInProviderCallback(ctx context.Context, params SiteAuthSignInProviderCallbackParams) (*SiteAuthSignInProviderCallbackFound, error)
+	// SiteAuthSignInProvidersList implements SiteAuth_signInProvidersList operation.
+	//
+	// The Sign-in providers this Instance offers, for the buttons of the login and sign-up pages. Public;
+	// empty when none is configured.
+	//
+	// GET /sign-in-providers
+	SiteAuthSignInProvidersList(ctx context.Context) (*SiteSigninProviders, error)
+	// SiteAuthSignUpsCreate implements SiteAuth_signUpsCreate operation.
+	//
+	// Create an Unverified User (ADR 0030): no session, no Workspace. A verification mail request is
+	// accepted (202) subject to the same address wait as verification resend (ADR 0223). An address wait
+	// refuses the request with 429, Retry-After, and the problem's `nextRequestAt`, the field the accepted
+	// response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the owner
+	// of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie
+	// (httpOnly, SameSite=Strict, scoped to `/site`, which holds verify and resend), which binds the link
+	// to this browser, so the header does not say whether the address is taken either. The password is
+	// required (400 otherwise). On an Instance that does not require email verification (the selfhosted
+	// Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
+	// its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
+	// address answers 409. While the Instance has no User sign-up is open; after that a Staff member's
+	// switch decides, by default open in the saas Mode and closed in the selfhosted Mode (ADR 0237). A
+	// closed sign-up answers 403 `signup_closed` for every address alike, before the address is read. With
+	// the operator's Turnstile keys set the bot check runs next, before the address check, the budgets and
+	// any write (ADR 0237): 400 `bot_check_failed` for a missing or refused token, 503
+	// `bot_check_unavailable` with `Retry-After` when Cloudflare does not answer.
+	//
+	// POST /sign-ups
+	SiteAuthSignUpsCreate(ctx context.Context, req *SiteSignUpInput) (*SiteVerificationRequestAcceptedHeaders, error)
+	// SiteAuthVerificationEmailsCreate implements SiteAuth_verificationEmailsCreate operation.
+	//
+	// Send the verification link again to an Unverified User. Answers 202 the same way whether the address
+	// is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
+	// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
+	// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
+	// `nextRequestAt`.
+	//
+	// POST /verification-emails
+	SiteAuthVerificationEmailsCreate(ctx context.Context, req *SiteResendVerificationInput, params SiteAuthVerificationEmailsCreateParams) (*SiteVerificationRequestAccepted, error)
 	// SiteAutomationEnrollmentTargetsGet implements SiteAutomationEnrollmentTargets_get operation.
 	//
 	// Read a saved target independently of suggestions, with its current availability.
@@ -319,7 +339,7 @@ type Handler interface {
 	//
 	// Preview one Contact's path through a draft or live Automation without running it.
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/path-preview
+	// POST /workspaces/{workspaceId}/automations/{automationId}/path-preview
 	SiteAutomationPathPreviewsPreview(ctx context.Context, req *PathPreviewInput, params SiteAutomationPathPreviewsPreviewParams) (*PathPreviewResult, error)
 	// SiteAutomationReportsGet implements SiteAutomationReports_get operation.
 	//
@@ -336,8 +356,15 @@ type Handler interface {
 	// its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or
 	// an active rule enrolls contacts in it (`usedBy` names them).
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/archive
+	// POST /workspaces/{workspaceId}/automations/{automationId}/archive
 	SiteAutomationsArchive(ctx context.Context, params SiteAutomationsArchiveParams) (*SiteAutomationResource, error)
+	// SiteAutomationsCheckUnknownPath implements SiteAutomations_checkUnknownPath operation.
+	//
+	// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
+	// it of the version being edited.
+	//
+	// POST /workspaces/{workspaceId}/unknown-path-checks
+	SiteAutomationsCheckUnknownPath(ctx context.Context, req *BranchUnknownPathInput, params SiteAutomationsCheckUnknownPathParams) (*BranchUnknownPathResult, error)
 	// SiteAutomationsCreate implements SiteAutomations_create operation.
 	//
 	// Create a resource from the site UI.
@@ -350,19 +377,13 @@ type Handler interface {
 	// `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries
 	// `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/deactivate
+	// POST /workspaces/{workspaceId}/automations/{automationId}/deactivate
 	SiteAutomationsDeactivate(ctx context.Context, params SiteAutomationsDeactivateParams) (*SiteAutomationResource, error)
-	// SiteAutomationsDryRunHttpStep implements SiteAutomations_dryRunHttpStep operation.
-	//
-	// Render an HTTP step's body for a Contact and validate it, calling nothing.
-	//
-	// POST /workspaces/{workspaceId}/automations/dry-run-http-step
-	SiteAutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput, params SiteAutomationsDryRunHttpStepParams) (*DryRunHttpStepResult, error)
 	// SiteAutomationsGet implements SiteAutomations_get operation.
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/automations/{id}
+	// GET /workspaces/{workspaceId}/automations/{automationId}
 	SiteAutomationsGet(ctx context.Context, params SiteAutomationsGetParams) (*SiteAutomationResource, error)
 	// SiteAutomationsList implements SiteAutomations_list operation.
 	//
@@ -370,6 +391,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations
 	SiteAutomationsList(ctx context.Context, params SiteAutomationsListParams) (*SiteAutomationsListOK, error)
+	// SiteAutomationsPreviewHttpStep implements SiteAutomations_previewHttpStep operation.
+	//
+	// Render an HTTP step's body for a Contact and validate it, calling nothing.
+	//
+	// POST /workspaces/{workspaceId}/http-step-previews
+	SiteAutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput, params SiteAutomationsPreviewHttpStepParams) (*DryRunHttpStepResult, error)
 	// SiteAutomationsPublish implements SiteAutomations_publish operation.
 	//
 	// Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
@@ -384,14 +411,14 @@ type Handler interface {
 	// integration's, and the detail names the integration and the From. A step through a test inbox is
 	// never refused; a publish that changes nothing is not checked again.
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/publish
+	// POST /workspaces/{workspaceId}/automations/{automationId}/publish
 	SiteAutomationsPublish(ctx context.Context, req *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error)
 	// SiteAutomationsRevert implements SiteAutomations_revert operation.
 	//
 	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
 	// or when the automation is archived.
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/revert
+	// POST /workspaces/{workspaceId}/automations/{automationId}/revert
 	SiteAutomationsRevert(ctx context.Context, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
 	// SiteAutomationsReview implements SiteAutomations_review operation.
 	//
@@ -400,28 +427,21 @@ type Handler interface {
 	// adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish
 	// would refuse the draft, with the same problem and field (ADR 0203).
 	//
-	// GET /workspaces/{workspaceId}/automations/{id}/review
+	// GET /workspaces/{workspaceId}/automations/{automationId}/review
 	SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (*SiteAutomationDraftReview, error)
 	// SiteAutomationsUnarchive implements SiteAutomations_unarchive operation.
 	//
 	// Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
 	// again.
 	//
-	// POST /workspaces/{workspaceId}/automations/{id}/unarchive
+	// POST /workspaces/{workspaceId}/automations/{automationId}/unarchive
 	SiteAutomationsUnarchive(ctx context.Context, params SiteAutomationsUnarchiveParams) (*SiteAutomationResource, error)
-	// SiteAutomationsUnknownPath implements SiteAutomations_unknownPath operation.
-	//
-	// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
-	// it of the version being edited.
-	//
-	// POST /workspaces/{workspaceId}/automations/unknown-path
-	SiteAutomationsUnknownPath(ctx context.Context, req *BranchUnknownPathInput, params SiteAutomationsUnknownPathParams) (*BranchUnknownPathResult, error)
 	// SiteAutomationsUpdate implements SiteAutomations_update operation.
 	//
 	// Update an automation: its name, and its definition written to the draft. 409 when the automation is
 	// archived.
 	//
-	// PUT /workspaces/{workspaceId}/automations/{id}
+	// PUT /workspaces/{workspaceId}/automations/{automationId}
 	SiteAutomationsUpdate(ctx context.Context, req *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error)
 	// SiteBrandKitGet implements SiteBrandKit_get operation.
 	//
@@ -459,7 +479,7 @@ type Handler interface {
 	// and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
 	// archived (409). Archiving an archived broadcast changes nothing.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/archive
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/archive
 	SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsCancel implements SiteBroadcasts_cancel operation.
 	//
@@ -468,7 +488,7 @@ type Handler interface {
 	// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
 	// sending and is cancelled like any other. Anything but a sending broadcast is a 409.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/cancel
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/cancel
 	SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsContinue implements SiteBroadcasts_continue operation.
 	//
@@ -478,14 +498,14 @@ type Handler interface {
 	// again. A stale revision or a broadcast without an applicable hold returns 409. Continue is available
 	// in the console.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/continue
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/continue
 	SiteBroadcastsContinue(ctx context.Context, req *RevisionInput, params SiteBroadcastsContinueParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsGet implements SiteBroadcasts_get operation.
 	//
 	// Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
 	// rest of its figures.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/{id}
+	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}
 	SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsList implements SiteBroadcasts_list operation.
 	//
@@ -493,15 +513,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/broadcasts
 	SiteBroadcastsList(ctx context.Context, params SiteBroadcastsListParams) (*SiteBroadcastsListOK, error)
-	// SiteBroadcastsOutsideWindow implements SiteBroadcasts_outsideWindow operation.
-	//
-	// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
-	// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
-	// would wait for their window, judged in every zone their number may be in and their own time zone,
-	// and when the last of them is reached. A condition that does not compile is a 400.
-	//
-	// POST /workspaces/{workspaceId}/broadcasts/outside-window
-	SiteBroadcastsOutsideWindow(ctx context.Context, req *SiteBroadcastOutsideWindowInput, params SiteBroadcastsOutsideWindowParams) (*SiteBroadcastOutsideWindowResult, error)
 	// SiteBroadcastsReview implements SiteBroadcasts_review operation.
 	//
 	// What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
@@ -511,7 +522,7 @@ type Handler interface {
 	// (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
 	// cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/{id}/review
+	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
 	// SiteBroadcastsSchedule implements SiteBroadcasts_schedule operation.
 	//
@@ -528,7 +539,7 @@ type Handler interface {
 	// own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail`
 	// (ADR 0233).
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 	SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsSend implements SiteBroadcasts_send operation.
 	//
@@ -544,31 +555,31 @@ type Handler interface {
 	// domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its
 	// limit).
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/send
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 	SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsUnarchive implements SiteBroadcasts_unarchive operation.
 	//
 	// Bring an archived broadcast back to the list, in the send state it had.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive
 	SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastSummary, error)
 	// SiteCapturedMessagesDelete implements SiteCapturedMessages_delete operation.
 	//
 	// Delete one Captured message. Every member may delete.
 	//
-	// DELETE /workspaces/{workspaceId}/captured-messages/{id}
+	// DELETE /workspaces/{workspaceId}/captured-messages/{capturedMessageId}
 	SiteCapturedMessagesDelete(ctx context.Context, params SiteCapturedMessagesDeleteParams) error
 	// SiteCapturedMessagesDeleteAll implements SiteCapturedMessages_deleteAll operation.
 	//
 	// Delete every Captured message of the workspace. Every member may delete.
 	//
-	// DELETE /workspaces/{workspaceId}/captured-messages/all
+	// DELETE /workspaces/{workspaceId}/captured-messages
 	SiteCapturedMessagesDeleteAll(ctx context.Context, params SiteCapturedMessagesDeleteAllParams) error
 	// SiteCapturedMessagesGet implements SiteCapturedMessages_get operation.
 	//
 	// Read one Captured message in full: headers, HTML, text and links. Every member may read.
 	//
-	// GET /workspaces/{workspaceId}/captured-messages/{id}
+	// GET /workspaces/{workspaceId}/captured-messages/{capturedMessageId}
 	SiteCapturedMessagesGet(ctx context.Context, params SiteCapturedMessagesGetParams) (*SiteCapturedMessageResource, error)
 	// SiteCapturedMessagesList implements SiteCapturedMessages_list operation.
 	//
@@ -580,12 +591,12 @@ type Handler interface {
 	// SiteConfirmationRequestsCreate implements SiteConfirmationRequests_create operation.
 	//
 	// Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation request of
-	// a contact does: `confirmed` (200) when the address already holds a Confirmation, 409
-	// `confirmation_email_required` while the confirmation email is not set up, 409 naming an opt-out of
-	// everything or a Suppression, 429 past 3 emails to the address in 24 hours.
+	// a contact does: the outcome `alreadyConfirmed` when the address already holds a Confirmation (a 200
+	// like `sent`), 409 `confirmation_email_required` while the confirmation email is not set up, 409
+	// naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24 hours.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests
-	SiteConfirmationRequestsCreate(ctx context.Context, params SiteConfirmationRequestsCreateParams) (SiteConfirmationRequestsCreateRes, error)
+	SiteConfirmationRequestsCreate(ctx context.Context, params SiteConfirmationRequestsCreateParams) (*ConfirmationRequestResult, error)
 	// SiteConnectionsCatalog implements SiteConnections_catalog operation.
 	//
 	// Discover the effective Provider implementations on this Instance.
@@ -596,12 +607,8 @@ type Handler interface {
 	//
 	// Test saved account access without sending a message or changing settings.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/check
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/check
 	SiteConnectionsCheck(ctx context.Context, params SiteConnectionsCheckParams) (*ConnectionCheck, error)
-	// SiteConnectionsCompleteOAuth implements SiteConnections_completeOAuth operation.
-	//
-	// POST /workspaces/{workspaceId}/connection-oauth/complete
-	SiteConnectionsCompleteOAuth(ctx context.Context, req *SiteCompleteConnectionOAuthInput, params SiteConnectionsCompleteOAuthParams) (*ConnectionResource, error)
 	// SiteConnectionsCreate implements SiteConnections_create operation.
 	//
 	// Save an account's authorization, with its first sender when the request names one. The credentials
@@ -612,30 +619,73 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connections
 	SiteConnectionsCreate(ctx context.Context, req *SiteCreateConnectionInput, params SiteConnectionsCreateParams) (*ConnectionResource, error)
+	// SiteConnectionsCreateCustomerImportPreview implements SiteConnections_createCustomerImportPreview operation.
+	//
+	// Preview the fields in a page from the connected store.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/previews
+	SiteConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsCreateCustomerImportPreviewParams) (*CustomerImportPreview, error)
+	// SiteConnectionsCreateOAuthAttempt implements SiteConnections_createOAuthAttempt operation.
+	//
+	// Start authorizing a Provider account: answers where to send the browser.
+	//
+	// POST /workspaces/{workspaceId}/oauth-attempts
+	SiteConnectionsCreateOAuthAttempt(ctx context.Context, req *SiteStartConnectionOAuthInput, params SiteConnectionsCreateOAuthAttemptParams) (*SiteConnectionOAuthRedirect, error)
+	// SiteConnectionsCreateOAuthAttemptCompletion implements SiteConnections_createOAuthAttemptCompletion operation.
+	//
+	// Finish an attempt with the query the Provider's redirect carried, and save the Connection.
+	//
+	// POST /workspaces/{workspaceId}/oauth-attempt-completions
+	SiteConnectionsCreateOAuthAttemptCompletion(ctx context.Context, req *SiteCompleteConnectionOAuthInput, params SiteConnectionsCreateOAuthAttemptCompletionParams) (*ConnectionResource, error)
 	// SiteConnectionsDelete implements SiteConnections_delete operation.
 	//
 	// Remove an unused Connection and its authorization.
 	//
-	// DELETE /workspaces/{workspaceId}/connections/{id}
+	// DELETE /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error
+	// SiteConnectionsDeleteAuthorization implements SiteConnections_deleteAuthorization operation.
+	//
+	// Revoke the Provider authorization for a Connection after releasing its live subscription.
+	//
+	// DELETE /workspaces/{workspaceId}/connections/{connectionId}/authorization
+	SiteConnectionsDeleteAuthorization(ctx context.Context, params SiteConnectionsDeleteAuthorizationParams) error
+	// SiteConnectionsDeleteOrderSubscription implements SiteConnections_deleteOrderSubscription operation.
+	//
+	// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
+	// nothing.
+	//
+	// DELETE /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
+	SiteConnectionsDeleteOrderSubscription(ctx context.Context, params SiteConnectionsDeleteOrderSubscriptionParams) error
 	// SiteConnectionsDependencies implements SiteConnections_dependencies operation.
 	//
 	// List affected uses and explain what currently blocks deletion.
 	//
-	// GET /workspaces/{workspaceId}/connections/{id}/dependencies
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies
 	SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (*SiteConnectionDependencies, error)
 	// SiteConnectionsGet implements SiteConnections_get operation.
 	//
 	// Read a Connection's metadata.
 	//
-	// GET /workspaces/{workspaceId}/connections/{id}
+	// GET /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (*ConnectionDetails, error)
+	// SiteConnectionsGetCustomerImport implements SiteConnections_getCustomerImport operation.
+	//
+	// Read the saved import mode and the fields selected for manual import.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/customer-import
+	SiteConnectionsGetCustomerImport(ctx context.Context, params SiteConnectionsGetCustomerImportParams) (*CustomerImportSettings, error)
 	// SiteConnectionsGetOrderImport implements SiteConnections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
 	//
-	// GET /workspaces/{workspaceId}/connections/{id}/order-import
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
 	SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (*OrderImportProgress, error)
+	// SiteConnectionsGetOrderSubscription implements SiteConnections_getOrderSubscription operation.
+	//
+	// Read where this Connection's paid order subscription stands.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
+	SiteConnectionsGetOrderSubscription(ctx context.Context, params SiteConnectionsGetOrderSubscriptionParams) (*OrderSubscription, error)
 	// SiteConnectionsList implements SiteConnections_list operation.
 	//
 	// List the Workspace's Connections.
@@ -646,7 +696,7 @@ type Handler interface {
 	//
 	// Read a page of verified order deliveries for this Connection, newest first.
 	//
-	// GET /workspaces/{workspaceId}/connections/{id}/order-events
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
 	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
 	// SiteConnectionsLogo implements SiteConnections_logo operation.
 	//
@@ -654,12 +704,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/provider-catalog/logos/{hash}
 	SiteConnectionsLogo(ctx context.Context, params SiteConnectionsLogoParams) (SiteConnectionsLogoRes, error)
-	// SiteConnectionsPreviewCustomerImport implements SiteConnections_previewCustomerImport operation.
+	// SiteConnectionsPause implements SiteConnections_pause operation.
 	//
-	// Preview the fields in a page from the connected store.
+	// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import
-	SiteConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsPreviewCustomerImportParams) (*CustomerImportPreview, error)
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/pause
+	SiteConnectionsPause(ctx context.Context, params SiteConnectionsPauseParams) (*ConnectionResource, error)
 	// SiteConnectionsPreviewSenderOptions implements SiteConnections_previewSenderOptions operation.
 	//
 	// Read the sender choices the given access would offer, before any account is saved: nothing is
@@ -667,63 +717,59 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connection-previews/sender-options
 	SiteConnectionsPreviewSenderOptions(ctx context.Context, req *PreviewSenderOptionsInput, params SiteConnectionsPreviewSenderOptionsParams) (*ConnectionOptionsPage, error)
+	// SiteConnectionsPutOrderSubscription implements SiteConnections_putOrderSubscription operation.
+	//
+	// Register this Connection's live paid order subscription with the Provider. Registering an active
+	// subscription changes nothing.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
+	SiteConnectionsPutOrderSubscription(ctx context.Context, params SiteConnectionsPutOrderSubscriptionParams) (*OrderSubscription, error)
+	// SiteConnectionsResume implements SiteConnections_resume operation.
+	//
+	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
+	// nothing.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/resume
+	SiteConnectionsResume(ctx context.Context, params SiteConnectionsResumeParams) (*ConnectionResource, error)
 	// SiteConnectionsRetryStoreOrderEvent implements SiteConnections_retryStoreOrderEvent operation.
 	//
-	// Requeue a store order delivery that exhausted its processing retries.
+	// Requeue a store order delivery that exhausted its processing retries. An order delivery has its own
+	// id, so it is addressed on its own: its list stays under the Connection.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry
+	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/retry
 	SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error
-	// SiteConnectionsRevokeOAuth implements SiteConnections_revokeOAuth operation.
-	//
-	// POST /workspaces/{workspaceId}/connections/{id}/revoke-oauth
-	SiteConnectionsRevokeOAuth(ctx context.Context, params SiteConnectionsRevokeOAuthParams) error
 	// SiteConnectionsRunCustomerImport implements SiteConnections_runCustomerImport operation.
 	//
 	// Import one page of customers using the saved configuration.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/run-customer-import
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/run
 	SiteConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
 	// SiteConnectionsRunOrderImport implements SiteConnections_runOrderImport operation.
 	//
 	// Import the next page of historical orders, resuming at the saved checkpoint.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/order-import
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import/run
 	SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams) (*OrderImportProgress, error)
 	// SiteConnectionsSenderOptions implements SiteConnections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/sender-options
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/sender-options
 	SiteConnectionsSenderOptions(ctx context.Context, req *ConnectionOptionsInput, params SiteConnectionsSenderOptionsParams) (*ConnectionOptionsPage, error)
-	// SiteConnectionsSetCustomerImport implements SiteConnections_setCustomerImport operation.
-	//
-	// Save the import mode and the fields selected for manual import.
-	//
-	// POST /workspaces/{workspaceId}/connections/{id}/set-customer-import
-	SiteConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsSetCustomerImportParams) error
-	// SiteConnectionsSetOrderSubscription implements SiteConnections_setOrderSubscription operation.
-	//
-	// Register or release this Connection's live paid order subscription.
-	//
-	// POST /workspaces/{workspaceId}/connections/{id}/set-order-subscription
-	SiteConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params SiteConnectionsSetOrderSubscriptionParams) (*ConnectionResource, error)
-	// SiteConnectionsSetPause implements SiteConnections_setPause operation.
-	//
-	// Pause or resume all attached uses.
-	//
-	// POST /workspaces/{workspaceId}/connections/{id}/set-pause
-	SiteConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params SiteConnectionsSetPauseParams) (*ConnectionResource, error)
-	// SiteConnectionsStartOAuth implements SiteConnections_startOAuth operation.
-	//
-	// POST /workspaces/{workspaceId}/connection-oauth/start
-	SiteConnectionsStartOAuth(ctx context.Context, req *SiteStartConnectionOAuthInput, params SiteConnectionsStartOAuthParams) (*SiteConnectionOAuthRedirect, error)
 	// SiteConnectionsUpdate implements SiteConnections_update operation.
 	//
 	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 	//
-	// PUT /workspaces/{workspaceId}/connections/{id}
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error)
+	// SiteConnectionsUpdateCustomerImport implements SiteConnections_updateCustomerImport operation.
+	//
+	// Save the import mode and the fields selected for manual import. The answer reads back what was
+	// saved.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/customer-import
+	SiteConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error)
 	// SiteContactConsentsGet implements SiteContactConsents_get operation.
 	//
 	// Read the contact's consent on every Channel it has a Destination on: the Channel state, the
@@ -740,7 +786,7 @@ type Handler interface {
 	// no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
 	// segment's when one is named. An unknown segment is a 404, no column a 400. Owners and admins only.
 	//
-	// POST /workspaces/{workspaceId}/contact-exports
+	// POST /workspaces/{workspaceId}/csv-exports
 	SiteContactCsvExportsCreate(ctx context.Context, req *SiteContactCsvExportInput, params SiteContactCsvExportsCreateParams) (*SiteContactCsvExportLink, error)
 	// SiteContactCsvExportsDownload implements SiteContactCsvExports_download operation.
 	//
@@ -748,8 +794,14 @@ type Handler interface {
 	// it, within a minute of being issued; any other is a 400. The export is recorded in the Audit log as
 	// it starts. Owners and admins only.
 	//
-	// GET /workspaces/{workspaceId}/contact-exports/{token}
+	// GET /workspaces/{workspaceId}/csv-exports/{token}
 	SiteContactCsvExportsDownload(ctx context.Context, params SiteContactCsvExportsDownloadParams) (*SiteContactCsvExportsDownloadOKHeaders, error)
+	// SiteContactDataExportsCreate implements SiteContactDataExports_create operation.
+	//
+	// Export everything held about one contact as a streamed JSON download. Owners and admins only.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/data-exports
+	SiteContactDataExportsCreate(ctx context.Context, params SiteContactDataExportsCreateParams) (SiteContactDataExportsCreateRes, error)
 	// SiteContactImportsCancel implements SiteContactImports_cancel operation.
 	//
 	// Stop a running import: its job stops after the batch it is writing and it ends `cancelled`, keeping
@@ -782,7 +834,7 @@ type Handler interface {
 	//
 	// A link to the refused rows' report, good once, for this session, for a minute.
 	//
-	// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-link
+	// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-links
 	SiteContactImportsReportLink(ctx context.Context, params SiteContactImportsReportLinkParams) (*DownloadLink, error)
 	// SiteContactImportsRun implements SiteContactImports_run operation.
 	//
@@ -826,6 +878,12 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
 	SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) error
+	// SiteContactTimelinesGet implements SiteContactTimelines_get operation.
+	//
+	// The last 30 report days of one Contact's events, by occurrence and action.
+	//
+	// GET /workspaces/{workspaceId}/contacts/{contactId}/timeline
+	SiteContactTimelinesGet(ctx context.Context, params SiteContactTimelinesGetParams) (*SiteContactTimeline, error)
 	// SiteContactsCreate implements SiteContacts_create operation.
 	//
 	// Create a resource from the site UI.
@@ -837,29 +895,13 @@ type Handler interface {
 	// Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
 	// its opt-outs survive. Owner or admin only.
 	//
-	// DELETE /workspaces/{workspaceId}/contacts/{id}
+	// DELETE /workspaces/{workspaceId}/contacts/{contactId}
 	SiteContactsDelete(ctx context.Context, params SiteContactsDeleteParams) error
-	// SiteContactsErase implements SiteContacts_erase operation.
-	//
-	// Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
-	// personal data is removed, delivery records to the address are anonymized (also when no contact holds
-	// it) and opt-outs survive. Answers 404 when neither a contact nor delivery records hold the address.
-	// Owner or admin only.
-	//
-	// DELETE /workspaces/{workspaceId}/contacts/erase
-	SiteContactsErase(ctx context.Context, params SiteContactsEraseParams) error
-	// SiteContactsExport implements SiteContacts_export operation.
-	//
-	// Export everything held about one contact as a streamed JSON download. Identify the contact by
-	// exactly one of `id` or `email`. Owners and admins only.
-	//
-	// POST /workspaces/{workspaceId}/contacts/export
-	SiteContactsExport(ctx context.Context, params SiteContactsExportParams) (SiteContactsExportRes, error)
 	// SiteContactsGet implements SiteContacts_get operation.
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/contacts/{id}
+	// GET /workspaces/{workspaceId}/contacts/{contactId}
 	SiteContactsGet(ctx context.Context, params SiteContactsGetParams) (*SiteContactResource, error)
 	// SiteContactsList implements SiteContacts_list operation.
 	//
@@ -867,25 +909,17 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/contacts
 	SiteContactsList(ctx context.Context, params SiteContactsListParams) (*SiteContactsListOK, error)
-	// SiteContactsLookup implements SiteContacts_lookup operation.
-	//
-	// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
-	// and the opt-outs, Suppressions and tracking refusals that still stand for it. An address nothing
-	// holds answers with zeros and empty lists, not 404. Owner or admin only.
-	//
-	// GET /workspaces/{workspaceId}/contacts/lookup
-	SiteContactsLookup(ctx context.Context, params SiteContactsLookupParams) (*SiteContactHoldings, error)
 	// SiteContactsUpdate implements SiteContacts_update operation.
 	//
 	// Update a resource from the site UI.
 	//
-	// PUT /workspaces/{workspaceId}/contacts/{id}
+	// PUT /workspaces/{workspaceId}/contacts/{contactId}
 	SiteContactsUpdate(ctx context.Context, req *SiteUpdateContactInput, params SiteContactsUpdateParams) (*SiteContactResource, error)
 	// SiteCustomFieldsGet implements SiteCustomFields_get operation.
 	//
 	// Get one custom field definition: what its editor opens with and reloads.
 	//
-	// GET /workspaces/{workspaceId}/custom-fields/{id}
+	// GET /workspaces/{workspaceId}/custom-fields/{customFieldId}
 	SiteCustomFieldsGet(ctx context.Context, params SiteCustomFieldsGetParams) (*SiteCustomFieldResource, error)
 	// SiteCustomFieldsList implements SiteCustomFields_list operation.
 	//
@@ -898,7 +932,7 @@ type Handler interface {
 	// Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
 	// it leaves out of the field's tests. Reads only.
 	//
-	// GET /workspaces/{workspaceId}/custom-fields/{id}/unread-count
+	// GET /workspaces/{workspaceId}/custom-fields/{customFieldId}/unread-count
 	SiteCustomFieldsUnreadCount(ctx context.Context, params SiteCustomFieldsUnreadCountParams) (*CustomFieldUnreadCount, error)
 	// SiteCustomFieldsUpdate implements SiteCustomFields_update operation.
 	//
@@ -906,7 +940,7 @@ type Handler interface {
 	// broadcast tests the field with an operator the new type does not take (`usedBy` names them). Owners
 	// and admins only.
 	//
-	// PUT /workspaces/{workspaceId}/custom-fields/{id}
+	// PUT /workspaces/{workspaceId}/custom-fields/{customFieldId}
 	SiteCustomFieldsUpdate(ctx context.Context, req *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
 	// SiteDataSourcesList implements SiteDataSources_list operation.
 	//
@@ -931,14 +965,14 @@ type Handler interface {
 	//
 	// Create a draft email broadcast, which sends on email from then on.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/email
+	// POST /workspaces/{workspaceId}/email-broadcasts
 	SiteEmailBroadcastsCreate(ctx context.Context, req *SiteCreateEmailBroadcastInput, params SiteEmailBroadcastsCreateParams) (*SiteEmailBroadcastResource, error)
 	// SiteEmailBroadcastsGet implements SiteEmailBroadcasts_get operation.
 	//
 	// Read an email broadcast, its progress included while it is sending and its lint warnings while it is
 	// a draft.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/email/{id}
+	// GET /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 	SiteEmailBroadcastsGet(ctx context.Context, params SiteEmailBroadcastsGetParams) (*SiteEmailBroadcastResource, error)
 	// SiteEmailBroadcastsTestSend implements SiteEmailBroadcasts_testSend operation.
 	//
@@ -950,14 +984,14 @@ type Handler interface {
 	// and only to the asking User's own address (ADR 0041): another address is refused with 400, the
 	// System sender's caps answer 429.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
+	// POST /workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send
 	SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error)
 	// SiteEmailBroadcastsUpdate implements SiteEmailBroadcasts_update operation.
 	//
 	// Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 	// draft.
 	//
-	// PUT /workspaces/{workspaceId}/broadcasts/email/{id}
+	// PUT /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 	SiteEmailBroadcastsUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (*SiteEmailBroadcastResource, error)
 	// SiteEmailPreviewRender implements SiteEmailPreview_render operation.
 	//
@@ -966,22 +1000,29 @@ type Handler interface {
 	// 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400
 	// with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 	//
-	// POST /workspaces/{workspaceId}/email-preview
+	// POST /workspaces/{workspaceId}/email-previews
 	SiteEmailPreviewRender(ctx context.Context, req *SitePreviewEmailInput, params SiteEmailPreviewRenderParams) (*SitePreviewEmailResult, error)
-	// SiteEngagementTrackingCreate implements SiteEngagementTracking_create operation.
+	// SiteEngagementTrackingGrantsCreate implements SiteEngagementTrackingGrants_create operation.
 	//
-	// Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of the
-	// contact's Destinations, as `manual`, now. A `denied` always applies and is kept in the immutable
-	// `<channel>.engagement_tracking_denied` event; a `granted` is refused with a conflict over a standing
-	// `denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.
+	// Record a grant of tracking the person made to you (by phone, by reply) for one of the contact's
+	// Destinations, as `manual`, now. It is refused with a conflict over a standing `denied`: only the
+	// person can lift a refusal. 400 when the Destination is not the contact's.
 	//
-	// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
-	SiteEngagementTrackingCreate(ctx context.Context, req *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingCreateParams) (*EngagementTrackingObservationResult, error)
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants
+	SiteEngagementTrackingGrantsCreate(ctx context.Context, req *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingGrantsCreateParams) (*EngagementTrackingObservationResult, error)
+	// SiteEngagementTrackingRefusalsCreate implements SiteEngagementTrackingRefusals_create operation.
+	//
+	// Record a refusal of tracking the person made to you (by phone, by reply) for one of the contact's
+	// Destinations, as `manual`, now. It always applies and is kept in the immutable
+	// `<channel>.engagement_tracking_denied` event. 400 when the Destination is not the contact's.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals
+	SiteEngagementTrackingRefusalsCreate(ctx context.Context, req *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingRefusalsCreateParams) (*EngagementTrackingObservationResult, error)
 	// SiteEnrollmentsGet implements SiteEnrollments_get operation.
 	//
-	// Get one Enrollment of an Automation.
+	// Get one Enrollment.
 	//
-	// GET /workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId}
+	// GET /workspaces/{workspaceId}/enrollments/{enrollmentId}
 	SiteEnrollmentsGet(ctx context.Context, params SiteEnrollmentsGetParams) (*EnrollmentResource, error)
 	// SiteEnrollmentsList implements SiteEnrollments_list operation.
 	//
@@ -999,69 +1040,70 @@ type Handler interface {
 	//
 	// Archive the input and immediately revoke all its Keys.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/archive
 	SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) error
 	// SiteEventSourcesDisable implements SiteEventSources_disable operation.
 	//
 	// Pause intake while keeping the input and its Keys.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/disable
 	SiteEventSourcesDisable(ctx context.Context, params SiteEventSourcesDisableParams) error
 	// SiteEventSourcesEnable implements SiteEventSources_enable operation.
 	//
 	// Resume intake using the input’s still-valid Keys.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/enable
 	SiteEventSourcesEnable(ctx context.Context, params SiteEventSourcesEnableParams) error
+	// SiteEventSourcesIssueKey implements SiteEventSources_issueKey operation.
+	//
+	// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+	//
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+	SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesList implements SiteEventSources_list operation.
 	//
 	// List the Workspace's Event source inputs and safe Key metadata.
 	//
 	// GET /workspaces/{workspaceId}/event-sources
 	SiteEventSourcesList(ctx context.Context, params SiteEventSourcesListParams) ([]SiteEventSourceResource, error)
-	// SiteEventSourcesReissueKey implements SiteEventSources_reissueKey operation.
+	// SiteEventSourcesListKeys implements SiteEventSources_listKeys operation.
 	//
-	// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+	// List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its
+	// overlap.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
-	SiteEventSourcesReissueKey(ctx context.Context, params SiteEventSourcesReissueKeyParams) (*SiteEventSourceKeyResponse, error)
-	// SiteEventSourcesRenameInput implements SiteEventSources_renameInput operation.
+	// GET /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+	SiteEventSourcesListKeys(ctx context.Context, params SiteEventSourcesListKeysParams) ([]SiteEventSourceKeyResource, error)
+	// SiteEventSourcesRetireKey implements SiteEventSources_retireKey operation.
 	//
-	// Rename an input without changing its Keys, Visitor namespace or message history.
+	// Retire one Key at once, such as the previous Key during a rotation's overlap.
 	//
-	// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name
-	SiteEventSourcesRenameInput(ctx context.Context, req *SiteEventSourceInputName, params SiteEventSourcesRenameInputParams) (*SiteEventSourceResource, error)
-	// SiteEventSourcesRetirePreviousKey implements SiteEventSources_retirePreviousKey operation.
+	// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}
+	SiteEventSourcesRetireKey(ctx context.Context, params SiteEventSourcesRetireKeyParams) error
+	// SiteEventSourcesRevokeKeys implements SiteEventSources_revokeKeys operation.
 	//
-	// Retire the previous Key early, leaving the replacement in service.
+	// Revoke all of an input's Keys immediately while preserving its activity and Visitors.
 	//
-	// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous
-	SiteEventSourcesRetirePreviousKey(ctx context.Context, params SiteEventSourcesRetirePreviousKeyParams) error
-	// SiteEventSourcesRevokeKey implements SiteEventSources_revokeKey operation.
-	//
-	// Revoke an input's Keys immediately while preserving its activity and Visitors.
-	//
-	// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
-	SiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) error
+	// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+	SiteEventSourcesRevokeKeys(ctx context.Context, params SiteEventSourcesRevokeKeysParams) error
 	// SiteEventSourcesRotateKey implements SiteEventSources_rotateKey operation.
 	//
 	// Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
 	// overlap.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
 	SiteEventSourcesRotateKey(ctx context.Context, params SiteEventSourcesRotateKeyParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesUnarchive implements SiteEventSources_unarchive operation.
 	//
 	// Restore an archived input and its history. A fresh Key is required for intake.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive
 	SiteEventSourcesUnarchive(ctx context.Context, params SiteEventSourcesUnarchiveParams) error
 	// SiteEventSourcesUpdate implements SiteEventSources_update operation.
 	//
-	// Update the trust of an input. Elevation revokes existing Keys and issues a fresh one. Lowering trust
-	// keeps access.
+	// Replace an input's name and server-only declaration. Elevation revokes existing Keys and issues a
+	// fresh one. Lowering trust keeps access.
 	//
-	// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}
+	// PUT /workspaces/{workspaceId}/event-source-inputs/{inputId}
 	SiteEventSourcesUpdate(ctx context.Context, req *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceTrustResponse, error)
 	// SiteEventsActions implements SiteEvents_actions operation.
 	//
@@ -1069,12 +1111,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/events/actions
 	SiteEventsActions(ctx context.Context, params SiteEventsActionsParams) (*SiteEventActionsResult, error)
-	// SiteEventsContactTimeline implements SiteEvents_contactTimeline operation.
-	//
-	// The last 30 report days of one Contact's events, by occurrence and action.
-	//
-	// GET /workspaces/{workspaceId}/events/contact-timeline
-	SiteEventsContactTimeline(ctx context.Context, params SiteEventsContactTimelineParams) (*SiteContactTimeline, error)
 	// SiteEventsList implements SiteEvents_list operation.
 	//
 	// List events for the site UI (most recent first).
@@ -1088,7 +1124,7 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/events/property-keys
 	SiteEventsPropertyKeys(ctx context.Context, params SiteEventsPropertyKeysParams) (*SiteEventPropertyKeysResult, error)
-	// SiteIdentitiesLink implements SiteIdentities_link operation.
+	// SiteIdentitiesLinksCreate implements SiteIdentities_linksCreate operation.
 	//
 	// Start linking another Sign-in provider account to the authenticated User, proving the password (or a
 	// fresh provider login or Passkey check) as adding a Passkey does. Works like `start` of a sign-in,
@@ -1099,8 +1135,8 @@ type Handler interface {
 	// 403 on a wrong password (it feeds the Login throttle: 429 while its delay runs) or, for a User with
 	// none, no fresh proof, 404 for a provider that is not configured.
 	//
-	// POST /me/identities/link
-	SiteIdentitiesLink(ctx context.Context, req *SiteIdentityLinkInput) (*SiteIdentityLinkStartedHeaders, error)
+	// POST /me/identity-links
+	SiteIdentitiesLinksCreate(ctx context.Context, req *SiteIdentityLinkInput) (*SiteIdentityLinkStartedHeaders, error)
 	// SiteIdentitiesList implements SiteIdentities_list operation.
 	//
 	// List the authenticated User's Linked identities.
@@ -1112,7 +1148,7 @@ type Handler interface {
 	// Unlink an identity. 409 when it would leave the User no way to sign in (no password and no other
 	// identity). Every other session ends; the acting one continues under the cookie set here.
 	//
-	// DELETE /me/identities/{id}
+	// DELETE /me/identities/{identityId}
 	SiteIdentitiesUnlink(ctx context.Context, params SiteIdentitiesUnlinkParams) (*SiteIdentitiesUnlinkNoContent, error)
 	// SiteIdentitySecretGet implements SiteIdentitySecret_get operation.
 	//
@@ -1165,13 +1201,13 @@ type Handler interface {
 	// email automation through the default, uses it. A hook URL registered at the Provider is released,
 	// best effort. Owners and admins only.
 	//
-	// DELETE /workspaces/{workspaceId}/integrations/{id}
+	// DELETE /workspaces/{workspaceId}/integrations/{integrationId}
 	SiteIntegrationsDelete(ctx context.Context, params SiteIntegrationsDeleteParams) error
 	// SiteIntegrationsGet implements SiteIntegrations_get operation.
 	//
 	// Get an integration by id, deleted or not.
 	//
-	// GET /workspaces/{workspaceId}/integrations/{id}
+	// GET /workspaces/{workspaceId}/integrations/{integrationId}
 	SiteIntegrationsGet(ctx context.Context, params SiteIntegrationsGetParams) (*SiteIntegrationResource, error)
 	// SiteIntegrationsList implements SiteIntegrations_list operation.
 	//
@@ -1185,7 +1221,7 @@ type Handler interface {
 	// the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners
 	// and admins only.
 	//
-	// POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
+	// POST /workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key
 	SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (*SiteIntegrationResource, error)
 	// SiteIntegrationsSaveCredentials implements SiteIntegrations_saveCredentials operation.
 	//
@@ -1193,20 +1229,20 @@ type Handler interface {
 	// integration until its settings work again. The Connection must support the same kind of sender. A
 	// deleted integration answers 404. Owners and admins only.
 	//
-	// PUT /workspaces/{workspaceId}/integrations/{id}/credentials
+	// PUT /workspaces/{workspaceId}/integrations/{integrationId}/credentials
 	SiteIntegrationsSaveCredentials(ctx context.Context, req *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (*SiteIntegrationResource, error)
 	// SiteIntegrationsTestSend implements SiteIntegrations_testSend operation.
 	//
 	// Send a test email to the signed-in User through this Integration. The result identifies any System
 	// sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup.
 	//
-	// POST /workspaces/{workspaceId}/integrations/{id}/test-send
+	// POST /workspaces/{workspaceId}/integrations/{integrationId}/test-send
 	SiteIntegrationsTestSend(ctx context.Context, params SiteIntegrationsTestSendParams) (*TestSendEmailBroadcastResult, error)
 	// SiteIntegrationsUpdate implements SiteIntegrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 	//
-	// PUT /workspaces/{workspaceId}/integrations/{id}
+	// PUT /workspaces/{workspaceId}/integrations/{integrationId}
 	SiteIntegrationsUpdate(ctx context.Context, req *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error)
 	// SiteInvitationsCreate implements SiteInvitations_create operation.
 	//
@@ -1220,7 +1256,7 @@ type Handler interface {
 	//
 	// Revoke a pending invitation.
 	//
-	// DELETE /workspaces/{workspaceId}/invitations/{id}
+	// DELETE /workspaces/{workspaceId}/invitations/{invitationId}
 	SiteInvitationsDelete(ctx context.Context, params SiteInvitationsDeleteParams) error
 	// SiteInvitationsList implements SiteInvitations_list operation.
 	//
@@ -1233,7 +1269,7 @@ type Handler interface {
 	// Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
 	// once. It counts against the daily limit as an invite does (409 past it).
 	//
-	// POST /workspaces/{workspaceId}/invitations/{id}/resend
+	// POST /workspaces/{workspaceId}/invitations/{invitationId}/resend
 	SiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams) (*SiteIssuedInvitation, error)
 	// SiteJoinDomainsAdd implements SiteJoinDomains_add operation.
 	//
@@ -1253,7 +1289,7 @@ type Handler interface {
 	//
 	// Remove a Join domain (owner and admin only): only the claim goes, no Membership is touched.
 	//
-	// DELETE /workspaces/{workspaceId}/join-domains/{id}
+	// DELETE /workspaces/{workspaceId}/join-domains/{joinDomainId}
 	SiteJoinDomainsRemove(ctx context.Context, params SiteJoinDomainsRemoveParams) error
 	// SiteJoinDomainsVerify implements SiteJoinDomains_verify operation.
 	//
@@ -1262,7 +1298,7 @@ type Handler interface {
 	// published, otherwise the domain moves here. 400 when the record is not found, 409 when a concurrent
 	// check changed the domain first.
 	//
-	// POST /workspaces/{workspaceId}/join-domains/{id}/verify
+	// POST /workspaces/{workspaceId}/join-domains/{joinDomainId}/verify
 	SiteJoinDomainsVerify(ctx context.Context, params SiteJoinDomainsVerifyParams) (*SiteJoinDomainResource, error)
 	// SiteJoinLinkCreate implements SiteJoinLink_create operation.
 	//
@@ -1291,13 +1327,13 @@ type Handler interface {
 	//
 	// GET /legal-documents/{key}
 	SiteLegalDocumentsGet(ctx context.Context, params SiteLegalDocumentsGetParams) (*SiteLegalDocument, error)
-	// SiteLegalDocumentsSignupItems implements SiteLegalDocuments_signupItems operation.
+	// SiteLegalDocumentsSignUpItemsList implements SiteLegalDocuments_signUpItemsList operation.
 	//
 	// The Sign-up items in effect: those not deleted that have a published version, with that version's
 	// label. Public; empty when the Instance has none.
 	//
-	// GET /signup-items
-	SiteLegalDocumentsSignupItems(ctx context.Context) (*SiteSignupItemList, error)
+	// GET /sign-up-items
+	SiteLegalDocumentsSignUpItemsList(ctx context.Context) (*SiteSignupItemList, error)
 	// SiteLiveEventsList implements SiteLiveEvents_list operation.
 	//
 	// Tracking attempts received in the last 24 hours, newest first.
@@ -1311,7 +1347,7 @@ type Handler interface {
 	// or Delete for good. Owner/admin only; owner-only for an owner; the last owner cannot be deactivated
 	// (409). Takes no body. 409 when the member is already Deactivated.
 	//
-	// POST /workspaces/{workspaceId}/memberships/{id}/deactivate
+	// POST /workspaces/{workspaceId}/memberships/{membershipId}/deactivate
 	SiteMembershipsDeactivate(ctx context.Context, params SiteMembershipsDeactivateParams) (*SiteMembershipResource, error)
 	// SiteMembershipsDelete implements SiteMemberships_delete operation.
 	//
@@ -1319,7 +1355,7 @@ type Handler interface {
 	// again like anyone. Owner/admin only; owner-only for an owner. 409 when the member is not
 	// Deactivated.
 	//
-	// DELETE /workspaces/{workspaceId}/memberships/{id}
+	// DELETE /workspaces/{workspaceId}/memberships/{membershipId}
 	SiteMembershipsDelete(ctx context.Context, params SiteMembershipsDeleteParams) error
 	// SiteMembershipsList implements SiteMemberships_list operation.
 	//
@@ -1333,7 +1369,7 @@ type Handler interface {
 	// revoked at deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body.
 	// 409 when the member is not Deactivated.
 	//
-	// POST /workspaces/{workspaceId}/memberships/{id}/reactivate
+	// POST /workspaces/{workspaceId}/memberships/{membershipId}/reactivate
 	SiteMembershipsReactivate(ctx context.Context, params SiteMembershipsReactivateParams) (*SiteMembershipResource, error)
 	// SiteMembershipsResetSecondFactor implements SiteMemberships_resetSecondFactor operation.
 	//
@@ -1345,13 +1381,13 @@ type Handler interface {
 	// a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
 	// Workspace).
 	//
-	// POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor
+	// POST /workspaces/{workspaceId}/memberships/{membershipId}/reset-second-factor
 	SiteMembershipsResetSecondFactor(ctx context.Context, params SiteMembershipsResetSecondFactorParams) error
 	// SiteMembershipsUpdate implements SiteMemberships_update operation.
 	//
 	// Change a member's role (owner/admin only; owner-only to grant owner).
 	//
-	// PUT /workspaces/{workspaceId}/memberships/{id}
+	// PUT /workspaces/{workspaceId}/memberships/{membershipId}
 	SiteMembershipsUpdate(ctx context.Context, req *SiteUpdateMembershipInput, params SiteMembershipsUpdateParams) (*SiteMembershipResource, error)
 	// SiteOAuthDecide implements SiteOAuth_decide operation.
 	//
@@ -1369,13 +1405,13 @@ type Handler interface {
 	SiteOAuthDescribe(ctx context.Context, params SiteOAuthDescribeParams) (*SiteOAuthAuthorizationRequest, error)
 	// SiteOnsiteFormReportsGet implements SiteOnsiteFormReports_get operation.
 	//
-	// GET /workspaces/{workspaceId}/onsite-forms/{id}/report
+	// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report
 	SiteOnsiteFormReportsGet(ctx context.Context, params SiteOnsiteFormReportsGetParams) (*OnsiteFormReport, error)
 	// SiteOnsiteFormsArchive implements SiteOnsiteForms_archive operation.
 	//
 	// Archive the form and stop accepting submissions from all versions immediately.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/archive
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/archive
 	SiteOnsiteFormsArchive(ctx context.Context, params SiteOnsiteFormsArchiveParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsCreate implements SiteOnsiteForms_create operation.
 	//
@@ -1387,13 +1423,13 @@ type Handler interface {
 	//
 	// Stop showing the form. Visitors have one hour to finish the version already on screen.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/deactivate
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/deactivate
 	SiteOnsiteFormsDeactivate(ctx context.Context, params SiteOnsiteFormsDeactivateParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsGet implements SiteOnsiteForms_get operation.
 	//
 	// Read the form's activity and editable definition, including for archived forms.
 	//
-	// GET /workspaces/{workspaceId}/onsite-forms/{id}
+	// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}
 	SiteOnsiteFormsGet(ctx context.Context, params SiteOnsiteFormsGetParams) (*SiteOnsiteFormDetail, error)
 	// SiteOnsiteFormsList implements SiteOnsiteForms_list operation.
 	//
@@ -1405,38 +1441,47 @@ type Handler interface {
 	//
 	// Issue a temporary preview of the saved revision.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/preview
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/preview
 	SiteOnsiteFormsPreview(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPreviewParams) (*SiteOnsiteFormPreview, error)
 	// SiteOnsiteFormsPublish implements SiteOnsiteForms_publish operation.
 	//
 	// Make the approved definition live.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/publish
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish
 	SiteOnsiteFormsPublish(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPublishParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsRevert implements SiteOnsiteForms_revert operation.
 	//
 	// Drop the named draft and its approvals while keeping the live version.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/revert
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/revert
 	SiteOnsiteFormsRevert(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsRevertParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsReview implements SiteOnsiteForms_review operation.
 	//
 	// Review a saved draft or the live version that would be reactivated.
 	//
-	// GET /workspaces/{workspaceId}/onsite-forms/{id}/review
+	// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review
 	SiteOnsiteFormsReview(ctx context.Context, params SiteOnsiteFormsReviewParams) (*SiteOnsiteFormReview, error)
 	// SiteOnsiteFormsUnarchive implements SiteOnsiteForms_unarchive operation.
 	//
 	// Restore the form as inactive. Previously closed versions remain closed.
 	//
-	// POST /workspaces/{workspaceId}/onsite-forms/{id}/unarchive
+	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/unarchive
 	SiteOnsiteFormsUnarchive(ctx context.Context, params SiteOnsiteFormsUnarchiveParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsUpdate implements SiteOnsiteForms_update operation.
 	//
 	// Save the next draft.
 	//
-	// PUT /workspaces/{workspaceId}/onsite-forms/{id}
+	// PUT /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}
 	SiteOnsiteFormsUpdate(ctx context.Context, req *SiteOnsiteFormInput, params SiteOnsiteFormsUpdateParams) (*SiteOnsiteFormDetail, error)
+	// SiteOptionalConsentsAccept implements SiteOptionalConsents_accept operation.
+	//
+	// Give an optional consent: records `accepted` on the current version, with the source account
+	// settings; accepting one already given records nothing. 404 for an item not in effect. 400 for a
+	// required acceptance or a notice, which cannot be changed here, and for a version that is not the
+	// current one (field `version`).
+	//
+	// PUT /me/optional-consents/{key}
+	SiteOptionalConsentsAccept(ctx context.Context, req *SiteOptionalConsentAcceptance, params SiteOptionalConsentsAcceptParams) (*SiteOptionalConsent, error)
 	// SiteOptionalConsentsList implements SiteOptionalConsents_list operation.
 	//
 	// The optional consents in effect (not deleted, with a published version) and the User's current
@@ -1445,62 +1490,40 @@ type Handler interface {
 	//
 	// GET /me/optional-consents
 	SiteOptionalConsentsList(ctx context.Context) (*SiteOptionalConsentList, error)
-	// SiteOptionalConsentsSet implements SiteOptionalConsents_set operation.
+	// SiteOptionalConsentsWithdraw implements SiteOptionalConsents_withdraw operation.
 	//
-	// Give or withdraw an optional consent. Giving it records `accepted` on the current version,
-	// withdrawing a given one records `withdrawn`, both with the source account settings; a change that
-	// leaves the answer as it is records nothing. 404 for an item not in effect. 400 for a required
-	// acceptance or a notice, which cannot be changed here, and for a version that is not the current one
-	// (field `version`).
+	// Withdraw an optional consent: records `withdrawn` on the current version, with the source account
+	// settings; withdrawing one that is not given records nothing. Errors are those of `accept`.
 	//
-	// PUT /me/optional-consents/{key}
-	SiteOptionalConsentsSet(ctx context.Context, req *SiteOptionalConsentChange, params SiteOptionalConsentsSetParams) (*SiteOptionalConsent, error)
-	// SitePasskeyLoginBegin implements SitePasskeyLogin_begin operation.
+	// DELETE /me/optional-consents/{key}
+	SiteOptionalConsentsWithdraw(ctx context.Context, req *SiteOptionalConsentWithdrawal, params SiteOptionalConsentsWithdrawParams) (*SiteOptionalConsent, error)
+	// SitePasskeysChallengeCreate implements SitePasskeys_challengeCreate operation.
 	//
-	// Begin a Passkey login: the request options for the browser, with the challenge in a signed, httpOnly
-	// cookie. Anonymous and stateless: nothing is written until the login finishes, so the call cannot be
-	// used to fill a table (ADR 0052). 404 when the Instance has no host name a Passkey can be bound to.
+	// Begin registering a Passkey: the creation options for the browser, with the challenge in a signed,
+	// httpOnly cookie. Nothing is written: the ceremony is stateless until it finishes (ADR 0051). The
+	// options exclude the Passkeys the User already holds.
 	//
-	// POST /auth/passkey
-	SitePasskeyLoginBegin(ctx context.Context) (*SitePasskeyLoginBegunHeaders, error)
-	// SitePasskeyLoginFinish implements SitePasskeyLogin_finish operation.
-	//
-	// Finish a Passkey login: the authenticator's response, with no email and no password. The User is
-	// found by the credential id; the authenticator must have verified the person and the challenge must
-	// not have been used before. A Passkey replaces the password and the Second factor, so the session
-	// cookie is set at once (ADR 0052). Every failure (an unknown credential, a response that does not
-	// verify, a spent or expired challenge, an Unverified User) answers the same 401 and counts against no
-	// one; while a known User's Login throttle delay runs the answer is 429 (ADR 0025).
-	//
-	// POST /auth/passkey/finish
-	SitePasskeyLoginFinish(ctx context.Context, req *SitePasskeyLoginInput, params SitePasskeyLoginFinishParams) (*SiteLoginResultHeaders, error)
-	// SitePasskeysBeginCheck implements SitePasskeys_beginCheck operation.
+	// POST /me/passkey-challenge
+	SitePasskeysChallengeCreate(ctx context.Context) (*SitePasskeyRegistrationBegunHeaders, error)
+	// SitePasskeysCheckChallengeCreate implements SitePasskeys_checkChallengeCreate operation.
 	//
 	// Begin a fresh Passkey check: the request options for the browser, naming the User's own Passkeys,
 	// with the challenge in a signed, httpOnly cookie. Nothing is written. The check stands in for the
 	// password of a User who has none (ADR 0052). 404 when Passkeys are unavailable or the User holds
 	// none.
 	//
-	// POST /me/passkeys/check
-	SitePasskeysBeginCheck(ctx context.Context) (*SitePasskeyCheckBegunHeaders, error)
-	// SitePasskeysBeginRegistration implements SitePasskeys_beginRegistration operation.
-	//
-	// Begin registering a Passkey: the creation options for the browser, with the challenge in a signed,
-	// httpOnly cookie. Nothing is written: the ceremony is stateless until it finishes (ADR 0051). The
-	// options exclude the Passkeys the User already holds.
-	//
-	// POST /me/passkeys/registration
-	SitePasskeysBeginRegistration(ctx context.Context) (*SitePasskeyRegistrationBegunHeaders, error)
-	// SitePasskeysFinishCheck implements SitePasskeys_finishCheck operation.
+	// POST /me/passkey-check-challenge
+	SitePasskeysCheckChallengeCreate(ctx context.Context) (*SitePasskeyCheckBegunHeaders, error)
+	// SitePasskeysChecksCreate implements SitePasskeys_checksCreate operation.
 	//
 	// Finish a Passkey check. The authenticator must have verified the person, by a Passkey of the
 	// session's own User, against a challenge not used before. The acting session is reissued carrying the
 	// time of the check, which counts as the proof of identity for the next few minutes; no session ends.
 	// 403 for any response that does not verify.
 	//
-	// POST /me/passkeys/check/finish
-	SitePasskeysFinishCheck(ctx context.Context, req *SitePasskeyCheckInput, params SitePasskeysFinishCheckParams) (*SitePasskeysFinishCheckNoContent, error)
-	// SitePasskeysFinishRegistration implements SitePasskeys_finishRegistration operation.
+	// POST /me/passkey-checks
+	SitePasskeysChecksCreate(ctx context.Context, req *SitePasskeyCheckInput, params SitePasskeysChecksCreateParams) (*SitePasskeysChecksCreateNoContent, error)
+	// SitePasskeysCreate implements SitePasskeys_create operation.
 	//
 	// Finish registering a Passkey, proving the password (or a fresh provider login or Passkey check). The
 	// authenticator must have verified the user and the challenge must not have been used before. On
@@ -1509,8 +1532,8 @@ type Handler interface {
 	// expired or spent challenge, a response the library refuses, an authenticator that did not verify the
 	// user, or a credential already registered.
 	//
-	// POST /me/passkeys/registration/finish
-	SitePasskeysFinishRegistration(ctx context.Context, req *SitePasskeyRegistrationInput, params SitePasskeysFinishRegistrationParams) (*SitePasskey, error)
+	// POST /me/passkeys
+	SitePasskeysCreate(ctx context.Context, req *SitePasskeyRegistrationInput, params SitePasskeysCreateParams) (*SitePasskey, error)
 	// SitePasskeysList implements SitePasskeys_list operation.
 	//
 	// List the authenticated User's Passkeys.
@@ -1525,14 +1548,14 @@ type Handler interface {
 	// runs), 404 for an unknown Passkey or another User's, 409 when it is the last way the User can sign
 	// in: no password, no Linked identity and no other Passkey.
 	//
-	// DELETE /me/passkeys/{id}
+	// DELETE /me/passkeys/{passkeyId}
 	SitePasskeysRemove(ctx context.Context, req *SitePasskeyRemoveInput, params SitePasskeysRemoveParams) (*SitePasskeysRemoveNoContent, error)
 	// SitePasskeysRename implements SitePasskeys_rename operation.
 	//
 	// Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's, 400 for a
 	// name that is empty or longer than 100 characters.
 	//
-	// PATCH /me/passkeys/{id}
+	// PATCH /me/passkeys/{passkeyId}
 	SitePasskeysRename(ctx context.Context, req *SitePasskeyRenameInput, params SitePasskeysRenameParams) (*SitePasskey, error)
 	// SitePersonalTokensCreate implements SitePersonalTokens_create operation.
 	//
@@ -1547,7 +1570,7 @@ type Handler interface {
 	//
 	// Revoke a Personal token: the caller's own, or anyone's with members:manage.
 	//
-	// DELETE /workspaces/{workspaceId}/personal-tokens/{id}
+	// DELETE /workspaces/{workspaceId}/personal-tokens/{personalTokenId}
 	SitePersonalTokensDelete(ctx context.Context, params SitePersonalTokensDeleteParams) error
 	// SitePersonalTokensGrantableScopes implements SitePersonalTokens_grantableScopes operation.
 	//
@@ -1574,6 +1597,31 @@ type Handler interface {
 	//
 	// GET /postal-address-formats
 	SitePostalAddressFormatsListCountries(ctx context.Context) (*PostalAddressCountries, error)
+	// SitePrivacyDataExportsCreate implements SitePrivacyDataExports_create operation.
+	//
+	// Export everything held about the contact that holds one email address (a Privacy request) as a
+	// streamed JSON download, as the export of a contact by id does. Owners and admins only.
+	//
+	// POST /workspaces/{workspaceId}/privacy-data-exports
+	SitePrivacyDataExportsCreate(ctx context.Context, req *SitePrivacyRequestInput, params SitePrivacyDataExportsCreateParams) (SitePrivacyDataExportsCreateRes, error)
+	// SitePrivacyErasuresCreate implements SitePrivacyErasures_create operation.
+	//
+	// Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
+	// personal data is removed, delivery records to the address are anonymized (also when no contact holds
+	// it) and opt-outs survive. Answers 404 when neither a contact nor delivery records hold the address.
+	// Owner or admin only.
+	//
+	// POST /workspaces/{workspaceId}/privacy-erasures
+	SitePrivacyErasuresCreate(ctx context.Context, req *SitePrivacyRequestInput, params SitePrivacyErasuresCreateParams) error
+	// SitePrivacyLookupsCreate implements SitePrivacyLookups_create operation.
+	//
+	// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
+	// and the opt-outs, Suppressions and tracking refusals that still stand for it. An address nothing
+	// holds answers with zeros and empty lists, not 404. The address travels in the body, so that no
+	// personal data is in a URL. It reads and stores nothing. Owner or admin only.
+	//
+	// POST /workspaces/{workspaceId}/privacy-lookups
+	SitePrivacyLookupsCreate(ctx context.Context, req *SitePrivacyLookupInput, params SitePrivacyLookupsCreateParams) (*SiteContactHoldings, error)
 	// SitePublicConfirmationsPerform implements SitePublicConfirmations_perform operation.
 	//
 	// Perform a double opt-in confirmation (ADR 0013). The deliberate human act behind the confirmation
@@ -1634,7 +1682,7 @@ type Handler interface {
 	//
 	// Grant Engagement tracking for the Destination with fresh proof.
 	//
-	// POST /preferences/{token}/tracking-grants
+	// POST /preferences/{token}/engagement-tracking-grants
 	SitePublicPreferencesGrantTracking(ctx context.Context, params SitePublicPreferencesGrantTrackingParams) (*SitePreferenceResult, error)
 	// SitePublicPreferencesOptOut implements SitePublicPreferences_optOut operation.
 	//
@@ -1652,7 +1700,7 @@ type Handler interface {
 	//
 	// Refuse Engagement tracking for the Destination from a link of any age.
 	//
-	// POST /preferences/{token}/tracking-refusals
+	// POST /preferences/{token}/engagement-tracking-refusals
 	SitePublicPreferencesRefuseTracking(ctx context.Context, params SitePublicPreferencesRefuseTrackingParams) (*SitePreferenceResult, error)
 	// SitePublicPreferencesRequestConfirmation implements SitePublicPreferences_requestConfirmation operation.
 	//
@@ -1688,26 +1736,19 @@ type Handler interface {
 	//
 	// Deactivate a Rule: it stops firing.
 	//
-	// POST /workspaces/{workspaceId}/rules/{id}/deactivate
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/deactivate
 	SiteRulesDeactivate(ctx context.Context, params SiteRulesDeactivateParams) (*SiteRuleResource, error)
 	// SiteRulesDelete implements SiteRules_delete operation.
 	//
 	// Delete a resource from the site UI.
 	//
-	// DELETE /workspaces/{workspaceId}/rules/{id}
+	// DELETE /workspaces/{workspaceId}/rules/{ruleId}
 	SiteRulesDelete(ctx context.Context, params SiteRulesDeleteParams) error
-	// SiteRulesDryRun implements SiteRules_dryRun operation.
-	//
-	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-	// nothing.
-	//
-	// POST /workspaces/{workspaceId}/rules/{id}/dry-run
-	SiteRulesDryRun(ctx context.Context, req *DryRunRuleInput, params SiteRulesDryRunParams) (*RuleDryRunResource, error)
 	// SiteRulesGet implements SiteRules_get operation.
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/rules/{id}
+	// GET /workspaces/{workspaceId}/rules/{ruleId}
 	SiteRulesGet(ctx context.Context, params SiteRulesGetParams) (*SiteRuleResource, error)
 	// SiteRulesList implements SiteRules_list operation.
 	//
@@ -1715,19 +1756,26 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/rules
 	SiteRulesList(ctx context.Context, params SiteRulesListParams) (*SiteRulesListOK, error)
+	// SiteRulesPreviewFiring implements SiteRules_previewFiring operation.
+	//
+	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+	// nothing.
+	//
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/firing-previews
+	SiteRulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params SiteRulesPreviewFiringParams) (*RuleDryRunResource, error)
 	// SiteRulesPublish implements SiteRules_publish operation.
 	//
 	// Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
 	// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 	// neither draft nor live version.
 	//
-	// POST /workspaces/{workspaceId}/rules/{id}/publish
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/publish
 	SiteRulesPublish(ctx context.Context, req *RevisionInput, params SiteRulesPublishParams) (*SiteRuleResource, error)
 	// SiteRulesRevert implements SiteRules_revert operation.
 	//
 	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 	//
-	// POST /workspaces/{workspaceId}/rules/{id}/revert
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/revert
 	SiteRulesRevert(ctx context.Context, params SiteRulesRevertParams) (*SiteRuleResource, error)
 	// SiteRulesReview implements SiteRules_review operation.
 	//
@@ -1736,13 +1784,13 @@ type Handler interface {
 	// on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the
 	// same problem and field (ADR 0203).
 	//
-	// GET /workspaces/{workspaceId}/rules/{id}/review
+	// GET /workspaces/{workspaceId}/rules/{ruleId}/review
 	SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (*SiteRuleDraftReview, error)
 	// SiteRulesUpdate implements SiteRules_update operation.
 	//
 	// Update a resource from the site UI.
 	//
-	// PUT /workspaces/{workspaceId}/rules/{id}
+	// PUT /workspaces/{workspaceId}/rules/{ruleId}
 	SiteRulesUpdate(ctx context.Context, req *SiteUpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error)
 	// SiteSchemaApplyMigrations implements SiteSchema_applyMigrations operation.
 	//
@@ -1768,7 +1816,7 @@ type Handler interface {
 	// acting one continues under the cookie set here. 403 on a wrong password (it feeds the Login
 	// throttle: 429 while its delay runs), 400 on a wrong code, 409 without an active Second factor.
 	//
-	// POST /me/second-factor/disable
+	// DELETE /me/second-factor
 	SiteSecondFactorDisable(ctx context.Context, req *SiteSecondFactorDisableInput) (*SiteSecondFactorDisableNoContent, error)
 	// SiteSecondFactorGetStatus implements SiteSecondFactor_getStatus operation.
 	//
@@ -1804,25 +1852,31 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/segments/{segmentId}/contacts
 	SiteSegmentContactsList(ctx context.Context, params SiteSegmentContactsListParams) (*SiteSegmentContactList, error)
-	// SiteSegmentErasureOperationsGet implements SiteSegmentErasureOperations_get operation.
+	// SiteSegmentErasureJobsGet implements SiteSegmentErasureJobs_get operation.
 	//
-	// Read the full count and the Segment Erasure's progress.
+	// Read a Segment Erasure's progress.
 	//
-	// GET /workspaces/{workspaceId}/segments/{segmentId}/erasure
-	SiteSegmentErasureOperationsGet(ctx context.Context, params SiteSegmentErasureOperationsGetParams) (*SiteSegmentErasure, error)
-	// SiteSegmentErasureOperationsStart implements SiteSegmentErasureOperations_start operation.
+	// GET /workspaces/{workspaceId}/segment-erasures/{erasureId}
+	SiteSegmentErasureJobsGet(ctx context.Context, params SiteSegmentErasureJobsGetParams) (*SiteSegmentErasureJob, error)
+	// SiteSegmentErasureJobsStop implements SiteSegmentErasureJobs_stop operation.
+	//
+	// Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.
+	//
+	// POST /workspaces/{workspaceId}/segment-erasures/{erasureId}/stop
+	SiteSegmentErasureJobsStop(ctx context.Context, params SiteSegmentErasureJobsStopParams) (*SiteSegmentErasureJob, error)
+	// SiteSegmentErasurePreviewsGet implements SiteSegmentErasurePreviews_get operation.
+	//
+	// Read the full count to confirm and the progress of the Segment's latest Erasure.
+	//
+	// GET /workspaces/{workspaceId}/segments/{segmentId}/erasure-preview
+	SiteSegmentErasurePreviewsGet(ctx context.Context, params SiteSegmentErasurePreviewsGetParams) (*SiteSegmentErasure, error)
+	// SiteSegmentErasuresStart implements SiteSegmentErasures_start operation.
 	//
 	// Start an Erasure when the confirmed count is current and positive. A response without a job means
 	// nothing started. A different count requires confirmation again.
 	//
-	// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure
-	SiteSegmentErasureOperationsStart(ctx context.Context, req *SiteStartSegmentErasureInput, params SiteSegmentErasureOperationsStartParams) (*SiteSegmentErasure, error)
-	// SiteSegmentErasureOperationsStop implements SiteSegmentErasureOperations_stop operation.
-	//
-	// Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.
-	//
-	// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop
-	SiteSegmentErasureOperationsStop(ctx context.Context, params SiteSegmentErasureOperationsStopParams) (*SiteSegmentErasureJob, error)
+	// POST /workspaces/{workspaceId}/segments/{segmentId}/erasures
+	SiteSegmentErasuresStart(ctx context.Context, req *SiteStartSegmentErasureInput, params SiteSegmentErasuresStartParams) (*SiteSegmentErasure, error)
 	// SiteSegmentUsesList implements SiteSegmentUses_list operation.
 	//
 	// List where a segment is used: its armed uses with the version each pinned (ADR 0316).
@@ -1846,7 +1900,7 @@ type Handler interface {
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 	// with 409 while live work uses it.
 	//
-	// POST /workspaces/{workspaceId}/segments/{id}/archive
+	// POST /workspaces/{workspaceId}/segments/{segmentId}/archive
 	SiteSegmentsArchive(ctx context.Context, params SiteSegmentsArchiveParams) (*SiteSegmentResource, error)
 	// SiteSegmentsCreate implements SiteSegments_create operation.
 	//
@@ -1858,7 +1912,7 @@ type Handler interface {
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/segments/{id}
+	// GET /workspaces/{workspaceId}/segments/{segmentId}
 	SiteSegmentsGet(ctx context.Context, params SiteSegmentsGetParams) (*SiteSegmentResource, error)
 	// SiteSegmentsList implements SiteSegments_list operation.
 	//
@@ -1876,13 +1930,13 @@ type Handler interface {
 	//
 	// Restore an archived resource.
 	//
-	// POST /workspaces/{workspaceId}/segments/{id}/unarchive
+	// POST /workspaces/{workspaceId}/segments/{segmentId}/unarchive
 	SiteSegmentsUnarchive(ctx context.Context, params SiteSegmentsUnarchiveParams) (*SiteSegmentResource, error)
 	// SiteSegmentsUpdate implements SiteSegments_update operation.
 	//
 	// Update a resource from the site UI.
 	//
-	// PUT /workspaces/{workspaceId}/segments/{id}
+	// PUT /workspaces/{workspaceId}/segments/{segmentId}
 	SiteSegmentsUpdate(ctx context.Context, req *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error)
 	// SiteSendingDomainsCreate implements SiteSendingDomains_create operation.
 	//
@@ -1896,13 +1950,13 @@ type Handler interface {
 	// history. Refused with 409 while a scheduled or sending broadcast or an active automation sends from
 	// it. Owners and admins only.
 	//
-	// DELETE /workspaces/{workspaceId}/sending-domains/{id}
+	// DELETE /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 	SiteSendingDomainsDelete(ctx context.Context, params SiteSendingDomainsDeleteParams) error
 	// SiteSendingDomainsGet implements SiteSendingDomains_get operation.
 	//
 	// Get a sending domain by ID for the site UI, deleted or not.
 	//
-	// GET /workspaces/{workspaceId}/sending-domains/{id}
+	// GET /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 	SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (*SiteSendingDomainDetail, error)
 	// SiteSendingDomainsList implements SiteSendingDomains_list operation.
 	//
@@ -1912,11 +1966,11 @@ type Handler interface {
 	SiteSendingDomainsList(ctx context.Context, params SiteSendingDomainsListParams) (*SiteSendingDomainsListOK, error)
 	// SiteSendingDomainsUpdate implements SiteSendingDomains_update operation.
 	//
-	// Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It
+	// Change a sending domain's default `Reply-To` (`null` clears it, omitted keeps it, ADR 0206). It
 	// takes only that field and never touches verification. A deleted domain answers 404. Owners and
 	// admins only.
 	//
-	// PATCH /workspaces/{workspaceId}/sending-domains/{id}
+	// PUT /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 	SiteSendingDomainsUpdate(ctx context.Context, req *UpdateSiteSendingDomainInput, params SiteSendingDomainsUpdateParams) (*SendingDomainResource, error)
 	// SiteSendingDomainsVerify implements SiteSendingDomains_verify operation.
 	//
@@ -1924,8 +1978,17 @@ type Handler interface {
 	// returned domain are the outcome; a deleted domain is never checked again (404). Owners and admins
 	// only.
 	//
-	// POST /workspaces/{workspaceId}/sending-domains/{id}/verify
+	// POST /workspaces/{workspaceId}/sending-domains/{sendingDomainId}/verify
 	SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (*SendingDomainResource, error)
+	// SiteSendingWindowForecastsCreate implements SiteSendingWindowForecasts_create operation.
+	//
+	// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
+	// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
+	// would wait for their window, judged in every zone their number may be in and their own time zone,
+	// and when the last of them is reached. A condition that does not compile is a 400.
+	//
+	// POST /workspaces/{workspaceId}/sending-window-forecasts
+	SiteSendingWindowForecastsCreate(ctx context.Context, req *SiteSendingWindowForecastInput, params SiteSendingWindowForecastsCreateParams) (*SiteSendingWindowForecast, error)
 	// SiteSetupChecklistDismiss implements SiteSetupChecklist_dismiss operation.
 	//
 	// Dismiss the checklist for the calling Member.
@@ -1938,7 +2001,7 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/setup-checklist
 	SiteSetupChecklistGet(ctx context.Context, params SiteSetupChecklistGetParams) (*SiteSetupProgress, error)
-	// SiteSignupSurveySubmit implements SiteSignupSurvey_submit operation.
+	// SiteSignupSurveyCreate implements SiteSignupSurvey_create operation.
 	//
 	// Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 	// and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
@@ -1946,8 +2009,8 @@ type Handler interface {
 	// joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
 	// `…Other` text over its length. Nothing is stored for a refused request.
 	//
-	// POST /me/signup-survey
-	SiteSignupSurveySubmit(ctx context.Context, req *SiteSignupSurveyInput) error
+	// POST /me/sign-up-survey-answers
+	SiteSignupSurveyCreate(ctx context.Context, req *SiteSignupSurveyInput) error
 	// SiteSkippedEntriesList implements SiteSkippedEntries_list operation.
 	//
 	// List an automation's skipped entries, newest first: the entries its entry checks refused, each with
@@ -1959,27 +2022,27 @@ type Handler interface {
 	//
 	// Create a draft SMS broadcast, which sends on SMS from then on.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/sms
+	// POST /workspaces/{workspaceId}/sms-broadcasts
 	SiteSmsBroadcastsCreate(ctx context.Context, req *SiteCreateSmsBroadcastInput, params SiteSmsBroadcastsCreateParams) (*SiteSmsBroadcastResource, error)
 	// SiteSmsBroadcastsGet implements SiteSmsBroadcasts_get operation.
 	//
 	// Read an SMS broadcast, its progress included while it is sending.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/sms/{id}
+	// GET /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 	SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (*SiteSmsBroadcastResource, error)
 	// SiteSmsBroadcastsTestSend implements SiteSmsBroadcasts_testSend operation.
 	//
 	// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
 	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send
+	// POST /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send
 	SiteSmsBroadcastsTestSend(ctx context.Context, req *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error
 	// SiteSmsBroadcastsUpdate implements SiteSmsBroadcasts_update operation.
 	//
 	// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 	// draft.
 	//
-	// PUT /workspaces/{workspaceId}/broadcasts/sms/{id}
+	// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 	SiteSmsBroadcastsUpdate(ctx context.Context, req *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (*SiteSmsBroadcastResource, error)
 	// SiteSmsConsentsConfirm implements SiteSmsConsents_confirm operation.
 	//
@@ -1996,7 +2059,7 @@ type Handler interface {
 	// nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
 	// Member who may edit a message may preview it.
 	//
-	// POST /workspaces/{workspaceId}/sms-preview
+	// POST /workspaces/{workspaceId}/sms-previews
 	SiteSmsPreviewRender(ctx context.Context, req *SitePreviewSmsInput, params SiteSmsPreviewRenderParams) (*SitePreviewSmsResult, error)
 	// SiteSuppressionsCreate implements SiteSuppressions_create operation.
 	//
@@ -2009,7 +2072,7 @@ type Handler interface {
 	// Lift a suppression: the row stays with its lift time and the address can receive mail again. Lifting
 	// one that is already lifted is a 404. Owners and admins only.
 	//
-	// DELETE /workspaces/{workspaceId}/suppressions/{id}
+	// DELETE /workspaces/{workspaceId}/suppressions/{suppressionId}
 	SiteSuppressionsDelete(ctx context.Context, params SiteSuppressionsDeleteParams) error
 	// SiteSuppressionsList implements SiteSuppressions_list operation.
 	//
@@ -2027,7 +2090,7 @@ type Handler interface {
 	//
 	// Delete a tag from the catalogue, unless a segment rule or an automation step names it.
 	//
-	// DELETE /workspaces/{workspaceId}/tags/{id}
+	// DELETE /workspaces/{workspaceId}/tags/{tagId}
 	SiteTagsDelete(ctx context.Context, params SiteTagsDeleteParams) error
 	// SiteTagsList implements SiteTags_list operation.
 	//
@@ -2045,26 +2108,26 @@ type Handler interface {
 	//
 	// Remove a tag from a contact. Idempotent; the tag stays in the catalogue.
 	//
-	// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{name}
+	// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}
 	SiteTagsRemove(ctx context.Context, params SiteTagsRemoveParams) error
 	// SiteTelegramBroadcastsCreate implements SiteTelegramBroadcasts_create operation.
 	//
 	// Create a draft Telegram broadcast, which sends on Telegram from then on.
 	//
-	// POST /workspaces/{workspaceId}/broadcasts/telegram
+	// POST /workspaces/{workspaceId}/telegram-broadcasts
 	SiteTelegramBroadcastsCreate(ctx context.Context, req *SiteCreateTelegramBroadcastInput, params SiteTelegramBroadcastsCreateParams) (*SiteTelegramBroadcastResource, error)
 	// SiteTelegramBroadcastsGet implements SiteTelegramBroadcasts_get operation.
 	//
 	// Read a Telegram broadcast, its progress included while it is sending.
 	//
-	// GET /workspaces/{workspaceId}/broadcasts/telegram/{id}
+	// GET /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 	SiteTelegramBroadcastsGet(ctx context.Context, params SiteTelegramBroadcastsGetParams) (*SiteTelegramBroadcastResource, error)
 	// SiteTelegramBroadcastsUpdate implements SiteTelegramBroadcasts_update operation.
 	//
 	// Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 	// draft.
 	//
-	// PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}
+	// PUT /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 	SiteTelegramBroadcastsUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (*SiteTelegramBroadcastResource, error)
 	// SiteTelegramIssueStartLink implements SiteTelegram_issueStartLink operation.
 	//
@@ -2085,7 +2148,7 @@ type Handler interface {
 	// text that does not render is a 400 with its reason under `/text`, as a save's. Every Member who may
 	// edit a message may preview it.
 	//
-	// POST /workspaces/{workspaceId}/telegram-preview
+	// POST /workspaces/{workspaceId}/telegram-previews
 	SiteTelegramPreviewRender(ctx context.Context, req *SitePreviewTelegramInput, params SiteTelegramPreviewRenderParams) (*SitePreviewTelegramResult, error)
 	// SiteTemplatesCreate implements SiteTemplates_create operation.
 	//
@@ -2097,13 +2160,13 @@ type Handler interface {
 	//
 	// Delete a resource from the site UI.
 	//
-	// DELETE /workspaces/{workspaceId}/templates/{id}
+	// DELETE /workspaces/{workspaceId}/templates/{templateId}
 	SiteTemplatesDelete(ctx context.Context, params SiteTemplatesDeleteParams) error
 	// SiteTemplatesGet implements SiteTemplates_get operation.
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/templates/{id}
+	// GET /workspaces/{workspaceId}/templates/{templateId}
 	SiteTemplatesGet(ctx context.Context, params SiteTemplatesGetParams) (*SiteEmailTemplateResource, error)
 	// SiteTemplatesList implements SiteTemplates_list operation.
 	//
@@ -2115,7 +2178,7 @@ type Handler interface {
 	//
 	// Update a resource from the site UI.
 	//
-	// PUT /workspaces/{workspaceId}/templates/{id}
+	// PUT /workspaces/{workspaceId}/templates/{templateId}
 	SiteTemplatesUpdate(ctx context.Context, req *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error)
 	// SiteTokensCreate implements SiteTokens_create operation.
 	//
@@ -2127,7 +2190,7 @@ type Handler interface {
 	//
 	// Revoke an API token. Owners and admins only.
 	//
-	// DELETE /workspaces/{workspaceId}/tokens/{id}
+	// DELETE /workspaces/{workspaceId}/tokens/{tokenId}
 	SiteTokensDelete(ctx context.Context, params SiteTokensDeleteParams) error
 	// SiteTokensList implements SiteTokens_list operation.
 	//
@@ -2139,14 +2202,14 @@ type Handler interface {
 	//
 	// Rename an active API token. Owners and admins only.
 	//
-	// PUT /workspaces/{workspaceId}/tokens/{id}
+	// PUT /workspaces/{workspaceId}/tokens/{tokenId}
 	SiteTokensUpdate(ctx context.Context, req *SiteUpdateTokenInput, params SiteTokensUpdateParams) (*SiteApiTokenResource, error)
 	// SiteTopicsArchive implements SiteTopics_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 	// with 409 while live work uses it.
 	//
-	// POST /workspaces/{workspaceId}/topics/{id}/archive
+	// POST /workspaces/{workspaceId}/topics/{topicId}/archive
 	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (*SiteTopicResource, error)
 	// SiteTopicsCreate implements SiteTopics_create operation.
 	//
@@ -2158,7 +2221,7 @@ type Handler interface {
 	//
 	// Get a resource by ID for the site UI.
 	//
-	// GET /workspaces/{workspaceId}/topics/{id}
+	// GET /workspaces/{workspaceId}/topics/{topicId}
 	SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (*SiteTopicResource, error)
 	// SiteTopicsList implements SiteTopics_list operation.
 	//
@@ -2170,13 +2233,13 @@ type Handler interface {
 	//
 	// Restore an archived resource.
 	//
-	// POST /workspaces/{workspaceId}/topics/{id}/unarchive
+	// POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (*SiteTopicResource, error)
 	// SiteTopicsUpdate implements SiteTopics_update operation.
 	//
 	// Update a resource from the site UI.
 	//
-	// PUT /workspaces/{workspaceId}/topics/{id}
+	// PUT /workspaces/{workspaceId}/topics/{topicId}
 	SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) (*SiteTopicResource, error)
 	// SiteTrackingDomainsList implements SiteTrackingDomains_list operation.
 	//
@@ -2192,7 +2255,7 @@ type Handler interface {
 	// the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A
 	// retired one is forgotten: links sent on it stop working.
 	//
-	// DELETE /workspaces/{workspaceId}/tracking-domains/{id}
+	// DELETE /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}
 	SiteTrackingDomainsRemove(ctx context.Context, params SiteTrackingDomainsRemoveParams) error
 	// SiteTrackingDomainsSet implements SiteTrackingDomains_set operation.
 	//
@@ -2209,7 +2272,7 @@ type Handler interface {
 	// Check the host now (owner and admin only) and answer once the check is done: the Tracking domain as
 	// it left it. A replacement that reaches `serving` becomes current.
 	//
-	// POST /workspaces/{workspaceId}/tracking-domains/{id}/verify
+	// POST /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify
 	SiteTrackingDomainsVerify(ctx context.Context, params SiteTrackingDomainsVerifyParams) (*TrackingDomainResource, error)
 	// SiteTransactionalEmailsList implements SiteTransactionalEmails_list operation.
 	//
@@ -2217,50 +2280,68 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/transactional-emails
 	SiteTransactionalEmailsList(ctx context.Context, params SiteTransactionalEmailsListParams) (*SiteTransactionalEmailsListOK, error)
-	// SiteUserDeleteUser implements SiteUser_deleteUser operation.
+	// SiteUserDeleteMe implements SiteUser_deleteMe operation.
 	//
 	// Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership, Linked
 	// identity, the Second factor and the Recovery codes go, every session ends (the cookie is cleared
-	// here) and one email tells the address. Needs the User's own email, the password (a User with no
-	// password, signed in only through a Sign-in provider, sends the token of the link mailed by
-	// `deleteUserLink` instead: 400 when it is expired, used, or was issued to another User) and, with a
-	// Second factor, a current code. 403 on a wrong password or code (both feed the Login throttle: 429
-	// while its delay runs). 400 when the typed email is not the User's, or while the User is the only
-	// Owner of a Workspace that is not in its deletion window: the Workspaces are listed and nothing is
-	// deleted. A Workspace in its deletion window does not block.
+	// here) and one email tells the address. It takes no body: the proof is the session's own, a fresh
+	// Passkey check, Sign-in provider login, or the proof of `passwordProofsCreate` or
+	// `deletionLinkProofsCreate` (ADR 0176); the typed email is the console dialog's alone. 403 without a
+	// fresh proof. 400 while the User is the only Owner of a Workspace that is not in its deletion window:
+	// the Workspaces are listed and nothing is deleted. A Workspace in its deletion window does not block.
 	//
-	// POST /me/delete
-	SiteUserDeleteUser(ctx context.Context, req *SiteDeleteUserInput) (*SiteUserDeleteUserNoContent, error)
-	// SiteUserDeleteUserLink implements SiteUser_deleteUserLink operation.
+	// DELETE /me
+	SiteUserDeleteMe(ctx context.Context) (*SiteUserDeleteMeNoContent, error)
+	// SiteUserDeletionLinkProofsCreate implements SiteUser_deletionLinkProofsCreate operation.
+	//
+	// Prove the mailbox of a User with no password with the token of the deletion link mailed by
+	// `deletionLinksCreate` and, with a Second factor, a current code (ADR 0176, ADR 0050): the acting
+	// session is reissued carrying the time of the proof, as `passwordProofsCreate` does. 400 when the
+	// token is expired, used, or was issued to another User; 403 on a wrong code (it feeds the Login
+	// throttle: 429 while its delay runs).
+	//
+	// POST /me/deletion-link-proofs
+	SiteUserDeletionLinkProofsCreate(ctx context.Context, req *SiteDeletionLinkProofInput) (*SiteUserDeletionLinkProofsCreateNoContent, error)
+	// SiteUserDeletionLinksCreate implements SiteUser_deletionLinksCreate operation.
 	//
 	// Mail the one-time deletion link to a User with no password (ADR 0050): it goes to the User's
 	// Verified email, is bound to the User (not the address), expires after an hour and works once. 202
-	// whether or not a mail is due (a mail flood is throttled silently). 400 when the typed email is not
-	// the User's, or when the User has a password and confirms with it instead.
+	// whether or not a mail is due (a mail flood is throttled silently). 400 when the User has a password
+	// and proves it instead.
 	//
-	// POST /me/delete/link
-	SiteUserDeleteUserLink(ctx context.Context, req *SiteDeleteUserLinkInput) error
-	// SiteUserEmailChange implements SiteUser_emailChange operation.
+	// POST /me/deletion-links
+	SiteUserDeletionLinksCreate(ctx context.Context) error
+	// SiteUserEmailChangesCreate implements SiteUser_emailChangesCreate operation.
 	//
 	// Request an email change; sends a confirmation link to the new address. Requires the current
 	// password. A taken address answers 202 like a free one: its owner gets a notice by mail instead of
 	// the link (ADR 0031).
 	//
-	// POST /me/email-change
-	SiteUserEmailChange(ctx context.Context, req *SiteEmailChangeInput) error
+	// POST /me/email-changes
+	SiteUserEmailChangesCreate(ctx context.Context, req *SiteEmailChangeInput) error
 	// SiteUserGetMe implements SiteUser_getMe operation.
 	//
 	// Get the authenticated user's profile.
 	//
 	// GET /me
 	SiteUserGetMe(ctx context.Context) (*SiteUserResource, error)
-	// SiteUserSignOutEverywhere implements SiteUser_signOutEverywhere operation.
+	// SiteUserPasswordProofsCreate implements SiteUser_passwordProofsCreate operation.
+	//
+	// Prove the User's password, and with a Second factor a current code, for the steps that ask a fresh
+	// proof (ADR 0176): the acting session is reissued carrying the time of the proof, which counts for a
+	// few minutes; no session ends. 403 on a wrong password (or none set) or a wrong code (both feed the
+	// Login throttle: 429 while its delay runs), 400 for a blank password or a blank code of a User with a
+	// Second factor.
+	//
+	// POST /me/password-proofs
+	SiteUserPasswordProofsCreate(ctx context.Context, req *SitePasswordProofInput) (*SiteUserPasswordProofsCreateNoContent, error)
+	// SiteUserSessionsDelete implements SiteUser_sessionsDelete operation.
 	//
 	// Sign out everywhere: end every session of the user, on every device, including the one making the
 	// request (its cookie is cleared).
 	//
-	// POST /me/sign-out-everywhere
-	SiteUserSignOutEverywhere(ctx context.Context) (*SiteUserSignOutEverywhereNoContent, error)
+	// DELETE /me/sessions
+	SiteUserSessionsDelete(ctx context.Context) (*SiteUserSessionsDeleteNoContent, error)
 	// SiteUserUpdateMe implements SiteUser_updateMe operation.
 	//
 	// Update the authenticated user's profile (name, time zone, Regional format and/or password). A
@@ -2281,13 +2362,13 @@ type Handler interface {
 	//
 	// Delete a webhook endpoint. Owners and admins only.
 	//
-	// DELETE /workspaces/{workspaceId}/webhooks/{id}
+	// DELETE /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksDelete(ctx context.Context, params SiteWebhooksDeleteParams) error
 	// SiteWebhooksGet implements SiteWebhooks_get operation.
 	//
 	// Get a webhook endpoint by ID. Owners and admins only.
 	//
-	// GET /workspaces/{workspaceId}/webhooks/{id}
+	// GET /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksGet(ctx context.Context, params SiteWebhooksGetParams) (*SiteWebhookEndpointResource, error)
 	// SiteWebhooksList implements SiteWebhooks_list operation.
 	//
@@ -2300,29 +2381,40 @@ type Handler interface {
 	// Replace the signing secret. The old one stops verifying at once; the new one is in the response.
 	// Owners and admins only.
 	//
-	// POST /workspaces/{workspaceId}/webhooks/{id}/regenerate-secret
+	// POST /workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret
 	SiteWebhooksRegenerateSecret(ctx context.Context, params SiteWebhooksRegenerateSecretParams) (*SiteWebhookEndpointResource, error)
 	// SiteWebhooksTest implements SiteWebhooks_test operation.
 	//
 	// Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
 	// Owners and admins only.
 	//
-	// POST /workspaces/{workspaceId}/webhooks/{id}/test
+	// POST /workspaces/{workspaceId}/webhooks/{webhookId}/test
 	SiteWebhooksTest(ctx context.Context, req *TestWebhookInput, params SiteWebhooksTestParams) (*WebhookTestResult, error)
 	// SiteWebhooksUpdate implements SiteWebhooks_update operation.
 	//
 	// Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
 	// Suppression management permission.
 	//
-	// PUT /workspaces/{workspaceId}/webhooks/{id}
+	// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
-	// SiteWorkspacesAccountLink implements SiteWorkspaces_accountLink operation.
+	// SiteWorkspaceDeletionsList implements SiteWorkspaceDeletions_list operation.
 	//
-	// Mint an Account link token (Owner only). Answers 404 when the installation has no Account link
-	// configured.
+	// List the Workspaces in their deletion window that the authenticated User owns, with the date their
+	// data will be erased.
 	//
-	// POST /workspaces/{workspaceId}/account-link
-	SiteWorkspacesAccountLink(ctx context.Context, params SiteWorkspacesAccountLinkParams) (*SiteAccountLinkResource, error)
+	// GET /workspace-deletions
+	SiteWorkspaceDeletionsList(ctx context.Context) ([]SiteDeletedWorkspaceResource, error)
+	// SiteWorkspaceDeletionsRestore implements SiteWorkspaceDeletions_restore operation.
+	//
+	// Restore a Workspace in its deletion window (Owner only): delete its deletion. It removes only the
+	// pending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted Workspace is not
+	// exposed to anyone but its Owners, so a caller who is not an Owner gets 404 as for an unknown one. A
+	// Workspace past its window, or already being erased, answers 409; an erased one has no Owner left to
+	// ask, so it answers 404. Recorded as an Audit entry. The Workspace's own paths answer 404 until then,
+	// and the caller holds no live Membership of it, so what the caller may do is decided by owning it.
+	//
+	// DELETE /workspace-deletions/{workspaceId}
+	SiteWorkspaceDeletionsRestore(ctx context.Context, params SiteWorkspaceDeletionsRestoreParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesCreate implements SiteWorkspaces_create operation.
 	//
 	// Create a Workspace; the authenticated User becomes its Owner. Names are free text and need not be
@@ -2333,12 +2425,12 @@ type Handler interface {
 	SiteWorkspacesCreate(ctx context.Context, req *SiteCreateWorkspaceInput) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesDelete implements SiteWorkspaces_delete operation.
 	//
-	// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 400. The
-	// Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
-	// an Owner restores it within 30 days. Recorded as an Audit entry.
+	// Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on its
+	// paths and leaves every Member's list; an Owner restores it within 30 days. The name an Owner types
+	// to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
 	//
-	// POST /workspaces/{workspaceId}/delete
-	SiteWorkspacesDelete(ctx context.Context, req *SiteDeleteWorkspaceInput, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error)
+	// DELETE /workspaces/{workspaceId}
+	SiteWorkspacesDelete(ctx context.Context, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error)
 	// SiteWorkspacesGet implements SiteWorkspaces_get operation.
 	//
 	// Read one Workspace the caller is a member of, as the list shows it: what its settings pages edit,
@@ -2346,12 +2438,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}
 	SiteWorkspacesGet(ctx context.Context, params SiteWorkspacesGetParams) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesGetConfirmationEmail implements SiteWorkspaces_getConfirmationEmail operation.
+	// SiteWorkspacesGetConfirmedOptIn implements SiteWorkspaces_getConfirmedOptIn operation.
 	//
-	// Read the confirmation email's settings (Owner and Admin, ADR 0013).
+	// Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
+	// confirmation email.
 	//
-	// GET /workspaces/{workspaceId}/confirmation-email
-	SiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams) (*SiteConfirmationEmailResource, error)
+	// GET /workspaces/{workspaceId}/confirmed-opt-in
+	SiteWorkspacesGetConfirmedOptIn(ctx context.Context, params SiteWorkspacesGetConfirmedOptInParams) (*SiteConfirmedOptInResource, error)
 	// SiteWorkspacesGetControlGroup implements SiteWorkspaces_getControlGroup operation.
 	//
 	// Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its period
@@ -2367,6 +2460,19 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/control-group/report
 	SiteWorkspacesGetControlGroupReport(ctx context.Context, params SiteWorkspacesGetControlGroupReportParams) (*ControlGroupReport, error)
+	// SiteWorkspacesGetEngagementTrackingDefault implements SiteWorkspaces_getEngagementTrackingDefault operation.
+	//
+	// Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
+	// consent recorded is tracked. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/engagement-tracking-default
+	SiteWorkspacesGetEngagementTrackingDefault(ctx context.Context, params SiteWorkspacesGetEngagementTrackingDefaultParams) (*SiteEngagementTrackingDefaultResource, error)
+	// SiteWorkspacesGetLinkIdentity implements SiteWorkspaces_getLinkIdentity operation.
+	//
+	// Read the Link identity token settings (ADR 0160). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/link-identity
+	SiteWorkspacesGetLinkIdentity(ctx context.Context, params SiteWorkspacesGetLinkIdentityParams) (*SiteLinkIdentityResource, error)
 	// SiteWorkspacesGetRevenueSettings implements SiteWorkspaces_getRevenueSettings operation.
 	//
 	// Read the Workspace's revenue settings: the Reporting currency (null until set) and the Attribution
@@ -2374,6 +2480,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/revenue-settings
 	SiteWorkspacesGetRevenueSettings(ctx context.Context, params SiteWorkspacesGetRevenueSettingsParams) (*SiteRevenueSettingsResource, error)
+	// SiteWorkspacesGetSecondFactorRequirement implements SiteWorkspaces_getSecondFactorRequirement operation.
+	//
+	// Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing email
+	// locked it. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/second-factor-requirement
+	SiteWorkspacesGetSecondFactorRequirement(ctx context.Context, params SiteWorkspacesGetSecondFactorRequirementParams) (*SiteSecondFactorRequirementResource, error)
 	// SiteWorkspacesGetSendingRules implements SiteWorkspaces_getSendingRules operation.
 	//
 	// Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.
@@ -2381,13 +2494,19 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/sending-rules
 	SiteWorkspacesGetSendingRules(ctx context.Context, params SiteWorkspacesGetSendingRulesParams) (*SiteSendingRulesResource, error)
+	// SiteWorkspacesGetTrackerConsent implements SiteWorkspaces_getTrackerConsent operation.
+	//
+	// Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/tracker-consent
+	SiteWorkspacesGetTrackerConsent(ctx context.Context, params SiteWorkspacesGetTrackerConsentParams) (*SiteTrackerConsentResource, error)
 	// SiteWorkspacesLeave implements SiteWorkspaces_leave operation.
 	//
 	// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
 	// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
 	// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
 	//
-	// POST /workspaces/{workspaceId}/leave
+	// DELETE /workspaces/{workspaceId}/membership
 	SiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesLeaveParams) error
 	// SiteWorkspacesLiftSecondFactorRequirement implements SiteWorkspaces_liftSecondFactorRequirement operation.
 	//
@@ -2397,20 +2516,20 @@ type Handler interface {
 	// requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
 	//
 	// DELETE /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteSecondFactorRequirementResource, error)
 	// SiteWorkspacesList implements SiteWorkspaces_list operation.
 	//
 	// List workspaces owned by the authenticated user.
 	//
 	// GET /workspaces
 	SiteWorkspacesList(ctx context.Context) ([]SiteWorkspaceResource, error)
-	// SiteWorkspacesListDeleted implements SiteWorkspaces_listDeleted operation.
+	// SiteWorkspacesMintAccountLinkToken implements SiteWorkspaces_mintAccountLinkToken operation.
 	//
-	// List the Workspaces in their deletion window that the authenticated User owns, with the date their
-	// data will be erased.
+	// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
+	// installation has no Account link configured.
 	//
-	// GET /workspaces/deleted
-	SiteWorkspacesListDeleted(ctx context.Context) ([]SiteDeletedWorkspaceResource, error)
+	// POST /workspaces/{workspaceId}/account-link-tokens
+	SiteWorkspacesMintAccountLinkToken(ctx context.Context, params SiteWorkspacesMintAccountLinkTokenParams) (*SiteAccountLinkResource, error)
 	// SiteWorkspacesReplaceSendingRules implements SiteWorkspaces_replaceSendingRules operation.
 	//
 	// Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
@@ -2429,29 +2548,22 @@ type Handler interface {
 	// grace restarts. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesRestore implements SiteWorkspaces_restore operation.
-	//
-	// Restore a Workspace in its deletion window (Owner only). It removes only the pending-deletion
-	// freeze: a Workspace suspension or Staff hold stays. A deleted Workspace is not exposed to anyone but
-	// its Owners, so a caller who is not an Owner gets 404 as for an unknown one. A Workspace past its
-	// window, or already being erased, answers 409; an erased one has no Owner left to ask, so it answers
-	// 404. Recorded as an Audit entry.
-	//
-	// POST /workspaces/deleted/{id}/restore
-	SiteWorkspacesRestore(ctx context.Context, params SiteWorkspacesRestoreParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteSecondFactorRequirementResource, error)
 	// SiteWorkspacesSetConfirmedOptIn implements SiteWorkspaces_setConfirmedOptIn operation.
 	//
-	// Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here: neither
-	// `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for every email
-	// address of a Contact that is mailable now (no Suppression, no opt-out of everything, no Confirmation
-	// yet), each with its `email.confirmed` Event recorded as history that starts no Automation and
-	// reaches no webhook, before the policy turns on. It is refused with 409 `confirmation_email_required`
-	// while the confirmation email is not set up. Turning it on while it is on, or off while it is off,
-	// changes nothing. A change is one Audit entry carrying the number of Confirmations it recorded.
+	// Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up the
+	// confirmation email, its From an address on a verified Sending domain of the Workspace (400
+	// otherwise), its name, the subject and the introductory paragraph. Only a person turns it on or off,
+	// here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for every
+	// email address of a Contact that is mailable now (no Suppression, no opt-out of everything, no
+	// Confirmation yet), each with its `email.confirmed` Event recorded as history that starts no
+	// Automation and reaches no webhook, before the policy turns on. It is refused with 409
+	// `confirmation_email_required` while the confirmation email is not set up. Turning it on while it is
+	// on, or off while it is off, changes nothing. A change is one Audit entry carrying the number of
+	// Confirmations it recorded.
 	//
 	// PUT /workspaces/{workspaceId}/confirmed-opt-in
-	SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (*SiteConfirmedOptInResource, error)
 	// SiteWorkspacesSetEngagementTrackingDefault implements SiteWorkspaces_setEngagementTrackingDefault operation.
 	//
 	// Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
@@ -2460,7 +2572,7 @@ type Handler interface {
 	// on. Setting the value it has changes nothing. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/engagement-tracking-default
-	SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, req *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, req *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (*SiteEngagementTrackingDefaultResource, error)
 	// SiteWorkspacesSetLinkIdentity implements SiteWorkspaces_setLinkIdentity operation.
 	//
 	// Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the hostnames of
@@ -2468,46 +2580,34 @@ type Handler interface {
 	// with no host is refused with 400. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/link-identity
-	SiteWorkspacesSetLinkIdentity(ctx context.Context, req *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesSetTimezone implements SiteWorkspaces_setTimezone operation.
-	//
-	// Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 400 for
-	// a name the zone database does not know. A change is recorded as an Audit entry and applies to all
-	// history at once.
-	//
-	// PUT /workspaces/{workspaceId}/timezone
-	SiteWorkspacesSetTimezone(ctx context.Context, req *SiteWorkspaceTimezoneInput, params SiteWorkspacesSetTimezoneParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetLinkIdentity(ctx context.Context, req *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (*SiteLinkIdentityResource, error)
 	// SiteWorkspacesSetTrackerConsent implements SiteWorkspaces_setTrackerConsent operation.
 	//
 	// Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).
 	//
 	// PUT /workspaces/{workspaceId}/tracker-consent
-	SiteWorkspacesSetTrackerConsent(ctx context.Context, req *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesSetTrackerConsent(ctx context.Context, req *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteTrackerConsentResource, error)
 	// SiteWorkspacesStateConsent implements SiteWorkspaces_stateConsent operation.
 	//
 	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
 	// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
 	// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
 	// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-	// 409 `consent_statement_required`. Stating it again changes nothing and keeps the first record. The
-	// first statement is recorded as an Audit entry. It records no Confirmation and changes no Contact.
+	// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
+	// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
+	// changes no Contact.
 	//
-	// PUT /workspaces/{workspaceId}/consent-statement
-	SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteWorkspaceResource, error)
+	// POST /workspaces/{workspaceId}/consent-statements
+	SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteConsentStatement, error)
 	// SiteWorkspacesUpdate implements SiteWorkspaces_update operation.
 	//
-	// Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
+	// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,
+	// the zone of every Report day, ADR 0057, takes the Permission `workspace:timezone`, which they hold
+	// too). The id never changes. A name the zone database does not know is refused with 400. A change of
+	// the zone is recorded as an Audit entry and applies to all history at once.
 	//
 	// PUT /workspaces/{workspaceId}
 	SiteWorkspacesUpdate(ctx context.Context, req *SiteUpdateWorkspaceInput, params SiteWorkspacesUpdateParams) (*SiteWorkspaceUpdateResult, error)
-	// SiteWorkspacesUpdateConfirmationEmail implements SiteWorkspaces_updateConfirmationEmail operation.
-	//
-	// Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
-	// Sending domain of the Workspace (400 otherwise), its name, the subject and the introductory
-	// paragraph. A change is recorded as an Audit entry.
-	//
-	// PUT /workspaces/{workspaceId}/confirmation-email
-	SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, req *SiteUpdateConfirmationEmailInput, params SiteWorkspacesUpdateConfirmationEmailParams) (*SiteConfirmationEmailResource, error)
 	// SiteWorkspacesUpdateControlGroup implements SiteWorkspaces_updateControlGroup operation.
 	//
 	// Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission

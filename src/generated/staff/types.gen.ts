@@ -1110,14 +1110,14 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
  */
 export type VersionNumber = number;
 
-export type StaffActivationConfirmData = {
+export type StaffActivationConfirmationCreateData = {
   body: StaffActivationConfirmInput;
   path?: never;
   query?: never;
-  url: '/auth/activation/confirm';
+  url: '/activation-confirmations';
 };
 
-export type StaffActivationConfirmErrors = {
+export type StaffActivationConfirmationCreateErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -1129,25 +1129,25 @@ export type StaffActivationConfirmErrors = {
   default: ProblemDetails;
 };
 
-export type StaffActivationConfirmError = StaffActivationConfirmErrors[keyof StaffActivationConfirmErrors];
+export type StaffActivationConfirmationCreateError = StaffActivationConfirmationCreateErrors[keyof StaffActivationConfirmationCreateErrors];
 
-export type StaffActivationConfirmResponses = {
+export type StaffActivationConfirmationCreateResponses = {
   /**
    * The request has succeeded.
    */
   200: StaffResource;
 };
 
-export type StaffActivationConfirmResponse = StaffActivationConfirmResponses[keyof StaffActivationConfirmResponses];
+export type StaffActivationConfirmationCreateResponse = StaffActivationConfirmationCreateResponses[keyof StaffActivationConfirmationCreateResponses];
 
-export type StaffActivationInspectData = {
+export type StaffActivationLookupCreateData = {
   body: StaffInvitationLinkInput;
   path?: never;
   query?: never;
-  url: '/auth/activation/inspect';
+  url: '/activation-lookups';
 };
 
-export type StaffActivationInspectErrors = {
+export type StaffActivationLookupCreateErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -1159,25 +1159,25 @@ export type StaffActivationInspectErrors = {
   default: ProblemDetails;
 };
 
-export type StaffActivationInspectError = StaffActivationInspectErrors[keyof StaffActivationInspectErrors];
+export type StaffActivationLookupCreateError = StaffActivationLookupCreateErrors[keyof StaffActivationLookupCreateErrors];
 
-export type StaffActivationInspectResponses = {
+export type StaffActivationLookupCreateResponses = {
   /**
    * The request has succeeded.
    */
   200: StaffInvitationRecipient;
 };
 
-export type StaffActivationInspectResponse = StaffActivationInspectResponses[keyof StaffActivationInspectResponses];
+export type StaffActivationLookupCreateResponse = StaffActivationLookupCreateResponses[keyof StaffActivationLookupCreateResponses];
 
-export type StaffActivationStartData = {
+export type StaffActivationCreateData = {
   body: StaffActivationStartInput;
   path?: never;
   query?: never;
-  url: '/auth/activation/start';
+  url: '/activations';
 };
 
-export type StaffActivationStartErrors = {
+export type StaffActivationCreateErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -1189,136 +1189,16 @@ export type StaffActivationStartErrors = {
   default: ProblemDetails;
 };
 
-export type StaffActivationStartError = StaffActivationStartErrors[keyof StaffActivationStartErrors];
+export type StaffActivationCreateError = StaffActivationCreateErrors[keyof StaffActivationCreateErrors];
 
-export type StaffActivationStartResponses = {
+export type StaffActivationCreateResponses = {
   /**
    * The request has succeeded.
    */
   200: StaffActivationStartResult;
 };
 
-export type StaffActivationStartResponse = StaffActivationStartResponses[keyof StaffActivationStartResponses];
-
-export type StaffAuthLoginData = {
-  body: StaffLoginInput;
-  path?: never;
-  query?: never;
-  url: '/auth/login';
-};
-
-export type StaffAuthLoginErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type StaffAuthLoginError = StaffAuthLoginErrors[keyof StaffAuthLoginErrors];
-
-export type StaffAuthLoginResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: StaffLoginResult;
-};
-
-export type StaffAuthLoginResponse = StaffAuthLoginResponses[keyof StaffAuthLoginResponses];
-
-export type StaffAuthLogoutData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/auth/logout';
-};
-
-export type StaffAuthLogoutErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type StaffAuthLogoutError = StaffAuthLogoutErrors[keyof StaffAuthLogoutErrors];
-
-export type StaffAuthLogoutResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type StaffAuthLogoutResponse = StaffAuthLogoutResponses[keyof StaffAuthLogoutResponses];
-
-export type StaffAuthReconfirmTotpData = {
-  body: StaffReconfirmTotpInput;
-  path?: never;
-  query?: never;
-  url: '/auth/reconfirm-totp';
-};
-
-export type StaffAuthReconfirmTotpErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type StaffAuthReconfirmTotpError = StaffAuthReconfirmTotpErrors[keyof StaffAuthReconfirmTotpErrors];
-
-export type StaffAuthReconfirmTotpResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type StaffAuthReconfirmTotpResponse = StaffAuthReconfirmTotpResponses[keyof StaffAuthReconfirmTotpResponses];
-
-export type StaffAuthSecondFactorData = {
-  body: StaffSecondFactorInput;
-  path?: never;
-  query?: never;
-  url: '/auth/second-factor';
-};
-
-export type StaffAuthSecondFactorErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type StaffAuthSecondFactorError = StaffAuthSecondFactorErrors[keyof StaffAuthSecondFactorErrors];
-
-export type StaffAuthSecondFactorResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: StaffResource;
-};
-
-export type StaffAuthSecondFactorResponse = StaffAuthSecondFactorResponses[keyof StaffAuthSecondFactorResponses];
+export type StaffActivationCreateResponse = StaffActivationCreateResponses[keyof StaffActivationCreateResponses];
 
 export type StaffInstanceGetStateData = {
   body?: never;
@@ -1665,6 +1545,36 @@ export type StaffInstanceAcknowledgeNoticeResponses = {
 
 export type StaffInstanceAcknowledgeNoticeResponse = StaffInstanceAcknowledgeNoticeResponses[keyof StaffInstanceAcknowledgeNoticeResponses];
 
+export type StaffInstanceGetSignUpData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/instance/sign-up';
+};
+
+export type StaffInstanceGetSignUpErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffInstanceGetSignUpError = StaffInstanceGetSignUpErrors[keyof StaffInstanceGetSignUpErrors];
+
+export type StaffInstanceGetSignUpResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffInstanceSignUp;
+};
+
+export type StaffInstanceGetSignUpResponse = StaffInstanceGetSignUpResponses[keyof StaffInstanceGetSignUpResponses];
+
 export type StaffInstanceSetSignUpData = {
   body: StaffInstanceSignUpInput;
   path?: never;
@@ -1694,6 +1604,36 @@ export type StaffInstanceSetSignUpResponses = {
 };
 
 export type StaffInstanceSetSignUpResponse = StaffInstanceSetSignUpResponses[keyof StaffInstanceSetSignUpResponses];
+
+export type StaffInstanceGetTelemetryData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/instance/telemetry';
+};
+
+export type StaffInstanceGetTelemetryErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffInstanceGetTelemetryError = StaffInstanceGetTelemetryErrors[keyof StaffInstanceGetTelemetryErrors];
+
+export type StaffInstanceGetTelemetryResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffInstanceTelemetry;
+};
+
+export type StaffInstanceGetTelemetryResponse = StaffInstanceGetTelemetryResponses[keyof StaffInstanceGetTelemetryResponses];
 
 export type StaffInstanceSetTelemetryData = {
   body: StaffInstanceTelemetryInput;
@@ -1848,10 +1788,10 @@ export type StaffInvitationsCreateResponse = StaffInvitationsCreateResponses[key
 export type StaffInvitationsCancelData = {
   body?: never;
   path: {
-    id: EntityId;
+    invitationId: EntityId;
   };
   query?: never;
-  url: '/invitations/{id}';
+  url: '/invitations/{invitationId}';
 };
 
 export type StaffInvitationsCancelErrors = {
@@ -1880,10 +1820,10 @@ export type StaffInvitationsCancelResponse = StaffInvitationsCancelResponses[key
 export type StaffInvitationsReissueData = {
   body?: never;
   path: {
-    id: EntityId;
+    invitationId: EntityId;
   };
   query?: never;
-  url: '/invitations/{id}/reissue';
+  url: '/invitations/{invitationId}/reissue';
 };
 
 export type StaffInvitationsReissueErrors = {
@@ -1952,10 +1892,10 @@ export type StaffJobsListResponse = StaffJobsListResponses[keyof StaffJobsListRe
 export type StaffJobsDeleteData = {
   body?: never;
   path: {
-    id: EntityId;
+    jobId: EntityId;
   };
   query?: never;
-  url: '/job-queue/jobs/{id}';
+  url: '/job-queue/jobs/{jobId}';
 };
 
 export type StaffJobsDeleteErrors = {
@@ -1984,10 +1924,10 @@ export type StaffJobsDeleteResponse = StaffJobsDeleteResponses[keyof StaffJobsDe
 export type StaffJobsGetData = {
   body?: never;
   path: {
-    id: EntityId;
+    jobId: EntityId;
   };
   query?: never;
-  url: '/job-queue/jobs/{id}';
+  url: '/job-queue/jobs/{jobId}';
 };
 
 export type StaffJobsGetErrors = {
@@ -2016,10 +1956,10 @@ export type StaffJobsGetResponse = StaffJobsGetResponses[keyof StaffJobsGetRespo
 export type StaffJobsCancelData = {
   body?: never;
   path: {
-    id: EntityId;
+    jobId: EntityId;
   };
   query?: never;
-  url: '/job-queue/jobs/{id}/cancel';
+  url: '/job-queue/jobs/{jobId}/cancel';
 };
 
 export type StaffJobsCancelErrors = {
@@ -2048,10 +1988,10 @@ export type StaffJobsCancelResponse = StaffJobsCancelResponses[keyof StaffJobsCa
 export type StaffJobsRetryData = {
   body?: never;
   path: {
-    id: EntityId;
+    jobId: EntityId;
   };
   query?: never;
-  url: '/job-queue/jobs/{id}/retry';
+  url: '/job-queue/jobs/{jobId}/retry';
 };
 
 export type StaffJobsRetryErrors = {
@@ -2110,10 +2050,10 @@ export type StaffJobsListQueuesResponse = StaffJobsListQueuesResponses[keyof Sta
 export type StaffJobsPauseQueueData = {
   body?: never;
   path: {
-    name: string;
+    queueName: string;
   };
   query?: never;
-  url: '/job-queue/queues/{name}/pause';
+  url: '/job-queue/queues/{queueName}/pause';
 };
 
 export type StaffJobsPauseQueueErrors = {
@@ -2142,10 +2082,10 @@ export type StaffJobsPauseQueueResponse = StaffJobsPauseQueueResponses[keyof Sta
 export type StaffJobsResumeQueueData = {
   body?: never;
   path: {
-    name: string;
+    queueName: string;
   };
   query?: never;
-  url: '/job-queue/queues/{name}/resume';
+  url: '/job-queue/queues/{queueName}/resume';
 };
 
 export type StaffJobsResumeQueueErrors = {
@@ -2324,10 +2264,10 @@ export type StaffMembersListResponse = StaffMembersListResponses[keyof StaffMemb
 export type StaffMembersDisableData = {
   body?: never;
   path: {
-    id: EntityId;
+    memberId: EntityId;
   };
   query?: never;
-  url: '/members/{id}/disable';
+  url: '/members/{memberId}/disable';
 };
 
 export type StaffMembersDisableErrors = {
@@ -2356,11 +2296,11 @@ export type StaffMembersDisableResponse = StaffMembersDisableResponses[keyof Sta
 export type StaffMembersRevokeData = {
   body?: never;
   path: {
-    id: EntityId;
+    memberId: EntityId;
     permission: StaffPermission;
   };
   query?: never;
-  url: '/members/{id}/grants/{permission}';
+  url: '/members/{memberId}/grants/{permission}';
 };
 
 export type StaffMembersRevokeErrors = {
@@ -2389,11 +2329,11 @@ export type StaffMembersRevokeResponse = StaffMembersRevokeResponses[keyof Staff
 export type StaffMembersGrantData = {
   body?: never;
   path: {
-    id: EntityId;
+    memberId: EntityId;
     permission: StaffPermission;
   };
   query?: never;
-  url: '/members/{id}/grants/{permission}';
+  url: '/members/{memberId}/grants/{permission}';
 };
 
 export type StaffMembersGrantErrors = {
@@ -2419,11 +2359,161 @@ export type StaffMembersGrantResponses = {
 
 export type StaffMembersGrantResponse = StaffMembersGrantResponses[keyof StaffMembersGrantResponses];
 
+export type StaffSessionDeleteData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/session';
+};
+
+export type StaffSessionDeleteErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffSessionDeleteError = StaffSessionDeleteErrors[keyof StaffSessionDeleteErrors];
+
+export type StaffSessionDeleteResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type StaffSessionDeleteResponse = StaffSessionDeleteResponses[keyof StaffSessionDeleteResponses];
+
+export type StaffSessionCreateData = {
+  body: StaffLoginInput;
+  path?: never;
+  query?: never;
+  url: '/session';
+};
+
+export type StaffSessionCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffSessionCreateError = StaffSessionCreateErrors[keyof StaffSessionCreateErrors];
+
+export type StaffSessionCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffLoginResult;
+};
+
+export type StaffSessionCreateResponse = StaffSessionCreateResponses[keyof StaffSessionCreateResponses];
+
+export type StaffSessionSecondFactorCreateData = {
+  body: StaffSecondFactorInput;
+  path?: never;
+  query?: never;
+  url: '/session/second-factor';
+};
+
+export type StaffSessionSecondFactorCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffSessionSecondFactorCreateError = StaffSessionSecondFactorCreateErrors[keyof StaffSessionSecondFactorCreateErrors];
+
+export type StaffSessionSecondFactorCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffResource;
+};
+
+export type StaffSessionSecondFactorCreateResponse = StaffSessionSecondFactorCreateResponses[keyof StaffSessionSecondFactorCreateResponses];
+
+export type StaffSessionTotpConfirmationCreateData = {
+  body: StaffReconfirmTotpInput;
+  path?: never;
+  query?: never;
+  url: '/session/totp-confirmations';
+};
+
+export type StaffSessionTotpConfirmationCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffSessionTotpConfirmationCreateError = StaffSessionTotpConfirmationCreateErrors[keyof StaffSessionTotpConfirmationCreateErrors];
+
+export type StaffSessionTotpConfirmationCreateResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type StaffSessionTotpConfirmationCreateResponse = StaffSessionTotpConfirmationCreateResponses[keyof StaffSessionTotpConfirmationCreateResponses];
+
+export type StaffSignupItemOrderingReplaceData = {
+  body: StaffSignupItemOrder;
+  path?: never;
+  query?: never;
+  url: '/sign-up-item-order';
+};
+
+export type StaffSignupItemOrderingReplaceErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffSignupItemOrderingReplaceError = StaffSignupItemOrderingReplaceErrors[keyof StaffSignupItemOrderingReplaceErrors];
+
+export type StaffSignupItemOrderingReplaceResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffSignupItemList;
+};
+
+export type StaffSignupItemOrderingReplaceResponse = StaffSignupItemOrderingReplaceResponses[keyof StaffSignupItemOrderingReplaceResponses];
+
 export type StaffSignupItemsListData = {
   body?: never;
   path?: never;
   query?: never;
-  url: '/signup-items';
+  url: '/sign-up-items';
 };
 
 export type StaffSignupItemsListErrors = {
@@ -2453,7 +2543,7 @@ export type StaffSignupItemsCreateData = {
   body: StaffSignupItemInput;
   path?: never;
   query?: never;
-  url: '/signup-items';
+  url: '/sign-up-items';
 };
 
 export type StaffSignupItemsCreateErrors = {
@@ -2479,43 +2569,13 @@ export type StaffSignupItemsCreateResponses = {
 
 export type StaffSignupItemsCreateResponse = StaffSignupItemsCreateResponses[keyof StaffSignupItemsCreateResponses];
 
-export type StaffSignupItemsReorderData = {
-  body: StaffSignupItemOrder;
-  path?: never;
-  query?: never;
-  url: '/signup-items/order';
-};
-
-export type StaffSignupItemsReorderErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type StaffSignupItemsReorderError = StaffSignupItemsReorderErrors[keyof StaffSignupItemsReorderErrors];
-
-export type StaffSignupItemsReorderResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: StaffSignupItemList;
-};
-
-export type StaffSignupItemsReorderResponse = StaffSignupItemsReorderResponses[keyof StaffSignupItemsReorderResponses];
-
 export type StaffSignupItemsDeleteData = {
   body?: never;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}';
+  url: '/sign-up-items/{signupItemId}';
 };
 
 export type StaffSignupItemsDeleteErrors = {
@@ -2544,10 +2604,10 @@ export type StaffSignupItemsDeleteResponse = StaffSignupItemsDeleteResponses[key
 export type StaffSignupItemsGetData = {
   body?: never;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}';
+  url: '/sign-up-items/{signupItemId}';
 };
 
 export type StaffSignupItemsGetErrors = {
@@ -2576,10 +2636,10 @@ export type StaffSignupItemsGetResponse = StaffSignupItemsGetResponses[keyof Sta
 export type StaffSignupItemsUpdateData = {
   body: StaffSignupItemUpdate;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}';
+  url: '/sign-up-items/{signupItemId}';
 };
 
 export type StaffSignupItemsUpdateErrors = {
@@ -2608,10 +2668,10 @@ export type StaffSignupItemsUpdateResponse = StaffSignupItemsUpdateResponses[key
 export type StaffSignupItemsSaveDraftData = {
   body: StaffLegalDocumentDraftInput;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}/draft';
+  url: '/sign-up-items/{signupItemId}/draft';
 };
 
 export type StaffSignupItemsSaveDraftErrors = {
@@ -2640,10 +2700,10 @@ export type StaffSignupItemsSaveDraftResponse = StaffSignupItemsSaveDraftRespons
 export type StaffSignupItemsListVersionsData = {
   body?: never;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}/versions';
+  url: '/sign-up-items/{signupItemId}/versions';
 };
 
 export type StaffSignupItemsListVersionsErrors = {
@@ -2672,10 +2732,10 @@ export type StaffSignupItemsListVersionsResponse = StaffSignupItemsListVersionsR
 export type StaffSignupItemsPublishData = {
   body: StaffLegalDocumentPublishInput;
   path: {
-    id: EntityId;
+    signupItemId: EntityId;
   };
   query?: never;
-  url: '/signup-items/{id}/versions';
+  url: '/sign-up-items/{signupItemId}/versions';
 };
 
 export type StaffSignupItemsPublishErrors = {

@@ -38,11 +38,11 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 		Name: "Form under test", Definition: siteapi.SiteOnsiteFormDefinition{
 			Audience: siteapi.SiteOnsiteFormAudienceEveryone, Content: content,
 		},
-	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: form})
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: form})
 	require.NoError(t, err)
 	// test writes: publish the fixture form that accepts the fillings counted in this report.
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: popup.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: form})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: form})
 	require.NoError(t, err)
 	version := displayedFormVersion(t, env, fixtures.SqConfirmerCollectKey, form)
 	require.NotEmpty(t, version)
@@ -67,14 +67,14 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	submitNew := func() {
 		t.Helper()
 		response := submitDisplayedForm(t, env, form, version, fixtures.SqConfirmerCollectKey, "popup-new-filling", "popup-viewer-b", email, false)
-		require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	}
 	submitNew()
 	submitNew()
 	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
 	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
 	require.Equal(t, http.StatusNotFound, observe(fixtures.GlobexCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
-	firstReport, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, ID: form})
+	firstReport, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, OnsiteFormId: form})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.OnsiteFormFigures{Views: 2, Closes: 1, Clicks: 1, Submits: 1, NewContacts: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(new(0.5))}, firstReport.Totals)
 
@@ -83,22 +83,22 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 		Name: "Replacement popup", Definition: siteapi.SiteOnsiteFormDefinition{
 			Audience: siteapi.SiteOnsiteFormAudienceEveryone, Content: content, ShowPopupDirectly: siteapi.NewOptBool(true),
 		},
-	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: form})
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: form})
 	require.NoError(t, err)
 	// test writes: the new publication must not relabel the retry or the old display.
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: form})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: form})
 	require.NoError(t, err)
 	replacement := displayedFormVersion(t, env, fixtures.SqConfirmerCollectKey, form)
 	require.NotEqual(t, version, replacement)
 
 	clock.Advance(2 * time.Minute)
-	require.Equal(t, http.StatusNoContent, post("popup-new-filling", email, false))
-	require.Equal(t, http.StatusNoContent, post("popup-known-filling", fixtures.ContactSqConfirmerAliceEmail, false))
+	require.Equal(t, http.StatusOK, post("popup-new-filling", email, false))
+	require.Equal(t, http.StatusOK, post("popup-known-filling", fixtures.ContactSqConfirmerAliceEmail, false))
 	original := version
 	version = replacement
 	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-capture-click", "clicked", "capture", "desktop"))
-	require.Equal(t, http.StatusNoContent, post("popup-replacement-filling", fixtures.ContactSqConfirmerAliceEmail, false))
+	require.Equal(t, http.StatusOK, post("popup-replacement-filling", fixtures.ContactSqConfirmerAliceEmail, false))
 	require.Equal(t, http.StatusBadRequest, post("popup-refused-filling", "refused@example.com", true))
 
 	for _, action := range []string{systemevent.OnsiteFormSubmitted, systemevent.OnsiteFormShown, systemevent.OnsiteFormClosed, systemevent.OnsiteFormClicked} {
@@ -112,7 +112,7 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 
 	read := func() *siteapi.OnsiteFormReport {
 		t.Helper()
-		report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, ID: form})
+		report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, OnsiteFormId: form})
 		require.NoError(t, err)
 		return report
 	}
@@ -139,12 +139,12 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 
 	foreign := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err = foreign.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: form,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), OnsiteFormId: form,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	// test writes: erase the new Contact and its individual Form submit.
-	require.NoError(t, owner.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: workspace, Email: email}))
+	require.NoError(t, owner.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyRequestInput{Email: email}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceId: workspace}))
 	assert.Equal(t, before, read())
 
 	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-c", "popup-view-c", "shown", "capture", "mobile"))

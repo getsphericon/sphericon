@@ -44,7 +44,7 @@ func TestTheAutomationReportComparesASplitsPathsOnTheGoalRate(t *testing.T) {
 	}, externalapi.AutomationsCreateParams{}))
 	require.NoError(t, err)
 	// test writes: see above
-	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: created.ID, IfMatch: testhelper.ETag(env.AutomationRevision(t.Context(), t, testhelper.Key(created.ID)))})
+	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationId: created.ID, IfMatch: testhelper.ETag(env.AutomationRevision(t.Context(), t, testhelper.Key(created.ID)))})
 	require.NoError(t, err)
 	byPath := shoppersByPath(t, env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsWrite)), 300)
 	control, variant := byPath[0][:110], byPath[1][:110]
@@ -55,8 +55,8 @@ func TestTheAutomationReportComparesASplitsPathsOnTheGoalRate(t *testing.T) {
 	env.ShopEmailEvents(t, fixtures.AcmeID, slices.Concat(control[:25], variant[:60]), "bought")
 	clock.Advance(7 * 24 * time.Hour)
 
-	got, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: created.ID})
-	_, unknown := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: created.ID, Version: externalapi.NewOptInt32(99)})
+	got, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: created.ID})
+	_, unknown := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: created.ID, Version: externalapi.NewOptInt32(99)})
 
 	require.NoError(t, err)
 	require.NotEmpty(t, got.Splits)

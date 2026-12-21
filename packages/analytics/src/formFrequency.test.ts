@@ -61,7 +61,7 @@ test('respects close frequency across page views and suppresses forms after a su
         maxNumber: 0,
       })
     }),
-    http.post('/forms/submit', () => new HttpResponse(null, { status: 204 })),
+    http.post('/forms/submissions', () => HttpResponse.json({ outcome: 'accepted' })),
     http.get('/forms/content', ({ request }) => {
       const query = new URL(request.url).searchParams
       const id = query.get('id')

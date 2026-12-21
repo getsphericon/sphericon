@@ -18,8 +18,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.unsubscribe_list import UnsubscribeList
     from ..models.unsubscribe_resource import UnsubscribeResource
-    from .item.unsubscribes_item_request_builder import UnsubscribesItemRequestBuilder
-    from .lift.lift_request_builder import LiftRequestBuilder
+    from .item.with_unsubscribe_item_request_builder import WithUnsubscribeItemRequestBuilder
 
 class UnsubscribesRequestBuilder(BaseRequestBuilder):
     """
@@ -34,23 +33,23 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/unsubscribes{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> UnsubscribesItemRequestBuilder:
+    def by_unsubscribe_id(self,unsubscribe_id: str) -> WithUnsubscribeItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.unsubscribes.item collection
-        param id: The id of the unsubscribe
-        Returns: UnsubscribesItemRequestBuilder
+        param unsubscribe_id: The id of the unsubscribe
+        Returns: WithUnsubscribeItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.unsubscribes_item_request_builder import UnsubscribesItemRequestBuilder
+        if unsubscribe_id is None:
+            raise TypeError("unsubscribe_id cannot be null.")
+        from .item.with_unsubscribe_item_request_builder import WithUnsubscribeItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return UnsubscribesItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["unsubscribeId"] = unsubscribe_id
+        return WithUnsubscribeItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[UnsubscribesRequestBuilderGetQueryParameters]] = None) -> Optional[UnsubscribeList]:
         """
-        List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[UnsubscribeList]
         """
@@ -70,7 +69,7 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateUnsubscribeInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[UnsubscribeResource]:
         """
-        Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`and may be left out. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
+        Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`and may be left out. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribe-lifts` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
         param body: Request body for recording an unsubscribe
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[UnsubscribeResource]
@@ -93,7 +92,7 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[UnsubscribesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -104,7 +103,7 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateUnsubscribeInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`and may be left out. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
+        Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`and may be left out. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribe-lifts` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
         param body: Request body for recording an unsubscribe
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -127,19 +126,10 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
             raise TypeError("raw_url cannot be null.")
         return UnsubscribesRequestBuilder(self.request_adapter, raw_url)
     
-    @property
-    def lift(self) -> LiftRequestBuilder:
-        """
-        The lift property
-        """
-        from .lift.lift_request_builder import LiftRequestBuilder
-
-        return LiftRequestBuilder(self.request_adapter, self.path_parameters)
-    
     @dataclass
     class UnsubscribesRequestBuilderGetQueryParameters():
         """
-        List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         """
         # The `nextCursor` of the page before, opaque; absent for the first page
         cursor: Optional[str] = None

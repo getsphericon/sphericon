@@ -268,7 +268,7 @@ export function broadcastReviewExample() {
 
 export function confirmationRequestResultExample() {
   return {
-    status: 'accepted'
+    outcome: 'sent'
   };
 }
 
@@ -584,6 +584,15 @@ export function customerImportPreviewExample() {
   };
 }
 
+export function customerImportSettingsExample() {
+  return {
+    mode: 'manual',
+    fields: [
+      'country'
+    ]
+  };
+}
+
 export function dryRunHttpStepInputExample() {
   return {
     body: '{"email": "{{ contact.email }}"}',
@@ -636,6 +645,12 @@ export function orderImportProgressExample() {
     started: true,
     complete: false,
     processed: 100
+  };
+}
+
+export function orderSubscriptionExample() {
+  return {
+    state: 'active'
   };
 }
 
@@ -817,24 +832,12 @@ export function sendingRulesExample() {
   };
 }
 
-export function setConnectionPauseInputExample() {
-  return {
-    paused: true
-  };
-}
-
 export function setCustomerImportInputExample() {
   return {
     mode: 'manual',
     fields: [
       'country'
     ]
-  };
-}
-
-export function setOrderSubscriptionInputExample() {
-  return {
-    active: true
   };
 }
 

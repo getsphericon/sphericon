@@ -7,9 +7,9 @@ import {
   handleSiteConnectionsCatalog,
   handleSiteEventSourcesAddInput,
   handleSiteEventSourcesDisable,
-  handleSiteEventSourcesReissueKey,
+  handleSiteEventSourcesIssueKey,
   handleSiteEventSourcesList,
-  handleSiteEventSourcesRevokeKey,
+  handleSiteEventSourcesRevokeKeys,
   handleSiteConnectionsList,
   handleSiteDataSourcesList,
   handleSiteLiveEventsList,
@@ -29,7 +29,7 @@ import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/s
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/mobile.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
-import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
+import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.inputs.$inputId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -179,7 +179,7 @@ test('groups the available ways to add a data source', async () => {
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/segment')
   await expect
     .element(catalog.getByRole('link', { name: /^Shopify/ }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/stores/new?providerId=shopify')
   await expect
     .element(catalog.getByRole('link', { name: 'Workflow guide' }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/guides/workflow-guide')
@@ -371,7 +371,6 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
       return HttpResponse.json({ resource, key: 'omes_' + prefix + '_secret' }, { status: 201 })
     }),
     handleSiteEventSourcesDisable(({ params }) => {
-      expect(params.platform).toBe(providerId)
       expect(params.inputId).toBe(testId(70))
       inputs = inputs.map((input) => ({ ...input, enabled: input.inputId !== params.inputId }))
       return new HttpResponse(null, { status: 204 })
@@ -558,12 +557,12 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
     }),
     handleSiteEventSourcesList(() => HttpResponse.json([disabledSibling, listed])),
     handleSiteAttentionGet(() => HttpResponse.json({ items: attention })),
-    handleSiteEventSourcesRevokeKey(() => {
+    handleSiteEventSourcesRevokeKeys(() => {
       listed = { ...listed, keyPrefix: null, keyIssuedAt: null }
       attention = []
       return new HttpResponse(null, { status: 204 })
     }),
-    handleSiteEventSourcesReissueKey(() => {
+    handleSiteEventSourcesIssueKey(() => {
       listed = { ...listed, keyPrefix: 'klmnopqrst34', keyIssuedAt: '2026-01-03T00:00:00Z' }
       attention = [quiet]
       return HttpResponse.json(
@@ -656,7 +655,7 @@ test('a read-only Member sees one disabled service for two stores without observ
   await expect.element(stores.getByText('Waiting for activity')).toBeVisible()
   await expect
     .element(stores.getByRole('link', { name: 'Shopify' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/stores/new?providerId=shopify')
   await stores.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Open setup' })).toBeVisible()
   await expect

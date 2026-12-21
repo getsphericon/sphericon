@@ -22,7 +22,7 @@ func TestSiteContactsReadTheCustomFieldsTheAPIWrites(t *testing.T) {
 	ctx := t.Context()
 
 	// ContactLiam holds the custom field "plan" set to "pro" in the fixtures.
-	params := siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactLiamID)}
+	params := siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: idStr(fixtures.ContactLiamID)}
 	res, err := c.SiteContactsGet(ctx, params)
 	require.NoError(t, err)
 	assert.JSONEq(t, `"pro"`, string(res.CustomFields.Value["plan"]))
@@ -30,7 +30,7 @@ func TestSiteContactsReadTheCustomFieldsTheAPIWrites(t *testing.T) {
 	// test writes: the external API's update is the write the site API's read is compared before and after: the new value
 	_, err = api.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": []byte(`"platinum"`)}),
-	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(idStr(fixtures.ContactLiamID)), IfMatch: testhelper.ETag(int64(res.Revision))})
+	}, externalapi.ContactsUpdateParams{ContactId: externalapi.EntityId(idStr(fixtures.ContactLiamID)), IfMatch: testhelper.ETag(int64(res.Revision))})
 	require.NoError(t, err)
 	upd, err := c.SiteContactsGet(ctx, params)
 	require.NoError(t, err)

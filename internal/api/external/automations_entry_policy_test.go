@@ -30,7 +30,7 @@ func TestExternalEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Post-purchase", Trigger: trigger(30 * 24)}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: created.Response.ID})
+	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationId: created.Response.ID})
 	require.NoError(t, err)
 	_, refused := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Too often", Trigger: trigger(0)}, externalapi.AutomationsCreateParams{})
 
@@ -50,7 +50,6 @@ func TestExternalEnrollmentsShowTheirOrdinal(t *testing.T) {
 	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationRepeatPurchaseID)})
 	require.NoError(t, err)
 	second, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		AutomationId: entityIDString(fixtures.AutomationRepeatPurchaseID),
 		EnrollmentId: entityIDString(fixtures.AutomationRunRepeatPurchaseSecondID),
 	})
 	require.NoError(t, err)

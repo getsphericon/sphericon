@@ -34,9 +34,9 @@ func recordTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ad
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
 	// test writes: the observation recorded after the send is the operation under test: its effect on the message already sent
-	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelEmail, Destination: address, State: state,
-	}, externalapi.EngagementTrackingCreateParams{})
+	_, err := testhelper.RecordTracking(t.Context(), c, state, &externalapi.RecordEngagementTrackingInput{
+		Channel: externalapi.EngagementTrackingChannelEmail, Destination: address,
+	})
 	require.NoError(t, err)
 }
 
@@ -88,7 +88,7 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv, shop consentShop) strin
 	owner := env.SiteActor(t, shop.owner)
 	// test writes: the send is the step whose message the callers assert on: its tracked HTML, the open it takes, or its place in the report's tracked cohort
 	_, err := owner.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, shop.broadcast))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](shop.workspace), ID: testhelper.EID[siteapi.EntityId](shop.broadcast),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](shop.workspace), BroadcastId: testhelper.EID[siteapi.EntityId](shop.broadcast),
 	})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
@@ -195,7 +195,7 @@ func TestAnOpenNamesTheAddressTheMessageWentToAfterItsContactChangedEmail(t *tes
 		in.Email = "moved@globex.test"
 	})
 	// test writes: changing the Contact's email is the operation whose effect on the open Event the test asserts
-	_, err := jane.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.ContactGlobexReaderID)})
+	_, err := jane.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactGlobexReaderID)})
 	require.NoError(t, err)
 
 	trackingGet(t, env, pixel)

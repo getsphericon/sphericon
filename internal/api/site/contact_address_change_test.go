@@ -32,7 +32,7 @@ func TestChangingAContactsEmailInTheEditorCarriesItsOptOutsToTheNewAddress(t *te
 		in.Email = "moved@vantage.test"
 	})
 
-	_, err := c.SiteContactsUpdate(ctx, form, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VantageID), ID: idStr(id)})
+	_, err := c.SiteContactsUpdate(ctx, form, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VantageID), ContactId: idStr(id)})
 	require.NoError(t, err)
 
 	email := siteChannelOf(t, c, vantageConsentParams(id), siteapi.ChannelStateChannelEmail)
@@ -58,7 +58,7 @@ func TestChangingAConfirmedContactsEmailInTheEditorLeavesTheNewAddressMailable(t
 	})
 
 	// test writes: the editor's save that replaces the address is the operation under test
-	_, err = c.SiteContactsUpdate(ctx, form, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID), ID: idStr(id)})
+	_, err = c.SiteContactsUpdate(ctx, form, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID), ContactId: idStr(id)})
 	require.NoError(t, err)
 
 	after, err := eligibility.New().Check(ctx, s, check)

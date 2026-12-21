@@ -43,7 +43,7 @@ func TestExternalIntegrationsSESTakesTheSnsAdapter(t *testing.T) {
 	assert.Equal(t, topic, created.Response.Inbound.Value.Values["topic"])
 
 	cleared, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Inbound: externalapi.OptNilInboundInput{Set: true, Null: true}},
-		externalapi.IntegrationsUpdateParams{ID: created.Response.ID, IfMatch: created.ETag})
+		externalapi.IntegrationsUpdateParams{IntegrationId: created.Response.ID, IfMatch: created.ETag})
 	require.NoError(t, err)
 	assert.True(t, cleared.Response.Inbound.Null)
 }

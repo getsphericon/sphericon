@@ -14,7 +14,7 @@ namespace Sphericon;
 @example(ruleExample)
 model RuleResource {
   /** Unique identifier */
-  @key
+  @key("ruleId")
   id: EntityId;
 
   /** Rule name */
@@ -93,13 +93,16 @@ interface Rules
     | ApiProblem;
 
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope. */
-  @action("dry-run")
-  @autoRoute
+  @route("/rules/{ruleId}/firing-previews")
+  @post
   @requiresScopes(#[ApiTokenScope.automationsRead])
   @effect(Effect.read)
-  dryRun(...ResourceParameters<RuleResource>, @body body: DryRunRuleInput):
-    | RateLimited<RuleDryRunResource>
-    | ApiProblem;
+  previewFiring(
+    /** The id of the Rule to dry-run */
+    @path ruleId: EntityId,
+
+    @body body: DryRunRuleInput,
+  ): RateLimited<RuleDryRunResource> | ApiProblem;
 
   /** Deactivate a Rule: it stops firing. Needs the automations:write scope. */
   @action("deactivate")

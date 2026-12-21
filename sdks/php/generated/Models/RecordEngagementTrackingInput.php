@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
+ * An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to
 */
 class RecordEngagementTrackingInput implements BackedModel, Parsable 
 {
@@ -77,7 +77,6 @@ class RecordEngagementTrackingInput implements BackedModel, Parsable
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(EngagementTrackingChannel::class)),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
             'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
-            'state' => fn(ParseNode $n) => $o->setState($n->getEnumValue(EngagementTrackingState::class)),
         ];
     }
 
@@ -94,18 +93,6 @@ class RecordEngagementTrackingInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the state property value. Whether the person agreed to have their opens and clicks tracked, or refused
-     * @return EngagementTrackingState|null
-    */
-    public function getState(): ?EngagementTrackingState {
-        $val = $this->getBackingStore()->get('state');
-        if (is_null($val) || $val instanceof EngagementTrackingState) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'state'");
-    }
-
-    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -113,7 +100,6 @@ class RecordEngagementTrackingInput implements BackedModel, Parsable
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeStringValue('destination', $this->getDestination());
         $writer->writeObjectValue('occurredAt', $this->getOccurredAt());
-        $writer->writeEnumValue('state', $this->getState());
     }
 
     /**
@@ -146,14 +132,6 @@ class RecordEngagementTrackingInput implements BackedModel, Parsable
     */
     public function setOccurredAt(?Timestamp $value): void {
         $this->getBackingStore()->set('occurredAt', $value);
-    }
-
-    /**
-     * Sets the state property value. Whether the person agreed to have their opens and clicks tracked, or refused
-     * @param EngagementTrackingState|null $value Value to set for the state property.
-    */
-    public function setState(?EngagementTrackingState $value): void {
-        $this->getBackingStore()->set('state', $value);
     }
 
 }

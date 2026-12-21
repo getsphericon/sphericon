@@ -327,7 +327,7 @@ function SendingDomainDetail({
   canVerify: boolean
 }) {
   const { t } = useTranslation()
-  const path = { workspaceId, id }
+  const path = { workspaceId, sendingDomainId: id }
   const { data: record } = useSuspenseQuery(siteSendingDomainsGetOptions({ path }))
   const verifyMutation = useVerifySendingDomain()
 

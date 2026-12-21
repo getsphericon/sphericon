@@ -158,7 +158,9 @@ export function TopicsListPage() {
                 {record.archivedAt ? (
                   <Menu.Item
                     leftSection={<IconArchiveOff size={16} />}
-                    onClick={() => restoreTopic.mutate({ path: { workspaceId, id: record.id } })}
+                    onClick={() =>
+                      restoreTopic.mutate({ path: { workspaceId, topicId: record.id } })
+                    }
                   >
                     {t(($) => $.actions.unarchive)}
                   </Menu.Item>
@@ -172,7 +174,9 @@ export function TopicsListPage() {
                     </Menu.Item>
                     <Menu.Item
                       leftSection={<IconArchive size={16} />}
-                      onClick={() => archiveTopic.mutate({ path: { workspaceId, id: record.id } })}
+                      onClick={() =>
+                        archiveTopic.mutate({ path: { workspaceId, topicId: record.id } })
+                      }
                     >
                       {t(($) => $.actions.archive)}
                     </Menu.Item>

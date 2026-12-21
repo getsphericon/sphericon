@@ -45,9 +45,9 @@ func TestExternalConnectionControlsRespectManagedRestrictions(t *testing.T) {
 	manager := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeIntegrationsWrite))
 	id := entityIDString(fixtures.ConnectionGlobexVonageID)
 
-	_, err := manager.ConnectionsSetPause(t.Context(), &externalapi.SetConnectionPauseInput{Paused: true}, externalapi.ConnectionsSetPauseParams{ID: id})
+	_, err := manager.ConnectionsPause(t.Context(), externalapi.ConnectionsPauseParams{ConnectionId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	err = manager.ConnectionsDelete(t.Context(), externalapi.ConnectionsDeleteParams{ID: id})
+	err = manager.ConnectionsDelete(t.Context(), externalapi.ConnectionsDeleteParams{ConnectionId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
@@ -56,7 +56,7 @@ func TestExternalConnectionDeletedAgainIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	manager := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
 
-	err := manager.ConnectionsDelete(t.Context(), externalapi.ConnectionsDeleteParams{ID: entityIDString(fixtures.ConnectionAcmeDeletedID)})
+	err := manager.ConnectionsDelete(t.Context(), externalapi.ConnectionsDeleteParams{ConnectionId: entityIDString(fixtures.ConnectionAcmeDeletedID)})
 
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
@@ -67,6 +67,6 @@ func TestExternalConnectionRequiresOAuthToReplaceRevokedAuthorization(t *testing
 	_, err := manager.ConnectionsUpdate(t.Context(), &externalapi.UpdateConnectionInput{
 		Name:          fixtures.ConnectionAcmeShopifyName,
 		Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"token": "replacement"}),
-	}, externalapi.ConnectionsUpdateParams{ID: entityIDString(fixtures.ConnectionAcmeShopifyID)})
+	}, externalapi.ConnectionsUpdateParams{ConnectionId: entityIDString(fixtures.ConnectionAcmeShopifyID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }

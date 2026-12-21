@@ -13,7 +13,7 @@ import (
 
 func TestMCPConnectionsEnforceAPIScopesAndRedaction(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := map[string]any{"id": testhelper.ID(fixtures.ConnectionAcmeVonageID)}
+	id := map[string]any{"connectionId": testhelper.ID(fixtures.ConnectionAcmeVonageID)}
 	reader := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead))
 	read := call(t, reader, "connections_get", id)
 	require.False(t, read.IsError, read.Text)
@@ -27,7 +27,7 @@ func TestMCPConnectionsEnforceAPIScopesAndRedaction(t *testing.T) {
 	assert.Contains(t, checked.Text, "integrations:write")
 
 	manager := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsWrite))
-	imported := call(t, manager, "connections_preview_customer_import", id)
+	imported := call(t, manager, "connections_create_customer_import_preview", id)
 	require.True(t, imported.IsError)
 	assert.Contains(t, imported.Text, "contacts:import")
 }

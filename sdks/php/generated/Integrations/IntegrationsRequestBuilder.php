@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Integrations\Item\IntegrationsItemRequestBuilder;
+use Sphericon\Generated\Integrations\Item\WithIntegrationItemRequestBuilder;
 use Sphericon\Generated\Models\CreateIntegrationInput;
 use Sphericon\Generated\Models\IntegrationList;
 use Sphericon\Generated\Models\IntegrationResource;
@@ -21,13 +21,13 @@ class IntegrationsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.integrations.item collection
-     * @param string $id Unique identifier
-     * @return IntegrationsItemRequestBuilder
+     * @param string $integrationId Unique identifier
+     * @return WithIntegrationItemRequestBuilder
     */
-    public function byId(string $id): IntegrationsItemRequestBuilder {
+    public function byIntegrationId(string $integrationId): WithIntegrationItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new IntegrationsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['integrationId'] = $integrationId;
+        return new WithIntegrationItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

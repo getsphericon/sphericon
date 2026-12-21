@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
-  handleStaffAuthReconfirmTotp,
+  handleStaffSessionTotpConfirmationCreate,
   handleStaffInstanceAcknowledgeNotice,
   handleStaffInstanceClearActivityDestination,
   handleStaffInstanceClearDefaultSendCap,
@@ -485,7 +485,7 @@ test('Staff can save and clear the destination after confirming each stale sessi
         return new HttpResponse(null, { status: 204 })
       }),
     ),
-    handleStaffAuthReconfirmTotp(() => new HttpResponse(null, { status: 204 })),
+    handleStaffSessionTotpConfirmationCreate(() => new HttpResponse(null, { status: 204 })),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 

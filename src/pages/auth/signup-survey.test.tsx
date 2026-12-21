@@ -2,9 +2,9 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
-import { handleSiteSignupSurveySubmit } from '../../generated/site/msw.gen.ts'
+import { handleSiteSignupSurveyCreate } from '../../generated/site/msw.gen.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
-import { Route } from '../../routes/signup-survey.tsx'
+import { Route } from '../../routes/sign-up_/survey.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
@@ -16,7 +16,7 @@ import { SignupSurveyPage } from './signup-survey.tsx'
 function captureSubmissions() {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteSignupSurveySubmit(async ({ request }) => {
+    handleSiteSignupSurveyCreate(async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 204 })
     }),
@@ -176,7 +176,7 @@ test('sends the optional answer with its other text', async () => {
 })
 
 test('a 409 means the survey is not due: the page is left without an error', async () => {
-  worker.use(handleSiteSignupSurveySubmit(() => problem(409, 'the sign-up survey is not due')))
+  worker.use(handleSiteSignupSurveyCreate(() => problem(409, 'the sign-up survey is not due')))
   const { screen, router } = await renderSurvey()
   await answerRequired(screen)
 

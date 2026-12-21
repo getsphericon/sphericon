@@ -43,7 +43,7 @@ func (h *Handlers) AutomationsCreate(ctx context.Context, req *externalapi.Creat
 }
 
 func (h *Handlers) AutomationsGet(ctx context.Context, params externalapi.AutomationsGetParams) (*externalapi.AutomationsGetOKHeaders, error) {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.AutomationId)
 	a, err := h.Automations.Get(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
 		return nil, err
@@ -52,7 +52,7 @@ func (h *Handlers) AutomationsGet(ctx context.Context, params externalapi.Automa
 }
 
 func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.UpdateAutomationInput, params externalapi.AutomationsUpdateParams) (*externalapi.AutomationsGetOKHeaders, error) {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.AutomationId)
 	in, err := inputs.AutomationUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -72,7 +72,7 @@ func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.Updat
 // rule) refuses it with 409.
 func (h *Handlers) AutomationsArchive(ctx context.Context, params externalapi.AutomationsArchiveParams) (*externalapi.AutomationsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.AutomationId)
 	a, err := h.Automations.Archive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -83,7 +83,7 @@ func (h *Handlers) AutomationsArchive(ctx context.Context, params externalapi.Au
 // AutomationsUnarchive brings an archived automation back, inactive.
 func (h *Handlers) AutomationsUnarchive(ctx context.Context, params externalapi.AutomationsUnarchiveParams) (*externalapi.AutomationsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.AutomationId)
 	a, err := h.Automations.Unarchive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -98,7 +98,7 @@ func (h *Handlers) AutomationsPublish(ctx context.Context, params externalapi.Au
 	if err != nil {
 		return nil, err
 	}
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.AutomationId)
 	a, err := h.Automations.Publish(ctx, auth.TokenScoped(ctx), id, revision)
 	if err != nil {
 		return nil, err
@@ -109,7 +109,7 @@ func (h *Handlers) AutomationsPublish(ctx context.Context, params externalapi.Au
 // AutomationsDeactivate ends the active Enrollments and stops new ones (ADR 0212); the answer
 // carries how many it ended. It only narrows reach, so it is authoring: automations:write.
 func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi.AutomationsDeactivateParams) (*externalapi.AutomationsGetOKHeaders, error) {
-	id := resources.EntityKey(params.ID)
+	id := resources.EntityKey(params.AutomationId)
 	off, err := h.Automations.Deactivate(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
 		return nil, err
@@ -120,7 +120,7 @@ func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi
 // AutomationsReport reads the engagement of the Automation's emails and its results over the
 // period the request names; the contract's default fills it in when the request names none.
 func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.AutomationsReportParams) (*externalapi.AutomationReport, error) {
-	report, err := h.Automations.ReportOf(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), inputs.AutomationReportInput(params))
+	report, err := h.Automations.ReportOf(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationId), inputs.AutomationReportInput(params))
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +135,7 @@ func (h *Handlers) AutomationsRevert(ctx context.Context, params externalapi.Aut
 	if err != nil {
 		return nil, err
 	}
-	a, err := h.Automations.Revert(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), &revision)
+	a, err := h.Automations.Revert(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationId), &revision)
 	if err != nil {
 		return nil, err
 	}
@@ -147,7 +147,7 @@ func (h *Handlers) AutomationsRevert(ctx context.Context, params externalapi.Aut
 // never send-class.
 // It is refused as Publish would refuse the draft (ADR 0203).
 func (h *Handlers) AutomationsReview(ctx context.Context, params externalapi.AutomationsReviewParams) (*externalapi.AutomationDraftReview, error) {
-	r, err := h.Automations.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	r, err := h.Automations.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationId))
 	if err != nil {
 		return nil, err
 	}

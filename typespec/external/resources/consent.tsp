@@ -154,7 +154,7 @@ model CreateConfirmationInput {
 
 // Consent narrows through /api and MCP, and widens only by the evidence of consent the customer
 // collected (ADR 0016, 0077): there is deliberately no operation to resubscribe, to lift an opt-out
-// or to lift a suppression. Do not add one. The one exception is `Unsubscribes.lift` (ADR 0270): it
+// or to lift a suppression. Do not add one. The one exception is `UnsubscribeLifts.create` (ADR 0270): it
 // lifts an email opt-out an API token recorded, and it is no MCP tool.
 @route("/suppressions")
 @tag("Consent")
@@ -173,7 +173,7 @@ namespace Suppressions {
     | Created<SuppressionResource>
     | ApiProblem;
 
-  /** List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+  /** List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -181,33 +181,17 @@ namespace Suppressions {
 
   /** Read a Suppression that stands by its id, the one a create answered */
   @get
-  @route("/{id}")
+  @route("/{suppressionId}")
   @requiresScopes(#[ApiTokenScope.contactsRead])
   op get(
     /** The id of the suppression */
-    @path id: EntityId,
+    @path suppressionId: EntityId,
   ): RateLimited<SuppressionResource> | ApiProblem;
 }
 
-@route("/unsubscribes")
+@route("/unsubscribe-lifts")
 @tag("Consent")
-namespace Unsubscribes {
-  /**
-   * Record that a destination unsubscribed from a sending source, for an opt-out that reached you
-   * by any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,
-   * an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`
-   * and may be left out. Idempotent. An opt-out recorded by an
-   * API token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connection
-   * records is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`
-   * one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
-   */
-  @post
-  @requiresScopes(#[ApiTokenScope.contactsWrite])
-  @effect(Effect.create)
-  op create(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
-    | Created<UnsubscribeResource>
-    | ApiProblem;
-
+namespace UnsubscribeLifts {
   /**
    * Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own
    * account page. The body names the Channel (`email` only), the address and the Sending source
@@ -221,14 +205,33 @@ namespace Unsubscribes {
    * consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
    */
   @post
-  @route("/lift")
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
-  op lift(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
+  op create(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
     | RateLimited<LiftUnsubscribeResult>
     | ApiProblem;
+}
 
-  /** List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+@route("/unsubscribes")
+@tag("Consent")
+namespace Unsubscribes {
+  /**
+   * Record that a destination unsubscribed from a sending source, for an opt-out that reached you
+   * by any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,
+   * an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`
+   * and may be left out. Idempotent. An opt-out recorded by an
+   * API token has the `via` `api`, which `POST /unsubscribe-lifts` can lift; one an Agent connection
+   * records is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`
+   * one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
+   */
+  @post
+  @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.create)
+  op create(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
+    | Created<UnsubscribeResource>
+    | ApiProblem;
+
+  /** List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -236,11 +239,11 @@ namespace Unsubscribes {
 
   /** Read an Unsubscribe by its id, the one a create answered */
   @get
-  @route("/{id}")
+  @route("/{unsubscribeId}")
   @requiresScopes(#[ApiTokenScope.contactsRead])
   op get(
     /** The id of the unsubscribe */
-    @path id: EntityId,
+    @path unsubscribeId: EntityId,
   ): RateLimited<UnsubscribeResource> | ApiProblem;
 }
 
@@ -309,7 +312,7 @@ namespace Confirmations {
     | Created<ConfirmationResource>
     | ApiProblem;
 
-  /** List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+  /** List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -317,11 +320,11 @@ namespace Confirmations {
 
   /** Read a Confirmation by its id, the one a create answered */
   @get
-  @route("/{id}")
+  @route("/{confirmationId}")
   @requiresScopes(#[ApiTokenScope.contactsRead])
   op get(
     /** The id of the confirmation */
-    @path id: EntityId,
+    @path confirmationId: EntityId,
   ): RateLimited<ConfirmationResource> | ApiProblem;
 }
 
@@ -332,7 +335,7 @@ namespace ConfirmationRequests {
    * Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is
    * sent by a job through the Workspace's confirmation email, whose link records a Confirmation with
    * provenance `double_opt_in` when the person presses Confirm. An address that already holds a
-   * Confirmation gets no mail and the answer is `confirmed` (200). 409 `confirmation_email_required`
+   * Confirmation gets no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome `sent` when the email is on its way. 409 `confirmation_email_required`
    * while the Workspace has no confirmation email set up; 409 when the address opted out of
    * everything or is suppressed, naming which: soliciting a person who left is itself a violation,
    * and only the person returns, through a form or the Preference page. 400 when the contact has no
@@ -349,12 +352,6 @@ namespace ConfirmationRequests {
     /** The id of the contact to send the confirmation email to */
     @path contactId: EntityId,
   ):
-    | {
-        ...ApiResponseHeaders;
-        ...IdempotentReplayHeader;
-        @statusCode statusCode: 202;
-        @body body: ConfirmationRequestResult;
-      }
     | {
         ...ApiResponseHeaders;
         ...IdempotentReplayHeader;
@@ -388,11 +385,10 @@ namespace ContactConsents {
   ): RateLimited<ContactConsent> | ApiProblem;
 }
 
-/** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported` */
+/** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to */
 @example(#{
   channel: EngagementTrackingChannel.email,
   destination: "ann@example.com",
-  state: EngagementTrackingState.granted,
 })
 model RecordEngagementTrackingInput {
   /** The Channel the consent is for */
@@ -402,7 +398,8 @@ model RecordEngagementTrackingInput {
   @maxLength(320)
   destination: string;
 
-  ...EngagementTrackingObservationInput;
+  /** When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now */
+  occurredAt?: Timestamp | null;
 }
 
 /** An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's default read */
@@ -451,18 +448,16 @@ model RecordedEngagementTrackingConsent {
 // A refusal of tracking applies from anyone; a grant applies only where no refusal stands, since
 // only the person lifts a refusal (ADR 0121). There is deliberately no operation that lifts a
 // `denied`: do not add one.
+@route("/engagement-tracking-grants")
 @tag("Consent")
-namespace EngagementTracking {
+namespace EngagementTrackingGrants {
   /**
-   * Record whether a destination agreed to have its opens and clicks tracked, as an `imported`
-   * consent collected outside sphericon (a consent banner, an account setting). A `denied` always
-   * applies, and is kept in the immutable `<channel>.engagement_tracking_denied` event; a `granted`
-   * is kept in `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing
-   * `denied`: only the person can lift a refusal. An observation that occurred before the consent
-   * standing changes nothing and is answered as `superseded`; of two of the same moment the
-   * refusal wins.
+   * Record that a destination agreed to have its opens and clicks tracked, as an `imported`
+   * consent collected outside sphericon (a consent banner, an account setting). It is kept in
+   * `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing
+   * refusal: only the person can lift one. An observation that occurred before the consent
+   * standing changes nothing and is answered as `superseded`.
    */
-  @route("/engagement-tracking-consents")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
@@ -470,8 +465,30 @@ namespace EngagementTracking {
     ...IdempotencyKeyHeader,
     @body body: RecordEngagementTrackingInput,
   ): Created<RecordedEngagementTrackingConsent> | ApiProblem;
+}
 
-  /** List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+@route("/engagement-tracking-refusals")
+@tag("Consent")
+namespace EngagementTrackingRefusals {
+  /**
+   * Record that a destination refused to have its opens and clicks tracked, as an `imported`
+   * consent collected outside sphericon. A refusal always applies, and is kept in the immutable
+   * `<channel>.engagement_tracking_denied` event. An observation that occurred before the consent
+   * standing changes nothing and is answered as `superseded`; of two of the same moment the
+   * refusal wins.
+   */
+  @post
+  @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.change)
+  op create(
+    ...IdempotencyKeyHeader,
+    @body body: RecordEngagementTrackingInput,
+  ): Created<RecordedEngagementTrackingConsent> | ApiProblem;
+}
+
+@tag("Consent")
+namespace EngagementTracking {
+  /** List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @route("/engagement-tracking-consents")
   @list
   @get
@@ -481,12 +498,12 @@ namespace EngagementTracking {
     | ApiProblem;
 
   /** Read an Engagement tracking consent by its id, the one a create answered */
-  @route("/engagement-tracking-consents/{id}")
+  @route("/engagement-tracking-consents/{engagementTrackingConsentId}")
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
   op get(
     /** The id of the engagement tracking consent */
-    @path id: EntityId,
+    @path engagementTrackingConsentId: EntityId,
   ): RateLimited<EngagementTrackingConsentResource> | ApiProblem;
 }
 
@@ -530,9 +547,9 @@ model DestinationState {
   engagementTracking: EngagementTrackingConsent;
 }
 
-@route("/destinations")
+@route("/destination-lookups")
 @tag("Consent")
-namespace Destinations {
+namespace DestinationLookups {
   /**
    * Look up the state of a Destination by its address, which travels in the body so that no
    * personal data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its
@@ -540,11 +557,10 @@ namespace Destinations {
    * one suppressed before the person signed up, and it answers the rows the send path reads. It
    * only reads and takes no `Idempotency-Key`.
    */
-  @route("/lookup")
   @post
   @requiresScopes(#[ApiTokenScope.contactsRead])
   @effect(Effect.read)
-  op lookup(@body body: LookupDestinationInput):
+  op create(@body body: LookupDestinationInput):
     | RateLimited<DestinationState>
     | ApiProblem;
 }

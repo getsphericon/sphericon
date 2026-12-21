@@ -23,7 +23,7 @@ func TestTheRetypeCountIsTheContactsWhoseValueTheCandidateTypeDoesNotRead(t *tes
 	c := env.SiteActor(t, fixtures.WonkaOwnerWillyEmail)
 	count := func(field int64, candidate siteapi.CustomFieldType) int32 {
 		res, err := c.SiteCustomFieldsUnreadCount(t.Context(), siteapi.SiteCustomFieldsUnreadCountParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WonkaID), ID: testhelper.EID[siteapi.EntityId](field), Type: candidate,
+			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WonkaID), CustomFieldId: testhelper.EID[siteapi.EntityId](field), Type: candidate,
 		})
 		require.NoError(t, err)
 		return res.Count

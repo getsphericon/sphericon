@@ -23,7 +23,7 @@ func (h *ServiceHandlers) ServiceHoldsList(ctx context.Context, params serviceap
 // ServiceHoldsSet sets or renews a hold.
 func (h *ServiceHandlers) ServiceHoldsSet(ctx context.Context, req *serviceapi.HoldInput, params serviceapi.ServiceHoldsSetParams) (*serviceapi.HoldSetResult, error) {
 	in := serviceInputs.SetHold(req)
-	in.Credential, in.Key = CurrentService(ctx), params.Key
+	in.Credential, in.Key = CurrentService(ctx), params.HoldKey
 	change, err := h.module.SetHold(ctx, resources.ServiceEntityKey(params.WorkspaceId), in)
 	if err != nil {
 		return nil, err
@@ -45,7 +45,7 @@ func (h *ServiceHandlers) ServiceHoldsClear(ctx context.Context, params servicea
 // StaffWorkspacesSetHold sets or renews a hold for the signed-in Staff member.
 func (h *Handlers) StaffWorkspacesSetHold(ctx context.Context, req *staffeeapi.HoldInput, params staffeeapi.StaffWorkspacesSetHoldParams) (*staffeeapi.StaffWorkspaceChange, error) {
 	in := staffInputs.SetHold(req)
-	in.By, in.Key = auth.StaffMember(ctx), params.Key
+	in.By, in.Key = auth.StaffMember(ctx), params.HoldKey
 	changed, err := h.module.SetStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceId), in)
 	if err != nil {
 		return nil, err

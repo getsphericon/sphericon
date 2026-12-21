@@ -8,8 +8,8 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteAuthSigninProvidersOptions,
-  siteIdentitiesLinkMutation,
+  siteAuthSignInProvidersListOptions,
+  siteIdentitiesLinksCreateMutation,
   siteIdentitiesListOptions,
   siteIdentitiesUnlinkMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -48,7 +48,7 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
   const { t } = useTranslation()
   // Both lists are fetched at once rather than one after the other.
   const [identities, providers] = useSuspenseQueries({
-    queries: [siteIdentitiesListOptions(), siteAuthSigninProvidersOptions()],
+    queries: [siteIdentitiesListOptions(), siteAuthSignInProvidersListOptions()],
   })
   const confirm = useConfirmation()
   const unlink = useResourceMutation({
@@ -68,13 +68,13 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
       <Button
         variant="default"
         size="xs"
-        loading={unlink.isPending && unlink.variables.path.id === identity.id}
+        loading={unlink.isPending && unlink.variables.path.identityId === identity.id}
         onClick={() =>
           confirm({
             title: t(($) => $.signin.linked.disconnectTitle, { name: identity.displayName }),
             description: t(($) => $.signin.linked.disconnectDescription),
             confirmLabel: t(($) => $.signin.linked.disconnect),
-            onConfirm: () => unlink.mutate({ path: { id: identity.id } }),
+            onConfirm: () => unlink.mutate({ path: { identityId: identity.id } }),
           })
         }
       >
@@ -156,7 +156,7 @@ function ConnectForm({
     },
   })
   const start = useResourceMutation({
-    mutation: siteIdentitiesLinkMutation(),
+    mutation: siteIdentitiesLinksCreateMutation(),
     // A link only begins here: nothing changes until the provider sends the browser back.
     invalidate: false,
     errorTitle: t(($) => $.signin.linked.errorTitle),

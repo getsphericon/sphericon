@@ -198,7 +198,7 @@ test('publishing a draft rule calls publish and refreshes the list', async () =>
     }),
     handleSiteRulesReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.ruleId)
       const live = ruleRead({
         ...WELCOME,
         activityState: 'active' as const,
@@ -252,7 +252,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   worker.use(
     handleSiteRulesList({ body: page([WELCOME]) }),
     handleSiteRulesReview(({ params }) => {
-      reviewed.push(params.id)
+      reviewed.push(params.ruleId)
       return HttpResponse.json({
         publicationDecision: 'publish',
         revision: 1,
@@ -261,7 +261,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
       })
     }),
     handleSiteRulesPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.ruleId)
       return HttpResponse.json({ ...WELCOME, activityState: 'active' })
     }),
   )
@@ -302,7 +302,7 @@ test('deactivating an active rule asks first, then calls deactivate', async () =
   worker.use(
     handleSiteRulesList({ body: page([LIVE]) }),
     handleSiteRulesDeactivate(({ params }) => {
-      deactivated.push(params.id)
+      deactivated.push(params.ruleId)
       return HttpResponse.json({ ...LIVE, status: 'inactive' })
     }),
   )
@@ -343,7 +343,7 @@ test('a rule is deleted, never archived, after a confirmation', async () => {
   worker.use(
     handleSiteRulesList({ body: page([WELCOME]) }),
     handleSiteRulesDelete(({ params }) => {
-      deleted.push(params.id)
+      deleted.push(params.ruleId)
       return new HttpResponse(null, { status: 204 })
     }),
   )

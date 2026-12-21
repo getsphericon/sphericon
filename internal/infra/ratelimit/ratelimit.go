@@ -480,7 +480,7 @@ func (l *Limiter) Middleware(answer Answer) func(http.Handler) http.Handler {
 }
 
 func collectBudgetPath(path string) bool {
-	return strings.HasPrefix(path, paths.Collect+"/") || path == "/forms/challenge" || path == "/forms/submit"
+	return strings.HasPrefix(path, paths.Collect+"/") || path == "/forms/challenge" || path == "/forms/submissions"
 }
 
 // RouteLimit is how the server limits an operation per client address, as the contract's

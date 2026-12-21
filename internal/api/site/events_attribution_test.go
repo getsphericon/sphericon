@@ -150,7 +150,7 @@ func TestTheAutomationReportKeepsItsUnsubscribesAfterAnErasure(t *testing.T) {
 	countBefore := ledgerUnsubscribed(t, env)
 
 	err := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail).SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LedgerID), ID: idStr(fixtures.ContactLedgerBoID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LedgerID), ContactId: idStr(fixtures.ContactLedgerBoID),
 	})
 	require.NoError(t, err)
 	countAfter := ledgerUnsubscribed(t, env)

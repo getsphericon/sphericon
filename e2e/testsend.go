@@ -23,7 +23,7 @@ func (w *Workspace) RequestTestSend(b Broadcast) string {
 	created := w.createBroadcast(b)
 	res, err := w.site.SiteEmailBroadcastsTestSend(w.t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(w.OwnerEmail)},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: w.workspaceID, ID: siteapi.EntityId(created)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: w.workspaceID, BroadcastId: siteapi.EntityId(created)})
 	sent := ok[siteapi.TestSendEmailBroadcastResult](w.t, "test send", res, err)
 	return string(sent.From)
 }

@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAuthResetPassword } from '../../generated/site/msw.gen.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { handleSiteAuthPasswordUpdate } from '../../generated/site/msw.gen.ts'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -23,7 +23,7 @@ async function fill(screen: Screen, password: string, confirm: string) {
 
 test('sends the token and new password, then navigates to login', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthResetPassword(recording(bodies, {})))
+  worker.use(handleSiteAuthPasswordUpdate(recording(bodies, {})))
   const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'new-secret', 'new-secret')
@@ -38,7 +38,7 @@ test('sends the token and new password, then navigates to login', async () => {
 
 test('rejects mismatching passwords without calling the API', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthResetPassword(recording(bodies, {})))
+  worker.use(handleSiteAuthPasswordUpdate(recording(bodies, {})))
   const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'one', 'two')
@@ -50,7 +50,7 @@ test('rejects mismatching passwords without calling the API', async () => {
 
 test('shows the API error and clears both fields on failure', async () => {
   worker.use(
-    handleSiteAuthResetPassword(() =>
+    handleSiteAuthPasswordUpdate(() =>
       problem(400, { code: 'invalid_reference', detail: 'Token expired' }),
     ),
   )
@@ -66,7 +66,7 @@ test('shows the API error and clears both fields on failure', async () => {
 
 test('keeps the password and shows blank and refused password errors under it', async () => {
   worker.use(
-    handleSiteAuthResetPassword(() => problem(400, { errors: { password: 'Password refused' } })),
+    handleSiteAuthPasswordUpdate(() => problem(400, { errors: { password: 'Password refused' } })),
   )
   const { screen } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
   const password = screen.getByLabelText(/^New password/)

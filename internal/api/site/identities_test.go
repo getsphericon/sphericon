@@ -19,7 +19,7 @@ import (
 
 const (
 	identitiesPath = "/site/me/identities"
-	linkPath       = "/site/me/identities/link"
+	linkPath       = "/site/me/identity-links"
 	settingsPath   = "/account/security"
 )
 
@@ -182,7 +182,7 @@ func TestIdentitiesLinkingMailsTheOwnerANoticeWhoseLinkUndoesIt(t *testing.T) {
 	require.Equal(t, []string{fixtures.MemberMaryEmail}, recipients)
 	token := notMeLink(t, env)
 
-	err := env.SiteAnonymous(t).SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
+	err := env.SiteAnonymous(t).SiteAuthLinkedIdentityRevocationsCreate(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 
 	require.NoError(t, err)
 	linked, err := env.DB.UserIdentity.Query().Where(useridentity.Subject(maryAtWork.Subject)).Exist(t.Context())
@@ -283,7 +283,7 @@ func TestIdentitiesALinkFlowOfASessionThatEndedIsRefused(t *testing.T) {
 	started := startLink(t, b, "google", fixtures.MemberMaryPassword)
 	callback := fake.Authorize(t, providerURL(t, started), maryAtWork)
 	// test writes: signing out everywhere is what ends the session the link flow began in, which the callback must then refuse
-	_, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteUserSignOutEverywhere(t.Context())
+	_, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteUserSessionsDelete(t.Context())
 	require.NoError(t, err)
 
 	resp := b.Get(t, callback)

@@ -26,13 +26,13 @@ func TestSiteWebhookRegenerateSecretReturnsTheNewSecretAndIsAudited(t *testing.T
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.WebhookCodebasicsID)}
+	params := siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)}
 
 	hook, err := owner.SiteWebhooksRegenerateSecret(ctx, params)
 	require.NoError(t, err)
 	assert.NotEqual(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", hook.Secret)
 
-	got, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.WebhookCodebasicsID)})
+	got, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 	assert.Equal(t, hook.Secret, got.Secret)
 
@@ -41,7 +41,7 @@ func TestSiteWebhookRegenerateSecretReturnsTheNewSecretAndIsAudited(t *testing.T
 	require.Equal(t, []string{strconv.FormatInt(fixtures.WebhookCodebasicsID, 10)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, entries[0].Actor.Kind)
 
-	_, err = owner.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.WebhookGlobexID)})
+	_, err = owner.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -51,7 +51,7 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	t.Cleanup(rcv.Close)
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.URL))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteWebhooksTestParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.WebhookCodebasicsID)}
+	params := siteapi.SiteWebhooksTestParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)}
 
 	got, err := owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteSystemWebhook(systemevent.EmailOpened)}, params)
 	require.NoError(t, err)
@@ -118,7 +118,7 @@ func TestSiteWebhookComplaintSampleIsSignedAndNeverPublished(t *testing.T) {
 	assert.Equal(t, siteapi.SystemEventActionEmailComplained, subscribed.Action)
 
 	got, err := owner.SiteWebhooksTest(t.Context(), &siteapi.TestWebhookInput{EventType: selection}, siteapi.SiteWebhooksTestParams{
-		WorkspaceId: workspaceID, ID: endpoint.ID,
+		WorkspaceId: workspaceID, WebhookId: endpoint.ID,
 	})
 	require.NoError(t, err)
 	require.True(t, got.Delivered)

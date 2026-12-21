@@ -33,15 +33,15 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 		_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 			Revision: revision,
 			Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: created.ID})
 		return err
 	}
 
 	refusedErr := schedule(created.Revision)
-	reviewOfDraft, reviewErr := c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	reviewOfDraft, reviewErr := c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: created.ID})
 	chosen, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.SegmentId = siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID))
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: created.ID})
 	require.NoError(t, err)
 
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusBadRequest)
@@ -63,7 +63,7 @@ func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)}
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)}
 
 	unchosen, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		require.False(t, in.SegmentId.Null, "the draft has a chosen audience")
@@ -75,7 +75,7 @@ func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {
 	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision: unchosen.Revision,
 		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: params.ID})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: params.BroadcastId})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/segmentId")
 }
@@ -99,7 +99,7 @@ func TestSiteScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastReachProDraftID)),
 		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReachID), ID: id})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReachID), BroadcastId: id})
 
 	require.NoError(t, err)
 	assert.Equal(t, preview.Recipients, scheduled.Recipients)
@@ -120,7 +120,7 @@ func TestSiteSchedulingAScheduledBroadcastAgainPinsTheSegmentsLatestVersion(t *t
 		scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 			Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastProSegmentID)),
 			Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspace, ID: id})
+		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspace, BroadcastId: id})
 		require.NoError(t, err)
 		return scheduled
 	}
@@ -130,7 +130,7 @@ func TestSiteSchedulingAScheduledBroadcastAgainPinsTheSegmentsLatestVersion(t *t
 	_, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"free"}}]}`)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](fixtures.SegmentProPlanID)})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: workspace, SegmentId: testhelper.EID[siteapi.EntityId](fixtures.SegmentProPlanID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.NewNilVersionNumber(2), schedule().SegmentVersion, "the second schedule pins the version the edit made")

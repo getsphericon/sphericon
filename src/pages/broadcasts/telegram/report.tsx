@@ -5,7 +5,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { TelegramPreview } from '../../../components/telegram/TelegramPreview.tsx'
 import { siteTelegramBroadcastsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { Route as telegramReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report.tsx'
+import { Route as telegramReportRoute } from '../../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.tsx'
 import type { ChannelFigures } from '../BroadcastFigures.tsx'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
@@ -37,7 +37,7 @@ export function TelegramBroadcastReportPage() {
 function TelegramBroadcastReport() {
   const { workspaceId, broadcastId } = telegramReportRoute.useParams()
   const broadcast = useSuspenseQuery(
-    siteTelegramBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    siteTelegramBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
   ).data
   return (
     <BroadcastReportView

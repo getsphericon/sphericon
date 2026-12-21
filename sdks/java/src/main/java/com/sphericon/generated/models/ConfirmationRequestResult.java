@@ -65,16 +65,16 @@ public class ConfirmationRequestResult implements AdditionalDataHolder, BackedMo
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(1);
-        deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(ConfirmationRequestStatus::forValue)); });
+        deserializerMap.put("outcome", (n) -> { this.setOutcome(n.getEnumValue(ConfirmationRequestOutcome::forValue)); });
         return deserializerMap;
     }
     /**
-     * Gets the status property value. Whether a confirmation email is on its way or the address is confirmed already
-     * @return a {@link ConfirmationRequestStatus}
+     * Gets the outcome property value. Whether a confirmation email is on its way or the address is confirmed already
+     * @return a {@link ConfirmationRequestOutcome}
      */
     @jakarta.annotation.Nullable
-    public ConfirmationRequestStatus getStatus() {
-        return this.backingStore.get("status");
+    public ConfirmationRequestOutcome getOutcome() {
+        return this.backingStore.get("outcome");
     }
     /**
      * Serializes information the current object
@@ -82,7 +82,7 @@ public class ConfirmationRequestResult implements AdditionalDataHolder, BackedMo
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeEnumValue("status", this.getStatus());
+        writer.writeEnumValue("outcome", this.getOutcome());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -101,10 +101,10 @@ public class ConfirmationRequestResult implements AdditionalDataHolder, BackedMo
         this.backingStore = value;
     }
     /**
-     * Sets the status property value. Whether a confirmation email is on its way or the address is confirmed already
-     * @param value Value to set for the status property.
+     * Sets the outcome property value. Whether a confirmation email is on its way or the address is confirmed already
+     * @param value Value to set for the outcome property.
      */
-    public void setStatus(@jakarta.annotation.Nullable final ConfirmationRequestStatus value) {
-        this.backingStore.set("status", value);
+    public void setOutcome(@jakarta.annotation.Nullable final ConfirmationRequestOutcome value) {
+        this.backingStore.set("outcome", value);
     }
 }

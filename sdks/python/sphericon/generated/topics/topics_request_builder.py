@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.topic_list import TopicList
     from ..models.topic_resource import TopicResource
-    from .item.topics_item_request_builder import TopicsItemRequestBuilder
+    from .item.with_topic_item_request_builder import WithTopicItemRequestBuilder
 
 class TopicsRequestBuilder(BaseRequestBuilder):
     """
@@ -33,19 +33,19 @@ class TopicsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/topics{?archived,cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> TopicsItemRequestBuilder:
+    def by_topic_id(self,topic_id: str) -> WithTopicItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.topics.item collection
-        param id: Unique identifier
-        Returns: TopicsItemRequestBuilder
+        param topic_id: Unique identifier
+        Returns: WithTopicItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.topics_item_request_builder import TopicsItemRequestBuilder
+        if topic_id is None:
+            raise TypeError("topic_id cannot be null.")
+        from .item.with_topic_item_request_builder import WithTopicItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return TopicsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["topicId"] = topic_id
+        return WithTopicItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[TopicsRequestBuilderGetQueryParameters]] = None) -> Optional[TopicList]:
         """

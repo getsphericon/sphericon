@@ -49,13 +49,13 @@ func TestSiteSuppressionsErrorBranches(t *testing.T) {
 	_, err = c.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: "   "}, siteapi.SiteSuppressionsCreateParams{WorkspaceId: acme})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
-	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: foreign, ID: testhelper.EID[siteapi.EntityId](100)})
+	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: foreign, SuppressionId: testhelper.EID[siteapi.EntityId](100)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: acme, ID: idStr(99999)})
+	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: acme, SuppressionId: idStr(99999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	// A suppression of another workspace cannot be deleted through Acme.
-	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: acme, ID: idStr(fixtures.SuppressionGlobexID)})
+	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: acme, SuppressionId: idStr(fixtures.SuppressionGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	for _, id := range []int64{fixtures.SuppressionGlobexID, fixtures.SuppressionGhostBounceID} {
@@ -89,7 +89,7 @@ func TestSiteTokensListCreateAndRevoke(t *testing.T) {
 	assert.Equal(t, "CI", stored.Name)
 	assert.NotNil(t, stored.ExpiresAt)
 
-	err = c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: acme, ID: tok.Resource.ID})
+	err = c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: acme, TokenId: tok.Resource.ID})
 	require.NoError(t, err)
 	revoked, err := env.Unscoped.ApiToken.Query().Where(apitoken.ID(stored.ID), apitoken.RevokedAtNotNil()).Exist(ctx)
 	require.NoError(t, err)
@@ -102,7 +102,7 @@ func TestSiteTokensListCreateAndRevoke(t *testing.T) {
 	require.True(t, found)
 	assert.False(t, listed.RevokedAt.IsNull())
 
-	err = c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: acme, ID: tok.Resource.ID})
+	err = c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: acme, TokenId: tok.Resource.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "an already revoked token is a 404")
 }
 
@@ -121,11 +121,11 @@ func TestSiteTokensErrorBranches(t *testing.T) {
 	_, err = member.SiteTokensCreate(ctx, in, siteapi.SiteTokensCreateParams{WorkspaceId: acme})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	err = owner.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: foreign, ID: testhelper.EID[siteapi.EntityId](1)})
+	err = owner.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: foreign, TokenId: testhelper.EID[siteapi.EntityId](1)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = member.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: acme, ID: testhelper.EID[siteapi.EntityId](1)})
+	err = member.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: acme, TokenId: testhelper.EID[siteapi.EntityId](1)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	err = owner.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: acme, ID: idStr(99999)})
+	err = owner.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: acme, TokenId: idStr(99999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	live, err := env.Unscoped.ApiToken.Query().Where(apitoken.ID(fixtures.AnchorTokenID), apitoken.RevokedAtIsNil()).Exist(ctx)

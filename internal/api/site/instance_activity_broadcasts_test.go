@@ -65,7 +65,7 @@ func TestInstanceActivityRecordsBroadcastSendOnceForItsUser(t *testing.T) {
 	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 	id := testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)
 	revision := siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id)))
-	params := siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id}
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: id}
 
 	sent, err := sender.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: revision}, params)
 	require.NoError(t, err)
@@ -133,6 +133,6 @@ func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing
 func unschedule(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
 	// test writes: the withdrawal of the schedule is the operation under test: its start must record no Instance activity
-	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](id)})
+	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastId: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 }

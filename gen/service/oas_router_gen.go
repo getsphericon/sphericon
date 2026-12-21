@@ -301,7 +301,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 
-							// Param: "key"
+							// Param: "holdKey"
 							// Leaf parameter, slashes are prohibited
 							idx := strings.IndexByte(elem, '/')
 							if idx >= 0 {
@@ -678,7 +678,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 
-							// Param: "key"
+							// Param: "holdKey"
 							// Leaf parameter, slashes are prohibited
 							idx := strings.IndexByte(elem, '/')
 							if idx >= 0 {
@@ -695,7 +695,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "ServiceHolds_clear"
 									r.operationGroup = ""
-									r.pathPattern = "/workspaces/{workspaceId}/holds/{key}"
+									r.pathPattern = "/workspaces/{workspaceId}/holds/{holdKey}"
 									r.args = args
 									r.count = 2
 									return r, true
@@ -704,7 +704,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "ServiceHolds_set"
 									r.operationGroup = ""
-									r.pathPattern = "/workspaces/{workspaceId}/holds/{key}"
+									r.pathPattern = "/workspaces/{workspaceId}/holds/{holdKey}"
 									r.args = args
 									r.count = 2
 									return r, true

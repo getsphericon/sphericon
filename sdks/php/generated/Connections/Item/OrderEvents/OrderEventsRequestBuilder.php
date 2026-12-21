@@ -8,33 +8,21 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Connections\Item\OrderEvents\Item\WithEventItemRequestBuilder;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\StoreOrderEventHistory;
 
 /**
- * Builds and executes requests for operations under /connections/{id}/order-events
+ * Builds and executes requests for operations under /connections/{connectionId}/order-events
 */
 class OrderEventsRequestBuilder extends BaseRequestBuilder 
 {
-    /**
-     * Gets an item from the Sphericon/Generated.connections.item.orderEvents.item collection
-     * @param string $eventId The failed order delivery ID.
-     * @return WithEventItemRequestBuilder
-    */
-    public function byEventId(string $eventId): WithEventItemRequestBuilder {
-        $urlTplParams = $this->pathParameters;
-        $urlTplParams['eventId'] = $eventId;
-        return new WithEventItemRequestBuilder($urlTplParams, $this->requestAdapter);
-    }
-
     /**
      * Instantiates a new OrderEventsRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{id}/order-events{?before}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/order-events{?before}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

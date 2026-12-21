@@ -44,14 +44,6 @@ public class UpdateEmailBroadcastInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
-     * Gets the channel property value. The broadcast&apos;s Channel, which an update cannot change: another is refused with 400
-     * @return a {@link UpdateEmailBroadcastInputChannel}
-     */
-    @jakarta.annotation.Nullable
-    public UpdateEmailBroadcastInputChannel getChannel() {
-        return this.backingStore.get("channel");
-    }
-    /**
      * Gets the content property value. What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
      * @return a {@link EmailBroadcastContentInput}
      */
@@ -65,8 +57,7 @@ public class UpdateEmailBroadcastInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
-        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(UpdateEmailBroadcastInputChannel::forValue)); });
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("content", (n) -> { this.setContent(n.getObjectValue(EmailBroadcastContentInput::createFromDiscriminatorValue)); });
         deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
@@ -112,7 +103,6 @@ public class UpdateEmailBroadcastInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeEnumValue("channel", this.getChannel());
         writer.writeObjectValue("content", this.getContent());
         writer.writeObjectValue("integrationId", this.getIntegrationId());
         writer.writeStringValue("name", this.getName());
@@ -126,13 +116,6 @@ public class UpdateEmailBroadcastInput implements BackedModel, Parsable {
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
-    }
-    /**
-     * Sets the channel property value. The broadcast&apos;s Channel, which an update cannot change: another is refused with 400
-     * @param value Value to set for the channel property.
-     */
-    public void setChannel(@jakarta.annotation.Nullable final UpdateEmailBroadcastInputChannel value) {
-        this.backingStore.set("channel", value);
     }
     /**
      * Sets the content property value. What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.

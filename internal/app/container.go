@@ -155,7 +155,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/server"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
-	"github.com/getsphericon/sphericon/internal/usecase/confirmationemailsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
@@ -1427,9 +1426,6 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*customerimport.UseCase, error) {
 		return customerimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[providerexec.Executor](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*confirmationemailsaving.UseCase, error) {
-		return confirmationemailsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
-	}),
 	do.Lazy(func(i do.Injector) (*sendingdomaindeletion.UseCase, error) {
 		return sendingdomaindeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -1762,9 +1758,8 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		return nil, err
 	}
 	return &apisite.Deps{
-		OnsiteForms:             do.MustInvoke[*onsiteforms.Module](i),
-		FormSubmissions:         do.MustInvoke[*onsiteforms.Submissions](i),
-		ConfirmationEmailSaving: do.MustInvoke[*confirmationemailsaving.UseCase](i),
+		OnsiteForms:     do.MustInvoke[*onsiteforms.Module](i),
+		FormSubmissions: do.MustInvoke[*onsiteforms.Submissions](i),
 
 		Shared:          do.MustInvoke[apisurface.Shared](i),
 		Links:           do.MustInvoke[*users.Links](i),

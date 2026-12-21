@@ -12,13 +12,13 @@ namespace Sphericon;
 @@mcp(Auth.tokensList, #{ hidden: true });
 @@mcp(Auth.tokensGet, #{ hidden: true });
 @@mcp(Auth.tokensDelete, #{ hidden: true });
-@@mcp(Auth.tokensBootstrap, #{ hidden: true });
+@@mcp(Auth.initialTokensCreate, #{ hidden: true });
 
 // Regenerating an Integration's hook key breaks a working URL and needs a person (ADR 0037).
 @@mcp(Integrations.regenerateKey, #{ hidden: true });
 
 // An agent only narrows consent: it has no tool that lifts an opt-out (ADR 0270).
-@@mcp(Unsubscribes.lift, #{ hidden: true });
+@@mcp(UnsubscribeLifts.create, #{ hidden: true });
 
 // The link to a person's Preference page goes through the customer's server only (ADR 0278).
 @@mcp(PreferenceLinks.create, #{ hidden: true });
@@ -50,4 +50,3 @@ namespace Sphericon;
 @@mcp(SendingDomains.list, #{ name: "sending_domains_list" });
 @@mcp(Integrations.list, #{ name: "integrations_list" });
 @@mcp(SendingDomainRates.list, #{ name: "sending_domains_rates" });
-@@mcp(Connections.revokeOAuth, #{ name: "connections_revoke_oauth" });

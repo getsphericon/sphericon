@@ -7,10 +7,10 @@ import {
   handleSiteSmsBroadcastsCreate,
   handleSiteTelegramBroadcastsCreate,
 } from '../../generated/site/msw.gen.ts'
-import { Route as emailEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { Route as smsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
-import { Route as telegramEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
+import { Route as emailEditRoute } from '../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
+import { Route as smsEditRoute } from '../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
+import { Route as telegramEditRoute } from '../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { DEFAULT_FOOTER, emailIntegration, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'

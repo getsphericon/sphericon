@@ -18,15 +18,15 @@ func TestGenerateExternalIdempotentListsThePostsThatCreateOrAct(t *testing.T) {
 	out, err := idempotentTable(t, `
 	 "/contacts":{"post":{"operationId":"Contacts_create","x-effect":"create","parameters":[{"$ref":"#/components/parameters/IdempotencyKeyHeader"}]}},
 	 "/emails":{"post":{"operationId":"Emails_send","x-effect":"send","parameters":[{"name":"Idempotency-Key","in":"header"}]}},
-	 "/emails/lint":{"post":{"operationId":"EmailLint_lint","x-effect":"read"}},
-	 "/auth/tokens/bootstrap":{"post":{"operationId":"Auth_tokensBootstrap","x-effect":"create","security":[{}]}},
+	 "/email-lint-reports":{"post":{"operationId":"EmailLint_lint","x-effect":"read"}},
+	 "/initial-tokens":{"post":{"operationId":"Auth_initialTokensCreate","x-effect":"create","security":[{"BootstrapTokenAuth":[]}]}},
 	 "/contacts/{id}":{"get":{"operationId":"Contacts_get","x-effect":"read"}}`)
 	require.NoError(t, err)
 
 	require.Contains(t, out, "externalapi.ContactsCreateOperation")
 	require.Contains(t, out, "externalapi.EmailsSendOperation")
 	require.NotContains(t, out, "EmailLintLint", "a POST that only reads takes no key")
-	require.NotContains(t, out, "Bootstrap", "an operation with no token has no key to scope")
+	require.NotContains(t, out, "InitialTokens", "an operation with no API token has no key to scope")
 }
 
 func TestGenerateExternalIdempotentRefusesAnOperationThatDisagreesWithItsEffect(t *testing.T) {

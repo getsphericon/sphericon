@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteOptionalConsentsList,
-  handleSiteOptionalConsentsSet,
+  handleSiteOptionalConsentsWithdraw,
 } from '../../generated/site/msw.gen.ts'
 import { SiteOptionalConsentDecision } from '../../generated/site/types.gen.ts'
 import type { SiteOptionalConsent } from '../../generated/site/types.gen.ts'
@@ -27,7 +27,7 @@ test('shows each consent ticked only while given, and withdraws one at its versi
   const changes: { key: string; body: unknown }[] = []
   worker.use(
     handleSiteOptionalConsentsList(() => HttpResponse.json({ items: consents })),
-    handleSiteOptionalConsentsSet(async ({ request, params }) => {
+    handleSiteOptionalConsentsWithdraw(async ({ request, params }) => {
       changes.push({ key: params.key, body: await request.json() })
       const withdrawn = { ...NEWS, decision: SiteOptionalConsentDecision.WITHDRAWN }
       consents = [withdrawn, OFFERS]
@@ -45,5 +45,5 @@ test('shows each consent ticked only while given, and withdraws one at its versi
   await news.click()
 
   await expect.element(news).not.toBeChecked()
-  expect(changes).toEqual([{ key: 'news', body: { version: '2026-01', accepted: false } }])
+  expect(changes).toEqual([{ key: 'news', body: { version: '2026-01' } }])
 })

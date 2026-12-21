@@ -29,9 +29,9 @@
     }
   ],
   "paths": {
-    "/auth/activation/confirm": {
+    "/activation-confirmations": {
       "post": {
-        "operationId": "StaffActivation_confirm",
+        "operationId": "StaffActivation_confirmationCreate",
         "description": "Confirm a current authenticator code and start a Staff session.",
         "parameters": [],
         "responses": {
@@ -103,9 +103,9 @@
         "x-rate-limit": "login"
       }
     },
-    "/auth/activation/inspect": {
+    "/activation-lookups": {
       "post": {
-        "operationId": "StaffActivation_inspect",
+        "operationId": "StaffActivation_lookupCreate",
         "description": "Identify the fixed recipient of a valid invitation link.",
         "parameters": [],
         "responses": {
@@ -169,9 +169,9 @@
         "x-rate-limit": "login"
       }
     },
-    "/auth/activation/start": {
+    "/activations": {
       "post": {
-        "operationId": "StaffActivation_start",
+        "operationId": "StaffActivation_create",
         "description": "Choose a password and receive the authenticator key to confirm.",
         "parameters": [],
         "responses": {
@@ -227,271 +227,6 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/StaffActivationStartInput"
-              }
-            }
-          }
-        },
-        "security": [{}],
-        "x-rate-limit": "login"
-      }
-    },
-    "/auth/login": {
-      "post": {
-        "operationId": "StaffAuth_login",
-        "description": "Check the password. Answers a challenge (or, at first login, a TOTP enrolment)\nand never a session. Unknown email and wrong password answer the same 401.",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaffLoginResult"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["StaffMember Auth"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StaffLoginInput"
-              }
-            }
-          }
-        },
-        "security": [{}],
-        "x-rate-limit": "login"
-      }
-    },
-    "/auth/logout": {
-      "post": {
-        "operationId": "StaffAuth_logout",
-        "description": "End the session: bumps the Staff member's session epoch, so every session token of\nthe Staff member (a copied one too) stops verifying, and clears the session cookie.",
-        "parameters": [],
-        "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful. ",
-            "headers": {
-              "Set-Cookie": {
-                "required": true,
-                "description": "The expired session cookie",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["StaffMember Auth"],
-        "x-required-permissions": []
-      }
-    },
-    "/auth/reconfirm-totp": {
-      "post": {
-        "operationId": "StaffAuth_reconfirmTOTP",
-        "description": "Confirm the current session with a fresh TOTP code. A successful confirmation lasts five\nminutes and keeps the session's original expiry. Invalid and replayed codes are refused.",
-        "parameters": [],
-        "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful. ",
-            "headers": {
-              "Set-Cookie": {
-                "required": true,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["StaffMember Auth"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StaffReconfirmTOTPInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": [],
-        "x-rate-limit": "login"
-      }
-    },
-    "/auth/second-factor": {
-      "post": {
-        "operationId": "StaffAuth_secondFactor",
-        "description": "The second login step: verify the challenge and a TOTP code, then start the\nsession (the cookie is set here). At first login the code also confirms the\nenrolment. An expired, reused or forged challenge and a wrong code answer the\nsame 401.",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "headers": {
-              "Set-Cookie": {
-                "required": true,
-                "description": "The Staff member session cookie",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaffResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["StaffMember Auth"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StaffSecondFactorInput"
               }
             }
           }
@@ -1144,6 +879,59 @@
       }
     },
     "/instance/sign-up": {
+      "get": {
+        "operationId": "StaffInstance_getSignUp",
+        "description": "Whether sign-up is open for the whole Instance now (ADR 0237).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInstanceSignUp"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_settings.read"]
+      },
       "put": {
         "operationId": "StaffInstance_setSignUp",
         "description": "Open or close sign-up for the whole Instance (ADR 0237) as the signed-in Staff member.\nRecorded in the Instance audit log. Idempotent: setting the value it already has records\nnothing. Answers the switch as it now stands.",
@@ -1209,6 +997,59 @@
       }
     },
     "/instance/telemetry": {
+      "get": {
+        "operationId": "StaffInstance_getTelemetry",
+        "description": "The Telemetry report setting as it applies right now.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInstanceTelemetry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_settings.read"]
+      },
       "put": {
         "operationId": "StaffInstance_setTelemetry",
         "description": "Switch the Telemetry report on or off. Answers 409 while the environment decides.",
@@ -1494,13 +1335,13 @@
         "x-required-permissions": ["staff_invitations.create"]
       }
     },
-    "/invitations/{id}": {
+    "/invitations/{invitationId}": {
       "delete": {
         "operationId": "StaffInvitations_cancel",
         "description": "Invalidate an invitation and any activation in progress.",
         "parameters": [
           {
-            "name": "id",
+            "name": "invitationId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1551,13 +1392,13 @@
         "x-required-permissions": ["staff_invitations.cancel"]
       }
     },
-    "/invitations/{id}/reissue": {
+    "/invitations/{invitationId}/reissue": {
       "post": {
         "operationId": "StaffInvitations_reissue",
         "description": "Replace an unconsumed invitation's link, keeping the address and initial permissions.",
         "parameters": [
           {
-            "name": "id",
+            "name": "invitationId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1704,12 +1545,12 @@
         "x-required-permissions": ["jobs.read"]
       }
     },
-    "/job-queue/jobs/{id}": {
+    "/job-queue/jobs/{jobId}": {
       "get": {
         "operationId": "StaffJobs_get",
         "parameters": [
           {
-            "name": "id",
+            "name": "jobId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1770,7 +1611,7 @@
         "operationId": "StaffJobs_delete",
         "parameters": [
           {
-            "name": "id",
+            "name": "jobId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1821,12 +1662,12 @@
         "x-required-permissions": ["jobs.delete"]
       }
     },
-    "/job-queue/jobs/{id}/cancel": {
+    "/job-queue/jobs/{jobId}/cancel": {
       "post": {
         "operationId": "StaffJobs_cancel",
         "parameters": [
           {
-            "name": "id",
+            "name": "jobId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1877,12 +1718,12 @@
         "x-required-permissions": ["jobs.cancel"]
       }
     },
-    "/job-queue/jobs/{id}/retry": {
+    "/job-queue/jobs/{jobId}/retry": {
       "post": {
         "operationId": "StaffJobs_retry",
         "parameters": [
           {
-            "name": "id",
+            "name": "jobId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1987,12 +1828,12 @@
         "x-required-permissions": ["jobs.read"]
       }
     },
-    "/job-queue/queues/{name}/pause": {
-      "put": {
+    "/job-queue/queues/{queueName}/pause": {
+      "post": {
         "operationId": "StaffJobs_pauseQueue",
         "parameters": [
           {
-            "name": "name",
+            "name": "queueName",
             "in": "path",
             "required": true,
             "schema": {
@@ -2043,12 +1884,12 @@
         "x-required-permissions": ["queues.write"]
       }
     },
-    "/job-queue/queues/{name}/resume": {
-      "put": {
+    "/job-queue/queues/{queueName}/resume": {
+      "post": {
         "operationId": "StaffJobs_resumeQueue",
         "parameters": [
           {
-            "name": "name",
+            "name": "queueName",
             "in": "path",
             "required": true,
             "schema": {
@@ -2287,7 +2128,7 @@
       }
     },
     "/me/password": {
-      "post": {
+      "put": {
         "operationId": "StaffMe_changePassword",
         "description": "Change the current Staff member's password and end all their sessions.",
         "parameters": [],
@@ -2409,13 +2250,13 @@
         "x-required-permissions": ["staff_members.read"]
       }
     },
-    "/members/{id}/disable": {
+    "/members/{memberId}/disable": {
       "post": {
         "operationId": "StaffMembers_disable",
         "description": "Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.",
         "parameters": [
           {
-            "name": "id",
+            "name": "memberId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2466,13 +2307,13 @@
         "x-required-permissions": ["staff_members.disable"]
       }
     },
-    "/members/{id}/grants/{permission}": {
+    "/members/{memberId}/grants/{permission}": {
       "put": {
         "operationId": "StaffMembers_grant",
         "description": "Grant a permission the actor currently holds. Requires a recent TOTP confirmation.",
         "parameters": [
           {
-            "name": "id",
+            "name": "memberId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2535,7 +2376,7 @@
         "description": "Revoke a permission. Existing sessions lose it on their next request.",
         "parameters": [
           {
-            "name": "id",
+            "name": "memberId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2594,7 +2435,335 @@
         "x-required-permissions": ["staff_grants.revoke"]
       }
     },
-    "/signup-items": {
+    "/session": {
+      "post": {
+        "operationId": "StaffSession_create",
+        "description": "Check the password. Answers a challenge (or, at first login, a TOTP enrolment)\nand never a session. Unknown email and wrong password answer the same 401.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffLoginResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Auth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffLoginInput"
+              }
+            }
+          }
+        },
+        "security": [{}],
+        "x-rate-limit": "login"
+      },
+      "delete": {
+        "operationId": "StaffSession_delete",
+        "description": "End the session: bumps the Staff member's session epoch, so every session token of\nthe Staff member (a copied one too) stops verifying, and clears the session cookie.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful. ",
+            "headers": {
+              "Set-Cookie": {
+                "required": true,
+                "description": "The expired session cookie",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Auth"],
+        "x-required-permissions": []
+      }
+    },
+    "/session/second-factor": {
+      "post": {
+        "operationId": "StaffSession_secondFactorCreate",
+        "description": "The second login step: verify the challenge and a TOTP code, then start the\nsession (the cookie is set here). At first login the code also confirms the\nenrolment. An expired, reused or forged challenge and a wrong code answer the\nsame 401.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "headers": {
+              "Set-Cookie": {
+                "required": true,
+                "description": "The Staff member session cookie",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Auth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffSecondFactorInput"
+              }
+            }
+          }
+        },
+        "security": [{}],
+        "x-rate-limit": "login"
+      }
+    },
+    "/session/totp-confirmations": {
+      "post": {
+        "operationId": "StaffSession_totpConfirmationCreate",
+        "description": "Confirm the current session with a fresh TOTP code. A successful confirmation lasts five\nminutes and keeps the session's original expiry. Invalid and replayed codes are refused.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful. ",
+            "headers": {
+              "Set-Cookie": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Auth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffReconfirmTOTPInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": [],
+        "x-rate-limit": "login"
+      }
+    },
+    "/sign-up-item-order": {
+      "put": {
+        "operationId": "StaffSignupItemOrdering_replace",
+        "description": "Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that\nis not the id of every item that is not deleted, exactly once, is refused (400).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSignupItemList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Signup Items"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffSignupItemOrder"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["signup_items.write"]
+      }
+    },
+    "/sign-up-items": {
       "get": {
         "operationId": "StaffSignupItems_list",
         "description": "The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form",
@@ -2712,78 +2881,13 @@
         "x-required-permissions": ["signup_items.write"]
       }
     },
-    "/signup-items/order": {
-      "put": {
-        "operationId": "StaffSignupItems_reorder",
-        "description": "Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that\nis not the id of every item that is not deleted, exactly once, is refused (400).",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaffSignupItemList"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["StaffMember Signup Items"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StaffSignupItemOrder"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["signup_items.write"]
-      }
-    },
-    "/signup-items/{id}": {
+    "/sign-up-items/{signupItemId}": {
       "get": {
         "operationId": "StaffSignupItems_get",
         "description": "One Sign-up item, a deleted one too",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2845,7 +2949,7 @@
         "description": "Change a Sign-up item. A blank title and a mailings consent on an item that is not an\noptional consent are refused (400), a second mailings consent (409); a deleted item is not\nfound.",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2917,7 +3021,7 @@
         "description": "Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once,\nand is never restored; its published versions and Users' answers stay. Deleting a deleted item\nchanges nothing. The item that stands for consent to the operator's mailings is refused (400)\nuntil it is unmarked.",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2968,13 +3072,13 @@
         "x-required-permissions": ["signup_items.write"]
       }
     },
-    "/signup-items/{id}/draft": {
+    "/sign-up-items/{signupItemId}/draft": {
       "put": {
         "operationId": "StaffSignupItems_saveDraft",
         "description": "Save the draft of the item's Legal document. It is edited freely and changes nothing a\nvisitor sees until it is published. A deleted item is not found.",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3042,13 +3146,13 @@
         "x-required-permissions": ["signup_items.write"]
       }
     },
-    "/signup-items/{id}/versions": {
+    "/sign-up-items/{signupItemId}/versions": {
       "get": {
         "operationId": "StaffSignupItems_listVersions",
         "description": "Every published version of the item's Legal document with who published it and when, the\nlatest first",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3110,7 +3214,7 @@
         "description": "Publish the draft as a new version under a label: sign-up asks for it at once, Users who\nsigned up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item\nalready has (409); a deleted item is not found.",
         "parameters": [
           {
-            "name": "id",
+            "name": "signupItemId",
             "in": "path",
             "required": true,
             "schema": {

@@ -65,7 +65,7 @@ func TestContactUpdateRecordsFieldChanges(t *testing.T) {
 		t.Helper()
 		_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 			CustomFields: externalapi.NewOptNilJsonObject(fields),
-		}, externalapi.ContactsUpdateParams{ID: bob, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(bob)))})
+		}, externalapi.ContactsUpdateParams{ContactId: bob, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(bob)))})
 		require.NoError(t, err)
 	}
 
@@ -96,8 +96,8 @@ func TestContactProfileEventsShowSourceAndChangedFields(t *testing.T) {
 	update := func(in *externalapi.UpdateContactInput) {
 		t.Helper()
 		_, err := c.ContactsUpdate(ctx, in, externalapi.ContactsUpdateParams{
-			ID:      created.Response.ID,
-			IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, id)),
+			ContactId: created.Response.ID,
+			IfMatch:   testhelper.ETag(env.ContactRevision(ctx, t, id)),
 		})
 		require.NoError(t, err)
 	}
@@ -134,7 +134,7 @@ func TestContactProfileEventsShowSourceAndChangedFields(t *testing.T) {
 		{"action": systemevent.ContactFieldChanged, "channel": nil, "properties": map[string]any{"fieldKind": "core", "coreField": "firstName", "operation": "cleared"}},
 	}, history)
 
-	require.NoError(t, c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: created.Response.ID}))
+	require.NoError(t, c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: created.Response.ID}))
 	activity, err := owner.SiteEventsList(ctx, siteapi.SiteEventsListParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		Action:      siteapi.NewOptString(systemevent.ContactFieldChanged),

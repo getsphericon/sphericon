@@ -50,10 +50,10 @@ type signedUp struct {
 func signUp(t *testing.T, env *testhelper.TestEnv, email string) signedUp {
 	t.Helper()
 	// test writes: the sign-up and its verify link are the way a person joins the domain Workspace, the operation under test: every caller asserts where the person lands or which Workspaces they hold
-	ok, err := env.SiteAnonymous(t).SiteAuthVerifyEmail(t.Context(), &siteapi.SiteVerifyEmailInput{
+	ok, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), &siteapi.SiteVerifyEmailInput{
 		Token:    signUpLink(t, env, "New Colleague", email),
 		Password: siteapi.NewOptString(joinerPassword),
-	}, siteapi.SiteAuthVerifyEmailParams{})
+	}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 	require.NoError(t, err)
 	cookie, err := http.ParseSetCookie(ok.SetCookie)
 	require.NoError(t, err)
@@ -213,7 +213,7 @@ func TestARemovedJoinDomainAdmitsNobodyAndKeepsItsMembers(t *testing.T) {
 	early := signUp(t, env, "early@acme.com")
 
 	err := owner.SiteJoinDomainsRemove(t.Context(),
-		siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.JoinDomainVerifiedID)})
+		siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), JoinDomainId: testhelper.EID[siteapi.EntityId](fixtures.JoinDomainVerifiedID)})
 	require.NoError(t, err)
 	late := signUp(t, env, "late@acme.com")
 

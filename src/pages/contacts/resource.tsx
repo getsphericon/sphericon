@@ -103,7 +103,7 @@ export function ContactEditPage() {
 function ContactEdit() {
   const { t } = useTranslation()
   const { workspaceId, contactId } = contactsEditRoute.useParams()
-  const path = { workspaceId, id: contactId }
+  const path = { workspaceId, contactId }
   const { data } = useSuspenseQuery(siteContactsGetOptions({ path }))
   // The read Contact is the form's values as it is; it is typed as the values its fields edit.
   const contact: ContactValues = data

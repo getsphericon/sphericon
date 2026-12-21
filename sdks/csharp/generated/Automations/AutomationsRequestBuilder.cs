@@ -3,7 +3,6 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
-using Sphericon.Generated.Automations.DryRunHttpStep;
 using Sphericon.Generated.Automations.Item;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
@@ -19,21 +18,16 @@ namespace Sphericon.Generated.Automations
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class AutomationsRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>The dryRunHttpStep property</summary>
-        public global::Sphericon.Generated.Automations.DryRunHttpStep.DryRunHttpStepRequestBuilder DryRunHttpStep
-        {
-            get => new global::Sphericon.Generated.Automations.DryRunHttpStep.DryRunHttpStepRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>Gets an item from the Sphericon.Generated.automations.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Automations.Item.AutomationItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Automations.Item.AutomationItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Automations.Item.WithAutomationItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Automations.Item.WithAutomationItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("automation%2Did", position);
-                return new global::Sphericon.Generated.Automations.Item.AutomationItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("automationId", position);
+                return new global::Sphericon.Generated.Automations.Item.WithAutomationItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

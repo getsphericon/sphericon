@@ -152,7 +152,7 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
   })
   async function run({ eventProperties, ...values }: z.output<typeof previewSchema>) {
     await preview.mutateAsync({
-      path: { workspaceId, id: automation.id },
+      path: { workspaceId, automationId: automation.id },
       body: eventProperties === undefined ? values : { ...values, eventProperties },
     })
   }

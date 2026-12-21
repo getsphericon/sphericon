@@ -9,13 +9,13 @@ import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAuthSecondFactorMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAuthSessionSecondFactorCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteLoginSecondFactorInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
-import { Route as loginRoute } from '../../routes/login.tsx'
-import { Route as route } from '../../routes/login_/second-factor.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
+import { Route as route } from '../../routes/sign-in_/second-factor.tsx'
 
 export function SecondFactorPage() {
   const { t } = useTranslation()
@@ -52,7 +52,7 @@ export function SecondFactorPage() {
   // drops once the mutation is reset. Its challenge cannot tell the steps apart: a login within the
   // same second is handed the same string. A late success still signs in (the session is real).
   const secondStepMutation = useMutation({
-    ...siteAuthSecondFactorMutation(),
+    ...siteAuthSessionSecondFactorCreateMutation(),
     onSuccess: signedIn,
   })
   async function submitCode(code: string) {

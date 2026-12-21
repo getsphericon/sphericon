@@ -15,7 +15,7 @@ import (
 // Unsubscribe. It widens only by the evidence of consent the customer collected, recorded as a
 // Confirmation (ADR 0077), which never lifts an opt-out. Resubscribing and lifting a Suppression
 // are deliberately absent: a human (or the contact via link or START) does them. The one exception
-// is UnsubscribesLift: the customer's server lifts an email opt-out an API token recorded (ADR 0270).
+// is UnsubscribeLiftsCreate: the customer's server lifts an email opt-out an API token recorded (ADR 0270).
 
 func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.CreateSuppressionInput, _ externalapi.SuppressionsCreateParams) (*externalapi.SuppressionResourceHeaders, error) {
 	s := auth.TokenScoped(ctx)
@@ -39,7 +39,7 @@ func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.Supp
 
 // SuppressionsGet reads a Suppression that stands by its id.
 func (h *Handlers) SuppressionsGet(ctx context.Context, params externalapi.SuppressionsGetParams) (*externalapi.SuppressionResource, error) {
-	row, err := h.Suppressions.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	row, err := h.Suppressions.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SuppressionId))
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +83,7 @@ func (h *Handlers) UnsubscribesList(ctx context.Context, params externalapi.Unsu
 
 // UnsubscribesGet reads an Unsubscribe by its id.
 func (h *Handlers) UnsubscribesGet(ctx context.Context, params externalapi.UnsubscribesGetParams) (*externalapi.UnsubscribeResource, error) {
-	row, err := h.Unsubscribes.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	row, err := h.Unsubscribes.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.UnsubscribeId))
 	if err != nil {
 		return nil, err
 	}
@@ -111,7 +111,7 @@ func (h *Handlers) ConfirmationsList(ctx context.Context, params externalapi.Con
 
 // ConfirmationsGet reads a Confirmation by its id.
 func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.ConfirmationsGetParams) (*externalapi.ConfirmationResource, error) {
-	row, err := h.Confirmations.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	row, err := h.Confirmations.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConfirmationId))
 	if err != nil {
 		return nil, err
 	}
@@ -119,9 +119,9 @@ func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.Conf
 	return &res, nil
 }
 
-// DestinationsLookup answers the state of a Destination by its address, which travels in the body:
+// DestinationLookupsCreate answers the state of a Destination by its address, which travels in the body:
 // the rows Send eligibility reads for it, whether or not a Contact holds it. It only reads.
-func (h *Handlers) DestinationsLookup(ctx context.Context, req *externalapi.LookupDestinationInput) (*externalapi.DestinationState, error) {
+func (h *Handlers) DestinationLookupsCreate(ctx context.Context, req *externalapi.LookupDestinationInput) (*externalapi.DestinationState, error) {
 	read, err := h.Destinations.ReadDestination(ctx, auth.TokenScoped(ctx), inputs.ConsentChannel(req.Channel.Value), req.Destination)
 	if err != nil {
 		return nil, err
@@ -130,8 +130,8 @@ func (h *Handlers) DestinationsLookup(ctx context.Context, req *externalapi.Look
 	return &res, nil
 }
 
-// UnsubscribesLift lifts the email opt-out an API token recorded (ADR 0270). It is no MCP tool.
-func (h *Handlers) UnsubscribesLift(ctx context.Context, req *externalapi.CreateUnsubscribeInput, _ externalapi.UnsubscribesLiftParams) (*externalapi.LiftUnsubscribeResult, error) {
+// UnsubscribeLiftsCreate lifts the email opt-out an API token recorded (ADR 0270). It is no MCP tool.
+func (h *Handlers) UnsubscribeLiftsCreate(ctx context.Context, req *externalapi.CreateUnsubscribeInput, _ externalapi.UnsubscribeLiftsCreateParams) (*externalapi.LiftUnsubscribeResult, error) {
 	in, err := inputs.OptOut(req)
 	if err != nil {
 		return nil, err

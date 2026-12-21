@@ -44,7 +44,7 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 
 			// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
 			res, err := testhelper.TestSendEmailBroadcast(t.Context(), c, &externalapi.TestSendEmailBroadcastInput{Email: externalapi.EmailAddress(tc.to)},
-				externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
+				externalapi.EmailBroadcastsTestSendParams{BroadcastId: draftBroadcast})
 
 			require.NoError(t, err)
 			assert.Equal(t, externalapi.TestSendSenderIntegration, res.Sender)
@@ -63,7 +63,7 @@ func TestExternalAgentConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *tes
 
 	// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
 	_, err := testhelper.TestSendEmailBroadcast(t.Context(), c, &externalapi.TestSendEmailBroadcastInput{Email: outsiderAddress},
-		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
+		externalapi.EmailBroadcastsTestSendParams{BroadcastId: draftBroadcast})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "only to your own email address")
@@ -80,7 +80,7 @@ func TestExternalAgentConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T
 
 	// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
 	err := testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
-		externalapi.BroadcastsTestSendParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSmsDraftID)})
+		externalapi.SmsBroadcastsTestSendParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSmsDraftID)})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "not to a phone")

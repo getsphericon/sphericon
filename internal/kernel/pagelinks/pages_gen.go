@@ -54,24 +54,24 @@ func ConsoleJobs() applink.Link {
 	return applink.NewEndpoint("/console/jobs").Link()
 }
 
-// ConsoleLogin is the link of the app's page /console/login.
-func ConsoleLogin() applink.Link {
-	return applink.NewEndpoint("/console/login").Link()
-}
-
 // ConsoleMembers is the link of the app's page /console/members.
 func ConsoleMembers() applink.Link {
 	return applink.NewEndpoint("/console/members").Link()
 }
 
-// ConsoleSignupItems is the link of the app's page /console/signup-items.
-func ConsoleSignupItems() applink.Link {
-	return applink.NewEndpoint("/console/signup-items").Link()
+// ConsoleSignIn is the link of the app's page /console/sign-in.
+func ConsoleSignIn() applink.Link {
+	return applink.NewEndpoint("/console/sign-in").Link()
 }
 
-// ConsoleSignupItemsItemId is the link of the app's page /console/signup-items/$itemId.
-func ConsoleSignupItemsItemId(itemId string) applink.Link {
-	return applink.NewEndpoint("/console/signup-items/{itemId}").Link(itemId)
+// ConsoleSignUpItems is the link of the app's page /console/sign-up-items.
+func ConsoleSignUpItems() applink.Link {
+	return applink.NewEndpoint("/console/sign-up-items").Link()
+}
+
+// ConsoleSignUpItemsItemId is the link of the app's page /console/sign-up-items/$itemId.
+func ConsoleSignUpItemsItemId(itemId string) applink.Link {
+	return applink.NewEndpoint("/console/sign-up-items/{itemId}").Link(itemId)
 }
 
 // ConsoleWorkspaces is the link of the app's page /console/workspaces.
@@ -119,16 +119,6 @@ func LegalKey(key string) applink.Link {
 	return applink.NewEndpoint("/legal/{key}").Link(key)
 }
 
-// Login is the link of the app's page /login.
-func Login() applink.Link {
-	return applink.NewEndpoint("/login").Link()
-}
-
-// LoginSecondFactor is the link of the app's page /login/second-factor.
-func LoginSecondFactor() applink.Link {
-	return applink.NewEndpoint("/login/second-factor").Link()
-}
-
 // OauthConsent is the link of the app's page /oauth/consent.
 func OauthConsent() applink.Link {
 	return applink.NewEndpoint("/oauth/consent").Link()
@@ -149,6 +139,21 @@ func ResetPassword() applink.Link {
 	return applink.NewEndpoint("/reset-password").Link()
 }
 
+// SignIn is the link of the app's page /sign-in.
+func SignIn() applink.Link {
+	return applink.NewEndpoint("/sign-in").Link()
+}
+
+// SignInNotMe is the link of the app's page /sign-in-not-me.
+func SignInNotMe() applink.Link {
+	return applink.NewEndpoint("/sign-in-not-me").Link()
+}
+
+// SignInSecondFactor is the link of the app's page /sign-in/second-factor.
+func SignInSecondFactor() applink.Link {
+	return applink.NewEndpoint("/sign-in/second-factor").Link()
+}
+
 // SignUp is the link of the app's page /sign-up.
 func SignUp() applink.Link {
 	return applink.NewEndpoint("/sign-up").Link()
@@ -159,19 +164,14 @@ func SignUpCheckEmail() applink.Link {
 	return applink.NewEndpoint("/sign-up/check-email").Link()
 }
 
-// SigninNotMe is the link of the app's page /signin-not-me.
-func SigninNotMe() applink.Link {
-	return applink.NewEndpoint("/signin-not-me").Link()
+// SignUpPending is the link of the app's page /sign-up/pending.
+func SignUpPending() applink.Link {
+	return applink.NewEndpoint("/sign-up/pending").Link()
 }
 
-// SigninPending is the link of the app's page /signin-pending.
-func SigninPending() applink.Link {
-	return applink.NewEndpoint("/signin-pending").Link()
-}
-
-// SignupSurvey is the link of the app's page /signup-survey.
-func SignupSurvey() applink.Link {
-	return applink.NewEndpoint("/signup-survey").Link()
+// SignUpSurvey is the link of the app's page /sign-up/survey.
+func SignUpSurvey() applink.Link {
+	return applink.NewEndpoint("/sign-up/survey").Link()
 }
 
 // UndoEmailChange is the link of the app's page /undo-email-change.
@@ -294,36 +294,6 @@ func WorkspacesWorkspaceIdBroadcasts(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.
-func WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/edit").Link(workspaceId, broadcastId)
-}
-
-// WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/broadcasts/email/$broadcastId/report.
-func WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/report").Link(workspaceId, broadcastId)
-}
-
-// WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.
-func WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/edit").Link(workspaceId, broadcastId)
-}
-
-// WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.
-func WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/report").Link(workspaceId, broadcastId)
-}
-
-// WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.
-func WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}/edit").Link(workspaceId, broadcastId)
-}
-
-// WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report.
-func WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}/report").Link(workspaceId, broadcastId)
-}
-
 // WorkspacesWorkspaceIdCapturedMessages is the link of the app's page /workspaces/$workspaceId/captured-messages.
 func WorkspacesWorkspaceIdCapturedMessages(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/captured-messages").Link(workspaceId)
@@ -359,19 +329,29 @@ func WorkspacesWorkspaceIdContactsContactIdEvents(workspaceId, contactId string)
 	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/{contactId}/events").Link(workspaceId, contactId)
 }
 
-// WorkspacesWorkspaceIdContactsImport is the link of the app's page /workspaces/$workspaceId/contacts/import.
-func WorkspacesWorkspaceIdContactsImport(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/import").Link(workspaceId)
-}
-
 // WorkspacesWorkspaceIdContactsImportsImportId is the link of the app's page /workspaces/$workspaceId/contacts/imports/$importId.
 func WorkspacesWorkspaceIdContactsImportsImportId(workspaceId, importId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/imports/{importId}").Link(workspaceId, importId)
 }
 
+// WorkspacesWorkspaceIdContactsImportsNew is the link of the app's page /workspaces/$workspaceId/contacts/imports/new.
+func WorkspacesWorkspaceIdContactsImportsNew(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/imports/new").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdCustomFields is the link of the app's page /workspaces/$workspaceId/custom-fields.
 func WorkspacesWorkspaceIdCustomFields(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/custom-fields").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.
+func WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/email-broadcasts/{broadcastId}/edit").Link(workspaceId, broadcastId)
+}
+
+// WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/email-broadcasts/$broadcastId/report.
+func WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/email-broadcasts/{broadcastId}/report").Link(workspaceId, broadcastId)
 }
 
 // WorkspacesWorkspaceIdLiveEvents is the link of the app's page /workspaces/$workspaceId/live-events.
@@ -464,11 +444,6 @@ func WorkspacesWorkspaceIdSettingsDataSourcesBackend(workspaceId string) applink
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/backend").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.
-func WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderId(workspaceId, providerId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/connect-store/{providerId}").Link(workspaceId, providerId)
-}
-
 // WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/guides/$providerId.
 func WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderId(workspaceId, providerId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/guides/{providerId}").Link(workspaceId, providerId)
@@ -489,9 +464,14 @@ func WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatform(workspaceId, plat
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/platforms/{platform}").Link(workspaceId, platform)
 }
 
-// WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/platforms/$platform/$inputId.
-func WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputId(workspaceId, platform, inputId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/platforms/{platform}/{inputId}").Link(workspaceId, platform, inputId)
+// WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsInputId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/platforms/$platform/inputs/$inputId.
+func WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsInputId(workspaceId, platform, inputId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/platforms/{platform}/inputs/{inputId}").Link(workspaceId, platform, inputId)
+}
+
+// WorkspacesWorkspaceIdSettingsDataSourcesStoresNew is the link of the app's page /workspaces/$workspaceId/settings/data-sources/stores/new.
+func WorkspacesWorkspaceIdSettingsDataSourcesStoresNew(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/stores/new").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsDataSourcesWebsite is the link of the app's page /workspaces/$workspaceId/settings/data-sources/website.
@@ -559,6 +539,16 @@ func WorkspacesWorkspaceIdSettingsWebhooksWebhookId(workspaceId, webhookId strin
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/webhooks/{webhookId}").Link(workspaceId, webhookId)
 }
 
+// WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.
+func WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/edit").Link(workspaceId, broadcastId)
+}
+
+// WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.
+func WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/report").Link(workspaceId, broadcastId)
+}
+
 // WorkspacesWorkspaceIdSuppressions is the link of the app's page /workspaces/$workspaceId/suppressions.
 func WorkspacesWorkspaceIdSuppressions(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/suppressions").Link(workspaceId)
@@ -567,6 +557,16 @@ func WorkspacesWorkspaceIdSuppressions(workspaceId string) applink.Link {
 // WorkspacesWorkspaceIdTags is the link of the app's page /workspaces/$workspaceId/tags.
 func WorkspacesWorkspaceIdTags(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/tags").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.
+func WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}/edit").Link(workspaceId, broadcastId)
+}
+
+// WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.
+func WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}/report").Link(workspaceId, broadcastId)
 }
 
 // WorkspacesWorkspaceIdTemplates is the link of the app's page /workspaces/$workspaceId/templates.

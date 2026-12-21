@@ -38,7 +38,7 @@ test('deleting a tag asks for confirmation, deletes it and refreshes the list', 
       return HttpResponse.json(page(listed, 2))
     }),
     handleSiteTagsDelete(({ params }) => {
-      deleted.push(params.id)
+      deleted.push(params.tagId)
       listed = [TRIAL]
       return new HttpResponse(null, { status: 204 })
     }),

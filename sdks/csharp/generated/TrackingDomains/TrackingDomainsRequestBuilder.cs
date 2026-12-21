@@ -20,14 +20,14 @@ namespace Sphericon.Generated.TrackingDomains
     {
         /// <summary>Gets an item from the Sphericon.Generated.trackingDomains.item collection</summary>
         /// <param name="position">The id of the Tracking domain</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.TrackingDomains.Item.TrackingDomainsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.TrackingDomains.Item.TrackingDomainsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.TrackingDomains.Item.WithTrackingDomainItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.TrackingDomains.Item.WithTrackingDomainItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.TrackingDomains.Item.TrackingDomainsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("trackingDomainId", position);
+                return new global::Sphericon.Generated.TrackingDomains.Item.WithTrackingDomainItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

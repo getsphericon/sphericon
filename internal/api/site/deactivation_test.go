@@ -15,7 +15,7 @@ import (
 )
 
 func deactivateParams(workspace, membership int64) siteapi.SiteMembershipsDeactivateParams {
-	return siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace), ID: idStr(membership)}
+	return siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace), MembershipId: idStr(membership)}
 }
 
 // Deactivating a member (ADR 0318) keeps their Membership, lists it after the active ones and takes
@@ -48,7 +48,7 @@ func TestDeactivatingAMemberTakesTheirAccessAndReactivationReturnsIt(t *testing.
 
 	// A Deactivated member's Role cannot be changed.
 	_, err = owner.SiteMembershipsUpdate(t.Context(), &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, ID: idStr(fixtures.AcmeMemberMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, MembershipId: idStr(fixtures.AcmeMemberMembershipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	reactivated, err := owner.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams(deactivateParams(fixtures.AcmeID, fixtures.AcmeMemberMembershipID)))
@@ -122,7 +122,7 @@ func TestUserDeletionDeletesADeactivatedMembership(t *testing.T) {
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 
 	// test writes: the user deletion is the operation under test
-	_, err := env.SiteActor(t, fixtures.InitechLapsedLouEmail).SiteUserDeleteUser(t.Context(), &siteapi.SiteDeleteUserInput{
+	err := deleteUser(t, env, env.SiteActor(t, fixtures.InitechLapsedLouEmail), &deleteUserInput{
 		Email: fixtures.InitechLapsedLouEmail, CurrentPassword: siteapi.NewOptString(fixtures.InitechLapsedLouPassword),
 	})
 	require.NoError(t, err)

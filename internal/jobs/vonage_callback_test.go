@@ -82,7 +82,7 @@ func TestVonageDeliveryCallback(t *testing.T) {
 				in.IntegrationId = siteapi.NewNilEntityId(route.ID)
 			})
 			// test writes: select the route whose provider message will receive the signed callback
-			_, err = actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](id)})
+			_, err = actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: workspace, BroadcastId: testhelper.EID[siteapi.EntityId](id)})
 			require.NoError(t, err)
 			// test writes: send the fixture Broadcast so the delivery callback can match its message
 			err = env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)

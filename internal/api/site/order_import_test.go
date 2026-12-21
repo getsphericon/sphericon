@@ -103,16 +103,16 @@ func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi
 	t.Helper()
 	ctx := t.Context()
 	// test writes: start the OAuth authorization whose completed Connection owns the import.
-	start, err := owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+	start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
 		ProviderId: provider, Name: shop, Account: shop, ConnectionId: id,
-	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	redirect, err := url.Parse(start.AuthorizationUrl)
 	require.NoError(t, err)
 	// test writes: a store authorizes its historical order import.
-	account, err := owner.SiteConnectionsCompleteOAuth(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
+	account, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 		CallbackQuery: shopifyCallback(t, shop, redirect.Query().Get("state")),
-	}, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	return account
 }
@@ -139,18 +139,18 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			// test writes: import checkpoints span interruption and reauthorization, and order IDs span stores.
 			account := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.OptEntityId{})
 			// test writes: the live subscription shares this store with the historical import.
-			active, err := owner.SiteConnectionsSetOrderSubscription(ctx, &siteapi.SetOrderSubscriptionInput{Active: true},
-				siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: workspace, ID: account.ID})
+			active, err := owner.SiteConnectionsPutOrderSubscription(ctx,
+				siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceId: workspace, ConnectionId: account.ID})
 			require.NoError(t, err)
-			require.Equal(t, siteapi.OrderSubscriptionStateActive, active.OrderSubscriptionState)
+			require.Equal(t, siteapi.OrderSubscriptionStateActive, active.State)
 			callback, err := url.Parse(fixture.target)
 			require.NoError(t, err)
 			require.NotEmpty(t, callback.Path)
-			run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: account.ID}
-			read := siteapi.SiteConnectionsGetOrderImportParams{WorkspaceId: workspace, ID: account.ID}
+			run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ConnectionId: account.ID}
+			read := siteapi.SiteConnectionsGetOrderImportParams{WorkspaceId: workspace, ConnectionId: account.ID}
 			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 			_, err = other.SiteConnectionsGetOrderImport(ctx, siteapi.SiteConnectionsGetOrderImportParams{
-				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: account.ID,
+				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ConnectionId: account.ID,
 			})
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			initial, err := owner.SiteConnectionsGetOrderImport(ctx, read)
@@ -186,7 +186,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Complete: true, Processed: 2}, completed)
 			second := connectShopifyImport(t, owner, workspace, provider, "another-store.myshopify.com", siteapi.OptEntityId{})
-			_, err = owner.SiteConnectionsRunOrderImport(ctx, siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: second.ID})
+			_, err = owner.SiteConnectionsRunOrderImport(ctx, siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ConnectionId: second.ID})
 			require.NoError(t, err)
 			storeSummary := summary()
 			assert.EqualValues(t, 2, storeSummary.ConnectionCount)

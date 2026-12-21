@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\BroadcastSummary;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/cancel
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/cancel
 */
 class CancelRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class CancelRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/broadcasts/{id}/cancel');
+        parent::__construct($requestAdapter, [], '{+baseurl}/broadcasts/{broadcastId}/cancel');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

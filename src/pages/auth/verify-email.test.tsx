@@ -2,8 +2,8 @@ import { HttpResponse } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
 
-import { handleSiteAuthVerifyEmail } from '../../generated/site/msw.gen.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { handleSiteAuthEmailVerificationsCreate } from '../../generated/site/msw.gen.ts'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { inTurn } from '../../test/answers.ts'
@@ -29,7 +29,9 @@ async function fillAndSubmit(screen: Screen, confirm: string) {
 
 test('sends the token alone, once under StrictMode too, and opens the workspace the answer names', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthVerifyEmail(recording(bodies, { landingWorkspaceId: LANDING })))
+  worker.use(
+    handleSiteAuthEmailVerificationsCreate(recording(bodies, { landingWorkspaceId: LANDING })),
+  )
   const { screen, router } = await renderWithRouter(
     <StrictMode>
       <VerifyEmailPage />
@@ -53,7 +55,7 @@ test('asks for a password when the link is not in the Sign-up browser and resend
     () => HttpResponse.json({ landingWorkspaceId: LANDING }),
   )
   worker.use(
-    handleSiteAuthVerifyEmail(async ({ request }) => {
+    handleSiteAuthEmailVerificationsCreate(async ({ request }) => {
       bodies.push(await request.json())
       return answers()
     }),
@@ -74,7 +76,7 @@ test('asks for a password when the link is not in the Sign-up browser and resend
 test('does not send a password when the confirmation differs', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthVerifyEmail(async ({ request }) => {
+    handleSiteAuthEmailVerificationsCreate(async ({ request }) => {
       bodies.push(await request.json())
       return problem(428, { detail: 'set a password' })
     }),
@@ -90,7 +92,7 @@ test('does not send a password when the confirmation differs', async () => {
 
 test('shows the invalid-link message with a sign-in link when the link is rejected', async () => {
   worker.use(
-    handleSiteAuthVerifyEmail(() =>
+    handleSiteAuthEmailVerificationsCreate(() =>
       problem(400, { code: 'invalid_reference', detail: 'invalid or expired verification link' }),
     ),
   )
@@ -107,7 +109,7 @@ test('shows the invalid-link message with a sign-in link when the link is reject
 
 test('says the link expired, and offers a way to ask for a new one, when the link is gone', async () => {
   worker.use(
-    handleSiteAuthVerifyEmail(() =>
+    handleSiteAuthEmailVerificationsCreate(() =>
       problem(410, { code: 'gone', detail: 'this verification link has expired' }),
     ),
   )
@@ -143,7 +145,7 @@ test('offers a retry that sends the token again after a server failure', async (
     () => HttpResponse.json({ landingWorkspaceId: LANDING }),
   )
   worker.use(
-    handleSiteAuthVerifyEmail(async ({ request }) => {
+    handleSiteAuthEmailVerificationsCreate(async ({ request }) => {
       bodies.push(await request.json())
       return answers()
     }),
@@ -160,7 +162,7 @@ test('offers a retry that sends the token again after a server failure', async (
 
 test('keeps the password and shows blank and refused password errors under it', async () => {
   worker.use(
-    handleSiteAuthVerifyEmail(
+    handleSiteAuthEmailVerificationsCreate(
       inTurn<Response>(
         () => problem(428, { detail: 'set a password' }),
         () => problem(400, { errors: { password: 'Password refused' } }),

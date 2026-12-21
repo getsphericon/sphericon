@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /topics/{id}/unarchive
+ * Builds and executes requests for operations under /topics/{topicId}/unarchive
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class UnarchiveRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class UnarchiveRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public UnarchiveRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/topics/{id}/unarchive", pathParameters);
+        super(requestAdapter, "{+baseurl}/topics/{topicId}/unarchive", pathParameters);
     }
     /**
      * Instantiates a new {@link UnarchiveRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class UnarchiveRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public UnarchiveRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/topics/{id}/unarchive", rawUrl);
+        super(requestAdapter, "{+baseurl}/topics/{topicId}/unarchive", rawUrl);
     }
     /**
      * Restore an archived resource

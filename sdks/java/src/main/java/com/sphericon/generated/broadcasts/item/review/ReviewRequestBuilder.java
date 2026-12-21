@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /broadcasts/{id}/review
+ * Builds and executes requests for operations under /broadcasts/{broadcastId}/review
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ReviewRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class ReviewRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReviewRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/review", pathParameters);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/review", pathParameters);
     }
     /**
      * Instantiates a new {@link ReviewRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class ReviewRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReviewRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts/{id}/review", rawUrl);
+        super(requestAdapter, "{+baseurl}/broadcasts/{broadcastId}/review", rawUrl);
     }
     /**
      * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Schedule and Send keep all their own checks. Not send-class: over MCP no mcp:send.

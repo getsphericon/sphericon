@@ -9,10 +9,10 @@ import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAuthResetPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAuthPasswordUpdateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { getApiErrorMessage } from '../../utils/apiErrors.ts'
 import { passwordSchema } from './passwordSchema.ts'
 
@@ -32,7 +32,7 @@ export function ResetPasswordPage() {
   })
 
   const mutation = useMutation({
-    ...siteAuthResetPasswordMutation(),
+    ...siteAuthPasswordUpdateMutation(),
     onSuccess: () => {
       notify({
         outcome: 'success',

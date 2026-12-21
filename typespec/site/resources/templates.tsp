@@ -58,7 +58,7 @@ model SiteUpdateTemplateInput {
 @parentResource(SiteWorkspaceResource)
 model SiteEmailTemplateResource {
   /** Unique identifier */
-  @key
+  @key("templateId")
   id: EntityId;
 
   /** Template name */

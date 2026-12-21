@@ -145,7 +145,7 @@ func replaceJcSmsKey(t *testing.T, env *testhelper.TestEnv, account testhelper.T
 		Name:          fixtures.ConnectionJcSmsTwilioKeyName,
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKeySid": key.SID, "apiKeySecret": key.Secret}),
 	}, siteapi.SiteConnectionsUpdateParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JcSmsID), ID: testhelper.EID[siteapi.EntityId](fixtures.ConnectionJcSmsTwilioKeyID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JcSmsID), ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionJcSmsTwilioKeyID),
 	})
 	require.NoError(t, err)
 }
@@ -159,7 +159,7 @@ func saveJcSmsKeySender(t *testing.T, env *testhelper.TestEnv) {
 			smsSender("twilio", testhelper.EID[siteapi.EntityId](fixtures.ConnectionJcSmsTwilioKeyID), siteapi.SiteSenderValues{"from": testhelper.JcSmsKeyNumber, "senderKind": "number"}),
 		)},
 	}, siteapi.SiteIntegrationsSaveCredentialsParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JcSmsID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationJcSmsKeyID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JcSmsID), IntegrationId: testhelper.EID[siteapi.EntityId](fixtures.IntegrationJcSmsKeyID),
 	})
 	require.NoError(t, err)
 }

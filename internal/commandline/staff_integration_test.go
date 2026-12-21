@@ -39,12 +39,12 @@ func TestStaffCreateBootstrapsTheFirstStaffMember(t *testing.T) {
 	env := &testhelper.TestEnv{Server: a.Server.Handler()}
 	anonymous := env.StaffAnonymous(t)
 	// test writes: the first sign-in of the bootstrapped Staff member is what the test checks the bootstrap by
-	challenge, err := anonymous.StaffAuthLogin(t.Context(), &staffapi.StaffLoginInput{Email: "ops@example.test", Password: password})
+	challenge, err := anonymous.StaffSessionCreate(t.Context(), &staffapi.StaffLoginInput{Email: "ops@example.test", Password: password})
 	require.NoError(t, err)
 	require.True(t, challenge.Enrolment.Set)
 	code := staffCode(t, challenge.Enrolment.Value.Secret, time.Now())
 	// test writes: the second factor of the bootstrapped member's first sign-in is what the test checks the bootstrap by
-	signedIn, err := anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
+	signedIn, err := anonymous.StaffSessionSecondFactorCreate(t.Context(), &staffapi.StaffSecondFactorInput{
 		Challenge: challenge.Challenge, Code: code,
 	})
 	require.NoError(t, err)
@@ -92,7 +92,7 @@ func signedInWithPending(t *testing.T) staffSession {
 	anonymous := env.StaffAnonymous(t)
 	login := &staffapi.StaffLoginInput{Email: email, Password: password}
 	// test writes: the login mints the pending challenge the recovery command must end; only a login signs a challenge, no fixture row holds one
-	pending, err := anonymous.StaffAuthLogin(t.Context(), login)
+	pending, err := anonymous.StaffSessionCreate(t.Context(), login)
 	require.NoError(t, err)
 	clock.Advance(30 * time.Second)
 	return staffSession{
@@ -130,12 +130,12 @@ func TestStaffPasswordRecoveryPreservesAccessAndEndsEarlierSessionsAndChallenges
 	_, err = s.member.StaffMeGet(t.Context())
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
 	// test writes: the second factor of the challenge issued before the recovery is refused after it
-	_, err = s.anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
+	_, err = s.anonymous.StaffSessionSecondFactorCreate(t.Context(), &staffapi.StaffSecondFactorInput{
 		Challenge: s.pending.Challenge, Code: s.code,
 	})
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
 	// test writes: the login after the recovery is refused with the old password
-	_, err = s.anonymous.StaffAuthLogin(t.Context(), s.login)
+	_, err = s.anonymous.StaffSessionCreate(t.Context(), s.login)
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
 
 	// test writes: the sign-in with the recovered password is what the test checks the preserved access by
@@ -153,20 +153,20 @@ func TestStaffTOTPRecoveryRequiresNewEnrolmentAndEndsEarlierSessionsAndChallenge
 	_, err = s.member.StaffMeGet(t.Context())
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
 	// test writes: the second factor of the challenge issued before the recovery is refused after it
-	_, err = s.anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
+	_, err = s.anonymous.StaffSessionSecondFactorCreate(t.Context(), &staffapi.StaffSecondFactorInput{
 		Challenge: s.pending.Challenge, Code: s.code,
 	})
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
 
 	// test writes: the login after the TOTP recovery starts the new enrolment the test checks
-	challenge, err := s.anonymous.StaffAuthLogin(t.Context(), s.login)
+	challenge, err := s.anonymous.StaffSessionCreate(t.Context(), s.login)
 	require.NoError(t, err)
 	require.Equal(t, staffapi.StaffLoginOutcomeEnrolment, challenge.Outcome)
 	require.True(t, challenge.Enrolment.Set)
 	newSecret := challenge.Enrolment.Value.Secret
 	require.NotEqual(t, fixtures.StaffEnrolledTotpSecret, newSecret)
 	// test writes: the second factor confirms the new enrolment the test checks
-	confirmed, err := s.anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
+	confirmed, err := s.anonymous.StaffSessionSecondFactorCreate(t.Context(), &staffapi.StaffSecondFactorInput{
 		Challenge: challenge.Challenge, Code: staffCode(t, newSecret, s.clock.Now()),
 	})
 	require.NoError(t, err)

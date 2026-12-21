@@ -35,141 +35,174 @@ namespace Connections {
 
   /** Read a Connection's metadata. */
   @get
-  @route("/connections/{id}")
+  @route("/connections/{connectionId}")
   @requiresScopes(#[ApiTokenScope.integrationsRead])
   op get(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
   ): RateLimited<ConnectionResource> | ApiProblem;
 
   /** Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. */
-  @put
-  @route("/connections/{id}")
+  @patch
+  @route("/connections/{connectionId}")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.change)
   op update(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
 
-    @body body: UpdateConnectionInput,
+    ...MergePatchBody<UpdateConnectionInput>,
   ): RateLimited<ConnectionResource> | ApiProblem;
 
-  /** Pause or resume all attached uses. */
+  /** Suspend every attached use of the Connection. Pausing a paused Connection changes nothing. */
   @post
-  @route("/connections/{id}/set-pause")
+  @route("/connections/{connectionId}/pause")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.change)
-  op setPause(
+  op pause(
     ...IdempotencyKeyHeader,
 
     /** The Connection ID. */
-    @path id: EntityId,
-
-    @body body: SetConnectionPauseInput,
+    @path connectionId: EntityId,
   ): RateLimited<ConnectionResource> | ApiProblem;
 
-  /** Register or release this Connection's live paid order subscription. */
+  /** Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. */
   @post
-  @route("/connections/{id}/set-order-subscription")
+  @route("/connections/{connectionId}/resume")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.change)
-  op setOrderSubscription(
+  op resume(
     ...IdempotencyKeyHeader,
 
     /** The Connection ID. */
-    @path id: EntityId,
-
-    @body body: SetOrderSubscriptionInput,
+    @path connectionId: EntityId,
   ): RateLimited<ConnectionResource> | ApiProblem;
+
+  /** Read where this Connection's paid order subscription stands. */
+  @get
+  @route("/connections/{connectionId}/order-subscription")
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  op getOrderSubscription(
+    /** The Connection ID. */
+    @path connectionId: EntityId,
+  ): RateLimited<OrderSubscription> | ApiProblem;
+
+  /** Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing. */
+  @put
+  @route("/connections/{connectionId}/order-subscription")
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  @effect(Effect.change)
+  op putOrderSubscription(
+    /** The Connection ID. */
+    @path connectionId: EntityId,
+  ): RateLimited<OrderSubscription> | ApiProblem;
+
+  /** Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing. */
+  @delete
+  @route("/connections/{connectionId}/order-subscription")
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  @effect(Effect.remove)
+  op deleteOrderSubscription(
+    /** The Connection ID. */
+    @path connectionId: EntityId,
+  ): NoContentRateLimited | ApiProblem;
 
   /** Test saved account access without sending a message or changing settings. */
   @post
-  @route("/connections/{id}/check")
+  @route("/connections/{connectionId}/check")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.read)
   op check(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
   ): RateLimited<ConnectionCheck> | ApiProblem;
 
   /** List uses that must be moved or removed before deleting the Connection. */
   @get
-  @route("/connections/{id}/dependencies")
+  @route("/connections/{connectionId}/dependencies")
   @requiresScopes(#[ApiTokenScope.integrationsRead])
   op dependencies(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
   ): RateLimited<ConnectionDependencies> | ApiProblem;
 
   /** Read the sender choices authorized for this Connection and the selected use settings. */
   @post
-  @route("/connections/{id}/sender-options")
+  @route("/connections/{connectionId}/sender-options")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.read)
   op senderOptions(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
 
     @body body: ConnectionOptionsInput,
   ): RateLimited<ConnectionOptionsPage> | ApiProblem;
 
   /** Remove an unused Connection and its authorization. */
   @delete
-  @route("/connections/{id}")
+  @route("/connections/{connectionId}")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.remove)
   op delete(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
   ): NoContentRateLimited | ApiProblem;
 
   /** Revoke the Provider authorization for a Connection after releasing its live subscription. */
-  @post
-  @route("/connections/{id}/revoke-oauth")
+  @delete
+  @route("/connections/{connectionId}/authorization")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.remove)
-  op revokeOAuth(
-    ...IdempotencyKeyHeader,
-
+  op deleteAuthorization(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
   ): NoContentRateLimited | ApiProblem;
 
   /** Preview the fields in a page from the connected store. */
   @post
-  @route("/connections/{id}/preview-customer-import")
+  @route("/connections/{connectionId}/customer-import/previews")
   @requiresScopes(#[
     ApiTokenScope.integrationsWrite,
     ApiTokenScope.contactsImport
   ])
   @effect(Effect.read)
-  op previewCustomerImport(
+  op createCustomerImportPreview(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
 
     @body body: CustomerImportPageInput,
   ): RateLimited<CustomerImportPreview> | ApiProblem;
 
-  /** Save the import mode and the fields selected for manual import. */
-  @post
-  @route("/connections/{id}/set-customer-import")
+  /** Read the saved import mode and the fields selected for manual import. */
+  @get
+  @route("/connections/{connectionId}/customer-import")
+  @requiresScopes(#[
+    ApiTokenScope.integrationsWrite,
+    ApiTokenScope.contactsImport
+  ])
+  op getCustomerImport(
+    /** The Connection ID. */
+    @path connectionId: EntityId,
+  ): RateLimited<CustomerImportSettings> | ApiProblem;
+
+  /** Save the import mode and the fields selected for manual import. The answer reads back what was saved. */
+  @patch
+  @route("/connections/{connectionId}/customer-import")
   @requiresScopes(#[
     ApiTokenScope.integrationsWrite,
     ApiTokenScope.contactsImport
   ])
   @effect(Effect.change)
-  op setCustomerImport(
-    ...IdempotencyKeyHeader,
-
+  op updateCustomerImport(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
 
-    @body body: SetCustomerImportInput,
-  ): NoContentRateLimited | ApiProblem;
+    ...MergePatchBody<SetCustomerImportInput>,
+  ): RateLimited<CustomerImportSettings> | ApiProblem;
 
   /** Import one page of customers using the saved configuration. */
   @post
-  @route("/connections/{id}/run-customer-import")
+  @route("/connections/{connectionId}/customer-import/run")
   @requiresScopes(#[
     ApiTokenScope.integrationsWrite,
     ApiTokenScope.contactsImport
@@ -179,39 +212,39 @@ namespace Connections {
     ...IdempotencyKeyHeader,
 
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
 
     @body body: CustomerImportPageInput,
   ): RateLimited<CustomerImportPage> | ApiProblem;
 
   /** Read the saved progress of this store's historical order import. */
   @get
-  @route("/connections/{id}/order-import")
+  @route("/connections/{connectionId}/order-import")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   op getOrderImport(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
   ): RateLimited<OrderImportProgress> | ApiProblem;
 
   /** Import the next page of historical orders, resuming at the saved checkpoint. */
   @post
-  @route("/connections/{id}/order-import")
+  @route("/connections/{connectionId}/order-import/run")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.change)
   op runOrderImport(
     ...IdempotencyKeyHeader,
 
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
   ): RateLimited<OrderImportProgress> | ApiProblem;
 
   /** Read a page of verified order deliveries for this Connection, newest first. */
   @get
-  @route("/connections/{id}/order-events")
+  @route("/connections/{connectionId}/order-events")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   op listStoreOrderEvents(
     /** The Connection ID. */
-    @path id: EntityId,
+    @path connectionId: EntityId,
 
     /** The cursor from the previous page, omitted for the first page. */
     @query before?: EntityId,
@@ -219,17 +252,14 @@ namespace Connections {
 
   /** Requeue a store order delivery that exhausted its processing retries. */
   @post
-  @route("/connections/{id}/order-events/{eventId}/retry")
+  @route("/order-events/{orderEventId}/retry")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.change)
   op retryStoreOrderEvent(
     ...IdempotencyKeyHeader,
 
-    /** The Connection ID. */
-    @path id: EntityId,
-
     /** The failed order delivery ID. */
-    @path eventId: EntityId,
+    @path orderEventId: EntityId,
   ): NoContentRateLimited | ApiProblem;
 }
 

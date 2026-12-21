@@ -16,9 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.engagement_tracking_consent_list import EngagementTrackingConsentList
     from ..models.problem_details import ProblemDetails
-    from ..models.recorded_engagement_tracking_consent import RecordedEngagementTrackingConsent
-    from ..models.record_engagement_tracking_input import RecordEngagementTrackingInput
-    from .item.engagement_tracking_consents_item_request_builder import EngagementTrackingConsentsItemRequestBuilder
+    from .item.with_engagement_tracking_consent_item_request_builder import WithEngagementTrackingConsentItemRequestBuilder
 
 class EngagementTrackingConsentsRequestBuilder(BaseRequestBuilder):
     """
@@ -33,23 +31,23 @@ class EngagementTrackingConsentsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/engagement-tracking-consents{?cursor,limit}", path_parameters)
     
-    def by_id(self,id: str) -> EngagementTrackingConsentsItemRequestBuilder:
+    def by_engagement_tracking_consent_id(self,engagement_tracking_consent_id: str) -> WithEngagementTrackingConsentItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.engagementTrackingConsents.item collection
-        param id: The id of the engagement tracking consent
-        Returns: EngagementTrackingConsentsItemRequestBuilder
+        param engagement_tracking_consent_id: The id of the engagement tracking consent
+        Returns: WithEngagementTrackingConsentItemRequestBuilder
         """
-        if id is None:
-            raise TypeError("id cannot be null.")
-        from .item.engagement_tracking_consents_item_request_builder import EngagementTrackingConsentsItemRequestBuilder
+        if engagement_tracking_consent_id is None:
+            raise TypeError("engagement_tracking_consent_id cannot be null.")
+        from .item.with_engagement_tracking_consent_item_request_builder import WithEngagementTrackingConsentItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["id"] = id
-        return EngagementTrackingConsentsItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["engagementTrackingConsentId"] = engagement_tracking_consent_id
+        return WithEngagementTrackingConsentItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[EngagementTrackingConsentsRequestBuilderGetQueryParameters]] = None) -> Optional[EngagementTrackingConsentList]:
         """
-        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[EngagementTrackingConsentList]
         """
@@ -67,53 +65,15 @@ class EngagementTrackingConsentsRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, EngagementTrackingConsentList, error_mapping)
     
-    async def post(self,body: RecordEngagementTrackingInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RecordedEngagementTrackingConsent]:
-        """
-        Record whether a destination agreed to have its opens and clicks tracked, as an `imported`consent collected outside sphericon (a consent banner, an account setting). A `denied` alwaysapplies, and is kept in the immutable `<channel>.engagement_tracking_denied` event; a `granted`is kept in `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing`denied`: only the person can lift a refusal. An observation that occurred before the consentstanding changes nothing and is answered as `superseded`; of two of the same moment therefusal wins.
-        param body: An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
-        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[RecordedEngagementTrackingConsent]
-        """
-        if body is None:
-            raise TypeError("body cannot be null.")
-        request_info = self.to_post_request_information(
-            body, request_configuration
-        )
-        from ..models.problem_details import ProblemDetails
-
-        error_mapping: dict[str, type[ParsableFactory]] = {
-            "XXX": ProblemDetails,
-        }
-        if not self.request_adapter:
-            raise Exception("Http core is null") 
-        from ..models.recorded_engagement_tracking_consent import RecordedEngagementTrackingConsent
-
-        return await self.request_adapter.send_async(request_info, RecordedEngagementTrackingConsent, error_mapping)
-    
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[EngagementTrackingConsentsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
         request_info = RequestInformation(Method.GET, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
         request_info.headers.try_add("Accept", "application/json")
-        return request_info
-    
-    def to_post_request_information(self,body: RecordEngagementTrackingInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
-        """
-        Record whether a destination agreed to have its opens and clicks tracked, as an `imported`consent collected outside sphericon (a consent banner, an account setting). A `denied` alwaysapplies, and is kept in the immutable `<channel>.engagement_tracking_denied` event; a `granted`is kept in `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing`denied`: only the person can lift a refusal. An observation that occurred before the consentstanding changes nothing and is answered as `superseded`; of two of the same moment therefusal wins.
-        param body: An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`
-        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: RequestInformation
-        """
-        if body is None:
-            raise TypeError("body cannot be null.")
-        request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
-        request_info.configure(request_configuration)
-        request_info.headers.try_add("Accept", "application/json")
-        request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
         return request_info
     
     def with_url(self,raw_url: str) -> EngagementTrackingConsentsRequestBuilder:
@@ -129,7 +89,7 @@ class EngagementTrackingConsentsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class EngagementTrackingConsentsRequestBuilderGetQueryParameters():
         """
-        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         """
         # The `nextCursor` of the page before, opaque; absent for the first page
         cursor: Optional[str] = None
@@ -140,13 +100,6 @@ class EngagementTrackingConsentsRequestBuilder(BaseRequestBuilder):
     
     @dataclass
     class EngagementTrackingConsentsRequestBuilderGetRequestConfiguration(RequestConfiguration[EngagementTrackingConsentsRequestBuilderGetQueryParameters]):
-        """
-        Configuration for the request such as headers, query parameters, and middleware options.
-        """
-        warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
-    
-    @dataclass
-    class EngagementTrackingConsentsRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

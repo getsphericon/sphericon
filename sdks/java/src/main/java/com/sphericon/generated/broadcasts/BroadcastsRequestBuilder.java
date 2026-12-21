@@ -9,11 +9,9 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.broadcasts.item.BroadcastsItemRequestBuilder;
+import com.sphericon.generated.broadcasts.item.WithBroadcastItemRequestBuilder;
 import com.sphericon.generated.models.BroadcastChannel;
 import com.sphericon.generated.models.BroadcastList;
-import com.sphericon.generated.models.BroadcastResource;
-import com.sphericon.generated.models.CreateBroadcastInput;
 import com.sphericon.generated.models.ProblemDetails;
 import java.util.Collection;
 import java.util.HashMap;
@@ -26,15 +24,15 @@ import java.util.Objects;
 public class BroadcastsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.broadcasts.item collection
-     * @param id Unique identifier
-     * @return a {@link BroadcastsItemRequestBuilder}
+     * @param broadcastId Unique identifier
+     * @return a {@link WithBroadcastItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public BroadcastsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithBroadcastItemRequestBuilder byBroadcastId(@jakarta.annotation.Nonnull final String broadcastId) {
+        Objects.requireNonNull(broadcastId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new BroadcastsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("broadcastId", broadcastId);
+        return new WithBroadcastItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link BroadcastsRequestBuilder} and sets the default values.
@@ -53,7 +51,7 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/broadcasts{?archived,channel,cursor,limit}", rawUrl);
     }
     /**
-     * List the broadcasts of every Channel, each as its summary
+     * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
      * @return a {@link BroadcastList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -62,7 +60,7 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List the broadcasts of every Channel, each as its summary
+     * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link BroadcastList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -75,32 +73,7 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, BroadcastList::createFromDiscriminatorValue);
     }
     /**
-     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
-     * @param body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel&apos;s is refused with 400 and a pointer to it.
-     * @return a {@link BroadcastResource}
-     * @throws ProblemDetails When receiving a 4XX or 5XX status code
-     */
-    @jakarta.annotation.Nullable
-    public BroadcastResource post(@jakarta.annotation.Nonnull final CreateBroadcastInput body) {
-        return post(body, null);
-    }
-    /**
-     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
-     * @param body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel&apos;s is refused with 400 and a pointer to it.
-     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link BroadcastResource}
-     * @throws ProblemDetails When receiving a 4XX or 5XX status code
-     */
-    @jakarta.annotation.Nullable
-    public BroadcastResource post(@jakarta.annotation.Nonnull final CreateBroadcastInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
-        Objects.requireNonNull(body);
-        final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
-        final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
-        errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, BroadcastResource::createFromDiscriminatorValue);
-    }
-    /**
-     * List the broadcasts of every Channel, each as its summary
+     * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -108,7 +81,7 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List the broadcasts of every Channel, each as its summary
+     * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -117,30 +90,6 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
         final RequestInformation requestInfo = new RequestInformation(HttpMethod.GET, urlTemplate, pathParameters);
         requestInfo.configure(requestConfiguration, GetRequestConfiguration::new, x -> x.queryParameters);
         requestInfo.headers.tryAdd("Accept", "application/json");
-        return requestInfo;
-    }
-    /**
-     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
-     * @param body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel&apos;s is refused with 400 and a pointer to it.
-     * @return a {@link RequestInformation}
-     */
-    @jakarta.annotation.Nonnull
-    public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final CreateBroadcastInput body) {
-        return toPostRequestInformation(body, null);
-    }
-    /**
-     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
-     * @param body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel&apos;s is refused with 400 and a pointer to it.
-     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link RequestInformation}
-     */
-    @jakarta.annotation.Nonnull
-    public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final CreateBroadcastInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
-        Objects.requireNonNull(body);
-        final RequestInformation requestInfo = new RequestInformation(HttpMethod.POST, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, PostRequestConfiguration::new);
-        requestInfo.headers.tryAdd("Accept", "application/json");
-        requestInfo.setContentFromParsable(requestAdapter, "application/json", body);
         return requestInfo;
     }
     /**
@@ -154,7 +103,7 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
         return new BroadcastsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List the broadcasts of every Channel, each as its summary
+     * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
@@ -202,11 +151,5 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
          */
         @jakarta.annotation.Nullable
         public GetQueryParameters queryParameters = new GetQueryParameters();
-    }
-    /**
-     * Configuration for the request such as headers, query parameters, and middleware options.
-     */
-    @jakarta.annotation.Generated("com.microsoft.kiota")
-    public class PostRequestConfiguration extends BaseRequestConfiguration {
     }
 }

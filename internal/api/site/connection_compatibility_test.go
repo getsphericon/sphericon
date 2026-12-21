@@ -53,7 +53,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		Sender:        smsFirstSender("vonage"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	accountParams := siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ID: account.ID}
+	accountParams := siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ConnectionId: account.ID}
 	senderIDs := make(map[string]siteapi.EntityId)
 	for _, from := range []string{"First", "Second"} {
 		sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
@@ -70,7 +70,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, version, read.SettingsVersion)
 		for original, from := range sources {
-			sender, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: senderIDs[original]})
+			sender, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: senderIDs[original]})
 			require.NoError(t, err)
 			cfg, isVonage := sender.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, isVonage)

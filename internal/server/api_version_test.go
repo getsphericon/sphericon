@@ -41,9 +41,9 @@ type tokenInfo struct {
 func TestExternalAPIAnswersUnderApiAndNamesNoVersionInThePath(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	served := getAt(t, env, "/api/auth/me", "")
+	served := getAt(t, env, "/api/me", "")
 	assert.Equal(t, http.StatusOK, served.Code)
-	for _, old := range []string{"/api/v1/auth/me", "/api/contacts/nope/nope", "/api/", "/api/v2/auth/me"} {
+	for _, old := range []string{"/api/v1/me", "/api/contacts/nope/nope", "/api/", "/api/v2/me"} {
 		rec := getAt(t, env, old, "")
 		assert.Equal(t, http.StatusNotFound, rec.Code, old)
 		assert.NotContains(t, rec.Header().Get("Content-Type"), "text/html", "%s never falls through to the app's page", old)
@@ -53,7 +53,7 @@ func TestExternalAPIAnswersUnderApiAndNamesNoVersionInThePath(t *testing.T) {
 func TestAnAnswerCarriesTheVersionTheRequestNamed(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	rec := getAt(t, env, "/api/auth/me", apiversion.Current)
+	rec := getAt(t, env, "/api/me", apiversion.Current)
 
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, string(apiversion.Current), rec.Header().Get(apiversion.Header))
@@ -64,7 +64,7 @@ func TestARequestWithoutTheHeaderIsAnsweredAtItsTokensPinnedVersion(t *testing.T
 	testhelper.WithAPIVersions(t, olderVersion, apiversion.Current)
 	bearer := env.PinnedBearer(t, olderVersion)
 
-	rec := getAs(t, env, bearer, "/api/auth/me", "")
+	rec := getAs(t, env, bearer, "/api/me", "")
 
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, string(olderVersion), rec.Header().Get(apiversion.Header), "the token pins the older version")
@@ -78,7 +78,7 @@ func TestAHeaderThatDiffersFromTheTokensPinWins(t *testing.T) {
 	testhelper.WithAPIVersions(t, olderVersion, apiversion.Current)
 	bearer := env.PinnedBearer(t, olderVersion)
 
-	rec := getAs(t, env, bearer, "/api/auth/me", apiversion.Current)
+	rec := getAs(t, env, bearer, "/api/me", apiversion.Current)
 
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, string(apiversion.Current), rec.Header().Get(apiversion.Header))
@@ -91,7 +91,7 @@ func TestATokenPinnedToARetiredVersionIsRefusedUnlessTheRequestNamesAServedOne(t
 	env := testhelper.Setup(t)
 	bearer := env.PinnedBearer(t, "2020-01-01")
 
-	refused := getAs(t, env, bearer, "/api/auth/me", "")
+	refused := getAs(t, env, bearer, "/api/me", "")
 
 	assert.Equal(t, http.StatusBadRequest, refused.Code)
 	var problem struct {
@@ -101,13 +101,13 @@ func TestATokenPinnedToARetiredVersionIsRefusedUnlessTheRequestNamesAServedOne(t
 	assert.Equal(t, "unknown_api_version", problem.Code)
 	assert.Equal(t, string(apiversion.Current), refused.Header().Get(apiversion.Header), "the refusal is answered at the current version")
 
-	named := getAs(t, env, bearer, "/api/auth/me", apiversion.Current)
+	named := getAs(t, env, bearer, "/api/me", apiversion.Current)
 	assert.Equal(t, http.StatusOK, named.Code, "a request that names a served version does not depend on the pin")
 }
 
 func TestARefusedRequestStillSaysTheVersionItWasAnsweredAt(t *testing.T) {
 	env := testhelper.Setup(t)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/auth/me", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/me", nil)
 
 	rec := env.Serve(req)
 
@@ -119,7 +119,7 @@ func TestAnUnknownVersionIsRefusedWithItsOwnCode(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	for _, version := range []string{"1999-01-01", "v1", "latest"} {
-		rec := getAt(t, env, "/api/auth/me", apiversion.Version(version))
+		rec := getAt(t, env, "/api/me", apiversion.Version(version))
 
 		assert.Equal(t, http.StatusBadRequest, rec.Code, version)
 		var problem struct {

@@ -6,7 +6,7 @@ import {
   handleSiteBroadcastLinksList,
   handleSiteTelegramBroadcastsGet,
 } from '../../../generated/site/msw.gen.ts'
-import { Route as telegramReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report.tsx'
+import { Route as telegramReportRoute } from '../../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { TELEGRAM_BROADCAST_FIGURES, telegramBroadcast, testId } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'

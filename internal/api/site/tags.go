@@ -41,11 +41,11 @@ func (h *Handlers) SiteTagsApply(ctx context.Context, req *siteapi.ApplyTagInput
 	return new(mapper.TagToResource(t)), nil
 }
 
+// SiteTagsRemove takes a Tag off a Contact by the Tag's id; the Tag stays in the catalogue.
 func (h *Handlers) SiteTagsRemove(ctx context.Context, params siteapi.SiteTagsRemoveParams) error {
 	scoped := workspaceScope(ctx)
-	id := resources.EntityKey(params.ContactId)
 
-	return h.Contacts.RemoveTag(ctx, scoped, id, params.Name)
+	return h.Contacts.RemoveTagByID(ctx, scoped, resources.EntityKey(params.ContactId), resources.EntityKey(params.TagId))
 }
 
 // SiteTagsDelete deletes a Tag from the catalogue through the Tag deletion use case, which refuses
@@ -53,5 +53,5 @@ func (h *Handlers) SiteTagsRemove(ctx context.Context, params siteapi.SiteTagsRe
 func (h *Handlers) SiteTagsDelete(ctx context.Context, params siteapi.SiteTagsDeleteParams) error {
 	scoped := workspaceScope(ctx)
 
-	return h.TagDeletion.Delete(ctx, scoped, resources.EntityKey(params.ID))
+	return h.TagDeletion.Delete(ctx, scoped, resources.EntityKey(params.TagId))
 }

@@ -78,7 +78,7 @@ model LintEmailResult {
   warnings: LintFinding[];
 }
 
-@route("/emails/lint")
+@route("/email-lint-reports")
 @tag("Emails")
 namespace EmailLint {
   /**
@@ -140,7 +140,7 @@ namespace EmailSchema {
 namespace Emails {
   /**
    * Send a transactional email and answer `202` with the Message once the send is made, not
-   * queued: the answer holds the delivery the provider's answer gave, and `GET /messages/{id}`
+   * queued: the answer holds the delivery the provider's answer gave, and `GET /messages/{messageId}`
    * reads it again as it moves. The referenced Template's current
    * content is rendered with the supplied variables at send time. Respects the workspace
    * Suppression list (a suppressed destination answers a Message with status `skipped` and

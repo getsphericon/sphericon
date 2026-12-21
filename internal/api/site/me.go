@@ -41,21 +41,21 @@ func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdate
 	return res, nil
 }
 
-// SiteUserEmailChange requests a change of the login email. It verifies the
+// SiteUserEmailChangesCreate requests a change of the login email. It verifies the
 // current password, and emails a confirmation link to the NEW address (or, when that
 // address is Taken, a notice to its owner: the answer is the same) — the change only
-// takes effect once that link is confirmed (SiteAuthConfirmEmailChange). Returns 202.
-func (h *Handlers) SiteUserEmailChange(ctx context.Context, req *siteapi.SiteEmailChangeInput) error {
+// takes effect once that link is confirmed (SiteAuthEmailChangeConfirmationsCreate). Returns 202.
+func (h *Handlers) SiteUserEmailChangesCreate(ctx context.Context, req *siteapi.SiteEmailChangeInput) error {
 	u := auth.GetSiteAuth(ctx).User
 	return h.Requests.EmailChange(ctx, u, inputs.EmailChange(req))
 }
 
-// SiteUserSignOutEverywhere ends every session of the authenticated user, on
+// SiteUserSessionsDelete ends every session of the authenticated user, on
 // every device, and clears the acting browser's cookie: no session survives.
-func (h *Handlers) SiteUserSignOutEverywhere(ctx context.Context) (*siteapi.SiteUserSignOutEverywhereNoContent, error) {
+func (h *Handlers) SiteUserSessionsDelete(ctx context.Context) (*siteapi.SiteUserSessionsDeleteNoContent, error) {
 	a := auth.GetSiteAuth(ctx)
 	if err := h.Users.EndSessions(ctx, a.User.ID); err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteUserSignOutEverywhereNoContent{SetCookie: h.Sessions.Cleared().String()}, nil
+	return &siteapi.SiteUserSessionsDeleteNoContent{SetCookie: h.Sessions.Cleared().String()}, nil
 }

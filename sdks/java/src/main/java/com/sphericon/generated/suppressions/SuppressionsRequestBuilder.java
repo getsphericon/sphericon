@@ -13,7 +13,7 @@ import com.sphericon.generated.models.CreateSuppressionInput;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.SuppressionList;
 import com.sphericon.generated.models.SuppressionResource;
-import com.sphericon.generated.suppressions.item.SuppressionsItemRequestBuilder;
+import com.sphericon.generated.suppressions.item.WithSuppressionItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,15 +25,15 @@ import java.util.Objects;
 public class SuppressionsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.suppressions.item collection
-     * @param id The id of the suppression
-     * @return a {@link SuppressionsItemRequestBuilder}
+     * @param suppressionId The id of the suppression
+     * @return a {@link WithSuppressionItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public SuppressionsItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
-        Objects.requireNonNull(id);
+    public WithSuppressionItemRequestBuilder bySuppressionId(@jakarta.annotation.Nonnull final String suppressionId) {
+        Objects.requireNonNull(suppressionId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("id", id);
-        return new SuppressionsItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("suppressionId", suppressionId);
+        return new WithSuppressionItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link SuppressionsRequestBuilder} and sets the default values.
@@ -52,7 +52,7 @@ public class SuppressionsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/suppressions{?cursor,limit}", rawUrl);
     }
     /**
-     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @return a {@link SuppressionList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -61,7 +61,7 @@ public class SuppressionsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SuppressionList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -99,7 +99,7 @@ public class SuppressionsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, SuppressionResource::createFromDiscriminatorValue);
     }
     /**
-     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -107,7 +107,7 @@ public class SuppressionsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -153,7 +153,7 @@ public class SuppressionsRequestBuilder extends BaseRequestBuilder {
         return new SuppressionsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

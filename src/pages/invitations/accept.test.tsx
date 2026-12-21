@@ -2,8 +2,8 @@ import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
 import {
-  handleSiteAuthSigninProviders,
-  handleSiteLegalDocumentsSignupItems,
+  handleSiteAuthSignInProvidersList,
+  handleSiteLegalDocumentsSignUpItemsList,
   handleSitePublicInvitationsAccept,
   handleSitePublicInvitationsLookup,
   handleSiteWorkspacesList,
@@ -11,7 +11,7 @@ import {
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
 import type { SiteInvitationLookupResult } from '../../generated/site/types.gen.ts'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -62,7 +62,7 @@ test('the session and the Sign-up items are read while the invitation is looked 
       reads.push('session')
       return problem(401)
     }),
-    handleSiteLegalDocumentsSignupItems(() => {
+    handleSiteLegalDocumentsSignUpItemsList(() => {
       reads.push('items')
       return HttpResponse.json({ items: [] })
     }),
@@ -165,7 +165,7 @@ test('an invitation offers each enabled provider and hands the provider flow its
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteAuthSigninProviders({
+    handleSiteAuthSignInProvidersList({
       body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true },
     }),
   )
@@ -173,7 +173,7 @@ test('an invitation offers each enabled provider and hands the provider flow its
 
   await expect
     .element(screen.getByRole('link', { name: 'Continue with Google' }))
-    .toHaveAttribute('href', '/site/auth/signin/google/start?invitation=inv-1')
+    .toHaveAttribute('href', '/site/sign-in-providers/google/authorization?invitation=inv-1')
 })
 
 // The Sign-up items of an Instance that has them (ADR 0062): one of each kind.
@@ -198,7 +198,7 @@ test('an invitee who sets up an account answers the Sign-up items, each unticked
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
     handleSitePublicInvitationsAccept(recording(bodies, {})),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
@@ -232,7 +232,7 @@ test('shows the refusal of a required acceptance under its box, and clears it on
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
     handleSitePublicInvitationsAccept(() =>
       problem(400, {
         detail: 'accept the Terms of service to sign up',
@@ -259,7 +259,7 @@ test('a signed-in invitee joins without answering the Sign-up items', async () =
   worker.use(
     handleSiteWorkspacesList({ body: [] }),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
     handleSitePublicInvitationsAccept(recording(bodies, {})),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)

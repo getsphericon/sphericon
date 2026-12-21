@@ -45,7 +45,7 @@ func (h *Handlers) SiteEventsPropertyKeys(ctx context.Context, params siteapi.Si
 	return new(mapper.EventPropertyKeysToResult(resources.EventPropertyKeys{Keys: keys})), nil
 }
 
-func (h *Handlers) SiteEventsContactTimeline(ctx context.Context, params siteapi.SiteEventsContactTimelineParams) (*siteapi.SiteContactTimeline, error) {
+func (h *Handlers) SiteContactTimelinesGet(ctx context.Context, params siteapi.SiteContactTimelinesGetParams) (*siteapi.SiteContactTimeline, error) {
 	report, err := h.Analytics.ContactTimeline(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactId), params.IncludeMachine.Or(false))
 	if err != nil {
 		return nil, err

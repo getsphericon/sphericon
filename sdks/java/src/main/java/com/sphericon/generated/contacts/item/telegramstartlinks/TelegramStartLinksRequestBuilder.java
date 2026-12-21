@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /contacts/{contact-id}/telegram-start-links
+ * Builds and executes requests for operations under /contacts/{contactId}/telegram-start-links
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class TelegramStartLinksRequestBuilder extends BaseRequestBuilder {
@@ -26,7 +26,7 @@ public class TelegramStartLinksRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TelegramStartLinksRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/telegram-start-links", pathParameters);
+        super(requestAdapter, "{+baseurl}/contacts/{contactId}/telegram-start-links", pathParameters);
     }
     /**
      * Instantiates a new {@link TelegramStartLinksRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class TelegramStartLinksRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TelegramStartLinksRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/telegram-start-links", rawUrl);
+        super(requestAdapter, "{+baseurl}/contacts/{contactId}/telegram-start-links", rawUrl);
     }
     /**
      * Issue a start link for a contact: `https://t.me/&lt;bot&gt;?start=&lt;token&gt;`. The chat that starts with it binds to the contact, once. Each call issues a new link.

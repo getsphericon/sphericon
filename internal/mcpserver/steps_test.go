@@ -41,7 +41,7 @@ func TestMCPReadsAnAutomationVersionBackAsItsStepsInOrder(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 
-	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	got := call(t, s, "automations_get", map[string]any{"automationId": made.ID})
 
 	require.False(t, got.IsError, got.Text)
 	var read struct {
@@ -120,7 +120,7 @@ func TestMCPWritesAndReadsBackAWaitUntil(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 
-	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	got := call(t, s, "automations_get", map[string]any{"automationId": made.ID})
 
 	require.False(t, got.IsError, got.Text)
 	var read struct {
@@ -153,7 +153,7 @@ func TestMCPWritesAWaitUntilOnADateAndRefusesAFieldThatIsNoDatetime(t *testing.T
 	onPlan := map[string]any{"form": "date", "field": map[string]any{"kind": "customField", "key": "plan"},
 		"recurrence": "once", "offsetDays": 0, "localTime": "10:00"}
 
-	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	got := call(t, s, "automations_get", map[string]any{"automationId": made.ID})
 	refused := call(t, s, "automations_create", map[string]any{"name": "On the plan", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup"}},
 		"steps": map[string]any{"steps": []any{map[string]any{"type": "wait_until", "until": onPlan}}}})
 
@@ -189,7 +189,7 @@ func TestMCPWritesAndReadsBackAWaitForEvent(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 
-	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	got := call(t, s, "automations_get", map[string]any{"automationId": made.ID})
 
 	require.False(t, got.IsError, got.Text)
 	var read struct {
@@ -230,7 +230,7 @@ func TestMCPWritesAndReadsBackASetFieldAndANotifyStep(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 
-	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	got := call(t, s, "automations_get", map[string]any{"automationId": made.ID})
 
 	require.False(t, got.IsError, got.Text)
 	var read struct {
@@ -267,7 +267,7 @@ func TestMCPWritesAndReadsBackASetFieldStepOfAnHTTPResponse(t *testing.T) {
 		ID string `json:"id"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
-	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	got := call(t, s, "automations_get", map[string]any{"automationId": made.ID})
 	var read struct {
 		Draft struct {
 			Steps readSteps `json:"steps"`
@@ -303,7 +303,7 @@ func TestMCPWritesAndReadsBackASetFieldOfAnAwaitedEvent(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 
-	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	got := call(t, s, "automations_get", map[string]any{"automationId": made.ID})
 	refused := write("refund")
 
 	require.False(t, got.IsError, got.Text)
@@ -342,7 +342,7 @@ func TestMCPWritesAndReadsBackAnAwaitedListTest(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 
-	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	got := call(t, s, "automations_get", map[string]any{"automationId": made.ID})
 
 	require.False(t, got.IsError, got.Text)
 	var read struct {

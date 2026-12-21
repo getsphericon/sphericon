@@ -912,7 +912,7 @@ export const zStaffWorkspacesExemptResponse = zStaffWorkspaceChange;
 
 export const zStaffWorkspacesClearHoldPath = z.object({
   workspaceId: zEntityId,
-  key: z.string()
+  holdKey: z.string()
 });
 
 /**
@@ -924,7 +924,7 @@ export const zStaffWorkspacesSetHoldBody = zHoldInput;
 
 export const zStaffWorkspacesSetHoldPath = z.object({
   workspaceId: zEntityId,
-  key: z.string()
+  holdKey: z.string()
 });
 
 /**

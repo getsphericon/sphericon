@@ -101,9 +101,7 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	assert.Equal(t, []string{accepted}, attempts(website.Resource.InputId))
 	assert.ElementsMatch(t, []string{sample, accepted, string(siteapi.SiteTrackingOutcomeDuplicate), accepted}, attempts(backend.Resource.InputId))
 
-	exported, err := owner.SiteContactsExport(ctx, siteapi.SiteContactsExportParams{
-		WorkspaceId: acme(), ID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)),
-	})
+	exported, err := owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{WorkspaceId: acme(), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)})
 	require.NoError(t, err)
 	history := readSiteExport(t, exported)
 	tracks := lo.Filter(history.Events, func(event siteapi.ContactExportEvent, _ int) bool { return event.Action == "Pricing Viewed" })
@@ -111,7 +109,7 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 		return event.VisitorNamespace.Or("")
 	}))
 
-	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceId: acme(), Platform: remoteFeedID, InputId: website.Resource.InputId}
+	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceId: acme(), InputId: website.Resource.InputId}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesDisable(ctx, disable), http.StatusForbidden)
 	require.NoError(t, owner.SiteEventSourcesDisable(ctx, disable))
 	deliver(paths.Delivery, website.Key, track, http.StatusForbidden)

@@ -203,7 +203,7 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
 
   const revoke = useDeleteResource({
     mutation: sitePersonalTokensDeleteMutation(),
-    workspaceId,
+    pathOf: (id) => ({ workspaceId, personalTokenId: id }),
     errorTitle: t(($) => $.settings.personalTokens.revokeError),
     title: t(($) => $.settings.personalTokens.revokeConfirmTitle),
     consequence: t(($) => $.settings.personalTokens.revokeConfirmDescription),

@@ -467,7 +467,7 @@ test('a member with second_factor:manage resets another member Second factor', a
   worker.use(
     ...teamWithSam(),
     handleSiteMembershipsResetSecondFactor(({ params }) => {
-      reset = params.id === testId(2)
+      reset = params.membershipId === testId(2)
       return new HttpResponse(null, { status: 204 })
     }),
   )

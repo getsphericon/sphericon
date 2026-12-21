@@ -4,8 +4,6 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Contacts.Batch;
-using Sphericon.Generated.Contacts.Erasures;
-using Sphericon.Generated.Contacts.Exports;
 using Sphericon.Generated.Contacts.Item;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
@@ -26,26 +24,16 @@ namespace Sphericon.Generated.Contacts
         {
             get => new global::Sphericon.Generated.Contacts.Batch.BatchRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The erasures property</summary>
-        public global::Sphericon.Generated.Contacts.Erasures.ErasuresRequestBuilder Erasures
-        {
-            get => new global::Sphericon.Generated.Contacts.Erasures.ErasuresRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The exports property</summary>
-        public global::Sphericon.Generated.Contacts.Exports.ExportsRequestBuilder Exports
-        {
-            get => new global::Sphericon.Generated.Contacts.Exports.ExportsRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>Gets an item from the Sphericon.Generated.contacts.item collection</summary>
         /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Contacts.Item.ContactItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Contacts.Item.ContactItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Contacts.Item.WithContactItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Contacts.Item.WithContactItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("contact%2Did", position);
-                return new global::Sphericon.Generated.Contacts.Item.ContactItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("contactId", position);
+                return new global::Sphericon.Generated.Contacts.Item.WithContactItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

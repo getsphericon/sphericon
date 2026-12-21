@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 class TelegramStartLinksRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /contacts/{contact-id}/telegram-start-links
+    Builds and executes requests for operations under /contacts/{contactId}/telegram-start-links
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -29,7 +29,7 @@ class TelegramStartLinksRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/contacts/{contact%2Did}/telegram-start-links", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/contacts/{contactId}/telegram-start-links", path_parameters)
     
     async def post(self,body: IssueTelegramStartLinkInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[TelegramStartLinkResource]:
         """

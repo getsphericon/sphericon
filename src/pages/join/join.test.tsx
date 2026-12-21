@@ -2,9 +2,9 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteAuthSigninProviders,
-  handleSiteAuthSignUp,
-  handleSiteLegalDocumentsSignupItems,
+  handleSiteAuthSignInProvidersList,
+  handleSiteAuthSignUpsCreate,
+  handleSiteLegalDocumentsSignUpItemsList,
   handleSitePublicJoinLinksAccept,
   handleSitePublicJoinLinksLookup,
   handleSiteWorkspacesList,
@@ -47,9 +47,9 @@ test('a signed-out person signs up from the link, which the sign-up carries', as
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicJoinLinksLookup({ body: { workspaceName: 'Acme' } }),
-    handleSiteAuthSigninProviders({ body: { items: [], signUpOpen: false } }),
-    handleSiteLegalDocumentsSignupItems({ body: { items: [] } }),
-    handleSiteAuthSignUp(recording(bodies, {}, 202)),
+    handleSiteAuthSignInProvidersList({ body: { items: [], signUpOpen: false } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: [] } }),
+    handleSiteAuthSignUpsCreate(recording(bodies, {}, 202)),
   )
   const { screen } = await renderWithRouter(<JoinWorkspacePage />, MOUNT)
 

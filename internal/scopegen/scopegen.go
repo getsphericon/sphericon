@@ -43,6 +43,10 @@ type Operation struct {
 	Parameters []string
 	// Public is whether the operation declares no security requirement of its own (`security: [{}]`).
 	Public bool
+	// Tokenless is whether the operation declares security and none of its requirements is the
+	// Bearer token: it takes no API token, either because it is public or because it presents a
+	// credential of its own (the first token's bootstrap token).
+	Tokenless bool
 }
 
 // Name is ogen's name of the operation: `ServiceHolds_set` is `ServiceHoldsSet`.
@@ -284,6 +288,10 @@ func readAccess(o *Operation, fields map[string]json.RawMessage) error {
 			return fmt.Errorf("%s: security: %w", o, err)
 		}
 		o.Public = len(requirements) > 0 && !slices.ContainsFunc(requirements, func(r map[string]json.RawMessage) bool { return len(r) > 0 })
+		o.Tokenless = len(requirements) > 0 && !slices.ContainsFunc(requirements, func(r map[string]json.RawMessage) bool {
+			_, bearer := r["BearerAuth"]
+			return bearer
+		})
 	}
 	return nil
 }

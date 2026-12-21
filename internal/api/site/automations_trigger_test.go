@@ -54,11 +54,11 @@ func TestSiteTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Paid orders", Trigger: testhelper.SiteTrigger("order.completed", filter)},
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: created.ID})
 	require.NoError(t, err)
 	unfiltered, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.refunded"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: created.ID})
 	require.NoError(t, err)
 
 	want := `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":` + eventFilterOfEveryTest + `,"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`
@@ -159,7 +159,7 @@ func TestSiteTriggerRefusesNestedAndOversizedListFiltersWithoutReplacingTheSaved
 		Name: "Product purchases", Trigger: testhelper.SiteTrigger("order.completed", filter),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspace, ID: created.ID}
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspace, AutomationId: created.ID}
 	replacement := &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed")),
 	}
@@ -182,7 +182,7 @@ func TestSiteTriggerRefusesNestedAndOversizedListFiltersWithoutReplacingTheSaved
 	tooLarge := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(tooLarge.Errors), "/trigger/filter")
 
-	read, err := client.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspace, ID: created.ID})
+	read, err := client.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspace, AutomationId: created.ID})
 	require.NoError(t, err)
 	savedTrigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
 	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)

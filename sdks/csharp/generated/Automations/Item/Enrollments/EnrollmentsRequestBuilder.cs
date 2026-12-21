@@ -3,7 +3,6 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
-using Sphericon.Generated.Automations.Item.Enrollments.Item;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -13,29 +12,17 @@ using System;
 namespace Sphericon.Generated.Automations.Item.Enrollments
 {
     /// <summary>
-    /// Builds and executes requests for operations under \automations\{automation-id}\enrollments
+    /// Builds and executes requests for operations under \automations\{automationId}\enrollments
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EnrollmentsRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>Gets an item from the Sphericon.Generated.automations.item.enrollments.item collection</summary>
-        /// <param name="position">The id of the Enrollment to read</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Automations.Item.Enrollments.Item.WithEnrollmentItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Automations.Item.Enrollments.Item.WithEnrollmentItemRequestBuilder this[string position]
-        {
-            get
-            {
-                var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("enrollmentId", position);
-                return new global::Sphericon.Generated.Automations.Item.Enrollments.Item.WithEnrollmentItemRequestBuilder(urlTplParams, RequestAdapter);
-            }
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EnrollmentsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", pathParameters)
+        public EnrollmentsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", pathParameters)
         {
         }
         /// <summary>
@@ -43,7 +30,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EnrollmentsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", rawUrl)
+        public EnrollmentsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", rawUrl)
         {
         }
         /// <summary>

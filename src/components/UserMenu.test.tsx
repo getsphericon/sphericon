@@ -2,11 +2,11 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test, vi } from 'vitest'
 
 import {
-  handleSiteAuthLogout,
-  handleSiteWorkspacesAccountLink,
+  handleSiteAuthSessionDelete,
+  handleSiteWorkspacesMintAccountLinkToken,
   handleSiteWorkspacesList,
-  handleSiteWorkspacesListDeleted,
-  handleSiteWorkspacesRestore,
+  handleSiteWorkspaceDeletionsList,
+  handleSiteWorkspaceDeletionsRestore,
 } from '../generated/site/msw.gen.ts'
 import { workspace } from '../test/payloads.ts'
 import { requestTarget } from '../test/recording.ts'
@@ -18,7 +18,7 @@ import { UserMenu } from './UserMenu.tsx'
 // Account link; most tests have no deleted workspace and an active one without the link.
 beforeEach(() => {
   worker.use(
-    handleSiteWorkspacesListDeleted({ body: [] }),
+    handleSiteWorkspaceDeletionsList({ body: [] }),
     handleSiteWorkspacesList({ body: [workspace({ id: '1' })] }),
   )
 })
@@ -33,7 +33,7 @@ function offerAccountLink() {
 test('logout calls the site logout operation and navigates to login', async () => {
   const requests: string[] = []
   worker.use(
-    handleSiteAuthLogout(({ request }) => {
+    handleSiteAuthSessionDelete(({ request }) => {
       requests.push(requestTarget(request))
       return new HttpResponse(null, { status: 204 })
     }),
@@ -43,8 +43,8 @@ test('logout calls the site logout operation and navigates to login', async () =
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
 
-  await expect.poll(() => requests).toEqual(['POST /site/auth/logout'])
-  await expect.poll(() => router.state.location.pathname).toBe('/login')
+  await expect.poll(() => requests).toEqual(['DELETE /site/session'])
+  await expect.poll(() => router.state.location.pathname).toBe('/sign-in')
 })
 
 test('names its icon-only button, so assistive technology can find the menu', async () => {
@@ -76,7 +76,7 @@ test('without a workspace one divider stands between the profile and logout', as
 })
 
 test('a failed logout shows an error and stays put', async () => {
-  worker.use(handleSiteAuthLogout(() => HttpResponse.error()))
+  worker.use(handleSiteAuthSessionDelete(() => HttpResponse.error()))
   const { screen, router } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
@@ -104,7 +104,7 @@ test('the account link item is absent unless the workspace offers it', async () 
 
 test('a failed account link shows an error and opens nothing', async () => {
   offerAccountLink()
-  worker.use(handleSiteWorkspacesAccountLink(() => HttpResponse.error()))
+  worker.use(handleSiteWorkspacesMintAccountLinkToken(() => HttpResponse.error()))
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
   const { screen } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button', { expanded: false }).click()
@@ -117,7 +117,7 @@ test('a failed account link shows an error and opens nothing', async () => {
 test('the account link item opens the external page with the token', async () => {
   offerAccountLink()
   worker.use(
-    handleSiteWorkspacesAccountLink({
+    handleSiteWorkspacesMintAccountLinkToken({
       body: {
         url: 'https://accounts.example.test/open',
         token: 'signed.jwt.token',
@@ -150,9 +150,9 @@ const deletedInitech = {
 test('lists the deleted workspaces with their erase date and restores one', async () => {
   const restored: string[] = []
   worker.use(
-    handleSiteWorkspacesListDeleted({ body: [deletedInitech] }),
-    handleSiteWorkspacesRestore(({ params }) => {
-      restored.push(params.id)
+    handleSiteWorkspaceDeletionsList({ body: [deletedInitech] }),
+    handleSiteWorkspaceDeletionsRestore(({ params }) => {
+      restored.push(params.workspaceId)
       return HttpResponse.json({
         id: '3',
         name: 'Initech',

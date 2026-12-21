@@ -17,18 +17,19 @@ import (
 
 func setTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, name string) *siteapi.SiteWorkspaceResource {
 	t.Helper()
-	res, err := trySetTimezone(t, c, workspaceID, name)
+	// test writes: the time zone update is the operation under test: every caller asserts the zone it sets
+	res, err := testhelper.SetTimezone(t, c, workspaceID, name)
 	require.NoError(t, err)
-	return res
+	return &res.Workspace
 }
 
-// trySetTimezone is setTimezone for a test that expects the refusal.
-func trySetTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, name string) (*siteapi.SiteWorkspaceResource, error) {
+// trySetTimezone is setTimezone for a test that expects the refusal: its caller may not even read the
+// Workspace, so the update names only the zone.
+func trySetTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, name string) (*siteapi.SiteWorkspaceUpdateResult, error) {
 	t.Helper()
-	// test writes: the time zone update is the operation under test: every caller asserts the zone it sets, its refusal or that it stays
-	return c.SiteWorkspacesSetTimezone(t.Context(),
-		&siteapi.SiteWorkspaceTimezoneInput{Timezone: siteapi.TimeZoneName(name)},
-		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: workspaceID})
+	body := siteapi.SiteUpdateWorkspaceInput{Name: "Acme", Timezone: siteapi.NewOptTimeZoneName(siteapi.TimeZoneName(name))}
+	// test writes: the refusal of the time zone update is the operation under test
+	return c.SiteWorkspacesUpdate(t.Context(), &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: workspaceID})
 }
 
 func TestAWorkspaceReportsInUTCUntilAnOwnerSetsAZone(t *testing.T) {

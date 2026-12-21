@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func turnOffConfirmedOptIn(t *testing.T, c *siteapi.Client, workspaceID int64, statesConsent bool) (*siteapi.SiteWorkspaceResource, error) {
+func turnOffConfirmedOptIn(t *testing.T, c *siteapi.Client, workspaceID int64, statesConsent bool) (*siteapi.SiteConfirmedOptInResource, error) {
 	t.Helper()
 	// test writes: the switch is the operation under test: every caller asserts what it refuses or records
 	return c.SiteWorkspacesSetConfirmedOptIn(t.Context(),
@@ -62,10 +62,12 @@ func TestTurningConfirmedOptInOffStatingTheConsentStatementWritesBothAndTheAudit
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
 
-	got, err := turnOffConfirmedOptIn(t, owner, fixtures.UnstatedConfirmingID, true)
+	switched, err := turnOffConfirmedOptIn(t, owner, fixtures.UnstatedConfirmingID, true)
+	require.NoError(t, err)
+	got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID)})
 
 	require.NoError(t, err)
-	assert.False(t, got.RequireConfirmedOptIn)
+	assert.False(t, switched.Enabled)
 	assert.False(t, got.ConsentStatementRequired)
 	statement, ok := got.ConsentStatement.Get()
 	require.True(t, ok, "the statement is recorded")
@@ -90,7 +92,7 @@ func TestTurningConfirmedOptInOffAsksForNothingWhereAStatementExistsOrTheInstanc
 		got, err := turnOffConfirmedOptIn(t, owner, fixtures.UnstatedConfirmingID, false)
 
 		require.NoError(t, err)
-		assert.False(t, got.RequireConfirmedOptIn)
+		assert.False(t, got.Enabled)
 		assert.Equal(t, first, env.DB.Workspace.GetX(t.Context(), fixtures.UnstatedConfirmingID).ConsentStatedAt)
 	})
 	t.Run("self-hosted Instance", func(t *testing.T) {
@@ -99,7 +101,7 @@ func TestTurningConfirmedOptInOffAsksForNothingWhereAStatementExistsOrTheInstanc
 		got, err := turnOffConfirmedOptIn(t, env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail), fixtures.UnstatedConfirmingID, false)
 
 		require.NoError(t, err)
-		assert.False(t, got.RequireConfirmedOptIn)
+		assert.False(t, got.Enabled)
 		assert.Nil(t, env.DB.Workspace.GetX(t.Context(), fixtures.UnstatedConfirmingID).ConsentStatedAt)
 	})
 	t.Run("stating where nothing is asked states nothing", func(t *testing.T) {

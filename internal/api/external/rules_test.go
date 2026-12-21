@@ -22,7 +22,7 @@ func TestExternalRulesReadAnEnrollAction(t *testing.T) {
 	ctx := t.Context()
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	rule, err := reader.RulesGet(ctx, externalapi.RulesGetParams{ID: entityIDString(fixtures.RuleEnrollGreetingID)})
+	rule, err := reader.RulesGet(ctx, externalapi.RulesGetParams{RuleId: entityIDString(fixtures.RuleEnrollGreetingID)})
 	require.NoError(t, err)
 	live, published := rule.Response.Live.Get()
 	require.True(t, published)
@@ -37,7 +37,7 @@ func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
 	ctx := t.Context()
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	rule, err := reader.RulesGet(ctx, externalapi.RulesGetParams{ID: entityIDString(fixtures.RuleVipOnlyID)})
+	rule, err := reader.RulesGet(ctx, externalapi.RulesGetParams{RuleId: entityIDString(fixtures.RuleVipOnlyID)})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.RuleVipOnlyName, rule.Response.Name)
 	assert.Equal(t, externalapi.RuleActivityStateActive, rule.Response.ActivityState)
@@ -59,7 +59,7 @@ func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
 	assert.NotEmpty(t, lo.Drop(listed.Items, 1), "two firings")
 	assert.Empty(t, lo.Drop(listed.Items, 2), "no more than two")
 
-	_, err = reader.RulesGet(ctx, externalapi.RulesGetParams{ID: entityIDString(fixtures.RuleGlobexID)})
+	_, err = reader.RulesGet(ctx, externalapi.RulesGetParams{RuleId: entityIDString(fixtures.RuleGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	denied := env.ExternalScoped(t, apitokens.ScopeContactsRead)
@@ -84,10 +84,10 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.RuleActivityStateInactive, res.Response.ActivityState)
 
-	_, err = author.RulesPublish(ctx, externalapi.RulesPublishParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(res.Response.ID)))})
+	_, err = author.RulesPublish(ctx, externalapi.RulesPublishParams{RuleId: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(res.Response.ID)))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	active, err := publisher.RulesPublish(ctx, externalapi.RulesPublishParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(res.Response.ID)))})
+	active, err := publisher.RulesPublish(ctx, externalapi.RulesPublishParams{RuleId: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(res.Response.ID)))})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.RuleActivityStateActive, active.Response.ActivityState)
 
@@ -108,10 +108,10 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
 
-	_, err = publisher.RulesDeactivate(ctx, externalapi.RulesDeactivateParams{ID: res.Response.ID})
+	_, err = publisher.RulesDeactivate(ctx, externalapi.RulesDeactivateParams{RuleId: res.Response.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	inactive, err := author.RulesDeactivate(ctx, externalapi.RulesDeactivateParams{ID: res.Response.ID})
+	inactive, err := author.RulesDeactivate(ctx, externalapi.RulesDeactivateParams{RuleId: res.Response.ID})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.RuleActivityStateInactive, inactive.Response.ActivityState)
 }

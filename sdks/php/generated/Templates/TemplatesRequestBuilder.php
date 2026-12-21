@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\CreateTemplateInput;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\TemplateList;
 use Sphericon\Generated\Models\TemplateResource;
-use Sphericon\Generated\Templates\Item\TemplatesItemRequestBuilder;
+use Sphericon\Generated\Templates\Item\WithTemplateItemRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /templates
@@ -21,13 +21,13 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.templates.item collection
-     * @param string $id Unique identifier
-     * @return TemplatesItemRequestBuilder
+     * @param string $templateId Unique identifier
+     * @return WithTemplateItemRequestBuilder
     */
-    public function byId(string $id): TemplatesItemRequestBuilder {
+    public function byTemplateId(string $templateId): WithTemplateItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['id'] = $id;
-        return new TemplatesItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['templateId'] = $templateId;
+        return new WithTemplateItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

@@ -6,10 +6,11 @@ package formsapi
 type OperationName = string
 
 const (
-	FormAudienceReadOperation    OperationName = "FormAudienceRead"
-	FormChallengeCreateOperation OperationName = "FormChallengeCreate"
-	FormConfigReadOperation      OperationName = "FormConfigRead"
-	FormContentReadOperation     OperationName = "FormContentRead"
-	FormPreviewReadOperation     OperationName = "FormPreviewRead"
-	FormSubmitCreateOperation    OperationName = "FormSubmitCreate"
+	FormAudienceGrantCreateOperation   OperationName = "FormAudienceGrantCreate"
+	FormAudienceRefusalCreateOperation OperationName = "FormAudienceRefusalCreate"
+	FormChallengeCreateOperation       OperationName = "FormChallengeCreate"
+	FormConfigReadOperation            OperationName = "FormConfigRead"
+	FormContentReadOperation           OperationName = "FormContentRead"
+	FormPreviewReadOperation           OperationName = "FormPreviewRead"
+	FormSubmissionCreateOperation      OperationName = "FormSubmissionCreate"
 )

@@ -2,6 +2,7 @@ import { Alert, Button, Divider, Group, Stack, Text } from '@mantine/core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import * as z from 'zod'
 
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -10,21 +11,24 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSecondFactorGetStatusOptions,
-  siteUserDeleteUserLinkMutation,
-  siteUserDeleteUserMutation,
-  siteWorkspacesListDeletedOptions,
+  siteUserDeleteMeMutation,
+  siteUserDeletionLinkProofsCreateMutation,
+  siteUserDeletionLinksCreateMutation,
+  siteUserGetMeOptions,
+  siteUserPasswordProofsCreateMutation,
+  siteWorkspaceDeletionsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteDeleteUserInput, zSiteDeleteUserLinkInput } from '../../generated/site/zod.gen.ts'
+import { zSitePasswordProofInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as loginRoute } from '../../routes/sign-in.tsx'
 
 // SoleOwnedWindowAlert warns that a Workspace in its deletion window, whose only Owner the
 // User is, can no longer be restored once the User is gone (User deletion, ADR 0050). Nothing
 // is shown when there is no such Workspace.
 function SoleOwnedWindowAlert() {
   const { t } = useTranslation()
-  const deletedQuery = useQuery(siteWorkspacesListDeletedOptions())
+  const deletedQuery = useQuery(siteWorkspaceDeletionsListOptions())
   const doomed = (deletedQuery.data ?? []).filter((workspace) => workspace.onlyOwner)
   if (doomed.length === 0) {
     return null
@@ -38,31 +42,64 @@ function SoleOwnedWindowAlert() {
   )
 }
 
-// DeleteUserForm finishes the deletion of the signed-in User: the typed email, the proof (the
-// password, or the `token` of the mailed link of a User with no password) and, with a Second
-// factor, a code, under the warning that nothing comes back. It lands on the login screen once
-// the User is gone. onCancel, when given, adds a Cancel button. The fields it does not show go
-// blank, which the server reads as not given.
+// typedEmail is the schema of the email typed to confirm a deletion: the User's own address, which
+// only this dialog checks (ADR 0330). Case and surrounding spaces do not matter.
+function typedEmail(own: string, message: string) {
+  return z
+    .string()
+    .refine((typed) => typed.trim().toLowerCase() === own.trim().toLowerCase(), { error: message })
+}
+
+// DeleteUserForm finishes the deletion of the signed-in User: the typed email, which only the
+// form checks, the proof (the password, or the `token` of the mailed link of a User with no
+// password) and, with a Second factor, a code, under the warning that nothing comes back. The proof
+// is sent first and puts a fresh proof in the session, then `DELETE /me` deletes (ADR 0176). It
+// lands on the login screen once the User is gone. onCancel, when given, adds a Cancel button.
+// The fields it does not show go blank, which the server reads as not given.
 export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?: () => void }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const statusQuery = useQuery(siteSecondFactorGetStatusOptions())
+  const meQuery = useQuery(siteUserGetMeOptions())
+  const email = meQuery.data?.email ?? ''
+  // The form holds every field, a blank one standing for none, as the server reads it: the proof's
+  // own fields as the contract has them (the password only where the password proves), and the
+  // typed email, which only this form checks.
+  const proofSchema = z.object({
+    currentPassword:
+      token === undefined ? zSitePasswordProofInput.shape.currentPassword : z.string(),
+    code: z.string(),
+  })
   const form = useAppForm({
     defaultValues: { email: '', currentPassword: '', code: '' },
     validators: {
-      // The form holds every field, a blank one standing for none, as the server reads it:
-      // `required()` types the contract's optional fields as the form holds them and adds no check.
-      onDynamic: zSiteDeleteUserInput
-        .pick({ email: true, currentPassword: true, code: true })
-        .required(),
+      onDynamic: proofSchema.extend({
+        email: typedEmail(
+          email,
+          t(($) => $.profile.deleteUserEmailMismatch),
+        ),
+      }),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
   })
 
+  const provePassword = useResourceMutation({
+    mutation: siteUserPasswordProofsCreateMutation(),
+    // The proof is the session's own: nothing of it is read back.
+    invalidate: false,
+    errorTitle: t(($) => $.profile.deleteUserErrorTitle),
+    form,
+  })
+  const proveLink = useResourceMutation({
+    mutation: siteUserDeletionLinkProofsCreateMutation(),
+    invalidate: false,
+    errorTitle: t(($) => $.profile.deleteUserErrorTitle),
+    form,
+  })
   const deleteUser = useResourceMutation({
-    mutation: siteUserDeleteUserMutation(),
+    mutation: siteUserDeleteMeMutation(),
     // The session ends: nothing of it is refreshed, the cache is cleared below.
     invalidate: false,
     errorTitle: t(($) => $.profile.deleteUserErrorTitle),
@@ -72,18 +109,28 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
       await navigate({ to: loginRoute.to })
     },
   })
-  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  // The form's submit and the mutations each name the other: a function declaration is hoisted.
   async function save(value: typeof form.state.values) {
-    await deleteUser.mutateAsync({ body: { ...value, ...(token === undefined ? {} : { token }) } })
+    if (token === undefined) {
+      await provePassword.mutateAsync({
+        body: { currentPassword: value.currentPassword, code: value.code },
+      })
+    } else {
+      await proveLink.mutateAsync({ body: { token, code: value.code } })
+    }
+    await deleteUser.mutateAsync({})
   }
 
   const status = statusQuery.data
-  if (!status) {
+  if (!status || meQuery.data === undefined) {
     return null
   }
 
   return (
-    <SaveForm form={form} pending={deleteUser.isPending}>
+    <SaveForm
+      form={form}
+      pending={deleteUser.isPending || provePassword.isPending || proveLink.isPending}
+    >
       <Stack>
         <Alert color="red" variant="light">
           {t(($) => $.profile.deleteUserConfirm)}
@@ -115,7 +162,7 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
         ) : null}
         <FormActions
           submitLabel={t(($) => $.profile.deleteUserButton)}
-          loading={deleteUser.isPending}
+          loading={deleteUser.isPending || provePassword.isPending || proveLink.isPending}
           onCancel={onCancel}
         />
       </Stack>
@@ -124,27 +171,32 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
 }
 
 // DeleteUserLinkForm asks, for a User with no password, for a one-time link to their Verified
-// email that finishes the deletion on the confirm page.
+// email that finishes the deletion on the confirm page. The typed email is checked here alone.
 function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent: () => void }) {
   const { t } = useTranslation()
+  const meQuery = useQuery(siteUserGetMeOptions())
   const form = useAppForm({
     defaultValues: { email: '' },
     validators: {
-      onDynamic: zSiteDeleteUserLinkInput,
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, save(value)),
+      onDynamic: z.object({
+        email: typedEmail(
+          meQuery.data?.email ?? '',
+          t(($) => $.profile.deleteUserEmailMismatch),
+        ),
+      }),
+      onSubmitAsync: async ({ formApi }): Promise<Refused> => refusedBy(formApi, save()),
     },
   })
 
   const requestLink = useResourceMutation({
-    mutation: siteUserDeleteUserLinkMutation(),
+    mutation: siteUserDeletionLinksCreateMutation(),
     errorTitle: t(($) => $.profile.deleteUserLinkErrorTitle),
     successMessage: t(($) => $.profile.deleteUserLinkSent),
     form,
     onDone: onSent,
   })
-  async function save(body: typeof form.state.values) {
-    await requestLink.mutateAsync({ body })
+  async function save() {
+    await requestLink.mutateAsync({})
   }
 
   return (

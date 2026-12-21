@@ -73,9 +73,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 			switch elem[0] {
-			case 's': // Prefix: "signup-survey"
+			case 's': // Prefix: "sign-up-survey"
 
-				if l := len("signup-survey"); len(elem) >= l && elem[0:l] == "signup-survey" {
+				if l := len("sign-up-survey"); len(elem) >= l && elem[0:l] == "sign-up-survey" {
 					elem = elem[l:]
 				} else {
 					break
@@ -268,7 +268,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 
-							// Param: "key"
+							// Param: "holdKey"
 							// Leaf parameter, slashes are prohibited
 							idx := strings.IndexByte(elem, '/')
 							if idx >= 0 {
@@ -548,9 +548,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 				break
 			}
 			switch elem[0] {
-			case 's': // Prefix: "signup-survey"
+			case 's': // Prefix: "sign-up-survey"
 
-				if l := len("signup-survey"); len(elem) >= l && elem[0:l] == "signup-survey" {
+				if l := len("sign-up-survey"); len(elem) >= l && elem[0:l] == "sign-up-survey" {
 					elem = elem[l:]
 				} else {
 					break
@@ -563,7 +563,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						r.summary = ""
 						r.operationID = "StaffSignupSurvey_counts"
 						r.operationGroup = ""
-						r.pathPattern = "/signup-survey"
+						r.pathPattern = "/sign-up-survey"
 						r.args = args
 						r.count = 0
 						return r, true
@@ -597,7 +597,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							r.summary = ""
 							r.operationID = "StaffSignupSurvey_get"
 							r.operationGroup = ""
-							r.pathPattern = "/signup-survey/users/{userId}"
+							r.pathPattern = "/sign-up-survey/users/{userId}"
 							r.args = args
 							r.count = 1
 							return r, true
@@ -735,7 +735,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 
-							// Param: "key"
+							// Param: "holdKey"
 							// Leaf parameter, slashes are prohibited
 							idx := strings.IndexByte(elem, '/')
 							if idx >= 0 {
@@ -752,7 +752,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "StaffWorkspaces_clearHold"
 									r.operationGroup = ""
-									r.pathPattern = "/workspaces/{workspaceId}/holds/{key}"
+									r.pathPattern = "/workspaces/{workspaceId}/holds/{holdKey}"
 									r.args = args
 									r.count = 2
 									return r, true
@@ -761,7 +761,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.summary = ""
 									r.operationID = "StaffWorkspaces_setHold"
 									r.operationGroup = ""
-									r.pathPattern = "/workspaces/{workspaceId}/holds/{key}"
+									r.pathPattern = "/workspaces/{workspaceId}/holds/{holdKey}"
 									r.args = args
 									r.count = 2
 									return r, true

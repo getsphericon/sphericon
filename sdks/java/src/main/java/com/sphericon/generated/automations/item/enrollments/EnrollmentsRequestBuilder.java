@@ -9,7 +9,6 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.automations.item.enrollments.item.WithEnrollmentItemRequestBuilder;
 import com.sphericon.generated.models.EnrollmentList;
 import com.sphericon.generated.models.EnrollmentProgressState;
 import com.sphericon.generated.models.ProblemDetails;
@@ -18,29 +17,17 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /automations/{automation-id}/enrollments
+ * Builds and executes requests for operations under /automations/{automationId}/enrollments
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
-    /**
-     * Gets an item from the com.sphericon.generated.automations.item.enrollments.item collection
-     * @param enrollmentId The id of the Enrollment to read
-     * @return a {@link WithEnrollmentItemRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public WithEnrollmentItemRequestBuilder byEnrollmentId(@jakarta.annotation.Nonnull final String enrollmentId) {
-        Objects.requireNonNull(enrollmentId);
-        final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("enrollmentId", enrollmentId);
-        return new WithEnrollmentItemRequestBuilder(urlTplParams, requestAdapter);
-    }
     /**
      * Instantiates a new {@link EnrollmentsRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public EnrollmentsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", pathParameters);
     }
     /**
      * Instantiates a new {@link EnrollmentsRequestBuilder} and sets the default values.
@@ -48,7 +35,7 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public EnrollmentsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", rawUrl);
     }
     /**
      * List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.

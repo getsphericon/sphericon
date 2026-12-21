@@ -192,7 +192,7 @@ func TestOneClickUnsubscribeStillRecordsTheDestinationAfterErasure(t *testing.T)
 	})
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
 	// test writes: erasing the Contact between minting the link and following it is the behavior under test.
-	err := client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactErasableID)})
+	err := client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactErasableID)})
 	require.NoError(t, err)
 
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, path, strings.NewReader("List-Unsubscribe=One-Click"))

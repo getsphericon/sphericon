@@ -114,7 +114,7 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 			Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
 				genericSender(account, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": testhelper.FixtureUncheckedFrom}),
 			)},
-		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: first.ID})
+		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, IntegrationId: first.ID})
 		require.NoError(t, err)
 		config, ok := changed.Config.OneOf.GetSiteGenericConfig()
 		require.True(t, ok)
@@ -123,7 +123,7 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 	})
 
 	t.Run("the connection check reports the account", func(t *testing.T) {
-		report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: workspace, ID: account})
+		report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: workspace, ConnectionId: account})
 		require.NoError(t, err)
 		assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 		assert.Empty(t, report.Warnings)
@@ -139,7 +139,7 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 		sender := senderOfAccount(ctx, t, owner, workspace, hookedAccount.ID)
 		hooked, err := owner.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 			Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
-		}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: sender.ID})
+		}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: sender.ID})
 		require.NoError(t, err)
 		hookPath := strings.TrimPrefix(hooked.HookUrl, "https://"+strings.SplitN(strings.TrimPrefix(hooked.HookUrl, "https://"), "/", 2)[0])
 		post := func(signature string) int {

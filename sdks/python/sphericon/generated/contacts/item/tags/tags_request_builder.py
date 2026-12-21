@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 class TagsRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /contacts/{contact-id}/tags
+    Builds and executes requests for operations under /contacts/{contactId}/tags
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -31,7 +31,7 @@ class TagsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/contacts/{contact%2Did}/tags{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/contacts/{contactId}/tags{?cursor,limit}", path_parameters)
     
     def by_tag_id(self,tag_id: str) -> WithTagItemRequestBuilder:
         """

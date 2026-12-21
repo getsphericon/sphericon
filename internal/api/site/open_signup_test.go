@@ -153,7 +153,7 @@ func TestAnOwnerMadeByCreateOwnerSignsInOnAClosedInstance(t *testing.T) {
 func TestThePublicAnswerTheAuthPagesFetchSaysWhetherSignUpIsOpen(t *testing.T) {
 	env := selfHosted(t)
 	read := func() bool {
-		providers, err := env.SiteAnonymous(t).SiteAuthSigninProviders(t.Context())
+		providers, err := env.SiteAnonymous(t).SiteAuthSignInProvidersList(t.Context())
 		require.NoError(t, err)
 		return providers.SignUpOpen
 	}
@@ -168,7 +168,7 @@ func TestThePublicAnswerTheAuthPagesFetchSaysWhetherSignUpIsOpen(t *testing.T) {
 func TestTheAuthPagesAnswerIsOpenOnAnEmptyInstance(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithFirstRun())
 
-	providers, err := env.SiteAnonymous(t).SiteAuthSigninProviders(t.Context())
+	providers, err := env.SiteAnonymous(t).SiteAuthSignInProvidersList(t.Context())
 
 	require.NoError(t, err)
 	assert.True(t, providers.SignUpOpen)

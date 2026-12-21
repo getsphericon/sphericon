@@ -2,32 +2,20 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
-require_relative "./item/with_event_item_request_builder"
 
 module Sphericon
   module Generated
     module Connections
       module Item
         module OrderEvents
-          # Builds and executes requests for operations under #connections#{id}#order-events
+          # Builds and executes requests for operations under #connections#{connectionId}#order-events
           class OrderEventsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-            # Gets an item from the Sphericon::Generated.connections.item.orderEvents.item collection
-            # @param event_id The failed order delivery ID.
-            # @return a with_event_item_request_builder
-            def by_event_id(event_id)
-              raise StandardError, "event_id cannot be null" if event_id.nil?
-
-              url_tpl_params = @path_parameters.clone
-              url_tpl_params["eventId"] = event_id
-              Sphericon::Generated::Connections::Item::OrderEvents::Item::WithEventItemRequestBuilder.new(url_tpl_params, @request_adapter)
-            end
-
             # Instantiates a new OrderEventsRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/connections/{id}/order-events{?before}")
+              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/order-events{?before}")
             end
 
             # Read a page of verified order deliveries for this Connection, newest first.

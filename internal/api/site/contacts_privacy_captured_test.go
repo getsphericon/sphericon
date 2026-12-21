@@ -39,7 +39,7 @@ func TestDeletingATestInboxKeepsItsCapturedMessages(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	err := c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.IntegrationGlobexInboxID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), IntegrationId: idStr(fixtures.IntegrationGlobexInboxID),
 	})
 
 	require.NoError(t, err)

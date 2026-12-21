@@ -46,7 +46,7 @@ func editCalls(t *testing.T, c *externalapi.Client, a *externalapi.AutomationRes
 	t.Helper()
 	// test writes: editing the saved Automation through /api is the operation under test: both callers assert the refusal of a step name another step holds
 	return testhelper.ResponseOf(c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(steps...)},
-		externalapi.AutomationsUpdateParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
+		externalapi.AutomationsUpdateParams{AutomationId: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
 }
 
 // An HTTP step's name is its Step's for the Automation's life (ADR 0161): renaming it, giving two of
@@ -63,7 +63,7 @@ func TestExternalAutomationRefusesAnHTTPStepNameThatIsNotItsOwn(t *testing.T) {
 	a, err := saveCalls(t, c, call(couponCallID, "coupon"))
 	require.NoError(t, err)
 	_, renamed := editCalls(t, c, a, call(couponCallID, "voucher"))
-	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
+	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
 	require.NoError(t, err)
 	_, reused := editCalls(t, c, &published.Response, call(loyaltyCallID, "coupon"))
 
@@ -125,7 +125,7 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
 	automationID, runID := int64(fixtures.AutomationEnrollingCouponID), int64(fixtures.AutomationRunEnrollingCouponCallingID)
-	get := externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)}
+	get := externalapi.EnrollmentsGetParams{EnrollmentId: entityIDString(runID)}
 
 	running, err := c.EnrollmentsGet(ctx, get)
 	require.NoError(t, err)
@@ -154,9 +154,9 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 func TestExternalEnrollmentsSayWhyAnHTTPStepDroppedTheBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
-	automationID, runID := int64(fixtures.AutomationEnrollingCouponArrayID), int64(fixtures.AutomationRunEnrollingCouponArrayID)
+	runID := int64(fixtures.AutomationRunEnrollingCouponArrayID)
 
-	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)})
+	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{EnrollmentId: entityIDString(runID)})
 
 	require.NoError(t, err)
 	names := lo.Map(running.HTTP, func(r externalapi.KeptResponse, _ int) string { return r.Name })

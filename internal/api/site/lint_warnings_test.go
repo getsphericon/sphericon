@@ -108,7 +108,7 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 	// A write that changes the subject alone lints what is stored.
 	updated, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(res.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Subject = "Hello"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: res.ID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: res.ID})
 	require.NoError(t, err)
 	upd := updated
 	hidden := findings(upd.Warnings)[siteapi.LintCodeHiddenCharacters]
@@ -140,7 +140,7 @@ func TestSiteTemplateReadReturnsWarnings(t *testing.T) {
 	require.NoError(t, err)
 
 	// The editor opened later shows what a save would answer.
-	got, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	got, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TemplateId: created.ID})
 	require.NoError(t, err)
 	hidden := findings(got.Warnings)[siteapi.LintCodeHiddenCharacters]
 	assert.Equal(t, hiddenWarning, hidden)
@@ -158,7 +158,7 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
-	got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: created.ID})
 	require.NoError(t, err)
 	hidden := findings(got.Warnings)[siteapi.LintCodeHiddenCharacters]
 	assert.Equal(t, hiddenWarning, hidden)
@@ -167,7 +167,7 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(created.ID))),
 		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 }
@@ -204,21 +204,21 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 	// A rename lints what the draft holds, and so does a read.
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Name: siteapi.NewOptName("Renamed"),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, ID: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, AutomationId: created.ID})
 	require.NoError(t, err)
 	afterRename := stepFindings(updated.Warnings)
 	assert.Equal(t, byStep, afterRename)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: created.ID})
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: created.ID})
 	require.NoError(t, err)
 	readWarnings := stepFindings(got.Warnings)
 	assert.Equal(t, byStep, readWarnings)
 
 	// Warnings never block a Publish; the live version is linted once there is no draft.
 	published, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(created.ID)))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: created.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.AutomationActivityStateActive, published.ActivityState)
-	got, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: created.ID})
+	got, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: created.ID})
 	require.NoError(t, err)
 	liveWarnings := stepFindings(got.Warnings)
 	assert.Equal(t, byStep, liveWarnings)
@@ -263,7 +263,7 @@ func TestSiteTransactionalTemplateHasNoFooterWarnings(t *testing.T) {
 
 	assert.Empty(t, receipt.Warnings)
 	assert.NotEmpty(t, findings(campaign.Warnings)[siteapi.LintCodeMissingUnsubscribeURL])
-	read, err := c.SiteTemplatesGet(t.Context(), siteapi.SiteTemplatesGetParams{WorkspaceId: params.WorkspaceId, ID: receipt.ID})
+	read, err := c.SiteTemplatesGet(t.Context(), siteapi.SiteTemplatesGetParams{WorkspaceId: params.WorkspaceId, TemplateId: receipt.ID})
 	require.NoError(t, err)
 	assert.Empty(t, read.Warnings)
 }

@@ -54,9 +54,9 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 			ctx := t.Context()
 
-			start, err := owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+			start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
 				ProviderId: provider, Name: "Store account", Account: shopifyFixtureShop,
-			}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			authorization, err := url.Parse(start.AuthorizationUrl)
 			require.NoError(t, err)
@@ -69,42 +69,42 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			input := &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: shopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
 			}
-			_, err = other.SiteConnectionsCompleteOAuth(ctx, input, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: globex})
+			_, err = other.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: globex})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			require.Zero(t, fixture.exchanges.Load())
 
 			// test writes: this store obtains its own OAuth credentials from the provider fixture.
-			row, err := owner.SiteConnectionsCompleteOAuth(ctx, input, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
+			row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			require.Equal(t, provider, row.ProviderId)
-			_, err = owner.SiteConnectionsCompleteOAuth(ctx, input, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
+			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: acme})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			require.EqualValues(t, 1, fixture.exchanges.Load())
 
-			_, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+			_, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
 				ProviderId: provider, Account: "different.myshopify.com", ConnectionId: siteapi.NewOptEntityId(row.ID),
-			}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme})
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 
-			start, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+			start, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
 				ProviderId: provider, ConnectionId: siteapi.NewOptEntityId(row.ID),
-			}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			authorization, err = url.Parse(start.AuthorizationUrl)
 			require.NoError(t, err)
-			_, err = owner.SiteConnectionsCompleteOAuth(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
+			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: shopifyCallback(t, "different.myshopify.com", authorization.Query().Get("state")),
-			}, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: acme})
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 			require.EqualValues(t, 1, fixture.exchanges.Load())
 
-			readParams := siteapi.SiteConnectionsGetParams{WorkspaceId: acme, ID: row.ID}
+			readParams := siteapi.SiteConnectionsGetParams{WorkspaceId: acme, ConnectionId: row.ID}
 			assertShopifyOAuthMetadata(t, env, readParams)
 
-			_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: globex, ID: row.ID})
+			_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: globex, ConnectionId: row.ID})
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-			params := siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ID: row.ID}
+			params := siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ConnectionId: row.ID}
 			report, err := owner.SiteConnectionsCheck(ctx, params)
 			require.NoError(t, err)
 			require.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
@@ -124,7 +124,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			workers.Wait()
 			require.EqualValues(t, 1, fixture.refreshes.Load())
 
-			err = owner.SiteConnectionsRevokeOAuth(ctx, siteapi.SiteConnectionsRevokeOAuthParams{WorkspaceId: acme, ID: row.ID})
+			err = owner.SiteConnectionsDeleteAuthorization(ctx, siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceId: acme, ConnectionId: row.ID})
 			require.NoError(t, err)
 			require.EqualValues(t, 1, fixture.revocations.Load())
 			report, err = owner.SiteConnectionsCheck(ctx, params)
@@ -140,15 +140,15 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			assert.False(t, metadata.HasAuthorization)
 			assert.Empty(t, metadata.GrantedScopes)
 
-			start, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+			start, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
 				ProviderId: provider, ConnectionId: siteapi.NewOptEntityId(row.ID),
-			}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			authorization, err = url.Parse(start.AuthorizationUrl)
 			require.NoError(t, err)
-			reauthorized, err := owner.SiteConnectionsCompleteOAuth(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
+			reauthorized, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: shopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
-			}, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			assert.Equal(t, row.ID, reauthorized.ID)
 			require.EqualValues(t, 2, fixture.exchanges.Load())
@@ -220,7 +220,7 @@ func assertShopifyOAuthMetadata(t *testing.T, env *testhelper.TestEnv, params si
 	})
 	_, err := member.SiteConnectionsGet(t.Context(), params)
 	require.NoError(t, err)
-	require.Equal(t, []string{"/site/workspaces/" + string(params.WorkspaceId) + "/connections/" + string(params.ID)}, capture.paths)
+	require.Equal(t, []string{"/site/workspaces/" + string(params.WorkspaceId) + "/connections/" + string(params.ConnectionId)}, capture.paths)
 	body := capture.bodies[0]
 	var fields map[string]json.RawMessage
 	require.NoError(t, json.Unmarshal([]byte(body), &fields))

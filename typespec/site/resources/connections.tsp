@@ -91,25 +91,50 @@ namespace SiteConnections {
     @body body: UpdateConnectionInput,
   ): ConnectionResource | Problem;
 
-  /** Pause or resume all attached uses. */
-  @action("set-pause")
+  /** Suspend every attached use of the Connection. Pausing a paused Connection changes nothing. */
+  @action("pause")
   @post
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
-  op setPause(
-    ...ResourceParameters<ConnectionResource>,
-    @body body: SetConnectionPauseInput,
-  ): ConnectionResource | Problem;
+  op pause(...ResourceParameters<ConnectionResource>):
+    | ConnectionResource
+    | Problem;
 
-  /** Register or release this Connection's live paid order subscription. */
-  @action("set-order-subscription")
+  /** Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. */
+  @action("resume")
   @post
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
-  op setOrderSubscription(
-    ...ResourceParameters<ConnectionResource>,
-    @body body: SetOrderSubscriptionInput,
-  ): ConnectionResource | Problem;
+  op resume(...ResourceParameters<ConnectionResource>):
+    | ConnectionResource
+    | Problem;
+
+  /** Read where this Connection's paid order subscription stands. */
+  @segment("order-subscription")
+  @get
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op getOrderSubscription(...ResourceParameters<ConnectionResource>):
+    | OrderSubscription
+    | Problem;
+
+  /** Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing. */
+  @segment("order-subscription")
+  @put
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op putOrderSubscription(...ResourceParameters<ConnectionResource>):
+    | OrderSubscription
+    | Problem;
+
+  /** Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing. */
+  @segment("order-subscription")
+  @delete
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op deleteOrderSubscription(...ResourceParameters<ConnectionResource>):
+    | NoContentResponse
+    | Problem;
 
   /** Test saved account access without sending a message or changing settings. */
   @action("check")
@@ -315,60 +340,75 @@ model SiteCompleteConnectionOAuthInput {
 }
 
 namespace SiteConnections {
-  @route("/workspaces/{workspaceId}/connection-oauth/start")
+  /** Start authorizing a Provider account: answers where to send the browser. */
+  @route("/workspaces/{workspaceId}/oauth-attempts")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
-  op startOAuth(
+  op createOAuthAttempt(
     @path workspaceId: EntityId,
     @body body: SiteStartConnectionOAuthInput,
   ): SiteConnectionOAuthRedirect | Problem;
 
-  @route("/workspaces/{workspaceId}/connection-oauth/complete")
+  /** Finish an attempt with the query the Provider's redirect carried, and save the Connection. */
+  @route("/workspaces/{workspaceId}/oauth-attempt-completions")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
-  op completeOAuth(
+  op createOAuthAttemptCompletion(
     @path workspaceId: EntityId,
     @body body: SiteCompleteConnectionOAuthInput,
   ): ConnectionResource | Problem;
 
-  @action("revoke-oauth")
-  @post
+  /** Revoke the Provider authorization for a Connection after releasing its live subscription. */
+  @segment("authorization")
+  @delete
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
-  op revokeOAuth(...ResourceParameters<ConnectionResource>):
+  op deleteAuthorization(...ResourceParameters<ConnectionResource>):
     | NoContentResponse
     | Problem;
 }
 
 namespace SiteConnections {
   /** Preview the fields in a page from the connected store. */
-  @action("preview-customer-import")
+  @action("customer-import/previews")
   @post
   @autoRoute
   @requiresPermissions(#[
     Permission.integrationsManage,
     Permission.contactsImport
   ])
-  op previewCustomerImport(
+  op createCustomerImportPreview(
     ...ResourceParameters<ConnectionResource>,
     @body body: CustomerImportPageInput,
   ): CustomerImportPreview | Problem;
 
-  /** Save the import mode and the fields selected for manual import. */
-  @action("set-customer-import")
-  @post
+  /** Read the saved import mode and the fields selected for manual import. */
+  @segment("customer-import")
+  @get
   @autoRoute
   @requiresPermissions(#[
     Permission.integrationsManage,
     Permission.contactsImport
   ])
-  op setCustomerImport(
+  op getCustomerImport(...ResourceParameters<ConnectionResource>):
+    | CustomerImportSettings
+    | Problem;
+
+  /** Save the import mode and the fields selected for manual import. The answer reads back what was saved. */
+  @segment("customer-import")
+  @put
+  @autoRoute
+  @requiresPermissions(#[
+    Permission.integrationsManage,
+    Permission.contactsImport
+  ])
+  op updateCustomerImport(
     ...ResourceParameters<ConnectionResource>,
     @body body: SetCustomerImportInput,
-  ): NoContentResponse | Problem;
+  ): CustomerImportSettings | Problem;
 
   /** Import one page of customers using the saved configuration. */
-  @action("run-customer-import")
+  @action("customer-import/run")
   @post
   @autoRoute
   @requiresPermissions(#[
@@ -383,16 +423,18 @@ namespace SiteConnections {
 
 namespace SiteConnections {
   /** Read the saved progress of this store's historical order import. */
-  @route("/workspaces/{workspaceId}/connections/{id}/order-import")
+  @segment("order-import")
   @get
+  @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
   op getOrderImport(...ResourceParameters<ConnectionResource>):
     | OrderImportProgress
     | Problem;
 
   /** Import the next page of historical orders, resuming at the saved checkpoint. */
-  @route("/workspaces/{workspaceId}/connections/{id}/order-import")
+  @action("order-import/run")
   @post
+  @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
   op runOrderImport(...ResourceParameters<ConnectionResource>):
     | OrderImportProgress
@@ -401,21 +443,22 @@ namespace SiteConnections {
 
 namespace SiteConnections {
   /** Read a page of verified order deliveries for this Connection, newest first. */
-  @route("/workspaces/{workspaceId}/connections/{id}/order-events")
+  @segment("order-events")
   @get
+  @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
   op listStoreOrderEvents(
     ...ResourceParameters<ConnectionResource>,
     @query before?: EntityId,
   ): StoreOrderEventHistory | Problem;
 
-  /** Requeue a store order delivery that exhausted its processing retries. */
-  @route("/workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry")
+  /** Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
+  @route("/workspaces/{workspaceId}/order-events/{orderEventId}/retry")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
   op retryStoreOrderEvent(
-    ...ResourceParameters<ConnectionResource>,
-    @path eventId: EntityId,
+    @path workspaceId: EntityId,
+    @path orderEventId: EntityId,
   ): NoContentResponse | Problem;
 }
 

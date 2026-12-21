@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class CheckRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /connections/{id}/check
+    Builds and executes requests for operations under /connections/{connectionId}/check
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
@@ -28,7 +28,7 @@ class CheckRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections/{id}/check", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/check", path_parameters)
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConnectionCheck]:
         """

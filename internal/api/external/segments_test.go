@@ -28,11 +28,11 @@ func TestExternalSegmentsRead(t *testing.T) {
 	assert.Contains(t, names, fixtures.SegmentActiveName)
 	assert.NotContains(t, names, fixtures.SegmentGlobexName)
 
-	seg, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: entityIDString(fixtures.SegmentActiveID)})
+	seg, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentId: entityIDString(fixtures.SegmentActiveID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Active subscribers", seg.Response.Name)
 
-	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: entityIDString(999999)})
+	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentId: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -57,12 +57,12 @@ func TestExternalSegmentsWrite(t *testing.T) {
 	assert.Equal(t, "Pros", seg.Response.Name)
 
 	upd, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Pros 2")},
-		externalapi.SegmentsUpdateParams{ID: seg.Response.ID, IfMatch: testhelper.ETag(int64(seg.Response.Revision))})
+		externalapi.SegmentsUpdateParams{SegmentId: seg.Response.ID, IfMatch: testhelper.ETag(int64(seg.Response.Revision))})
 	require.NoError(t, err)
 	assert.Equal(t, "Pros 2", upd.Response.Name)
 
 	_, err = c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))},
-		externalapi.SegmentsUpdateParams{ID: seg.Response.ID, IfMatch: testhelper.ETag(int64(upd.Response.Revision))})
+		externalapi.SegmentsUpdateParams{SegmentId: seg.Response.ID, IfMatch: testhelper.ETag(int64(upd.Response.Revision))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -151,7 +151,7 @@ func TestExternalSegmentsStoreAnEventCount(t *testing.T) {
 
 	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Never priced", Condition: sent}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
-	stored, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: created.Response.ID})
+	stored, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentId: created.Response.ID})
 	require.NoError(t, err)
 	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Response.Condition)
 
@@ -176,7 +176,7 @@ func TestExternalSegmentsStoreAnEventCountWithAListFilter(t *testing.T) {
 
 	created, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{Name: "Repeat buyers", Condition: sent}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
-	stored, err := c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{ID: created.Response.ID})
+	stored, err := c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{SegmentId: created.Response.ID})
 	require.NoError(t, err)
 
 	storedCondition := testhelper.JSONOf(t, &stored.Response.Condition)
@@ -214,7 +214,7 @@ func TestExternalSegmentsStoreANumberLeaf(t *testing.T) {
 
 	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Barely started", Condition: sent}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
-	stored, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: created.Response.ID})
+	stored, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentId: created.Response.ID})
 	require.NoError(t, err)
 	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Response.Condition)
 
@@ -238,14 +238,14 @@ func TestExternalSegmentsScopes(t *testing.T) {
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
 	}, externalapi.SegmentsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{}, externalapi.SegmentsUpdateParams{ID: entityIDString(fixtures.SegmentActiveID), IfMatch: testhelper.ETag(int64(1))})
+	_, err = ro.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{}, externalapi.SegmentsUpdateParams{SegmentId: entityIDString(fixtures.SegmentActiveID), IfMatch: testhelper.ETag(int64(1))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{ID: entityIDString(fixtures.SegmentActiveID)})
+	_, err = ro.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{SegmentId: entityIDString(fixtures.SegmentActiveID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	// Write scope cannot read.
 	wo := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
-	_, err = wo.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: entityIDString(fixtures.SegmentActiveID)})
+	_, err = wo.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentId: entityIDString(fixtures.SegmentActiveID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
@@ -263,12 +263,12 @@ func TestExternalSegmentsWorkspaceIsolation(t *testing.T) {
 	for _, s := range list.Items {
 		assert.NotEqual(t, fixtures.SegmentGlobexName, s.Name, "another tenant's segment leaked")
 	}
-	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: id})
+	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("pwned")},
-		externalapi.SegmentsUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
+		externalapi.SegmentsUpdateParams{SegmentId: id, IfMatch: testhelper.ETag(int64(1))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{ID: id})
+	_, err = c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{SegmentId: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -318,9 +318,9 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 	require.NoError(t, err)
 	before, beforeNegated := preview(false), preview(true)
 
-	_, err = c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail, State: externalapi.EngagementTrackingStateDenied,
-	}, externalapi.EngagementTrackingCreateParams{})
+	_, err = recordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, &externalapi.RecordEngagementTrackingInput{
+		Channel: externalapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail,
+	})
 	require.NoError(t, err)
 	after, afterNegated := preview(false), preview(true)
 

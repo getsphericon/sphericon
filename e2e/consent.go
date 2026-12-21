@@ -143,7 +143,7 @@ func (w *Workspace) ServerUnsubscribes(email string) {
 // external API, the opt-out of Broadcasts it recorded, and requires that one was lifted.
 func (w *Workspace) ServerLiftsUnsubscribe(email string) {
 	w.t.Helper()
-	lifted, err := w.api.UnsubscribesLift(w.t.Context(), &externalapi.CreateUnsubscribeInput{Destination: email}, externalapi.UnsubscribesLiftParams{})
+	lifted, err := w.api.UnsubscribeLiftsCreate(w.t.Context(), &externalapi.CreateUnsubscribeInput{Destination: email}, externalapi.UnsubscribeLiftsCreateParams{})
 	require.NoError(w.t, err, "lift the opt-out")
 	require.True(w.t, lifted.Lifted, "an opt-out of %s stood", email)
 }
@@ -153,11 +153,11 @@ func (w *Workspace) ServerLiftsUnsubscribe(email string) {
 // yet), and an error when the call or the export itself fails.
 func (w *Workspace) contactExport(email string) (doc externalapi.ContactExportDocument, found bool, err error) {
 	w.t.Helper()
-	res, err := w.api.ContactExportsCreate(w.t.Context(), &externalapi.ContactExportInput{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(email))}, externalapi.ContactExportsCreateParams{})
+	res, err := w.api.PrivacyDataExportsCreate(w.t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(email)}, externalapi.PrivacyDataExportsCreateParams{})
 	if err != nil {
 		return doc, false, err
 	}
-	dl, isDL := res.(*externalapi.ContactExportsCreateOKApplicationOctetStreamHeaders)
+	dl, isDL := res.(*externalapi.PrivacyDataExportsCreateOKApplicationOctetStreamHeaders)
 	if !isDL {
 		return doc, false, nil
 	}
@@ -184,9 +184,11 @@ func (w *Workspace) RequireConfirmedOptIn(subject string) {
 
 func (w *Workspace) setConfirmationEmail(subject string) {
 	w.t.Helper()
-	_, err := w.site.SiteWorkspacesUpdateConfirmationEmail(w.t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
-		FromEmail: siteapi.EmailAddress(w.FromEmail), Subject: siteapi.NewOptString(subject),
-	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: w.workspaceID})
+	_, err := w.site.SiteWorkspacesSetConfirmedOptIn(w.t.Context(), &siteapi.SiteSetConfirmedOptInInput{
+		ConfirmationEmail: siteapi.NewOptSiteUpdateConfirmationEmailInput(siteapi.SiteUpdateConfirmationEmailInput{
+			FromEmail: siteapi.EmailAddress(w.FromEmail), Subject: siteapi.NewOptString(subject),
+		}),
+	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "set up the confirmation email")
 }
 
@@ -198,7 +200,8 @@ func (w *Workspace) RequestConfirmation(email string) {
 	contactID, found := result[0].ContactId.Get()
 	require.True(w.t, found, "the contact of %s", email)
 	asked, err := w.api.ConfirmationRequestsCreate(w.t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactId: contactID})
-	ok[externalapi.ConfirmationRequestsCreateAccepted](w.t, "request a confirmation email", asked, err)
+	require.NoError(w.t, err, "request a confirmation email")
+	require.Equal(w.t, externalapi.ConfirmationRequestOutcomeSent, asked.Outcome, "request a confirmation email")
 }
 
 // ConfirmFromEmail is the recipient pressing the Confirm button of a confirmation email: the link

@@ -3,7 +3,6 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
-using Sphericon.Generated.Emails.Lint;
 using Sphericon.Generated.Emails.Schema;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
@@ -19,11 +18,6 @@ namespace Sphericon.Generated.Emails
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EmailsRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>The lint property</summary>
-        public global::Sphericon.Generated.Emails.Lint.LintRequestBuilder Lint
-        {
-            get => new global::Sphericon.Generated.Emails.Lint.LintRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>The schema property</summary>
         public global::Sphericon.Generated.Emails.Schema.SchemaRequestBuilder Schema
         {
@@ -46,7 +40,7 @@ namespace Sphericon.Generated.Emails
         {
         }
         /// <summary>
-        /// Send a transactional email and answer `202` with the Message once the send is made, notqueued: the answer holds the delivery the provider&apos;s answer gave, and `GET /messages/{id}`reads it again as it moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key answers with the Messagethe first request made (its recorded answer, or its current state when the answer was lostafter the send) and sends no second email, a key whose first request is still in flightreturns `409`, and a key repeated with a different body returns `422`. A request without akey sends each time.A provider that did not take the message answers `503`: nothing was sent and the send is notqueued, so send it again; the key is freed for that retry.
+        /// Send a transactional email and answer `202` with the Message once the send is made, notqueued: the answer holds the delivery the provider&apos;s answer gave, and `GET /messages/{messageId}`reads it again as it moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key answers with the Messagethe first request made (its recorded answer, or its current state when the answer was lostafter the send) and sends no second email, a key whose first request is still in flightreturns `409`, and a key repeated with a different body returns `422`. A request without akey sends each time.A provider that did not take the message answers `503`: nothing was sent and the send is notqueued, so send it again; the key is freed for that retry.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.MessageResource"/></returns>
         /// <param name="body">Send a single transactional email by rendering a referenced template.</param>
@@ -71,7 +65,7 @@ namespace Sphericon.Generated.Emails
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.MessageResource>(requestInfo, global::Sphericon.Generated.Models.MessageResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Send a transactional email and answer `202` with the Message once the send is made, notqueued: the answer holds the delivery the provider&apos;s answer gave, and `GET /messages/{id}`reads it again as it moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key answers with the Messagethe first request made (its recorded answer, or its current state when the answer was lostafter the send) and sends no second email, a key whose first request is still in flightreturns `409`, and a key repeated with a different body returns `422`. A request without akey sends each time.A provider that did not take the message answers `503`: nothing was sent and the send is notqueued, so send it again; the key is freed for that retry.
+        /// Send a transactional email and answer `202` with the Message once the send is made, notqueued: the answer holds the delivery the provider&apos;s answer gave, and `GET /messages/{messageId}`reads it again as it moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key answers with the Messagethe first request made (its recorded answer, or its current state when the answer was lostafter the send) and sends no second email, a key whose first request is still in flightreturns `409`, and a key repeated with a different body returns `422`. A request without akey sends each time.A provider that did not take the message answers `503`: nothing was sent and the send is notqueued, so send it again; the key is freed for that retry.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Send a single transactional email by rendering a referenced template.</param>

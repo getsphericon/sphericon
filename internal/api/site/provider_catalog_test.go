@@ -147,17 +147,17 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 
 	// test writes: start OAuth for a remotely discovered account and reject an incompatible setup.
 	request := &siteapi.SiteStartConnectionOAuthInput{ProviderId: offered.ProviderId, Name: "Main", Account: "MainTenant"}
-	oauthParams := siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme()}
-	redirect, err := owner.SiteConnectionsStartOAuth(t.Context(), request, oauthParams)
+	oauthParams := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme()}
+	redirect, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
 	require.NoError(t, err)
 	assert.Equal(t, "https://example.com/authorize?account=MainTenant", redirect.AuthorizationUrl)
 	request.Account = "not a tenant"
-	_, err = owner.SiteConnectionsStartOAuth(t.Context(), request, oauthParams)
+	_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/account"}, webhookRefusalFields(problem.Errors))
 	request.Account = "main"
 	request.ProviderId = refused.ProviderId
-	_, err = owner.SiteConnectionsStartOAuth(t.Context(), request, oauthParams)
+	_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
@@ -268,7 +268,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 		Name:          "Moved account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"region": "us", "apiKey": ""}),
 	}
-	updated, err := actor.SiteConnectionsUpdate(t.Context(), &update, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspaceID, ID: account.ID})
+	updated, err := actor.SiteConnectionsUpdate(t.Context(), &update, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspaceID, ConnectionId: account.ID})
 	require.NoError(t, err)
 	assert.Equal(t, update.Name, updated.Name)
 }

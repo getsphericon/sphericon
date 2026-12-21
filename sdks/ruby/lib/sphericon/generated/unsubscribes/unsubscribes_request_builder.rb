@@ -2,28 +2,22 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/unsubscribes_item_request_builder"
-require_relative "./lift/lift_request_builder"
+require_relative "./item/with_unsubscribe_item_request_builder"
 
 module Sphericon
   module Generated
     module Unsubscribes
       # Builds and executes requests for operations under #unsubscribes
       class UnsubscribesRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-        # The lift property
-        def lift
-          Sphericon::Generated::Unsubscribes::Lift::LiftRequestBuilder.new(@path_parameters, @request_adapter)
-        end
-
         # Gets an item from the Sphericon::Generated.unsubscribes.item collection
-        # @param id The id of the unsubscribe
-        # @return a unsubscribes_item_request_builder
-        def by_id(id)
-          raise StandardError, "id cannot be null" if id.nil?
+        # @param unsubscribe_id The id of the unsubscribe
+        # @return a with_unsubscribe_item_request_builder
+        def by_unsubscribe_id(unsubscribe_id)
+          raise StandardError, "unsubscribe_id cannot be null" if unsubscribe_id.nil?
 
           url_tpl_params = @path_parameters.clone
-          url_tpl_params["id"] = id
-          Sphericon::Generated::Unsubscribes::Item::UnsubscribesItemRequestBuilder.new(url_tpl_params, @request_adapter)
+          url_tpl_params["unsubscribeId"] = unsubscribe_id
+          Sphericon::Generated::Unsubscribes::Item::WithUnsubscribeItemRequestBuilder.new(url_tpl_params, @request_adapter)
         end
 
         # Instantiates a new UnsubscribesRequestBuilder and sets the default values.
@@ -34,7 +28,7 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/unsubscribes{?cursor,limit}")
         end
 
-        # List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of unsubscribe_list
         def get(request_configuration = nil)
@@ -44,7 +38,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::UnsubscribeList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`and may be left out. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
+        # Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`and may be left out. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribe-lifts` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
         # @param body Request body for recording an unsubscribe
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of unsubscribe_resource
@@ -57,7 +51,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::UnsubscribeResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -74,7 +68,7 @@ module Sphericon
           request_info
         end
 
-        # Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`and may be left out. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
+        # Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`and may be left out. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribe-lifts` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
         # @param body Request body for recording an unsubscribe
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
@@ -103,7 +97,7 @@ module Sphericon
           UnsubscribesRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         class UnsubscribesRequestBuilderGetQueryParameters
           # The `nextCursor` of the page before, opaque; absent for the first page
           attr_accessor :cursor

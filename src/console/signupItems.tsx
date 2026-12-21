@@ -19,13 +19,13 @@ import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffSignupItemsCreateMutation,
   staffSignupItemsListOptions,
-  staffSignupItemsReorderMutation,
+  staffSignupItemOrderingReplaceMutation,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
 import { SignupItemKind, StaffPermission } from '../generated/staff/types.gen.ts'
 import type { StaffSignupItemInput, StaffSignupItemResource } from '../generated/staff/types.gen.ts'
 import { zSignupItemKind, zStaffSignupItemInput } from '../generated/staff/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
+import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items.$itemId.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 
 const KINDS = zSignupItemKind.options
@@ -195,7 +195,7 @@ function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
   const listOptions = staffSignupItemsListOptions()
   const itemsQuery = useSuspenseQuery(listOptions)
   const reorder = useResourceMutation({
-    mutation: staffSignupItemsReorderMutation(),
+    mutation: staffSignupItemOrderingReplaceMutation(),
     errorTitle: t(($) => $.console.signupItems.reorderError),
   })
   const items = itemsQuery.data.items

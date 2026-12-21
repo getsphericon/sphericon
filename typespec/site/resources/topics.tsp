@@ -46,7 +46,7 @@ model SiteTopicBroadcast {
 @parentResource(SiteWorkspaceResource)
 model SiteTopicResource {
   /** Unique identifier */
-  @key
+  @key("topicId")
   id: EntityId;
 
   /** The name a person reads when they leave the topic */

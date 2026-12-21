@@ -138,3 +138,21 @@ func (h *Handlers) StaffInstanceListActivityWorkspaces(ctx context.Context, para
 	}
 	return mapper.ActivityWorkspacesListPage(pagination.Whole(rows)), nil
 }
+
+// StaffInstanceGetTelemetry is the Telemetry report setting as it applies right now (ADR 0032).
+func (h *Handlers) StaffInstanceGetTelemetry(ctx context.Context) (*staffapi.StaffInstanceTelemetry, error) {
+	s, err := h.instance.State(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.InstanceStateToResource(s).Telemetry), nil
+}
+
+// StaffInstanceGetSignUp is the Instance's sign-up switch as it now stands (ADR 0237).
+func (h *Handlers) StaffInstanceGetSignUp(ctx context.Context) (*staffapi.StaffInstanceSignUp, error) {
+	s, err := h.instance.State(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.InstanceSignUpToResource(s.SignUp)), nil
+}

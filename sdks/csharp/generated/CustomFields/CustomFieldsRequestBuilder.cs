@@ -20,14 +20,14 @@ namespace Sphericon.Generated.CustomFields
     {
         /// <summary>Gets an item from the Sphericon.Generated.customFields.item collection</summary>
         /// <param name="position">The id of the custom field</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.CustomFields.Item.CustomFieldsItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.CustomFields.Item.CustomFieldsItemRequestBuilder this[string position]
+        /// <returns>A <see cref="global::Sphericon.Generated.CustomFields.Item.WithCustomFieldItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.CustomFields.Item.WithCustomFieldItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("id", position);
-                return new global::Sphericon.Generated.CustomFields.Item.CustomFieldsItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("customFieldId", position);
+                return new global::Sphericon.Generated.CustomFields.Item.WithCustomFieldItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>

@@ -36,7 +36,7 @@ export const staffSignupSurveyCounts = <ThrowOnError extends boolean = false>(op
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/signup-survey',
+  url: '/sign-up-survey',
   ...options
 });
 
@@ -54,7 +54,7 @@ export const staffSignupSurveyGet = <ThrowOnError extends boolean = false>(optio
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/signup-survey/users/{userId}',
+  url: '/sign-up-survey/users/{userId}',
   ...options
 });
 
@@ -146,7 +146,7 @@ export const staffWorkspacesClearHold = <ThrowOnError extends boolean = false>(o
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/holds/{key}',
+  url: '/workspaces/{workspaceId}/holds/{holdKey}',
   ...options
 });
 
@@ -164,7 +164,7 @@ export const staffWorkspacesSetHold = <ThrowOnError extends boolean = false>(opt
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/workspaces/{workspaceId}/holds/{key}',
+  url: '/workspaces/{workspaceId}/holds/{holdKey}',
   ...options,
   headers: {
     'Content-Type': 'application/json',

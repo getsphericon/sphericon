@@ -60,52 +60,69 @@ func (s *FieldProblem) SetDetail(val string) {
 	s.Detail = val
 }
 
-// Ref: #/components/schemas/FormAudienceInput
-type FormAudienceInput struct {
+// A Visitor's Tracker consent is granted: the personal audiences of these versions are resolved.
+// Ref: #/components/schemas/FormAudienceGrantInput
+type FormAudienceGrantInput struct {
 	Key       string     `json:"key"`
 	VisitorId string     `json:"visitorId"`
-	Granted   bool       `json:"granted"`
 	Versions  []EntityId `json:"versions"`
 }
 
 // GetKey returns the value of Key.
-func (s *FormAudienceInput) GetKey() string {
+func (s *FormAudienceGrantInput) GetKey() string {
 	return s.Key
 }
 
 // GetVisitorId returns the value of VisitorId.
-func (s *FormAudienceInput) GetVisitorId() string {
+func (s *FormAudienceGrantInput) GetVisitorId() string {
 	return s.VisitorId
 }
 
-// GetGranted returns the value of Granted.
-func (s *FormAudienceInput) GetGranted() bool {
-	return s.Granted
-}
-
 // GetVersions returns the value of Versions.
-func (s *FormAudienceInput) GetVersions() []EntityId {
+func (s *FormAudienceGrantInput) GetVersions() []EntityId {
 	return s.Versions
 }
 
 // SetKey sets the value of Key.
-func (s *FormAudienceInput) SetKey(val string) {
+func (s *FormAudienceGrantInput) SetKey(val string) {
 	s.Key = val
 }
 
 // SetVisitorId sets the value of VisitorId.
-func (s *FormAudienceInput) SetVisitorId(val string) {
+func (s *FormAudienceGrantInput) SetVisitorId(val string) {
 	s.VisitorId = val
 }
 
-// SetGranted sets the value of Granted.
-func (s *FormAudienceInput) SetGranted(val bool) {
-	s.Granted = val
+// SetVersions sets the value of Versions.
+func (s *FormAudienceGrantInput) SetVersions(val []EntityId) {
+	s.Versions = val
 }
 
-// SetVersions sets the value of Versions.
-func (s *FormAudienceInput) SetVersions(val []EntityId) {
-	s.Versions = val
+// A Visitor's Tracker consent is refused: no personal audience is resolved.
+// Ref: #/components/schemas/FormAudienceRefusalInput
+type FormAudienceRefusalInput struct {
+	Key       string `json:"key"`
+	VisitorId string `json:"visitorId"`
+}
+
+// GetKey returns the value of Key.
+func (s *FormAudienceRefusalInput) GetKey() string {
+	return s.Key
+}
+
+// GetVisitorId returns the value of VisitorId.
+func (s *FormAudienceRefusalInput) GetVisitorId() string {
+	return s.VisitorId
+}
+
+// SetKey sets the value of Key.
+func (s *FormAudienceRefusalInput) SetKey(val string) {
+	s.Key = val
+}
+
+// SetVisitorId sets the value of VisitorId.
+func (s *FormAudienceRefusalInput) SetVisitorId(val string) {
+	s.VisitorId = val
 }
 
 // Ref: #/components/schemas/FormChallenge
@@ -506,23 +523,6 @@ func (s *FormDisplayRules) SetCloseFrequencyDays(val OptInt32) {
 	s.CloseFrequencyDays = val
 }
 
-// Ref: #/components/schemas/FormEmailTypo
-type FormEmailTypo struct {
-	SuggestedEmail EmailAddress `json:"suggestedEmail"`
-}
-
-// GetSuggestedEmail returns the value of SuggestedEmail.
-func (s *FormEmailTypo) GetSuggestedEmail() EmailAddress {
-	return s.SuggestedEmail
-}
-
-// SetSuggestedEmail sets the value of SuggestedEmail.
-func (s *FormEmailTypo) SetSuggestedEmail(val EmailAddress) {
-	s.SuggestedEmail = val
-}
-
-func (*FormEmailTypo) formSubmitCreateRes() {}
-
 // UTM values from the start of the visit. Configured values must all match.
 // Ref: #/components/schemas/FormEntryCampaign
 type FormEntryCampaign struct {
@@ -782,10 +782,74 @@ func (s *FormResponseContext) SetEntryCampaign(val OptFormEntryCampaign) {
 	s.EntryCampaign = val
 }
 
-// FormSubmitCreateNoContent is response for FormSubmitCreate operation.
-type FormSubmitCreateNoContent struct{}
+// Ref: #/components/schemas/FormSubmission
+type FormSubmission struct {
+	Outcome FormSubmissionOutcome `json:"outcome"`
+	// Set with `emailSuggestion`: the address the visitor may review and confirm.
+	SuggestedEmail OptEmailAddress `json:"suggestedEmail"`
+}
 
-func (*FormSubmitCreateNoContent) formSubmitCreateRes() {}
+// GetOutcome returns the value of Outcome.
+func (s *FormSubmission) GetOutcome() FormSubmissionOutcome {
+	return s.Outcome
+}
+
+// GetSuggestedEmail returns the value of SuggestedEmail.
+func (s *FormSubmission) GetSuggestedEmail() OptEmailAddress {
+	return s.SuggestedEmail
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *FormSubmission) SetOutcome(val FormSubmissionOutcome) {
+	s.Outcome = val
+}
+
+// SetSuggestedEmail sets the value of SuggestedEmail.
+func (s *FormSubmission) SetSuggestedEmail(val OptEmailAddress) {
+	s.SuggestedEmail = val
+}
+
+// Ref: #/components/schemas/FormSubmissionOutcome
+type FormSubmissionOutcome string
+
+const (
+	FormSubmissionOutcomeAccepted        FormSubmissionOutcome = "accepted"
+	FormSubmissionOutcomeEmailSuggestion FormSubmissionOutcome = "emailSuggestion"
+)
+
+// AllValues returns all FormSubmissionOutcome values.
+func (FormSubmissionOutcome) AllValues() []FormSubmissionOutcome {
+	return []FormSubmissionOutcome{
+		FormSubmissionOutcomeAccepted,
+		FormSubmissionOutcomeEmailSuggestion,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s FormSubmissionOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case FormSubmissionOutcomeAccepted:
+		return []byte(s), nil
+	case FormSubmissionOutcomeEmailSuggestion:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *FormSubmissionOutcome) UnmarshalText(data []byte) error {
+	switch FormSubmissionOutcome(data) {
+	case FormSubmissionOutcomeAccepted:
+		*s = FormSubmissionOutcomeAccepted
+		return nil
+	case FormSubmissionOutcomeEmailSuggestion:
+		*s = FormSubmissionOutcomeEmailSuggestion
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // Ref: #/components/schemas/FormSubmitInput
 type FormSubmitInput struct {

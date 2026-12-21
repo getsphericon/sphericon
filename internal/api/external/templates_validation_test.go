@@ -24,6 +24,6 @@ func TestExternalTemplatesUpdateMapsABlankNameTo400(t *testing.T) {
 	tmpl := variablesTemplate(env.Unscoped)
 
 	_, err := c.TemplatesUpdate(t.Context(), &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("")},
-		externalapi.TemplatesUpdateParams{ID: templateID(tmpl), IfMatch: testhelper.ETag(tmpl.Revision)})
+		externalapi.TemplatesUpdateParams{TemplateId: templateID(tmpl), IfMatch: testhelper.ETag(tmpl.Revision)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }

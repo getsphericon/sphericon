@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\RuleDraftReview;
 
 /**
- * Builds and executes requests for operations under /rules/{-id}/review
+ * Builds and executes requests for operations under /rules/{ruleId}/review
 */
 class ReviewRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class ReviewRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{%2Did}/review');
+        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{ruleId}/review');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

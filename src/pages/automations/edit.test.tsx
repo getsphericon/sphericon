@@ -8,7 +8,7 @@ import {
   handleSiteAutomationsGet,
   handleSiteAutomationsPublish,
   handleSiteAutomationsReview,
-  handleSiteAutomationsUnknownPath,
+  handleSiteAutomationsCheckUnknownPath,
   handleSiteAutomationsUpdate,
   handleSiteContactsList,
   handleSiteEnrollmentsList,
@@ -545,7 +545,7 @@ const TREE: AutomationStep[] = [
 test('a version holding forks and an End opens editable', async () => {
   const { screen } = await renderEditor(
     stored(TREE),
-    handleSiteAutomationsUnknownPath({ body: { needed: true } }),
+    handleSiteAutomationsCheckUnknownPath({ body: { needed: true } }),
   )
   await expect.element(nodeButton(screen, 'Branch')).toBeInTheDocument()
   await expect.element(nodeButton(screen, 'Split')).toBeInTheDocument()
@@ -1013,7 +1013,7 @@ test('Publish shows the warnings of the email steps beside the review, and still
       body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada')] },
     }),
     handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.id)
+      published.push(params.automationId)
       return HttpResponse.json({
         ...WARNED,
         activityState: 'active',

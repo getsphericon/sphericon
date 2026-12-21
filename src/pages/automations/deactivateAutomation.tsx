@@ -27,7 +27,7 @@ export function useDeactivateAutomation(workspaceId: string) {
           <DeactivateDescription workspaceId={workspaceId} automationId={automationId} />
         ),
         confirmLabel: t(($) => $.automations.deactivate),
-        onConfirm: () => deactivate.mutate({ path: { workspaceId, id: automationId } }),
+        onConfirm: () => deactivate.mutate({ path: { workspaceId, automationId } }),
       }),
   }
 }

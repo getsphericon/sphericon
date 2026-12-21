@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /rules/{-id}/review
+ * Builds and executes requests for operations under /rules/{ruleId}/review
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ReviewRequestBuilder extends BaseRequestBuilder {
@@ -25,7 +25,7 @@ public class ReviewRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReviewRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/review", pathParameters);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/review", pathParameters);
     }
     /**
      * Instantiates a new {@link ReviewRequestBuilder} and sets the default values.
@@ -33,7 +33,7 @@ public class ReviewRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReviewRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{%2Did}/review", rawUrl);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/review", rawUrl);
     }
     /**
      * Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, the host of every HTTP Action URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope.

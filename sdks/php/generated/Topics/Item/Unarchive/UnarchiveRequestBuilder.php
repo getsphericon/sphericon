@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\TopicResource;
 
 /**
- * Builds and executes requests for operations under /topics/{id}/unarchive
+ * Builds and executes requests for operations under /topics/{topicId}/unarchive
 */
 class UnarchiveRequestBuilder extends BaseRequestBuilder 
 {
@@ -22,7 +22,7 @@ class UnarchiveRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/topics/{id}/unarchive');
+        parent::__construct($requestAdapter, [], '{+baseurl}/topics/{topicId}/unarchive');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

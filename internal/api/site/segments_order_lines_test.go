@@ -223,7 +223,7 @@ func TestAnErasureLeavesTheLinesOfTheAnonymousOrder(t *testing.T) {
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SegLinesErasureID, apitokens.ScopeContactsErase))
 
 	// test writes: the erasure is the operation under test: the anonymous order keeps its lines
-	err := api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactSegLinesErasureBuyerEmail)}, externalapi.ContactErasuresCreateParams{})
+	err := api.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: fixtures.ContactSegLinesErasureBuyerEmail}, externalapi.PrivacyErasuresCreateParams{})
 	require.NoError(t, err)
 
 	kept := env.DB.Scoped(fixtures.SegLinesErasureID).Order().Query().Where(order.OrderID("ER-1")).OnlyX(t.Context())

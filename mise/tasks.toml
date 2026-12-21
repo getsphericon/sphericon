@@ -730,8 +730,10 @@ description = "openapi/*.openapi.json -> Go (gen/<api>, ogen)"
 env = { GOEXPERIMENT = "nojsonv2" }
 run = [
   # The external server is built from the contract without the headers only the server writes (sdks/ogen-server.jq).
-  "mkdir -p tmp/ogen && jq -f sdks/ogen-server.jq openapi/external.openapi.json > tmp/ogen/external.openapi.json",
-  "for api in site external collect forms staff staffee service; do spec=openapi/$api.openapi.json; [ $api = external ] && spec=tmp/ogen/external.openapi.json; heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean $spec || exit 1; done",
+  "mkdir -p tmp/ogen && jq -f sdks/ogen-server.jq openapi/external.openapi.json | jq -f sdks/ogen-data-export.jq > tmp/ogen/external.openapi.json",
+  # A Data export streams as `application/octet-stream` on both surfaces (sdks/ogen-data-export.jq).
+  "jq -f sdks/ogen-data-export.jq openapi/site.openapi.json > tmp/ogen/site.openapi.json",
+  "for api in site external collect forms staff staffee service; do spec=openapi/$api.openapi.json; case $api in site|external) spec=tmp/ogen/$api.openapi.json;; esac; heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean $spec || exit 1; done",
   "heavy -- go tool ogen --config ogen.telemetry.yml --target gen/telemetry --package telemetryapi --clean openapi/telemetry.openapi.json",
 ]
 
@@ -817,7 +819,7 @@ set -eu
 # Bundler and RubyGems must run with this Ruby even when the host has a system Ruby.
 export PATH="{{ tools.ruby.path }}/bin:$PATH"
 bundle install
-bundle exec ruby -Ilib -rsphericon -e 'Sphericon.connect("https://example.test/api", "example").auth.me'
+bundle exec ruby -Ilib -rsphericon -e 'Sphericon.connect("https://example.test/api", "example").me'
 gem build sphericon.gemspec --output ../../.cache/sphericon.gem
 '''
 

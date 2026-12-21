@@ -24,6 +24,24 @@ op contacts(@path workspaceId: int64): void;
 @get
 op me(): void;
 
+@route("/workspace-deletions/{workspaceId}")
+@delete
+@ofDeletedWorkspace
+op restore(@path workspaceId: int64): void;
+
+// expect-next-line: sphericon/permissions-and-deleted-workspace
+@route("/workspace-deletions/{workspaceId}/again")
+@delete
+@ofDeletedWorkspace
+@requiresPermissions(#[])
+op restoreAgain(@path workspaceId: int64): void;
+
+// expect-next-line: sphericon/outside-workspace
+@route("/deleted")
+@get
+@ofDeletedWorkspace
+op deleted(): void;
+
 // expect-next-line: sphericon/permissions-missing
 @route("/workspaces/{workspaceId}/tags")
 @get

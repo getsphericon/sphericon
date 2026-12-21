@@ -16,10 +16,10 @@ export type HandleStaffSignupSurveyCountsResponse = {
 };
 
 /**
- * Handler for the `GET /signup-survey` operation.
+ * Handler for the `GET /sign-up-survey` operation.
  */
 export function handleStaffSignupSurveyCounts(response?: HandleStaffSignupSurveyCountsResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
-  return http.get<never, never>(`${options?.baseUrl ?? '*'}/signup-survey`, info => {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/sign-up-survey`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -43,14 +43,14 @@ export type HandleStaffSignupSurveyGetResponse = {
 };
 
 /**
- * Handler for the `GET /signup-survey/users/{userId}` operation.
+ * Handler for the `GET /sign-up-survey/users/{userId}` operation.
  */
 export function handleStaffSignupSurveyGet(response?: HandleStaffSignupSurveyGetResponse | HttpResponseResolver<{
   userId: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<{
     userId: string;
-  }, never>(`${options?.baseUrl ?? '*'}/signup-survey/users/:userId`, info => {
+  }, never>(`${options?.baseUrl ?? '*'}/sign-up-survey/users/:userId`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -194,16 +194,16 @@ export type HandleStaffWorkspacesClearHoldResponse = {
 };
 
 /**
- * Handler for the `DELETE /workspaces/{workspaceId}/holds/{key}` operation.
+ * Handler for the `DELETE /workspaces/{workspaceId}/holds/{holdKey}` operation.
  */
 export function handleStaffWorkspacesClearHold(response?: HandleStaffWorkspacesClearHoldResponse | HttpResponseResolver<{
   workspaceId: string;
-  key: string;
+  holdKey: string;
 }, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.delete<{
     workspaceId: string;
-    key: string;
-  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/holds/:key`, info => {
+    holdKey: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/holds/:holdKey`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -227,16 +227,16 @@ export type HandleStaffWorkspacesSetHoldResponse = {
 };
 
 /**
- * Handler for the `PUT /workspaces/{workspaceId}/holds/{key}` operation.
+ * Handler for the `PUT /workspaces/{workspaceId}/holds/{holdKey}` operation.
  */
 export function handleStaffWorkspacesSetHold(response?: HandleStaffWorkspacesSetHoldResponse | HttpResponseResolver<{
   workspaceId: string;
-  key: string;
+  holdKey: string;
 }, StaffWorkspacesSetHoldData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<{
     workspaceId: string;
-    key: string;
-  }, StaffWorkspacesSetHoldData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/holds/:key`, info => {
+    holdKey: string;
+  }, StaffWorkspacesSetHoldData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/holds/:holdKey`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -411,11 +411,11 @@ export function handleStaffWorkspacesUnsuspend(response?: HandleStaffWorkspacesU
 
 export type MswHandlerFactories = {
   /**
-   * Handler for the `GET /signup-survey` operation.
+   * Handler for the `GET /sign-up-survey` operation.
    */
   staffSignupSurveyCounts: typeof handleStaffSignupSurveyCounts;
   /**
-   * Handler for the `GET /signup-survey/users/{userId}` operation.
+   * Handler for the `GET /sign-up-survey/users/{userId}` operation.
    */
   staffSignupSurveyGet: typeof handleStaffSignupSurveyGet;
   /**
@@ -435,11 +435,11 @@ export type MswHandlerFactories = {
    */
   staffWorkspacesExempt: typeof handleStaffWorkspacesExempt;
   /**
-   * Handler for the `DELETE /workspaces/{workspaceId}/holds/{key}` operation.
+   * Handler for the `DELETE /workspaces/{workspaceId}/holds/{holdKey}` operation.
    */
   staffWorkspacesClearHold: typeof handleStaffWorkspacesClearHold;
   /**
-   * Handler for the `PUT /workspaces/{workspaceId}/holds/{key}` operation.
+   * Handler for the `PUT /workspaces/{workspaceId}/holds/{holdKey}` operation.
    */
   staffWorkspacesSetHold: typeof handleStaffWorkspacesSetHold;
   /**

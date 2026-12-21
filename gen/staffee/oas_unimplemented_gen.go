@@ -17,7 +17,7 @@ var _ Handler = UnimplementedHandler{}
 //
 // The Sign-up survey answers, counted per question. Read only.
 //
-// GET /signup-survey
+// GET /sign-up-survey
 func (UnimplementedHandler) StaffSignupSurveyCounts(ctx context.Context) (r *StaffSignupSurveyCounts, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -26,7 +26,7 @@ func (UnimplementedHandler) StaffSignupSurveyCounts(ctx context.Context) (r *Sta
 //
 // One User's answers. 404 when the User is unknown or has not answered the survey.
 //
-// GET /signup-survey/users/{userId}
+// GET /sign-up-survey/users/{userId}
 func (UnimplementedHandler) StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (r *StaffSignupSurveyResponseResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -45,7 +45,7 @@ func (UnimplementedHandler) StaffWorkspaceAuditList(ctx context.Context, params 
 //
 // Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
 //
-// DELETE /workspaces/{workspaceId}/holds/{key}
+// DELETE /workspaces/{workspaceId}/holds/{holdKey}
 func (UnimplementedHandler) StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (r *StaffWorkspaceChange, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -93,7 +93,7 @@ func (UnimplementedHandler) StaffWorkspacesList(ctx context.Context, params Staf
 //
 // Set or renew a hold under a Workspace key owned by the signed-in Staff member.
 //
-// PUT /workspaces/{workspaceId}/holds/{key}
+// PUT /workspaces/{workspaceId}/holds/{holdKey}
 func (UnimplementedHandler) StaffWorkspacesSetHold(ctx context.Context, req *HoldInput, params StaffWorkspacesSetHoldParams) (r *StaffWorkspaceChange, _ error) {
 	return r, ht.ErrNotImplemented
 }

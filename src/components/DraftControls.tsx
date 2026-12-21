@@ -16,10 +16,12 @@ import { headerControl } from './headerControl.ts'
 
 // Publish names the revision its review was read on (ADR 0205), which `beforePublish` hands it;
 // Revert names none, and the last write wins.
-interface ResourcePath {
-  path: { workspaceId: string; id: string }
+// The id sits in the path under the resource's own name (`automationId`, `ruleId`): `pathOf`
+// builds the path the generated mutations take.
+interface ResourcePath<TPath> {
+  path: TPath
 }
-interface PublishVariables extends ResourcePath {
+interface PublishVariables<TPath> extends ResourcePath<TPath> {
   body: { revision: number }
 }
 
@@ -31,8 +33,8 @@ interface PublishVariables extends ResourcePath {
 // read of that review, is.
 // `children` are the page's other header controls (Edit, its menu): they join Revert in one
 // button group after Publish (docs/standards/ui.md, "Page header").
-export function DraftControls<TPublished, TPublishError, TReverted, TRevertError>({
-  workspaceId,
+export function DraftControls<TPath, TPublished, TPublishError, TReverted, TRevertError>({
+  pathOf,
   resource,
   publishMutation,
   revertMutation,
@@ -42,15 +44,15 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   reviewing,
   children,
 }: {
-  workspaceId: string
+  pathOf: (id: string) => TPath
   resource: {
     id: string
     publicationDecision: SitePublicationDecision
     live: object | null
     draft: object | null
   }
-  publishMutation: UseMutationOptions<TPublished, TPublishError, PublishVariables>
-  revertMutation: UseMutationOptions<TReverted, TRevertError, ResourcePath>
+  publishMutation: UseMutationOptions<TPublished, TPublishError, PublishVariables<TPath>>
+  revertMutation: UseMutationOptions<TReverted, TRevertError, ResourcePath<TPath>>
   messages: { published: string; reverted: string; errorTitle: string }
   // Takes over a refused Publish before its toast: true when it dealt with the error itself.
   handlePublishError?: (error: TPublishError) => boolean
@@ -58,7 +60,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   reviewing: boolean
   children?: ReactNode
 }) {
-  const path = { workspaceId, id: resource.id }
+  const path = pathOf(resource.id)
   const publish = useResourceMutation({
     mutation: publishMutation,
     successMessage: messages.published,
