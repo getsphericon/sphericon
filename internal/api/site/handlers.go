@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
-	"github.com/getsphericon/sphericon/internal/usecase/confirmationemailsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -85,8 +84,6 @@ type Deps struct {
 
 	OnsiteForms     *onsiteforms.Module
 	FormSubmissions *onsiteforms.Submissions
-
-	ConfirmationEmailSaving *confirmationemailsaving.UseCase
 
 	// Links mints and reads the links the self-service account flows mail and the reference of a
 	// pending sign-up.

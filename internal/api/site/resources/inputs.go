@@ -127,6 +127,7 @@ import (
 // goverter:extend nilEmailPtrIn
 // goverter:extend nilEntityIDPtrIn
 // goverter:extend boolIn
+// goverter:extend confirmationEmailPtrIn
 // goverter:extend boolPtrIn
 // goverter:extend entityIDIn
 // goverter:extend maxPerSecondPtrIn
@@ -287,6 +288,10 @@ type Inputs interface {
 	SendingWindowChannelIn(source siteapi.SendingWindowChannel) channels.Channel
 	// goverter:enum:transform value
 	MessageEngagementIn(source siteapi.MessageEngagement) conditiontree.Engagement
+	// The switch takes the read (ADR 0205), so it names no revision.
+	// goverter:ignore Revision
+	// goverter:map Enabled On
+	ConfirmedOptInSet(source *siteapi.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput
 	// The confirmation email is saved inside the confirmed opt-in write, which names no revision (ADR 0205).
 	// goverter:ignore Revision
 	ConfirmationEmailSet(source *siteapi.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput
@@ -1848,3 +1853,12 @@ func onsiteFormURLRule(c Inputs, input siteapi.OptSiteOnsiteFormURLRule) onsitef
 // providerIDIn is the adapter id a contract's plain string names (the catalog's set is open, so the
 // contract carries no enum).
 func providerIDIn(v string) providers.ID { return providers.ID(v) }
+
+// confirmationEmailPtrIn is the confirmation email a request names, nil for none.
+func confirmationEmailPtrIn(c Inputs, o siteapi.OptSiteUpdateConfirmationEmailInput) *workspaces.SetConfirmationEmailInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return new(c.ConfirmationEmailSet(&v))
+}

@@ -290,21 +290,9 @@ func (h *Handlers) SiteWorkspacesGetConfirmedOptIn(ctx context.Context, _ siteap
 // off (Permission workspace:update, ADR 0013), the email first, so one request may do both. Turning
 // it on grandfathers the addresses mailable now; its From must be on a verified Sending domain.
 func (h *Handlers) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *siteapi.SiteSetConfirmedOptInInput, _ siteapi.SiteWorkspacesSetConfirmedOptInParams) (*siteapi.SiteConfirmedOptInResource, error) {
-	if email, ok := req.ConfirmationEmail.Get(); ok {
-		if _, err := h.ConfirmationEmailSaving.Save(ctx, workspaceScope(ctx), inputs.ConfirmationEmailSet(&email)); err != nil {
-			return nil, err
-		}
-	}
-	v, err := h.callerView(ctx)
+	v, err := h.WorkspaceView.SetConfirmedOptIn(ctx, workspaceScope(ctx), callerOf(ctx), inputs.ConfirmedOptInSet(req))
 	if err != nil {
 		return nil, err
-	}
-	// The write takes the read, so it always names the switch: only a change of it is a turn on or off.
-	if req.Enabled != v.Summary.Workspace.RequireConfirmedOptIn {
-		in := workspaceview.SetConfirmedOptInInput{On: req.Enabled, StatesConsent: req.StatesConsent.Or(false)}
-		if v, err = h.WorkspaceView.SetConfirmedOptIn(ctx, workspaceScope(ctx), callerOf(ctx), in); err != nil {
-			return nil, err
-		}
 	}
 	return new(mapper.ConfirmedOptInToResource(v.Summary)), nil
 }

@@ -437,6 +437,16 @@ func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEma
 	}
 	return workspacesSetConfirmationEmailInput
 }
+func (c *InputsImpl) ConfirmedOptInSet(source *site.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput {
+	var workspaceviewSetConfirmedOptInInput workspaceview.SetConfirmedOptInInput
+	if source != nil {
+		// workspaceviewSetConfirmedOptInInput.Revision: ignore
+		workspaceviewSetConfirmedOptInInput.On = (*source).Enabled
+		workspaceviewSetConfirmedOptInInput.StatesConsent = boolIn((*source).StatesConsent)
+		workspaceviewSetConfirmedOptInInput.ConfirmationEmail = confirmationEmailPtrIn(c, (*source).ConfirmationEmail)
+	}
+	return workspaceviewSetConfirmedOptInInput
+}
 func (c *InputsImpl) ConnectionCreate(source *site.SiteCreateConnectionInput) connections.CreateInput {
 	var connectionsCreateInput connections.CreateInput
 	if source != nil {

@@ -160,7 +160,6 @@
   "github.com/getsphericon/sphericon/internal/upgradecheck": 0.2,
   "github.com/getsphericon/sphericon/internal/usecase/analyticsreport": 2,
   "github.com/getsphericon/sphericon/internal/usecase/brandkitsaving": 1.3,
-  "github.com/getsphericon/sphericon/internal/usecase/confirmationemailsaving": 0.4,
   "github.com/getsphericon/sphericon/internal/usecase/contacterasure": 1.8,
   "github.com/getsphericon/sphericon/internal/usecase/customfieldretyping": 2.3,
   "github.com/getsphericon/sphericon/internal/usecase/integrationdeletion": 1.6,

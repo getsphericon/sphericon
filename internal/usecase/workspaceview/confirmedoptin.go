@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -18,6 +19,9 @@ type SetConfirmedOptInInput struct {
 	// StatesConsent states the Consent statement in the same request, when turning it off asks for
 	// it (ADR 0268).
 	StatesConsent bool
+	// ConfirmationEmail is the confirmation email saved first, in the same call, when the request
+	// names it (nil names none): the switch then reads the Workspace it saved.
+	ConfirmationEmail *workspaces.SetConfirmationEmailInput
 }
 
 // SetConfirmedOptIn turns confirmed opt-in of the Workspace of s on or off (ADR 0013) and answers
@@ -41,6 +45,11 @@ type SetConfirmedOptInInput struct {
 // entry and the caller as who stated it, so a refused request changes neither. A request that states
 // it where nothing is asked states nothing.
 func (u *UseCase) SetConfirmedOptIn(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetConfirmedOptInInput) (View, error) {
+	if in.ConfirmationEmail != nil {
+		if err := u.saveConfirmationEmail(ctx, s, *in.ConfirmationEmail); err != nil {
+			return View{}, err
+		}
+	}
 	ws, err := u.workspaces.Get(ctx, s)
 	if err != nil {
 		return View{}, err
@@ -125,4 +134,23 @@ func (u *UseCase) grandfather(ctx context.Context, ts *ent.Scoped) (int, error) 
 		recorded += page.Recorded
 	}
 	return recorded, nil
+}
+
+// saveConfirmationEmail opens the save of the settings, whose From the Workspace module holds to the
+// rule of an address, checks that the From belongs to a verified Sending domain of the Workspace,
+// then saves them.
+func (u *UseCase) saveConfirmationEmail(ctx context.Context, s *ent.Scoped, in workspaces.SetConfirmationEmailInput) error {
+	save, err := workspacesunchecked.OpenConfirmationEmail(in)
+	if err != nil {
+		return err
+	}
+	verified, err := sendingdomains.NewVerification().HasFrom(ctx, s, save.From())
+	if err != nil {
+		return err
+	}
+	if !verified {
+		return workspaces.UnverifiedConfirmationFrom(save.From().Domain())
+	}
+	_, err = u.unchecked.SetConfirmationEmail(ctx, s, save)
+	return err
 }
