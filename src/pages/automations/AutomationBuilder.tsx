@@ -29,7 +29,6 @@ import type {
 import { zEntityId, zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
@@ -142,7 +141,6 @@ export function AutomationBuilder({
     siteAutomationReportsGetOptions({ path: { workspaceId, automationId: automation.id } }),
   )
   const report = reportQuery.data
-  const topicOptions = useTopicOptions(workspaceId)
   const figures = useMemo(() => (report === undefined ? null : canvasFigures(report)), [report])
 
   // The body the last Save sent with the flow it was read off, and the nodes a refusal of it is
@@ -444,13 +442,12 @@ export function AutomationBuilder({
                     refuses with its own code. */}
                 <form.AppField name="topicId">
                   {(field) => (
-                    <field.SelectField
+                    <field.TopicSelectField
                       aria-label={t(($) => $.automations.topicLabel)}
                       placeholder={t(($) => $.automations.topicPlaceholder)}
                       title={t(($) => $.automations.topicDescription)}
-                      searchable
+                      workspaceId={workspaceId}
                       clearable
-                      data={topicOptions}
                       maw={220}
                       disabled={!editable}
                     />

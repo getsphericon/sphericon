@@ -210,6 +210,7 @@ const (
 	ImportID                                      = "importId"
 	Inbound                                       = "inbound"
 	InboundAdapters                               = "inboundAdapters"
+	IncludeArchived                               = "includeArchived"
 	IncludeMachine                                = "includeMachine"
 	InputID                                       = "inputId"
 	IntegrationID                                 = "integrationId"

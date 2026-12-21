@@ -2,7 +2,6 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
-import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationReportsGet,
   handleSiteAutomationsGet,
@@ -69,7 +68,6 @@ const STORED: SiteAutomationResource = {
 function noEnrollmentsOrIntegrations() {
   worker.use(
     handleSiteIntegrationsList({ body: [] }),
-    getSiteTopicsListMockHandler(pageOf([])),
     handleSiteEventsPropertyKeys({ body: { keys: [] } }),
     handleSiteEventsActions({
       body: eventActions(),

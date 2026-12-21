@@ -7118,6 +7118,15 @@ export const zSiteTopicBroadcast = z.object({
 });
 
 /**
+ * A Topic label and its current availability, without its related senders.
+ */
+export const zSiteTopicChoice = z.object({
+  id: zEntityId,
+  name: z.string(),
+  archived: z.boolean()
+});
+
+/**
  * Whether the browser tracker requires consent (ADR 0296)
  */
 export const zSiteTrackerConsentResource = z.object({

@@ -42,6 +42,7 @@ import type { ComponentProps } from 'react'
 
 import { OneTimeCodeInput } from '../components/OneTimeCodeInput.tsx'
 import { PasswordField as PasswordInput } from '../components/PasswordField.tsx'
+import { TopicSelect } from '../components/TopicSelect.tsx'
 import { numberOrNull } from './fieldState.ts'
 import { useBoundField } from './useBoundField.ts'
 
@@ -161,6 +162,22 @@ export function SelectField(props: Bound<SelectProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
+      error={error}
+    />
+  )
+}
+
+export function TopicSelectField({
+  blankId = null,
+  ...props
+}: Bound<ComponentProps<typeof TopicSelect>> & { blankId?: string | null }) {
+  const { field, error } = useBoundField<string | null>()
+  return (
+    <TopicSelect
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(topic) => field.handleChange(topic?.id ?? blankId)}
       error={error}
     />
   )

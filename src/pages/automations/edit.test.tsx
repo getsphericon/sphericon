@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import type { Locator } from 'vitest/browser'
 
-import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
+import { getSiteTopicsGetMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationPathPreviewsPreview,
   handleSiteAutomationsGet,
@@ -1042,18 +1042,10 @@ test('Publish shows the warnings of the email steps beside the review, and still
 })
 
 test('Publish tells which topic the automation is in and that it is fixed once it has sent', async () => {
-  const promotions = {
-    id: testId(1),
-    name: 'Promotions',
-    archivedAt: null,
-    automations: [],
-    broadcasts: [],
-    revision: 1,
-    ...TIMESTAMPS,
-  }
+  const promotions = { id: testId(1), name: 'Promotions', archived: false }
   const { screen } = await renderEditor(
     { ...WARNED, topicId: promotions.id },
-    getSiteTopicsListMockHandler(page([promotions])),
+    getSiteTopicsGetMockHandler(promotions),
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()

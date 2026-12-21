@@ -1,7 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationReportsGet,
   handleSiteAutomationsArchive,
@@ -461,7 +460,6 @@ test('Publish confirms with the draft review and publishes only once confirmed',
     handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview({ body: REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.automationId)
@@ -650,7 +648,6 @@ test('a draft above the live version is marked pending, and Publish makes it liv
     handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.automationId)
@@ -790,7 +787,6 @@ test('Publish names the revision its review was read on, and a draft changed sin
     handleSiteAutomationsGet({ body: PENDING }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
     handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
   )
@@ -808,7 +804,6 @@ test('a refused publish shows the reason', async () => {
     handleSiteAutomationsGet({ body: PENDING }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsPublish(() =>
       siteRefusal(400, { fields: {}, form: 'integration not found' }),
@@ -1462,7 +1457,6 @@ test('Publish shows the Content checks of the draft saved since the page loaded'
     handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 2 } }),
   )

@@ -15,10 +15,60 @@ export const EntityId = zod.string().regex(EntityIdRegExp).describe('A primary k
 export type EntityId = zod.input<typeof EntityId>;
 export type EntityIdOutput = zod.output<typeof EntityId>;
 
+export const SiteTopicChoice = zod.object({
+  "id": EntityId,
+  "name": zod.string(),
+  "archived": zod.boolean()
+}).describe('A Topic label and its current availability, without its related senders.');
+
+export type SiteTopicChoice = zod.input<typeof SiteTopicChoice>;
+export type SiteTopicChoiceOutput = zod.output<typeof SiteTopicChoice>;
+
+export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'local_time_passed', 'unverified_from']).describe('A distinction a console workflow needs in addition to the HTTP status and message.');
+
+export type SiteErrorCode = zod.input<typeof SiteErrorCode>;
+export type SiteErrorCodeOutput = zod.output<typeof SiteErrorCode>;
+
 export const Timestamp = zod.iso.datetime({"offset":true});
 
 export type Timestamp = zod.input<typeof Timestamp>;
 export type TimestampOutput = zod.output<typeof Timestamp>;
+
+export const SiteErrorUsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm']);
+
+export type SiteErrorUsedByKind = zod.input<typeof SiteErrorUsedByKind>;
+export type SiteErrorUsedByKindOutput = zod.output<typeof SiteErrorUsedByKind>;
+
+export const SiteErrorUsedBy = zod.object({
+  "kind": SiteErrorUsedByKind,
+  "id": EntityId,
+  "name": zod.string(),
+  "count": zod.int().exactOptional()
+});
+
+export type SiteErrorUsedBy = zod.input<typeof SiteErrorUsedBy>;
+export type SiteErrorUsedByOutput = zod.output<typeof SiteErrorUsedBy>;
+
+export const SiteErrorWorkspace = zod.object({
+  "id": EntityId,
+  "name": zod.string()
+});
+
+export type SiteErrorWorkspace = zod.input<typeof SiteErrorWorkspace>;
+export type SiteErrorWorkspaceOutput = zod.output<typeof SiteErrorWorkspace>;
+
+export const SiteError = zod.object({
+  "fields": zod.record(zod.string(), zod.string()).describe('Messages by form field name, including bracket indexes such as `entries[0].name`.'),
+  "form": zod.string().exactOptional().describe('A general refusal the console can show to the user.'),
+  "code": SiteErrorCode.exactOptional(),
+  "retryAfter": zod.int().exactOptional().describe('The wait displayed on a rate-limited form.'),
+  "nextRequestAt": Timestamp.exactOptional().describe('The next time a verification email can be requested.'),
+  "usedBy": zod.array(SiteErrorUsedBy).exactOptional().describe('Live work the user must change before removing a resource.'),
+  "workspaces": zod.array(SiteErrorWorkspace).exactOptional().describe('Workspaces the user needs to hand over before deleting their account.')
+}).describe('The console\'s validation result. The HTTP response supplies the status.');
+
+export type SiteError = zod.input<typeof SiteError>;
+export type SiteErrorOutput = zod.output<typeof SiteError>;
 
 export const AutomationActivityState = zod.enum(['active', 'inactive']).describe('Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is\nthe live and draft of the automation, not this state.');
 
@@ -77,47 +127,6 @@ export const SiteTopicResource = zod.object({
 export type SiteTopicResource = zod.input<typeof SiteTopicResource>;
 export type SiteTopicResourceOutput = zod.output<typeof SiteTopicResource>;
 
-export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'local_time_passed', 'unverified_from']).describe('A distinction a console workflow needs in addition to the HTTP status and message.');
-
-export type SiteErrorCode = zod.input<typeof SiteErrorCode>;
-export type SiteErrorCodeOutput = zod.output<typeof SiteErrorCode>;
-
-export const SiteErrorUsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm']);
-
-export type SiteErrorUsedByKind = zod.input<typeof SiteErrorUsedByKind>;
-export type SiteErrorUsedByKindOutput = zod.output<typeof SiteErrorUsedByKind>;
-
-export const SiteErrorUsedBy = zod.object({
-  "kind": SiteErrorUsedByKind,
-  "id": EntityId,
-  "name": zod.string(),
-  "count": zod.int().exactOptional()
-});
-
-export type SiteErrorUsedBy = zod.input<typeof SiteErrorUsedBy>;
-export type SiteErrorUsedByOutput = zod.output<typeof SiteErrorUsedBy>;
-
-export const SiteErrorWorkspace = zod.object({
-  "id": EntityId,
-  "name": zod.string()
-});
-
-export type SiteErrorWorkspace = zod.input<typeof SiteErrorWorkspace>;
-export type SiteErrorWorkspaceOutput = zod.output<typeof SiteErrorWorkspace>;
-
-export const SiteError = zod.object({
-  "fields": zod.record(zod.string(), zod.string()).describe('Messages by form field name, including bracket indexes such as `entries[0].name`.'),
-  "form": zod.string().exactOptional().describe('A general refusal the console can show to the user.'),
-  "code": SiteErrorCode.exactOptional(),
-  "retryAfter": zod.int().exactOptional().describe('The wait displayed on a rate-limited form.'),
-  "nextRequestAt": Timestamp.exactOptional().describe('The next time a verification email can be requested.'),
-  "usedBy": zod.array(SiteErrorUsedBy).exactOptional().describe('Live work the user must change before removing a resource.'),
-  "workspaces": zod.array(SiteErrorWorkspace).exactOptional().describe('Workspaces the user needs to hand over before deleting their account.')
-}).describe('The console\'s validation result. The HTTP response supplies the status.');
-
-export type SiteError = zod.input<typeof SiteError>;
-export type SiteErrorOutput = zod.output<typeof SiteError>;
-
 export const SiteCreatedTopic = zod.object({
   "id": EntityId
 }).describe('The ID of the Topic created in the console.');
@@ -157,6 +166,38 @@ export const Name = zod.string().max(NameMax).describe('What a person calls a na
 
 export type Name = zod.input<typeof Name>;
 export type NameOutput = zod.output<typeof Name>;
+/**
+ * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+ */
+export const SiteTopicChoicesListParams = zod.object({
+  "workspaceId": EntityId
+})
+
+export const siteTopicChoicesListQueryPageDefault = 1;
+export const siteTopicChoicesListQueryPageMin = 1;
+
+export const siteTopicChoicesListQueryPageSizeDefault = 25;
+export const siteTopicChoicesListQueryPageSizeMin = 1;
+export const siteTopicChoicesListQueryPageSizeMax = 100;
+
+
+
+export const SiteTopicChoicesListQueryParams = zod.object({
+  "page": zod.int().min(siteTopicChoicesListQueryPageMin).default(siteTopicChoicesListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteTopicChoicesListQueryPageSizeMin).max(siteTopicChoicesListQueryPageSizeMax).default(siteTopicChoicesListQueryPageSizeDefault).describe('Page size'),
+  "search": zod.string().exactOptional(),
+  "includeArchived": zod.boolean().exactOptional()
+})
+
+export const SiteTopicChoicesListResponse = zod.object({
+  "items": zod.array(SiteTopicChoice).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
 /**
  * List Topics in the Workspace.
  */
@@ -202,14 +243,14 @@ export const SiteTopicsCreateResponse = SiteCreatedTopic
 
 
 /**
- * Get a Topic by ID.
+ * Resolve the label and availability of a saved Topic.
  */
 export const SiteTopicsGetParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "topicId": EntityId.describe('Unique identifier')
 })
 
-export const SiteTopicsGetResponse = SiteTopicResource
+export const SiteTopicsGetResponse = SiteTopicChoice
 
 
 /**

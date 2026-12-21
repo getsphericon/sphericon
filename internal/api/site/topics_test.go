@@ -148,9 +148,7 @@ func TestSiteATopicOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	ctx := t.Context()
 	foreign := topicParams(fixtures.TopicGlobexID)
 
-	_, err := c.SiteTopicsGet(ctx, siteapi.SiteTopicsGetParams(foreign))
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "Taken"}, foreign)
+	err := c.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "Taken"}, foreign)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(foreign))
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)

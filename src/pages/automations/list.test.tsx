@@ -2,7 +2,6 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 
-import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationsPublish,
   handleSiteAutomationsArchive,
@@ -139,7 +138,6 @@ test('a paused automation resumes the reviewed revision from its row menu', asyn
   worker.use(
     handleSiteAutomationsList({ body: page([PAUSED]) }),
     handleSiteAutomationsGet({ body: PAUSED }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview({
       body: { ...EMPTY_PUBLICATION_REVIEW, publicationDecision: 'resume', revision: 7 },
     }),
@@ -259,7 +257,6 @@ test('publishing an inactive automation calls the API and refreshes the list', a
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([NURTURE]))
     }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(({ params }) => {
@@ -284,7 +281,6 @@ test('Publish from the row menu names the revision its review was read on, and a
   const bodies: unknown[] = []
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
@@ -305,7 +301,6 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   const reviewed: string[] = []
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview(({ params }) => {
       reviewed.push(params.automationId)
       return HttpResponse.json({
@@ -393,7 +388,6 @@ test('Publish from the row menu shows the Content checks beside the review', asy
   }
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview({
       body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada')] },
     }),
@@ -416,7 +410,6 @@ test('Publish from the row menu shows the Content checks beside the review', asy
 test('a Publish refused for the missing postal address links to the setting', async () => {
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(() =>
@@ -443,7 +436,6 @@ test('a Publish refused for the missing postal address links to the setting', as
 test('a Publish refused for an unverified From links to Domains', async () => {
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
-    getSiteTopicsListMockHandler(page([])),
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(() =>

@@ -137,13 +137,13 @@ interface SiteTopics {
       }
     | SiteErrorResponse;
 
-  /** Get a Topic by ID. */
+  /** Resolve the label and availability of a saved Topic. */
   @readsResource(SiteTopicResource)
   @get
   @autoRoute
   @requiresPermissions(#[])
   get(...ResourceParameters<SiteTopicResource>):
-    | SiteTopicResource
+    | SiteTopicChoice
     | SiteErrorResponse;
 
   /** Replace a kept Topic's editable values. */

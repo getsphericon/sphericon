@@ -6329,6 +6329,27 @@ func encodeSiteTokensUpdateResponse(response *SiteAPITokenResource, w http.Respo
 	return nil
 }
 
+func encodeSiteTopicChoicesListResponse(response *SiteTopicChoicesListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteTopicsArchiveResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
@@ -6371,7 +6392,7 @@ func encodeSiteTopicsCreateResponse(response *SiteCreatedTopic, w http.ResponseW
 	return nil
 }
 
-func encodeSiteTopicsGetResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteTopicsGetResponse(response *SiteTopicChoice, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

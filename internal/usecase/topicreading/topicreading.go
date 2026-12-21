@@ -48,19 +48,6 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped, p pagination.Params, 
 	}), nil
 }
 
-// Get is one Topic with its Automations and Broadcasts. An unknown id is topics.ErrNotFound.
-func (u *UseCase) Get(ctx context.Context, s *ent.Scoped, id int64) (Listed, error) {
-	t, err := u.topics.Get(ctx, s, id)
-	if err != nil {
-		return Listed{}, err
-	}
-	autos, bcasts, err := u.belongingTo(ctx, s, []*ent.Topic{t})
-	if err != nil {
-		return Listed{}, err
-	}
-	return Listed{Topic: t, Automations: autos[t.ID], Broadcasts: bcasts[t.ID]}, nil
-}
-
 // belongingTo reads the Automations and the Broadcasts of the Topics, each keyed by the Topic's id.
 func (u *UseCase) belongingTo(ctx context.Context, s *ent.Scoped, rows []*ent.Topic) (autos map[int64][]*ent.Automation, bcasts map[int64][]*ent.Broadcast, err error) {
 	ids := make([]int64, len(rows))

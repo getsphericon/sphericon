@@ -375,6 +375,9 @@ type Converter interface {
 	// goverter:autoMap Topic
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
 	TopicCreated(source *ent.Topic) siteapi.SiteCreatedTopic
+
+	// goverter:map ArchivedAt Archived | topicChoiceArchived
+	TopicToChoice(source *ent.Topic) siteapi.SiteTopicChoice
 	TokenToResource(source *ent.APIToken) siteapi.SiteAPITokenResource
 	TokensToResources(source []*ent.APIToken) []siteapi.SiteAPITokenResource
 	// An Agent connection is an API token read with its Membership and that Membership's User loaded
@@ -1546,6 +1549,7 @@ type Converter interface {
 	ContactsListPage(source pagination.Page[contacts.Listed]) *siteapi.SiteContactsListOK
 	SegmentsListPage(source pagination.Page[*ent.Segment]) (*siteapi.SiteSegmentsListOK, error)
 	TopicsListPage(source pagination.Page[topicreading.Listed]) *siteapi.SiteTopicsListOK
+	TopicChoicesListPage(source pagination.Page[*ent.Topic]) *siteapi.SiteTopicChoicesListOK
 	CustomFieldsListPage(source pagination.Page[*ent.CustomField]) *siteapi.SiteCustomFieldsListOK
 	TagsListPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListOK
 	TagsListForContactPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListForContactOK

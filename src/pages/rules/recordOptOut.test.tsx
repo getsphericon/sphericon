@@ -1,7 +1,7 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
+import { getSiteTopicsGetMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationsList,
   handleSiteCustomFieldsList,
@@ -12,7 +12,6 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
-import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   EMPTY_CONDITION,
@@ -144,27 +143,12 @@ test('a saved record opt-out of an archived Topic shows its name', async () => {
       },
     }),
   )
-  const lists = new Map([
-    [null, page([])],
-    [
-      'true',
-      page([
-        {
-          id: testId(31),
-          name: 'Old promotions',
-          archivedAt: TIMESTAMPS.createdAt,
-          automations: [],
-          broadcasts: [],
-          revision: 1,
-          ...TIMESTAMPS,
-        },
-      ]),
-    ],
-  ])
   worker.use(
-    getSiteTopicsListMockHandler(({ request }) =>
-      answerOf(lists, new URL(request.url).searchParams.get('archived')),
-    ),
+    getSiteTopicsGetMockHandler({
+      id: testId(31),
+      name: 'Old promotions',
+      archived: true,
+    }),
   )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 

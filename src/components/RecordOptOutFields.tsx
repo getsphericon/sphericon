@@ -5,9 +5,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import { siteTopicsListQueryPageSizeMax } from '../generated/site-orval/forms.ts'
-import type { SiteTopicResource } from '../generated/site-orval/models.ts'
-import { useSiteTopicsList } from '../generated/site-orval/site-topics/site-topics.ts'
 import { siteAutomationsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteRuleAction } from '../generated/site/types.gen.ts'
 import { ChannelStateChannel, SendingSourceKind } from '../generated/site/types.gen.ts'
@@ -15,8 +12,6 @@ import { zSiteAutomationsListQuery } from '../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../utils/bounds.ts'
 import { takesNarrowSource } from '../utils/optOutChannels.ts'
-
-type Named = Pick<SiteTopicResource, 'id' | 'name'>
 
 const everythingOnEmail: Pick<
   SiteRuleAction,
@@ -40,9 +35,7 @@ const noProps: {
 // The fields of a Record opt-out (ADR 0277), a Rule's Action and an Automation's Step: the Channel
 // whose Destination opts out and what the Contact leaves. SMS and Telegram take `everything` alone,
 // as the API's unsubscribe does, so only that is offered there; on email an Automation or a Topic
-// of the Workspace may be named, archived or not. The list of each source hides the archived rows,
-// so the archived ones are read too, marked, while its kind is selected: a saved Action or Step may
-// name one.
+// of the Workspace may be named, including archived ones.
 export const RecordOptOutFields = withFieldGroup({
   defaultValues: everythingOnEmail,
   props: noProps,
@@ -60,19 +53,11 @@ export const RecordOptOutFields = withFieldGroup({
     })
     const automations = useQuery(automationQuery(false))
     const oldAutomations = useQuery(automationQuery(true))
-    const topicOptions = { query: { enabled: kind === SendingSourceKind.TOPIC } }
-    const topics = useSiteTopicsList(
-      workspaceId,
-      { pageSize: siteTopicsListQueryPageSizeMax },
-      topicOptions,
-    )
-    const oldTopics = useSiteTopicsList(
-      workspaceId,
-      { pageSize: siteTopicsListQueryPageSizeMax, archived: true },
-      topicOptions,
-    )
     // The kept rows, then the archived ones marked.
-    const named = (kept: Named[] = [], old: Named[] = []) => [
+    const named = (
+      kept: { id: string; name: string }[] = [],
+      old: { id: string; name: string }[] = [],
+    ) => [
       ...kept.map(({ id, name }) => ({ value: id, label: name })),
       ...old.map(({ id, name }) => ({
         value: id,
@@ -149,11 +134,11 @@ export const RecordOptOutFields = withFieldGroup({
         {kind === SendingSourceKind.TOPIC ? (
           <group.AppField name="optOutTopicId">
             {(field) => (
-              <field.SelectField
+              <field.TopicSelectField
                 label={t(($) => $.rules.recordOptOut.topicLabel)}
-                searchable
-                allowDeselect={false}
-                data={named(topics.data?.items, oldTopics.data?.items)}
+                workspaceId={workspaceId}
+                includeArchived
+                blankId={blankId}
               />
             )}
           </group.AppField>

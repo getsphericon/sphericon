@@ -185,7 +185,7 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.Sit
 	siteapiSitePostalAddress.PostalCode = source.PostalCode
 	return siteapiSitePostalAddress
 }
-func (c *ConverterImpl) AgentConnectionToResource(source *ent.APIToken) site.SiteAgentConnectionResource {
+func (c *ConverterImpl) AgentConnectionToResource(source *ent.ApiToken) site.SiteAgentConnectionResource {
 	var siteapiSiteAgentConnectionResource site.SiteAgentConnectionResource
 	if source != nil {
 		siteapiSiteAgentConnectionResource.ID = EntityID((*source).ID)
@@ -219,7 +219,7 @@ func (c *ConverterImpl) AgentConnectionToResource(source *ent.APIToken) site.Sit
 	}
 	return siteapiSiteAgentConnectionResource
 }
-func (c *ConverterImpl) AgentConnectionsToResources(source []*ent.APIToken) []site.SiteAgentConnectionResource {
+func (c *ConverterImpl) AgentConnectionsToResources(source []*ent.ApiToken) []site.SiteAgentConnectionResource {
 	var siteapiSiteAgentConnectionResourceList []site.SiteAgentConnectionResource
 	siteapiSiteAgentConnectionResourceList = make([]site.SiteAgentConnectionResource, len(source))
 	for i := 0; i < len(source); i++ {
@@ -5421,7 +5421,7 @@ func (c *ConverterImpl) PersonalTokenMintedToResource(source apitokens.Minted) s
 	siteapiSiteCreatePersonalTokenResponse.Resource = c.PersonalTokenToResource(source.Token)
 	return siteapiSiteCreatePersonalTokenResponse
 }
-func (c *ConverterImpl) PersonalTokenToResource(source *ent.APIToken) site.SitePersonalTokenResource {
+func (c *ConverterImpl) PersonalTokenToResource(source *ent.ApiToken) site.SitePersonalTokenResource {
 	var siteapiSitePersonalTokenResource site.SitePersonalTokenResource
 	if source != nil {
 		siteapiSitePersonalTokenResource.ID = EntityID((*source).ID)
@@ -5457,7 +5457,7 @@ func (c *ConverterImpl) PersonalTokenToResource(source *ent.APIToken) site.SiteP
 	}
 	return siteapiSitePersonalTokenResource
 }
-func (c *ConverterImpl) PersonalTokensToResources(source []*ent.APIToken) []site.SitePersonalTokenResource {
+func (c *ConverterImpl) PersonalTokensToResources(source []*ent.ApiToken) []site.SitePersonalTokenResource {
 	var siteapiSitePersonalTokenResourceList []site.SitePersonalTokenResource
 	siteapiSitePersonalTokenResourceList = make([]site.SitePersonalTokenResource, len(source))
 	for i := 0; i < len(source); i++ {
@@ -7999,7 +7999,7 @@ func (c *ConverterImpl) TokenMintedToResource(source apitokens.Minted) site.Site
 	siteapiSiteCreateTokenResponse.Resource = c.TokenToResource(source.Token)
 	return siteapiSiteCreateTokenResponse
 }
-func (c *ConverterImpl) TokenToResource(source *ent.APIToken) site.SiteAPITokenResource {
+func (c *ConverterImpl) TokenToResource(source *ent.ApiToken) site.SiteAPITokenResource {
 	var siteapiSiteAPITokenResource site.SiteAPITokenResource
 	if source != nil {
 		siteapiSiteAPITokenResource.ID = EntityID((*source).ID)
@@ -8016,7 +8016,7 @@ func (c *ConverterImpl) TokenToResource(source *ent.APIToken) site.SiteAPITokenR
 	}
 	return siteapiSiteAPITokenResource
 }
-func (c *ConverterImpl) TokensToResources(source []*ent.APIToken) []site.SiteAPITokenResource {
+func (c *ConverterImpl) TokensToResources(source []*ent.ApiToken) []site.SiteAPITokenResource {
 	var siteapiSiteAPITokenResourceList []site.SiteAPITokenResource
 	siteapiSiteAPITokenResourceList = make([]site.SiteAPITokenResource, len(source))
 	for i := 0; i < len(source); i++ {
@@ -8040,12 +8040,33 @@ func (c *ConverterImpl) TopicBroadcasts(source []*ent.Broadcast) []site.SiteTopi
 	}
 	return siteapiSiteTopicBroadcastList
 }
+func (c *ConverterImpl) TopicChoicesListPage(source pagination.Page[*ent.Topic]) *site.SiteTopicChoicesListOK {
+	var siteapiSiteTopicChoicesListOK site.SiteTopicChoicesListOK
+	siteapiSiteTopicChoicesListOK.Items = make([]site.SiteTopicChoice, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteTopicChoicesListOK.Items[i] = c.TopicToChoice(source.Items[i])
+	}
+	siteapiSiteTopicChoicesListOK.Page = count(source.Page)
+	siteapiSiteTopicChoicesListOK.PageSize = count(source.PageSize)
+	siteapiSiteTopicChoicesListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteTopicChoicesListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteTopicChoicesListOK
+}
 func (c *ConverterImpl) TopicCreated(source *ent.Topic) site.SiteCreatedTopic {
 	var siteapiSiteCreatedTopic site.SiteCreatedTopic
 	if source != nil {
 		siteapiSiteCreatedTopic.ID = EntityID((*source).ID)
 	}
 	return siteapiSiteCreatedTopic
+}
+func (c *ConverterImpl) TopicToChoice(source *ent.Topic) site.SiteTopicChoice {
+	var siteapiSiteTopicChoice site.SiteTopicChoice
+	if source != nil {
+		siteapiSiteTopicChoice.ID = EntityID((*source).ID)
+		siteapiSiteTopicChoice.Name = (*source).Name
+		siteapiSiteTopicChoice.Archived = topicChoiceArchived((*source).ArchivedAt)
+	}
+	return siteapiSiteTopicChoice
 }
 func (c *ConverterImpl) TopicToResource(source topicreading.Listed) site.SiteTopicResource {
 	var siteapiSiteTopicResource site.SiteTopicResource

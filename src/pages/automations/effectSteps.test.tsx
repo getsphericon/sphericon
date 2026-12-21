@@ -2,8 +2,10 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import type { SiteTopicResource } from '../../generated/site-orval/models.ts'
-import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
+import {
+  getSiteTopicChoicesListMockHandler,
+  getSiteTopicsGetMockHandler,
+} from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationEnrollmentTargetsGet,
   handleSiteAutomationEnrollmentTargetsList,
@@ -93,15 +95,7 @@ const BIRTHDAY: SiteAutomationResource = liveAutomation({
   },
 })
 
-const PROMOTIONS: SiteTopicResource = {
-  id: testId(31),
-  name: 'Promotions',
-  archivedAt: null,
-  automations: [],
-  broadcasts: [],
-  revision: 1,
-  ...TIMESTAMPS,
-}
+const PROMOTIONS = { id: testId(31), name: 'Promotions', archived: false }
 
 // The lists serve the kept rows, and with `archived=true` the archived ones, as the API does.
 function listing<T>(kept: T[], archived: T[] = []) {
@@ -123,7 +117,8 @@ async function editing(steps: AutomationStep[] = [TAG]) {
     handleSiteAutomationEnrollmentTargetsGet({
       body: { id: NURTURE.id, name: NURTURE.name, unavailableReason: null },
     }),
-    getSiteTopicsListMockHandler(listing([PROMOTIONS])),
+    getSiteTopicChoicesListMockHandler(pageOf([PROMOTIONS])),
+    getSiteTopicsGetMockHandler(PROMOTIONS),
   )
 }
 
@@ -602,19 +597,7 @@ test('a stored Record opt-out of an archived Topic shows its name', async () => 
     handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
     handleSiteMembershipsList({ body: [ANN] }),
     handleSiteAutomationsList((info) => HttpResponse.json(listing([THIS])(info))),
-    getSiteTopicsListMockHandler(
-      listing(
-        [PROMOTIONS],
-        [
-          {
-            ...PROMOTIONS,
-            id: testId(32),
-            name: 'Old promotions',
-            archivedAt: TIMESTAMPS.createdAt,
-          },
-        ],
-      ),
-    ),
+    getSiteTopicsGetMockHandler({ id: testId(32), name: 'Old promotions', archived: true }),
   )
 
   await nodeButton(screen, 'Record opt-out').click()
@@ -643,7 +626,8 @@ test('a stored Record opt-out of an archived Automation shows its name', async (
         )(info),
       ),
     ),
-    getSiteTopicsListMockHandler(listing([PROMOTIONS])),
+    getSiteTopicChoicesListMockHandler(pageOf([PROMOTIONS])),
+    getSiteTopicsGetMockHandler(PROMOTIONS),
   )
 
   await nodeButton(screen, 'Record opt-out').click()

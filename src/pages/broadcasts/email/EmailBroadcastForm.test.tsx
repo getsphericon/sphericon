@@ -2,7 +2,10 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { getSiteTopicsListMockHandler } from '../../../generated/site-orval/site-topics/site-topics.msw.ts'
+import {
+  getSiteTopicChoicesListMockHandler,
+  getSiteTopicsGetMockHandler,
+} from '../../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteConnectionsCatalog,
   handleSiteConnectionsList,
@@ -160,7 +163,7 @@ function serve({
       HttpResponse.json(templates.find((tpl) => tpl.id === params.templateId)),
     ),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
-    getSiteTopicsListMockHandler(page([])),
+    getSiteTopicChoicesListMockHandler(page([])),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
     handleSiteConnectionsList({ body: [] }),
   )
@@ -240,33 +243,52 @@ test('the template picker is hidden when the workspace has no templates', async 
   expect(screen.getByText('Start from template').query()).toBeNull()
 })
 
-// The Topic chosen in the To row is the Broadcast's (ADR 0276): a Save sends it.
-test('the topic chosen for the audience is saved with the broadcast', async () => {
+test('search finds a topic beyond the first 100 and saves it with the broadcast', async () => {
   const bodies = serve()
+  const topic = { id: testId(131), name: 'Promotions', archived: false }
+  const catalogue = [
+    ...Array.from({ length: 100 }, (_, index) => ({
+      id: testId(index + 1),
+      name: `Newsletter ${index + 1}`,
+      archived: false,
+    })),
+    topic,
+  ]
   worker.use(
-    getSiteTopicsListMockHandler(
-      page([
-        {
-          id: testId(31),
-          name: 'Promotions',
-          archivedAt: null,
-          automations: [],
-          broadcasts: [],
-          revision: 1,
-          createdAt: '2026-01-01T00:00:00Z',
-          updatedAt: '2026-01-01T00:00:00Z',
-        },
-      ]),
-    ),
+    getSiteTopicChoicesListMockHandler(({ request }) => {
+      const query = new URL(request.url).searchParams
+      const kept = catalogue.filter((entry) =>
+        entry.name.toLowerCase().includes(query.get('search')?.toLowerCase() ?? ''),
+      )
+      const limit = Number(query.get('pageSize') ?? 25)
+      const current = Number(query.get('page') ?? 1)
+      return {
+        ...page(kept.slice((current - 1) * limit, current * limit), kept.length),
+        page: current,
+        pageSize: limit,
+        totalPages: Math.ceil(kept.length / limit),
+      }
+    }),
+    getSiteTopicsGetMockHandler(topic),
   )
   const screen = await openEditor()
 
   await openRow(screen, 'To')
-  await screen.getByRole('combobox', { name: 'Topic' }).click()
+  const input = screen.getByRole('combobox', { name: 'Topic' })
+  await input.click()
+  await expect
+    .element(screen.getByRole('option', { name: 'Newsletter 1', exact: true }))
+    .toBeVisible()
+  await screen.getByRole('option', { name: 'Next topics' }).click()
+  await expect
+    .element(screen.getByRole('option', { name: 'Newsletter 26', exact: true }))
+    .toBeVisible()
+  await input.fill('PROMOTIONS')
   await screen.getByRole('option', { name: 'Promotions' }).click()
+  await expect.element(input).toHaveValue('Promotions')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toEqual([expect.objectContaining({ topicId: testId(31) })])
+  await expect.poll(() => bodies).toEqual([expect.objectContaining({ topicId: topic.id })])
 })
 
 test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast draft as it is', async () => {

@@ -20507,6 +20507,15 @@ export type SiteTopicBroadcast = {
 };
 
 /**
+ * A Topic label and its current availability, without its related senders.
+ */
+export type SiteTopicChoice = {
+  id: EntityId;
+  name: string;
+  archived: boolean;
+};
+
+/**
  * Topic resource used by the site UI (ADR 0276)
  */
 export type SiteTopicResource = {
