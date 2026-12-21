@@ -598,6 +598,7 @@ var infraPackage = do.Package(
 			TrackingWithdrawal:    do.MustInvoke[*trackingwithdrawal.UseCase](i),
 			SendingDomains:        do.MustInvoke[*sendingdomains.Module](i),
 			StepExecution:         do.MustInvoke[*automations.StepExecution](i),
+			HTTPStepExecution:     do.MustInvoke[*automations.HTTPStepExecution](i),
 			Automations:           do.MustInvoke[*automations.Module](i),
 			FrequencyCaps:         do.MustInvoke[*frequencycap.Module](i),
 			JoinDomains:           do.MustInvoke[*joindomains.Module](i),
@@ -1281,7 +1282,14 @@ var orchestrationPackage = do.Package(
 	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {
-		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[Clock](i)), nil
+		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
+			do.MustInvoke[*automations.DefinitionChecks](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*automations.DefinitionChecks, error) {
+		return automations.NewDefinitionChecks(do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*automations.Reports, error) {
+		return automations.NewReports(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The views answer with the lint of an Automation's email steps, for the surfaces whose contract
 	// shows it; they lint through the Templates' lint of a message without a save.
@@ -1301,11 +1309,15 @@ var orchestrationPackage = do.Package(
 	// The steps of the Enrollments (the run_step and http_step jobs): a send is fenced against an
 	// exit of its Enrollment on the Unscoped.
 	do.Lazy(func(i do.Injector) (*automations.StepExecution, error) {
-		steps := automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i),
-			// A Record opt-out step records its Unsubscribe through the use case above the Automations (ADR 0277).
-			jobs.RuleOptOuter(do.MustInvoke[*unsubscriberecording.Hand](i)), automations.FenceOn(do.MustInvoke[*ent.Unscoped](i)),
-			do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i))
-		return steps, nil
+		return automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.StepEffects](i),
+			automations.FenceOn(do.MustInvoke[*ent.Unscoped](i)), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*automations.StepEffects, error) {
+		return automations.NewStepEffects(do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i),
+			jobs.RuleOptOuter(do.MustInvoke[*unsubscriberecording.Hand](i))), nil
+	}),
+	do.Lazy(func(i do.Injector) (*automations.HTTPStepExecution, error) {
+		return automations.NewHTTPStepExecution(do.MustInvoke[*automations.StepExecution](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[DeliveryClient](i).Doer), nil
 	}),
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
@@ -1729,6 +1741,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		TrackingDomains:       do.MustInvoke[*trackingdomains.Module](i),
 		CapturedMessages:      do.MustInvoke[*capturedmessages.Module](i),
 		Automations:           do.MustInvoke[*automations.Module](i),
+		AutomationReports:     do.MustInvoke[*automations.Reports](i),
 		Rules:                 do.MustInvoke[*rules.Module](i),
 		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
 		BroadcastViews:        do.MustInvoke[*broadcasts.Views](i),

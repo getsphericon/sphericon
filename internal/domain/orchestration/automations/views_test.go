@@ -10,16 +10,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -71,8 +66,7 @@ func TestViewsWarnOnAnEmailStepWhoseIntegrationSendsFromANoReplyAddress(t *testi
 		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), time.Now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
-	m := automations.New(testhelper.Module[*secrets.Cipher](env), env.Bus, out,
-		testhelper.Module[*linkclick.Module](env), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*orders.Revenues](env), time.Now)
+	m := automations.New(testhelper.Module[*secrets.Cipher](env), env.Bus, out, testhelper.Module[*automations.DefinitionChecks](env), testhelper.Module[*knownhosts.Module](env), time.Now)
 	v := automations.NewViews(m)
 	mailgun, smtp := int64(fixtures.IntegrationAcmeMailgunID), int64(fixtures.IntegrationAcmeDefaultID)
 	// test writes: the Create under test: its result warns of an email step whose Integration sends from a no-reply address

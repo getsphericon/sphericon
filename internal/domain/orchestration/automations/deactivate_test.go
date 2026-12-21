@@ -108,7 +108,7 @@ func TestTheReportCountsDeactivatedEnrollmentsAsExitedToday(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	read := func() automations.Results {
-		report, err := m.ReportOf(ctx, s, fixtures.AutomationWelcomeSeriesID, automations.ReportInput{Period: automations.ReportPeriod7Days})
+		report, err := testhelper.Module[*automations.Reports](env).ReportOf(ctx, s, fixtures.AutomationWelcomeSeriesID, automations.ReportInput{Period: automations.ReportPeriod7Days})
 		require.NoError(t, err)
 		return report.Results
 	}

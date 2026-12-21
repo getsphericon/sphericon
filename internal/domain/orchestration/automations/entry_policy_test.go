@@ -190,7 +190,7 @@ func TestTheReportCountsEveryEnrollmentOfAContactAndTheCooldown(t *testing.T) {
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-within-the-cooldown", moment(270))
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-second", moment(200))
 
-	report, err := testhelper.Module[*automations.Module](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportInput{Period: automations.ReportPeriod7Days})
+	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportInput{Period: automations.ReportPeriod7Days})
 
 	require.NoError(t, err)
 	current := report.Results.Current

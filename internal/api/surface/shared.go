@@ -139,10 +139,11 @@ type Shared struct {
 	SendingDomainDeletion *sendingdomaindeletion.UseCase
 	TrackingDomains       *trackingdomains.Module
 	// CapturedMessages is the store of what the Workspace's Test inbox kept.
-	CapturedMessages *capturedmessages.Module
-	Automations      *automations.Module
-	Rules            *rules.Module
-	Broadcasts       *broadcasts.Module
+	CapturedMessages  *capturedmessages.Module
+	Automations       *automations.Module
+	AutomationReports *automations.Reports
+	Rules             *rules.Module
+	Broadcasts        *broadcasts.Module
 	// BroadcastViews answers a Broadcast with its figures: the summary both surfaces share (ADR 0210).
 	BroadcastViews *broadcasts.Views
 }
