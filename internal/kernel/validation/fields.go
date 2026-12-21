@@ -1,6 +1,7 @@
 package validation
 
 import (
+	"cmp"
 	"errors"
 	"slices"
 	"strings"
@@ -98,7 +99,7 @@ func (l Labels) Fields(refusals ...error) error {
 		}
 		if inner, ok := errors.AsType[*FieldsError](err); ok {
 			for _, f := range inner.Fields {
-				form.add(f.Name, cmpLabel(f.Label, l.of(f.Name)), f.Code, f.Messages)
+				form.add(f.Name, cmp.Or(f.Label, l.of(f.Name)), f.Code, f.Messages)
 			}
 			continue
 		}
@@ -162,14 +163,6 @@ func (l Labels) of(name string) i18n.ID {
 		return label
 	}
 	return l[parentOf(name)]
-}
-
-// cmpLabel is own unless it is zero, and otherwise fallback.
-func cmpLabel(own, fallback i18n.ID) i18n.ID {
-	if own.Key() != "" {
-		return own
-	}
-	return fallback
 }
 
 // Nested is the name a refusal of the entry key of the request field parent is reported under

@@ -45,18 +45,11 @@ var (
 // addTags registers the standard tags. include and render read no file: template authors are
 // Workspace members and API clients, never trusted with the server's files.
 func addTags(cfg *render.Config) {
-	refused := func(string) (func(io.Writer, render.Context) error, error) {
-		return func(_ io.Writer, ctx render.Context) error { return ctx.WrapError(errFileTags) }, nil
-	}
 	cfg.AddTag("assign", assignTag)
-	cfg.AddTag("include", refused)
-	cfg.AddTag("render", refused)
-	cfg.AddTag("break", func(string) (func(io.Writer, render.Context) error, error) {
-		return func(_ io.Writer, ctx render.Context) error { return ctx.WrapError(errLoopBreak) }, nil
-	})
-	cfg.AddTag("continue", func(string) (func(io.Writer, render.Context) error, error) {
-		return func(_ io.Writer, ctx render.Context) error { return ctx.WrapError(errLoopContinue) }, nil
-	})
+	cfg.AddTag("include", failingTag(errFileTags))
+	cfg.AddTag("render", failingTag(errFileTags))
+	cfg.AddTag("break", failingTag(errLoopBreak))
+	cfg.AddTag("continue", failingTag(errLoopContinue))
 	cfg.AddTag("cycle", cycleTag)
 	cfg.AddBlock("capture").Compiler(captureTag)
 	cfg.AddBlock("case").Clause("when").Clause("else").Compiler(caseTag)
@@ -66,6 +59,13 @@ func addTags(cfg *render.Config) {
 	cfg.AddBlock("raw")
 	cfg.AddBlock("tablerow").Compiler(loopTag)
 	cfg.AddBlock("unless").Clause("else").Compiler(ifTag(false))
+}
+
+// failingTag is a tag that renders as err: a refused one, or a jump the loop around it catches.
+func failingTag(err error) func(string) (func(io.Writer, render.Context) error, error) {
+	return func(string) (func(io.Writer, render.Context) error, error) {
+		return func(_ io.Writer, ctx render.Context) error { return ctx.WrapError(err) }, nil
+	}
 }
 
 func cycleTag(args string) (func(io.Writer, render.Context) error, error) {

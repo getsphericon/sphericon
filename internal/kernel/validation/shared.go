@@ -21,7 +21,7 @@ var (
 	ErrNameTooLong = RefuseField(fieldname.Name, "validation: name is too long", i18n.ErrorsNameTooLong)
 	// ErrUserNameRequired is a User's name that is empty once trimmed.
 	ErrUserNameRequired = RefuseField(fieldname.Name, "validation: name is required", i18n.ErrorsNameRequired)
-	// ErrUserNameInvalid is a User's name IsDisplayName refuses: too long, empty to the eye, or
+	// ErrUserNameInvalid is a User's name isDisplayName refuses: too long, empty to the eye, or
 	// with a character that breaks a line or hides.
 	ErrUserNameInvalid = RefuseField(fieldname.Name, "validation: invalid name", i18n.ErrorsNameInvalid)
 	// ErrEmailRequired is an address that is empty once trimmed.
@@ -30,7 +30,7 @@ var (
 	ErrEmailInvalid = RefuseField(fieldname.Email, "validation: invalid email", i18n.ErrorsEmailInvalid)
 	// ErrPasswordRequired is a password left out.
 	ErrPasswordRequired = RefuseField(fieldname.Password, "validation: password is required", i18n.ErrorsPasswordRequired)
-	// ErrPasswordLength is a password shorter or longer than PasswordMinLength to PasswordMaxLength.
+	// ErrPasswordLength is a password shorter or longer than passwordMinLength to passwordMaxLength.
 	ErrPasswordLength = RefuseField(fieldname.Password, "validation: password length", i18n.ErrorsPasswordLength)
 	// ErrPasswordBlank is a password of spaces only.
 	ErrPasswordBlank = RefuseField(fieldname.Password, "validation: password is blank", i18n.ErrorsPasswordBlank)
@@ -69,8 +69,7 @@ func NamePatch(p patch.Field[string]) (patch.Field[string], error) {
 	if p.IsKeep() {
 		return p, nil
 	}
-	v, _ := p.Get()
-	name, err := Name(v)
+	name, err := Name(p.Or(""))
 	if err != nil {
 		return p, err
 	}
@@ -78,13 +77,13 @@ func NamePatch(p patch.Field[string]) (patch.Field[string], error) {
 }
 
 // UserName is the rule of a User's name, also held by a Sign-in provider's name: it is trimmed and
-// refused on the `name` field when it is blank or IsDisplayName refuses it.
+// refused on the `name` field when it is blank or isDisplayName refuses it.
 func UserName(raw string) (string, error) {
 	name := strings.TrimSpace(raw)
 	if name == "" {
 		return "", ErrUserNameRequired
 	}
-	if !IsDisplayName(name) {
+	if !isDisplayName(name) {
 		return "", ErrUserNameInvalid.Args(map[string]any{argNameMax: validationbounds.UserNameMaxLength})
 	}
 	return name, nil
@@ -105,13 +104,13 @@ func ParseEmail(field, raw string) (emailaddress.Address, error) {
 }
 
 // AccountEmail is ParseEmail for the address of an account (a User's, an Invitation's, a Staff
-// member's), which a person must be able to receive mail at: IsAccountEmail refuses the rest.
+// member's), which a person must be able to receive mail at: isAccountEmail refuses the rest.
 func AccountEmail(field, raw string) (emailaddress.Address, error) {
 	address, err := ParseEmail(field, raw)
 	if err != nil {
 		return "", err
 	}
-	if !IsAccountEmail(address) {
+	if !isAccountEmail(address) {
 		return "", ErrEmailInvalid.On(field)
 	}
 	return address, nil
@@ -120,12 +119,13 @@ func AccountEmail(field, raw string) (emailaddress.Address, error) {
 // Password is the rule of a new password, refused on the request field named field. It is kept as
 // typed: sign-in compares the password as typed, so it is never trimmed.
 func Password(field, password string) error {
+	n := utf8.RuneCountInString(password)
 	switch {
 	case password == "":
 		return ErrPasswordRequired.On(field)
-	case !PasswordLength(password):
-		return ErrPasswordLength.On(field).Args(map[string]any{argMin: PasswordMinLength, argMax: PasswordMaxLength})
-	case !PasswordNotBlank(password):
+	case !utf8.ValidString(password) || n < passwordMinLength || n > passwordMaxLength:
+		return ErrPasswordLength.On(field).Args(map[string]any{argMin: passwordMinLength, argMax: passwordMaxLength})
+	case strings.TrimSpace(password) == "":
 		return ErrPasswordBlank.On(field)
 	}
 	return nil

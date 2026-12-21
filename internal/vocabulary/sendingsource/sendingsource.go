@@ -48,9 +48,9 @@ var ErrInvalid = errors.New("sendingsource: invalid Sending source")
 // every other is built by Everything, Broadcasts, Automation, Topic, Parse or Of. It is comparable,
 // so two sources are the same when they are ==.
 type Source struct {
-	kind         Kind
-	automationID int64
-	topicID      int64
+	kind Kind
+	// id is the Automation's or the Topic's, 0 for a kind that names neither.
+	id int64
 }
 
 // Everything is the reserved `everything` scope.
@@ -60,40 +60,45 @@ func Everything() Source { return Source{kind: KindEverything} }
 func Broadcasts() Source { return Source{kind: KindBroadcasts} }
 
 // Automation is the scope of the Automation id.
-func Automation(id int64) Source { return Source{kind: KindAutomation, automationID: id} }
+func Automation(id int64) Source { return Source{kind: KindAutomation, id: id} }
 
 // Topic is the scope of the Topic id.
-func Topic(id int64) Source { return Source{kind: KindTopic, topicID: id} }
+func Topic(id int64) Source { return Source{kind: KindTopic, id: id} }
 
 // Kind is what the source is; "" for the zero Source.
 func (s Source) Kind() Kind { return s.kind }
 
 // AutomationID is the Automation of an `automation` source, and false for any other.
 func (s Source) AutomationID() (int64, bool) {
-	return s.automationID, s.kind == KindAutomation
+	return s.idOf(KindAutomation)
 }
 
 // AutomationRef is the stored form's Automation reference: the id of an `automation` source, nil
 // for any other.
-func (s Source) AutomationRef() *int64 {
-	if s.kind != KindAutomation {
-		return nil
-	}
-	id := s.automationID
-	return &id
-}
+func (s Source) AutomationRef() *int64 { return s.refOf(KindAutomation) }
 
 // TopicID is the Topic of a `topic` source, and false for any other.
 func (s Source) TopicID() (int64, bool) {
-	return s.topicID, s.kind == KindTopic
+	return s.idOf(KindTopic)
 }
 
 // TopicRef is the stored form's Topic reference: the id of a `topic` source, nil for any other.
-func (s Source) TopicRef() *int64 {
-	if s.kind != KindTopic {
+func (s Source) TopicRef() *int64 { return s.refOf(KindTopic) }
+
+// idOf is the id of a source of kind, and false for a source of any other.
+func (s Source) idOf(kind Kind) (int64, bool) {
+	if s.kind != kind {
+		return 0, false
+	}
+	return s.id, true
+}
+
+// refOf is idOf as a stored reference: nil for a source of any other kind.
+func (s Source) refOf(kind Kind) *int64 {
+	id, ok := s.idOf(kind)
+	if !ok {
 		return nil
 	}
-	id := s.topicID
 	return &id
 }
 
@@ -132,33 +137,20 @@ func Of(kind Kind, automationID, topicID *int64) (Source, error) {
 	return Source{}, ErrInvalid
 }
 
-// The text forms that start an `automation` and a `topic` source.
-const (
-	automationPrefix = string(KindAutomation) + ":"
-	topicPrefix      = string(KindTopic) + ":"
-)
-
 // Parse reads the text form of a source: `everything`, `broadcasts`, `automation:<id>` or
 // `topic:<id>`, the id a positive integer; anything else is ErrInvalid.
 func Parse(text string) (Source, error) {
-	switch Kind(text) {
+	name, idText, named := strings.Cut(text, ":")
+	kind := Kind(name)
+	switch kind {
 	case KindEverything, KindBroadcasts:
-		return Source{kind: Kind(text)}, nil
+		if !named {
+			return Source{kind: kind}, nil
+		}
 	case KindAutomation, KindTopic:
-	}
-	if rest, ok := strings.CutPrefix(text, automationPrefix); ok {
-		id, ok := parseID(rest)
-		if !ok {
-			return Source{}, ErrInvalid
+		if id, ok := parseID(idText); ok {
+			return Source{kind: kind, id: id}, nil
 		}
-		return Automation(id), nil
-	}
-	if rest, ok := strings.CutPrefix(text, topicPrefix); ok {
-		id, ok := parseID(rest)
-		if !ok {
-			return Source{}, ErrInvalid
-		}
-		return Topic(id), nil
 	}
 	return Source{}, ErrInvalid
 }
@@ -175,10 +167,8 @@ func parseID(text string) (int64, bool) {
 // String is the text form of the source, which Parse reads back; "" for the zero Source.
 func (s Source) String() string {
 	switch s.kind {
-	case KindAutomation:
-		return automationPrefix + strconv.FormatInt(s.automationID, 10)
-	case KindTopic:
-		return topicPrefix + strconv.FormatInt(s.topicID, 10)
+	case KindAutomation, KindTopic:
+		return string(s.kind) + ":" + strconv.FormatInt(s.id, 10)
 	case KindEverything, KindBroadcasts:
 	}
 	return string(s.kind)

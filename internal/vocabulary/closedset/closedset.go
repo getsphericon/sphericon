@@ -71,8 +71,8 @@ func Parse[T ~string](s string, members []T) (T, bool) {
 
 // Parse reads s as a member of the Order's enum, as Parse does: ok is false for a value outside it.
 func (o Order[T]) Parse(s string) (T, bool) {
-	if _, ok := o[T(s)]; ok {
-		return T(s), true
+	if member := T(s); o.Has(member) {
+		return member, true
 	}
 	var none T
 	return none, false
