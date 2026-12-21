@@ -600,14 +600,6 @@ type EnrollmentsTimelineParams struct {
 	EnrollmentID EntityID
 }
 
-// EventActionsListParams is parameters of EventActions_list operation.
-type EventActionsListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
-}
-
 // EventsCreateParams is parameters of Events_create operation.
 type EventsCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.

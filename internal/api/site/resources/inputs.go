@@ -507,10 +507,6 @@ type Inputs interface {
 	// The Contact a Data export names by the email address it holds.
 	// goverter:ignore ID
 	PrivacyDataExport(source *siteapi.SitePrivacyRequestInput) dataexport.OpenInput
-	// The page of a Segment's Contacts a list reads after its cursor (ADR 0138).
-	// goverter:map Cursor | stringIn
-	// goverter:map Limit | limitIn
-	SegmentContactsPage(source siteapi.SiteSegmentContactsListParams) segments.PageInput
 	// The page of a Connection's order deliveries a list reads after its cursor (ADR 0222).
 	// goverter:map Cursor | stringIn
 	// goverter:map Limit | limitIn

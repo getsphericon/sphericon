@@ -942,7 +942,7 @@ func (UnimplementedHandler) EnrollmentsTimeline(ctx context.Context, params Enro
 // List unique event actions.
 //
 // GET /events/actions
-func (UnimplementedHandler) EventActionsList(ctx context.Context, params EventActionsListParams) (r *EventActionList, _ error) {
+func (UnimplementedHandler) EventActionsList(ctx context.Context) (r *EventActionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

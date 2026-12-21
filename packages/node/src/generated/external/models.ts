@@ -11762,12 +11762,11 @@ export interface EventActionResource {
 }
 
 /**
- * A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. It counts no total: follow `nextCursor` until it is null.
+ * The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342).
  */
 export interface EventActionList {
+  /** Every item of the set */
   items: EventActionResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
 }
 
 export type SystemEventSelectionKind = typeof SystemEventSelectionKind[keyof typeof SystemEventSelectionKind];
@@ -16785,17 +16784,6 @@ export type EventsCreateHeaders = {
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
-};
-
-export type EventActionsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
-  /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
-   * @minimum 1
-   * @maximum 100
-   */
-  limit?: number;
 };
 
 export type IntegrationsListParams = {

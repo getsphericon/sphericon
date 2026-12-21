@@ -28,12 +28,16 @@ const (
 	FieldDeliveryKey = "delivery_key"
 	// FieldNormalizedOrder holds the string denoting the normalized_order field in the database.
 	FieldNormalizedOrder = "normalized_order"
+	// FieldCustomerEmailHash holds the string denoting the customer_email_hash field in the database.
+	FieldCustomerEmailHash = "customer_email_hash"
 	// FieldProcessingState holds the string denoting the processing_state field in the database.
 	FieldProcessingState = "processing_state"
 	// FieldConflictAcknowledgedAt holds the string denoting the conflict_acknowledged_at field in the database.
 	FieldConflictAcknowledgedAt = "conflict_acknowledged_at"
 	// FieldConflictAcknowledgedBy holds the string denoting the conflict_acknowledged_by field in the database.
 	FieldConflictAcknowledgedBy = "conflict_acknowledged_by"
+	// FieldSettledAt holds the string denoting the settled_at field in the database.
+	FieldSettledAt = "settled_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeConnection holds the string denoting the connection edge name in mutations.
@@ -74,9 +78,11 @@ var Columns = []string{
 	FieldConnectionID,
 	FieldDeliveryKey,
 	FieldNormalizedOrder,
+	FieldCustomerEmailHash,
 	FieldProcessingState,
 	FieldConflictAcknowledgedAt,
 	FieldConflictAcknowledgedBy,
+	FieldSettledAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -141,6 +147,11 @@ func ByDeliveryKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDeliveryKey, opts...).ToFunc()
 }
 
+// ByCustomerEmailHash orders the results by the customer_email_hash field.
+func ByCustomerEmailHash(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCustomerEmailHash, opts...).ToFunc()
+}
+
 // ByProcessingState orders the results by the processing_state field.
 func ByProcessingState(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProcessingState, opts...).ToFunc()
@@ -154,6 +165,11 @@ func ByConflictAcknowledgedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByConflictAcknowledgedBy orders the results by the conflict_acknowledged_by field.
 func ByConflictAcknowledgedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConflictAcknowledgedBy, opts...).ToFunc()
+}
+
+// BySettledAt orders the results by the settled_at field.
+func BySettledAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSettledAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

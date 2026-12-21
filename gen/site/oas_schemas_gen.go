@@ -74244,6 +74244,9 @@ type SiteContactHoldings struct {
 	// Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone
 	// number.
 	CapturedMessages int32 `json:"capturedMessages"`
+	// Store order deliveries that wait or have failed with the address as their customer, a count, never
+	// their content; 0 on a phone number.
+	UnsettledOrderDeliveries int32 `json:"unsettledOrderDeliveries"`
 	// The opt-outs that stand for the address or number, oldest first.
 	StandingOptOuts []SiteHeldOptOut `json:"standingOptOuts"`
 	// The Suppressions that stand for the address or number (not lifted), oldest first.
@@ -74286,6 +74289,11 @@ func (s *SiteContactHoldings) GetSuppressions() int32 {
 // GetCapturedMessages returns the value of CapturedMessages.
 func (s *SiteContactHoldings) GetCapturedMessages() int32 {
 	return s.CapturedMessages
+}
+
+// GetUnsettledOrderDeliveries returns the value of UnsettledOrderDeliveries.
+func (s *SiteContactHoldings) GetUnsettledOrderDeliveries() int32 {
+	return s.UnsettledOrderDeliveries
 }
 
 // GetStandingOptOuts returns the value of StandingOptOuts.
@@ -74336,6 +74344,11 @@ func (s *SiteContactHoldings) SetSuppressions(val int32) {
 // SetCapturedMessages sets the value of CapturedMessages.
 func (s *SiteContactHoldings) SetCapturedMessages(val int32) {
 	s.CapturedMessages = val
+}
+
+// SetUnsettledOrderDeliveries sets the value of UnsettledOrderDeliveries.
+func (s *SiteContactHoldings) SetUnsettledOrderDeliveries(val int32) {
+	s.UnsettledOrderDeliveries = val
 }
 
 // SetStandingOptOuts sets the value of StandingOptOuts.
@@ -89731,32 +89744,68 @@ func (s *SiteSecondFactorStatus) SetIdentityProofFresh(val bool) {
 	s.IdentityProofFresh = val
 }
 
-// A page of the contacts a segment matches.
-// Ref: #/components/schemas/SiteSegmentContactList
-type SiteSegmentContactList struct {
+// Paginated response.
+type SiteSegmentContactsListOK struct {
+	// List of items.
 	Items []SiteContactResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *SiteSegmentContactList) GetItems() []SiteContactResource {
+func (s *SiteSegmentContactsListOK) GetItems() []SiteContactResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *SiteSegmentContactList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetPage returns the value of Page.
+func (s *SiteSegmentContactsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteSegmentContactsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteSegmentContactsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteSegmentContactsListOK) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *SiteSegmentContactList) SetItems(val []SiteContactResource) {
+func (s *SiteSegmentContactsListOK) SetItems(val []SiteContactResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *SiteSegmentContactList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetPage sets the value of Page.
+func (s *SiteSegmentContactsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteSegmentContactsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteSegmentContactsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteSegmentContactsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // The current Segment count and its latest Erasure, if any.

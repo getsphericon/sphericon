@@ -33,12 +33,16 @@ type StoreOrderEvent struct {
 	DeliveryKey string `json:"-"`
 	// NormalizedOrder holds the value of the "normalized_order" field.
 	NormalizedOrder []byte `json:"-"`
+	// CustomerEmailHash holds the value of the "customer_email_hash" field.
+	CustomerEmailHash *string `json:"-"`
 	// ProcessingState holds the value of the "processing_state" field.
 	ProcessingState storeorderprocessing.State `json:"processing_state,omitempty"`
 	// ConflictAcknowledgedAt holds the value of the "conflict_acknowledged_at" field.
 	ConflictAcknowledgedAt *time.Time `json:"conflict_acknowledged_at,omitempty"`
 	// ConflictAcknowledgedBy holds the value of the "conflict_acknowledged_by" field.
 	ConflictAcknowledgedBy *int64 `json:"conflict_acknowledged_by,omitempty"`
+	// SettledAt holds the value of the "settled_at" field.
+	SettledAt *time.Time `json:"settled_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the StoreOrderEventQuery when eager-loading is set.
 	Edges        StoreOrderEventEdges `json:"edges"`
@@ -100,9 +104,9 @@ func (*StoreOrderEvent) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case storeorderevent.FieldID, storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldConflictAcknowledgedBy:
 			values[i] = new(sql.NullInt64)
-		case storeorderevent.FieldDeliveryKey, storeorderevent.FieldProcessingState:
+		case storeorderevent.FieldDeliveryKey, storeorderevent.FieldCustomerEmailHash, storeorderevent.FieldProcessingState:
 			values[i] = new(sql.NullString)
-		case storeorderevent.FieldCreatedAt, storeorderevent.FieldUpdatedAt, storeorderevent.FieldConflictAcknowledgedAt:
+		case storeorderevent.FieldCreatedAt, storeorderevent.FieldUpdatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldSettledAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -161,6 +165,13 @@ func (_m *StoreOrderEvent) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.NormalizedOrder = *value
 			}
+		case storeorderevent.FieldCustomerEmailHash:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field customer_email_hash", values[i])
+			} else if value.Valid {
+				_m.CustomerEmailHash = new(string)
+				*_m.CustomerEmailHash = value.String
+			}
 		case storeorderevent.FieldProcessingState:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field processing_state", values[i])
@@ -180,6 +191,13 @@ func (_m *StoreOrderEvent) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ConflictAcknowledgedBy = new(int64)
 				*_m.ConflictAcknowledgedBy = value.Int64
+			}
+		case storeorderevent.FieldSettledAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field settled_at", values[i])
+			} else if value.Valid {
+				_m.SettledAt = new(time.Time)
+				*_m.SettledAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -248,6 +266,8 @@ func (_m *StoreOrderEvent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("normalized_order=<sensitive>")
 	builder.WriteString(", ")
+	builder.WriteString("customer_email_hash=<sensitive>")
+	builder.WriteString(", ")
 	builder.WriteString("processing_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ProcessingState))
 	builder.WriteString(", ")
@@ -259,6 +279,11 @@ func (_m *StoreOrderEvent) String() string {
 	if v := _m.ConflictAcknowledgedBy; v != nil {
 		builder.WriteString("conflict_acknowledged_by=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.SettledAt; v != nil {
+		builder.WriteString("settled_at=")
+		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteByte(')')
 	return builder.String()

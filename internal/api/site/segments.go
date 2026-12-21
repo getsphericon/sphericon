@@ -122,14 +122,14 @@ func (h *Handlers) SiteSegmentsPreview(ctx context.Context, req *siteapi.SitePre
 }
 
 // SiteSegmentContactsList lists the Contacts a Segment matches right now: its rule alone,
-// like the Segment's count; Send-eligibility is subtracted only at send (ADR 0001). It is read by a
-// cursor on the Contact id (ADR 0138).
-func (h *Handlers) SiteSegmentContactsList(ctx context.Context, params siteapi.SiteSegmentContactsListParams) (*siteapi.SiteSegmentContactList, error) {
-	page, err := h.Segments.ContactsPage(ctx, workspaceScope(ctx), inputs.SegmentContactsPage(params))
+// like the Segment's count; Send-eligibility is subtracted only at send (ADR 0001). It is read by
+// page number, ascending by Contact id (ADR 0342).
+func (h *Handlers) SiteSegmentContactsList(ctx context.Context, params siteapi.SiteSegmentContactsListParams) (*siteapi.SiteSegmentContactsListOK, error) {
+	page, err := h.Segments.ContactsList(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentID), params.Search.Or(""), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.SegmentContactPageToResource(page)), nil
+	return mapper.SegmentContactsListPage(page), nil
 }
 
 // SiteSegmentVersionsList lists a Segment's versions a page at a time, newest first (ADR 0316).

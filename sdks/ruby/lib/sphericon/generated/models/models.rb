@@ -762,8 +762,6 @@ module Sphericon
       autoload :EnrollStepInput, ::File.expand_path("enroll_step_input", __dir__)
       autoload :EntityId, ::File.expand_path("entity_id", __dir__)
       autoload :EventActionList, ::File.expand_path("event_action_list", __dir__)
-      autoload :EventActionListNextCursor, ::File.expand_path("event_action_list_next_cursor", __dir__)
-      autoload :EventActionListNextCursorMember1, ::File.expand_path("event_action_list_next_cursor_member1", __dir__)
       autoload :EventActionResource, ::File.expand_path("event_action_resource", __dir__)
       autoload :EventCountSelection, ::File.expand_path("event_count_selection", __dir__)
       autoload :EventCountSelectionInput, ::File.expand_path("event_count_selection_input", __dir__)

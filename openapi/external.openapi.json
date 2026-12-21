@@ -9581,32 +9581,7 @@
       "get": {
         "operationId": "EventActions_list",
         "description": "List unique event actions",
-        "parameters": [
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 25
-            },
-            "explode": false
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
             "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
@@ -36133,35 +36108,24 @@
       },
       "EventActionList": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EventActionResource"
-            }
-          },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+            },
+            "description": "Every item of the set"
           }
         },
-        "description": "A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. It counts no total: follow `nextCursor` until it is null.",
+        "description": "The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342).",
         "examples": [
           {
             "items": [
               {
                 "action": "order.completed"
               }
-            ],
-            "nextCursor": null
+            ]
           }
         ]
       },

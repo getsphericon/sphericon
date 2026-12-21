@@ -6782,12 +6782,18 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.NormalizedOrder).IsZero() {
 					b.SetNormalizedOrder(src.NormalizedOrder)
 				}
+				if src.CustomerEmailHash != nil {
+					b.SetCustomerEmailHash(*src.CustomerEmailHash)
+				}
 				b.SetProcessingState(src.ProcessingState)
 				if src.ConflictAcknowledgedAt != nil {
 					b.SetConflictAcknowledgedAt(*src.ConflictAcknowledgedAt)
 				}
 				if src.ConflictAcknowledgedBy != nil {
 					b.SetConflictAcknowledgedBy(*src.ConflictAcknowledgedBy)
+				}
+				if src.SettledAt != nil {
+					b.SetSettledAt(*src.SettledAt)
 				}
 				switch via {
 				case ReplantBulk:

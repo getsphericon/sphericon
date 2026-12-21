@@ -3721,7 +3721,6 @@
     "lineFilterTests_one": "Lines (1 test)",
     "lineFilterTests_other": "Lines ({{count, number}} tests)",
     "lineFilterTitle": "Orders with a line that matches",
-    "loadMoreContacts": "Load more contacts",
     "matchesEveryContact": "Every contact",
     "matchingContacts": "Matching contacts",
     "nameLabel": "Name",
@@ -4507,7 +4506,7 @@
       "contactNotHeld": "Contact: none",
       "deliveryRecords": "Delivery records: {{n, number}}",
       "description": "Look up what this Workspace holds for an email address or a phone number, to answer a GDPR access or erasure request. The lookup shows counts and the opt-outs, suppressions and tracking refusals that still stand.",
-      "eraseConfirmDescription": "Erasure is permanent and cannot be undone. It removes the contact for this address with its visitors, events, tags and custom fields, and cancels its automation runs and queued mail. Delivery records to the address are anonymized and its captured messages are deleted. Unsubscribes and suppressions are kept so the person is never mailed again.",
+      "eraseConfirmDescription": "Erasure is permanent and cannot be undone. It removes the contact for this address with its visitors, events, tags and custom fields, and cancels its automation runs and queued mail. Delivery records to the address are anonymized and its captured messages are deleted. Store orders still waiting to be recorded lose the customer and keep their amounts. Unsubscribes and suppressions are kept so the person is never mailed again.",
       "eraseConfirmTitle": "Erase {{email}}?",
       "erased": "Address erased",
       "events": "Events: {{n, number}}",
@@ -4532,6 +4531,7 @@
       "suppressions": "Suppressions: {{n, number}}",
       "title": "Privacy requests",
       "trackingRefused": "Refused engagement tracking",
+      "unsettledOrderDeliveries": "Store orders waiting to be recorded: {{n, number}}",
       "unsubscribes": "Unsubscribes: {{n, number}}"
     },
     "providerCatalog": {

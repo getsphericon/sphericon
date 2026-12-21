@@ -40808,7 +40808,7 @@ func (s *SiteSecondFactorRequirementResource) Validate() error {
 	return nil
 }
 
-func (s *SiteSegmentContactList) Validate() error {
+func (s *SiteSegmentContactsListOK) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

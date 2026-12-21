@@ -1,15 +1,15 @@
-import { Button, EmptyState, Menu, Skeleton, Stack, Tabs, Text } from '@mantine/core'
+import { Button, Menu, Skeleton, Stack, Tabs } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { startTransition } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ContactCell } from '../../components/ContactCell.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
-import { CursorTable } from '../../components/CursorTable.tsx'
+import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -21,22 +21,22 @@ import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   getSiteSegmentsGetSuspenseQueryOptions,
-  getSiteSegmentContactsListSuspenseInfiniteQueryOptions,
+  getSiteSegmentContactsListQueryOptions,
   useSiteSegmentsArchive,
   useSiteSegmentsUnarchive,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
+import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
+import { segmentContactsListParams } from '../../utils/listParams.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { SegmentErasure, SegmentErasureMenuItem } from './SegmentErasure.tsx'
 import { SegmentStatusLine } from './SegmentStatusLine.tsx'
 import { SegmentUses } from './SegmentUses.tsx'
 import { SegmentVersions } from './SegmentVersions.tsx'
-
-const PAGE_SIZE = 25
 
 export function SegmentDetailPage() {
   const { t } = useTranslation()
@@ -187,10 +187,10 @@ function SegmentDetail() {
   )
 }
 
-// The Contacts the Segment matches, read a page at a time by cursor: the first under the page's
-// boundary, each next one beneath the rows already shown. The search is the contract's own, from
-// the route's search: a change of it is a navigation, in a transition so the rows shown stay until
-// the list for the new search has come.
+// The Contacts the Segment matches, a numbered page at a time, ascending by id, with the Segment's
+// member count as the total (ADR 0342). The page and the search are the route's, which preloads
+// the list. Membership is live, so a Contact that joins or leaves while the pages are read can
+// shift a page; the CSV export is the stable full read.
 function SegmentContacts({
   workspaceId,
   segmentId,
@@ -202,33 +202,22 @@ function SegmentContacts({
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { search } = segmentsDetailRoute.useSearch()
-  const params = { limit: PAGE_SIZE, ...(search && { search }) }
+  const search = segmentsDetailRoute.useSearch()
 
   return (
-    <CursorTable
-      options={getSiteSegmentContactsListSuspenseInfiniteQueryOptions(
+    <PagedTable
+      onPageChange={(next) => void navigate({ to: '.', search: withPage(next) })}
+      options={getSiteSegmentContactsListQueryOptions(
         workspaceId,
         segmentId,
-        params,
+        segmentContactsListParams(search),
       )}
-      loadMoreLabel={t(($) => $.segments.loadMoreContacts)}
+      search={search}
+      searchField={<DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />}
       loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
-      withTableBorder
-      // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
-      striped
-      serverSearch={{
-        term: search,
-        onChange: (next) =>
-          startTransition(() => {
-            void navigate({ to: '.', search: (prev) => ({ ...prev, search: next }), replace: true })
-          }),
-      }}
-      searchPlaceholder={t(($) => $.contacts.searchNameOrEmail)}
-      switches={<Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>}
+      collection={t(($) => $.segments.matchingContacts)}
+      empty={{ title: t(($) => $.segments.noMatchingContacts) }}
       rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
-      getRowId={(record) => record.id}
-      emptyState={<EmptyState title={t(($) => $.segments.noMatchingContacts)} />}
       tableActions={
         onExport && (
           <TableToolbarAction label={t(($) => $.contactCsvExport.action)} onClick={onExport} />

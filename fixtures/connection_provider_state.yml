@@ -36,6 +36,12 @@
   provider_sandbox: false
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+- id: 985009
+  connection_id: 985009
+  workspace_id: 3
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 - id: 985003
   connection_id: 985003
   workspace_id: 2

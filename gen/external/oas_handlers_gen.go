@@ -18238,17 +18238,6 @@ func (s *Server) handleEventActionsListRequest(args [0]string, argsEscaped bool,
 			return
 		}
 	}
-	params, err := decodeEventActionsListParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
 
 	var rawBody []byte
 
@@ -18261,23 +18250,14 @@ func (s *Server) handleEventActionsListRequest(args [0]string, argsEscaped bool,
 			OperationID:      "EventActions_list",
 			Body:             nil,
 			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "cursor",
-					In:   "query",
-				}: params.Cursor,
-				{
-					Name: "limit",
-					In:   "query",
-				}: params.Limit,
-			},
-			ParamsStruct: params,
-			Raw:          r,
+			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
+			Raw:              r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = EventActionsListParams
+			Params   = struct{}
 			Response = *EventActionList
 		)
 		response, err = middleware.HookMiddleware[
@@ -18287,14 +18267,14 @@ func (s *Server) handleEventActionsListRequest(args [0]string, argsEscaped bool,
 		](
 			m,
 			mreq,
-			unpackEventActionsListParams,
+			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.EventActionsList(ctx, params)
+				response, err = s.h.EventActionsList(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.EventActionsList(ctx, params)
+		response, err = s.h.EventActionsList(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {

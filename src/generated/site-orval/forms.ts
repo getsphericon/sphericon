@@ -8509,6 +8509,7 @@ export const SiteContactHoldings = zod.object({
   "unsubscribes": zod.int().describe('Unsubscribes on the address or number'),
   "suppressions": zod.int().describe('Suppressions on the address or number, lifted ones included'),
   "capturedMessages": zod.int().describe('Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number'),
+  "unsettledOrderDeliveries": zod.int().describe('Store order deliveries that wait or have failed with the address as their customer, a count, never their content; 0 on a phone number'),
   "standingOptOuts": zod.array(SiteHeldOptOut).describe('The opt-outs that stand for the address or number, oldest first'),
   "activeSuppressions": zod.array(SiteHeldSuppression).describe('The Suppressions that stand for the address or number (not lifted), oldest first'),
   "trackingRefusals": zod.array(SiteHeldTrackingRefusal).describe('The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they were first recorded')
@@ -11078,14 +11079,6 @@ export const SiteSecondFactorStatus = zod.object({
 
 export type SiteSecondFactorStatus = zod.input<typeof SiteSecondFactorStatus>;
 export type SiteSecondFactorStatusOutput = zod.output<typeof SiteSecondFactorStatus>;
-
-export const SiteSegmentContactList = zod.object({
-  "items": zod.array(SiteContactResource),
-  "nextCursor": zod.union([zod.string(),zod.null()]).describe('Pass as `cursor` for the next page; null on the last page')
-}).describe('A page of the contacts a segment matches');
-
-export type SiteSegmentContactList = zod.input<typeof SiteSegmentContactList>;
-export type SiteSegmentContactListOutput = zod.output<typeof SiteSegmentContactList>;
 
 export const SiteSegmentErasureState = zod.enum(['running', 'stopping', 'stopped', 'completed']);
 
@@ -16638,29 +16631,38 @@ export const SiteSegmentsArchiveResponse = SiteSegmentResource
 
 
 /**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
+ * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+ * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+ * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+ * full read. A stored condition that no longer fits the contact schema is a 400.
  */
 export const SiteSegmentContactsListParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "segmentId": EntityId.describe('Unique identifier')
 })
 
-export const siteSegmentContactsListQueryLimitDefault = 25;
-export const siteSegmentContactsListQueryLimitMin = 1;
-export const siteSegmentContactsListQueryLimitMax = 100;
+export const siteSegmentContactsListQueryPageDefault = 1;
+export const siteSegmentContactsListQueryPageMin = 1;
+
+export const siteSegmentContactsListQueryPageSizeDefault = 25;
+export const siteSegmentContactsListQueryPageSizeMin = 1;
+export const siteSegmentContactsListQueryPageSizeMax = 100;
 
 
 
 export const SiteSegmentContactsListQueryParams = zod.object({
-  "cursor": zod.string().exactOptional().describe('The `nextCursor` of the page before, opaque; absent for the first page'),
-  "limit": zod.int().min(siteSegmentContactsListQueryLimitMin).max(siteSegmentContactsListQueryLimitMax).default(siteSegmentContactsListQueryLimitDefault).describe('Most items on the page: 25 when absent, at most 100; a larger limit is refused'),
+  "page": zod.int().min(siteSegmentContactsListQueryPageMin).default(siteSegmentContactsListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteSegmentContactsListQueryPageSizeMin).max(siteSegmentContactsListQueryPageSizeMax).default(siteSegmentContactsListQueryPageSizeDefault).describe('Page size'),
   "search": zod.string().exactOptional().describe('Contact name or email contains this text, ignoring case.')
 })
 
-export const SiteSegmentContactsListResponse = SiteSegmentContactList
+export const SiteSegmentContactsListResponse = zod.object({
+  "items": zod.array(SiteContactResource).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**

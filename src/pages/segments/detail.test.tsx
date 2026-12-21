@@ -40,7 +40,7 @@ import {
 } from '../../test/payloads.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentDetailPage } from './detail.tsx'
 
@@ -91,36 +91,31 @@ const SEGMENT_BODY: SiteSegmentResource = {
 }
 
 // A Segment that matches no contact.
-const NO_CONTACTS = { nextCursor: null, items: [] }
+const NO_CONTACTS = paged([])
+
+// A page of the Segment's Contacts: its total is the Segment's member count.
+function paged(items: SiteContactResource[], totalItems = items.length) {
+  return { items, page: 1, pageSize: 25, totalItems, totalPages: Math.ceil(totalItems / 25) }
+}
 
 const SEGMENT = getSiteSegmentsGetMockHandler(SEGMENT_BODY)
 
 test('shows the segment name and the contacts it matches', async () => {
-  worker.use(
-    SEGMENT,
-    getSiteSegmentContactsListMockHandler({
-      nextCursor: null,
-      items: [contact(7, 'vip@example.com')],
-    }),
-  )
+  worker.use(SEGMENT, getSiteSegmentContactsListMockHandler(paged([contact(7, 'vip@example.com')])))
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
   await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText('vip@example.com')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Load more contacts' }))
-    .not.toBeInTheDocument()
 })
 
 test('names a matching contact as the contacts list does: the name, with the email under it', async () => {
   worker.use(
     SEGMENT,
-    getSiteSegmentContactsListMockHandler({
-      nextCursor: null,
-      items: [{ ...contact(7, 'ada@example.com'), firstName: 'Ada', lastName: 'Lovelace' }],
-    }),
+    getSiteSegmentContactsListMockHandler(
+      paged([{ ...contact(7, 'ada@example.com'), firstName: 'Ada', lastName: 'Lovelace' }]),
+    ),
   )
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
@@ -135,10 +130,9 @@ test("asks for a member's photo only after its click, which leaves the row close
   const requests = serveRemoteImage(PHOTO)
   worker.use(
     SEGMENT,
-    getSiteSegmentContactsListMockHandler({
-      nextCursor: null,
-      items: [{ ...contact(7, 'vip@example.com'), avatar: PHOTO }],
-    }),
+    getSiteSegmentContactsListMockHandler(
+      paged([{ ...contact(7, 'vip@example.com'), avatar: PHOTO }]),
+    ),
   )
 
   const { screen, router } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
@@ -157,39 +151,38 @@ test("asks for a member's photo only after its click, which leaves the row close
   expect(router.state.location.pathname).toBe(MOUNT.initialPath)
 })
 
-test('loading more reads the next page by its cursor, below the first', async () => {
-  const cursors: (string | null)[] = []
-  // The answer to each cursor: the first page asks with an empty one.
-  const pages = new Map<string | null, () => Response>([
-    ['', () => HttpResponse.json({ items: [contact(7, 'vip@example.com')], nextCursor: 'c7' })],
-    ['c7', () => HttpResponse.json({ items: [contact(8, 'second@example.com')] })],
-  ])
+test("opens the page of the route's search, of the contract's size, in a numbered table", async () => {
+  const asked: (string | null)[][] = []
   worker.use(
     SEGMENT,
     http.get<{ workspaceId: string; segmentId: string }>(
       getSiteSegmentContactsListUrl(':workspaceId', ':segmentId'),
       ({ request }) => {
-        const cursor = new URL(request.url).searchParams.get('cursor')
-        cursors.push(cursor)
-        return answerOf(pages, cursor)()
+        const query = new URL(request.url).searchParams
+        asked.push([query.get('page'), query.get('pageSize')])
+        return HttpResponse.json({
+          items: [contact(30, 'second@example.com')],
+          page: 2,
+          pageSize: 25,
+          totalItems: 26,
+          totalPages: 2,
+        })
       },
     ),
   )
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
-  await screen.getByRole('button', { name: 'Load more contacts' }).click()
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, withSearch(MOUNT, { page: '2' }))
 
   await expect.element(screen.getByText('second@example.com')).toBeInTheDocument()
-  await expect.element(screen.getByText('vip@example.com')).toBeInTheDocument()
-  expect(cursors).toContain('c7')
+  expect(asked).toContainEqual(['2', '25'])
 })
 
 test('typing a search reads the first page again with it', async () => {
   const searches: (string | null)[] = []
   // The answer to each search: none asks for every contact.
   const answers = new Map<string | null, () => Response>([
-    [null, () => HttpResponse.json({ items: [contact(7, 'vip@example.com')] })],
-    ['ada', () => HttpResponse.json({ items: [contact(8, 'ada@example.com')] })],
+    [null, () => HttpResponse.json(paged([contact(7, 'vip@example.com')]))],
+    ['ada', () => HttpResponse.json(paged([contact(8, 'ada@example.com')]))],
   ])
   worker.use(
     SEGMENT,
@@ -226,8 +219,7 @@ test('the table refreshes the matching contacts and opens the segment export', a
     SEGMENT,
     http.get<{ workspaceId: string; segmentId: string }>(
       getSiteSegmentContactsListUrl(':workspaceId', ':segmentId'),
-      () =>
-        HttpResponse.json({ nextCursor: null, items: [contact(7, `vip-${++reads}@example.com`)] }),
+      () => HttpResponse.json(paged([contact(7, `vip-${++reads}@example.com`)])),
     ),
   )
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
@@ -354,10 +346,7 @@ test('confirms the full count while searched and asks again if the count changed
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
     SEGMENT,
-    getSiteSegmentContactsListMockHandler({
-      nextCursor: null,
-      items: [contact(7, 'vip@example.com')],
-    }),
+    getSiteSegmentContactsListMockHandler(paged([contact(7, 'vip@example.com')])),
     getSiteSegmentErasurePreviewsGetMockHandler({ active: false, count: 29 }),
     http.post<{ workspaceId: string; segmentId: string }, SiteStartSegmentErasureInput>(
       getSiteSegmentErasuresCreateUrl(':workspaceId', ':segmentId'),

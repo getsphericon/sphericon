@@ -1906,14 +1906,6 @@ func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInp
 	}
 	return workspaceviewSetSecondFactorRequirementInput
 }
-func (c *InputsImpl) SegmentContactsPage(source site.SiteSegmentContactsListParams) segments.PageInput {
-	var segmentsPageInput segments.PageInput
-	segmentsPageInput.Search = stringIn(source.Search)
-	segmentsPageInput.SegmentID = EntityKey(source.SegmentID)
-	segmentsPageInput.Cursor = stringIn(source.Cursor)
-	segmentsPageInput.Limit = limitIn(source.Limit)
-	return segmentsPageInput
-}
 func (c *InputsImpl) SegmentCreate(source *site.CreateSegmentInput) (segments.CreateInput, error) {
 	var segmentsCreateInput segments.CreateInput
 	if source != nil {

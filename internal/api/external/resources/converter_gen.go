@@ -2552,13 +2552,12 @@ func (c *ConverterImpl) EntryVerdictToResource(source automations.EntryVerdict) 
 	}
 	return externalapiEntryVerdict
 }
-func (c *ConverterImpl) EventActionList(source pagination.NewestPage[string]) *external.EventActionList {
+func (c *ConverterImpl) EventActionList(source pagination.Page[string]) *external.EventActionList {
 	var externalapiEventActionList external.EventActionList
 	externalapiEventActionList.Items = make([]external.EventActionResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
 		externalapiEventActionList.Items[i] = eventAction(source.Items[i])
 	}
-	externalapiEventActionList.NextCursor = omitEmpty(source.Next)
 	return &externalapiEventActionList
 }
 func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportEvent {
