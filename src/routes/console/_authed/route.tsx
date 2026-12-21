@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { StaffLicenseFeature } from '../../../generated/staff/types.gen.ts'
+import { clearStaffQueries } from '../../../queryClient.ts'
 import { hasStaffErrorStatus } from '../../../utils/apiErrors.ts'
 import { Route as consoleLoginRoute } from '../sign-in.tsx'
 
@@ -20,7 +21,7 @@ export const Route = createFileRoute('/console/_authed')({
       context.queryClient.query({ ...staffInstanceGetLicenseOptions(), retry: false }),
     ]).catch((error: unknown) => {
       if (hasStaffErrorStatus(error, [401, 404])) {
-        context.queryClient.clear()
+        clearStaffQueries(context.queryClient)
       }
       throw redirect({ to: consoleLoginRoute.to })
     })
