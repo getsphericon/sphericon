@@ -1338,6 +1338,8 @@ unowned:
   - i18next.config.ts
   - knip.ts
   - openapi-ts.config.ts
+  - orval-tags.ts
+  - orval.config.ts
   - oxfmt.config.ts
   - oxlint.config.ts
   - vite.config.ts
