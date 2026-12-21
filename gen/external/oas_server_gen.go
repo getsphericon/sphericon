@@ -565,6 +565,22 @@ type Handler interface {
 	//
 	// POST /destination-lookups
 	DestinationLookupsCreate(ctx context.Context, req *LookupDestinationInput) (*DestinationState, error)
+	// EmailBroadcastsArchive implements EmailBroadcasts_archive operation.
+	//
+	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
+	// figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
+	// archived (409). Archiving an archived broadcast changes nothing.
+	//
+	// POST /email-broadcasts/{broadcastId}/archive
+	EmailBroadcastsArchive(ctx context.Context, params EmailBroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
+	// EmailBroadcastsCancel implements EmailBroadcasts_cancel operation.
+	//
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
+	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
+	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	//
+	// POST /email-broadcasts/{broadcastId}/cancel
+	EmailBroadcastsCancel(ctx context.Context, params EmailBroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
 	// EmailBroadcastsCreate implements EmailBroadcasts_create operation.
 	//
 	// Create a draft email broadcast.
@@ -577,6 +593,15 @@ type Handler interface {
 	//
 	// GET /email-broadcasts/{broadcastId}
 	EmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams) (*EmailBroadcastsGetOKHeaders, error)
+	// EmailBroadcastsSchedule implements EmailBroadcasts_schedule operation.
+	//
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks,
+	// the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the
+	// broadcasts:send scope, and mcp:send over MCP.
+	//
+	// POST /email-broadcasts/{broadcastId}/schedule
+	EmailBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params EmailBroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
 	// EmailBroadcastsTestSend implements EmailBroadcasts_testSend operation.
 	//
 	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
@@ -589,6 +614,20 @@ type Handler interface {
 	//
 	// POST /email-broadcasts/{broadcastId}/test-send
 	EmailBroadcastsTestSend(ctx context.Context, req *TestSendEmailBroadcastInput, params EmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error)
+	// EmailBroadcastsUnarchive implements EmailBroadcasts_unarchive operation.
+	//
+	// Bring an archived broadcast back to the list, in the send state it had.
+	//
+	// POST /email-broadcasts/{broadcastId}/unarchive
+	EmailBroadcastsUnarchive(ctx context.Context, params EmailBroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
+	// EmailBroadcastsUnschedule implements EmailBroadcasts_unschedule operation.
+	//
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
+	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
+	// mcp:send over MCP.
+	//
+	// POST /email-broadcasts/{broadcastId}/unschedule
+	EmailBroadcastsUnschedule(ctx context.Context, params EmailBroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
 	// EmailBroadcastsUpdate implements EmailBroadcasts_update operation.
 	//
 	// Update a draft email broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
@@ -874,6 +913,22 @@ type Handler interface {
 	//
 	// PATCH /rules/{ruleId}
 	RulesUpdate(ctx context.Context, req *UpdateRuleInput, params RulesUpdateParams) (*RulesGetOKHeaders, error)
+	// SMSBroadcastsArchive implements SmsBroadcasts_archive operation.
+	//
+	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
+	// figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
+	// archived (409). Archiving an archived broadcast changes nothing.
+	//
+	// POST /sms-broadcasts/{broadcastId}/archive
+	SMSBroadcastsArchive(ctx context.Context, params SMSBroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
+	// SMSBroadcastsCancel implements SmsBroadcasts_cancel operation.
+	//
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
+	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
+	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	//
+	// POST /sms-broadcasts/{broadcastId}/cancel
+	SMSBroadcastsCancel(ctx context.Context, params SMSBroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
 	// SMSBroadcastsCreate implements SmsBroadcasts_create operation.
 	//
 	// Create a draft SMS broadcast.
@@ -886,6 +941,15 @@ type Handler interface {
 	//
 	// GET /sms-broadcasts/{broadcastId}
 	SMSBroadcastsGet(ctx context.Context, params SMSBroadcastsGetParams) (*SMSBroadcastsGetOKHeaders, error)
+	// SMSBroadcastsSchedule implements SmsBroadcasts_schedule operation.
+	//
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks,
+	// the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the
+	// broadcasts:send scope, and mcp:send over MCP.
+	//
+	// POST /sms-broadcasts/{broadcastId}/schedule
+	SMSBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params SMSBroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
 	// SMSBroadcastsTestSend implements SmsBroadcasts_testSend operation.
 	//
 	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
@@ -895,6 +959,20 @@ type Handler interface {
 	//
 	// POST /sms-broadcasts/{broadcastId}/test-send
 	SMSBroadcastsTestSend(ctx context.Context, req *TestSendSMSBroadcastInput, params SMSBroadcastsTestSendParams) error
+	// SMSBroadcastsUnarchive implements SmsBroadcasts_unarchive operation.
+	//
+	// Bring an archived broadcast back to the list, in the send state it had.
+	//
+	// POST /sms-broadcasts/{broadcastId}/unarchive
+	SMSBroadcastsUnarchive(ctx context.Context, params SMSBroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
+	// SMSBroadcastsUnschedule implements SmsBroadcasts_unschedule operation.
+	//
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
+	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
+	// mcp:send over MCP.
+	//
+	// POST /sms-broadcasts/{broadcastId}/unschedule
+	SMSBroadcastsUnschedule(ctx context.Context, params SMSBroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
 	// SMSBroadcastsUpdate implements SmsBroadcasts_update operation.
 	//
 	// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
@@ -1079,6 +1157,22 @@ type Handler interface {
 	//
 	// DELETE /contacts/{contactId}/tags/{tagId}
 	TagsRemove(ctx context.Context, params TagsRemoveParams) error
+	// TelegramBroadcastsArchive implements TelegramBroadcasts_archive operation.
+	//
+	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
+	// figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
+	// archived (409). Archiving an archived broadcast changes nothing.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/archive
+	TelegramBroadcastsArchive(ctx context.Context, params TelegramBroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
+	// TelegramBroadcastsCancel implements TelegramBroadcasts_cancel operation.
+	//
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
+	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
+	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/cancel
+	TelegramBroadcastsCancel(ctx context.Context, params TelegramBroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
 	// TelegramBroadcastsCreate implements TelegramBroadcasts_create operation.
 	//
 	// Create a draft Telegram broadcast.
@@ -1091,6 +1185,29 @@ type Handler interface {
 	//
 	// GET /telegram-broadcasts/{broadcastId}
 	TelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams) (*TelegramBroadcastsGetOKHeaders, error)
+	// TelegramBroadcastsSchedule implements TelegramBroadcasts_schedule operation.
+	//
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks,
+	// the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the
+	// broadcasts:send scope, and mcp:send over MCP.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/schedule
+	TelegramBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params TelegramBroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
+	// TelegramBroadcastsUnarchive implements TelegramBroadcasts_unarchive operation.
+	//
+	// Bring an archived broadcast back to the list, in the send state it had.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/unarchive
+	TelegramBroadcastsUnarchive(ctx context.Context, params TelegramBroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
+	// TelegramBroadcastsUnschedule implements TelegramBroadcasts_unschedule operation.
+	//
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
+	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
+	// mcp:send over MCP.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/unschedule
+	TelegramBroadcastsUnschedule(ctx context.Context, params TelegramBroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
 	// TelegramBroadcastsUpdate implements TelegramBroadcasts_update operation.
 	//
 	// Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps

@@ -2,7 +2,12 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
+require_relative "./archive/archive_request_builder"
+require_relative "./cancel/cancel_request_builder"
+require_relative "./schedule/schedule_request_builder"
 require_relative "./test_send/test_send_request_builder"
+require_relative "./unarchive/unarchive_request_builder"
+require_relative "./unschedule/unschedule_request_builder"
 
 module Sphericon
   module Generated
@@ -10,9 +15,34 @@ module Sphericon
       module Item
         # Builds and executes requests for operations under #sms-broadcasts#{broadcastId}
         class WithBroadcastItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+          # The archive property
+          def archive
+            Sphericon::Generated::SmsBroadcasts::Item::Archive::ArchiveRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The cancel property
+          def cancel
+            Sphericon::Generated::SmsBroadcasts::Item::Cancel::CancelRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The schedule property
+          def schedule
+            Sphericon::Generated::SmsBroadcasts::Item::Schedule::ScheduleRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
           # The testSend property
           def test_send
             Sphericon::Generated::SmsBroadcasts::Item::TestSend::TestSendRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The unarchive property
+          def unarchive
+            Sphericon::Generated::SmsBroadcasts::Item::Unarchive::UnarchiveRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The unschedule property
+          def unschedule
+            Sphericon::Generated::SmsBroadcasts::Item::Unschedule::UnscheduleRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # Instantiates a new WithBroadcastItemRequestBuilder and sets the default values.

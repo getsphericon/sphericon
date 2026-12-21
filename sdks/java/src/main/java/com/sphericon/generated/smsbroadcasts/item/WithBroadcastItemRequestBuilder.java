@@ -11,7 +11,12 @@ import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.SmsBroadcastResource;
 import com.sphericon.generated.models.UpdateSmsBroadcastInput;
+import com.sphericon.generated.smsbroadcasts.item.archive.ArchiveRequestBuilder;
+import com.sphericon.generated.smsbroadcasts.item.cancel.CancelRequestBuilder;
+import com.sphericon.generated.smsbroadcasts.item.schedule.ScheduleRequestBuilder;
 import com.sphericon.generated.smsbroadcasts.item.testsend.TestSendRequestBuilder;
+import com.sphericon.generated.smsbroadcasts.item.unarchive.UnarchiveRequestBuilder;
+import com.sphericon.generated.smsbroadcasts.item.unschedule.UnscheduleRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -22,12 +27,52 @@ import java.util.Objects;
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
     /**
+     * The archive property
+     * @return a {@link ArchiveRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ArchiveRequestBuilder archive() {
+        return new ArchiveRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The cancel property
+     * @return a {@link CancelRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public CancelRequestBuilder cancel() {
+        return new CancelRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The schedule property
+     * @return a {@link ScheduleRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ScheduleRequestBuilder schedule() {
+        return new ScheduleRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The testSend property
      * @return a {@link TestSendRequestBuilder}
      */
     @jakarta.annotation.Nonnull
     public TestSendRequestBuilder testSend() {
         return new TestSendRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The unarchive property
+     * @return a {@link UnarchiveRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public UnarchiveRequestBuilder unarchive() {
+        return new UnarchiveRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The unschedule property
+     * @return a {@link UnscheduleRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public UnscheduleRequestBuilder unschedule() {
+        return new UnscheduleRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Instantiates a new {@link WithBroadcastItemRequestBuilder} and sets the default values.

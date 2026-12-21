@@ -16887,7 +16887,58 @@ export type EmailBroadcastsUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
+export type EmailBroadcastsArchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type EmailBroadcastsCancelHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type EmailBroadcastsScheduleHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
 export type EmailBroadcastsTestSendHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type EmailBroadcastsUnarchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type EmailBroadcastsUnscheduleHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -17214,7 +17265,58 @@ export type SmsBroadcastsUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
+export type SmsBroadcastsArchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type SmsBroadcastsCancelHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type SmsBroadcastsScheduleHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
 export type SmsBroadcastsTestSendHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type SmsBroadcastsUnarchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type SmsBroadcastsUnscheduleHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -17270,6 +17372,57 @@ export type TelegramBroadcastsUpdateHeaders = {
    * resource has moved since
    */
   'If-Match': IfMatchParameter;
+};
+
+export type TelegramBroadcastsArchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type TelegramBroadcastsCancelHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type TelegramBroadcastsScheduleHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type TelegramBroadcastsUnarchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type TelegramBroadcastsUnscheduleHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
 export type TemplatesListParams = {

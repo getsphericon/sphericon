@@ -3,7 +3,12 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Sphericon.Generated.EmailBroadcasts.Item.Archive;
+using Sphericon.Generated.EmailBroadcasts.Item.Cancel;
+using Sphericon.Generated.EmailBroadcasts.Item.Schedule;
 using Sphericon.Generated.EmailBroadcasts.Item.TestSend;
+using Sphericon.Generated.EmailBroadcasts.Item.Unarchive;
+using Sphericon.Generated.EmailBroadcasts.Item.Unschedule;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -18,10 +23,35 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithBroadcastItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The archive property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Archive.ArchiveRequestBuilder Archive
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Archive.ArchiveRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The cancel property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Cancel.CancelRequestBuilder Cancel
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Cancel.CancelRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The schedule property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Schedule.ScheduleRequestBuilder Schedule
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Schedule.ScheduleRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The testSend property</summary>
         public global::Sphericon.Generated.EmailBroadcasts.Item.TestSend.TestSendRequestBuilder TestSend
         {
             get => new global::Sphericon.Generated.EmailBroadcasts.Item.TestSend.TestSendRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The unarchive property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Unarchive.UnarchiveRequestBuilder Unarchive
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Unarchive.UnarchiveRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The unschedule property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Unschedule.UnscheduleRequestBuilder Unschedule
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Unschedule.UnscheduleRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.EmailBroadcasts.Item.WithBroadcastItemRequestBuilder"/> and sets the default values.

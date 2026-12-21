@@ -126,8 +126,13 @@ import type {
   DryRunHttpStepResult,
   DryRunRuleInput,
   EmailBroadcastResource,
+  EmailBroadcastsArchiveHeaders,
+  EmailBroadcastsCancelHeaders,
   EmailBroadcastsCreateHeaders,
+  EmailBroadcastsScheduleHeaders,
   EmailBroadcastsTestSendHeaders,
+  EmailBroadcastsUnarchiveHeaders,
+  EmailBroadcastsUnscheduleHeaders,
   EmailBroadcastsUpdateHeaders,
   EmailSchemaResult,
   EmailsSendHeaders,
@@ -216,8 +221,13 @@ import type {
   SkippedEntriesListParams,
   SkippedEntryList,
   SmsBroadcastResource,
+  SmsBroadcastsArchiveHeaders,
+  SmsBroadcastsCancelHeaders,
   SmsBroadcastsCreateHeaders,
+  SmsBroadcastsScheduleHeaders,
   SmsBroadcastsTestSendHeaders,
+  SmsBroadcastsUnarchiveHeaders,
+  SmsBroadcastsUnscheduleHeaders,
   SmsBroadcastsUpdateHeaders,
   StoreOrderEventHistory,
   SuppressionList,
@@ -230,7 +240,12 @@ import type {
   TagsListForContactParams,
   TagsListParams,
   TelegramBroadcastResource,
+  TelegramBroadcastsArchiveHeaders,
+  TelegramBroadcastsCancelHeaders,
   TelegramBroadcastsCreateHeaders,
+  TelegramBroadcastsScheduleHeaders,
+  TelegramBroadcastsUnarchiveHeaders,
+  TelegramBroadcastsUnscheduleHeaders,
   TelegramBroadcastsUpdateHeaders,
   TelegramStartLinkResource,
   TelegramStartLinksIssueHeaders,
@@ -4609,6 +4624,160 @@ export const emailBroadcastsUpdate = async (broadcastId: string,
 
 
 
+export type emailBroadcastsArchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsArchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type emailBroadcastsArchiveResponseSuccess = (emailBroadcastsArchiveResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsArchiveResponseError = (emailBroadcastsArchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsArchiveResponse = (emailBroadcastsArchiveResponseSuccess | emailBroadcastsArchiveResponseError)
+
+export const getEmailBroadcastsArchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/archive`
+}
+
+/**
+ * Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.
+ */
+export const emailBroadcastsArchive = async (broadcastId: string,
+    headers?: EmailBroadcastsArchiveHeaders, options?: RequestInit): Promise<emailBroadcastsArchiveResponse> => {
+
+  const res = await fetch(getEmailBroadcastsArchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsArchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsArchiveResponse
+}
+
+
+
+export type emailBroadcastsCancelResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsCancelResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type emailBroadcastsCancelResponseSuccess = (emailBroadcastsCancelResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsCancelResponseError = (emailBroadcastsCancelResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsCancelResponse = (emailBroadcastsCancelResponseSuccess | emailBroadcastsCancelResponseError)
+
+export const getEmailBroadcastsCancelUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/cancel`
+}
+
+/**
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+ */
+export const emailBroadcastsCancel = async (broadcastId: string,
+    headers?: EmailBroadcastsCancelHeaders, options?: RequestInit): Promise<emailBroadcastsCancelResponse> => {
+
+  const res = await fetch(getEmailBroadcastsCancelUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsCancelResponse
+}
+
+
+
+export type emailBroadcastsScheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsScheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type emailBroadcastsScheduleResponseSuccess = (emailBroadcastsScheduleResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsScheduleResponseError = (emailBroadcastsScheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsScheduleResponse = (emailBroadcastsScheduleResponseSuccess | emailBroadcastsScheduleResponseError)
+
+export const getEmailBroadcastsScheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/schedule`
+}
+
+/**
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks, the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const emailBroadcastsSchedule = async (broadcastId: string,
+    scheduleBroadcastInput: ScheduleBroadcastInput,
+    headers: EmailBroadcastsScheduleHeaders, options?: RequestInit): Promise<emailBroadcastsScheduleResponse> => {
+
+  const res = await fetch(getEmailBroadcastsScheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(scheduleBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsScheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsScheduleResponse
+}
+
+
+
 export type emailBroadcastsTestSendResponse200 = {
   data: TestSendEmailBroadcastResult
   status: 200
@@ -4657,6 +4826,108 @@ export const emailBroadcastsTestSend = async (broadcastId: string,
 
   const data: emailBroadcastsTestSendResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as emailBroadcastsTestSendResponse
+}
+
+
+
+export type emailBroadcastsUnarchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsUnarchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type emailBroadcastsUnarchiveResponseSuccess = (emailBroadcastsUnarchiveResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsUnarchiveResponseError = (emailBroadcastsUnarchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsUnarchiveResponse = (emailBroadcastsUnarchiveResponseSuccess | emailBroadcastsUnarchiveResponseError)
+
+export const getEmailBroadcastsUnarchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/unarchive`
+}
+
+/**
+ * Bring an archived broadcast back to the list, in the send state it had
+ */
+export const emailBroadcastsUnarchive = async (broadcastId: string,
+    headers?: EmailBroadcastsUnarchiveHeaders, options?: RequestInit): Promise<emailBroadcastsUnarchiveResponse> => {
+
+  const res = await fetch(getEmailBroadcastsUnarchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsUnarchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsUnarchiveResponse
+}
+
+
+
+export type emailBroadcastsUnscheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsUnscheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type emailBroadcastsUnscheduleResponseSuccess = (emailBroadcastsUnscheduleResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsUnscheduleResponseError = (emailBroadcastsUnscheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsUnscheduleResponse = (emailBroadcastsUnscheduleResponseSuccess | emailBroadcastsUnscheduleResponseError)
+
+export const getEmailBroadcastsUnscheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/unschedule`
+}
+
+/**
+ * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const emailBroadcastsUnschedule = async (broadcastId: string,
+    headers?: EmailBroadcastsUnscheduleHeaders, options?: RequestInit): Promise<emailBroadcastsUnscheduleResponse> => {
+
+  const res = await fetch(getEmailBroadcastsUnscheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsUnscheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsUnscheduleResponse
 }
 
 
@@ -7657,6 +7928,160 @@ export const smsBroadcastsUpdate = async (broadcastId: string,
 
 
 
+export type smsBroadcastsArchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsArchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type smsBroadcastsArchiveResponseSuccess = (smsBroadcastsArchiveResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsArchiveResponseError = (smsBroadcastsArchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsArchiveResponse = (smsBroadcastsArchiveResponseSuccess | smsBroadcastsArchiveResponseError)
+
+export const getSmsBroadcastsArchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/archive`
+}
+
+/**
+ * Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.
+ */
+export const smsBroadcastsArchive = async (broadcastId: string,
+    headers?: SmsBroadcastsArchiveHeaders, options?: RequestInit): Promise<smsBroadcastsArchiveResponse> => {
+
+  const res = await fetch(getSmsBroadcastsArchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsArchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsArchiveResponse
+}
+
+
+
+export type smsBroadcastsCancelResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsCancelResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type smsBroadcastsCancelResponseSuccess = (smsBroadcastsCancelResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsCancelResponseError = (smsBroadcastsCancelResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsCancelResponse = (smsBroadcastsCancelResponseSuccess | smsBroadcastsCancelResponseError)
+
+export const getSmsBroadcastsCancelUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/cancel`
+}
+
+/**
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+ */
+export const smsBroadcastsCancel = async (broadcastId: string,
+    headers?: SmsBroadcastsCancelHeaders, options?: RequestInit): Promise<smsBroadcastsCancelResponse> => {
+
+  const res = await fetch(getSmsBroadcastsCancelUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsCancelResponse
+}
+
+
+
+export type smsBroadcastsScheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsScheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type smsBroadcastsScheduleResponseSuccess = (smsBroadcastsScheduleResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsScheduleResponseError = (smsBroadcastsScheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsScheduleResponse = (smsBroadcastsScheduleResponseSuccess | smsBroadcastsScheduleResponseError)
+
+export const getSmsBroadcastsScheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/schedule`
+}
+
+/**
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks, the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const smsBroadcastsSchedule = async (broadcastId: string,
+    scheduleBroadcastInput: ScheduleBroadcastInput,
+    headers: SmsBroadcastsScheduleHeaders, options?: RequestInit): Promise<smsBroadcastsScheduleResponse> => {
+
+  const res = await fetch(getSmsBroadcastsScheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(scheduleBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsScheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsScheduleResponse
+}
+
+
+
 export type smsBroadcastsTestSendResponse204 = {
   data: void
   status: 204
@@ -7705,6 +8130,108 @@ export const smsBroadcastsTestSend = async (broadcastId: string,
 
   const data: smsBroadcastsTestSendResponse['data'] = body ? JSON.parse(body) : undefined
   return { data, status: res.status, headers: res.headers } as smsBroadcastsTestSendResponse
+}
+
+
+
+export type smsBroadcastsUnarchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsUnarchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type smsBroadcastsUnarchiveResponseSuccess = (smsBroadcastsUnarchiveResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsUnarchiveResponseError = (smsBroadcastsUnarchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsUnarchiveResponse = (smsBroadcastsUnarchiveResponseSuccess | smsBroadcastsUnarchiveResponseError)
+
+export const getSmsBroadcastsUnarchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/unarchive`
+}
+
+/**
+ * Bring an archived broadcast back to the list, in the send state it had
+ */
+export const smsBroadcastsUnarchive = async (broadcastId: string,
+    headers?: SmsBroadcastsUnarchiveHeaders, options?: RequestInit): Promise<smsBroadcastsUnarchiveResponse> => {
+
+  const res = await fetch(getSmsBroadcastsUnarchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsUnarchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsUnarchiveResponse
+}
+
+
+
+export type smsBroadcastsUnscheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsUnscheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type smsBroadcastsUnscheduleResponseSuccess = (smsBroadcastsUnscheduleResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsUnscheduleResponseError = (smsBroadcastsUnscheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsUnscheduleResponse = (smsBroadcastsUnscheduleResponseSuccess | smsBroadcastsUnscheduleResponseError)
+
+export const getSmsBroadcastsUnscheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/unschedule`
+}
+
+/**
+ * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const smsBroadcastsUnschedule = async (broadcastId: string,
+    headers?: SmsBroadcastsUnscheduleHeaders, options?: RequestInit): Promise<smsBroadcastsUnscheduleResponse> => {
+
+  const res = await fetch(getSmsBroadcastsUnscheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsUnscheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsUnscheduleResponse
 }
 
 
@@ -8125,6 +8652,262 @@ export const telegramBroadcastsUpdate = async (broadcastId: string,
 
   const data: telegramBroadcastsUpdateResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as telegramBroadcastsUpdateResponse
+}
+
+
+
+export type telegramBroadcastsArchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsArchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type telegramBroadcastsArchiveResponseSuccess = (telegramBroadcastsArchiveResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsArchiveResponseError = (telegramBroadcastsArchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsArchiveResponse = (telegramBroadcastsArchiveResponseSuccess | telegramBroadcastsArchiveResponseError)
+
+export const getTelegramBroadcastsArchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/archive`
+}
+
+/**
+ * Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.
+ */
+export const telegramBroadcastsArchive = async (broadcastId: string,
+    headers?: TelegramBroadcastsArchiveHeaders, options?: RequestInit): Promise<telegramBroadcastsArchiveResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsArchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsArchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsArchiveResponse
+}
+
+
+
+export type telegramBroadcastsCancelResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsCancelResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type telegramBroadcastsCancelResponseSuccess = (telegramBroadcastsCancelResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsCancelResponseError = (telegramBroadcastsCancelResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsCancelResponse = (telegramBroadcastsCancelResponseSuccess | telegramBroadcastsCancelResponseError)
+
+export const getTelegramBroadcastsCancelUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/cancel`
+}
+
+/**
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+ */
+export const telegramBroadcastsCancel = async (broadcastId: string,
+    headers?: TelegramBroadcastsCancelHeaders, options?: RequestInit): Promise<telegramBroadcastsCancelResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsCancelUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsCancelResponse
+}
+
+
+
+export type telegramBroadcastsScheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsScheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type telegramBroadcastsScheduleResponseSuccess = (telegramBroadcastsScheduleResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsScheduleResponseError = (telegramBroadcastsScheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsScheduleResponse = (telegramBroadcastsScheduleResponseSuccess | telegramBroadcastsScheduleResponseError)
+
+export const getTelegramBroadcastsScheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/schedule`
+}
+
+/**
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks, the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const telegramBroadcastsSchedule = async (broadcastId: string,
+    scheduleBroadcastInput: ScheduleBroadcastInput,
+    headers: TelegramBroadcastsScheduleHeaders, options?: RequestInit): Promise<telegramBroadcastsScheduleResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsScheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(scheduleBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsScheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsScheduleResponse
+}
+
+
+
+export type telegramBroadcastsUnarchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsUnarchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type telegramBroadcastsUnarchiveResponseSuccess = (telegramBroadcastsUnarchiveResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsUnarchiveResponseError = (telegramBroadcastsUnarchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsUnarchiveResponse = (telegramBroadcastsUnarchiveResponseSuccess | telegramBroadcastsUnarchiveResponseError)
+
+export const getTelegramBroadcastsUnarchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/unarchive`
+}
+
+/**
+ * Bring an archived broadcast back to the list, in the send state it had
+ */
+export const telegramBroadcastsUnarchive = async (broadcastId: string,
+    headers?: TelegramBroadcastsUnarchiveHeaders, options?: RequestInit): Promise<telegramBroadcastsUnarchiveResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsUnarchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsUnarchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsUnarchiveResponse
+}
+
+
+
+export type telegramBroadcastsUnscheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsUnscheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type telegramBroadcastsUnscheduleResponseSuccess = (telegramBroadcastsUnscheduleResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsUnscheduleResponseError = (telegramBroadcastsUnscheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsUnscheduleResponse = (telegramBroadcastsUnscheduleResponseSuccess | telegramBroadcastsUnscheduleResponseError)
+
+export const getTelegramBroadcastsUnscheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/unschedule`
+}
+
+/**
+ * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const telegramBroadcastsUnschedule = async (broadcastId: string,
+    headers?: TelegramBroadcastsUnscheduleHeaders, options?: RequestInit): Promise<telegramBroadcastsUnscheduleResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsUnscheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsUnscheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsUnscheduleResponse
 }
 
 

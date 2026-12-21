@@ -11,7 +11,12 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SmsBroadcastResource;
 use Sphericon\Generated\Models\UpdateSmsBroadcastInput;
+use Sphericon\Generated\SmsBroadcasts\Item\Archive\ArchiveRequestBuilder;
+use Sphericon\Generated\SmsBroadcasts\Item\Cancel\CancelRequestBuilder;
+use Sphericon\Generated\SmsBroadcasts\Item\Schedule\ScheduleRequestBuilder;
 use Sphericon\Generated\SmsBroadcasts\Item\TestSend\TestSendRequestBuilder;
+use Sphericon\Generated\SmsBroadcasts\Item\Unarchive\UnarchiveRequestBuilder;
+use Sphericon\Generated\SmsBroadcasts\Item\Unschedule\UnscheduleRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /sms-broadcasts/{broadcastId}
@@ -19,10 +24,45 @@ use Sphericon\Generated\SmsBroadcasts\Item\TestSend\TestSendRequestBuilder;
 class WithBroadcastItemRequestBuilder extends BaseRequestBuilder 
 {
     /**
+     * The archive property
+    */
+    public function archive(): ArchiveRequestBuilder {
+        return new ArchiveRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The cancel property
+    */
+    public function cancel(): CancelRequestBuilder {
+        return new CancelRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The schedule property
+    */
+    public function schedule(): ScheduleRequestBuilder {
+        return new ScheduleRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The testSend property
     */
     public function testSend(): TestSendRequestBuilder {
         return new TestSendRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The unarchive property
+    */
+    public function unarchive(): UnarchiveRequestBuilder {
+        return new UnarchiveRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The unschedule property
+    */
+    public function unschedule(): UnscheduleRequestBuilder {
+        return new UnscheduleRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
