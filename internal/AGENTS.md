@@ -208,7 +208,7 @@ into the module that owns its subject (ADR 0112) takes its tests to that module'
 (`SendTransactional`), `internal/domain/instance/instancestates` the Release check and the
 Telemetry report, `internal/domain/contacts/eventrecording` what the Event recording refuses and
 publishes, `internal/domain/sending/callbackinterpretation` what the Callback interpretation makes of
-an Ingest hook's facts (built with `New` over `Module[*integrations.Module](env)`), `internal/domain/orchestration/automations` the steps of an Enrollment
+an Ingest hook's facts (built with `New` over `Module[*integrations.Ingest](env)`), `internal/domain/orchestration/automations` the steps of an Enrollment
 (`StepExecution`), and `internal/domain/identity/secondfactors` the Second factor reset (`Reset`,
 `ResetByStaff`, on `Module[*secondfactors.Module](env)`, with the races of a reset against the factor's other
 changes). A check that needs nothing above its owner moves into the owner the same way

@@ -92,7 +92,7 @@ func TestBroadcastThroughALimitedIntegrationLosesNoRecipient(t *testing.T) {
 		now := time.Now()
 		mod := outboundmessages.New(
 			outboundmessages.NewRouting(resolvingTo(e.sender.sender), nil, nil, testhelper.Module[*integrations.Module](e.TestEnv), testhelper.Module[*sendingdomains.Module](e.TestEnv), testhelper.Module[*integrations.Standing](e.TestEnv)),
-			outboundmessages.NewLinks(e.Tracker, testhelper.Module[*trackingdomains.Module](e.TestEnv)),
+			outboundmessages.NewLinks(e.Tracker, testhelper.Module[*trackingdomains.Module](e.TestEnv), testhelper.Module[*integrations.StartLinks](e.TestEnv)),
 			outboundmessages.NewClaims(e.Bus, testhelper.Module[*frequencycap.Module](e.TestEnv), testhelper.Module[*providerlimit.Module](e.TestEnv), outboundmessages.Config{}, time.Now),
 			testhelper.Module[*outboundmessages.Recipients](e.TestEnv),
 			outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](e.TestEnv), time.Now),
@@ -131,7 +131,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 		now := time.Now()
 		mod := outboundmessages.New(
 			outboundmessages.NewRouting(resolvingTo(e.sender.sender), nil, nil, testhelper.Module[*integrations.Module](e.TestEnv), testhelper.Module[*sendingdomains.Module](e.TestEnv), testhelper.Module[*integrations.Standing](e.TestEnv)),
-			outboundmessages.NewLinks(e.Tracker, testhelper.Module[*trackingdomains.Module](e.TestEnv)),
+			outboundmessages.NewLinks(e.Tracker, testhelper.Module[*trackingdomains.Module](e.TestEnv), testhelper.Module[*integrations.StartLinks](e.TestEnv)),
 			outboundmessages.NewClaims(e.Bus, testhelper.Module[*frequencycap.Module](e.TestEnv), testhelper.Module[*providerlimit.Module](e.TestEnv), outboundmessages.Config{SendCaps: true}, time.Now),
 			testhelper.Module[*outboundmessages.Recipients](e.TestEnv),
 			outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](e.TestEnv), time.Now),
@@ -326,7 +326,7 @@ func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
 		ctx := e.workCtx()
 		mod := outboundmessages.New(
 			outboundmessages.NewRouting(resolvingTo(e.sender.sender), nil, nil, testhelper.Module[*integrations.Module](e.TestEnv), testhelper.Module[*sendingdomains.Module](e.TestEnv), testhelper.Module[*integrations.Standing](e.TestEnv)),
-			outboundmessages.NewLinks(e.Tracker, testhelper.Module[*trackingdomains.Module](e.TestEnv)),
+			outboundmessages.NewLinks(e.Tracker, testhelper.Module[*trackingdomains.Module](e.TestEnv), testhelper.Module[*integrations.StartLinks](e.TestEnv)),
 			outboundmessages.NewClaims(e.Bus, testhelper.Module[*frequencycap.Module](e.TestEnv), testhelper.Module[*providerlimit.Module](e.TestEnv), outboundmessages.Config{}, time.Now),
 			testhelper.Module[*outboundmessages.Recipients](e.TestEnv),
 			outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](e.TestEnv), time.Now),

@@ -176,7 +176,7 @@ type UseCase struct {
 	broadcasts   *broadcasts.Module
 	automations  *automations.Module
 	domains      *sendingdomains.Module
-	integrations *integrations.Module
+	integrations *integrations.Attention
 	connections  *connections.Module
 	notifies     *notifies.Module
 	reputation   *reputation.Module
@@ -189,7 +189,7 @@ type UseCase struct {
 // reads when the Workspace's Notify cap was reached; rates reads the Sender rejections of the Sending
 // domains by Mailbox provider; sources reads the Quiet Event sources; and now is the Instance clock. The observer reads Workspace standing from holds and records observations
 // with observation, while endpoints say who subscribes, in a transaction of the bus.
-func New(rates *reputation.Module, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, accounts *connections.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, observation *attentionobservation.Module, bus *events.Bus, notifier *notifies.Module, sources *eventsources.Module, now func() time.Time) *UseCase {
+func New(rates *reputation.Module, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Attention, accounts *connections.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, observation *attentionobservation.Module, bus *events.Bus, notifier *notifies.Module, sources *eventsources.Module, now func() time.Time) *UseCase {
 	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, observation: observation, bus: bus, now: now, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs, connections: accounts, eventSources: sources}
 }
 

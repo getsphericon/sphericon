@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -155,8 +156,8 @@ func (m *Module) settingWarnings(ctx context.Context, s *ent.Scoped, in GenericC
 }
 
 // storedGeneric opens the stored config of a generic sender.
-func (m *Module) storedGeneric(row *ent.Integration) (messaging.GenericSenderConfig, error) {
-	plaintext, err := m.cipher.Decrypt(row.ConfigEncrypted)
+func storedGeneric(cipher *secrets.Cipher, row *ent.Integration) (messaging.GenericSenderConfig, error) {
+	plaintext, err := cipher.Decrypt(row.ConfigEncrypted)
 	if err != nil {
 		return messaging.GenericSenderConfig{}, err
 	}
@@ -170,7 +171,7 @@ func (m *Module) storedGeneric(row *ent.Integration) (messaging.GenericSenderCon
 // refuseGenericChange refuses an edit that moves a generic sender to another Provider or Channel:
 // both are set once, when it is created.
 func (m *Module) refuseGenericChange(row *ent.Integration, in GenericConfig) error {
-	stored, err := m.storedGeneric(row)
+	stored, err := storedGeneric(m.cipher, row)
 	if err != nil {
 		return err
 	}

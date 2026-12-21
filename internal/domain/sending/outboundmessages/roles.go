@@ -38,13 +38,14 @@ func NewRouting(senders Senders, bots TelegramBots, sms SMSSenders, sendersModul
 
 // Links chooses the host of message links and instruments tracked links.
 type Links struct {
+	startLinks      *integrations.StartLinks
 	tracker         *messagetoken.Tracker
 	trackingDomains *trackingdomains.Module
 }
 
 // NewLinks builds message links. A nil tracker disables tracked links and marketing sends.
-func NewLinks(tracker *messagetoken.Tracker, domains *trackingdomains.Module) *Links {
-	return &Links{tracker: tracker, trackingDomains: domains}
+func NewLinks(tracker *messagetoken.Tracker, domains *trackingdomains.Module, startLinks *integrations.StartLinks) *Links {
+	return &Links{tracker: tracker, trackingDomains: domains, startLinks: startLinks}
 }
 
 // Claims supplies the transaction, lease and capacity for claiming and handing over messages.

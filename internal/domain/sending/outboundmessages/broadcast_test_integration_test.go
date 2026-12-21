@@ -59,7 +59,7 @@ func broadcastTestTo(env *testhelper.TestEnv, workspaceID int64, from, to string
 	}
 	m := outboundmessages.New(
 		outboundmessages.NewRouting(via, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
-		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env)),
+		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
 		testhelper.Module[*outboundmessages.Recipients](env),
 		outboundmessages.NewTestDelivery(env.SystemMail, nil, nil, testhelper.Module[*users.Module](env), time.Now),

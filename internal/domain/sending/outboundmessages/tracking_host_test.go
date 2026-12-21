@@ -49,7 +49,7 @@ func sendFrom(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module,
 func tracked(env *testhelper.TestEnv, domains *trackingdomains.Module) *outboundmessages.Module {
 	return outboundmessages.New(
 		outboundmessages.NewRouting(senders{sender: env.CustomerMail}, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
-		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), domains),
+		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), domains, testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
 		testhelper.Module[*outboundmessages.Recipients](env),
 		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), time.Now),

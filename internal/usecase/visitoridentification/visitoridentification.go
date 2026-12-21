@@ -69,7 +69,7 @@ type UseCase struct {
 	contacts     *contacts.Module
 	visitors     *visitors.Module
 	tokens       *identitytokens.Module
-	integrations *integrations.Module
+	integrations *integrations.StartLinks
 	owners       *bindings.Owners
 	links        *messagetoken.Tracker
 	now          func() time.Time
@@ -79,7 +79,7 @@ type UseCase struct {
 // the Visitor, tokens checks an Identity token, integrations issues start links, owners hands a
 // Visitor's Bindings on every Channel over to the Contact, links verifies a Link identity token, and
 // now is the Instance clock a hand-over is dated by.
-func New(bus *events.Bus, people *contacts.Module, visits *visitors.Module, tokens *identitytokens.Module, bots *integrations.Module, owners *bindings.Owners, links *messagetoken.Tracker, now func() time.Time) *UseCase {
+func New(bus *events.Bus, people *contacts.Module, visits *visitors.Module, tokens *identitytokens.Module, bots *integrations.StartLinks, owners *bindings.Owners, links *messagetoken.Tracker, now func() time.Time) *UseCase {
 	return &UseCase{bus: bus, contacts: people, visitors: visits, tokens: tokens, integrations: bots, owners: owners, links: links, now: now}
 }
 

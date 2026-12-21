@@ -168,7 +168,8 @@ type Deps struct {
 	JoinDomains   *joindomains.Module
 	// Integrations reads an Integration's provider send quota (ADR 0023) and releases a deleted
 	// Telegram bot's webhook (ADR 0145).
-	Integrations *integrations.Module
+	Integrations  *integrations.Module
+	EmailProvider *integrations.EmailProvider
 	// Chats prunes the lapsed and used Start tokens (ADR 0076).
 	Chats           *bindings.Chats
 	TrackingDomains *trackingdomains.Module
@@ -225,7 +226,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewVerifyJoinDomainWorker(unscoped, deps.JoinDomains))
 	river.AddWorker(workers, NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains))
 	// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
-	river.AddWorker(workers, NewRefreshConnectionQuotaWorker(unscoped, deps.Integrations))
+	river.AddWorker(workers, NewRefreshConnectionQuotaWorker(unscoped, deps.EmailProvider))
 	river.AddWorker(workers, NewReleaseWebhookWorker(unscoped, deps.Integrations))
 	river.AddWorker(workers, NewDecideOccurrencesWorker(unscoped, stepper))
 	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))

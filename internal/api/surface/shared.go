@@ -132,6 +132,7 @@ type Shared struct {
 	// IntegrationDeletion and SendingDomainDeletion the use cases behind deleting an Integration or
 	// a Sending domain (ADR 0102).
 	Integrations        *integrations.Module
+	StartLinks          *integrations.StartLinks
 	IntegrationDeletion *integrationdeletion.UseCase
 	// SenderAttention reads and writes senders and accounts with the setup attention the Workspace decides.
 	SenderAttention       *senderattention.UseCase

@@ -29,7 +29,7 @@ const secretGenericA = "secret-A0123456789"
 
 func receiver(env *testhelper.TestEnv) *callbackinterpretation.Module {
 	clock := func() time.Time { return receiveClock }
-	return callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, clock), clock, nil)
+	return callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Ingest](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, clock), clock, nil)
 }
 
 func bounce(t *testing.T, key, secret, dest string) callbackinterpretation.Callback {

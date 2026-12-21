@@ -180,7 +180,7 @@ func TestTestSendThroughTheSystemSenderCarriesItsOwnReplyToNotADomains(t *testin
 			env := testhelper.Setup(t)
 			m := outboundmessages.New(
 				outboundmessages.NewRouting(senders{err: messaging.ErrNoProvider}, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
-				outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env)),
+				outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 				outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
 				testhelper.Module[*outboundmessages.Recipients](env),
 				outboundmessages.NewTestDelivery(c.system(env), nil, nil, testhelper.Module[*users.Module](env), time.Now),
