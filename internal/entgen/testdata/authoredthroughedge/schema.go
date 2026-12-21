@@ -21,16 +21,16 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("thing_authors", ThingAuthor.Type),
 		edge.To("parts", Part.Type),
 		edge.To("pieces", Piece.Type),
-		edge.To("api_tokens", ApiToken.Type),
+		edge.To("api_tokens", APIToken.Type),
 	}
 }
 
-// User and ApiToken are what an author table references.
+// User and APIToken are what an author table references.
 type User struct{ ent.Schema }
 
-type ApiToken struct{ ent.Schema }
+type APIToken struct{ ent.Schema }
 
-func (ApiToken) Mixin() []ent.Mixin {
+func (APIToken) Mixin() []ent.Mixin {
 	return []ent.Mixin{schema.WorkspaceMixin{Ref: "api_tokens"}}
 }
 
