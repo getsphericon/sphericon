@@ -85,3 +85,19 @@ await test('the editor contract contains only reusable document types', () => {
     ['emailblock', 'fontfamily', 'hexcolor', 'messagestyle'],
   )
 })
+
+await test('Site exposes only the Topic inputs for creation and replacement', () => {
+  const { components }: { components: { schemas: Record<string, { required?: string[] }> } } =
+    JSON.parse(readFileSync('openapi/site.openapi.json', 'utf8'))
+  const inputs = Object.keys(components.schemas).filter((name) =>
+    /(?:Create|Update)TopicInput$/.test(name),
+  )
+  assert.deepEqual(inputs.toSorted(), ['SiteCreateTopicInput', 'SiteUpdateTopicInput'])
+  assert.deepEqual(components.schemas.SiteUpdateTopicInput?.required, ['name'])
+
+  const models = exportedNames(
+    ['src/generated/site-orval/models.ts'],
+    /^export (?:type|interface) (\w*(?:Create|Update)TopicInput) /gm,
+  )
+  assert.deepEqual(models.toSorted(), ['sitecreatetopicinput', 'siteupdatetopicinput'])
+})
