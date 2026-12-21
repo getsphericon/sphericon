@@ -6,6 +6,8 @@ terms: [Segment version]
 
 # A Segment keeps a version of its Condition for each edit, and every use pins one
 
+> **Amended by [[0346-an-automation-does-not-start-on-segment-entry]]:** the Segment entry Trigger is removed.
+
 > **Amended by [[0326-form-figures-identify-receipts-and-an-archived-segment-at-publish]]:** a
 > Confirmation counts on its form's day, a time zone change is not re-counted, an Identify receipt
 > is kept 30 days, and an Automation's Publish refuses an archived Segment it would pin anew.
