@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"fmt"
 	"net/http"
 	"testing"
 
@@ -115,6 +116,21 @@ func TestSigninGitHubRefusesWhenThereIsNoVerifiedPrimaryEmail(t *testing.T) {
 			assert.Equal(t, http.StatusUnauthorized, status)
 		})
 	}
+}
+
+// GitHub pages an account's emails: the primary one is found past the first page.
+func TestSigninGitHubFindsThePrimaryEmailOnALaterPage(t *testing.T) {
+	env, fake := githubEnv(t)
+	who := octo
+	for i := range 40 {
+		who.OtherEmails = append(who.OtherEmails, testhelper.SigninEmail{Email: fmt.Sprintf("octo%d@corp.test", i), Verified: true})
+	}
+
+	signInWithGitHub(t, fake, env.NewRedirectBrowser(t), who)
+
+	u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(octo.Email))).Only(t.Context())
+	require.NoError(t, err)
+	assert.NotNil(t, u.EmailVerifiedAt)
 }
 
 func TestSigninGitHubTrustsAnyDomainUnlikeGoogle(t *testing.T) {

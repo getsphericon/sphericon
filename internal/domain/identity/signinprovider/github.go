@@ -2,14 +2,12 @@ package signinprovider
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"net/http"
 	"strconv"
 	"strings"
 
+	gh "github.com/google/go-github/v88/github"
 	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/config"
@@ -41,61 +39,47 @@ func github() Entry {
 // marks primary, and it counts as proven only when GitHub also marks it verified: the
 // account's public profile email proves nothing.
 func githubProfile(ctx context.Context, x Exchange) (Profile, error) {
-	var account struct {
-		ID    int64  `json:"id"`
-		Login string `json:"login"`
-		Name  string `json:"name"`
+	base := strings.TrimSuffix(x.APIURL, "/") + "/"
+	client, err := gh.NewClient(gh.WithHTTPClient(x.HTTP), gh.WithURLs(&base, nil), gh.WithUserAgent("sphericon"))
+	if err != nil {
+		return Profile{}, fmt.Errorf("github client: %w", err)
 	}
-	var emails []struct {
-		Email    string `json:"email"`
-		Primary  bool   `json:"primary"`
-		Verified bool   `json:"verified"`
-	}
+	var account *gh.User
+	var primary *gh.UserEmail
 	// The two reads are independent: one GitHub round trip instead of two.
 	g, gctx := errgroup.WithContext(ctx)
-	g.Go(func() error { return githubGet(gctx, x, "/user", &account) })
-	g.Go(func() error { return githubGet(gctx, x, "/user/emails", &emails) })
+	g.Go(func() (err error) {
+		account, _, err = client.Users.Get(gctx, "")
+		return err
+	})
+	g.Go(func() error {
+		// GitHub pages the list and promises no order, so the primary address may be on any page.
+		for e, err := range client.Users.ListEmailsIter(gctx, &gh.ListOptions{PerPage: 100}) {
+			if err != nil {
+				return err
+			}
+			if e.GetPrimary() {
+				primary = e
+				return nil
+			}
+		}
+		return nil
+	})
 	if err := g.Wait(); err != nil {
-		return Profile{}, err
+		return Profile{}, fmt.Errorf("github account: %w", err)
 	}
-	if account.ID == 0 {
+	if account.GetID() == 0 {
 		return Profile{}, errors.New("github account: no id")
 	}
-	p := Profile{Subject: strconv.FormatInt(account.ID, 10), Name: strings.TrimSpace(account.Name)}
+	p := Profile{Subject: strconv.FormatInt(account.GetID(), 10), Name: strings.TrimSpace(account.GetName())}
 	if p.Name == "" {
-		p.Name = account.Login
+		p.Name = account.GetLogin()
 	}
-	for _, e := range emails {
-		if e.Primary {
-			p.Email = profileEmail(e.Email)
-			p.EmailVerified = e.Verified
-			break
-		}
+	if primary != nil {
+		p.Email = profileEmail(primary.GetEmail())
+		p.EmailVerified = primary.GetVerified()
 	}
 	return p, nil
-}
-
-// githubGet reads one JSON document of GitHub's API with the flow's bearer-authenticated client.
-func githubGet(ctx context.Context, x Exchange, path string, into any) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, x.APIURL+path, http.NoBody)
-	if err != nil {
-		return err
-	}
-	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("X-Github-Api-Version", "2022-11-28")
-	req.Header.Set("User-Agent", "sphericon")
-	resp, err := x.HTTP.Do(req)
-	if err != nil {
-		return fmt.Errorf("github %s: %w", path, err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("github %s: status %d", path, resp.StatusCode)
-	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(into); err != nil {
-		return fmt.Errorf("github %s: %w", path, err)
-	}
-	return nil
 }
 
 // githubTrust accepts the primary email when GitHub verified it, whatever its domain: GitHub
