@@ -14,6 +14,7 @@ import {
 } from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
+import { isDeclined } from '../../utils/webauthn.ts'
 
 // The browser's side of a fresh Passkey check (ADR 0052): the server's request options, naming
 // the User's own Passkeys, go to the authenticator and its answer goes back. The server then
@@ -34,11 +35,15 @@ function IdentityProof({ hint }: { hint: string }) {
   const passkeys = useQuery(getSitePasskeysListQueryOptions())
   const check = useMutation({
     mutationFn: checkPasskey,
-    onError: (error) =>
+    onError: (error) => {
+      if (isDeclined(error)) {
+        return
+      }
       actionFeedback.error(
         error,
         t(($) => $.security.passkeyCheck.errorTitle),
-      ),
+      )
+    },
   })
   const canCheck = passkeys.data?.available === true && passkeys.data.items.length > 0
 

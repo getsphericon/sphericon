@@ -22,6 +22,7 @@ import {
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { isDeclined } from '../../utils/webauthn.ts'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
 import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
 
@@ -65,12 +66,16 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
       actionFeedback.success(t(($) => $.security.passkeys.added))
       return onClose()
     },
-    onError: (error) =>
+    onError: (error) => {
+      if (isDeclined(error)) {
+        return
+      }
       actionFeedback.error(
         error,
         t(($) => $.security.passkeys.addErrorTitle),
         form,
-      ),
+      )
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: AddPasskey) {

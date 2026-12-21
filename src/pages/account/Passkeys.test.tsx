@@ -253,6 +253,44 @@ test('a refused registration is reported', async () => {
   await expect.element(screen.getByText('Could not add the passkey')).toBeVisible()
 })
 
+test('a registration the person cancels in the browser prompt is not reported', async () => {
+  serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
+  registration.start.mockRejectedValue(new DOMException('dismissed', 'NotAllowedError'))
+  worker.use(getSitePasskeysChallengeCreateMockHandler({ options: OPTIONS }))
+  const { screen } = await renderWithRouter(<Passkeys />)
+
+  await screen.getByRole('button', { name: 'Add passkey' }).click()
+  await screen.getByLabelText(/^Name this passkey/).fill('My laptop')
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
+  await screen.getByRole('button', { name: 'Continue' }).click()
+
+  await expect.poll(() => registration.start).toHaveBeenCalled()
+  await expect.element(screen.getByRole('button', { name: 'Continue' })).toBeEnabled()
+  await expect.element(screen.getByText('Could not add the passkey')).not.toBeInTheDocument()
+})
+
+test('a Passkey check the person cancels in the browser prompt is not reported', async () => {
+  worker.use(
+    getSitePasskeysListMockHandler({
+      items: [LAPTOP],
+      available: true,
+      passwordSet: false,
+      identityProofFresh: false,
+    }),
+    getSiteAuthSignInProvidersListMockHandler({ items: [], signUpOpen: true }),
+    getSitePasskeysCheckChallengeCreateMockHandler({ options: REQUEST_OPTIONS }),
+  )
+  registration.check.mockRejectedValue(new DOMException('dismissed', 'NotAllowedError'))
+  const { screen } = await renderWithRouter(<Passkeys />)
+
+  await screen.getByRole('button', { name: 'Add passkey' }).click()
+  await screen.getByRole('button', { name: 'Verify with a passkey' }).click()
+
+  await expect.poll(() => registration.check).toHaveBeenCalled()
+  await expect.element(screen.getByRole('button', { name: 'Verify with a passkey' })).toBeEnabled()
+  await expect.element(screen.getByText('Could not verify with a passkey')).not.toBeInTheDocument()
+})
+
 test('renaming a Passkey sends the new name', async () => {
   serve({ items: [LAPTOP], available: true, passwordSet: true, identityProofFresh: false })
   const renamed: unknown[] = []
