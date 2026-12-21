@@ -61,7 +61,8 @@ _Avoid_: Profile, tracking profile, lead, subscriber, user, recipient
 How a Contact first came to exist in the Workspace: created by hand (`manual`), through the
 external API, the batch upsert included (`api`), by a **CSV import** (`import`), identified by the
 tracker (`tracker`), by a **Form submit** (`onsite_form`), through an **Event source**
-(`event_source`), or by the Instance as an **Internal Contact** (`instance`). An
+(`event_source`), by a **Business event** of a connected service (`data_source`), or by the
+Instance as an **Internal Contact** (`instance`). An
 Integration's ingest hook never creates a Contact. Set once at creation and never changed, even when the same person later arrives through another door. A Contact that
 predates the field has no source. Not a **Sending source** (the unsubscribe scope).
 _Avoid_: Origin, channel, acquisition source
@@ -1495,6 +1496,12 @@ later changes. A historical import is a Backfill by default.
 **Business event**:
 An occurrence reported directly by a service, such as a store receiving an order or a support
 desk closing a ticket. It can identify a Contact and record an Event independently of a **Data sync**.
+It is always about one person: one it names by email or subject_id that the Workspace does not
+know yet becomes a new Contact, with no consent. Its Identify is a **claim**, never proven, since
+the service vouches for the delivery and not for the address a customer typed into it. An
+occurrence of an account, a company or a deal with no one person is ignored. A **Backfill** creates
+no Contact: a past occurrence of someone the Workspace does not know is ignored, and people arrive
+through a customers **Import stream**.
 
 **Sending integration** (Integration in the sending context):
 One configured route through a Connection for exactly one Channel, or a built-in Test inbox.
