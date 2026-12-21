@@ -13705,7 +13705,7 @@ func decodeSiteBroadcastsListResponse(resp *http.Response) (res *SiteBroadcastsL
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteBroadcastsReviewResponse(resp *http.Response) (res *BroadcastReview, _ error) {
+func decodeSiteBroadcastsReviewResponse(resp *http.Response) (res *SiteBroadcastReview, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -13721,7 +13721,7 @@ func decodeSiteBroadcastsReviewResponse(resp *http.Response) (res *BroadcastRevi
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response BroadcastReview
+			var response SiteBroadcastReview
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

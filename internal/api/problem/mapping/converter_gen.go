@@ -8,7 +8,6 @@ import (
 	collect "github.com/getsphericon/sphericon/gen/collect"
 	forms "github.com/getsphericon/sphericon/gen/forms"
 	service "github.com/getsphericon/sphericon/gen/service"
-	site "github.com/getsphericon/sphericon/gen/site"
 	staff "github.com/getsphericon/sphericon/gen/staff"
 	staffee "github.com/getsphericon/sphericon/gen/staffee"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -18,98 +17,6 @@ import (
 
 type ConverterImpl struct{}
 
-func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
-	var siteapiProblemCode site.ProblemCode
-	switch source {
-	case validation.CodeAlreadyExists:
-		siteapiProblemCode = site.ProblemCodeAlreadyExists
-	case validation.CodeArchived:
-		siteapiProblemCode = site.ProblemCodeArchived
-	case validation.CodeBotCheckFailed:
-		siteapiProblemCode = site.ProblemCodeBotCheckFailed
-	case validation.CodeBotCheckUnavailable:
-		siteapiProblemCode = site.ProblemCodeBotCheckUnavailable
-	case validation.CodeConfirmationEmailRequired:
-		siteapiProblemCode = site.ProblemCodeConfirmationEmailRequired
-	case validation.CodeConsentStatementRequired:
-		siteapiProblemCode = site.ProblemCodeConsentStatementRequired
-	case validation.CodeEmailVerificationRequired:
-		siteapiProblemCode = site.ProblemCodeEmailVerificationRequired
-	case validation.CodeForbidden:
-		siteapiProblemCode = site.ProblemCodeForbidden
-	case validation.CodeGone:
-		siteapiProblemCode = site.ProblemCodeGone
-	case validation.CodeIdempotencyKeyInUse:
-		siteapiProblemCode = site.ProblemCodeIdempotencyKeyInUse
-	case validation.CodeIdempotencyKeyReused:
-		siteapiProblemCode = site.ProblemCodeIdempotencyKeyReused
-	case validation.CodeImageStorageNotConfigured:
-		siteapiProblemCode = site.ProblemCodeImageStorageNotConfigured
-	case validation.CodeInUse:
-		siteapiProblemCode = site.ProblemCodeInUse
-	case validation.CodeInputRequired:
-		siteapiProblemCode = site.ProblemCodeInputRequired
-	case validation.CodeInternalError:
-		siteapiProblemCode = site.ProblemCodeInternalError
-	case validation.CodeInvalidReference:
-		siteapiProblemCode = site.ProblemCodeInvalidReference
-	case validation.CodeInvalidRequest:
-		siteapiProblemCode = site.ProblemCodeInvalidRequest
-	case validation.CodeInvalidState:
-		siteapiProblemCode = site.ProblemCodeInvalidState
-	case validation.CodeInvalidType:
-		siteapiProblemCode = site.ProblemCodeInvalidType
-	case validation.CodeInvalidValue:
-		siteapiProblemCode = site.ProblemCodeInvalidValue
-	case validation.CodeLicenseRequired:
-		siteapiProblemCode = site.ProblemCodeLicenseRequired
-	case validation.CodeLocalTimePassed:
-		siteapiProblemCode = site.ProblemCodeLocalTimePassed
-	case validation.CodeMigrationsPending:
-		siteapiProblemCode = site.ProblemCodeMigrationsPending
-	case validation.CodeNotFound:
-		siteapiProblemCode = site.ProblemCodeNotFound
-	case validation.CodePayloadTooLarge:
-		siteapiProblemCode = site.ProblemCodePayloadTooLarge
-	case validation.CodePermissionRequired:
-		siteapiProblemCode = site.ProblemCodePermissionRequired
-	case validation.CodePostalAddressRequired:
-		siteapiProblemCode = site.ProblemCodePostalAddressRequired
-	case validation.CodePreconditionRequired:
-		siteapiProblemCode = site.ProblemCodePreconditionRequired
-	case validation.CodeRateLimited:
-		siteapiProblemCode = site.ProblemCodeRateLimited
-	case validation.CodeRequired:
-		siteapiProblemCode = site.ProblemCodeRequired
-	case validation.CodeRevisionChanged:
-		siteapiProblemCode = site.ProblemCodeRevisionChanged
-	case validation.CodeSecondFactorRequired:
-		siteapiProblemCode = site.ProblemCodeSecondFactorRequired
-	case validation.CodeSignupClosed:
-		siteapiProblemCode = site.ProblemCodeSignupClosed
-	case validation.CodeStaffTotpReconfirmationRequired:
-		siteapiProblemCode = site.ProblemCodeStaffTotpReconfirmationRequired
-	case validation.CodeTopicArchived:
-		siteapiProblemCode = site.ProblemCodeTopicArchived
-	case validation.CodeTopicFixed:
-		siteapiProblemCode = site.ProblemCodeTopicFixed
-	case validation.CodeUnauthorized:
-		siteapiProblemCode = site.ProblemCodeUnauthorized
-	case validation.CodeUnavailable:
-		siteapiProblemCode = site.ProblemCodeUnavailable
-	case validation.CodeUnknownAPIVersion:
-		siteapiProblemCode = site.ProblemCodeUnknownAPIVersion
-	case validation.CodeUnknownProperty:
-		siteapiProblemCode = site.ProblemCodeUnknownProperty
-	case validation.CodeUnsubscribeNotLiftable:
-		siteapiProblemCode = site.ProblemCodeUnsubscribeNotLiftable
-	case validation.CodeUnverifiedFrom:
-		siteapiProblemCode = site.ProblemCodeUnverifiedFrom
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiProblemCode
-}
 func (c *ConverterImpl) Collect(source *Legacy) collect.ProblemDetails {
 	var collectapiProblemDetails collect.ProblemDetails
 	if source != nil {

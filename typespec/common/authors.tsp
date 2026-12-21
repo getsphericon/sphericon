@@ -1,7 +1,6 @@
 import "../lib/main.tsp";
 
-// The Authors of an authored object and the review that shows them before it is approved (ADR 0132):
-// /site and /api show the same.
+// The author and review vocabulary shared by /site and /api (ADR 0132).
 
 namespace Sphericon;
 

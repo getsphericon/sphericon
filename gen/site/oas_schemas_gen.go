@@ -12693,105 +12693,6 @@ func (s *BroadcastFigures) SetFailureRate(val float32) {
 	s.FailureRate = val
 }
 
-// What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it
-// since it was last scheduled or sent, who last changed its segment, how many recipients it would take
-// and every reason Schedule would refuse it now. It is answered for any broadcast that can be read,
-// ready or not, and sends nothing.
-// Ref: #/components/schemas/BroadcastReview
-type BroadcastReview struct {
-	// The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision
-	// they approve.
-	Revision Revision `json:"revision"`
-	// Every author of a change to the broadcast since it was last scheduled or sent, earliest first.
-	Authors []Author `json:"authors"`
-	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent
-	// while no segment is chosen or when nobody wrote the segment.
-	SegmentAuthor OptAuthor `json:"segmentAuthor"`
-	// Every host the broadcast's links and images reach, each once and by name, then the links whose host
-	// is decided per recipient.
-	Hosts []ReviewHost `json:"hosts"`
-	// The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no
-	// audience is chosen or the audience cannot be counted.
-	Recipients OptInt32 `json:"recipients"`
-	// Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses
-	// with; empty for a broadcast that is ready.
-	Refusals []ReviewRefusal `json:"refusals"`
-	// Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the
-	// content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a
-	// broadcast with none, and always for a channel other than email beyond the send cap.
-	Warnings []ReviewWarning `json:"warnings"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *BroadcastReview) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetAuthors returns the value of Authors.
-func (s *BroadcastReview) GetAuthors() []Author {
-	return s.Authors
-}
-
-// GetSegmentAuthor returns the value of SegmentAuthor.
-func (s *BroadcastReview) GetSegmentAuthor() OptAuthor {
-	return s.SegmentAuthor
-}
-
-// GetHosts returns the value of Hosts.
-func (s *BroadcastReview) GetHosts() []ReviewHost {
-	return s.Hosts
-}
-
-// GetRecipients returns the value of Recipients.
-func (s *BroadcastReview) GetRecipients() OptInt32 {
-	return s.Recipients
-}
-
-// GetRefusals returns the value of Refusals.
-func (s *BroadcastReview) GetRefusals() []ReviewRefusal {
-	return s.Refusals
-}
-
-// GetWarnings returns the value of Warnings.
-func (s *BroadcastReview) GetWarnings() []ReviewWarning {
-	return s.Warnings
-}
-
-// SetRevision sets the value of Revision.
-func (s *BroadcastReview) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetAuthors sets the value of Authors.
-func (s *BroadcastReview) SetAuthors(val []Author) {
-	s.Authors = val
-}
-
-// SetSegmentAuthor sets the value of SegmentAuthor.
-func (s *BroadcastReview) SetSegmentAuthor(val OptAuthor) {
-	s.SegmentAuthor = val
-}
-
-// SetHosts sets the value of Hosts.
-func (s *BroadcastReview) SetHosts(val []ReviewHost) {
-	s.Hosts = val
-}
-
-// SetRecipients sets the value of Recipients.
-func (s *BroadcastReview) SetRecipients(val OptInt32) {
-	s.Recipients = val
-}
-
-// SetRefusals sets the value of Refusals.
-func (s *BroadcastReview) SetRefusals(val []ReviewRefusal) {
-	s.Refusals = val
-}
-
-// SetWarnings sets the value of Warnings.
-func (s *BroadcastReview) SetWarnings(val []ReviewWarning) {
-	s.Warnings = val
-}
-
 // A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each
 // Recipient's time zone (ADR 0157).
 // Ref: #/components/schemas/BroadcastSchedule
@@ -59303,332 +59204,6 @@ func (s *PreviewWaitOutcomes) init() PreviewWaitOutcomes {
 	return m
 }
 
-// The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
-// status. Every problem carries one `code`, and so does each of its field errors. Within an API
-// version the catalog only grows: a client treats a value it does not know as the generic code of the
-// problem's status.
-// Ref: #/components/schemas/ProblemCode
-type ProblemCode string
-
-const (
-	ProblemCodeInvalidRequest                  ProblemCode = "invalid_request"
-	ProblemCodeInvalidReference                ProblemCode = "invalid_reference"
-	ProblemCodeUnauthorized                    ProblemCode = "unauthorized"
-	ProblemCodeLicenseRequired                 ProblemCode = "license_required"
-	ProblemCodeForbidden                       ProblemCode = "forbidden"
-	ProblemCodeNotFound                        ProblemCode = "not_found"
-	ProblemCodeInvalidState                    ProblemCode = "invalid_state"
-	ProblemCodeAlreadyExists                   ProblemCode = "already_exists"
-	ProblemCodeArchived                        ProblemCode = "archived"
-	ProblemCodeInUse                           ProblemCode = "in_use"
-	ProblemCodeGone                            ProblemCode = "gone"
-	ProblemCodePayloadTooLarge                 ProblemCode = "payload_too_large"
-	ProblemCodeInputRequired                   ProblemCode = "input_required"
-	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
-	ProblemCodeInternalError                   ProblemCode = "internal_error"
-	ProblemCodeUnavailable                     ProblemCode = "unavailable"
-	ProblemCodeRequired                        ProblemCode = "required"
-	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
-	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
-	ProblemCodeUnknownProperty                 ProblemCode = "unknown_property"
-	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
-	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
-	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
-	ProblemCodePermissionRequired              ProblemCode = "permission_required"
-	ProblemCodeSignupClosed                    ProblemCode = "signup_closed"
-	ProblemCodeBotCheckFailed                  ProblemCode = "bot_check_failed"
-	ProblemCodeBotCheckUnavailable             ProblemCode = "bot_check_unavailable"
-	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
-	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
-	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
-	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
-	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
-	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
-	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
-	ProblemCodeConsentStatementRequired        ProblemCode = "consent_statement_required"
-	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
-	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
-	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
-	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
-	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
-	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
-	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
-)
-
-// AllValues returns all ProblemCode values.
-func (ProblemCode) AllValues() []ProblemCode {
-	return []ProblemCode{
-		ProblemCodeInvalidRequest,
-		ProblemCodeInvalidReference,
-		ProblemCodeUnauthorized,
-		ProblemCodeLicenseRequired,
-		ProblemCodeForbidden,
-		ProblemCodeNotFound,
-		ProblemCodeInvalidState,
-		ProblemCodeAlreadyExists,
-		ProblemCodeArchived,
-		ProblemCodeInUse,
-		ProblemCodeGone,
-		ProblemCodePayloadTooLarge,
-		ProblemCodeInputRequired,
-		ProblemCodeRateLimited,
-		ProblemCodeInternalError,
-		ProblemCodeUnavailable,
-		ProblemCodeRequired,
-		ProblemCodeInvalidType,
-		ProblemCodeInvalidValue,
-		ProblemCodeUnknownProperty,
-		ProblemCodeSecondFactorRequired,
-		ProblemCodeEmailVerificationRequired,
-		ProblemCodeStaffTotpReconfirmationRequired,
-		ProblemCodePermissionRequired,
-		ProblemCodeSignupClosed,
-		ProblemCodeBotCheckFailed,
-		ProblemCodeBotCheckUnavailable,
-		ProblemCodeMigrationsPending,
-		ProblemCodeRevisionChanged,
-		ProblemCodePreconditionRequired,
-		ProblemCodeIdempotencyKeyReused,
-		ProblemCodeIdempotencyKeyInUse,
-		ProblemCodeUnknownAPIVersion,
-		ProblemCodePostalAddressRequired,
-		ProblemCodeConsentStatementRequired,
-		ProblemCodeLocalTimePassed,
-		ProblemCodeUnverifiedFrom,
-		ProblemCodeConfirmationEmailRequired,
-		ProblemCodeUnsubscribeNotLiftable,
-		ProblemCodeImageStorageNotConfigured,
-		ProblemCodeTopicFixed,
-		ProblemCodeTopicArchived,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ProblemCode) MarshalText() ([]byte, error) {
-	switch s {
-	case ProblemCodeInvalidRequest:
-		return []byte(s), nil
-	case ProblemCodeInvalidReference:
-		return []byte(s), nil
-	case ProblemCodeUnauthorized:
-		return []byte(s), nil
-	case ProblemCodeLicenseRequired:
-		return []byte(s), nil
-	case ProblemCodeForbidden:
-		return []byte(s), nil
-	case ProblemCodeNotFound:
-		return []byte(s), nil
-	case ProblemCodeInvalidState:
-		return []byte(s), nil
-	case ProblemCodeAlreadyExists:
-		return []byte(s), nil
-	case ProblemCodeArchived:
-		return []byte(s), nil
-	case ProblemCodeInUse:
-		return []byte(s), nil
-	case ProblemCodeGone:
-		return []byte(s), nil
-	case ProblemCodePayloadTooLarge:
-		return []byte(s), nil
-	case ProblemCodeInputRequired:
-		return []byte(s), nil
-	case ProblemCodeRateLimited:
-		return []byte(s), nil
-	case ProblemCodeInternalError:
-		return []byte(s), nil
-	case ProblemCodeUnavailable:
-		return []byte(s), nil
-	case ProblemCodeRequired:
-		return []byte(s), nil
-	case ProblemCodeInvalidType:
-		return []byte(s), nil
-	case ProblemCodeInvalidValue:
-		return []byte(s), nil
-	case ProblemCodeUnknownProperty:
-		return []byte(s), nil
-	case ProblemCodeSecondFactorRequired:
-		return []byte(s), nil
-	case ProblemCodeEmailVerificationRequired:
-		return []byte(s), nil
-	case ProblemCodeStaffTotpReconfirmationRequired:
-		return []byte(s), nil
-	case ProblemCodePermissionRequired:
-		return []byte(s), nil
-	case ProblemCodeSignupClosed:
-		return []byte(s), nil
-	case ProblemCodeBotCheckFailed:
-		return []byte(s), nil
-	case ProblemCodeBotCheckUnavailable:
-		return []byte(s), nil
-	case ProblemCodeMigrationsPending:
-		return []byte(s), nil
-	case ProblemCodeRevisionChanged:
-		return []byte(s), nil
-	case ProblemCodePreconditionRequired:
-		return []byte(s), nil
-	case ProblemCodeIdempotencyKeyReused:
-		return []byte(s), nil
-	case ProblemCodeIdempotencyKeyInUse:
-		return []byte(s), nil
-	case ProblemCodeUnknownAPIVersion:
-		return []byte(s), nil
-	case ProblemCodePostalAddressRequired:
-		return []byte(s), nil
-	case ProblemCodeConsentStatementRequired:
-		return []byte(s), nil
-	case ProblemCodeLocalTimePassed:
-		return []byte(s), nil
-	case ProblemCodeUnverifiedFrom:
-		return []byte(s), nil
-	case ProblemCodeConfirmationEmailRequired:
-		return []byte(s), nil
-	case ProblemCodeUnsubscribeNotLiftable:
-		return []byte(s), nil
-	case ProblemCodeImageStorageNotConfigured:
-		return []byte(s), nil
-	case ProblemCodeTopicFixed:
-		return []byte(s), nil
-	case ProblemCodeTopicArchived:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ProblemCode) UnmarshalText(data []byte) error {
-	switch ProblemCode(data) {
-	case ProblemCodeInvalidRequest:
-		*s = ProblemCodeInvalidRequest
-		return nil
-	case ProblemCodeInvalidReference:
-		*s = ProblemCodeInvalidReference
-		return nil
-	case ProblemCodeUnauthorized:
-		*s = ProblemCodeUnauthorized
-		return nil
-	case ProblemCodeLicenseRequired:
-		*s = ProblemCodeLicenseRequired
-		return nil
-	case ProblemCodeForbidden:
-		*s = ProblemCodeForbidden
-		return nil
-	case ProblemCodeNotFound:
-		*s = ProblemCodeNotFound
-		return nil
-	case ProblemCodeInvalidState:
-		*s = ProblemCodeInvalidState
-		return nil
-	case ProblemCodeAlreadyExists:
-		*s = ProblemCodeAlreadyExists
-		return nil
-	case ProblemCodeArchived:
-		*s = ProblemCodeArchived
-		return nil
-	case ProblemCodeInUse:
-		*s = ProblemCodeInUse
-		return nil
-	case ProblemCodeGone:
-		*s = ProblemCodeGone
-		return nil
-	case ProblemCodePayloadTooLarge:
-		*s = ProblemCodePayloadTooLarge
-		return nil
-	case ProblemCodeInputRequired:
-		*s = ProblemCodeInputRequired
-		return nil
-	case ProblemCodeRateLimited:
-		*s = ProblemCodeRateLimited
-		return nil
-	case ProblemCodeInternalError:
-		*s = ProblemCodeInternalError
-		return nil
-	case ProblemCodeUnavailable:
-		*s = ProblemCodeUnavailable
-		return nil
-	case ProblemCodeRequired:
-		*s = ProblemCodeRequired
-		return nil
-	case ProblemCodeInvalidType:
-		*s = ProblemCodeInvalidType
-		return nil
-	case ProblemCodeInvalidValue:
-		*s = ProblemCodeInvalidValue
-		return nil
-	case ProblemCodeUnknownProperty:
-		*s = ProblemCodeUnknownProperty
-		return nil
-	case ProblemCodeSecondFactorRequired:
-		*s = ProblemCodeSecondFactorRequired
-		return nil
-	case ProblemCodeEmailVerificationRequired:
-		*s = ProblemCodeEmailVerificationRequired
-		return nil
-	case ProblemCodeStaffTotpReconfirmationRequired:
-		*s = ProblemCodeStaffTotpReconfirmationRequired
-		return nil
-	case ProblemCodePermissionRequired:
-		*s = ProblemCodePermissionRequired
-		return nil
-	case ProblemCodeSignupClosed:
-		*s = ProblemCodeSignupClosed
-		return nil
-	case ProblemCodeBotCheckFailed:
-		*s = ProblemCodeBotCheckFailed
-		return nil
-	case ProblemCodeBotCheckUnavailable:
-		*s = ProblemCodeBotCheckUnavailable
-		return nil
-	case ProblemCodeMigrationsPending:
-		*s = ProblemCodeMigrationsPending
-		return nil
-	case ProblemCodeRevisionChanged:
-		*s = ProblemCodeRevisionChanged
-		return nil
-	case ProblemCodePreconditionRequired:
-		*s = ProblemCodePreconditionRequired
-		return nil
-	case ProblemCodeIdempotencyKeyReused:
-		*s = ProblemCodeIdempotencyKeyReused
-		return nil
-	case ProblemCodeIdempotencyKeyInUse:
-		*s = ProblemCodeIdempotencyKeyInUse
-		return nil
-	case ProblemCodeUnknownAPIVersion:
-		*s = ProblemCodeUnknownAPIVersion
-		return nil
-	case ProblemCodePostalAddressRequired:
-		*s = ProblemCodePostalAddressRequired
-		return nil
-	case ProblemCodeConsentStatementRequired:
-		*s = ProblemCodeConsentStatementRequired
-		return nil
-	case ProblemCodeLocalTimePassed:
-		*s = ProblemCodeLocalTimePassed
-		return nil
-	case ProblemCodeUnverifiedFrom:
-		*s = ProblemCodeUnverifiedFrom
-		return nil
-	case ProblemCodeConfirmationEmailRequired:
-		*s = ProblemCodeConfirmationEmailRequired
-		return nil
-	case ProblemCodeUnsubscribeNotLiftable:
-		*s = ProblemCodeUnsubscribeNotLiftable
-		return nil
-	case ProblemCodeImageStorageNotConfigured:
-		*s = ProblemCodeImageStorageNotConfigured
-		return nil
-	case ProblemCodeTopicFixed:
-		*s = ProblemCodeTopicFixed
-		return nil
-	case ProblemCodeTopicArchived:
-		*s = ProblemCodeTopicArchived
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // What a property test asks of the property's value, by `kind`. A key the Event lacks fails every
 // test; a text test fails on a value that is not text; set holds for a text value and notSet for an
 // explicit null.
@@ -61182,49 +60757,6 @@ func (s *ReviewHost) SetUses(val []HostUse) {
 // SetURL sets the value of URL.
 func (s *ReviewHost) SetURL(val OptString) {
 	s.URL = val
-}
-
-// One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the
-// field at fault they refuse with.
-// Ref: #/components/schemas/ReviewRefusal
-type ReviewRefusal struct {
-	// The code Schedule refuses with.
-	Code ProblemCode `json:"code"`
-	// What is wrong, as Schedule words it.
-	Message string `json:"message"`
-	// A JSON Pointer (RFC 6901) to the field of the broadcast's body at fault; absent when the refusal is
-	// about no one field.
-	Field OptString `json:"field"`
-}
-
-// GetCode returns the value of Code.
-func (s *ReviewRefusal) GetCode() ProblemCode {
-	return s.Code
-}
-
-// GetMessage returns the value of Message.
-func (s *ReviewRefusal) GetMessage() string {
-	return s.Message
-}
-
-// GetField returns the value of Field.
-func (s *ReviewRefusal) GetField() OptString {
-	return s.Field
-}
-
-// SetCode sets the value of Code.
-func (s *ReviewRefusal) SetCode(val ProblemCode) {
-	s.Code = val
-}
-
-// SetMessage sets the value of Message.
-func (s *ReviewRefusal) SetMessage(val string) {
-	s.Message = val
-}
-
-// SetField sets the value of Field.
-func (s *ReviewRefusal) SetField(val OptString) {
-	s.Field = val
 }
 
 // One thing a review warns of (ADR 0272). A warning never blocks a schedule or a send.
@@ -73024,6 +72556,102 @@ func (s *SiteBroadcastProgress) SetEstimatedCompletionAt(val NilTimestamp) {
 // SetLimitedBy sets the value of LimitedBy.
 func (s *SiteBroadcastProgress) SetLimitedBy(val NilSiteBroadcastLimit) {
 	s.LimitedBy = val
+}
+
+// The Broadcast review with form-ready reasons Schedule and Send would refuse it.
+// Ref: #/components/schemas/SiteBroadcastReview
+type SiteBroadcastReview struct {
+	// The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision
+	// they approve.
+	Revision Revision `json:"revision"`
+	// Every author of a change to the broadcast since it was last scheduled or sent, earliest first.
+	Authors []Author `json:"authors"`
+	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent
+	// while no segment is chosen or when nobody wrote the segment.
+	SegmentAuthor OptAuthor `json:"segmentAuthor"`
+	// Every host the broadcast's links and images reach, each once and by name, then the links whose host
+	// is decided per recipient.
+	Hosts []ReviewHost `json:"hosts"`
+	// The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no
+	// audience is chosen or the audience cannot be counted.
+	Recipients OptInt32 `json:"recipients"`
+	// Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a
+	// broadcast that is ready.
+	Refusals []SiteReviewRefusal `json:"refusals"`
+	// Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the
+	// content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a
+	// broadcast with none, and always for a channel other than email beyond the send cap.
+	Warnings []ReviewWarning `json:"warnings"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteBroadcastReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SiteBroadcastReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetSegmentAuthor returns the value of SegmentAuthor.
+func (s *SiteBroadcastReview) GetSegmentAuthor() OptAuthor {
+	return s.SegmentAuthor
+}
+
+// GetHosts returns the value of Hosts.
+func (s *SiteBroadcastReview) GetHosts() []ReviewHost {
+	return s.Hosts
+}
+
+// GetRecipients returns the value of Recipients.
+func (s *SiteBroadcastReview) GetRecipients() OptInt32 {
+	return s.Recipients
+}
+
+// GetRefusals returns the value of Refusals.
+func (s *SiteBroadcastReview) GetRefusals() []SiteReviewRefusal {
+	return s.Refusals
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteBroadcastReview) GetWarnings() []ReviewWarning {
+	return s.Warnings
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteBroadcastReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SiteBroadcastReview) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetSegmentAuthor sets the value of SegmentAuthor.
+func (s *SiteBroadcastReview) SetSegmentAuthor(val OptAuthor) {
+	s.SegmentAuthor = val
+}
+
+// SetHosts sets the value of Hosts.
+func (s *SiteBroadcastReview) SetHosts(val []ReviewHost) {
+	s.Hosts = val
+}
+
+// SetRecipients sets the value of Recipients.
+func (s *SiteBroadcastReview) SetRecipients(val OptInt32) {
+	s.Recipients = val
+}
+
+// SetRefusals sets the value of Refusals.
+func (s *SiteBroadcastReview) SetRefusals(val []SiteReviewRefusal) {
+	s.Refusals = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteBroadcastReview) SetWarnings(val []ReviewWarning) {
+	s.Warnings = val
 }
 
 // What the console schedules a Broadcast by, by `kind` (ADR 0157).
@@ -87221,6 +86849,47 @@ func (s *SiteRevenueSettingsResource) SetAuthoritativeOrderFeeds(val []SiteOrder
 // SetRevision sets the value of Revision.
 func (s *SiteRevenueSettingsResource) SetRevision(val Revision) {
 	s.Revision = val
+}
+
+// One reason the console cannot Schedule or Send this Broadcast.
+// Ref: #/components/schemas/SiteReviewRefusal
+type SiteReviewRefusal struct {
+	// A distinction the console uses when it offers a recovery action.
+	Code OptSiteErrorCode `json:"code"`
+	// What is wrong, as Schedule words it.
+	Message string `json:"message"`
+	// The name of the form field at fault, when the refusal belongs to one field.
+	Field OptString `json:"field"`
+}
+
+// GetCode returns the value of Code.
+func (s *SiteReviewRefusal) GetCode() OptSiteErrorCode {
+	return s.Code
+}
+
+// GetMessage returns the value of Message.
+func (s *SiteReviewRefusal) GetMessage() string {
+	return s.Message
+}
+
+// GetField returns the value of Field.
+func (s *SiteReviewRefusal) GetField() OptString {
+	return s.Field
+}
+
+// SetCode sets the value of Code.
+func (s *SiteReviewRefusal) SetCode(val OptSiteErrorCode) {
+	s.Code = val
+}
+
+// SetMessage sets the value of Message.
+func (s *SiteReviewRefusal) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetField sets the value of Field.
+func (s *SiteReviewRefusal) SetField(val OptString) {
+	s.Field = val
 }
 
 // One Action of a Rule as the console reads it: every field given.

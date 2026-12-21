@@ -603,7 +603,7 @@ type Invoker interface {
 	// cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
-	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams, options ...RequestOption) (*BroadcastReview, error)
+	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams, options ...RequestOption) (*SiteBroadcastReview, error)
 	// SiteBroadcastsSchedule invokes SiteBroadcasts_schedule operation.
 	//
 	// Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone
@@ -13906,12 +13906,12 @@ func (c *Client) sendSiteBroadcastsList(ctx context.Context, params SiteBroadcas
 // cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
-func (c *Client) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams, options ...RequestOption) (*BroadcastReview, error) {
+func (c *Client) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams, options ...RequestOption) (*SiteBroadcastReview, error) {
 	res, err := c.sendSiteBroadcastsReview(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams, requestOptions ...RequestOption) (res *BroadcastReview, err error) {
+func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams, requestOptions ...RequestOption) (res *SiteBroadcastReview, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),

@@ -720,7 +720,7 @@ func (UnimplementedHandler) SiteBroadcastsList(ctx context.Context, params SiteB
 // cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
-func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (r *BroadcastReview, _ error) {
+func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (r *SiteBroadcastReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

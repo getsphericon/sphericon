@@ -1454,7 +1454,7 @@ func encodeSiteBroadcastsListResponse(response *SiteBroadcastsListOK, w http.Res
 	return nil
 }
 
-func encodeSiteBroadcastsReviewResponse(response *BroadcastReview, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteBroadcastsReviewResponse(response *SiteBroadcastReview, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

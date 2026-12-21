@@ -58,4 +58,6 @@ when the client needs to distinguish outcomes at the same status, for example tw
 enrollment and email verification at 403. Add structured details when a task uses them.
 Never branch on message text. The same site error rules cover rejected input, authentication,
 rate limits and failures detected before a handler runs. Keep internal diagnostics out of
-user messages. The external API keeps its Problem Details and JSON Pointers.
+user messages. The console's successful Broadcast review also names refused fields as the form
+does and includes a site-owned code when the console offers a recovery action. The external
+API keeps its Problem Details and JSON Pointers.

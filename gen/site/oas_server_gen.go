@@ -523,7 +523,7 @@ type Handler interface {
 	// cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
-	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
+	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*SiteBroadcastReview, error)
 	// SiteBroadcastsSchedule implements SiteBroadcasts_schedule operation.
 	//
 	// Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone

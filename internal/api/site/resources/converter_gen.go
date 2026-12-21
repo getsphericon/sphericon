@@ -1501,22 +1501,22 @@ func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipien
 	}
 	return siteapiContactExportBroadcastRecipient
 }
-func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site.BroadcastReview {
-	var siteapiBroadcastReview site.BroadcastReview
-	siteapiBroadcastReview.Revision = revision(source.Revision)
-	siteapiBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
-	siteapiBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
-	siteapiBroadcastReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
+func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site.SiteBroadcastReview {
+	var siteapiSiteBroadcastReview site.SiteBroadcastReview
+	siteapiSiteBroadcastReview.Revision = revision(source.Revision)
+	siteapiSiteBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
+	siteapiSiteBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
+	siteapiSiteBroadcastReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
 	for i := 0; i < len(source.Hosts); i++ {
-		siteapiBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+		siteapiSiteBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
 	}
-	siteapiBroadcastReview.Recipients = optRecipients(source.Recipients)
-	siteapiBroadcastReview.Refusals = reviewRefusals(source.Refusals)
-	siteapiBroadcastReview.Warnings = make([]site.ReviewWarning, len(source.Warnings))
+	siteapiSiteBroadcastReview.Recipients = optRecipients(source.Recipients)
+	siteapiSiteBroadcastReview.Refusals = reviewRefusals(source.Refusals)
+	siteapiSiteBroadcastReview.Warnings = make([]site.ReviewWarning, len(source.Warnings))
 	for j := 0; j < len(source.Warnings); j++ {
-		siteapiBroadcastReview.Warnings[j] = c.ReviewWarningToResource(source.Warnings[j])
+		siteapiSiteBroadcastReview.Warnings[j] = c.ReviewWarningToResource(source.Warnings[j])
 	}
-	return siteapiBroadcastReview
+	return siteapiSiteBroadcastReview
 }
 func (c *ConverterImpl) BroadcastSendStateToResource(source sendstate.State) site.BroadcastSendState {
 	var siteapiBroadcastSendState site.BroadcastSendState
