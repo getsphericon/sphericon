@@ -1,0 +1,708 @@
+// System actions and reserved namespaces of the Event bus.
+
+namespace Sphericon;
+
+/**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+enum ReservedActionPrefix {
+  email: "email.",
+  marketing: "marketing.",
+  contact: "contact.",
+  automation: "automation.",
+  telegram: "telegram.",
+  sms: "sms.",
+  message: "message.",
+  onsiteForm: "onsite_form.",
+  audit: "audit.",
+  needsAttention: "needs_attention.",
+  suppression: "suppression.",
+  instanceActivity: "instance_activity.",
+}
+
+/** The action of an Event that Sphericon records. */
+enum SystemEventAction {
+  /** An On-site form showed to a visitor. */
+  onsiteFormShown: "onsite_form.shown",
+
+  onsiteFormClosed: "onsite_form.closed",
+  onsiteFormClicked: "onsite_form.clicked",
+  onsiteFormSubmitted: "onsite_form.submitted",
+
+  /** A Contact was created */
+  contactCreated: "contact.created",
+
+  /** The Contact clicked a link in a message. */
+  messageClicked: "message.clicked",
+
+  /** A provider accepted the Outbound message. */
+  messageSent: "message.sent",
+
+  /** The Outbound message was finally skipped. */
+  messageSkipped: "message.skipped",
+
+  /** The Outbound message permanently failed. */
+  messageFailed: "message.failed",
+
+  /** The provider may have accepted the Outbound message. */
+  messageUnconfirmed: "message.unconfirmed",
+
+  /** The Channel reported delivery of the message. */
+  messageDelivered: "message.delivered",
+
+  /** The Channel reported that the message did not reach the recipient. */
+  messageUndelivered: "message.undelivered",
+
+  /** The recipient's server deferred an email */
+  emailDelayed: "email.delayed",
+
+  /** The provider dropped an email without sending it */
+  emailDropped: "email.dropped",
+
+  /** An email open is a weak signal. A machine open is flagged and kept, and contributes only to the machine open count. */
+  emailOpened: "email.opened",
+
+  /** The Contact unsubscribed from email */
+  emailUnsubscribed: "email.unsubscribed",
+
+  /** An email bounced: hard, soft, or a Sender rejection */
+  emailBounced: "email.bounced",
+
+  /** The Contact marked an email as spam */
+  emailComplained: "email.complained",
+
+  /** The Contact confirmed its email address for marketing */
+  emailConfirmed: "email.confirmed",
+
+  /** A Tag was applied to the Contact */
+  contactTagged: "contact.tagged",
+
+  /** A Tag was removed from the Contact */
+  contactUntagged: "contact.untagged",
+
+  /** A Custom field of the Contact changed */
+  contactFieldChanged: "contact.field_changed",
+
+  /** The Contact was enrolled in an Automation */
+  automationEnrolled: "automation.enrolled",
+
+  /** The Contact completed an Automation */
+  automationCompleted: "automation.completed",
+
+  /** The Contact reached an Automation's goal */
+  automationGoalReached: "automation.goal_reached",
+
+  /** The Contact left an Automation on an exit event */
+  automationExited: "automation.exited",
+
+  /** An Enrollment ended because its execution failed. */
+  automationFailed: "automation.failed",
+
+  /** A Telegram chat was bound to the Contact */
+  telegramBound: "telegram.bound",
+
+  /** A Telegram chat's binding moved away from the Contact */
+  telegramUnbound: "telegram.unbound",
+
+  /** The Contact sent the Telegram bot a message */
+  telegramReceived: "telegram.received",
+
+  /** The Contact stopped the Workspace's Telegram marketing */
+  telegramUnsubscribed: "telegram.unsubscribed",
+
+  /** The Contact returned to a Telegram source from the Preference page, or to the Channel by starting or unblocking a bot */
+  telegramResubscribed: "telegram.resubscribed",
+
+  /** The Contact sent a text to an SMS Integration's sender */
+  smsReceived: "sms.received",
+
+  /** The Contact confirmed its phone number for SMS marketing */
+  smsConfirmed: "sms.confirmed",
+
+  /** The Contact's number opted out of the Workspace's SMS marketing */
+  smsUnsubscribed: "sms.unsubscribed",
+
+  /** The Contact's email address agreed to have its opens and clicks tracked */
+  emailEngagementTrackingGranted: "email.engagement_tracking_granted",
+
+  /** The Contact's email address refused to have its opens and clicks tracked */
+  emailEngagementTrackingDenied: "email.engagement_tracking_denied",
+
+  /** The Contact's phone number agreed to have its link clicks tracked */
+  smsEngagementTrackingGranted: "sms.engagement_tracking_granted",
+
+  /** The Contact's phone number refused to have its link clicks tracked */
+  smsEngagementTrackingDenied: "sms.engagement_tracking_denied",
+
+  /** The Contact's Telegram chat agreed to have its link clicks tracked */
+  telegramEngagementTrackingGranted: "telegram.engagement_tracking_granted",
+
+  /** The Contact's Telegram chat refused to have its link clicks tracked */
+  telegramEngagementTrackingDenied: "telegram.engagement_tracking_denied",
+
+  /** The Contact's email address returned to a Sending source it had left: to everything, by confirming a fresh confirmation link (ADR 0013), or to one source, from the Preference page (ADR 0121) or by the customer's server lifting an opt-out an API token recorded (ADR 0270). The Event's `source` and `via` say which */
+  emailResubscribed: "email.resubscribed",
+
+  /** A Contact was erased */
+  contactErased: "contact.erased",
+
+  /** A consent observation of the Contact occurred before the consent standing, and changed nothing */
+  contactConsentSuperseded: "contact.consent_superseded",
+
+  /** The Unsubscribes of the Contact's previous email or phone were recorded for the one that replaced it. It is not an unsubscribe: the person stopped nothing */
+  contactOptOutsCarried: "contact.opt_outs_carried",
+}
+
+// Only the facts the core needs for matching and Erasure. Each API owns its history payload.
+enum ChannelStateChannel {
+  email,
+  sms,
+  telegram,
+}
+enum MessageDeliveryChannel {
+  email,
+  sms,
+}
+
+model SystemEventOf<Action extends SystemEventAction, Channel, Properties> {
+  action: Action;
+  channel: Channel;
+  properties: Properties;
+}
+
+@systemEvent(messageDeliveredPolicy)
+model MessageDeliveredHistoryEvent is SystemEventOf<
+  SystemEventAction.messageDelivered,
+  MessageDeliveryChannel,
+  MessageDeliveryEventProperties
+>;
+
+@systemEvent(messageUndeliveredPolicy)
+model MessageUndeliveredHistoryEvent is SystemEventOf<
+  SystemEventAction.messageUndelivered,
+  "sms",
+  MessageDeliveryEventProperties
+>;
+
+@systemEvent(messageClickedPolicy)
+model MessageClickedHistoryEvent is SystemEventOf<
+  SystemEventAction.messageClicked,
+  ChannelStateChannel,
+  MessageClickEventProperties
+>;
+
+@systemEvent(messageSentPolicy)
+model MessageSentHistoryEvent is SystemEventOf<
+  SystemEventAction.messageSent,
+  ChannelStateChannel,
+  MessageOutcomeEventProperties
+>;
+
+@systemEvent(messageSkippedPolicy)
+model MessageSkippedHistoryEvent is SystemEventOf<
+  SystemEventAction.messageSkipped,
+  ChannelStateChannel,
+  MessageOutcomeEventProperties
+>;
+
+@systemEvent(messageFailedPolicy)
+model MessageFailedHistoryEvent is SystemEventOf<
+  SystemEventAction.messageFailed,
+  ChannelStateChannel,
+  MessageOutcomeEventProperties
+>;
+
+@systemEvent(messageUnconfirmedPolicy)
+model MessageUnconfirmedHistoryEvent is SystemEventOf<
+  SystemEventAction.messageUnconfirmed,
+  ChannelStateChannel,
+  MessageOutcomeEventProperties
+>;
+
+@systemEvent(onsiteFormShownPolicy)
+model OnsiteFormShownHistoryEvent is SystemEventOf<
+  SystemEventAction.onsiteFormShown,
+  null,
+  OnsiteFormEventProperties
+>;
+
+@systemEvent(onsiteFormClosedPolicy)
+model OnsiteFormClosedHistoryEvent is SystemEventOf<
+  SystemEventAction.onsiteFormClosed,
+  null,
+  OnsiteFormEventProperties
+>;
+
+@systemEvent(onsiteFormClickedPolicy)
+model OnsiteFormClickedHistoryEvent is SystemEventOf<
+  SystemEventAction.onsiteFormClicked,
+  null,
+  OnsiteFormEventProperties
+>;
+
+@systemEvent(onsiteFormSubmittedPolicy)
+model OnsiteFormSubmittedHistoryEvent is SystemEventOf<
+  SystemEventAction.onsiteFormSubmitted,
+  null,
+  OnsiteFormEventProperties
+>;
+
+@systemEvent(contactCreatedPolicy)
+model ContactCreatedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactCreated,
+  null,
+  ContactCreatedEventProperties
+>;
+
+@systemEvent(contactErasedPolicy)
+model ContactErasedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactErased,
+  null,
+  null
+>;
+
+@systemEvent(emailDelayedPolicy)
+model EmailDelayedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailDelayed,
+  "email",
+  EmailDeliveryEventProperties
+>;
+
+@systemEvent(emailDroppedPolicy)
+model EmailDroppedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailDropped,
+  "email",
+  EmailDeliveryEventProperties
+>;
+
+@systemEvent(emailOpenedPolicy)
+model EmailOpenedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailOpened,
+  "email",
+  EmailEngagementEventProperties
+>;
+
+@systemEvent(emailUnsubscribedPolicy)
+model EmailUnsubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailUnsubscribed,
+  "email",
+  EmailOptOutEventProperties
+>;
+
+@systemEvent(emailBouncedPolicy)
+model EmailBouncedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailBounced,
+  "email",
+  EmailDeliveryEventProperties
+>;
+
+@systemEvent(emailComplainedPolicy)
+model EmailComplainedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailComplained,
+  "email",
+  EmailDeliveryEventProperties
+>;
+
+@systemEvent(emailConfirmedPolicy)
+model EmailConfirmedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailConfirmed,
+  "email",
+  EmailConfirmationEventProperties
+>;
+
+@systemEvent(contactTaggedPolicy)
+model ContactTaggedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactTagged,
+  null,
+  ContactTagEventProperties
+>;
+
+@systemEvent(contactUntaggedPolicy)
+model ContactUntaggedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactUntagged,
+  null,
+  ContactTagEventProperties
+>;
+
+@systemEvent(contactFieldChangedPolicy)
+model ContactFieldChangedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactFieldChanged,
+  null,
+  ContactFieldEventProperties
+>;
+
+@systemEvent(automationEnrolledPolicy)
+model AutomationEnrolledHistoryEvent is SystemEventOf<
+  SystemEventAction.automationEnrolled,
+  null,
+  EnrollmentEventProperties
+>;
+
+@systemEvent(automationCompletedPolicy)
+model AutomationCompletedHistoryEvent is SystemEventOf<
+  SystemEventAction.automationCompleted,
+  null,
+  EnrollmentCompletedEventProperties
+>;
+
+@systemEvent(automationGoalReachedPolicy)
+model AutomationGoalReachedHistoryEvent is SystemEventOf<
+  SystemEventAction.automationGoalReached,
+  null,
+  EnrollmentGoalEventProperties
+>;
+
+@systemEvent(automationExitedPolicy)
+model AutomationExitedHistoryEvent is SystemEventOf<
+  SystemEventAction.automationExited,
+  null,
+  EnrollmentExitEventProperties
+>;
+
+@systemEvent(automationFailedPolicy)
+model AutomationFailedHistoryEvent is SystemEventOf<
+  SystemEventAction.automationFailed,
+  null,
+  EnrollmentFailedEventProperties
+>;
+
+@systemEvent(telegramBoundPolicy)
+model TelegramBoundHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramBound,
+  "telegram",
+  BindingEventProperties
+>;
+
+@systemEvent(telegramUnboundPolicy)
+model TelegramUnboundHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramUnbound,
+  "telegram",
+  TelegramUnboundEventProperties
+>;
+
+@systemEvent(telegramReceivedPolicy)
+model TelegramReceivedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramReceived,
+  "telegram",
+  InboundEventProperties
+>;
+
+@systemEvent(telegramUnsubscribedPolicy)
+model TelegramUnsubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramUnsubscribed,
+  "telegram",
+  TelegramOptOutEventProperties
+>;
+
+@systemEvent(telegramResubscribedPolicy)
+model TelegramResubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramResubscribed,
+  "telegram",
+  TelegramReturnEventProperties
+>;
+
+@systemEvent(smsReceivedPolicy)
+model SmsReceivedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsReceived,
+  "sms",
+  InboundEventProperties
+>;
+
+@systemEvent(smsConfirmedPolicy)
+model SmsConfirmedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsConfirmed,
+  "sms",
+  SmsConfirmationEventProperties
+>;
+
+@systemEvent(smsUnsubscribedPolicy)
+model SmsUnsubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsUnsubscribed,
+  "sms",
+  SmsOptOutEventProperties
+>;
+
+@systemEvent(emailEngagementTrackingGrantedPolicy)
+model EmailEngagementTrackingGrantedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailEngagementTrackingGranted,
+  "email",
+  TrackingDecisionEventProperties
+>;
+
+@systemEvent(emailEngagementTrackingDeniedPolicy)
+model EmailEngagementTrackingDeniedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailEngagementTrackingDenied,
+  "email",
+  TrackingDecisionEventProperties
+>;
+
+@systemEvent(smsEngagementTrackingGrantedPolicy)
+model SmsEngagementTrackingGrantedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsEngagementTrackingGranted,
+  "sms",
+  TrackingDecisionEventProperties
+>;
+
+@systemEvent(smsEngagementTrackingDeniedPolicy)
+model SmsEngagementTrackingDeniedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsEngagementTrackingDenied,
+  "sms",
+  TrackingDecisionEventProperties
+>;
+
+@systemEvent(telegramEngagementTrackingGrantedPolicy)
+model TelegramEngagementTrackingGrantedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramEngagementTrackingGranted,
+  "telegram",
+  TrackingDecisionEventProperties
+>;
+
+@systemEvent(telegramEngagementTrackingDeniedPolicy)
+model TelegramEngagementTrackingDeniedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramEngagementTrackingDenied,
+  "telegram",
+  TrackingDecisionEventProperties
+>;
+
+@systemEvent(emailResubscribedPolicy)
+model EmailResubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailResubscribed,
+  "email",
+  EmailReturnEventProperties
+>;
+
+@systemEvent(contactConsentSupersededPolicy)
+model ContactConsentSupersededHistoryEvent is SystemEventOf<
+  SystemEventAction.contactConsentSuperseded,
+  ChannelStateChannel | null,
+  null
+>;
+
+@systemEvent(contactOptOutsCarriedPolicy)
+model ContactOptOutsCarriedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactOptOutsCarried,
+  "email" | "sms",
+  null
+>;
+
+model MessageDeliveryEventProperties {
+  integrationId: int64;
+  channel: unknown;
+  sendingDomain: unknown;
+  surface: unknown;
+  errorCode: string;
+  reason: string;
+}
+
+model MessageClickEventProperties {
+  url: string;
+  automationStepId: string;
+  surface: string;
+  integrationId: int64;
+  channel: unknown;
+  machine: unknown;
+  sendingDomain: unknown;
+}
+
+model MessageOutcomeEventProperties {
+  surface: string;
+  channel: unknown;
+  reason: unknown;
+  sendingDomain: unknown;
+  captured: unknown;
+}
+
+model OnsiteFormEventProperties {
+  formId: string;
+  versionId: string;
+}
+
+model ContactCreatedEventProperties {
+  source: string;
+}
+
+model EmailDeliveryEventProperties {
+  sendingDomain: unknown;
+  bounceKind: unknown;
+}
+
+model EmailEngagementEventProperties {
+  url: string;
+  via: string;
+  automationStepId: string;
+  sendingDomain: unknown;
+}
+
+model EmailOptOutEventProperties {
+  scope: string;
+  topicId: int64;
+  via: string;
+}
+
+model EmailConfirmationEventProperties {
+  provenance: string;
+  via: string;
+}
+
+model ContactTagEventProperties {
+  tag: string;
+}
+
+model ContactFieldEventProperties {
+  fieldKind: string;
+  coreField: string;
+  customFieldKey: string;
+  operation: string;
+  newValue: string | float64 | boolean;
+}
+
+model EnrollmentEventProperties {
+  automationId: int64;
+}
+
+model EnrollmentCompletedEventProperties {
+  automationId: int64;
+}
+
+model EnrollmentGoalEventProperties {
+  automationId: int64;
+}
+
+model EnrollmentExitEventProperties {
+  automationId: int64;
+}
+
+model EnrollmentFailedEventProperties {
+  automationId: int64;
+}
+
+model BindingEventProperties {
+  integrationId: int64;
+}
+
+model TelegramUnboundEventProperties {
+  integrationId: int64;
+  via: string;
+}
+
+model InboundEventProperties {
+  integrationId: int64;
+  text: string;
+}
+
+model TelegramOptOutEventProperties {
+  via: string;
+  scope: string;
+  integrationId: int64;
+}
+
+model TelegramReturnEventProperties {
+  source: string;
+  via: string;
+  integrationId: int64;
+  topicId: int64;
+  automationId: int64;
+}
+
+model SmsConfirmationEventProperties {
+  provenance: string;
+  liftedRefusal: boolean;
+}
+
+model SmsOptOutEventProperties {
+  via: string;
+}
+
+model TrackingDecisionEventProperties {
+  provenance: string;
+}
+
+model EmailReturnEventProperties {
+  source: string;
+  via: string;
+  topicId: int64;
+  automationId: int64;
+}
+
+/** System events projected by an available producer. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "action" })
+union SystemHistoryEvent {
+  `onsite_form.shown`: OnsiteFormShownHistoryEvent,
+  `onsite_form.closed`: OnsiteFormClosedHistoryEvent,
+  `onsite_form.clicked`: OnsiteFormClickedHistoryEvent,
+  `onsite_form.submitted`: OnsiteFormSubmittedHistoryEvent,
+  `contact.created`: ContactCreatedHistoryEvent,
+  `contact.erased`: ContactErasedHistoryEvent,
+  `message.clicked`: MessageClickedHistoryEvent,
+  `message.sent`: MessageSentHistoryEvent,
+  `message.skipped`: MessageSkippedHistoryEvent,
+  `message.failed`: MessageFailedHistoryEvent,
+  `message.unconfirmed`: MessageUnconfirmedHistoryEvent,
+  `message.delivered`: MessageDeliveredHistoryEvent,
+  `email.delayed`: EmailDelayedHistoryEvent,
+  `email.dropped`: EmailDroppedHistoryEvent,
+  `email.opened`: EmailOpenedHistoryEvent,
+  `email.unsubscribed`: EmailUnsubscribedHistoryEvent,
+  `email.bounced`: EmailBouncedHistoryEvent,
+  `email.complained`: EmailComplainedHistoryEvent,
+  `email.confirmed`: EmailConfirmedHistoryEvent,
+  `contact.tagged`: ContactTaggedHistoryEvent,
+  `contact.untagged`: ContactUntaggedHistoryEvent,
+  `contact.field_changed`: ContactFieldChangedHistoryEvent,
+  `automation.enrolled`: AutomationEnrolledHistoryEvent,
+  `automation.completed`: AutomationCompletedHistoryEvent,
+  `automation.goal_reached`: AutomationGoalReachedHistoryEvent,
+  `automation.exited`: AutomationExitedHistoryEvent,
+  `automation.failed`: AutomationFailedHistoryEvent,
+  `telegram.bound`: TelegramBoundHistoryEvent,
+  `telegram.unbound`: TelegramUnboundHistoryEvent,
+  `telegram.received`: TelegramReceivedHistoryEvent,
+  `telegram.unsubscribed`: TelegramUnsubscribedHistoryEvent,
+  `telegram.resubscribed`: TelegramResubscribedHistoryEvent,
+  `sms.received`: SmsReceivedHistoryEvent,
+  `message.undelivered`: MessageUndeliveredHistoryEvent,
+  `sms.confirmed`: SmsConfirmedHistoryEvent,
+  `sms.unsubscribed`: SmsUnsubscribedHistoryEvent,
+  `email.engagement_tracking_granted`: EmailEngagementTrackingGrantedHistoryEvent,
+  `email.engagement_tracking_denied`: EmailEngagementTrackingDeniedHistoryEvent,
+  `sms.engagement_tracking_granted`: SmsEngagementTrackingGrantedHistoryEvent,
+  `sms.engagement_tracking_denied`: SmsEngagementTrackingDeniedHistoryEvent,
+  `telegram.engagement_tracking_granted`: TelegramEngagementTrackingGrantedHistoryEvent,
+  `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedHistoryEvent,
+  `email.resubscribed`: EmailResubscribedHistoryEvent,
+  `contact.consent_superseded`: ContactConsentSupersededHistoryEvent,
+  `contact.opt_outs_carried`: ContactOptOutsCarriedHistoryEvent,
+}
+
+@systemEventSelection("rule")
+enum RuleTriggerAction {
+  ...SystemEventAction,
+}
+
+@systemEventSelection("count")
+enum CountSystemEventAction {
+  ...SystemEventAction,
+}
+
+@systemEventSelection("start")
+enum AutomationStartAction {
+  ...SystemEventAction,
+}
+
+@systemEventSelection("exit")
+enum AutomationExitAction {
+  ...SystemEventAction,
+}
+
+@systemEventSelection("goal")
+enum AutomationGoalAction {
+  ...SystemEventAction,
+}
+
+@systemEventSelection("wait")
+enum AutomationWaitAction {
+  ...SystemEventAction,
+}

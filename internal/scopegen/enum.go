@@ -132,7 +132,7 @@ var OperationEffects = Table{
 // the actions their Event rows carry. They are untyped, as an Event's action is a string that may
 // be a customer's own.
 var SystemEventActions = Table{
-	Spec:    siteSpec,
+	Spec:    coreSpec,
 	Out:     "internal/vocabulary/systemevent/actions_gen.go",
 	Package: systemEventPackage,
 	Decls: Enum{
@@ -150,7 +150,7 @@ var SystemEventActions = Table{
 // contract's ReservedActionPrefix enum, which the console reads too. Untyped, like the actions they
 // prefix.
 var ReservedActionPrefixes = Table{
-	Spec:    siteSpec,
+	Spec:    coreSpec,
 	Out:     "internal/vocabulary/systemevent/reserved_gen.go",
 	Package: systemEventPackage,
 	Decls: Enum{
@@ -191,7 +191,7 @@ var WebhookOperationalActions = Table{
 // The whole enum is the vocabulary, migrations_pending included, which the development server's
 // schema guard answers with and no refusal carries.
 var ProblemCodes = Table{
-	Spec:    externalSpec,
+	Spec:    coreSpec,
 	Out:     "internal/kernel/validation/codes_gen.go",
 	Package: "validation",
 	Decls: Enum{
@@ -746,7 +746,7 @@ type statusRule struct {
 // its status is the contract's alone. A code outside the enum, a status that is no error status or
 // a status with two generic codes fails generation.
 var ProblemStatuses = Table{
-	Spec:    externalSpec,
+	Spec:    coreSpec,
 	Out:     "internal/api/problem/response/status_gen.go",
 	Package: "response",
 	Imports: []string{`"github.com/getsphericon/sphericon/internal/kernel/validation"`},

@@ -9,6 +9,9 @@ import (
 )
 
 func main() {
+	if err := scopegen.CheckSystemEventProjections(); err != nil {
+		log.Fatal(err)
+	}
 	for i := range scopegen.Tables {
 		if err := scopegen.Tables[i].Write(); err != nil {
 			log.Fatal(err)

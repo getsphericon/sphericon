@@ -5,12 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"os"
 	"slices"
 	"strings"
 )
 
 var SystemEventCatalogue = Table{
-	Spec: siteSpec, Out: "internal/vocabulary/systemevent/catalogue_gen.go", Package: systemEventPackage,
+	Spec: coreSpec, Out: "internal/vocabulary/systemevent/catalogue_gen.go", Package: systemEventPackage,
 	Imports: []string{`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`},
 	Var:     "catalogue", Type: "map[string]Capability", Rows: systemEventRows,
 }
@@ -52,12 +53,53 @@ type eventChannelUse struct {
 var eventUses = []string{"history", "count", "rule", "start", "exit", "goal", "wait", "webhook"}
 
 func systemEventRows(doc Document) ([]string, error) {
+	rows, err := eventCapabilities(doc.Raw)
+	if err != nil {
+		return nil, err
+	}
+	return slices.Collect(maps.Values(rows)), nil
+}
+
+// CheckSystemEventProjections checks only the decisions that reach the core. A surface
+// may publish fewer actions and define its own payload for each one it publishes.
+func CheckSystemEventProjections() error {
+	core, err := readCapabilities(coreSpec)
+	if err != nil {
+		return err
+	}
+	for _, spec := range []string{siteSpec, externalSpec} {
+		surface, err := readCapabilities(spec)
+		if err != nil {
+			return err
+		}
+		for action, capability := range surface {
+			if core[action] != capability {
+				return fmt.Errorf("%s: %s declares a capability outside the System event catalogue", spec, action)
+			}
+		}
+	}
+	return nil
+}
+
+func readCapabilities(spec string) (map[string]string, error) {
+	input, err := os.ReadFile(spec)
+	if err != nil {
+		return nil, err
+	}
+	capabilities, err := eventCapabilities(input)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", spec, err)
+	}
+	return capabilities, nil
+}
+
+func eventCapabilities(raw []byte) (map[string]string, error) {
 	var input struct {
 		Components struct {
 			Schemas eventSchemas `json:"schemas"`
 		} `json:"components"`
 	}
-	if err := json.Unmarshal(doc.Raw, &input); err != nil {
+	if err := json.Unmarshal(raw, &input); err != nil {
 		return nil, err
 	}
 	schemas := input.Components.Schemas
@@ -67,7 +109,7 @@ func systemEventRows(doc Document) ([]string, error) {
 	if err := validateEventVariants(schemas, actions, variants, union.OneOf); err != nil {
 		return nil, err
 	}
-	var rows, countActions, ruleActions []string
+	var countActions, ruleActions []string
 	selectionEnums := map[string]string{
 		"start": "AutomationStartAction",
 		"exit":  "AutomationExitAction",
@@ -75,18 +117,17 @@ func systemEventRows(doc Document) ([]string, error) {
 		"wait":  "AutomationWaitAction",
 	}
 	selectionActions := make(map[string][]string, len(selectionEnums))
-	seen := make(map[string]bool, len(actions))
+	rows := make(map[string]string, len(actions))
 	for _, action := range actions {
 		variant := schemas.resolve(variants[action])
-		if seen[action] || !slices.Equal(variant.Properties["action"].Enum, []string{action}) || variant.Policy == nil {
+		if rows[action] != "" || !slices.Equal(variant.Properties["action"].Enum, []string{action}) || variant.Policy == nil {
 			return nil, fmt.Errorf("%s: missing or duplicate System event declaration", action)
 		}
-		seen[action] = true
 		row, canCount, canRule, err := schemas.renderEvent(action, &variant)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", action, err)
 		}
-		rows = append(rows, row)
+		rows[action] = row
 		if canCount {
 			countActions = append(countActions, action)
 		}

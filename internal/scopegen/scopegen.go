@@ -199,6 +199,7 @@ func PerOperation(row func(Operation) (string, error)) func(Document) ([]string,
 
 // The OpenAPI documents the tables read.
 const (
+	coreSpec     = "tmp/core.openapi.json"
 	siteSpec     = "openapi/site.openapi.json"
 	externalSpec = "openapi/external.openapi.json"
 	serviceSpec  = "openapi/service.openapi.json"
