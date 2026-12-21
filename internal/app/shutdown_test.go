@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -75,7 +74,7 @@ func TestCloseGivesARunningJobItsAttemptBack(t *testing.T) {
 	pool, err := db.OpenRiverDB(a.Config.DatabaseURL, a.Config.DBPool)
 	require.NoError(t, err)
 	t.Cleanup(func() { cleanup.Close(pool, "pool") })
-	res, err := testhelper.RiverClientOn(t, pool).JobList(t.Context(), river.NewJobListParams().Kinds(jobkind.DeliverWebhook.Kind))
+	res, err := testhelper.RiverClientOn(t, pool).JobList(t.Context(), river.NewJobListParams().Kinds(jobs.DeliverWebhookArgs{}.Kind()))
 	require.NoError(t, err)
 	own, deliveryIDs := deliveriesTo(t, res.Jobs, testhelper.Key(created.Response.ID))
 	require.Equal(t, []string{held}, deliveryIDs, "the endpoint's one job is the delivery it held")

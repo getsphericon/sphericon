@@ -105,31 +105,6 @@ func (r *Registry) IsUnprojected(name string) bool {
 	return !projected
 }
 
-// NamesContact reports whether the events called name are a Contact's (Projected, or a
-// ContactNamer), so Erasure purges their jobs.
-func (r *Registry) NamesContact(name string) bool {
-	newEvent, ok := r.lookup(name)
-	if !ok {
-		return false
-	}
-	return namesContact(newEvent())
-}
-
-func namesContact(ev DomainEvent) bool {
-	_, projected := ev.(Projected)
-	_, names := ev.(ContactNamer)
-	return projected || names
-}
-
-// contactEventNames are the names of the events that name a Contact, sorted: the ones Erasure
-// purges the queued jobs of.
-func (r *Registry) contactEventNames() []string {
-	names := r.Names()
-	names = slices.DeleteFunc(names, func(name string) bool { return !r.NamesContact(name) })
-	slices.Sort(names)
-	return names
-}
-
 // KeptOnErasure reports whether a Contact's Erasure keeps an Event of action as an anonymous row
 // (an ErasurePolicy of ErasureKept) rather than deleting it; a customer's own action, which is no
 // registered name, is never kept.

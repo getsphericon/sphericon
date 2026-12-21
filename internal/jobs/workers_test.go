@@ -212,7 +212,7 @@ func TestDispatchFansOutToMatchingEnabledEndpoints(t *testing.T) {
 	// Endpoint 100 filters to three event types; 101 is disabled.
 	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
 	kinds := e.queued(t)
-	assert.Equal(t, []string{jobkind.DeliverWebhook.Kind}, kinds)
+	assert.Equal(t, []string{jobs.DeliverWebhookArgs{}.Kind()}, kinds)
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
@@ -735,7 +735,7 @@ func TestBroadcastWorkers(t *testing.T) {
 	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastPacedPlainID})))
 	kinds := e.queued(t)
 	require.NotEmpty(t, kinds)
-	assert.Equal(t, []string{jobkind.SendRecipient.Kind}, lo.Uniq(kinds), "the plan queued recipient jobs and nothing else")
+	assert.Equal(t, []string{jobs.SendRecipientArgs{}.Kind()}, lo.Uniq(kinds), "the plan queued recipient jobs and nothing else")
 	recs := e.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastPacedPlainID)).AllX(ctx)
 	recipientIDs := lo.Map(recs, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
 	recipientJobs := queuedArgs[jobs.SendRecipientArgs](t, e.TestEnv, jobs.SendRecipientArgs{}.Kind())

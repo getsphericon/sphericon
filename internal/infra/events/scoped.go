@@ -66,34 +66,3 @@ func (p auditPublisher) PublishAudit(ctx context.Context, workspaceID int64, c e
 		Diff:        c.Diff,
 	})
 }
-
-// PurgingPublisher is the Publisher of a transaction that may also clear the internal
-// queues (see QueuePurger). Only WithinScopedPurgeTx hands one out.
-type PurgingPublisher interface {
-	Publisher
-	QueuePurger
-}
-
-// WithinPurgeTx is WithinTx for the callers besides WithinScopedPurgeTx that run an Erasure in a
-// transaction of their own making: User deletion and the prune of Unverified Users, which erase
-// the User's Internal Contacts (ADR 0231) in the transaction that then deletes the User. A scope
-// built on tx hands the Erasure its purging publisher (PurgingIn).
-func (b *Bus) WithinPurgeTx(ctx context.Context, fn func(tx *ent.Client) error) error {
-	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
-		pub.purging = true
-		return fn(tx)
-	})
-}
-
-// WithinScopedPurgeTx is WithinScopedTx for the one caller that clears the internal
-// queues in the same transaction: Erasure (ADR 0021). Asking for the purging
-// publisher here, not by type assertion on a Publisher, makes it a compile-time
-// dependency.
-func (b *Bus) WithinScopedPurgeTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped, pub PurgingPublisher) error) error {
-	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
-		pub.purging = true
-		// The scope keeps its actor, so deleting the Contact is audited (id only) in the
-		// erasure's own transaction (ADR 0022).
-		return fn(s.InTx(tx, auditPublisher{pub: pub}), pub)
-	})
-}

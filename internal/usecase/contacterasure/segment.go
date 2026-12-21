@@ -250,7 +250,7 @@ func segmentErasureActive(job *ent.SegmentErasure) bool {
 }
 
 func (u *UseCase) processCandidate(ctx context.Context, s *ent.Scoped, args RunSegmentErasureArgs, candidate *ent.SegmentErasureCandidate) error {
-	return u.bus.WithinScopedPurgeTx(ctx, events.Unaudited(s), func(ts *ent.Scoped, pub events.PurgingPublisher) error {
+	return u.bus.WithinScopedTx(ctx, events.Unaudited(s), func(ts *ent.Scoped, _ events.Publisher) error {
 		job, err := u.segments.LockErasure(ctx, ts, args.ErasureID)
 		if ent.IsNotFound(err) {
 			return nil
@@ -270,7 +270,7 @@ func (u *UseCase) processCandidate(ctx context.Context, s *ent.Scoped, args RunS
 			return u.segments.RecordErasureCandidate(ctx, ts, job.ID, false)
 		}
 		by := Requester{Kind: contactevents.RequestedByUser, ID: job.UserID}
-		if err := u.erase(ctx, ts, pub, subject{ContactID: candidate.CandidateID}, by, intakemetrics.OriginManual); err != nil {
+		if err := u.erase(ctx, ts, subject{ContactID: candidate.CandidateID}, by, intakemetrics.OriginManual); err != nil {
 			return err
 		}
 		return u.segments.RecordErasureCandidate(ctx, ts, job.ID, true)

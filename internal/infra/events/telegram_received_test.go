@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -113,7 +112,7 @@ func TestAReceivedEventTriggersAutomationsAndReachesWebhooks(t *testing.T) {
 
 	env.PerformEventJobOf(t, jobs.WebhookEventArgs{}, envelopes[0])
 
-	triggers := lo.Filter(env.JobsOf(t, jobkind.EvaluateTrigger.Kind), func(args map[string]any, _ int) bool {
+	triggers := lo.Filter(env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()), func(args map[string]any, _ int) bool {
 		return args["action"] == systemevent.TelegramReceived
 	})
 	contacts := lo.Map(triggers, func(args map[string]any, _ int) any { return args["contact_id"] })

@@ -406,9 +406,9 @@ func TestHTTPStepRunsOnAQueueOfItsOwn(t *testing.T) {
 	require.True(t, stepped)
 
 	httpJob := stepJob(t, h.TestEnv, runID, 0)
-	httpJobs := h.JobsOf(t, jobkind.HTTPStep.Kind)
+	httpJobs := h.JobsOf(t, automations.RunHTTPStepArgs{}.Kind())
 	require.Equal(t, []map[string]any{httpJob}, httpJobs)
-	listed := h.JobRowsOf(t, jobkind.HTTPStep.Kind)
+	listed := h.JobRowsOf(t, automations.RunHTTPStepArgs{}.Kind())
 	queued := listed[0]
 	assert.Equal(t, jobkind.QueueHTTPCalls, queued.Queue)
 	assert.NotEqual(t, jobs.QueueWebhooks, queued.Queue)

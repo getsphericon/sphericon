@@ -84,7 +84,7 @@ func (b *Bus) Publish(ctx context.Context, ev DomainEvent) error {
 }
 
 // within is WithinTx over the concrete transaction publisher, which also implements
-// QueuePurger (see WithinScopedPurgeTx).
+// WorkspacePurger (see WithinWorkspacePurgeTx).
 func (b *Bus) within(ctx context.Context, fn func(tx *ent.Client, pub *txPublisher) error) (err error) {
 	tx, err := b.client.Tx(ctx)
 	if err != nil {
@@ -124,9 +124,6 @@ type txPublisher struct {
 	failed error
 	// committed runs once the transaction has committed, in order (afterCommit).
 	committed []func()
-	// purging marks the transaction of an Erasure (WithinScopedPurgeTx), the one PurgeJobsIn
-	// purges in.
-	purging bool
 }
 
 // afterCommit is the transaction's commit hook (ent.Tx.OnCommit): once the commit succeeded, it

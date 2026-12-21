@@ -151,7 +151,7 @@ func (uc *UseCase) Delete(ctx context.Context, userID int64) error {
 	if err != nil {
 		return err
 	}
-	return uc.bus.WithinPurgeTx(ctx, func(tx *ent.Client) error {
+	return uc.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		return uc.deleteIn(ctx, tx, u)
 	})
 }

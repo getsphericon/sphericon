@@ -3,6 +3,7 @@ package events_test
 import (
 	"encoding/json"
 	"errors"
+	"reflect"
 	"testing"
 	"time"
 
@@ -213,4 +214,31 @@ func TestAnEventOfTheInstanceNamesNoWorkspaceAndHasNoEventRow(t *testing.T) {
 
 func logIDs(rows []*ent.Event) []int64 {
 	return lo.Map(rows, func(row *ent.Event, _ int) int64 { return row.ID })
+}
+
+// deliveryBody publishes ev through the real bus and works the webhooks job it inserted, so the
+// body is exactly what dispatch hands to a queued delivery.
+func deliveryBody(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) []byte {
+	t.Helper()
+	ctx := t.Context()
+	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
+		return pub.Publish(ctx, ev)
+	}))
+	envelopes := env.QueuedEnvelopes(t, ev.EventName())
+	var matches []events.Envelope
+	for i := range envelopes {
+		queued, err := registry.Decode(envelopes[i])
+		require.NoError(t, err)
+		if reflect.DeepEqual(queued, ev) {
+			matches = append(matches, envelopes[i])
+		}
+	}
+	names := lo.Map(matches, func(e events.Envelope, _ int) string { return e.Name })
+	require.Equal(t, []string{ev.EventName()}, names)
+	envelope := matches[0]
+	env.PerformEventJobOf(t, jobs.WebhookEventArgs{}, envelope)
+	deliveries := lo.Filter(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs, _ int) bool { return d.DeliveryID == envelope.SourceID() })
+	endpoints := lo.Map(deliveries, func(d jobs.DeliverWebhookArgs, _ int) int64 { return d.WorkspaceID })
+	require.Equal(t, []int64{envelope.WorkspaceID}, endpoints)
+	return deliveries[0].Body
 }

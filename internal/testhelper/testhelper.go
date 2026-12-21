@@ -720,15 +720,15 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	workers := func(tb testing.TB) performers {
 		tb.Helper()
 		client := do.MustInvoke[*ent.Client](injector)
+		unscoped := do.MustInvoke[*ent.Unscoped](injector)
 		cfg := workerConfig(injector)
 		p := performers{}
 		add(tb, p, txDB, cfg, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[app.Clock](injector)))
-		add(tb, p, txDB, cfg, jobs.NewSendNotifyNoticeWorker(systemSender))
+		add(tb, p, txDB, cfg, jobs.NewSendNotifyNoticeWorker(unscoped, systemSender))
 		add(tb, p, txDB, cfg, jobs.NewDeliverStaffInvitationWorker(do.MustInvoke[*staffmembers.Module](injector)))
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
 		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
-		unscoped := do.MustInvoke[*ent.Unscoped](injector)
 		add(tb, p, txDB, cfg, jobs.NewProcessStoreOrderWorker(unscoped, do.MustInvoke[*callbackinterpretation.OrderHooks](injector)))
 		add(tb, p, txDB, cfg, jobs.NewSweepStoreOrdersWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewReconcileStoreOrdersWorker(unscoped, do.MustInvoke[*connections.OrderSync](injector)))

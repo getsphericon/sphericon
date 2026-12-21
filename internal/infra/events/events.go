@@ -248,15 +248,6 @@ func SetNonZero[T comparable](props map[string]any, key string, v T) {
 	}
 }
 
-// ContactNamer is an optional DomainEvent capability of an event without an Event row that names a
-// Contact's data: its id or one of its destinations (an SMS or a Telegram observation). A Projected
-// event names its Contact through its projection. Erasure purges the queued jobs of these events
-// alone (PurgeEventJobs): an event that names no Contact (an Invitation, a change of a User's
-// account) keeps its jobs, even when an address in it is a Contact's as well.
-type ContactNamer interface {
-	NamesContact()
-}
-
 // observed is an optional DomainEvent capability of an event without an Event row: when the
 // observation it reports happened, which dates its envelope instead of the publish (a Projected
 // event says it in its Projection).
