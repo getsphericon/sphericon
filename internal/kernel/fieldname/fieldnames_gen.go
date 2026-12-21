@@ -158,6 +158,7 @@ const (
 	EventTypes                                    = "eventTypes"
 	Events                                        = "events"
 	Evidence                                      = "evidence"
+	ExcludeTopic                                  = "excludeTopic"
 	ExitEvents                                    = "exitEvents"
 	ExitIntent                                    = "exitIntent"
 	ExpiresAt                                     = "expiresAt"
