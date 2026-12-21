@@ -242,7 +242,8 @@ func (m *Intake) intakeIn(ctx context.Context, ts *ent.Scoped, src contactsource
 	if err := m.recordTracking(ctx, ts, res, row); err != nil {
 		return Result{}, err
 	}
-	return res, m.people.warnPhoneConsent(ctx, ts, &res)
+	err = m.people.warnPhoneConsent(ctx, ts, &res)
+	return res, err
 }
 
 // dated is in with each consent time after now dropped, so the consent is recorded as given now
@@ -404,8 +405,14 @@ func verdict(ctx context.Context, s *ent.Scoped, row *IntakeInput, mail map[stri
 	return addressWarnings(*email), nil
 }
 
+type SourceEmailConsent struct {
+	Address  string
+	Evidence confirmations.Evidence
+}
+
 // ImportSourceEmailConsentIn records a native form answer only when the address belongs to the Contact of the submission.
-func (m *Module) ImportSourceEmailConsentIn(ctx context.Context, s *ent.Scoped, contactID int64, address string, evidence confirmations.Evidence) error {
+func (m *Module) ImportSourceEmailConsentIn(ctx context.Context, s *ent.Scoped, contactID int64, in SourceEmailConsent) error {
+	address, evidence := in.Address, in.Evidence
 	holder, err := m.ResolveID(ctx, s, AliasKeys{Email: &address})
 	if err != nil || holder != contactID {
 		return err

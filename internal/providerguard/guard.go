@@ -80,17 +80,7 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 		if !inScope || generatedOrTest.MatchString(name) || name == "internal/providerguard/guard.go" {
 			return nil
 		}
-		ext := path.Ext(name)
-		switch ext {
-		case ".go", ".json", ".tsp", ".ts", ".tsx":
-		default:
-			if !deployment && !strings.HasPrefix(name, "config/") {
-				return nil
-			}
-		}
-		if ext == ".json" && !deployment && !strings.HasPrefix(name, "config/") &&
-			!strings.HasPrefix(name, "locales/") && !strings.HasPrefix(name, "internal/kernel/i18n/locales/") &&
-			name != docsRegistry {
+		if !scannedFile(name, deployment) {
 			return nil
 		}
 		data, err := fs.ReadFile(tree, name)
@@ -105,7 +95,7 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 			findings = append(findings, hits...)
 			return err
 		}
-		if ext == ".go" {
+		if path.Ext(name) == ".go" {
 			hits, err := m.scanGo(name, data)
 			if err != nil {
 				return err
@@ -128,14 +118,14 @@ func (m matcher) scanDocs(data []byte, manifests []*v1.ProviderManifest) ([]stri
 	}
 	for _, manifest := range manifests {
 		id := "integration-" + manifest.GetProviderId()
-		if path, ok := links[id]; ok && docslinks.MatchesPath(manifest.GetDocumentationUrl(), path) {
+		if guide, ok := links[id]; ok && docslinks.MatchesPath(manifest.GetDocumentationUrl(), guide) {
 			delete(links, id)
 		}
 	}
 	var hits []string
-	for id, path := range links {
-		if strings.HasPrefix(id, "integration-") || m.valueIsProvider(id, false, false) || m.valueIsProvider(path, false, false) {
-			hits = append(hits, fmt.Sprintf("%s: %q %q", docsRegistry, id, path))
+	for id, guide := range links {
+		if strings.HasPrefix(id, "integration-") || m.valueIsProvider(id, false, false) || m.valueIsProvider(guide, false, false) {
+			hits = append(hits, fmt.Sprintf("%s: %q %q", docsRegistry, id, guide))
 		}
 	}
 	slices.Sort(hits)
@@ -320,4 +310,21 @@ func quotedValues(text string) []string {
 		}
 	}
 	return values
+}
+
+func scannedFile(name string, deployment bool) bool {
+	ext := path.Ext(name)
+	switch ext {
+	case ".go", ".json", ".tsp", ".ts", ".tsx":
+	default:
+		if !deployment && !strings.HasPrefix(name, "config/") {
+			return false
+		}
+	}
+	if ext == ".json" && !deployment && !strings.HasPrefix(name, "config/") &&
+		!strings.HasPrefix(name, "locales/") && !strings.HasPrefix(name, "internal/kernel/i18n/locales/") &&
+		name != docsRegistry {
+		return false
+	}
+	return true
 }

@@ -25,6 +25,7 @@ import (
 
 type reconciliationStore struct {
 	remoteStore
+
 	occurredAt time.Time
 }
 
@@ -80,11 +81,11 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 			clock := testhelper.NewClock(time.Now())
 			upstream := &orderImportFixture{}
 			adapter := reconciliationStore{
-				remoteStore: remoteStore{id: provider, Adapter: shopify.New(&http.Client{
+				id: provider, Adapter: shopify.New(&http.Client{
 					Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 						return upstream.reply(t, req)
 					}),
-				})},
+				}),
 				occurredAt: clock.Now().Add(time.Minute),
 			}
 			env := testhelper.Setup(t, reconciliationExecutor(t, adapter, mode), testhelper.WithClock(clock.Now), testhelper.WithConfig(func(cfg *config.Config) {
@@ -125,7 +126,9 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 				env.EnqueueJob(t, jobs.SweepStoreOrdersArgs{})
 				env.PerformEnqueuedJobs(t, jobs.SweepStoreOrdersArgs{}, jobs.ReconcileStoreOrdersArgs{}, jobs.OrderEventArgs{})
 				revenue := revenueOf(t, owner, workspace, query)
+				// weak assert: each sweep adds exactly two orders on top of unrelated fixture revenue.
 				require.EqualValues(t, want, revenue.Current.Orders-initial.Current.Orders)
+				// weak assert: each sweep adds the value of the two recovered orders.
 				assert.Equal(t, want*900, revenue.Current.Total-initial.Current.Total)
 			}
 		})

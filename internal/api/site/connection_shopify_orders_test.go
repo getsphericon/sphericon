@@ -125,6 +125,7 @@ func authorizeOrderSubscription(t *testing.T, owner *siteapi.Client, workspace s
 }
 
 func exerciseStoreOrderRecovery(t *testing.T) []string {
+	t.Helper()
 	return exerciseStoreOrderRecoveryMode(t, "embedded")
 }
 
@@ -268,17 +269,7 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 
 	assertSettledStoreOrdersEndAfterThirtyDays(t, env, owner, clock, post, historyParams)
 
-	// test writes: an authoritative forwarded feed prevents unrelated direct purchases from enrolling a Contact.
-	_, err = owner.SiteWorkspacesUpdateRevenueSettings(ctx, &siteapi.SiteUpdateRevenueSettingsInput{
-		AuthoritativeOrderFeeds: []siteapi.SiteOrderFeedRuleInput{{
-			System: "shopify", Store: shopifyFixtureShop, Feed: siteapi.OrderFeedForwarded,
-		}},
-	}, siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	assert.Equal(t, http.StatusOK, post("43", shopifyFixtureShop, "12.00", true))
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	got = revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.Equal(t, int64(3700), got.Current.Total)
+	assertAuthoritativeForwardedFeed(t, env, owner, workspace, post)
 
 	// test writes: releasing removes the provider subscription and closes its callback.
 	subscription, err = owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}}, params)
@@ -587,4 +578,20 @@ func assertSettledStoreOrdersEndAfterThirtyDays(t *testing.T, env *testhelper.Te
 func shopifyLastDelivery(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) time.Time {
 	t.Helper()
 	return time.Time(shopifyDataSource(t, owner, workspace).LastActivityAt.Value)
+}
+
+func assertAuthoritativeForwardedFeed(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, workspace siteapi.EntityID, post func(string, string, string, bool) int) {
+	t.Helper()
+	ctx := t.Context()
+	// test writes: an authoritative forwarded feed prevents unrelated direct purchases from enrolling a Contact.
+	_, err := owner.SiteWorkspacesUpdateRevenueSettings(ctx, &siteapi.SiteUpdateRevenueSettingsInput{
+		AuthoritativeOrderFeeds: []siteapi.SiteOrderFeedRuleInput{{
+			System: "shopify", Store: shopifyFixtureShop, Feed: siteapi.OrderFeedForwarded,
+		}},
+	}, siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusOK, post("43", shopifyFixtureShop, "12.00", true))
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	got := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
+	assert.Equal(t, int64(3700), got.Current.Total)
 }

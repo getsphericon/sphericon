@@ -438,6 +438,15 @@ func (c *InputsImpl) ChannelStateIn(source site.ChannelState) eligibility.State 
 	}
 	return eligibilityState
 }
+func (c *InputsImpl) ConfigureReception(source *site.SiteReceptionInput) connections.ConfigureReceptionInput {
+	var connectionsConfigureReceptionInput connections.ConfigureReceptionInput
+	if source != nil {
+		connectionsConfigureReceptionInput.Settings = c.siteapiConnectionSettingsToMapStringString((*source).Settings)
+		connectionsConfigureReceptionInput.ConsentQuestions = c.siteapiConnectionSettingsToMapStringString((*source).ConsentQuestions)
+		// connectionsConfigureReceptionInput.Origin: ignore
+	}
+	return connectionsConfigureReceptionInput
+}
 func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput {
 	var workspacesSetConfirmationEmailInput workspaces.SetConfirmationEmailInput
 	if source != nil {
@@ -506,6 +515,7 @@ func (c *InputsImpl) ConsentEvidence(source *site.ConsentEvidence) confirmations
 		confirmationsEvidence.Wording = (*source).Wording
 		confirmationsEvidence.Source = (*source).Source
 		confirmationsEvidence.Brand = (*source).Brand
+		// confirmationsEvidence.storeSubscription: ignore
 		// confirmationsEvidence.OccurredAt: ignore
 	}
 	return confirmationsEvidence
@@ -863,6 +873,15 @@ func (c *InputsImpl) CustomerImportSettings(source *site.SetCustomerImportInput)
 		// connectionsCustomerImportSettings.Progress: ignore
 	}
 	return connectionsCustomerImportSettings
+}
+func (c *InputsImpl) CustomerPreview(source *site.CustomerImportPageInput) connections.CustomerPreviewInput {
+	var connectionsCustomerPreviewInput connections.CustomerPreviewInput
+	if source != nil {
+		connectionsCustomerPreviewInput.SyncMode = (*source).SyncMode
+		connectionsCustomerPreviewInput.Parameters = c.siteapiImportStreamParametersToMapStringString((*source).Parameters)
+		connectionsCustomerPreviewInput.PageToken = (*source).PageToken.Value
+	}
+	return connectionsCustomerPreviewInput
 }
 func (c *InputsImpl) DateRecurrence(source site.DateRecurrence) localcalendar.Recurrence {
 	var localcalendarRecurrence localcalendar.Recurrence

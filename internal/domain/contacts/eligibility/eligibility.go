@@ -105,8 +105,12 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, in CheckInput) (Decis
 		workspace:   func(b *sql.Builder) { b.Arg(s.WorkspaceID()) },
 		destination: func(b *sql.Builder) { b.Arg(d) },
 	}
-	if channel == channels.Email && mode.Kind() == ModeMarketing {
-		r.dataSource = dataSourceDestination(r)
+	switch channel {
+	case channels.Email:
+		if mode.Kind() == ModeMarketing {
+			r.dataSource = dataSourceDestination(r)
+		}
+	case channels.SMS, channels.Telegram:
 	}
 	if in.ContactID != 0 {
 		r.contact = func(b *sql.Builder) { b.Arg(in.ContactID) }
@@ -519,6 +523,7 @@ func dataSourceDestination(r ref) *sql.Predicate {
 			b.WriteString(table.C(contact.FieldWorkspaceID)).WriteString(" = ")
 			r.workspace(b)
 		}),
+		// raw sql: the destination may be a bound value or a correlated column.
 		sql.P(func(b *sql.Builder) { b.WriteString(table.C(contact.FieldEmail)).WriteString(" = "); r.destination(b) }),
 	)))
 }

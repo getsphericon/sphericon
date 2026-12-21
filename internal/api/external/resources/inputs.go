@@ -146,6 +146,9 @@ type Inputs interface {
 	// goverter:ignore Progress
 	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
 
+	// goverter:map PageToken.Value PageToken
+	CustomerPreview(source *externalapi.CustomerImportPageInput) connections.CustomerPreviewInput
+
 	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput
 
 	// The first sender's Inbound adapter is set after the account exists, with `PUT /integrations/{id}`.
@@ -451,10 +454,14 @@ type Inputs interface {
 	// goverter:enum:transform value
 	ConsentChannel(source externalapi.ConsentChannel) channels.Channel
 
+	// Only the store import can attest to an existing subscription.
+	// goverter:ignore storeSubscription
+	ConfirmationEvidence(source externalapi.CreateConfirmationInput) confirmations.Evidence
 	// The consent a customer collected, with its evidence: a Confirmation's body.
 	// goverter:map . Evidence
 	Confirmation(source *externalapi.CreateConfirmationInput) confirmations.ConfirmInput
 	// The evidence of consent a batch item carries, with when it was given.
+	// goverter:ignore storeSubscription
 	ConsentEvidence(source externalapi.ImportedConsentEvidence) confirmations.Evidence
 	// An Engagement tracking observation: the provenance is the surface's, imported on /api, which
 	// the handler assigns, and so is the state, a grant or a refusal by the operation.

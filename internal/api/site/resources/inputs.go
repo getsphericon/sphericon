@@ -212,6 +212,12 @@ type Inputs interface {
 	// goverter:ignore Progress
 	CustomerImportSettings(source *siteapi.SetCustomerImportInput) connections.CustomerImportSettings
 
+	// goverter:map PageToken.Value PageToken
+	CustomerPreview(source *siteapi.CustomerImportPageInput) connections.CustomerPreviewInput
+
+	// goverter:ignore Origin
+	ConfigureReception(source *siteapi.SiteReceptionInput) connections.ConfigureReceptionInput
+
 	ConnectionCreate(input *siteapi.SiteCreateConnectionInput) connections.CreateInput
 
 	// The first sender's Inbound adapter is set on the account's page, after the account exists.
@@ -353,7 +359,7 @@ type Inputs interface {
 	OptionalConsentWithdrawal(source *siteapi.SiteOptionalConsentWithdrawal) consentrecords.SetOptionalConsentInput
 
 	// The app records SMS consent as given now: it states no time.
-	// goverter:ignore OccurredAt
+	// goverter:ignore OccurredAt storeSubscription
 	ConsentEvidence(source *siteapi.ConsentEvidence) confirmations.Evidence
 	// A member's Engagement tracking observation of one of a Contact's Destinations (ADR 0120): the
 	// state is the operation's, a grant or a refusal, which the handler assigns.

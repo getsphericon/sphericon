@@ -3,7 +3,7 @@ package site
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
@@ -18,7 +18,10 @@ func (h *Handlers) SiteConnectionsGetOrderImport(ctx context.Context, params sit
 }
 
 func (h *Handlers) SiteConnectionsRunOrderImport(ctx context.Context, req *siteapi.RunOrderImportInput, params siteapi.SiteConnectionsRunOrderImportParams) (*siteapi.OrderImportProgress, error) {
-	progress, err := h.StoreOrderSync.RunOrderImport(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), params.StreamID, importstream.Settings{SyncMode: req.SyncMode, Parameters: req.Parameters}, req.Restart.Value)
+	progress, err := h.StoreOrderSync.RunOrderImport(ctx, workspaceScope(ctx), connections.ImportRun{
+		Target:  connections.ImportTarget{ConnectionID: resources.EntityKey(params.ConnectionID), StreamID: params.StreamID},
+		Restart: req.Restart.Or(false),
+	}, connections.ImportOptions{SyncMode: req.SyncMode, Parameters: req.Parameters})
 	if err != nil {
 		return nil, err
 	}

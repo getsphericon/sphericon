@@ -117,7 +117,7 @@
   can_change_authorization: false
   can_set_pause: true
   can_delete: true
-  provider_id: fixture-support-desk
+  provider_id: fixture-reception-rewrap
   settings_version: 1
   authorization_encrypted: ''
   reception_key: globex-support-desk-reception

@@ -103,7 +103,7 @@ func confirmable(channel channels.Channel, raw string) (string, error) {
 // evidence, given when occurred says, inside the bus transaction s is bound to. The Confirmation
 // names the Contact whose address or phone the destination is, when there is one.
 func (m *Module) confirmIn(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, ev Evidence) error {
-	ev, err := ev.checked()
+	ev, err := ev.checked(channel)
 	if err != nil {
 		return err
 	}
@@ -304,8 +304,21 @@ func (m *Module) ContactPhone(ctx context.Context, s *ent.Scoped, contactID int6
 	return *c.Phone, nil
 }
 
-// checked is the evidence trimmed, refused when a part is empty.
-func (ev Evidence) checked() (Evidence, error) {
+// checked validates the evidence required for the way consent was collected.
+func (ev Evidence) checked(channel channels.Channel) (Evidence, error) {
+	if ev.storeSubscription {
+		switch channel {
+		case channels.Email:
+		case channels.SMS, channels.Telegram:
+			return Evidence{}, ErrWordingEmpty
+		}
+		out := StoreEmailSubscription(strings.TrimSpace(ev.Source))
+		out.OccurredAt = ev.OccurredAt
+		if out.Source == "" {
+			return Evidence{}, ErrSourceEmpty
+		}
+		return out, validation.Length(fieldname.Source, out.Source, confirmationbounds.ConsentSourceMinLength, confirmationbounds.ConsentSourceMaxLength)
+	}
 	out := Evidence{
 		Wording:    strings.TrimSpace(ev.Wording),
 		Source:     strings.TrimSpace(ev.Source),

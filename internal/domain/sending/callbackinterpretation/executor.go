@@ -30,7 +30,7 @@ func (m *Receiver) receiveDeliveryCallback(ctx context.Context, row *ent.Integra
 	}
 	var answer Answer
 	if result.Answer != nil {
-		answer = Answer(*result.Answer)
+		answer = *result.Answer
 	}
 	return answer, m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Result: result}, receivedAt, 0)
 }

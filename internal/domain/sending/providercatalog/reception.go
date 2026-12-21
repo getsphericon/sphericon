@@ -3,6 +3,7 @@ package providercatalog
 import (
 	"context"
 	"errors"
+	"slices"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
@@ -18,7 +19,8 @@ func (m *Module) DirectReception(ctx context.Context, provider providers.ID) (*v
 	if err != nil {
 		return nil, err
 	}
-	for _, entry := range entries {
+	for i := range entries {
+		entry := &entries[i]
 		if entry.ProviderID != provider {
 			continue
 		}
@@ -76,7 +78,8 @@ func (m *Module) SubscriptionTopics(ctx context.Context, provider providers.ID) 
 	if err != nil {
 		return nil, err
 	}
-	for _, entry := range entries {
+	for i := range entries {
+		entry := &entries[i]
 		if entry.ProviderID == provider {
 			return entry.DataSource.GetSubscriptionTopics(), nil
 		}
@@ -108,4 +111,53 @@ func ConsentQuestion(reception *v1.EventReception, formID, questionID string) (*
 		break
 	}
 	return nil, nil
+}
+
+func (s Setup) RequireDataSource() error {
+	if s.DataSource == nil {
+		return ErrSetupUnsupported
+	}
+	return nil
+}
+
+func (s Setup) RequireDataSourceAccount() error {
+	if s.Account == nil {
+		return ErrSetupUnsupported
+	}
+	return s.RequireDataSource()
+}
+
+func (s Setup) RequireAccountCheck() error {
+	if s.AccountFree {
+		return ErrSetupUnsupported
+	}
+	return nil
+}
+
+func ImportStream(source *v1.DataSourceDefinition, id string) (*v1.ImportStream, error) {
+	for _, stream := range source.GetImportStreams() {
+		if stream.GetId() == id {
+			return stream, nil
+		}
+	}
+	return nil, ErrSetupUnsupported
+}
+
+func RequireTopic(source *v1.DataSourceDefinition, id string) error {
+	for _, topic := range source.GetSubscriptionTopics() {
+		if topic.GetId() == id {
+			return nil
+		}
+	}
+	return ErrSetupUnsupported
+}
+
+func ValidateImportStream(stream *v1.ImportStream, reader v1.ImportReader, mode string, params map[string]string) error {
+	if stream.GetReader() != reader {
+		return ErrSetupUnsupported
+	}
+	if !slices.Contains(stream.GetSyncModes(), mode) {
+		return validation.RefuseField(fieldname.SyncMode, "import stream sync mode unsupported", i18n.ErrorsProviderSettingsInvalid)
+	}
+	return ValidateOperationParameters(stream.GetParametersSchemaJson(), params)
 }

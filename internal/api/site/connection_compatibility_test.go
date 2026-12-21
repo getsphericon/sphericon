@@ -124,6 +124,19 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	assertAccount(2, "senderAlias")
 }
 
+func TestProviderExecutorActivatesASavedAccountFreeSource(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	// test writes: exercise activation with the migration writer used for stored Connections.
+	check := connections.NewCompatibility(env.Unscoped, env.Cipher, integrations.SenderSettingsWriter())
+	manifest := integrationstest.SupportDesk{}.Manifest()
+	manifest.ProviderId = "fixture-reception-rewrap"
+	registry := providerexec.NewRegistry()
+	assert.Empty(t, check(t.Context(), registry, nil, manifest))
+
+	manifest.AccountSchemaJson = `{"type":"object","additionalProperties":false,"properties":{"key":{"type":"string","writeOnly":true}},"required":["key"]}`
+	assert.Equal(t, providerexecutor.AuthorizationRequired, check(t.Context(), registry, nil, manifest))
+}
+
 // A Built-in provider has no account, so a manifest that sends email with no account schema holds
 // nothing back: the Test inbox activates.
 func TestProviderExecutorActivatesABuiltInProviderWithNoAccountSchema(t *testing.T) {

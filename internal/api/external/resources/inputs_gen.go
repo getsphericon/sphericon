@@ -259,9 +259,18 @@ func (c *InputsImpl) Confirmation(source *external.CreateConfirmationInput) conf
 	if source != nil {
 		confirmationsConfirmInput.Channel = c.ConsentChannel((*source).Channel)
 		confirmationsConfirmInput.Destination = (*source).Destination
-		confirmationsConfirmInput.Evidence = c.externalapiCreateConfirmationInputToConfirmationsEvidence((*source))
+		confirmationsConfirmInput.Evidence = c.ConfirmationEvidence((*source))
 	}
 	return confirmationsConfirmInput
+}
+func (c *InputsImpl) ConfirmationEvidence(source external.CreateConfirmationInput) confirmations.Evidence {
+	var confirmationsEvidence confirmations.Evidence
+	confirmationsEvidence.Wording = source.Wording
+	confirmationsEvidence.Source = source.Source
+	confirmationsEvidence.Brand = source.Brand
+	// confirmationsEvidence.storeSubscription: ignore
+	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
+	return confirmationsEvidence
 }
 func (c *InputsImpl) ConnectionCreate(source *external.CreateConnectionInput) connections.CreateInput {
 	var connectionsCreateInput connections.CreateInput
@@ -312,6 +321,7 @@ func (c *InputsImpl) ConsentEvidence(source external.ImportedConsentEvidence) co
 	confirmationsEvidence.Wording = source.Wording
 	confirmationsEvidence.Source = source.Source
 	confirmationsEvidence.Brand = source.Brand
+	// confirmationsEvidence.storeSubscription: ignore
 	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
 	return confirmationsEvidence
 }
@@ -472,6 +482,15 @@ func (c *InputsImpl) CustomerImportSettings(source *external.SetCustomerImportIn
 		// connectionsCustomerImportSettings.Progress: ignore
 	}
 	return connectionsCustomerImportSettings
+}
+func (c *InputsImpl) CustomerPreview(source *external.CustomerImportPageInput) connections.CustomerPreviewInput {
+	var connectionsCustomerPreviewInput connections.CustomerPreviewInput
+	if source != nil {
+		connectionsCustomerPreviewInput.SyncMode = (*source).SyncMode
+		connectionsCustomerPreviewInput.Parameters = c.externalapiImportStreamParametersToMapStringString((*source).Parameters)
+		connectionsCustomerPreviewInput.PageToken = (*source).PageToken.Value
+	}
+	return connectionsCustomerPreviewInput
 }
 func (c *InputsImpl) DateRecurrence(source external.DateRecurrence) localcalendar.Recurrence {
 	var localcalendarRecurrence localcalendar.Recurrence
@@ -1411,14 +1430,6 @@ func (c *InputsImpl) externalapiConnectionSettingsToMapStringString(source exter
 		}
 	}
 	return mapStringString
-}
-func (c *InputsImpl) externalapiCreateConfirmationInputToConfirmationsEvidence(source external.CreateConfirmationInput) confirmations.Evidence {
-	var confirmationsEvidence confirmations.Evidence
-	confirmationsEvidence.Wording = source.Wording
-	confirmationsEvidence.Source = source.Source
-	confirmationsEvidence.Brand = source.Brand
-	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
-	return confirmationsEvidence
 }
 func (c *InputsImpl) externalapiFontFamilyToString(source external.FontFamily) string {
 	return string(source)
