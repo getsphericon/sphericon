@@ -98,12 +98,13 @@ type candidateSettings struct {
 }
 
 func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, check candidateSettings, row *ent.Connection) providerexecutor.Status {
-	for id, stream := range row.ImportStreams {
-		if stream.Settings.Mode == customerimportmode.Disabled {
+	for id := range row.ImportStreams {
+		settings := row.ImportStreams[id].Settings
+		if settings.Mode == customerimportmode.Disabled {
 			continue
 		}
 		if !slices.ContainsFunc(check.manifest.GetDataSource().GetImportStreams(), func(declaration *v1.ImportStream) bool {
-			return declaration.GetId() == id && slices.Contains(declaration.GetSyncModes(), stream.Settings.SyncMode)
+			return declaration.GetId() == id && slices.Contains(declaration.GetSyncModes(), settings.SyncMode)
 		}) {
 			return providerexecutor.SettingsIncompatible
 		}
@@ -111,11 +112,14 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	if !topicSubscriptionsCompatible(c.cipher, row, check.manifest) {
 		return providerexecutor.SettingsIncompatible
 	}
-	if check.kind == providercatalog.SetupOAuth {
+	if check.setup.AccountFree && row.AuthorizationEncrypted != "" {
+		return providerexecutor.SettingsIncompatible
+	}
+	if check.kind == providercatalog.SetupOAuth || check.setup.AccountFree {
 		if narrow.Uint32(int64(row.SettingsVersion)) != check.setup.Version || len(row.Edges.Integrations) != 0 {
 			return providerexecutor.SettingsIncompatible
 		}
-		// Revoked Connections remain inspectable. OAuth execution separately requires an access token.
+		// Neither setup uses account settings. OAuth execution separately requires an access token.
 		return ""
 	}
 	if !providercatalog.UsesAccountSettings(check.kind) {

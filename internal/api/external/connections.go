@@ -3,8 +3,6 @@ package external
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
-
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -118,7 +116,8 @@ func (h *Handlers) ConnectionsDeleteAuthorization(ctx context.Context, params ex
 }
 
 func (h *Handlers) ConnectionsCreateCustomerImportPreview(ctx context.Context, req *externalapi.CustomerImportPageInput, params externalapi.ConnectionsCreateCustomerImportPreviewParams) (*externalapi.CustomerImportPreview, error) {
-	preview, err := h.CustomerImport.Preview(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), params.StreamID, req.SyncMode, req.Parameters, req.PageToken.Or(""))
+	target := connections.ImportTarget{ConnectionID: resources.EntityKey(params.ConnectionID), StreamID: params.StreamID}
+	preview, err := h.CustomerImport.Preview(ctx, auth.TokenScoped(ctx), target, inputs.CustomerPreview(req))
 	if err != nil {
 		return nil, err
 	}
@@ -134,7 +133,8 @@ func (h *Handlers) ConnectionsGetCustomerImport(ctx context.Context, params exte
 }
 
 func (h *Handlers) ConnectionsUpdateCustomerImport(ctx context.Context, req *externalapi.SetCustomerImportInput, params externalapi.ConnectionsUpdateCustomerImportParams) (*externalapi.CustomerImportSettings, error) {
-	settings, err := h.CustomerImport.Save(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), params.StreamID, inputs.CustomerImportSettings(req))
+	target := connections.ImportTarget{ConnectionID: resources.EntityKey(params.ConnectionID), StreamID: params.StreamID}
+	settings, err := h.Connections.SaveCustomerImportSettings(ctx, auth.TokenScoped(ctx), target, inputs.CustomerImportSettings(req))
 	if err != nil {
 		return nil, err
 	}
@@ -142,7 +142,10 @@ func (h *Handlers) ConnectionsUpdateCustomerImport(ctx context.Context, req *ext
 }
 
 func (h *Handlers) ConnectionsRunCustomerImport(ctx context.Context, req *externalapi.RunCustomerImportInput, params externalapi.ConnectionsRunCustomerImportParams) (*externalapi.CustomerImportPage, error) {
-	page, err := h.CustomerImport.Run(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), params.StreamID, req.Restart.Or(false))
+	page, err := h.CustomerImport.Run(ctx, auth.TokenScoped(ctx), connections.ImportRun{
+		Target:  connections.ImportTarget{ConnectionID: resources.EntityKey(params.ConnectionID), StreamID: params.StreamID},
+		Restart: req.Restart.Or(false),
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -158,8 +161,8 @@ func (h *Handlers) ConnectionsListTopicSubscriptions(ctx context.Context, params
 }
 
 func (h *Handlers) ConnectionsUpdateTopicSubscription(ctx context.Context, change *externalapi.TopicSubscriptionChange, params externalapi.ConnectionsUpdateTopicSubscriptionParams) (*externalapi.TopicSubscription, error) {
-	item, err := h.Connections.SetTopicSubscription(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), params.TopicID,
-		connections.TopicSubscriptionChange{Active: change.Active, Parameters: change.Parameters, Origin: h.AppURL})
+	item, err := h.Connections.SetTopicSubscription(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID),
+		connections.TopicSubscriptionChange{TopicID: params.TopicID, Active: change.Active, Parameters: change.Parameters, Origin: h.AppURL})
 	if err != nil {
 		return nil, err
 	}
@@ -175,7 +178,10 @@ func (h *Handlers) ConnectionsGetOrderImport(ctx context.Context, params externa
 }
 
 func (h *Handlers) ConnectionsRunOrderImport(ctx context.Context, req *externalapi.RunOrderImportInput, params externalapi.ConnectionsRunOrderImportParams) (*externalapi.OrderImportProgress, error) {
-	progress, err := h.StoreOrderSync.RunOrderImport(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), params.StreamID, importstream.Settings{SyncMode: req.SyncMode, Parameters: req.Parameters}, req.Restart.Value)
+	progress, err := h.StoreOrderSync.RunOrderImport(ctx, auth.TokenScoped(ctx), connections.ImportRun{
+		Target:  connections.ImportTarget{ConnectionID: resources.EntityKey(params.ConnectionID), StreamID: params.StreamID},
+		Restart: req.Restart.Or(false),
+	}, connections.ImportOptions{SyncMode: req.SyncMode, Parameters: req.Parameters})
 	if err != nil {
 		return nil, err
 	}

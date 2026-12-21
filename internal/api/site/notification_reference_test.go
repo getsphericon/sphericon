@@ -23,11 +23,13 @@ import (
 func TestNotificationReferenceJourney(t *testing.T) {
 	for mode, executor := range map[string]func(*testing.T, providerexec.Provider) testhelper.Option{
 		"embedded": func(t *testing.T, desk providerexec.Provider) testhelper.Option {
+			t.Helper()
 			registry := providerexec.NewRegistry()
 			require.NoError(t, registry.Register(desk))
 			return testhelper.WithProviderExecutor(registry)
 		},
 		"remote": func(t *testing.T, desk providerexec.Provider) testhelper.Option {
+			t.Helper()
 			return configuredProviderExecution(t, desk)
 		},
 	} {
@@ -38,8 +40,8 @@ func TestNotificationReferenceJourney(t *testing.T) {
 			readAt := occurred.Add(31 * 24 * time.Hour)
 			clock := testhelper.NewClock(time.Now())
 			desk := integrationstest.ReferenceSupportDesk{
-				HistorySupportDesk: integrationstest.HistorySupportDesk{PersonEmail: fixtures.ContactExportSubjectEmail},
-				OccurredAt:         occurred, ReadAt: readAt, ReadUnavailable: unavailable.Load,
+				PersonEmail: fixtures.ContactExportSubjectEmail,
+				OccurredAt:  occurred, ReadAt: readAt, ReadUnavailable: unavailable.Load,
 			}
 			env := testhelper.Setup(t, executor(t, desk), testhelper.WithClock(clock.Now))
 			notificationReferenceJourney(t, env, clock, &unavailable, occurred, readAt)
@@ -58,6 +60,7 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	const secret = "desk-fixture-secret"
+	// test writes: verify that the configured endpoint accepts signed references.
 	reception, err := owner.SiteConnectionsPutReception(ctx, &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": secret}, ConsentQuestions: siteapi.ConnectionSettings{}},
 		siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
 	require.NoError(t, err)
@@ -96,8 +99,8 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	require.Equal(t, siteapi.StoreOrderEventOutcomeFailed, failed.Outcome)
 	unavailable.Store(false)
 	clock.Set(readAt)
-	// test writes: recover the kept delivery after the original live window has passed.
 	retry := siteapi.SiteConnectionsRetryStoreOrderEventParams{WorkspaceID: acme(), OrderEventID: failed.ID}
+	// test writes: recover the kept delivery after the original live window has passed.
 	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
 	exhaustStoreOrderProcessing(t, env)
 	partial := history().Items[0]
@@ -124,9 +127,11 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	})
 	require.NoError(t, err)
 	var facts []string
-	for _, event := range readSiteExport(t, exported).Events {
+	historyEvents := readSiteExport(t, exported).Events
+	for i := range historyEvents {
+		event := &historyEvents[i]
 		if event.Action == "Ticket Closed" {
-			facts = append(facts, time.Time(event.OccurredAt).Format(time.RFC3339)+" "+strconv.FormatBool(event.GetBackfill())+" "+string(event.Properties.Value["state"]))
+			facts = append(facts, time.Time(event.OccurredAt).UTC().Format(time.RFC3339)+" "+strconv.FormatBool(event.GetBackfill())+" "+string(event.Properties.Value["state"]))
 		}
 	}
 	assert.Equal(t, []string{occurred.Format(time.RFC3339) + ` false "reopened"`}, facts)
@@ -137,6 +142,7 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	deliver("missing")
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
 	require.Equal(t, siteapi.StoreOrderEventOutcomePending, history().Items[0].Outcome)
+	// test writes: resuming must release the pending notification.
 	_, err = owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: acme(), ConnectionID: row.ID})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})

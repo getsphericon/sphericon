@@ -23,6 +23,7 @@ import (
 
 type interruptedCustomerFeed struct {
 	integrationstest.CustomerFeed
+
 	interrupted atomic.Bool
 }
 
@@ -99,10 +100,10 @@ func TestSiteCustomerStreamResumes(t *testing.T) {
 			assert.Equal(t, before.Total, after.Total)
 			sourceCount := func(point siteapi.SiteNewPeoplePoint) int64 { return int64(point.DataSource) }
 			assert.Equal(t, lo.SumBy(before.Timeseries, sourceCount)+page.Created, lo.SumBy(after.Timeseries, sourceCount))
-			for email, provenance := range map[string]siteapi.ConfirmationProvenance{
-				"reader-one@example.com": siteapi.ConfirmationProvenanceImported,
-				"reader-two@example.com": "",
-			} {
+			const subscribed = "reader-one@example.com"
+			const withoutConsent = "reader-two@example.com"
+			proofs := make(map[string]siteapi.NilDestinationConfirmation)
+			for _, email := range []string{subscribed, withoutConsent} {
 				contacts, err := owner.SiteContactsList(ctx, siteapi.SiteContactsListParams{
 					WorkspaceID: workspace, Search: siteapi.NewOptString(email),
 				})
@@ -127,9 +128,17 @@ func TestSiteCustomerStreamResumes(t *testing.T) {
 					return channel.Destination.Value == email
 				})
 				require.True(t, found)
-				assert.Equal(t, provenance != "", emailConsent.Confirmation.Set)
-				assert.Equal(t, provenance, emailConsent.Confirmation.Value.Provenance)
+
+				proofs[email] = emailConsent.Confirmation
 			}
+			assert.True(t, proofs[withoutConsent].Null)
+			require.False(t, proofs[subscribed].Null)
+			proof := proofs[subscribed].Value
+			assert.Equal(t, siteapi.ConfirmationProvenanceImported, proof.Provenance)
+			assert.Equal(t, siteapi.NewNilString(account.ProviderID), proof.Source)
+			assert.Equal(t, time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC), time.Time(proof.ConfirmedAt).UTC())
+			assert.True(t, proof.Wording.Null)
+			assert.True(t, proof.Brand.Null)
 		})
 	}
 }

@@ -17,8 +17,8 @@ func (h *Handlers) SiteConnectionsListTopicSubscriptions(ctx context.Context, pa
 }
 
 func (h *Handlers) SiteConnectionsPutTopicSubscription(ctx context.Context, change *siteapi.SiteTopicSubscriptionChange, params siteapi.SiteConnectionsPutTopicSubscriptionParams) (*siteapi.SiteTopicSubscription, error) {
-	item, err := h.Connections.SetTopicSubscription(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), params.TopicID,
-		connections.TopicSubscriptionChange{Active: change.Active, Parameters: change.Parameters, Origin: h.AppURL})
+	item, err := h.Connections.SetTopicSubscription(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID),
+		connections.TopicSubscriptionChange{TopicID: params.TopicID, Active: change.Active, Parameters: change.Parameters, Origin: h.AppURL})
 	if err != nil {
 		return nil, err
 	}

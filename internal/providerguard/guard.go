@@ -3,6 +3,7 @@ package providerguard
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"go/ast"
 	"go/parser"
@@ -17,8 +18,11 @@ import (
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
+	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
+
+const docsRegistry = "internal/kernel/docslinks/links.json"
 
 var sourceRoots = []string{"cmd", "config", "deploy", "ee", "ent/schema", "internal", "locales", "src", "typespec"}
 var deploymentFiles = []string{"Dockerfile", "Dockerfile.release", "compose.yaml", "compose.env.example"}
@@ -76,17 +80,7 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 		if !inScope || generatedOrTest.MatchString(name) || name == "internal/providerguard/guard.go" {
 			return nil
 		}
-		ext := path.Ext(name)
-		switch ext {
-		case ".go", ".json", ".tsp", ".ts", ".tsx":
-		default:
-			if !deployment && !strings.HasPrefix(name, "config/") {
-				return nil
-			}
-		}
-		if ext == ".json" && !deployment && !strings.HasPrefix(name, "config/") &&
-			!strings.HasPrefix(name, "locales/") && !strings.HasPrefix(name, "internal/kernel/i18n/locales/") &&
-			name != "internal/kernel/docslinks/links.json" {
+		if !scannedFile(name, deployment) {
 			return nil
 		}
 		data, err := fs.ReadFile(tree, name)
@@ -96,7 +90,12 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 		if bytes.HasPrefix(data, []byte("// Code generated")) || bytes.HasPrefix(data, []byte("// @ts-nocheck")) {
 			return nil
 		}
-		if ext == ".go" {
+		if name == docsRegistry {
+			hits, err := m.scanDocs(data, manifests)
+			findings = append(findings, hits...)
+			return err
+		}
+		if path.Ext(name) == ".go" {
 			hits, err := m.scanGo(name, data)
 			if err != nil {
 				return err
@@ -108,6 +107,29 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 		return nil
 	})
 	return findings, err
+}
+
+// ADR 0259 requires a registry entry for every guide the app shows. Only the
+// matching manifest can supply the Provider-specific link (ADR 0335).
+func (m matcher) scanDocs(data []byte, manifests []*v1.ProviderManifest) ([]string, error) {
+	var links map[string]string
+	if err := json.Unmarshal(data, &links); err != nil {
+		return nil, err
+	}
+	for _, manifest := range manifests {
+		id := "integration-" + manifest.GetProviderId()
+		if guide, ok := links[id]; ok && docslinks.MatchesPath(manifest.GetDocumentationUrl(), guide) {
+			delete(links, id)
+		}
+	}
+	var hits []string
+	for id, guide := range links {
+		if strings.HasPrefix(id, "integration-") || m.valueIsProvider(id, false, false) || m.valueIsProvider(guide, false, false) {
+			hits = append(hits, fmt.Sprintf("%s: %q %q", docsRegistry, id, guide))
+		}
+	}
+	slices.Sort(hits)
+	return hits, nil
 }
 
 func skipDirectory(base string) bool {
@@ -288,4 +310,21 @@ func quotedValues(text string) []string {
 		}
 	}
 	return values
+}
+
+func scannedFile(name string, deployment bool) bool {
+	ext := path.Ext(name)
+	switch ext {
+	case ".go", ".json", ".tsp", ".ts", ".tsx":
+	default:
+		if !deployment && !strings.HasPrefix(name, "config/") {
+			return false
+		}
+	}
+	if ext == ".json" && !deployment && !strings.HasPrefix(name, "config/") &&
+		!strings.HasPrefix(name, "locales/") && !strings.HasPrefix(name, "internal/kernel/i18n/locales/") &&
+		name != docsRegistry {
+		return false
+	}
+	return true
 }

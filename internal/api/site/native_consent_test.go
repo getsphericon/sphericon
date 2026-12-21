@@ -60,7 +60,7 @@ func nativeConsentJourney(t *testing.T, env *testhelper.TestEnv) {
 	reception := configure("required")
 	deliver := func(input *v1.VerifyCallbackRequest) {
 		t.Helper()
-		req := httptest.NewRequestWithContext(ctx, input.GetMethod(), reception.Address.Value, bytes.NewReader(input.GetBody()))
+		req := httptest.NewRequestWithContext(t.Context(), input.GetMethod(), reception.Address.Value, bytes.NewReader(input.GetBody()))
 		for _, header := range input.GetHeaders() {
 			for _, value := range header.GetValues() {
 				req.Header.Add(header.GetName(), string(value))
@@ -73,6 +73,7 @@ func nativeConsentJourney(t *testing.T, env *testhelper.TestEnv) {
 	}
 	preview := func() int32 {
 		t.Helper()
+		// test writes: measure broadcast eligibility after each form submission.
 		match, err := owner.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 				`{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"new-lead@example.com"}}]}`)),

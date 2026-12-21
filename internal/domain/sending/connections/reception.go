@@ -48,7 +48,14 @@ func (m *Module) Reception(ctx context.Context, s *ent.Scoped, id int64, appOrig
 	return receptionAddress(id, row.ReceptionKey, appOrigin, settings.ConsentQuestions), err
 }
 
-func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64, settings, consentQuestions map[string]string, appOrigin origin.Origin) (Reception, error) {
+type ConfigureReceptionInput struct {
+	Settings         map[string]string
+	ConsentQuestions map[string]string
+	Origin           origin.Origin
+}
+
+func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64, in ConfigureReceptionInput) (Reception, error) {
+	settings, consentQuestions := in.Settings, in.ConsentQuestions
 	row, err := readConnection(ctx, s, id, []string{connection.FieldProviderID})
 	if err != nil {
 		return Reception{}, err
@@ -89,34 +96,44 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 		}
 		return recordConnectionActivity(ctx, ts, pub, id, events.ActionConnectionConfigure, nil)
 	})
-	return receptionAddress(id, key, appOrigin, consentQuestions), err
+	return receptionAddress(id, key, in.Origin, consentQuestions), err
+}
+
+type Verification struct {
+	Settings map[string]string
+	Headers  []string
 }
 
 // ReceptionVerification opens only the material that the callback signature needs.
-func (m *Module) ReceptionVerification(ctx context.Context, row *ent.Connection) (map[string]string, []string, error) {
+func (m *Module) ReceptionVerification(ctx context.Context, row *ent.Connection) (Verification, error) {
 	definition, err := m.catalog.DirectReception(ctx, row.ProviderID)
 	if err != nil {
-		return nil, nil, err
+		return Verification{}, err
 	}
 	settings, err := m.savedReception(row)
 	if err != nil {
-		return nil, nil, err
+		return Verification{}, err
 	}
-	return settings.Verification, definition.GetRequestHeaders(), nil
+	return Verification{Settings: settings.Verification, Headers: definition.GetRequestHeaders()}, nil
+}
+
+type ConsentSelection struct {
+	Form   *v1.ConsentForm
+	Answer *v1.ConsentAnswer
 }
 
 // SelectedConsentAnswer recognizes the optional question this Workspace picked for the native form.
-func (m *Module) SelectedConsentAnswer(ctx context.Context, row *ent.Connection, submission *v1.ConsentSubmission) (*v1.ConsentForm, *v1.ConsentAnswer, error) {
+func (m *Module) SelectedConsentAnswer(ctx context.Context, row *ent.Connection, submission *v1.ConsentSubmission) (ConsentSelection, error) {
 	if len(submission.GetAnswers()) == 0 {
-		return nil, nil, nil
+		return ConsentSelection{}, nil
 	}
 	settings, err := m.savedReception(row)
 	if err != nil {
-		return nil, nil, err
+		return ConsentSelection{}, err
 	}
 	questionID := settings.ConsentQuestions[submission.GetFormId()]
 	if questionID == "" {
-		return nil, nil, nil
+		return ConsentSelection{}, nil
 	}
 	var selected *v1.ConsentAnswer
 	for _, answer := range submission.GetAnswers() {
@@ -124,22 +141,22 @@ func (m *Module) SelectedConsentAnswer(ctx context.Context, row *ent.Connection,
 			continue
 		}
 		if selected != nil {
-			return nil, nil, nil
+			return ConsentSelection{}, nil
 		}
 		selected = answer
 	}
 	if !selected.GetTicked() || selected.GetRequired() {
-		return nil, nil, nil
+		return ConsentSelection{}, nil
 	}
 	reception, err := m.catalog.DirectReception(ctx, row.ProviderID)
 	if err != nil {
-		return nil, nil, err
+		return ConsentSelection{}, err
 	}
 	form, question := providercatalog.ConsentQuestion(reception, submission.GetFormId(), questionID)
 	if question == nil || question.GetRequired() {
-		return nil, nil, nil
+		return ConsentSelection{}, nil
 	}
-	return form, selected, nil
+	return ConsentSelection{Form: form, Answer: selected}, nil
 }
 
 func receptionAddress(id int64, key string, base origin.Origin, consentQuestions map[string]string) Reception {

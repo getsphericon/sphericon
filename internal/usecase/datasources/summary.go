@@ -20,8 +20,8 @@ type UseCase struct {
 	connections *connections.Module
 }
 
-func New(catalog *providercatalog.Module, inputs *eventsources.Module, connections *connections.Module) *UseCase {
-	return &UseCase{catalog: catalog, inputs: inputs, connections: connections}
+func New(catalog *providercatalog.Module, inputs *eventsources.Module, accounts *connections.Module) *UseCase {
+	return &UseCase{catalog: catalog, inputs: inputs, connections: accounts}
 }
 
 type Summary struct {

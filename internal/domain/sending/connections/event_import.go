@@ -7,7 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
@@ -32,16 +32,17 @@ func (m *Module) EventImportSettings(ctx context.Context, s *ent.Scoped, id int6
 	return eventImportSettings(streamState(row, streamID)), nil
 }
 
-func (m *Module) SaveEventImportSettings(ctx context.Context, s *ent.Scoped, id int64, streamID, mode string, params map[string]string) (EventImportSettings, error) {
-	binding, err := m.RequireImportStream(ctx, s, id, streamID, fieldname.SyncMode)
+func (m *Module) SaveEventImportSettings(ctx context.Context, s *ent.Scoped, target ImportTarget, options ImportOptions) (EventImportSettings, error) {
+	id, streamID := target.ConnectionID, target.StreamID
+	access, err := m.requireImportStream(ctx, s, id, streamID)
 	if err != nil {
 		return EventImportSettings{}, err
 	}
-	if err := binding.validateImportStream(streamID, v1.ImportReader_IMPORT_READER_EVENTS, mode, params); err != nil {
+	if err := providercatalog.ValidateImportStream(access.stream, v1.ImportReader_IMPORT_READER_EVENTS, options.SyncMode, options.Parameters); err != nil {
 		return EventImportSettings{}, err
 	}
-	state, err := m.saveImportSettings(ctx, s, id, binding, streamID, importstream.Settings{
-		Mode: customerimportmode.All, SyncMode: mode, Parameters: params,
+	state, err := m.saveImportSettings(ctx, s, id, access.account, streamID, importstream.Settings{
+		Mode: customerimportmode.All, SyncMode: options.SyncMode, Parameters: options.Parameters,
 	})
 	return eventImportSettings(state), err
 }

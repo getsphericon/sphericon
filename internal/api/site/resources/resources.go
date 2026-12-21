@@ -3918,7 +3918,7 @@ func optCallbackSetup(c Converter, v messaging.CallbackSetup) siteapi.OptCallbac
 }
 
 func toConsentForms(forms []*v1.ConsentForm) []siteapi.SiteConsentForm {
-	var result []siteapi.SiteConsentForm
+	result := make([]siteapi.SiteConsentForm, 0, len(forms))
 	for _, form := range forms {
 		questions := make([]siteapi.SiteConsentQuestion, 0, len(form.GetQuestions()))
 		for _, question := range form.GetQuestions() {
