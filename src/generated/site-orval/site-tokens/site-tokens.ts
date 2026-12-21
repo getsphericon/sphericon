@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -180,6 +184,61 @@ export function useSiteTokensList<TData = Awaited<ReturnType<typeof siteTokensLi
   const queryOptions = getSiteTokensListQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteTokensListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteTokensListQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteTokensList>>> = ({ signal }) => siteTokensList(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteTokensListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteTokensList>>>
+export type SiteTokensListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+export function useSiteTokensListSuspense<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> }
+/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+export function useSiteTokensListSuspense<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> }
+/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+export function useSiteTokensListSuspense<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> }
+/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+export function useSiteTokensListSuspense<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> } {
+
+  const queryOptions = getSiteTokensListSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

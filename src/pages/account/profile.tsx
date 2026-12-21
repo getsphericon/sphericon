@@ -15,7 +15,7 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteEmailChangeInput as zSiteEmailChangeInput } from '../../generated/site-orval/forms.ts'
 import type { SiteUserResource } from '../../generated/site-orval/models.ts'
 import {
-  getSiteUserGetMeQueryOptions,
+  getSiteUserGetMeSuspenseQueryOptions,
   useSiteUserUpdateMe,
   useSiteUserEmailChangesCreate,
   useSiteUserSessionsDelete,
@@ -335,7 +335,7 @@ export function ProfilePage() {
 
 // Profile is every section of the page, shown once the User loads.
 function Profile() {
-  const user = useSuspenseQuery(getSiteUserGetMeQueryOptions()).data
+  const user = useSuspenseQuery(getSiteUserGetMeSuspenseQueryOptions()).data
 
   return (
     <Stack>

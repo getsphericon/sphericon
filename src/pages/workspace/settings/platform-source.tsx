@@ -37,10 +37,10 @@ import type {
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
-import { getSiteAttentionGetQueryOptions } from '../../../generated/site-orval/site-attention/site-attention.ts'
-import { getSiteConnectionsCatalogQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteAttentionGetSuspenseQueryOptions } from '../../../generated/site-orval/site-attention/site-attention.ts'
+import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
-  getSiteEventSourcesListQueryOptions,
+  getSiteEventSourcesListSuspenseQueryOptions,
   useSiteEventSourcesIssueKey,
   useSiteEventSourcesRevokeKeys,
   useSiteEventSourcesUpdate,
@@ -122,9 +122,9 @@ function PlatformSource({ workspaceId, platform, inputId, connectionId }: Platfo
   const [{ data: workspace }, { data: catalog }, { data: sources }] = useSuspenseQueries({
     queries: [
       workspaceOptions(workspaceId),
-      getSiteConnectionsCatalogQueryOptions(workspaceId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
       queryOptions({
-        ...getSiteEventSourcesListQueryOptions(workspaceId),
+        ...getSiteEventSourcesListSuspenseQueryOptions(workspaceId),
         refetchInterval: (query) =>
           query.state.data?.some((source) => source.platform === platform && source.previousKey)
             ? 60_000
@@ -216,10 +216,10 @@ function PlatformOverview({
             getRowId={(input) => input.inputId}
             rowClick={{ open: openInput }}
             search={false}
-            refreshQueryKey={getSiteEventSourcesListQueryOptions(workspaceId).queryKey}
+            refreshQueryKey={getSiteEventSourcesListSuspenseQueryOptions(workspaceId).queryKey}
             refreshAlsoQueryKeys={[
-              getSiteConnectionsCatalogQueryOptions(workspaceId).queryKey,
-              getSiteAttentionGetQueryOptions(workspaceId).queryKey,
+              getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId).queryKey,
+              getSiteAttentionGetSuspenseQueryOptions(workspaceId).queryKey,
             ]}
             emptyState={
               <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>

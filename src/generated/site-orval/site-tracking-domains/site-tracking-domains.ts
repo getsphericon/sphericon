@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -179,6 +183,61 @@ export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof sit
   const queryOptions = getSiteTrackingDomainsListQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteTrackingDomainsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteTrackingDomainsListQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteTrackingDomainsList>>> = ({ signal }) => siteTrackingDomainsList(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteTrackingDomainsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteTrackingDomainsList>>>
+export type SiteTrackingDomainsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
+/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
+/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
+/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> } {
+
+  const queryOptions = getSiteTrackingDomainsListSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

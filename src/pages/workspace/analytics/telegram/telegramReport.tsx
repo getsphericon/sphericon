@@ -3,7 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../../../components/PageHeader.tsx'
-import { getSiteAnalyticsTelegramReportQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
+import { getSiteAnalyticsTelegramReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { Route as telegramRoute } from '../../../../routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { PeriodStatCard } from '../PeriodStatCard.tsx'
@@ -36,7 +36,7 @@ function TelegramReport() {
   const { workspaceId } = telegramRoute.useParams()
   const range = useAnalyticsRange()
   const report = useSuspenseQuery(
-    getSiteAnalyticsTelegramReportQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsTelegramReportSuspenseQueryOptions(workspaceId, { range }),
   ).data
   const { current, previous } = report
 

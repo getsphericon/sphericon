@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -214,6 +218,73 @@ export function useSiteWorkspaceDeletionsList<TData = Awaited<ReturnType<typeof 
   const queryOptions = getSiteWorkspaceDeletionsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspaceDeletionsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspaceDeletionsListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>> = ({ signal }) => siteWorkspaceDeletionsList({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspaceDeletionsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>>
+export type SiteWorkspaceDeletionsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the Workspaces in their deletion window that the authenticated User owns, with
+ * the date their data will be erased.
+ */
+export function useSiteWorkspaceDeletionsListSuspense<TData = Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError> }
+/**
+ * List the Workspaces in their deletion window that the authenticated User owns, with
+ * the date their data will be erased.
+ */
+export function useSiteWorkspaceDeletionsListSuspense<TData = Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError> }
+/**
+ * List the Workspaces in their deletion window that the authenticated User owns, with
+ * the date their data will be erased.
+ */
+export function useSiteWorkspaceDeletionsListSuspense<TData = Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError> }
+/**
+ * List the Workspaces in their deletion window that the authenticated User owns, with
+ * the date their data will be erased.
+ */
+export function useSiteWorkspaceDeletionsListSuspense<TData = Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError> } {
+
+  const queryOptions = getSiteWorkspaceDeletionsListSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -434,6 +505,61 @@ export function useSiteWorkspacesList<TData = Awaited<ReturnType<typeof siteWork
   const queryOptions = getSiteWorkspacesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesList>>> = ({ signal }) => siteWorkspacesList({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesList>>>
+export type SiteWorkspacesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List workspaces owned by the authenticated user */
+export function useSiteWorkspacesListSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesList>>, TError> }
+/** List workspaces owned by the authenticated user */
+export function useSiteWorkspacesListSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesList>>, TError> }
+/** List workspaces owned by the authenticated user */
+export function useSiteWorkspacesListSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesList>>, TError> }
+/** List workspaces owned by the authenticated user */
+export function useSiteWorkspacesListSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesList>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesListSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -762,6 +888,73 @@ export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorks
 
 
 
+export const getSiteWorkspacesGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGet>>> = ({ signal }) => siteWorkspacesGet(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGet>>>
+export type SiteWorkspacesGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
+ * edit, with its revision (ADR 0119).
+ */
+export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> }
+/**
+ * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
+ * edit, with its revision (ADR 0119).
+ */
+export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> }
+/**
+ * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
+ * edit, with its revision (ADR 0119).
+ */
+export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> }
+/**
+ * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
+ * edit, with its revision (ADR 0119).
+ */
+export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteWorkspacesUpdateUrl = (workspaceId: EntityId,) => {
 
 
@@ -1075,6 +1268,73 @@ export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<ty
   const queryOptions = getSiteWorkspacesGetConfirmedOptInQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetConfirmedOptInQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>> = ({ signal }) => siteWorkspacesGetConfirmedOptIn(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetConfirmedOptInSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>>
+export type SiteWorkspacesGetConfirmedOptInSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
+ * confirmation email.
+ */
+export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
+/**
+ * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
+ * confirmation email.
+ */
+export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
+/**
+ * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
+ * confirmation email.
+ */
+export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
+/**
+ * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
+ * confirmation email.
+ */
+export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1426,6 +1686,73 @@ export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<type
 
 
 
+export const getSiteWorkspacesGetControlGroupSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetControlGroupQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>> = ({ signal }) => siteWorkspacesGetControlGroup(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetControlGroupSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>>
+export type SiteWorkspacesGetControlGroupSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
+ * period began. Open to every member.
+ */
+export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> }
+/**
+ * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
+ * period began. Open to every member.
+ */
+export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> }
+/**
+ * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
+ * period began. Open to every member.
+ */
+export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> }
+/**
+ * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
+ * period began. Open to every member.
+ */
+export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetControlGroupSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteWorkspacesUpdateControlGroupUrl = (workspaceId: EntityId,) => {
 
 
@@ -1663,6 +1990,77 @@ export function useSiteWorkspacesGetControlGroupReport<TData = Awaited<ReturnTyp
 
 
 
+export const getSiteWorkspacesGetControlGroupReportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetControlGroupReportQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>> = ({ signal }) => siteWorkspacesGetControlGroupReport(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetControlGroupReportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>>
+export type SiteWorkspacesGetControlGroupReportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
+ * the rest, their revenue per Contact, the share of them that ordered and their Orders per
+ * Contact, with each difference and its 95% confidence interval. Open to every member.
+ */
+export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> }
+/**
+ * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
+ * the rest, their revenue per Contact, the share of them that ordered and their Orders per
+ * Contact, with each difference and its 95% confidence interval. Open to every member.
+ */
+export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> }
+/**
+ * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
+ * the rest, their revenue per Contact, the share of them that ordered and their Orders per
+ * Contact, with each difference and its 95% confidence interval. Open to every member.
+ */
+export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> }
+/**
+ * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
+ * the rest, their revenue per Contact, the share of them that ordered and their Orders per
+ * Contact, with each difference and its 95% confidence interval. Open to every member.
+ */
+export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetControlGroupReportSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteWorkspacesGetEngagementTrackingDefaultUrl = (workspaceId: EntityId,) => {
 
 
@@ -1785,6 +2183,73 @@ export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<Re
   const queryOptions = getSiteWorkspacesGetEngagementTrackingDefaultQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetEngagementTrackingDefaultQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>> = ({ signal }) => siteWorkspacesGetEngagementTrackingDefault(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>>
+export type SiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
+ * tracking consent recorded is tracked. Open to every member.
+ */
+export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> }
+/**
+ * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
+ * tracking consent recorded is tracked. Open to every member.
+ */
+export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> }
+/**
+ * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
+ * tracking consent recorded is tracked. Open to every member.
+ */
+export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> }
+/**
+ * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
+ * tracking consent recorded is tracked. Open to every member.
+ */
+export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2000,6 +2465,61 @@ export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<type
   const queryOptions = getSiteWorkspacesGetLinkIdentityQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesGetLinkIdentitySuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetLinkIdentityQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>> = ({ signal }) => siteWorkspacesGetLinkIdentity(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetLinkIdentitySuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>>
+export type SiteWorkspacesGetLinkIdentitySuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read the Link identity token settings (ADR 0160). Open to every member. */
+export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
+/** Read the Link identity token settings (ADR 0160). Open to every member. */
+export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
+/** Read the Link identity token settings (ADR 0160). Open to every member. */
+export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
+/** Read the Link identity token settings (ADR 0160). Open to every member. */
+export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetLinkIdentitySuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2331,6 +2851,73 @@ export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<t
 
 
 
+export const getSiteWorkspacesGetRevenueSettingsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetRevenueSettingsQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>> = ({ signal }) => siteWorkspacesGetRevenueSettings(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetRevenueSettingsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>>
+export type SiteWorkspacesGetRevenueSettingsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
+ * Attribution window. Open to every member.
+ */
+export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> }
+/**
+ * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
+ * Attribution window. Open to every member.
+ */
+export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> }
+/**
+ * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
+ * Attribution window. Open to every member.
+ */
+export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> }
+/**
+ * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
+ * Attribution window. Open to every member.
+ */
+export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetRevenueSettingsSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteWorkspacesUpdateRevenueSettingsUrl = (workspaceId: EntityId,) => {
 
 
@@ -2548,6 +3135,73 @@ export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<Retu
   const queryOptions = getSiteWorkspacesGetSecondFactorRequirementQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesGetSecondFactorRequirementSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetSecondFactorRequirementQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>> = ({ signal }) => siteWorkspacesGetSecondFactorRequirement(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetSecondFactorRequirementSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>>
+export type SiteWorkspacesGetSecondFactorRequirementSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
+ * email locked it. Open to every member.
+ */
+export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> }
+/**
+ * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
+ * email locked it. Open to every member.
+ */
+export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> }
+/**
+ * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
+ * email locked it. Open to every member.
+ */
+export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> }
+/**
+ * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
+ * email locked it. Open to every member.
+ */
+export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetSecondFactorRequirementSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2879,6 +3533,73 @@ export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<type
 
 
 
+export const getSiteWorkspacesGetSendingRulesSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetSendingRulesQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>> = ({ signal }) => siteWorkspacesGetSendingRules(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetSendingRulesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>>
+export type SiteWorkspacesGetSendingRulesSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
+ * windows. Open to every member.
+ */
+export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> }
+/**
+ * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
+ * windows. Open to every member.
+ */
+export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> }
+/**
+ * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
+ * windows. Open to every member.
+ */
+export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> }
+/**
+ * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
+ * windows. Open to every member.
+ */
+export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetSendingRulesSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteWorkspacesReplaceSendingRulesUrl = (workspaceId: EntityId,) => {
 
 
@@ -3089,6 +3810,61 @@ export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<ty
   const queryOptions = getSiteWorkspacesGetTrackerConsentQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesGetTrackerConsentSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetTrackerConsentQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>> = ({ signal }) => siteWorkspacesGetTrackerConsent(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetTrackerConsentSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>>
+export type SiteWorkspacesGetTrackerConsentSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
+/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
+/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
+/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetTrackerConsentSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

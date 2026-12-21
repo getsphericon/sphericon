@@ -6,7 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  useQuery
+  queryOptions as queryOptionsBuilder,
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -17,7 +19,9 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -170,6 +174,66 @@ export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLive
   const queryOptions = getSiteLiveEventsListQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteLiveEventsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteLiveEventsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteLiveEventsList>>> = ({ signal }) => siteLiveEventsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteLiveEventsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteLiveEventsList>>>
+export type SiteLiveEventsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Tracking attempts received in the last 24 hours, newest first. */
+export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteLiveEventsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
+/** Tracking attempts received in the last 24 hours, newest first. */
+export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
+/** Tracking attempts received in the last 24 hours, newest first. */
+export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
+/** Tracking attempts received in the last 24 hours, newest first. */
+export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> } {
+
+  const queryOptions = getSiteLiveEventsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

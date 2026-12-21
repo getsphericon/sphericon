@@ -15,7 +15,7 @@ import { useAppForm } from '../../../forms/useAppForm.ts'
 import { SiteSetLinkIdentityInput as zSiteSetLinkIdentityInput } from '../../../generated/site-orval/forms.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteWorkspacesGetLinkIdentityQueryOptions,
+  getSiteWorkspacesGetLinkIdentitySuspenseQueryOptions,
   useSiteWorkspacesSetLinkIdentity,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
@@ -35,7 +35,9 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
 
   const { t } = useTranslation()
 
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetLinkIdentityQueryOptions(workspaceId))
+  const { data } = useSuspenseQuery(
+    getSiteWorkspacesGetLinkIdentitySuspenseQueryOptions(workspaceId),
+  )
   const values: LinkIdentityValues = data
   const form = useAppForm({
     defaultValues: values,
@@ -123,7 +125,9 @@ export function LinkIdentitySection({ workspace }: { workspace: SiteWorkspaceRes
 
 function LinkIdentitySetting({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetLinkIdentityQueryOptions(workspace.id))
+  const { data } = useSuspenseQuery(
+    getSiteWorkspacesGetLinkIdentitySuspenseQueryOptions(workspace.id),
+  )
   const hosts = data.linkIdentityHosts.join(', ')
 
   return (

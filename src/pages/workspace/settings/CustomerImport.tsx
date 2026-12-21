@@ -164,8 +164,8 @@ function CustomerImportSettingsForm({
         do {
           // oxlint-disable-next-line eslint/no-await-in-loop -- Each page supplies the next page token.
           const data = await siteConnectionsRunCustomerImport(
-            workspaceId,
-            connectionId,
+            path.workspaceId,
+            path.connectionId,
             pageToken ? { pageToken } : {},
           )
           created += data.created

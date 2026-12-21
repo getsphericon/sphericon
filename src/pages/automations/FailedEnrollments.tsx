@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { getSiteEnrollmentsListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteEnrollmentsListSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as enrollmentRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId.tsx'
@@ -46,7 +46,7 @@ function FailedEnrollmentsButton({
   const pageNavigate = editRoute.useNavigate()
   // The count on the button is the total of the list unsearched, which the route's loader has read.
   const unsearched = useSuspenseQuery(
-    getSiteEnrollmentsListQueryOptions(
+    getSiteEnrollmentsListSuspenseQueryOptions(
       workspaceId,
       automationId,
       failedEnrollmentsListParams({ page: 1 }),
@@ -67,7 +67,7 @@ function FailedEnrollmentsButton({
       <Drawer opened={opened} onClose={close} title={title} position="right" size="xl">
         <PagedTable
           onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
-          options={getSiteEnrollmentsListQueryOptions(
+          options={getSiteEnrollmentsListSuspenseQueryOptions(
             workspaceId,
             automationId,
             failedEnrollmentsListParams(search),

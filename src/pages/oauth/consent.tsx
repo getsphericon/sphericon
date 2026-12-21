@@ -18,10 +18,10 @@ import { SiteOAuthDecideBody as zSiteOAuthDecideBody } from '../../generated/sit
 import { GrantableScope } from '../../generated/site-orval/models.ts'
 import type { SiteOAuthDecisionInput } from '../../generated/site-orval/models.ts'
 import {
-  getSiteOAuthDescribeQueryOptions,
+  getSiteOAuthDescribeSuspenseQueryOptions,
   useSiteOAuthDecide,
 } from '../../generated/site-orval/site-oauth/site-oauth.ts'
-import { getSiteWorkspacesListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as oauthConsentRoute } from '../../routes/oauth/consent.tsx'
 import { isForbiddenError } from '../../utils/apiErrors.ts'
@@ -99,14 +99,14 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const [{ data: info }, { data: workspaces }] = useSuspenseQueries({
     queries: [
       {
-        ...getSiteOAuthDescribeQueryOptions({
+        ...getSiteOAuthDescribeSuspenseQueryOptions({
           clientId: request.clientId,
           redirectUri: request.redirectUri,
           scope: request.scope,
         }),
         retry: false,
       },
-      getSiteWorkspacesListQueryOptions(),
+      getSiteWorkspacesListSuspenseQueryOptions(),
     ],
   })
 

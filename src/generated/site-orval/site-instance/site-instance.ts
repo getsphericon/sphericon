@@ -6,7 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  useQuery
+  queryOptions as queryOptionsBuilder,
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -17,7 +19,9 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -166,6 +170,73 @@ export function useSiteInstanceGetRelease<TData = Awaited<ReturnType<typeof site
   const queryOptions = getSiteInstanceGetReleaseQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteInstanceGetReleaseSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteInstanceGetReleaseQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteInstanceGetRelease>>> = ({ signal }) => siteInstanceGetRelease({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteInstanceGetReleaseSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteInstanceGetRelease>>>
+export type SiteInstanceGetReleaseSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * `release:read` in no live Workspace.
+ */
+export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> }
+/**
+ * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * `release:read` in no live Workspace.
+ */
+export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> }
+/**
+ * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * `release:read` in no live Workspace.
+ */
+export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> }
+/**
+ * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * `release:read` in no live Workspace.
+ */
+export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> } {
+
+  const queryOptions = getSiteInstanceGetReleaseSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

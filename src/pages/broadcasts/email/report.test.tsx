@@ -11,10 +11,7 @@ import {
   getSiteBroadcastsArchiveUrl,
   getSiteBroadcastsUnarchiveUrl,
 } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import {
-  getSiteSegmentsGetUrl,
-  getSiteSegmentVersionsGetUrl,
-} from '../../../generated/site-orval/site-segments/site-segments.ts'
+import { getSiteSegmentsGetUrl } from '../../../generated/site-orval/site-segments/site-segments.ts'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -631,7 +628,7 @@ test('names the segment a scheduled broadcast pinned, archived since, with the p
         }),
     ),
     http.get<{ workspaceId: string; segmentId: string; number: string }>(
-      getSiteSegmentVersionsGetUrl(':workspaceId', ':segmentId', ':number'),
+      '/site/workspaces/:workspaceId/segments/:segmentId/versions/:number',
       () =>
         HttpResponse.json({
           number: 1,

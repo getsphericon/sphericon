@@ -12,7 +12,7 @@ import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteAgentConnectionsListQueryOptions,
+  getSiteAgentConnectionsListSuspenseQueryOptions,
   useSiteAgentConnectionsDelete,
 } from '../../../generated/site-orval/site-agent-connections/site-agent-connections.ts'
 import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
@@ -77,7 +77,7 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
 
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const listOptions = getSiteAgentConnectionsListQueryOptions(workspaceId)
+  const listOptions = getSiteAgentConnectionsListSuspenseQueryOptions(workspaceId)
   const { data: records } = useSuspenseQuery(listOptions)
   const revokeMutation = useSiteAgentConnectionsDelete({
     mutation: {

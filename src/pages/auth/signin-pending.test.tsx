@@ -10,7 +10,6 @@ import type {
 import { getSiteAuthPendingSignUpGetMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
 import {
   getSiteAuthPendingSignUpAcceptUrl,
-  getSiteAuthPendingSignUpGetUrl,
   getSiteAuthPendingSignUpDeclineUrl,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
@@ -99,7 +98,7 @@ test('the Sign-up items are read while the pending sign-up is', async () => {
   const reads: string[] = []
   const held = Promise.withResolvers<undefined>()
   worker.use(
-    http.get(getSiteAuthPendingSignUpGetUrl(), async () => {
+    http.get('/site/pending-sign-up', async () => {
       reads.push('pending')
       await held.promise
       return HttpResponse.json({ provider: 'Google', email: 'nina@gmail.com', name: 'Nina' })
@@ -164,7 +163,7 @@ test('declining sends the reference and goes back to sign up', async () => {
 
 test('an expired sign-up says so and offers to start again', async () => {
   worker.use(
-    http.get(getSiteAuthPendingSignUpGetUrl(), () =>
+    http.get('/site/pending-sign-up', () =>
       siteRefusal(400, { fields: {}, form: 'this sign-up has expired', code: 'invalid_reference' }),
     ),
     getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),

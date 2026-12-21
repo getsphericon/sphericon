@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -183,6 +187,61 @@ export function useSiteSecondFactorGetStatus<TData = Awaited<ReturnType<typeof s
   const queryOptions = getSiteSecondFactorGetStatusQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteSecondFactorGetStatusSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSecondFactorGetStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSecondFactorGetStatus>>> = ({ signal }) => siteSecondFactorGetStatus({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSecondFactorGetStatusSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSecondFactorGetStatus>>>
+export type SiteSecondFactorGetStatusSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The authenticated User's Second factor status. */
+export function useSiteSecondFactorGetStatusSuspense<TData = Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError> }
+/** The authenticated User's Second factor status. */
+export function useSiteSecondFactorGetStatusSuspense<TData = Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError> }
+/** The authenticated User's Second factor status. */
+export function useSiteSecondFactorGetStatusSuspense<TData = Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError> }
+/** The authenticated User's Second factor status. */
+export function useSiteSecondFactorGetStatusSuspense<TData = Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError> } {
+
+  const queryOptions = getSiteSecondFactorGetStatusSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

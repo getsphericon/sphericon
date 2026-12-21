@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -158,6 +162,61 @@ export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteI
   const queryOptions = getSiteIdentitySecretGetQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteIdentitySecretGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteIdentitySecretGetQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteIdentitySecretGet>>> = ({ signal }) => siteIdentitySecretGet(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteIdentitySecretGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteIdentitySecretGet>>>
+export type SiteIdentitySecretGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The workspace's identity secret. Owners and admins only */
+export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
+/** The workspace's identity secret. Owners and admins only */
+export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
+/** The workspace's identity secret. Owners and admins only */
+export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
+/** The workspace's identity secret. Owners and admins only */
+export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> } {
+
+  const queryOptions = getSiteIdentitySecretGetSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

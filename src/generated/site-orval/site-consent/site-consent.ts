@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -311,6 +315,81 @@ export function useSitePublicConfirmationsRead<TData = Awaited<ReturnType<typeof
 
 
 
+export const getSitePublicConfirmationsReadSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePublicConfirmationsReadQueryKey(token);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePublicConfirmationsRead>>> = ({ signal }) => sitePublicConfirmationsRead(token, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SitePublicConfirmationsReadSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePublicConfirmationsRead>>>
+export type SitePublicConfirmationsReadSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read what the confirmation page shows for a link (ADR 0013): whether it has expired, the
+ * Workspace's name and its Brand kit as it stands. A link past its 7 days still names its
+ * Workspace, so the page of an expired link is in its brand and offers a new one; 400 is an
+ * invalid token.
+ */
+export function useSitePublicConfirmationsReadSuspense<TData = Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError> }
+/**
+ * Read what the confirmation page shows for a link (ADR 0013): whether it has expired, the
+ * Workspace's name and its Brand kit as it stands. A link past its 7 days still names its
+ * Workspace, so the page of an expired link is in its brand and offers a new one; 400 is an
+ * invalid token.
+ */
+export function useSitePublicConfirmationsReadSuspense<TData = Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError> }
+/**
+ * Read what the confirmation page shows for a link (ADR 0013): whether it has expired, the
+ * Workspace's name and its Brand kit as it stands. A link past its 7 days still names its
+ * Workspace, so the page of an expired link is in its brand and offers a new one; 400 is an
+ * invalid token.
+ */
+export function useSitePublicConfirmationsReadSuspense<TData = Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError> }
+/**
+ * Read what the confirmation page shows for a link (ADR 0013): whether it has expired, the
+ * Workspace's name and its Brand kit as it stands. A link past its 7 days still names its
+ * Workspace, so the page of an expired link is in its brand and offers a new one; 400 is an
+ * invalid token.
+ */
+export function useSitePublicConfirmationsReadSuspense<TData = Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError> } {
+
+  const queryOptions = getSitePublicConfirmationsReadSuspenseQueryOptions(token,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSitePublicConfirmationsRenewUrl = (token: string,) => {
 
 
@@ -518,6 +597,61 @@ export function useSitePublicPreferencesRead<TData = Awaited<ReturnType<typeof s
   const queryOptions = getSitePublicPreferencesReadQueryOptions(token,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSitePublicPreferencesReadSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePublicPreferencesReadQueryKey(token);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePublicPreferencesRead>>> = ({ signal }) => sitePublicPreferencesRead(token, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SitePublicPreferencesReadSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesRead>>>
+export type SitePublicPreferencesReadSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read the recipient's preferences (ADR 0121). Reading never changes consent. */
+export function useSitePublicPreferencesReadSuspense<TData = Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError> }
+/** Read the recipient's preferences (ADR 0121). Reading never changes consent. */
+export function useSitePublicPreferencesReadSuspense<TData = Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError> }
+/** Read the recipient's preferences (ADR 0121). Reading never changes consent. */
+export function useSitePublicPreferencesReadSuspense<TData = Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError> }
+/** Read the recipient's preferences (ADR 0121). Reading never changes consent. */
+export function useSitePublicPreferencesReadSuspense<TData = Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError> } {
+
+  const queryOptions = getSitePublicPreferencesReadSuspenseQueryOptions(token,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicPreferencesRead>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1302,6 +1436,90 @@ export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof site
   const queryOptions = getSiteContactConsentsGetQueryOptions(workspaceId,contactId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactConsentsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactConsentsGetQueryKey(workspaceId,contactId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactConsentsGet>>> = ({ signal }) => siteContactConsentsGet(workspaceId,contactId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteContactConsentsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactConsentsGet>>>
+export type SiteContactConsentsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read the contact's consent on every Channel it has a Destination on: the Channel state, the
+ * Confirmation with its evidence, the Suppression, every standing opt-out with its Sending
+ * source, when, how and the message it answered, the Engagement tracking consent, and the
+ * Consent history of each Destination, past ones included, as the API's consent read of a
+ * contact gives them
+ */
+export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> }
+/**
+ * Read the contact's consent on every Channel it has a Destination on: the Channel state, the
+ * Confirmation with its evidence, the Suppression, every standing opt-out with its Sending
+ * source, when, how and the message it answered, the Engagement tracking consent, and the
+ * Consent history of each Destination, past ones included, as the API's consent read of a
+ * contact gives them
+ */
+export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> }
+/**
+ * Read the contact's consent on every Channel it has a Destination on: the Channel state, the
+ * Confirmation with its evidence, the Suppression, every standing opt-out with its Sending
+ * source, when, how and the message it answered, the Engagement tracking consent, and the
+ * Consent history of each Destination, past ones included, as the API's consent read of a
+ * contact gives them
+ */
+export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> }
+/**
+ * Read the contact's consent on every Channel it has a Destination on: the Channel state, the
+ * Confirmation with its evidence, the Suppression, every standing opt-out with its Sending
+ * source, when, how and the message it answered, the Engagement tracking consent, and the
+ * Consent history of each Destination, past ones included, as the API's consent read of a
+ * contact gives them
+ */
+export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> } {
+
+  const queryOptions = getSiteContactConsentsGetSuspenseQueryOptions(workspaceId,contactId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

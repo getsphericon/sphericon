@@ -11,7 +11,7 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteOnsiteFormCreateInput as zSiteOnsiteFormCreateInput } from '../../generated/site-orval/forms.ts'
-import { getSiteBrandKitGetQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
+import { getSiteBrandKitGetSuspenseQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import { useSiteOnsiteFormsCreate } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
@@ -46,7 +46,7 @@ function CreatePopupBody({ onClose, workspaceId }: { onClose: () => void; worksp
 
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { data: kit } = useSuspenseQuery(getSiteBrandKitGetQueryOptions(workspaceId))
+  const { data: kit } = useSuspenseQuery(getSiteBrandKitGetSuspenseQueryOptions(workspaceId))
   const blank: CreatePopupValues = { name: '' }
   const form = useAppForm({
     defaultValues: blank,

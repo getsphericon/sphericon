@@ -17,8 +17,8 @@ import {
 } from '../../generated/site-orval/forms.ts'
 import type { CustomFieldType } from '../../generated/site-orval/models.ts'
 import {
-  getSiteCustomFieldsGetQueryOptions,
-  getSiteCustomFieldsUnreadCountQueryOptions,
+  getSiteCustomFieldsGetSuspenseQueryOptions,
+  getSiteCustomFieldsUnreadCountSuspenseQueryOptions,
   useSiteCustomFieldsUpdate,
 } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -54,7 +54,7 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
   const { workspaceId } = workspaceRoute.useParams()
   const path = { workspaceId, customFieldId: id }
   const { data } = useSuspenseQuery(
-    getSiteCustomFieldsGetQueryOptions(path.workspaceId, path.customFieldId),
+    getSiteCustomFieldsGetSuspenseQueryOptions(path.workspaceId, path.customFieldId),
   )
   // The read field is the form's values as it is; it is typed as the values its fields edit.
   const values: CustomFieldValues = data
@@ -149,7 +149,9 @@ function UnreadCount({
 }) {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(
-    getSiteCustomFieldsUnreadCountQueryOptions(path.workspaceId, path.customFieldId, { type }),
+    getSiteCustomFieldsUnreadCountSuspenseQueryOptions(path.workspaceId, path.customFieldId, {
+      type,
+    }),
   )
   return <Text size="sm">{t(($) => $.customFields.unreadCount, { count: data.count })}</Text>
 }

@@ -19,10 +19,10 @@ import { SendingProviderLogo } from '../../../components/sending-setup/ProviderH
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteConnectionsListQueryOptions,
-  getSiteConnectionsCatalogQueryOptions,
+  getSiteConnectionsListSuspenseQueryOptions,
+  getSiteConnectionsCatalogSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { getSiteIntegrationsListQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
@@ -87,11 +87,11 @@ function ProvidersTable({
   const channelLabels = useChannelLabels()
   const workspaceId = workspace.id
 
-  const sendersOptions = getSiteIntegrationsListQueryOptions(workspaceId)
+  const sendersOptions = getSiteIntegrationsListSuspenseQueryOptions(workspaceId)
   const [{ data: connections }, { data: catalog }, { data: senders }] = useSuspenseQueries({
     queries: [
-      getSiteConnectionsListQueryOptions(workspaceId),
-      getSiteConnectionsCatalogQueryOptions(workspaceId),
+      getSiteConnectionsListSuspenseQueryOptions(workspaceId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
       sendersOptions,
     ],
   })
@@ -107,8 +107,8 @@ function ProvidersTable({
       rowClick={{ link }}
       refreshQueryKey={sendersOptions.queryKey}
       refreshAlsoQueryKeys={[
-        getSiteConnectionsListQueryOptions(workspaceId).queryKey,
-        getSiteConnectionsCatalogQueryOptions(workspaceId).queryKey,
+        getSiteConnectionsListSuspenseQueryOptions(workspaceId).queryKey,
+        getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId).queryKey,
       ]}
       emptyState={
         <EmptyState title={t(($) => $.settings.sendingProviders.empty)}>

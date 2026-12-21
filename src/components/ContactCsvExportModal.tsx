@@ -79,12 +79,7 @@ export function ContactCsvExportModal({
     await exportMutation.mutateAsync({
       workspaceId,
       data: { ...value, ...(segmentId ? { segmentId } : {}) },
-      params: {
-        path: { workspaceId },
-        ...(filtered && filter && { query: filter }),
-        // The Segment is the modal's, read as the file is asked for.
-        body: { ...value, ...(segmentId ? { segmentId } : {}) },
-      }.query,
+      ...(filtered && filter && { params: filter }),
     })
   }
 

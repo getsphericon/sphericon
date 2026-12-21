@@ -11,7 +11,7 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { siteSegmentsListQueryPageSizeMax } from '../../generated/site-orval/forms.ts'
 import type { SiteSegmentResource } from '../../generated/site-orval/models.ts'
 import {
-  getSiteSegmentsListQueryOptions,
+  getSiteSegmentsListSuspenseQueryOptions,
   getSiteSegmentsGetQueryOptions,
   getSiteSegmentVersionsGetQueryOptions,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
@@ -55,7 +55,7 @@ function LoadedSegmentTriggerControl({
   const errorOf = useControlError()
   const panel = useContext(PanelNode)
   const segments = useSuspenseQuery(
-    getSiteSegmentsListQueryOptions(workspaceId, {
+    getSiteSegmentsListSuspenseQueryOptions(workspaceId, {
       pageSize: siteSegmentsListQueryPageSizeMax,
       ...(query && { search: query }),
     }),

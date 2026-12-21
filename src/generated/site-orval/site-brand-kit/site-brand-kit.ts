@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -180,6 +184,61 @@ export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKi
   const queryOptions = getSiteBrandKitGetQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteBrandKitGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteBrandKitGetQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteBrandKitGet>>> = ({ signal }) => siteBrandKitGet(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteBrandKitGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteBrandKitGet>>>
+export type SiteBrandKitGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read the Brand kit. Every member may read it. */
+export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
+/** Read the Brand kit. Every member may read it. */
+export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
+/** Read the Brand kit. Every member may read it. */
+export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
+/** Read the Brand kit. Every member may read it. */
+export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> } {
+
+  const queryOptions = getSiteBrandKitGetSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -10,7 +10,7 @@ import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { StatusLine } from '../components/StatusLine.tsx'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee-orval/models.ts'
-import { getStaffWorkspacesGetQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
+import { getStaffWorkspacesGetSuspenseQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { AuditLogCard } from './AuditLogCard.tsx'
 import { DeliverabilityCard } from './deliverability.tsx'
@@ -136,7 +136,7 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
 function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const can = useStaffAccess()
-  const options = getStaffWorkspacesGetQueryOptions(workspaceId)
+  const options = getStaffWorkspacesGetSuspenseQueryOptions(workspaceId)
   const workspace = useSuspenseQuery(options).data
   const kind = useResourceKind('workspace')
   const canReadAuditLog = can(StaffPermission.workspace_audit_logread)

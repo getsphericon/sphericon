@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -187,6 +191,61 @@ export function useSiteUserGetMe<TData = Awaited<ReturnType<typeof siteUserGetMe
   const queryOptions = getSiteUserGetMeQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteUserGetMe>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteUserGetMeSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteUserGetMe>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteUserGetMe>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteUserGetMeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteUserGetMe>>> = ({ signal }) => siteUserGetMe({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteUserGetMe>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteUserGetMe>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteUserGetMeSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteUserGetMe>>>
+export type SiteUserGetMeSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Get the authenticated user's profile */
+export function useSiteUserGetMeSuspense<TData = Awaited<ReturnType<typeof siteUserGetMe>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteUserGetMe>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteUserGetMe>>, TError> }
+/** Get the authenticated user's profile */
+export function useSiteUserGetMeSuspense<TData = Awaited<ReturnType<typeof siteUserGetMe>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteUserGetMe>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteUserGetMe>>, TError> }
+/** Get the authenticated user's profile */
+export function useSiteUserGetMeSuspense<TData = Awaited<ReturnType<typeof siteUserGetMe>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteUserGetMe>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteUserGetMe>>, TError> }
+/** Get the authenticated user's profile */
+export function useSiteUserGetMeSuspense<TData = Awaited<ReturnType<typeof siteUserGetMe>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteUserGetMe>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteUserGetMe>>, TError> } {
+
+  const queryOptions = getSiteUserGetMeSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteUserGetMe>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -816,6 +875,81 @@ export function useSiteOptionalConsentsList<TData = Awaited<ReturnType<typeof si
   const queryOptions = getSiteOptionalConsentsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteOptionalConsentsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteOptionalConsentsListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteOptionalConsentsList>>> = ({ signal }) => siteOptionalConsentsList({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteOptionalConsentsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteOptionalConsentsList>>>
+export type SiteOptionalConsentsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The optional consents in effect (not deleted, with a published version) and the User's
+ * current answer to each. They belong to the User, so no Workspace is read. Empty when the
+ * Instance has none. A required acceptance and a notice are not listed: they are not the User's
+ * to change.
+ */
+export function useSiteOptionalConsentsListSuspense<TData = Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> }
+/**
+ * The optional consents in effect (not deleted, with a published version) and the User's
+ * current answer to each. They belong to the User, so no Workspace is read. Empty when the
+ * Instance has none. A required acceptance and a notice are not listed: they are not the User's
+ * to change.
+ */
+export function useSiteOptionalConsentsListSuspense<TData = Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> }
+/**
+ * The optional consents in effect (not deleted, with a published version) and the User's
+ * current answer to each. They belong to the User, so no Workspace is read. Empty when the
+ * Instance has none. A required acceptance and a notice are not listed: they are not the User's
+ * to change.
+ */
+export function useSiteOptionalConsentsListSuspense<TData = Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> }
+/**
+ * The optional consents in effect (not deleted, with a published version) and the User's
+ * current answer to each. They belong to the User, so no Workspace is read. Empty when the
+ * Instance has none. A required acceptance and a notice are not listed: they are not the User's
+ * to change.
+ */
+export function useSiteOptionalConsentsListSuspense<TData = Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> } {
+
+  const queryOptions = getSiteOptionalConsentsListSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

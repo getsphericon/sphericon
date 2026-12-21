@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -309,6 +313,78 @@ export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesLi
   const queryOptions = getSiteImagesListQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteImagesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteImagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteImagesListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteImagesList>>> = ({ signal }) => siteImagesList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteImagesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteImagesList>>>
+export type SiteImagesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
+ * message to reuse one by its address. Every Member who may edit a message may list it.
+ */
+export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteImagesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> }
+/**
+ * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
+ * message to reuse one by its address. Every Member who may edit a message may list it.
+ */
+export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteImagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> }
+/**
+ * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
+ * message to reuse one by its address. Every Member who may edit a message may list it.
+ */
+export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteImagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> }
+/**
+ * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
+ * message to reuse one by its address. Every Member who may edit a message may list it.
+ */
+export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteImagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> } {
+
+  const queryOptions = getSiteImagesListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -198,6 +202,66 @@ export function useSiteWebhooksList<TData = Awaited<ReturnType<typeof siteWebhoo
   const queryOptions = getSiteWebhooksListQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWebhooksListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteWebhooksListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWebhooksListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWebhooksList>>> = ({ signal }) => siteWebhooksList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWebhooksListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWebhooksList>>>
+export type SiteWebhooksListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List webhook endpoints. Owners and admins only. */
+export function useSiteWebhooksListSuspense<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteWebhooksListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> }
+/** List webhook endpoints. Owners and admins only. */
+export function useSiteWebhooksListSuspense<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteWebhooksListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> }
+/** List webhook endpoints. Owners and admins only. */
+export function useSiteWebhooksListSuspense<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteWebhooksListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> }
+/** List webhook endpoints. Owners and admins only. */
+export function useSiteWebhooksListSuspense<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteWebhooksListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> } {
+
+  const queryOptions = getSiteWebhooksListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -413,6 +477,66 @@ export function useSiteWebhooksGet<TData = Awaited<ReturnType<typeof siteWebhook
   const queryOptions = getSiteWebhooksGetQueryOptions(workspaceId,webhookId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWebhooksGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    webhookId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWebhooksGetQueryKey(workspaceId,webhookId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWebhooksGet>>> = ({ signal }) => siteWebhooksGet(workspaceId,webhookId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWebhooksGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWebhooksGet>>>
+export type SiteWebhooksGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Get a webhook endpoint by ID. Owners and admins only. */
+export function useSiteWebhooksGetSuspense<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> }
+/** Get a webhook endpoint by ID. Owners and admins only. */
+export function useSiteWebhooksGetSuspense<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> }
+/** Get a webhook endpoint by ID. Owners and admins only. */
+export function useSiteWebhooksGetSuspense<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> }
+/** Get a webhook endpoint by ID. Owners and admins only. */
+export function useSiteWebhooksGetSuspense<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> } {
+
+  const queryOptions = getSiteWebhooksGetSuspenseQueryOptions(workspaceId,webhookId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

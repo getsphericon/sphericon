@@ -13,7 +13,7 @@ import { useAppForm } from '../../../forms/useAppForm.ts'
 import { SiteUpdateConnectionInput as zSiteUpdateConnectionInput } from '../../../generated/site-orval/forms.ts'
 import type { ConnectionResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteConnectionsGetQueryOptions,
+  getSiteConnectionsGetSuspenseQueryOptions,
   useSiteConnectionsUpdate,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
@@ -58,7 +58,7 @@ function ConnectionLimitForm({
 }) {
   const { t } = useTranslation()
   const feedback = useMutationFeedback()
-  const { data } = useSuspenseQuery(getSiteConnectionsGetQueryOptions(workspaceId, id))
+  const { data } = useSuspenseQuery(getSiteConnectionsGetSuspenseQueryOptions(workspaceId, id))
   const values: ConnectionValues = data
   const form = useAppForm({
     defaultValues: values,

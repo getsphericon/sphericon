@@ -6,7 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  useQuery
+  queryOptions as queryOptionsBuilder,
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -17,7 +19,9 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -177,6 +181,66 @@ export function useSiteTransactionalEmailsList<TData = Awaited<ReturnType<typeof
   const queryOptions = getSiteTransactionalEmailsListQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteTransactionalEmailsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteTransactionalEmailsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteTransactionalEmailsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteTransactionalEmailsList>>> = ({ signal }) => siteTransactionalEmailsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteTransactionalEmailsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteTransactionalEmailsList>>>
+export type SiteTransactionalEmailsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List transactional sends, most recent first */
+export function useSiteTransactionalEmailsListSuspense<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteTransactionalEmailsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> }
+/** List transactional sends, most recent first */
+export function useSiteTransactionalEmailsListSuspense<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteTransactionalEmailsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> }
+/** List transactional sends, most recent first */
+export function useSiteTransactionalEmailsListSuspense<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteTransactionalEmailsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> }
+/** List transactional sends, most recent first */
+export function useSiteTransactionalEmailsListSuspense<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteTransactionalEmailsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> } {
+
+  const queryOptions = getSiteTransactionalEmailsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

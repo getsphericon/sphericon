@@ -26,7 +26,7 @@ import type {
   SiteSetupProgress,
   SiteSetupSender,
 } from '../../generated/site-orval/models.ts'
-import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useSiteSetupChecklistDismiss } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
@@ -81,7 +81,9 @@ export function SetupChecklist(props: ChecklistProps) {
 }
 
 function ManagerChecklist(props: ChecklistProps) {
-  const { data: records } = useSuspenseQuery(getSiteIntegrationsListQueryOptions(props.workspaceId))
+  const { data: records } = useSuspenseQuery(
+    getSiteIntegrationsListSuspenseQueryOptions(props.workspaceId),
+  )
   return <ChecklistBlock {...props} canManage senders={records} />
 }
 

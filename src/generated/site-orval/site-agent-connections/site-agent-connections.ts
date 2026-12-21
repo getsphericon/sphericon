@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -157,6 +161,61 @@ export function useSiteAgentConnectionsList<TData = Awaited<ReturnType<typeof si
   const queryOptions = getSiteAgentConnectionsListQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAgentConnectionsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAgentConnectionsListQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAgentConnectionsList>>> = ({ signal }) => siteAgentConnectionsList(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAgentConnectionsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAgentConnectionsList>>>
+export type SiteAgentConnectionsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+export function useSiteAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> }
+/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+export function useSiteAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> }
+/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+export function useSiteAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> }
+/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+export function useSiteAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> } {
+
+  const queryOptions = getSiteAgentConnectionsListSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

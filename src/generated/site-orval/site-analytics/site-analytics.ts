@@ -6,7 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  useQuery
+  queryOptions as queryOptionsBuilder,
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -17,7 +19,9 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -201,6 +205,66 @@ export function useSiteAnalyticsClicksByLink<TData = Awaited<ReturnType<typeof s
 
 
 
+export const getSiteAnalyticsClicksByLinkSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsClicksByLinkParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsClicksByLinkQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>> = ({ signal }) => siteAnalyticsClicksByLink(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsClicksByLinkSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>>
+export type SiteAnalyticsClicksByLinkSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link */
+export function useSiteAnalyticsClicksByLinkSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsClicksByLinkParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError> }
+/** Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link */
+export function useSiteAnalyticsClicksByLinkSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsClicksByLinkParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError> }
+/** Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link */
+export function useSiteAnalyticsClicksByLinkSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsClicksByLinkParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError> }
+/** Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link */
+export function useSiteAnalyticsClicksByLinkSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsClicksByLinkParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsClicksByLinkSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteAnalyticsEmailReportUrl = (workspaceId: EntityId,
     params?: SiteAnalyticsEmailReportParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -325,6 +389,66 @@ export function useSiteAnalyticsEmailReport<TData = Awaited<ReturnType<typeof si
   const queryOptions = getSiteAnalyticsEmailReportQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsEmailReportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsEmailReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsEmailReportQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsEmailReport>>> = ({ signal }) => siteAnalyticsEmailReport(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsEmailReportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsEmailReport>>>
+export type SiteAnalyticsEmailReportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The email report: what the Workspace's emails did over the range */
+export function useSiteAnalyticsEmailReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsEmailReportParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError> }
+/** The email report: what the Workspace's emails did over the range */
+export function useSiteAnalyticsEmailReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsEmailReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError> }
+/** The email report: what the Workspace's emails did over the range */
+export function useSiteAnalyticsEmailReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsEmailReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError> }
+/** The email report: what the Workspace's emails did over the range */
+export function useSiteAnalyticsEmailReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsEmailReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsEmailReportSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -467,6 +591,66 @@ export function useSiteAnalyticsDeliverability<TData = Awaited<ReturnType<typeof
 
 
 
+export const getSiteAnalyticsDeliverabilitySuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsDeliverabilityParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsDeliverabilityQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsDeliverability>>> = ({ signal }) => siteAnalyticsDeliverability(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsDeliverabilitySuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsDeliverability>>>
+export type SiteAnalyticsDeliverabilitySuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** A page of the email report: the Complaint and Bounce rates of each Sending domain over the range, and the emails sent in it by Mailbox provider */
+export function useSiteAnalyticsDeliverabilitySuspense<TData = Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsDeliverabilityParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError> }
+/** A page of the email report: the Complaint and Bounce rates of each Sending domain over the range, and the emails sent in it by Mailbox provider */
+export function useSiteAnalyticsDeliverabilitySuspense<TData = Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsDeliverabilityParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError> }
+/** A page of the email report: the Complaint and Bounce rates of each Sending domain over the range, and the emails sent in it by Mailbox provider */
+export function useSiteAnalyticsDeliverabilitySuspense<TData = Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsDeliverabilityParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError> }
+/** A page of the email report: the Complaint and Bounce rates of each Sending domain over the range, and the emails sent in it by Mailbox provider */
+export function useSiteAnalyticsDeliverabilitySuspense<TData = Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsDeliverabilityParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsDeliverabilitySuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteAnalyticsOpensByHourUrl = (workspaceId: EntityId,
     params?: SiteAnalyticsOpensByHourParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -591,6 +775,66 @@ export function useSiteAnalyticsOpensByHour<TData = Awaited<ReturnType<typeof si
   const queryOptions = getSiteAnalyticsOpensByHourQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsOpensByHourSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsOpensByHourParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsOpensByHourQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>> = ({ signal }) => siteAnalyticsOpensByHour(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsOpensByHourSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>>
+export type SiteAnalyticsOpensByHourSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** A page of the email report: human opens by hour of day and day of week in the Workspace time zone */
+export function useSiteAnalyticsOpensByHourSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsOpensByHourParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError> }
+/** A page of the email report: human opens by hour of day and day of week in the Workspace time zone */
+export function useSiteAnalyticsOpensByHourSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsOpensByHourParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError> }
+/** A page of the email report: human opens by hour of day and day of week in the Workspace time zone */
+export function useSiteAnalyticsOpensByHourSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsOpensByHourParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError> }
+/** A page of the email report: human opens by hour of day and day of week in the Workspace time zone */
+export function useSiteAnalyticsOpensByHourSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsOpensByHourParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsOpensByHourSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -733,6 +977,66 @@ export function useSiteAnalyticsEvents<TData = Awaited<ReturnType<typeof siteAna
 
 
 
+export const getSiteAnalyticsEventsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsEventsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsEventsQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsEvents>>> = ({ signal }) => siteAnalyticsEvents(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsEventsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsEvents>>>
+export type SiteAnalyticsEventsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Events in the range, grouped by action */
+export function useSiteAnalyticsEventsSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsEventsParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError> }
+/** Events in the range, grouped by action */
+export function useSiteAnalyticsEventsSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsEventsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError> }
+/** Events in the range, grouped by action */
+export function useSiteAnalyticsEventsSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsEventsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError> }
+/** Events in the range, grouped by action */
+export function useSiteAnalyticsEventsSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsEventsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsEventsSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsEvents>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteAnalyticsNewPeopleUrl = (workspaceId: EntityId,
     params?: SiteAnalyticsNewPeopleParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -857,6 +1161,66 @@ export function useSiteAnalyticsNewPeople<TData = Awaited<ReturnType<typeof site
   const queryOptions = getSiteAnalyticsNewPeopleQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsNewPeopleSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsNewPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsNewPeopleQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>> = ({ signal }) => siteAnalyticsNewPeople(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsNewPeopleSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>>
+export type SiteAnalyticsNewPeopleSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** New people report: Contacts created per Report day, split by Contact source */
+export function useSiteAnalyticsNewPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsNewPeopleParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> }
+/** New people report: Contacts created per Report day, split by Contact source */
+export function useSiteAnalyticsNewPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsNewPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> }
+/** New people report: Contacts created per Report day, split by Contact source */
+export function useSiteAnalyticsNewPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsNewPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> }
+/** New people report: Contacts created per Report day, split by Contact source */
+export function useSiteAnalyticsNewPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsNewPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -999,6 +1363,66 @@ export function useSiteAnalyticsOverview<TData = Awaited<ReturnType<typeof siteA
 
 
 
+export const getSiteAnalyticsOverviewSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsOverviewParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsOverviewQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsOverview>>> = ({ signal }) => siteAnalyticsOverview(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsOverviewSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsOverview>>>
+export type SiteAnalyticsOverviewSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Aggregate metrics for the workspace dashboard */
+export function useSiteAnalyticsOverviewSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsOverviewParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError> }
+/** Aggregate metrics for the workspace dashboard */
+export function useSiteAnalyticsOverviewSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsOverviewParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError> }
+/** Aggregate metrics for the workspace dashboard */
+export function useSiteAnalyticsOverviewSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsOverviewParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError> }
+/** Aggregate metrics for the workspace dashboard */
+export function useSiteAnalyticsOverviewSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsOverviewParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsOverviewSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsOverview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteAnalyticsRecentActivityUrl = (workspaceId: EntityId,
     params?: SiteAnalyticsRecentActivityParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -1123,6 +1547,66 @@ export function useSiteAnalyticsRecentActivity<TData = Awaited<ReturnType<typeof
   const queryOptions = getSiteAnalyticsRecentActivityQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsRecentActivitySuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsRecentActivityParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsRecentActivityQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>> = ({ signal }) => siteAnalyticsRecentActivity(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsRecentActivitySuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>>
+export type SiteAnalyticsRecentActivitySuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Latest human activity by Contact, ordered by occurrence, on the Workspace's calendar day. */
+export function useSiteAnalyticsRecentActivitySuspense<TData = Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsRecentActivityParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError> }
+/** Latest human activity by Contact, ordered by occurrence, on the Workspace's calendar day. */
+export function useSiteAnalyticsRecentActivitySuspense<TData = Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsRecentActivityParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError> }
+/** Latest human activity by Contact, ordered by occurrence, on the Workspace's calendar day. */
+export function useSiteAnalyticsRecentActivitySuspense<TData = Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsRecentActivityParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError> }
+/** Latest human activity by Contact, ordered by occurrence, on the Workspace's calendar day. */
+export function useSiteAnalyticsRecentActivitySuspense<TData = Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsRecentActivityParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsRecentActivitySuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1278,6 +1762,78 @@ export function useSiteAnalyticsRevenue<TData = Awaited<ReturnType<typeof siteAn
 
 
 
+export const getSiteAnalyticsRevenueSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsRevenueParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsRevenueQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsRevenue>>> = ({ signal }) => siteAnalyticsRevenue(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsRevenueSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsRevenue>>>
+export type SiteAnalyticsRevenueSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064).
+ * Open to every member.
+ */
+export function useSiteAnalyticsRevenueSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsRevenueParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError> }
+/**
+ * Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064).
+ * Open to every member.
+ */
+export function useSiteAnalyticsRevenueSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsRevenueParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError> }
+/**
+ * Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064).
+ * Open to every member.
+ */
+export function useSiteAnalyticsRevenueSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsRevenueParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError> }
+/**
+ * Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064).
+ * Open to every member.
+ */
+export function useSiteAnalyticsRevenueSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsRevenueParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsRevenueSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsRevenue>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteAnalyticsSmsReportUrl = (workspaceId: EntityId,
     params?: SiteAnalyticsSmsReportParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -1402,6 +1958,66 @@ export function useSiteAnalyticsSmsReport<TData = Awaited<ReturnType<typeof site
   const queryOptions = getSiteAnalyticsSmsReportQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsSmsReportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsSmsReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsSmsReportQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsSmsReport>>> = ({ signal }) => siteAnalyticsSmsReport(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsSmsReportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsSmsReport>>>
+export type SiteAnalyticsSmsReportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The SMS report: what the Workspace's texts did over the range */
+export function useSiteAnalyticsSmsReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsSmsReportParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError> }
+/** The SMS report: what the Workspace's texts did over the range */
+export function useSiteAnalyticsSmsReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsSmsReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError> }
+/** The SMS report: what the Workspace's texts did over the range */
+export function useSiteAnalyticsSmsReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsSmsReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError> }
+/** The SMS report: what the Workspace's texts did over the range */
+export function useSiteAnalyticsSmsReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsSmsReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsSmsReportSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1544,6 +2160,66 @@ export function useSiteAnalyticsSubscribedPeople<TData = Awaited<ReturnType<type
 
 
 
+export const getSiteAnalyticsSubscribedPeopleSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsSubscribedPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsSubscribedPeopleQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>> = ({ signal }) => siteAnalyticsSubscribedPeople(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsSubscribedPeopleSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>>
+export type SiteAnalyticsSubscribedPeopleSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now */
+export function useSiteAnalyticsSubscribedPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsSubscribedPeopleParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError> }
+/** Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now */
+export function useSiteAnalyticsSubscribedPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsSubscribedPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError> }
+/** Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now */
+export function useSiteAnalyticsSubscribedPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsSubscribedPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError> }
+/** Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now */
+export function useSiteAnalyticsSubscribedPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsSubscribedPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsSubscribedPeopleSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteAnalyticsTelegramReportUrl = (workspaceId: EntityId,
     params?: SiteAnalyticsTelegramReportParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -1668,6 +2344,66 @@ export function useSiteAnalyticsTelegramReport<TData = Awaited<ReturnType<typeof
   const queryOptions = getSiteAnalyticsTelegramReportQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsTelegramReportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsTelegramReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsTelegramReportQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>> = ({ signal }) => siteAnalyticsTelegramReport(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsTelegramReportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>>
+export type SiteAnalyticsTelegramReportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The Telegram report: what the Workspace's Telegram messages did over the range */
+export function useSiteAnalyticsTelegramReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsTelegramReportParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError> }
+/** The Telegram report: what the Workspace's Telegram messages did over the range */
+export function useSiteAnalyticsTelegramReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsTelegramReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError> }
+/** The Telegram report: what the Workspace's Telegram messages did over the range */
+export function useSiteAnalyticsTelegramReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsTelegramReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError> }
+/** The Telegram report: what the Workspace's Telegram messages did over the range */
+export function useSiteAnalyticsTelegramReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsTelegramReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsTelegramReportSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

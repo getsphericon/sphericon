@@ -7,7 +7,7 @@ import { MachineOpensLine } from '../../../../components/openFigure/MachineOpens
 import { EmailEngagementChart } from '../../../../components/openFigure/OpenFigureChart.tsx'
 import { PageHeader } from '../../../../components/PageHeader.tsx'
 import { AnchorLink } from '../../../../components/RouterLink.tsx'
-import { getSiteAnalyticsEmailReportQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
+import { getSiteAnalyticsEmailReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
 import { Route as emailReportRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/index.tsx'
@@ -40,7 +40,7 @@ function EmailReport() {
   const { workspaceId } = emailReportRoute.useParams()
   const range = useAnalyticsRange()
   const report = useSuspenseQuery(
-    getSiteAnalyticsEmailReportQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsEmailReportSuspenseQueryOptions(workspaceId, { range }),
   ).data
   const { current, previous } = report
 

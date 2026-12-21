@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -211,6 +215,66 @@ export function useSiteRulesList<TData = Awaited<ReturnType<typeof siteRulesList
   const queryOptions = getSiteRulesListQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteRulesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteRulesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteRulesListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteRulesList>>> = ({ signal }) => siteRulesList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteRulesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteRulesList>>>
+export type SiteRulesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List resources for the site UI */
+export function useSiteRulesListSuspense<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteRulesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> }
+/** List resources for the site UI */
+export function useSiteRulesListSuspense<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteRulesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> }
+/** List resources for the site UI */
+export function useSiteRulesListSuspense<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteRulesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> }
+/** List resources for the site UI */
+export function useSiteRulesListSuspense<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteRulesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> } {
+
+  const queryOptions = getSiteRulesListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -426,6 +490,66 @@ export function useSiteRulesGet<TData = Awaited<ReturnType<typeof siteRulesGet>>
   const queryOptions = getSiteRulesGetQueryOptions(workspaceId,ruleId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteRulesGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteRulesGetQueryKey(workspaceId,ruleId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteRulesGet>>> = ({ signal }) => siteRulesGet(workspaceId,ruleId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteRulesGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteRulesGet>>>
+export type SiteRulesGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Get a resource by ID for the site UI */
+export function useSiteRulesGetSuspense<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    ruleId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> }
+/** Get a resource by ID for the site UI */
+export function useSiteRulesGetSuspense<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> }
+/** Get a resource by ID for the site UI */
+export function useSiteRulesGetSuspense<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> }
+/** Get a resource by ID for the site UI */
+export function useSiteRulesGetSuspense<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> } {
+
+  const queryOptions = getSiteRulesGetSuspenseQueryOptions(workspaceId,ruleId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -938,6 +1062,71 @@ export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRul
 
 
 
+export const getSiteRuleFiringsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    ruleId: EntityId,
+    params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteRuleFiringsListQueryKey(workspaceId,ruleId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteRuleFiringsList>>> = ({ signal }) => siteRuleFiringsList(workspaceId,ruleId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteRuleFiringsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteRuleFiringsList>>>
+export type SiteRuleFiringsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List a Rule's Firings, newest first */
+export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    ruleId: EntityId,
+    params: undefined |  SiteRuleFiringsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
+/** List a Rule's Firings, newest first */
+export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    ruleId: EntityId,
+    params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
+/** List a Rule's Firings, newest first */
+export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    ruleId: EntityId,
+    params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
+/** List a Rule's Firings, newest first */
+export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    ruleId: EntityId,
+    params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> } {
+
+  const queryOptions = getSiteRuleFiringsListSuspenseQueryOptions(workspaceId,ruleId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteRulesPublishUrl = (workspaceId: string,
     ruleId: string,) => {
 
@@ -1259,6 +1448,86 @@ export function useSiteRulesReview<TData = Awaited<ReturnType<typeof siteRulesRe
   const queryOptions = getSiteRulesReviewQueryOptions(workspaceId,ruleId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesReview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteRulesReviewSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesReview>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteRulesReviewQueryKey(workspaceId,ruleId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteRulesReview>>> = ({ signal }) => siteRulesReview(workspaceId,ruleId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesReview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesReview>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteRulesReviewSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteRulesReview>>>
+export type SiteRulesReviewSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
+ * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
+ * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
+ * the same problem and field (ADR 0203).
+ */
+export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    ruleId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesReview>>, TError> }
+/**
+ * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
+ * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
+ * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
+ * the same problem and field (ADR 0203).
+ */
+export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesReview>>, TError> }
+/**
+ * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
+ * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
+ * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
+ * the same problem and field (ADR 0203).
+ */
+export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesReview>>, TError> }
+/**
+ * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
+ * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
+ * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
+ * the same problem and field (ADR 0203).
+ */
+export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesReview>>, TError> } {
+
+  const queryOptions = getSiteRulesReviewSuspenseQueryOptions(workspaceId,ruleId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesReview>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

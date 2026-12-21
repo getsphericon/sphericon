@@ -6,9 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useInfiniteQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -26,7 +28,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -207,6 +211,66 @@ export function useSiteSegmentErasureJobsGet<TData = Awaited<ReturnType<typeof s
   const queryOptions = getSiteSegmentErasureJobsGetQueryOptions(workspaceId,erasureId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteSegmentErasureJobsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentErasureJobsGetQueryKey(workspaceId,erasureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>> = ({ signal }) => siteSegmentErasureJobsGet(workspaceId,erasureId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSegmentErasureJobsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>>
+export type SiteSegmentErasureJobsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read a Segment Erasure's progress. */
+export function useSiteSegmentErasureJobsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError> }
+/** Read a Segment Erasure's progress. */
+export function useSiteSegmentErasureJobsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError> }
+/** Read a Segment Erasure's progress. */
+export function useSiteSegmentErasureJobsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError> }
+/** Read a Segment Erasure's progress. */
+export function useSiteSegmentErasureJobsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError> } {
+
+  const queryOptions = getSiteSegmentErasureJobsGetSuspenseQueryOptions(workspaceId,erasureId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -519,6 +583,66 @@ export function useSiteSegmentsList<TData = Awaited<ReturnType<typeof siteSegmen
 
 
 
+export const getSiteSegmentsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteSegmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentsList>>> = ({ signal }) => siteSegmentsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSegmentsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsList>>>
+export type SiteSegmentsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List resources for the site UI */
+export function useSiteSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteSegmentsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> }
+/** List resources for the site UI */
+export function useSiteSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteSegmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> }
+/** List resources for the site UI */
+export function useSiteSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteSegmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> }
+/** List resources for the site UI */
+export function useSiteSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteSegmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> } {
+
+  const queryOptions = getSiteSegmentsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteSegmentsCreateUrl = (workspaceId: string,) => {
 
 
@@ -814,6 +938,66 @@ export function useSiteSegmentsGet<TData = Awaited<ReturnType<typeof siteSegment
   const queryOptions = getSiteSegmentsGetQueryOptions(workspaceId,segmentId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteSegmentsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentsGetQueryKey(workspaceId,segmentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentsGet>>> = ({ signal }) => siteSegmentsGet(workspaceId,segmentId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSegmentsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsGet>>>
+export type SiteSegmentsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Get a resource by ID for the site UI */
+export function useSiteSegmentsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    segmentId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> }
+/** Get a resource by ID for the site UI */
+export function useSiteSegmentsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> }
+/** Get a resource by ID for the site UI */
+export function useSiteSegmentsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> }
+/** Get a resource by ID for the site UI */
+export function useSiteSegmentsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> } {
+
+  const queryOptions = getSiteSegmentsGetSuspenseQueryOptions(workspaceId,segmentId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1274,6 +1458,91 @@ export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof sit
 
 
 
+export const getSiteSegmentContactsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    segmentId: EntityId,
+    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentContactsListQueryKey(workspaceId,segmentId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentContactsList>>> = ({ signal }) => siteSegmentContactsList(workspaceId,segmentId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSegmentContactsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentContactsList>>>
+export type SiteSegmentContactsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
+ * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
+ * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
+ * no page handed out is a 400.
+ */
+export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    params: undefined |  SiteSegmentContactsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> }
+/**
+ * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
+ * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
+ * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
+ * no page handed out is a 400.
+ */
+export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> }
+/**
+ * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
+ * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
+ * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
+ * no page handed out is a 400.
+ */
+export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> }
+/**
+ * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
+ * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
+ * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
+ * no page handed out is a 400.
+ */
+export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> } {
+
+  const queryOptions = getSiteSegmentContactsListSuspenseQueryOptions(workspaceId,segmentId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteSegmentErasurePreviewsGetUrl = (workspaceId: EntityId,
     segmentId: EntityId,) => {
 
@@ -1391,6 +1660,66 @@ export function useSiteSegmentErasurePreviewsGet<TData = Awaited<ReturnType<type
   const queryOptions = getSiteSegmentErasurePreviewsGetQueryOptions(workspaceId,segmentId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteSegmentErasurePreviewsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    segmentId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentErasurePreviewsGetQueryKey(workspaceId,segmentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>> = ({ signal }) => siteSegmentErasurePreviewsGet(workspaceId,segmentId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSegmentErasurePreviewsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>>
+export type SiteSegmentErasurePreviewsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+export function useSiteSegmentErasurePreviewsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> }
+/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+export function useSiteSegmentErasurePreviewsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> }
+/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+export function useSiteSegmentErasurePreviewsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> }
+/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+export function useSiteSegmentErasurePreviewsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> } {
+
+  const queryOptions = getSiteSegmentErasurePreviewsGetSuspenseQueryOptions(workspaceId,segmentId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1711,6 +2040,66 @@ export function useSiteSegmentUsesList<TData = Awaited<ReturnType<typeof siteSeg
 
 
 
+export const getSiteSegmentUsesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    segmentId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentUsesListQueryKey(workspaceId,segmentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentUsesList>>> = ({ signal }) => siteSegmentUsesList(workspaceId,segmentId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSegmentUsesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentUsesList>>>
+export type SiteSegmentUsesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+export function useSiteSegmentUsesListSuspense<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> }
+/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+export function useSiteSegmentUsesListSuspense<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> }
+/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+export function useSiteSegmentUsesListSuspense<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> }
+/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+export function useSiteSegmentUsesListSuspense<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> } {
+
+  const queryOptions = getSiteSegmentUsesListSuspenseQueryOptions(workspaceId,segmentId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteSegmentVersionsListUrl = (workspaceId: EntityId,
     segmentId: EntityId,
     params?: SiteSegmentVersionsListParams,) => {
@@ -1852,6 +2241,71 @@ export function useSiteSegmentVersionsList<TData = Awaited<ReturnType<typeof sit
 
 
 
+export const getSiteSegmentVersionsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    segmentId: EntityId,
+    params?: SiteSegmentVersionsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentVersionsListQueryKey(workspaceId,segmentId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentVersionsList>>> = ({ signal }) => siteSegmentVersionsList(workspaceId,segmentId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSegmentVersionsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentVersionsList>>>
+export type SiteSegmentVersionsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List a segment's versions, newest first (ADR 0316) */
+export function useSiteSegmentVersionsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    params: undefined |  SiteSegmentVersionsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> }
+/** List a segment's versions, newest first (ADR 0316) */
+export function useSiteSegmentVersionsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    params?: SiteSegmentVersionsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> }
+/** List a segment's versions, newest first (ADR 0316) */
+export function useSiteSegmentVersionsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    params?: SiteSegmentVersionsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> }
+/** List a segment's versions, newest first (ADR 0316) */
+export function useSiteSegmentVersionsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    params?: SiteSegmentVersionsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> } {
+
+  const queryOptions = getSiteSegmentVersionsListSuspenseQueryOptions(workspaceId,segmentId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteSegmentVersionsGetUrl = (workspaceId: EntityId,
     segmentId: EntityId,
     number: VersionNumber,) => {
@@ -1977,6 +2431,71 @@ export function useSiteSegmentVersionsGet<TData = Awaited<ReturnType<typeof site
   const queryOptions = getSiteSegmentVersionsGetQueryOptions(workspaceId,segmentId,number,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteSegmentVersionsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    segmentId: EntityId,
+    number: VersionNumber, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentVersionsGetQueryKey(workspaceId,segmentId,number);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentVersionsGet>>> = ({ signal }) => siteSegmentVersionsGet(workspaceId,segmentId,number, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSegmentVersionsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentVersionsGet>>>
+export type SiteSegmentVersionsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read one version of a segment by its number */
+export function useSiteSegmentVersionsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    number: VersionNumber, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> }
+/** Read one version of a segment by its number */
+export function useSiteSegmentVersionsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    number: VersionNumber, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> }
+/** Read one version of a segment by its number */
+export function useSiteSegmentVersionsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    number: VersionNumber, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> }
+/** Read one version of a segment by its number */
+export function useSiteSegmentVersionsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    segmentId: EntityId,
+    number: VersionNumber, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> } {
+
+  const queryOptions = getSiteSegmentVersionsGetSuspenseQueryOptions(workspaceId,segmentId,number,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

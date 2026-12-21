@@ -10,10 +10,10 @@ import { GenericSenderForm } from '../../../components/sending-setup/GenericSend
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { IntegrationChannel } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteConnectionsGetQueryOptions,
-  getSiteConnectionsCatalogQueryOptions,
+  getSiteConnectionsGetSuspenseQueryOptions,
+  getSiteConnectionsCatalogSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { getSiteIntegrationsListQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
@@ -62,12 +62,12 @@ function NewSender({
   const [{ data: connection }, { data: catalog }, { data: senders }, { data: workspace }] =
     useSuspenseQueries({
       queries: [
-        getSiteConnectionsGetQueryOptions(
+        getSiteConnectionsGetSuspenseQueryOptions(
           { ...path, connectionId: accountId }.workspaceId,
           accountId,
         ),
-        getSiteConnectionsCatalogQueryOptions(path.workspaceId),
-        getSiteIntegrationsListQueryOptions(path.workspaceId),
+        getSiteConnectionsCatalogSuspenseQueryOptions(path.workspaceId),
+        getSiteIntegrationsListSuspenseQueryOptions(path.workspaceId),
         workspaceOptions(workspaceId),
       ],
     })

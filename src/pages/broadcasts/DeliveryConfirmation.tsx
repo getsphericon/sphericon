@@ -19,8 +19,8 @@ import type {
   SiteBroadcastState,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteBroadcastsReviewQueryOptions,
-  getSiteSendingWindowForecastsCreateQueryOptions,
+  getSiteBroadcastsReviewSuspenseQueryOptions,
+  getSiteSendingWindowForecastsCreateSuspenseQueryOptions,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -144,7 +144,9 @@ export function DeliveryConfirmation({
 // The review of the stored Broadcast, read afresh just before the confirmation opens.
 function Review({ broadcastId }: { broadcastId: string }) {
   const { workspaceId } = workspaceRoute.useParams()
-  const { data } = useSuspenseQuery(getSiteBroadcastsReviewQueryOptions(workspaceId, broadcastId))
+  const { data } = useSuspenseQuery(
+    getSiteBroadcastsReviewSuspenseQueryOptions(workspaceId, broadcastId),
+  )
   return (
     <ReviewBlock authors={data.authors} segmentAuthor={data.segmentAuthor} hosts={data.hosts} />
   )
@@ -228,7 +230,7 @@ function OutsideWindow({
   const { formatDateTime, formatPercent } = useFormat()
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
-    getSiteSendingWindowForecastsCreateQueryOptions(workspaceId, {
+    getSiteSendingWindowForecastsCreateSuspenseQueryOptions(workspaceId, {
       ...audience,
       ...(schedule !== null && { schedule }),
     }),

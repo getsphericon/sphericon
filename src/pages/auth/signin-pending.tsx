@@ -18,7 +18,7 @@ import {
   useSiteAuthPendingSignUpAccept,
   useSiteAuthPendingSignUpDecline,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
-import { getSiteLegalDocumentsSignUpItemsListQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
@@ -61,7 +61,7 @@ export function SigninPendingPage() {
     retry: false,
   })
   // The Sign-up items do not depend on the pending sign-up: they start with it.
-  usePrefetchQuery(getSiteLegalDocumentsSignUpItemsListQueryOptions())
+  usePrefetchQuery(getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions())
 
   if (isGone(pendingQuery.error)) {
     return <Gone />
@@ -92,7 +92,9 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { token = '', redirect } = signinPendingRoute.useSearch()
-  const { items } = useSuspenseQuery(getSiteLegalDocumentsSignUpItemsListQueryOptions()).data
+  const { items } = useSuspenseQuery(
+    getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions(),
+  ).data
   const form = useAppForm({
     defaultValues: { signupItems: blankAnswers(items) },
     validators: {

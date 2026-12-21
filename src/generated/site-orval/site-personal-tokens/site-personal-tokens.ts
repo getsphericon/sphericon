@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -203,6 +207,73 @@ export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<
 
 
 
+export const getSitePersonalTokensGrantableScopesSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePersonalTokensGrantableScopesQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>> = ({ signal }) => sitePersonalTokensGrantableScopes(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SitePersonalTokensGrantableScopesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>>
+export type SitePersonalTokensGrantableScopesSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
+ * vocabulary's order: the mint form offers these and no other.
+ */
+export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> }
+/**
+ * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
+ * vocabulary's order: the mint form offers these and no other.
+ */
+export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> }
+/**
+ * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
+ * vocabulary's order: the mint form offers these and no other.
+ */
+export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> }
+/**
+ * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
+ * vocabulary's order: the mint form offers these and no other.
+ */
+export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> } {
+
+  const queryOptions = getSitePersonalTokensGrantableScopesSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSitePersonalTokensListUrl = (workspaceId: string,) => {
 
 
@@ -325,6 +396,73 @@ export function useSitePersonalTokensList<TData = Awaited<ReturnType<typeof site
   const queryOptions = getSitePersonalTokensListQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSitePersonalTokensListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePersonalTokensListQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePersonalTokensList>>> = ({ signal }) => sitePersonalTokensList(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SitePersonalTokensListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePersonalTokensList>>>
+export type SitePersonalTokensListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the active Personal tokens the caller may see: their own, or every member's with
+ * members:manage
+ */
+export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensList>>, TError> }
+/**
+ * List the active Personal tokens the caller may see: their own, or every member's with
+ * members:manage
+ */
+export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensList>>, TError> }
+/**
+ * List the active Personal tokens the caller may see: their own, or every member's with
+ * members:manage
+ */
+export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensList>>, TError> }
+/**
+ * List the active Personal tokens the caller may see: their own, or every member's with
+ * members:manage
+ */
+export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensList>>, TError> } {
+
+  const queryOptions = getSitePersonalTokensListSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

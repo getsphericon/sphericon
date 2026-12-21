@@ -8,7 +8,7 @@ import { PublicBrand, PublicBrandButton } from '../components/PublicBrand.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import type { SitePublicBrand } from '../generated/site-orval/models.ts'
 import {
-  getSitePublicConfirmationsReadQueryOptions,
+  getSitePublicConfirmationsReadSuspenseQueryOptions,
   useSitePublicConfirmationsPerform,
   useSitePublicConfirmationsRenew,
 } from '../generated/site-orval/site-consent/site-consent.ts'
@@ -70,7 +70,7 @@ function InvalidLink() {
 
 function ConfirmLink({ token }: { token: string }) {
   const { t } = useTranslation()
-  const page = useSuspenseQuery(getSitePublicConfirmationsReadQueryOptions(token))
+  const page = useSuspenseQuery(getSitePublicConfirmationsReadSuspenseQueryOptions(token))
   const perform = useSitePublicConfirmationsPerform()
 
   const { brand, workspaceName } = page.data

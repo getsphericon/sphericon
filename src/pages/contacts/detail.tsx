@@ -17,8 +17,8 @@ import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import type { SiteContactResource } from '../../generated/site-orval/models.ts'
-import { getSiteContactsGetQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
-import { getSiteEventsListQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
+import { getSiteContactsGetSuspenseQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { getSiteEventsListSuspenseQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
@@ -83,7 +83,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
           machine Event (an open or click made by software, ADR 0053) is left out by the API
           unless `includeMachine` asks for it. */}
       <PagedTable
-        options={getSiteEventsListQueryOptions(
+        options={getSiteEventsListSuspenseQueryOptions(
           workspaceId,
           contactEventsListParams(contactId, search),
         )}
@@ -247,7 +247,9 @@ function ContactFrame(props: ContactFrameProps) {
 
 function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactFrameProps) {
   const { t } = useTranslation()
-  const { data: contact } = useSuspenseQuery(getSiteContactsGetQueryOptions(workspaceId, contactId))
+  const { data: contact } = useSuspenseQuery(
+    getSiteContactsGetSuspenseQueryOptions(workspaceId, contactId),
+  )
   const kind = useResourceKind('contact')
 
   return (

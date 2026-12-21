@@ -8,10 +8,7 @@ import type {
   StaffReconfirmTOTPInput,
 } from '../generated/staff-orval/models.ts'
 import { getStaffMembersListMockHandler } from '../generated/staff-orval/staff-members/staff-members.msw.ts'
-import {
-  getStaffMembersListUrl,
-  getStaffMembersGrantUrl,
-} from '../generated/staff-orval/staff-members/staff-members.ts'
+import { getStaffMembersListUrl } from '../generated/staff-orval/staff-members/staff-members.ts'
 import { getStaffSessionTotpConfirmationCreateUrl } from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
 import { Route as consoleMembersRoute } from '../routes/console/_authed/members.tsx'
 import { inTurn } from '../test/answers.ts'
@@ -47,7 +44,7 @@ test('granting a permission can confirm TOTP and retry on the same account', asy
     ]),
     http.get(getStaffMembersListUrl(), () => HttpResponse.json({ items: [member] })),
     http.put<{ memberId: string; permission: string }>(
-      getStaffMembersGrantUrl(':memberId', ':permission'),
+      '/staff/members/:memberId/grants/:permission',
       ({ params: { memberId, permission } }) => {
         attempts.push({ id: memberId, permission })
         return grant()

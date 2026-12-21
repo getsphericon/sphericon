@@ -16,9 +16,9 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteUpdateContactInput as zSiteUpdateContactInput } from '../../generated/site-orval/forms.ts'
-import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
+import { getSiteContactConsentsGetSuspenseQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
 import {
-  getSiteContactsGetQueryOptions,
+  getSiteContactsGetSuspenseQueryOptions,
   useSiteContactsCreate,
   useSiteContactsUpdate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
@@ -115,7 +115,7 @@ function ContactEdit() {
   const { t } = useTranslation()
   const { workspaceId, contactId } = contactsEditRoute.useParams()
 
-  const { data } = useSuspenseQuery(getSiteContactsGetQueryOptions(workspaceId, contactId))
+  const { data } = useSuspenseQuery(getSiteContactsGetSuspenseQueryOptions(workspaceId, contactId))
   // The read Contact is the form's values as it is; it is typed as the values its fields edit.
   const contact: ContactValues = data
   const form = useAppForm({
@@ -150,7 +150,7 @@ function ContactEdit() {
   // Save. Clearing it, or typing a number into an empty field, loses nothing the server warns of.
   const phone = useSelector(form.store, (state) => state.values.phone)
   const consent = useQuery({
-    ...getSiteContactConsentsGetQueryOptions(workspaceId, contactId),
+    ...getSiteContactConsentsGetSuspenseQueryOptions(workspaceId, contactId),
     enabled: contact.phone !== '',
   })
   // Only a Confirmation known to exist warns: not while the read loads, when it fails, or when the

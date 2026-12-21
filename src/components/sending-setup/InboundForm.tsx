@@ -19,7 +19,7 @@ import type {
   SiteIntegrationResource,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteIntegrationsGetQueryOptions,
+  getSiteIntegrationsGetSuspenseQueryOptions,
   useSiteIntegrationsUpdate,
   useSiteIntegrationsRegenerateKey,
 } from '../../generated/site-orval/site-integrations/site-integrations.ts'
@@ -90,7 +90,7 @@ export function InboundForm({
   const confirm = useConfirmation()
   const path = { workspaceId, integrationId: id }
   const { data } = useSuspenseQuery(
-    getSiteIntegrationsGetQueryOptions(path.workspaceId, path.integrationId),
+    getSiteIntegrationsGetSuspenseQueryOptions(path.workspaceId, path.integrationId),
   )
   const telegram = READS_UPDATES[data.channel]
   const [editing, setEditing] = useState(false)

@@ -22,8 +22,8 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteWorkspacesGetControlGroupQueryOptions,
-  getSiteWorkspacesGetControlGroupReportQueryOptions,
+  getSiteWorkspacesGetControlGroupSuspenseQueryOptions,
+  getSiteWorkspacesGetControlGroupReportSuspenseQueryOptions,
   useSiteWorkspacesUpdateControlGroup,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
@@ -336,8 +336,8 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
   // The report does not depend on the group's settings, so both are read at once.
   const [{ data: group }, { data: report }] = useSuspenseQueries({
     queries: [
-      getSiteWorkspacesGetControlGroupQueryOptions(path.workspaceId),
-      getSiteWorkspacesGetControlGroupReportQueryOptions(path.workspaceId),
+      getSiteWorkspacesGetControlGroupSuspenseQueryOptions(path.workspaceId),
+      getSiteWorkspacesGetControlGroupReportSuspenseQueryOptions(path.workspaceId),
     ],
   })
   const [startedAt, setStartedAt] = useState<string | null>(null)
@@ -345,7 +345,9 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
   const periods = report.periods.filter((period) => !startedAt || period.startedAt === startedAt)
   const refresh = (
     <TableRefresh
-      queryKey={getSiteWorkspacesGetControlGroupReportQueryOptions(path.workspaceId).queryKey}
+      queryKey={
+        getSiteWorkspacesGetControlGroupReportSuspenseQueryOptions(path.workspaceId).queryKey
+      }
     />
   )
   return (

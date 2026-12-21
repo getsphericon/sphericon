@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -206,6 +210,71 @@ export function useSiteTagsListForContact<TData = Awaited<ReturnType<typeof site
   const queryOptions = getSiteTagsListForContactQueryOptions(workspaceId,contactId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteTagsListForContactSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    contactId: EntityId,
+    params?: SiteTagsListForContactParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsListForContact>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteTagsListForContactQueryKey(workspaceId,contactId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteTagsListForContact>>> = ({ signal }) => siteTagsListForContact(workspaceId,contactId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsListForContact>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteTagsListForContactSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteTagsListForContact>>>
+export type SiteTagsListForContactSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the tags a contact has */
+export function useSiteTagsListForContactSuspense<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId,
+    params: undefined |  SiteTagsListForContactParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsListForContact>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> }
+/** List the tags a contact has */
+export function useSiteTagsListForContactSuspense<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId,
+    params?: SiteTagsListForContactParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsListForContact>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> }
+/** List the tags a contact has */
+export function useSiteTagsListForContactSuspense<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId,
+    params?: SiteTagsListForContactParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsListForContact>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> }
+/** List the tags a contact has */
+export function useSiteTagsListForContactSuspense<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId,
+    params?: SiteTagsListForContactParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsListForContact>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> } {
+
+  const queryOptions = getSiteTagsListForContactSuspenseQueryOptions(workspaceId,contactId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -522,6 +591,66 @@ export function useSiteTagsList<TData = Awaited<ReturnType<typeof siteTagsList>>
   const queryOptions = getSiteTagsListQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteTagsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteTagsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteTagsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteTagsList>>> = ({ signal }) => siteTagsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteTagsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteTagsList>>>
+export type SiteTagsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the workspace's tags (feeds the segment builder) */
+export function useSiteTagsListSuspense<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteTagsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> }
+/** List the workspace's tags (feeds the segment builder) */
+export function useSiteTagsListSuspense<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteTagsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> }
+/** List the workspace's tags (feeds the segment builder) */
+export function useSiteTagsListSuspense<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteTagsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> }
+/** List the workspace's tags (feeds the segment builder) */
+export function useSiteTagsListSuspense<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteTagsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> } {
+
+  const queryOptions = getSiteTagsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

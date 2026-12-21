@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../../components/DataTable.tsx'
 import { MailboxProviderTable } from '../../../../components/MailboxProviderTable.tsx'
 import { PageHeader } from '../../../../components/PageHeader.tsx'
-import { getSiteAnalyticsDeliverabilityQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
+import { getSiteAnalyticsDeliverabilitySuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../../hooks/useFormat.ts'
 import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
@@ -36,7 +36,7 @@ function DeliverabilityReport() {
   const { workspaceId } = deliverabilityRoute.useParams()
   const range = useAnalyticsRange()
 
-  const options = getSiteAnalyticsDeliverabilityQueryOptions(workspaceId, { range })
+  const options = getSiteAnalyticsDeliverabilitySuspenseQueryOptions(workspaceId, { range })
   const domains = useSuspenseQuery(options).data.domains
 
   return (
@@ -132,8 +132,9 @@ function DeliverabilityByProvider() {
   const { workspaceId } = deliverabilityRoute.useParams()
   const range = useAnalyticsRange()
 
-  const rows = useSuspenseQuery(getSiteAnalyticsDeliverabilityQueryOptions(workspaceId, { range }))
-    .data.mailboxProviders
+  const rows = useSuspenseQuery(
+    getSiteAnalyticsDeliverabilitySuspenseQueryOptions(workspaceId, { range }),
+  ).data.mailboxProviders
 
   // With no message sent the table shows nothing, and so does its note.
   if (rows.every((row) => row.delivered.denominator === 0)) {

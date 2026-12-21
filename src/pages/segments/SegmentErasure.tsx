@@ -7,6 +7,7 @@ import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { TypedConfirmation } from '../../components/TypedConfirmation.tsx'
 import type { SiteSegmentErasureJob } from '../../generated/site-orval/models.ts'
 import {
+  getSiteSegmentErasurePreviewsGetSuspenseQueryOptions,
   getSiteSegmentErasurePreviewsGetQueryOptions,
   getSiteSegmentContactsListInfiniteQueryKey,
   useSiteSegmentErasureJobsStop,
@@ -18,10 +19,10 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 function ErasureProgress({ job }: { job: SiteSegmentErasureJob }) {
   const { t } = useTranslation()
   return {
-    running: t(($) => $.segments.erasureRunning, job),
-    stopping: t(($) => $.segments.erasureStopping, job),
-    stopped: t(($) => $.segments.erasureStopped, job),
-    completed: t(($) => $.segments.erasureCompleted, job),
+    running: t(($) => $.segments.erasureRunning, { ...job }),
+    stopping: t(($) => $.segments.erasureStopping, { ...job }),
+    stopped: t(($) => $.segments.erasureStopped, { ...job }),
+    completed: t(($) => $.segments.erasureCompleted, { ...job }),
   }[job.progressState]
 }
 
@@ -66,7 +67,7 @@ export function SegmentErasure({
   const {
     data: { active, count, job },
   } = useSuspenseQuery({
-    ...getSiteSegmentErasurePreviewsGetQueryOptions(path.workspaceId, path.segmentId),
+    ...getSiteSegmentErasurePreviewsGetSuspenseQueryOptions(path.workspaceId, path.segmentId),
     refetchInterval: ({ state: { data } }) => (data?.active ? 2_000 : false),
   })
   const stop = useSiteSegmentErasureJobsStop({

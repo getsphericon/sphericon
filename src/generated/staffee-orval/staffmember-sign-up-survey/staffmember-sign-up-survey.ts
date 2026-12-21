@@ -6,7 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  useQuery
+  queryOptions as queryOptionsBuilder,
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -17,7 +19,9 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -164,6 +168,61 @@ export function useStaffSignupSurveyCounts<TData = Awaited<ReturnType<typeof sta
 
 
 
+export const getStaffSignupSurveyCountsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignupSurveyCountsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupSurveyCounts>>> = ({ signal }) => staffSignupSurveyCounts({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffSignupSurveyCountsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupSurveyCounts>>>
+export type StaffSignupSurveyCountsSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** The Sign-up survey answers, counted per question. Read only. */
+export function useStaffSignupSurveyCountsSuspense<TData = Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError> }
+/** The Sign-up survey answers, counted per question. Read only. */
+export function useStaffSignupSurveyCountsSuspense<TData = Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError> }
+/** The Sign-up survey answers, counted per question. Read only. */
+export function useStaffSignupSurveyCountsSuspense<TData = Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError> }
+/** The Sign-up survey answers, counted per question. Read only. */
+export function useStaffSignupSurveyCountsSuspense<TData = Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError> } {
+
+  const queryOptions = getStaffSignupSurveyCountsSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyCounts>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getStaffSignupSurveyGetUrl = (userId: EntityId,) => {
 
 
@@ -273,6 +332,61 @@ export function useStaffSignupSurveyGet<TData = Awaited<ReturnType<typeof staffS
   const queryOptions = getStaffSignupSurveyGetQueryOptions(userId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffSignupSurveyGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(userId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignupSurveyGetQueryKey(userId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupSurveyGet>>> = ({ signal }) => staffSignupSurveyGet(userId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffSignupSurveyGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupSurveyGet>>>
+export type StaffSignupSurveyGetSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** One User's answers. 404 when the User is unknown or has not answered the survey. */
+export function useStaffSignupSurveyGetSuspense<TData = Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ userId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError> }
+/** One User's answers. 404 when the User is unknown or has not answered the survey. */
+export function useStaffSignupSurveyGetSuspense<TData = Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ userId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError> }
+/** One User's answers. 404 when the User is unknown or has not answered the survey. */
+export function useStaffSignupSurveyGetSuspense<TData = Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ userId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError> }
+/** One User's answers. 404 when the User is unknown or has not answered the survey. */
+export function useStaffSignupSurveyGetSuspense<TData = Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ userId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError> } {
+
+  const queryOptions = getStaffSignupSurveyGetSuspenseQueryOptions(userId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupSurveyGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

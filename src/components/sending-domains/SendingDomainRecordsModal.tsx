@@ -9,7 +9,7 @@ import type {
   SendingDomainEnvelope,
   SendingDomainResource,
 } from '../../generated/site-orval/models.ts'
-import { getSiteSendingDomainsGetQueryOptions } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
+import { getSiteSendingDomainsGetSuspenseQueryOptions } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { docsLink } from '../../utils/docs.ts'
 import { HighlightedCode } from '../HighlightedCode.tsx'
@@ -328,7 +328,9 @@ function SendingDomainDetail({
 }) {
   const { t } = useTranslation()
 
-  const { data: record } = useSuspenseQuery(getSiteSendingDomainsGetQueryOptions(workspaceId, id))
+  const { data: record } = useSuspenseQuery(
+    getSiteSendingDomainsGetSuspenseQueryOptions(workspaceId, id),
+  )
   const verifyMutation = useVerifySendingDomain()
 
   return (

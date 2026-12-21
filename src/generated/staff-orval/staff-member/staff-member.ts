@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -180,6 +184,61 @@ export function useStaffMeGet<TData = Awaited<ReturnType<typeof staffMeGet>>, TE
   const queryOptions = getStaffMeGetQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMeGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffMeGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffMeGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffMeGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffMeGetQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffMeGet>>> = ({ signal }) => staffMeGet({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffMeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMeGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffMeGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffMeGet>>>
+export type StaffMeGetSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** The authenticated Staff member */
+export function useStaffMeGetSuspense<TData = Awaited<ReturnType<typeof staffMeGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffMeGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMeGet>>, TError> }
+/** The authenticated Staff member */
+export function useStaffMeGetSuspense<TData = Awaited<ReturnType<typeof staffMeGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffMeGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMeGet>>, TError> }
+/** The authenticated Staff member */
+export function useStaffMeGetSuspense<TData = Awaited<ReturnType<typeof staffMeGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffMeGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMeGet>>, TError> }
+/** The authenticated Staff member */
+export function useStaffMeGetSuspense<TData = Awaited<ReturnType<typeof staffMeGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffMeGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMeGet>>, TError> } {
+
+  const queryOptions = getStaffMeGetSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMeGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

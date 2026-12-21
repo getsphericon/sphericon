@@ -13,9 +13,9 @@ import type {
   SiteSigninError,
   SiteSigninProvider,
 } from '../../generated/site-orval/models.ts'
-import { getSiteAuthSignInProvidersListQueryOptions } from '../../generated/site-orval/site-auth/site-auth.ts'
+import { getSiteAuthSignInProvidersListSuspenseQueryOptions } from '../../generated/site-orval/site-auth/site-auth.ts'
 import {
-  getSiteIdentitiesListQueryOptions,
+  getSiteIdentitiesListSuspenseQueryOptions,
   useSiteIdentitiesUnlink,
   useSiteIdentitiesLinksCreate,
 } from '../../generated/site-orval/site-linked-identities/site-linked-identities.ts'
@@ -50,7 +50,10 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
   const { t } = useTranslation()
   // Both lists are fetched at once rather than one after the other.
   const [identities, providers] = useSuspenseQueries({
-    queries: [getSiteIdentitiesListQueryOptions(), getSiteAuthSignInProvidersListQueryOptions()],
+    queries: [
+      getSiteIdentitiesListSuspenseQueryOptions(),
+      getSiteAuthSignInProvidersListSuspenseQueryOptions(),
+    ],
   })
   const confirm = useConfirmation()
   const unlink = useSiteIdentitiesUnlink({

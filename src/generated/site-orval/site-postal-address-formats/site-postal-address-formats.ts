@@ -6,7 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  useQuery
+  queryOptions as queryOptionsBuilder,
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -17,7 +19,9 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -164,6 +168,61 @@ export function useSitePostalAddressFormatsListCountries<TData = Awaited<ReturnT
 
 
 
+export const getSitePostalAddressFormatsListCountriesSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePostalAddressFormatsListCountriesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>> = ({ signal }) => sitePostalAddressFormatsListCountries({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SitePostalAddressFormatsListCountriesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>>
+export type SitePostalAddressFormatsListCountriesSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The countries available for a Postal address. */
+export function useSitePostalAddressFormatsListCountriesSuspense<TData = Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError> }
+/** The countries available for a Postal address. */
+export function useSitePostalAddressFormatsListCountriesSuspense<TData = Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError> }
+/** The countries available for a Postal address. */
+export function useSitePostalAddressFormatsListCountriesSuspense<TData = Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError> }
+/** The countries available for a Postal address. */
+export function useSitePostalAddressFormatsListCountriesSuspense<TData = Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError> } {
+
+  const queryOptions = getSitePostalAddressFormatsListCountriesSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSitePostalAddressFormatsGetUrl = (country: CountryCode,) => {
 
 
@@ -273,6 +332,61 @@ export function useSitePostalAddressFormatsGet<TData = Awaited<ReturnType<typeof
   const queryOptions = getSitePostalAddressFormatsGetQueryOptions(country,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSitePostalAddressFormatsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(country: CountryCode, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePostalAddressFormatsGetQueryKey(country);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>> = ({ signal }) => sitePostalAddressFormatsGet(country, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SitePostalAddressFormatsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>>
+export type SitePostalAddressFormatsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The chosen country's Postal address format. An unknown country answers 404. */
+export function useSitePostalAddressFormatsGetSuspense<TData = Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ country: CountryCode, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError> }
+/** The chosen country's Postal address format. An unknown country answers 404. */
+export function useSitePostalAddressFormatsGetSuspense<TData = Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ country: CountryCode, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError> }
+/** The chosen country's Postal address format. An unknown country answers 404. */
+export function useSitePostalAddressFormatsGetSuspense<TData = Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ country: CountryCode, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError> }
+/** The chosen country's Postal address format. An unknown country answers 404. */
+export function useSitePostalAddressFormatsGetSuspense<TData = Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ country: CountryCode, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError> } {
+
+  const queryOptions = getSitePostalAddressFormatsGetSuspenseQueryOptions(country,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

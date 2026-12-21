@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
-  getSiteConnectionsGetOrderImportQueryOptions,
+  getSiteConnectionsGetOrderImportSuspenseQueryOptions,
   siteConnectionsRunOrderImport,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
@@ -35,7 +35,7 @@ function OrderImportProgress({ workspaceId, connectionId, paused }: OrderImportP
   const { t } = useTranslation()
   const client = useQueryClient()
 
-  const options = getSiteConnectionsGetOrderImportQueryOptions(workspaceId, connectionId)
+  const options = getSiteConnectionsGetOrderImportSuspenseQueryOptions(workspaceId, connectionId)
   const { data: status } = useSuspenseQuery(options)
   const request = useRef<AbortController>(null)
 

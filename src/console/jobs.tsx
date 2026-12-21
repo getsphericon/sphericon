@@ -12,9 +12,9 @@ import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { StaffJobState, StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffJob, StaffJobQueue } from '../generated/staff-orval/models.ts'
 import {
-  getStaffJobsGetQueryOptions,
+  getStaffJobsGetSuspenseQueryOptions,
   getStaffJobsListInfiniteQueryOptions,
-  getStaffJobsListQueuesQueryOptions,
+  getStaffJobsListQueuesSuspenseQueryOptions,
   useStaffJobsRetry,
   useStaffJobsCancel,
   useStaffJobsDelete,
@@ -27,7 +27,7 @@ import { useStaffAccess } from './useStaffAccess.ts'
 
 function JobDetails({ id, onClose }: { id: string; onClose: () => void }) {
   const { t } = useTranslation()
-  const job = useSuspenseQuery(getStaffJobsGetQueryOptions(id)).data
+  const job = useSuspenseQuery(getStaffJobsGetSuspenseQueryOptions(id)).data
 
   return (
     <Stack>
@@ -183,7 +183,7 @@ function QueueAction({ queue }: { queue: StaffJobQueue }) {
 function QueueList() {
   const { t } = useTranslation()
   const can = useStaffAccess()
-  const query = getStaffJobsListQueuesQueryOptions()
+  const query = getStaffJobsListQueuesSuspenseQueryOptions()
   const { data, isFetching } = useSuspenseQuery(query)
 
   return (

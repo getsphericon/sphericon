@@ -9,7 +9,7 @@ import type {
   ConnectionResource,
 } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteConnectionsDependenciesQueryOptions,
+  getSiteConnectionsDependenciesSuspenseQueryOptions,
   useSiteConnectionsDelete,
   useSiteConnectionsPause,
   useSiteConnectionsResume,
@@ -65,7 +65,7 @@ function ConnectionUses({
   const { t } = useTranslation()
   const path = { workspaceId, connectionId: connection.id }
   const { data, isFetching, isRefetchError } = useSuspenseQuery({
-    ...getSiteConnectionsDependenciesQueryOptions(path.workspaceId, path.connectionId),
+    ...getSiteConnectionsDependenciesSuspenseQueryOptions(path.workspaceId, path.connectionId),
     staleTime: 0,
   })
   const label = useActionLabel(action)

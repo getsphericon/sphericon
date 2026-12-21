@@ -26,7 +26,7 @@ import type {
   StaffSignupItemResource,
 } from '../generated/staff-orval/models.ts'
 import {
-  getStaffSignupItemsListQueryOptions,
+  getStaffSignupItemsListSuspenseQueryOptions,
   useStaffSignupItemsCreate,
   useStaffSignupItemOrderingReplace,
 } from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
@@ -207,7 +207,7 @@ function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const listOptions = getStaffSignupItemsListQueryOptions()
+  const listOptions = getStaffSignupItemsListSuspenseQueryOptions()
   const itemsQuery = useSuspenseQuery(listOptions)
   const reorder = useStaffSignupItemOrderingReplace({
     mutation: {

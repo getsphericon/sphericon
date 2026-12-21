@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -181,6 +185,61 @@ export function useSiteIntegrationsList<TData = Awaited<ReturnType<typeof siteIn
   const queryOptions = getSiteIntegrationsListQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteIntegrationsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteIntegrationsListQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteIntegrationsList>>> = ({ signal }) => siteIntegrationsList(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteIntegrationsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsList>>>
+export type SiteIntegrationsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the workspace's sending-provider integrations; a deleted one is not listed */
+export function useSiteIntegrationsListSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> }
+/** List the workspace's sending-provider integrations; a deleted one is not listed */
+export function useSiteIntegrationsListSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> }
+/** List the workspace's sending-provider integrations; a deleted one is not listed */
+export function useSiteIntegrationsListSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> }
+/** List the workspace's sending-provider integrations; a deleted one is not listed */
+export function useSiteIntegrationsListSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> } {
+
+  const queryOptions = getSiteIntegrationsListSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -396,6 +455,66 @@ export function useSiteIntegrationsGet<TData = Awaited<ReturnType<typeof siteInt
   const queryOptions = getSiteIntegrationsGetQueryOptions(workspaceId,integrationId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteIntegrationsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteIntegrationsGetQueryKey(workspaceId,integrationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteIntegrationsGet>>> = ({ signal }) => siteIntegrationsGet(workspaceId,integrationId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteIntegrationsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsGet>>>
+export type SiteIntegrationsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Get an integration by id, deleted or not */
+export function useSiteIntegrationsGetSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> }
+/** Get an integration by id, deleted or not */
+export function useSiteIntegrationsGetSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> }
+/** Get an integration by id, deleted or not */
+export function useSiteIntegrationsGetSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> }
+/** Get an integration by id, deleted or not */
+export function useSiteIntegrationsGetSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> } {
+
+  const queryOptions = getSiteIntegrationsGetSuspenseQueryOptions(workspaceId,integrationId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

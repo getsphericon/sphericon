@@ -19,7 +19,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSitePersonalTokensListQueryOptions,
+  getSitePersonalTokensListSuspenseQueryOptions,
   getSitePersonalTokensGrantableScopesQueryOptions,
   useSitePersonalTokensCreate,
   useSitePersonalTokensDelete,
@@ -43,7 +43,7 @@ function PersonalTokensTable({
 }) {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const listOptions = getSitePersonalTokensListQueryOptions(workspaceId)
+  const listOptions = getSitePersonalTokensListSuspenseQueryOptions(workspaceId)
   const records = useSuspenseQuery(listOptions).data
 
   return (

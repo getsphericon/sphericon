@@ -12,8 +12,8 @@ import type {
   SiteWorkspaceUpdateResult,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSitePostalAddressFormatsGetQueryOptions,
-  getSitePostalAddressFormatsListCountriesQueryOptions,
+  getSitePostalAddressFormatsGetSuspenseQueryOptions,
+  getSitePostalAddressFormatsListCountriesSuspenseQueryOptions,
 } from '../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
 import { PostalFormatPrefetch } from './PostalFormatPrefetch.tsx'
 
@@ -64,7 +64,7 @@ const CountryFields = withForm({
   render: function Render({ form, country, saved }) {
     const { t } = useTranslation()
     const { data } = useSuspenseQuery({
-      ...getSitePostalAddressFormatsGetQueryOptions(country),
+      ...getSitePostalAddressFormatsGetSuspenseQueryOptions(country),
       staleTime: 'static',
     })
 
@@ -124,7 +124,7 @@ const CountrySelect = withForm({
   render: function Render({ form }) {
     const { t } = useTranslation()
     const { data } = useSuspenseQuery({
-      ...getSitePostalAddressFormatsListCountriesQueryOptions(),
+      ...getSitePostalAddressFormatsListCountriesSuspenseQueryOptions(),
       // Reference data of the server's build, not of the Workspace: no write refetches it.
       staleTime: 'static',
     })

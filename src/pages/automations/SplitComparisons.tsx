@@ -12,7 +12,7 @@ import type {
   AutomationReport,
   AutomationSplitFigures,
 } from '../../generated/site-orval/models.ts'
-import { getSiteAutomationReportsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteAutomationReportsGetSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
 // The line that says why a figure is absent, by its reason.
@@ -96,7 +96,7 @@ function EarlierSplits({
   version: number
 }) {
   const { data } = useSuspenseQuery(
-    getSiteAutomationReportsGetQueryOptions(workspaceId, automationId, { version }),
+    getSiteAutomationReportsGetSuspenseQueryOptions(workspaceId, automationId, { version }),
   )
   return <SplitList splits={data.splits} currency={data.revenuePerRecipient.reportingCurrency} />
 }

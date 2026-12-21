@@ -34,7 +34,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteWorkspacesGetSendingRulesQueryOptions,
+  getSiteWorkspacesGetSendingRulesSuspenseQueryOptions,
   useSiteWorkspacesReplaceSendingRules,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
@@ -149,7 +149,9 @@ function useSendingRulesForm(workspaceId: string, onClose: () => void) {
 
   const { t } = useTranslation()
 
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetSendingRulesQueryOptions(workspaceId))
+  const { data } = useSuspenseQuery(
+    getSiteWorkspacesGetSendingRulesSuspenseQueryOptions(workspaceId),
+  )
   const values: SendingRulesValues = data
   const form = useAppForm({
     defaultValues: values,
@@ -394,7 +396,9 @@ function SendingWindowsForm({ workspaceId, onClose }: FormProps) {
 // The rules as lines of text: the caps and the windows, each a setting with a pencil of its own.
 function SendingRules({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetSendingRulesQueryOptions(workspace.id))
+  const { data } = useSuspenseQuery(
+    getSiteWorkspacesGetSendingRulesSuspenseQueryOptions(workspace.id),
+  )
   // Only an Owner or Admin changes them (ADR 0137); every member reads them.
   const canUpdate = can(workspace, 'workspace:update')
   const errorTitle = t(($) => $.settings.sendingRules.loadError)

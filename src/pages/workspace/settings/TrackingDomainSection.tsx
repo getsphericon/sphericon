@@ -23,7 +23,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteTrackingDomainsListQueryOptions,
+  getSiteTrackingDomainsListSuspenseQueryOptions,
   useSiteTrackingDomainsSet,
   useSiteTrackingDomainsVerify,
   useSiteTrackingDomainsRemove,
@@ -159,7 +159,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
   const confirm = useConfirmation()
   const replacementTitleId = useId()
   const [changeOpened, { open: openChange, close: closeChange }] = useDisclosure(false)
-  const domains = useSuspenseQuery(getSiteTrackingDomainsListQueryOptions(workspaceId)).data
+  const domains = useSuspenseQuery(getSiteTrackingDomainsListSuspenseQueryOptions(workspaceId)).data
   const current = domains.find((domain) => domain.rotationState === 'current')
   const replacement = domains.find((domain) => domain.rotationState === 'replacement')
   const retired = domains.filter((domain) => domain.rotationState === 'retired')

@@ -6,7 +6,7 @@ import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { getSiteConnectionsCatalogQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { Route as guideRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
 import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
@@ -34,7 +34,9 @@ function WorkflowGuide() {
   const { workspaceId, providerId } = guideRoute.useParams()
   const kind = useResourceKind('dataSource')
 
-  const { data: catalog } = useSuspenseQuery(getSiteConnectionsCatalogQueryOptions(workspaceId))
+  const { data: catalog } = useSuspenseQuery(
+    getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+  )
   const entry = catalog.find(
     (provider) => provider.providerId === providerId && dataSourceKind(provider) === 'guide',
   )

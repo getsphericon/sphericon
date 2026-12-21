@@ -7,7 +7,7 @@ import { DataTable } from '../../../components/DataTable.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import type { SiteAnalyticsLinkOwner } from '../../../generated/site-orval/models.ts'
-import { getSiteAnalyticsClicksByLinkQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
+import { getSiteAnalyticsClicksByLinkSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelNames.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
@@ -75,7 +75,7 @@ function ClicksByLinkReport() {
   const { workspaceId } = clicksByLinkRoute.useParams()
   const range = useAnalyticsRange()
 
-  const options = getSiteAnalyticsClicksByLinkQueryOptions(workspaceId, { range })
+  const options = getSiteAnalyticsClicksByLinkSuspenseQueryOptions(workspaceId, { range })
   const report = useSuspenseQuery(options).data
   return (
     <Stack flex={1}>

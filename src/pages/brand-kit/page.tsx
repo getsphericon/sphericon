@@ -23,7 +23,7 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteSaveBrandKitInput as zSiteSaveBrandKitInput } from '../../generated/site-orval/forms.ts'
 import type { BrandKitResource } from '../../generated/site-orval/models.ts'
 import {
-  getSiteBrandKitGetQueryOptions,
+  getSiteBrandKitGetSuspenseQueryOptions,
   useSiteBrandKitRecreateStarterTemplates,
   useSiteBrandKitSave,
 } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
@@ -143,7 +143,7 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
 
   const { t } = useTranslation()
   const [{ data: workspace }, { data: kit }] = useSuspenseQueries({
-    queries: [workspaceOptions(workspaceId), getSiteBrandKitGetQueryOptions(workspaceId)],
+    queries: [workspaceOptions(workspaceId), getSiteBrandKitGetSuspenseQueryOptions(workspaceId)],
   })
   const values: BrandKitValues = kit
   const form = useAppForm({

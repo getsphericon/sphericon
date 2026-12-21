@@ -23,11 +23,11 @@ import type {
   SiteWorkspaceUpdateResult,
 } from '../../../generated/site-orval/models.ts'
 import {
-  getSitePostalAddressFormatsListCountriesQueryOptions,
-  getSitePostalAddressFormatsGetQueryOptions,
+  getSitePostalAddressFormatsListCountriesSuspenseQueryOptions,
+  getSitePostalAddressFormatsGetSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
 import {
-  getSiteWorkspacesGetQueryOptions,
+  getSiteWorkspacesGetSuspenseQueryOptions,
   useSiteWorkspacesUpdate,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
@@ -54,7 +54,7 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
 
   const { t } = useTranslation()
 
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetQueryOptions(workspaceId))
+  const { data } = useSuspenseQuery(getSiteWorkspacesGetSuspenseQueryOptions(workspaceId))
   const values: TimezoneValues = data
   const form = useAppForm({
     defaultValues: values,
@@ -109,10 +109,10 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
 // The postal address as lines of text, in its country's layout, the country last.
 function AddressLines({ address }: { address: SitePostalAddress }) {
   const { data: countries } = useSuspenseQuery(
-    getSitePostalAddressFormatsListCountriesQueryOptions(),
+    getSitePostalAddressFormatsListCountriesSuspenseQueryOptions(),
   )
   const { data: format } = useSuspenseQuery(
-    getSitePostalAddressFormatsGetQueryOptions(address.country),
+    getSitePostalAddressFormatsGetSuspenseQueryOptions(address.country),
   )
   const lines = format.fields
     .map((name) => ({
@@ -140,7 +140,7 @@ function AddressLines({ address }: { address: SitePostalAddress }) {
 function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetQueryOptions(workspaceId))
+  const { data } = useSuspenseQuery(getSiteWorkspacesGetSuspenseQueryOptions(workspaceId))
   // The last update's answer, whose advice on the postal code outlives its modal.
   const [saved, setSaved] = useState<SiteWorkspaceUpdateResult>()
   const advice = postalCodeAdvice(saved, data.postalAddress)

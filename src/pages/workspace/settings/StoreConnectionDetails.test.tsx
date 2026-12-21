@@ -435,14 +435,14 @@ test('a Member who manages Connections discards a failed delivery and acknowledg
     http.post<{ workspaceId: string; orderEventId: string }>(
       getSiteConnectionsDiscardStoreOrderEventUrl(':workspaceId', ':orderEventId'),
       ({ params }) => {
-        settled.push(`discard ${params.eventId}`)
+        settled.push(`discard ${params.orderEventId}`)
         return new HttpResponse(null, { status: 204 })
       },
     ),
     http.post<{ workspaceId: string; orderEventId: string }>(
       getSiteConnectionsAcknowledgeStoreOrderEventUrl(':workspaceId', ':orderEventId'),
       ({ params }) => {
-        settled.push(`acknowledge ${params.eventId}`)
+        settled.push(`acknowledge ${params.orderEventId}`)
         return new HttpResponse(null, { status: 204 })
       },
     ),

@@ -20,7 +20,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteWorkspacesGetConfirmedOptInQueryOptions,
+  getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions,
   useSiteWorkspacesSetConfirmedOptIn,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
@@ -45,7 +45,9 @@ function ConfirmationEmailForm({
 
   const { t } = useTranslation()
 
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetConfirmedOptInQueryOptions(workspaceId))
+  const { data } = useSuspenseQuery(
+    getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions(workspaceId),
+  )
   const email = data.confirmationEmail
   const values: ConfirmationEmailValues = email
   const form = useAppForm({
@@ -163,7 +165,9 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
         ),
     },
   })
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetConfirmedOptInQueryOptions(workspace.id))
+  const { data } = useSuspenseQuery(
+    getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions(workspace.id),
+  )
   const email = data.confirmationEmail
   const setUp = email.fromEmail !== ''
   const enabled = data.enabled

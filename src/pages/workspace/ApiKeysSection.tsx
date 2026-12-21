@@ -25,7 +25,7 @@ import type {
   SiteUpdateTokenInput,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteTokensListQueryOptions,
+  getSiteTokensListSuspenseQueryOptions,
   useSiteTokensUpdate,
   useSiteTokensCreate,
   useSiteTokensDelete,
@@ -53,7 +53,7 @@ function ApiKeysTable({
 }) {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const listOptions = getSiteTokensListQueryOptions(workspaceId)
+  const listOptions = getSiteTokensListSuspenseQueryOptions(workspaceId)
   const records = useSuspenseQuery(listOptions).data
 
   return (

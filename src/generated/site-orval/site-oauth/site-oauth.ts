@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -187,6 +191,61 @@ export function useSiteOAuthDescribe<TData = Awaited<ReturnType<typeof siteOAuth
   const queryOptions = getSiteOAuthDescribeQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOAuthDescribe>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteOAuthDescribeSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteOAuthDescribe>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(params: SiteOAuthDescribeParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOAuthDescribe>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteOAuthDescribeQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteOAuthDescribe>>> = ({ signal }) => siteOAuthDescribe(params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOAuthDescribe>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOAuthDescribe>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteOAuthDescribeSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteOAuthDescribe>>>
+export type SiteOAuthDescribeSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Validate an OAuth authorization request for the consent screen */
+export function useSiteOAuthDescribeSuspense<TData = Awaited<ReturnType<typeof siteOAuthDescribe>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ params: SiteOAuthDescribeParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOAuthDescribe>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOAuthDescribe>>, TError> }
+/** Validate an OAuth authorization request for the consent screen */
+export function useSiteOAuthDescribeSuspense<TData = Awaited<ReturnType<typeof siteOAuthDescribe>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ params: SiteOAuthDescribeParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOAuthDescribe>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOAuthDescribe>>, TError> }
+/** Validate an OAuth authorization request for the consent screen */
+export function useSiteOAuthDescribeSuspense<TData = Awaited<ReturnType<typeof siteOAuthDescribe>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ params: SiteOAuthDescribeParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOAuthDescribe>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOAuthDescribe>>, TError> }
+/** Validate an OAuth authorization request for the consent screen */
+export function useSiteOAuthDescribeSuspense<TData = Awaited<ReturnType<typeof siteOAuthDescribe>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ params: SiteOAuthDescribeParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOAuthDescribe>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOAuthDescribe>>, TError> } {
+
+  const queryOptions = getSiteOAuthDescribeSuspenseQueryOptions(params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOAuthDescribe>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

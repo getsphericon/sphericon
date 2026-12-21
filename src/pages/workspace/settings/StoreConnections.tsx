@@ -17,8 +17,8 @@ import type {
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
-import { getSiteConnectionsListQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { getSiteDataSourcesListQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
+import { getSiteConnectionsListSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { readStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
@@ -87,8 +87,8 @@ function StoreConnectionTable({
 }: StoreConnectionsProps) {
   const { t } = useTranslation()
   const path = { workspaceId: workspace.id }
-  const options = getSiteConnectionsListQueryOptions(path.workspaceId)
-  const activityOptions = getSiteDataSourcesListQueryOptions(path.workspaceId)
+  const options = getSiteConnectionsListSuspenseQueryOptions(path.workspaceId)
+  const activityOptions = getSiteDataSourcesListSuspenseQueryOptions(path.workspaceId)
   const [{ data }, { data: summaries }] = useSuspenseQueries({
     queries: [options, activityOptions],
   })

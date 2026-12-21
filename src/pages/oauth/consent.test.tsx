@@ -10,10 +10,7 @@ import type {
   SiteOAuthDecisionInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteOAuthDescribeMockHandler } from '../../generated/site-orval/site-oauth/site-oauth.msw.ts'
-import {
-  getSiteOAuthDecideUrl,
-  getSiteOAuthDescribeUrl,
-} from '../../generated/site-orval/site-oauth/site-oauth.ts'
+import { getSiteOAuthDecideUrl } from '../../generated/site-orval/site-oauth/site-oauth.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
@@ -161,7 +158,7 @@ test('denying sends approve=false', async () => {
 test('an invalid request shows an error instead of the form', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
-    http.get(getSiteOAuthDescribeUrl(), () => siteRefusal(400, { fields: {}, form: 'bad' })),
+    http.get('/site/oauth/authorization', () => siteRefusal(400, { fields: {}, form: 'bad' })),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 

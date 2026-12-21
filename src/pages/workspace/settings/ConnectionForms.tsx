@@ -8,7 +8,7 @@ import { usesConnectionSettings } from '../../../components/sending-setup/provid
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { ProviderSetup } from '../../../generated/site-orval/models.ts'
 import type { ConnectionCheck, ConnectionResource } from '../../../generated/site-orval/models.ts'
-import { getSiteConnectionsCatalogQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
@@ -108,7 +108,9 @@ export function EditConnectionForm(props: EditConnectionFormProps) {
 }
 
 function EditAuthorizedConnectionForm({ workspaceId, record, onDone }: EditConnectionFormProps) {
-  const { data: catalog } = useSuspenseQuery(getSiteConnectionsCatalogQueryOptions(workspaceId))
+  const { data: catalog } = useSuspenseQuery(
+    getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+  )
   const entry = catalogEntry(catalog, record.providerId)
   return (
     <ConnectionForm

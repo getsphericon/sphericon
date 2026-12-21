@@ -6,9 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useInfiniteQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -26,7 +28,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -302,6 +306,61 @@ export function useSiteConnectionsList<TData = Awaited<ReturnType<typeof siteCon
 
 
 
+export const getSiteConnectionsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsListQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsList>>> = ({ signal }) => siteConnectionsList(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsList>>>
+export type SiteConnectionsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the Workspace's Connections. */
+export function useSiteConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> }
+/** List the Workspace's Connections. */
+export function useSiteConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> }
+/** List the Workspace's Connections. */
+export function useSiteConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> }
+/** List the Workspace's Connections. */
+export function useSiteConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> } {
+
+  const queryOptions = getSiteConnectionsListSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteConnectionsCreateUrl = (workspaceId: string,) => {
 
 
@@ -508,6 +567,66 @@ export function useSiteConnectionsGet<TData = Awaited<ReturnType<typeof siteConn
   const queryOptions = getSiteConnectionsGetQueryOptions(workspaceId,connectionId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteConnectionsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsGetQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsGet>>> = ({ signal }) => siteConnectionsGet(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGet>>>
+export type SiteConnectionsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read a Connection's metadata. */
+export function useSiteConnectionsGetSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> }
+/** Read a Connection's metadata. */
+export function useSiteConnectionsGetSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> }
+/** Read a Connection's metadata. */
+export function useSiteConnectionsGetSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> }
+/** Read a Connection's metadata. */
+export function useSiteConnectionsGetSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> } {
+
+  const queryOptions = getSiteConnectionsGetSuspenseQueryOptions(workspaceId,connectionId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -914,6 +1033,66 @@ export function useSiteConnectionsCheck<TData = Awaited<ReturnType<typeof siteCo
 
 
 
+export const getSiteConnectionsCheckSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsCheckQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsCheck>>> = ({ signal }) => siteConnectionsCheck(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsCheckSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsCheck>>>
+export type SiteConnectionsCheckSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Test saved account access without sending a message or changing settings. */
+export function useSiteConnectionsCheckSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> }
+/** Test saved account access without sending a message or changing settings. */
+export function useSiteConnectionsCheckSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> }
+/** Test saved account access without sending a message or changing settings. */
+export function useSiteConnectionsCheckSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> }
+/** Test saved account access without sending a message or changing settings. */
+export function useSiteConnectionsCheckSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> } {
+
+  const queryOptions = getSiteConnectionsCheckSuspenseQueryOptions(workspaceId,connectionId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteConnectionsGetCustomerImportUrl = (workspaceId: string,
     connectionId: string,) => {
 
@@ -1031,6 +1210,66 @@ export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<t
   const queryOptions = getSiteConnectionsGetCustomerImportQueryOptions(workspaceId,connectionId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteConnectionsGetCustomerImportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsGetCustomerImportQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>> = ({ signal }) => siteConnectionsGetCustomerImport(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsGetCustomerImportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>>
+export type SiteConnectionsGetCustomerImportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read the saved import mode and the fields selected for manual import. */
+export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
+/** Read the saved import mode and the fields selected for manual import. */
+export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
+/** Read the saved import mode and the fields selected for manual import. */
+export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
+/** Read the saved import mode and the fields selected for manual import. */
+export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> } {
+
+  const queryOptions = getSiteConnectionsGetCustomerImportSuspenseQueryOptions(workspaceId,connectionId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1439,6 +1678,66 @@ export function useSiteConnectionsDependencies<TData = Awaited<ReturnType<typeof
 
 
 
+export const getSiteConnectionsDependenciesSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsDependenciesQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsDependencies>>> = ({ signal }) => siteConnectionsDependencies(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsDependenciesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsDependencies>>>
+export type SiteConnectionsDependenciesSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List affected uses and explain what currently blocks deletion. */
+export function useSiteConnectionsDependenciesSuspense<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> }
+/** List affected uses and explain what currently blocks deletion. */
+export function useSiteConnectionsDependenciesSuspense<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> }
+/** List affected uses and explain what currently blocks deletion. */
+export function useSiteConnectionsDependenciesSuspense<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> }
+/** List affected uses and explain what currently blocks deletion. */
+export function useSiteConnectionsDependenciesSuspense<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> } {
+
+  const queryOptions = getSiteConnectionsDependenciesSuspenseQueryOptions(workspaceId,connectionId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteConnectionsListStoreOrderEventsUrl = (workspaceId: string,
     connectionId: string,
     params?: SiteConnectionsListStoreOrderEventsParams,) => {
@@ -1666,6 +1965,71 @@ export function useSiteConnectionsListStoreOrderEvents<TData = Awaited<ReturnTyp
 
 
 
+export const getSiteConnectionsListStoreOrderEventsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string,
+    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsListStoreOrderEventsQueryKey(workspaceId,connectionId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>> = ({ signal }) => siteConnectionsListStoreOrderEvents(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsListStoreOrderEventsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>>
+export type SiteConnectionsListStoreOrderEventsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read a page of verified order deliveries for this Connection, newest first. */
+export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: undefined |  SiteConnectionsListStoreOrderEventsParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
+/** Read a page of verified order deliveries for this Connection, newest first. */
+export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
+/** Read a page of verified order deliveries for this Connection, newest first. */
+export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
+/** Read a page of verified order deliveries for this Connection, newest first. */
+export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> } {
+
+  const queryOptions = getSiteConnectionsListStoreOrderEventsSuspenseQueryOptions(workspaceId,connectionId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteConnectionsGetOrderImportUrl = (workspaceId: string,
     connectionId: string,) => {
 
@@ -1783,6 +2147,66 @@ export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<type
   const queryOptions = getSiteConnectionsGetOrderImportQueryOptions(workspaceId,connectionId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteConnectionsGetOrderImportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsGetOrderImportQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>> = ({ signal }) => siteConnectionsGetOrderImport(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsGetOrderImportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>>
+export type SiteConnectionsGetOrderImportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read the saved progress of this store's historical order import. */
+export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
+/** Read the saved progress of this store's historical order import. */
+export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
+/** Read the saved progress of this store's historical order import. */
+export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
+/** Read the saved progress of this store's historical order import. */
+export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> } {
+
+  const queryOptions = getSiteConnectionsGetOrderImportSuspenseQueryOptions(workspaceId,connectionId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1999,6 +2423,66 @@ export function useSiteConnectionsGetOrderSubscription<TData = Awaited<ReturnTyp
   const queryOptions = getSiteConnectionsGetOrderSubscriptionQueryOptions(workspaceId,connectionId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteConnectionsGetOrderSubscriptionSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsGetOrderSubscriptionQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>> = ({ signal }) => siteConnectionsGetOrderSubscription(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsGetOrderSubscriptionSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>>
+export type SiteConnectionsGetOrderSubscriptionSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read where this Connection's paid order subscription stands. */
+export function useSiteConnectionsGetOrderSubscriptionSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> }
+/** Read where this Connection's paid order subscription stands. */
+export function useSiteConnectionsGetOrderSubscriptionSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> }
+/** Read where this Connection's paid order subscription stands. */
+export function useSiteConnectionsGetOrderSubscriptionSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> }
+/** Read where this Connection's paid order subscription stands. */
+export function useSiteConnectionsGetOrderSubscriptionSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> } {
+
+  const queryOptions = getSiteConnectionsGetOrderSubscriptionSuspenseQueryOptions(workspaceId,connectionId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3025,6 +3509,61 @@ export function useSiteConnectionsCatalog<TData = Awaited<ReturnType<typeof site
 
 
 
+export const getSiteConnectionsCatalogSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsCatalogQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsCatalog>>> = ({ signal }) => siteConnectionsCatalog(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsCatalogSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsCatalog>>>
+export type SiteConnectionsCatalogSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Discover the effective Provider implementations on this Instance. */
+export function useSiteConnectionsCatalogSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError> }
+/** Discover the effective Provider implementations on this Instance. */
+export function useSiteConnectionsCatalogSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError> }
+/** Discover the effective Provider implementations on this Instance. */
+export function useSiteConnectionsCatalogSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError> }
+/** Discover the effective Provider implementations on this Instance. */
+export function useSiteConnectionsCatalogSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError> } {
+
+  const queryOptions = getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteConnectionsLogoUrl = (workspaceId: EntityId,
     hash: string,) => {
 
@@ -3142,6 +3681,66 @@ export function useSiteConnectionsLogo<TData = Awaited<ReturnType<typeof siteCon
   const queryOptions = getSiteConnectionsLogoQueryOptions(workspaceId,hash,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsLogo>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteConnectionsLogoSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsLogo>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(workspaceId: EntityId,
+    hash: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsLogo>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsLogoQueryKey(workspaceId,hash);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsLogo>>> = ({ signal }) => siteConnectionsLogo(workspaceId,hash, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsLogo>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsLogo>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsLogoSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsLogo>>>
+export type SiteConnectionsLogoSuspenseQueryError = globalThis.Error & { info?: void | SiteError; status?: number }
+
+
+/** Fetch an installed adapter's catalog logo. */
+export function useSiteConnectionsLogoSuspense<TData = Awaited<ReturnType<typeof siteConnectionsLogo>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ workspaceId: EntityId,
+    hash: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsLogo>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsLogo>>, TError> }
+/** Fetch an installed adapter's catalog logo. */
+export function useSiteConnectionsLogoSuspense<TData = Awaited<ReturnType<typeof siteConnectionsLogo>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ workspaceId: EntityId,
+    hash: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsLogo>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsLogo>>, TError> }
+/** Fetch an installed adapter's catalog logo. */
+export function useSiteConnectionsLogoSuspense<TData = Awaited<ReturnType<typeof siteConnectionsLogo>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ workspaceId: EntityId,
+    hash: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsLogo>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsLogo>>, TError> }
+/** Fetch an installed adapter's catalog logo. */
+export function useSiteConnectionsLogoSuspense<TData = Awaited<ReturnType<typeof siteConnectionsLogo>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ workspaceId: EntityId,
+    hash: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsLogo>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsLogo>>, TError> } {
+
+  const queryOptions = getSiteConnectionsLogoSuspenseQueryOptions(workspaceId,hash,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsLogo>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

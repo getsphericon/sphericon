@@ -10,7 +10,7 @@ import type {
   EngagementTrackingChannel,
   EngagementTrackingConsent,
 } from '../../generated/site-orval/models.ts'
-import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
+import { getSiteContactConsentsGetSuspenseQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
 import {
   useSiteEngagementTrackingGrantsCreate,
   useSiteEngagementTrackingRefusalsCreate,
@@ -44,7 +44,10 @@ export function TrackingSection({ workspaceId, contactId }: Props) {
 function TrackingTable({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const path = { workspaceId, contactId }
-  const consentOptions = getSiteContactConsentsGetQueryOptions(path.workspaceId, path.contactId)
+  const consentOptions = getSiteContactConsentsGetSuspenseQueryOptions(
+    path.workspaceId,
+    path.contactId,
+  )
   const { channels } = useSuspenseQuery(consentOptions).data
   const destinations = channels.flatMap((channel) => channel.engagementTracking)
 

@@ -15,7 +15,7 @@ import type { SitePasskey, SitePasskeyList } from '../../generated/site-orval/mo
 import {
   sitePasskeysChallengeCreate,
   sitePasskeysCreate,
-  getSitePasskeysListQueryOptions,
+  getSitePasskeysListSuspenseQueryOptions,
   useSitePasskeysRename,
   useSitePasskeysRemove,
 } from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
@@ -117,7 +117,7 @@ export function Passkeys() {
 
 function PasskeyList() {
   const { t } = useTranslation()
-  const data = useSuspenseQuery(getSitePasskeysListQueryOptions()).data
+  const data = useSuspenseQuery(getSitePasskeysListSuspenseQueryOptions()).data
 
   const add = useActionModal(
     t(($) => $.security.passkeys.addButton),

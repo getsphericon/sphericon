@@ -24,7 +24,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteInvitationsListQueryOptions,
+  getSiteInvitationsListSuspenseQueryOptions,
   useSiteInvitationsCreate,
   useSiteInvitationsDelete,
   useSiteInvitationsResend,
@@ -264,7 +264,7 @@ function InvitationsTable({
 
   const { t } = useTranslation()
   const { formatDate } = useFormat()
-  const listOptions = getSiteInvitationsListQueryOptions(workspaceId)
+  const listOptions = getSiteInvitationsListSuspenseQueryOptions(workspaceId)
   const { data: invites } = useSuspenseQuery(listOptions)
   const [resent, setResent] = useState<SiteIssuedInvitation | null>(null)
   const resend = useSiteInvitationsResend({

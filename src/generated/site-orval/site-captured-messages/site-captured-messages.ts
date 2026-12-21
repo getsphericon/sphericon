@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -175,6 +179,66 @@ export function useSiteCapturedMessagesList<TData = Awaited<ReturnType<typeof si
   const queryOptions = getSiteCapturedMessagesListQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteCapturedMessagesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteCapturedMessagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteCapturedMessagesListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteCapturedMessagesList>>> = ({ signal }) => siteCapturedMessagesList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteCapturedMessagesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteCapturedMessagesList>>>
+export type SiteCapturedMessagesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+export function useSiteCapturedMessagesListSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteCapturedMessagesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> }
+/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+export function useSiteCapturedMessagesListSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteCapturedMessagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> }
+/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+export function useSiteCapturedMessagesListSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteCapturedMessagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> }
+/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+export function useSiteCapturedMessagesListSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteCapturedMessagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> } {
+
+  const queryOptions = getSiteCapturedMessagesListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -389,6 +453,66 @@ export function useSiteCapturedMessagesGet<TData = Awaited<ReturnType<typeof sit
   const queryOptions = getSiteCapturedMessagesGetQueryOptions(workspaceId,capturedMessageId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteCapturedMessagesGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    capturedMessageId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteCapturedMessagesGetQueryKey(workspaceId,capturedMessageId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteCapturedMessagesGet>>> = ({ signal }) => siteCapturedMessagesGet(workspaceId,capturedMessageId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteCapturedMessagesGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteCapturedMessagesGet>>>
+export type SiteCapturedMessagesGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+export function useSiteCapturedMessagesGetSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    capturedMessageId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> }
+/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+export function useSiteCapturedMessagesGetSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    capturedMessageId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> }
+/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+export function useSiteCapturedMessagesGetSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    capturedMessageId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> }
+/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+export function useSiteCapturedMessagesGetSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    capturedMessageId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> } {
+
+  const queryOptions = getSiteCapturedMessagesGetSuspenseQueryOptions(workspaceId,capturedMessageId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

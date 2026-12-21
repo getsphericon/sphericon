@@ -42,14 +42,14 @@ import type {
   SiteContactImportPreview,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteContactImportsGetQueryOptions,
-  getSiteContactImportsPreviewQueryOptions,
+  getSiteContactImportsGetSuspenseQueryOptions,
+  getSiteContactImportsPreviewSuspenseQueryOptions,
   useSiteContactImportsSaveMapping,
   useSiteContactImportsRun,
   useSiteContactImportsReportLink,
   useSiteContactImportsCancel,
 } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
-import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
+import { getSiteCustomFieldsListSuspenseQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
@@ -103,7 +103,7 @@ function ImportView({ workspaceId, importId }: { workspaceId: string; importId: 
   const { t } = useTranslation()
   // A running import is read again every two seconds, to show its progress.
   const { data: imp } = useSuspenseQuery({
-    ...getSiteContactImportsGetQueryOptions(workspaceId, importId),
+    ...getSiteContactImportsGetSuspenseQueryOptions(workspaceId, importId),
     refetchInterval: (query) => (query.state.data?.progressState === 'running' ? 2000 : false),
   })
   const editable = imp.progressState === 'uploaded' || imp.progressState === 'ready'
@@ -358,7 +358,9 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
 
   const { t } = useTranslation()
   const labels = useTargetLabels()
-  const { data: catalogue } = useSuspenseQuery(getSiteCustomFieldsListQueryOptions(workspaceId))
+  const { data: catalogue } = useSuspenseQuery(
+    getSiteCustomFieldsListSuspenseQueryOptions(workspaceId),
+  )
   const fields: FieldOption[] = catalogue.items.map((field) => ({
     key: field.key,
     type: field.type,
@@ -408,7 +410,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
     )
   }
   const preview = useSuspenseQuery({
-    ...getSiteContactImportsPreviewQueryOptions(path.workspaceId, path.importId),
+    ...getSiteContactImportsPreviewSuspenseQueryOptions(path.workspaceId, path.importId),
   })
   const sample = imp.header.map(
     (_, at) => preview.data.rows.find((row) => row.cells[at]?.trim())?.cells[at] ?? '',

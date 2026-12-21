@@ -10,7 +10,7 @@ import { useAppForm } from '../../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
 import type { SiteEmailBroadcastResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteEmailBroadcastsGetQueryOptions,
+  getSiteEmailBroadcastsGetSuspenseQueryOptions,
   useSiteEmailBroadcastsUpdate,
 } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
@@ -42,7 +42,9 @@ export function EmailBroadcastEditPage() {
 // which shows what it sends, instead of a form whose Save would answer 409.
 function EmailBroadcastEdit() {
   const { workspaceId, broadcastId } = emailEditRoute.useParams()
-  const { data } = useSuspenseQuery(getSiteEmailBroadcastsGetQueryOptions(workspaceId, broadcastId))
+  const { data } = useSuspenseQuery(
+    getSiteEmailBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
+  )
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (
       <Navigate to={broadcastRoutes.email.report} params={{ workspaceId, broadcastId }} replace />

@@ -58,14 +58,14 @@ import type {
   WebhookEventSelectionInput,
   WebhookTestResult,
 } from '../../generated/site-orval/models.ts'
-import { getSiteEventsActionsQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
+import { getSiteEventsActionsSuspenseQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import {
   useSiteWebhooksTest,
   useSiteWebhooksUpdate,
   useSiteWebhooksDelete,
   useSiteWebhooksRegenerateSecret,
   useSiteWebhooksCreate,
-  getSiteWebhooksListQueryOptions,
+  getSiteWebhooksListSuspenseQueryOptions,
 } from '../../generated/site-orval/site-webhooks/site-webhooks.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
@@ -93,7 +93,7 @@ function useWebhookOptions(workspaceId: string) {
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   const suppressionsOffered = can(workspace, 'suppressions:manage')
   const groups = useEventActionGroups()
-  const recorded = useSuspenseQuery(getSiteEventsActionsQueryOptions(workspaceId))
+  const recorded = useSuspenseQuery(getSiteEventsActionsSuspenseQueryOptions(workspaceId))
   const customerActions = recorded.data.actions.filter(
     (action) => eventSelection(action).kind === 'customer',
   )
@@ -452,7 +452,7 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
   const webhookDetail = (record: { id: string }) =>
     linkOptions({ to: webhookRoute.to, params: { workspaceId, webhookId: record.id } })
   // Whether the Audit log is offered for the rows' History: asked once the list has rows.
-  const list = getSiteWebhooksListQueryOptions(workspaceId, webhooksListParams(search))
+  const list = getSiteWebhooksListSuspenseQueryOptions(workspaceId, webhooksListParams(search))
   const endpoints = useSuspenseQuery(list).data
   const historyOffered = useAuditLogOffered(workspaceId, endpoints.items.length > 0)
 

@@ -10,10 +10,13 @@ import { ButtonLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignUpForm } from '../../components/SignUpForm.tsx'
 import {
-  getSitePublicJoinLinksLookupQueryOptions,
+  getSitePublicJoinLinksLookupSuspenseQueryOptions,
   useSitePublicJoinLinksAccept,
 } from '../../generated/site-orval/site-join-link/site-join-link.ts'
-import { getSiteWorkspacesListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import {
+  getSiteWorkspacesListSuspenseQueryOptions,
+  getSiteWorkspacesListQueryOptions,
+} from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as joinRoute } from '../../routes/join/$token.tsx'
@@ -34,10 +37,10 @@ function JoinLoading() {
 // The reads of the page. The link is looked up with `retry: false`, as is the session probe (a
 // refused probe means signed out).
 const lookupOptions = (token: string) => ({
-  ...getSitePublicJoinLinksLookupQueryOptions(token),
+  ...getSitePublicJoinLinksLookupSuspenseQueryOptions(token),
   retry: false,
 })
-const sessionOptions = () => ({ ...getSiteWorkspacesListQueryOptions(), retry: false })
+const sessionOptions = () => ({ ...getSiteWorkspacesListSuspenseQueryOptions(), retry: false })
 
 export function JoinWorkspacePage() {
   const { t } = useTranslation()
@@ -75,7 +78,7 @@ function JoinWorkspace() {
   const link = useSuspenseQuery(lookupOptions(token)).data
   // A signed-in person joins at once; anyone else signs up here or signs in first. A refused probe
   // means signed out, not a failure, so it stays out of the boundary.
-  const session = useQuery(sessionOptions())
+  const session = useQuery({ ...getSiteWorkspacesListQueryOptions(), retry: false })
   const verificationRequired = requiresEmailVerification()
 
   const join = useSitePublicJoinLinksAccept({

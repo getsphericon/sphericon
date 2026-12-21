@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -202,6 +206,66 @@ export function useSiteOnsiteFormsList<TData = Awaited<ReturnType<typeof siteOns
   const queryOptions = getSiteOnsiteFormsListQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteOnsiteFormsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteOnsiteFormsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteOnsiteFormsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteOnsiteFormsList>>> = ({ signal }) => siteOnsiteFormsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteOnsiteFormsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsList>>>
+export type SiteOnsiteFormsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List a Workspace's kept or archived On-site forms. */
+export function useSiteOnsiteFormsListSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteOnsiteFormsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> }
+/** List a Workspace's kept or archived On-site forms. */
+export function useSiteOnsiteFormsListSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteOnsiteFormsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> }
+/** List a Workspace's kept or archived On-site forms. */
+export function useSiteOnsiteFormsListSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteOnsiteFormsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> }
+/** List a Workspace's kept or archived On-site forms. */
+export function useSiteOnsiteFormsListSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteOnsiteFormsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> } {
+
+  const queryOptions = getSiteOnsiteFormsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -417,6 +481,66 @@ export function useSiteOnsiteFormsGet<TData = Awaited<ReturnType<typeof siteOnsi
   const queryOptions = getSiteOnsiteFormsGetQueryOptions(workspaceId,onsiteFormId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteOnsiteFormsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteOnsiteFormsGetQueryKey(workspaceId,onsiteFormId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteOnsiteFormsGet>>> = ({ signal }) => siteOnsiteFormsGet(workspaceId,onsiteFormId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteOnsiteFormsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsGet>>>
+export type SiteOnsiteFormsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read the form's activity and editable definition, including for archived forms. */
+export function useSiteOnsiteFormsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    onsiteFormId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> }
+/** Read the form's activity and editable definition, including for archived forms. */
+export function useSiteOnsiteFormsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> }
+/** Read the form's activity and editable definition, including for archived forms. */
+export function useSiteOnsiteFormsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> }
+/** Read the form's activity and editable definition, including for archived forms. */
+export function useSiteOnsiteFormsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> } {
+
+  const queryOptions = getSiteOnsiteFormsGetSuspenseQueryOptions(workspaceId,onsiteFormId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -998,6 +1122,62 @@ export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof si
 
 
 
+export const getSiteOnsiteFormReportsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    onsiteFormId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteOnsiteFormReportsGetQueryKey(workspaceId,onsiteFormId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>> = ({ signal }) => siteOnsiteFormReportsGet(workspaceId,onsiteFormId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteOnsiteFormReportsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>>
+export type SiteOnsiteFormReportsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    onsiteFormId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
+export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    onsiteFormId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
+export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    onsiteFormId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
+export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    onsiteFormId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> } {
+
+  const queryOptions = getSiteOnsiteFormReportsGetSuspenseQueryOptions(workspaceId,onsiteFormId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteOnsiteFormsRevertUrl = (workspaceId: string,
     onsiteFormId: string,) => {
 
@@ -1206,6 +1386,66 @@ export function useSiteOnsiteFormsReview<TData = Awaited<ReturnType<typeof siteO
   const queryOptions = getSiteOnsiteFormsReviewQueryOptions(workspaceId,onsiteFormId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteOnsiteFormsReviewSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteOnsiteFormsReviewQueryKey(workspaceId,onsiteFormId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteOnsiteFormsReview>>> = ({ signal }) => siteOnsiteFormsReview(workspaceId,onsiteFormId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteOnsiteFormsReviewSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsReview>>>
+export type SiteOnsiteFormsReviewSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Review a saved draft or the live version that would be reactivated. */
+export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    onsiteFormId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
+/** Review a saved draft or the live version that would be reactivated. */
+export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
+/** Review a saved draft or the live version that would be reactivated. */
+export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
+/** Review a saved draft or the live version that would be reactivated. */
+export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> } {
+
+  const queryOptions = getSiteOnsiteFormsReviewSuspenseQueryOptions(workspaceId,onsiteFormId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

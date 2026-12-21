@@ -14,6 +14,13 @@ const browserInput = defineTransformer((document) => {
       csv.schema = { type: 'string', format: 'binary' }
     }
   }
+  const logo =
+    document.paths?.['/workspaces/{workspaceId}/provider-catalog/logos/{hash}']?.get?.responses?.[
+      '200'
+    ]
+  if (logo && 'content' in logo && logo.content['image/png']) {
+    logo.content['image/png'].schema = { type: 'string', format: 'binary' }
+  }
   const email = document.components?.schemas?.EmailAddress
   if (email && typeof email === 'object' && 'format' in email) {
     delete email.format
@@ -21,7 +28,7 @@ const browserInput = defineTransformer((document) => {
   }
   return document
 })
-const readPost = { query: { useQuery: true, useMutation: false } }
+const readPost = { query: { useQuery: true, useMutation: false, useSuspenseQuery: true } }
 const infinite = (parameter: string) => ({
   query: { useQuery: true, useInfinite: true, useInfiniteQueryParam: parameter },
 })
@@ -30,7 +37,10 @@ const project = { tsconfig: './tsconfig.json', packageJson: './package.json' }
 
 type ConsoleSurface = 'site' | 'staff' | 'staffee'
 
-function browserClient(name: ConsoleSurface, operations: OverrideOutput['operations']) {
+function browserClient(
+  name: ConsoleSurface,
+  operations: NonNullable<OverrideOutput['operations']>,
+) {
   const baseUrl = name === 'site' ? '/site' : '/staff'
   const input = {
     target: `./openapi/${name}.openapi.json`,
@@ -50,7 +60,8 @@ function browserClient(name: ConsoleSurface, operations: OverrideOutput['operati
         schemas: { path: `${directory}/models.ts`, mode: 'single' as const },
         override: {
           operations,
-          mock: { exactOptional: true },
+          query: { useSuspenseQuery: true },
+          mock: { exactOptional: true, format: { binary: () => new Blob() } },
           fetch: { forceSuccessResponse: true, includeHttpResponseReturnType: false },
         },
         mock: { generators: [{ type: 'msw' as const, baseUrl: `*${baseUrl}` }] },
@@ -82,10 +93,11 @@ export default defineConfig({
     SiteConnections_listStoreOrderEvents: infinite('before'),
     SiteContactDataExports_create: download,
     SitePrivacyDataExports_create: download,
-    SiteConnections_logo: { mock: { data: () => new Blob() } },
   }),
   ...browserClient('staff', {
-    StaffActivation_lookupCreate: { query: { useQuery: true, useMutation: false } },
+    StaffActivation_lookupCreate: {
+      query: { useQuery: true, useMutation: false, useSuspenseQuery: true },
+    },
     StaffJobs_list: { query: { useInfinite: true, useInfiniteQueryParam: 'cursor' } },
     StaffInstance_listAuditEntries: {
       query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },

@@ -28,7 +28,6 @@ import {
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
-import { getSiteEventsPropertyKeysUrl } from '../../generated/site-orval/site-events/site-events.ts'
 import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import {
   getSiteTemplatesListMockHandler,
@@ -275,7 +274,7 @@ test('the Trigger card suggests the property keys of recent events of its action
   const { screen, bodies } = await renderEditor(
     STORED,
     http.get<{ workspaceId: string }>(
-      getSiteEventsPropertyKeysUrl(':workspaceId'),
+      '/site/workspaces/:workspaceId/events/property-keys',
       ({ request }) => {
         asked.push(new URL(request.url).searchParams.get('action'))
         return HttpResponse.json({ keys: ['order_id', 'total'] })

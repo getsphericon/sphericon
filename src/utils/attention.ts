@@ -123,9 +123,11 @@ export const KINDS = {
       // A hold for bounces says how many bounced, out of how many sent, and how many wait (ADR 0269).
       let detail: string = t(($) => $.attention.kinds.broadcastHeld.detail, options)
       if (bounces) {
-        detail = t(($) => $.attention.kinds.broadcastHeld.detailBounces, bounces)
+        detail = t(($) => $.attention.kinds.broadcastHeld.detailBounces, { ...bounces })
       } else if (contentRefusals) {
-        detail = t(($) => $.attention.kinds.broadcastHeld.detailContentRefusals, contentRefusals)
+        detail = t(($) => $.attention.kinds.broadcastHeld.detailContentRefusals, {
+          ...contentRefusals,
+        })
       } else if (reason) {
         detail = holdExplanation(t, reason)
       }

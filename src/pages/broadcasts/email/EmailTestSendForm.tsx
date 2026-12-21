@@ -10,7 +10,7 @@ import { useAppForm } from '../../../forms/useAppForm.ts'
 import { SiteTestSendEmailBroadcastInput as zSiteTestSendEmailBroadcastInput } from '../../../generated/site-orval/forms.ts'
 import type { TestSendSender } from '../../../generated/site-orval/models.ts'
 import { useSiteEmailBroadcastsTestSend } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import { getSiteUserGetMeQueryOptions } from '../../../generated/site-orval/site-user/site-user.ts'
+import { getSiteUserGetMeSuspenseQueryOptions } from '../../../generated/site-orval/site-user/site-user.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
 type EmailTestSendValues = z.input<typeof zSiteTestSendEmailBroadcastInput>
@@ -28,7 +28,7 @@ export function EmailTestSendForm({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const me = useSuspenseQuery(getSiteUserGetMeQueryOptions()).data
+  const me = useSuspenseQuery(getSiteUserGetMeSuspenseQueryOptions()).data
   const start: EmailTestSendValues = { email: me.email }
   const form = useAppForm({
     defaultValues: start,

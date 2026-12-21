@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -217,6 +221,66 @@ export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTo
 
 
 
+export const getSiteTopicChoicesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteTopicChoicesListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteTopicChoicesList>>> = ({ signal }) => siteTopicChoicesList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteTopicChoicesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteTopicChoicesList>>>
+export type SiteTopicChoicesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteTopicChoicesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
+/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
+/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
+/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> } {
+
+  const queryOptions = getSiteTopicChoicesListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteTopicsListUrl = (workspaceId: string,
     params?: SiteTopicsListParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -341,6 +405,66 @@ export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsLi
   const queryOptions = getSiteTopicsListQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteTopicsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteTopicsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteTopicsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteTopicsList>>> = ({ signal }) => siteTopicsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteTopicsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteTopicsList>>>
+export type SiteTopicsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List Topics in the Workspace. */
+export function useSiteTopicsListSuspense<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteTopicsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
+/** List Topics in the Workspace. */
+export function useSiteTopicsListSuspense<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteTopicsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
+/** List Topics in the Workspace. */
+export function useSiteTopicsListSuspense<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteTopicsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
+/** List Topics in the Workspace. */
+export function useSiteTopicsListSuspense<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteTopicsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> } {
+
+  const queryOptions = getSiteTopicsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -556,6 +680,66 @@ export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet
   const queryOptions = getSiteTopicsGetQueryOptions(workspaceId,topicId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteTopicsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    topicId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteTopicsGetQueryKey(workspaceId,topicId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteTopicsGet>>> = ({ signal }) => siteTopicsGet(workspaceId,topicId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteTopicsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteTopicsGet>>>
+export type SiteTopicsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Resolve the label and availability of a saved Topic. */
+export function useSiteTopicsGetSuspense<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    topicId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
+/** Resolve the label and availability of a saved Topic. */
+export function useSiteTopicsGetSuspense<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    topicId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
+/** Resolve the label and availability of a saved Topic. */
+export function useSiteTopicsGetSuspense<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    topicId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
+/** Resolve the label and availability of a saved Topic. */
+export function useSiteTopicsGetSuspense<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    topicId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> } {
+
+  const queryOptions = getSiteTopicsGetSuspenseQueryOptions(workspaceId,topicId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

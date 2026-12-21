@@ -23,7 +23,7 @@ import { TableSkeleton } from '../components/Skeletons.tsx'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffMemberResource } from '../generated/staff-orval/models.ts'
 import {
-  getStaffMembersListQueryOptions,
+  getStaffMembersListSuspenseQueryOptions,
   useStaffMembersGrant,
   useStaffMembersRevoke,
   useStaffMembersDisable,
@@ -157,7 +157,7 @@ function MemberTable() {
   const ask = useConfirmation()
   const totp = useStaffTOTPRetry()
   const router = useRouter()
-  const listOptions = getStaffMembersListQueryOptions()
+  const listOptions = getStaffMembersListSuspenseQueryOptions()
   const { data, isFetching } = useSuspenseQuery(listOptions)
   const [selected, setSelected] = useState<string>()
   const member = data.items.find(({ id }) => id === selected)

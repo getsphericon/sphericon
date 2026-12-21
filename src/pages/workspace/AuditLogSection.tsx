@@ -53,10 +53,10 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import {
   getSiteAuditListInfiniteQueryOptions,
-  getSiteAuditFacetsQueryOptions,
-  getSiteAuditExportQueryOptions,
-  getSiteAuditGetRetentionQueryOptions,
-  getSiteAuditListQueryOptions,
+  getSiteAuditFacetsSuspenseQueryOptions,
+  getSiteAuditExportSuspenseQueryOptions,
+  getSiteAuditGetRetentionSuspenseQueryOptions,
+  getSiteAuditListSuspenseQueryOptions,
   useSiteAuditSetRetention,
 } from '../../generated/site-orval/site-audit/site-audit.ts'
 import { useAuditActionLabel } from '../../hooks/useAuditActionLabel.ts'
@@ -282,7 +282,7 @@ function AuditTable({
 }: FilterProps & { workspaceId: string }) {
   const { t } = useTranslation()
   const timeZone = useTimeZone()
-  const facets = useSuspenseQuery(getSiteAuditFacetsQueryOptions(workspaceId))
+  const facets = useSuspenseQuery(getSiteAuditFacetsSuspenseQueryOptions(workspaceId))
   const { formatDateTime } = useFormat()
   const actorLabel = useActorLabel()
 
@@ -383,7 +383,7 @@ function AuditExportAction({ workspaceId, filter }: { workspaceId: string; filte
     <DownloadTrigger
       data={async () =>
         queryClient.query({
-          ...getSiteAuditExportQueryOptions(workspaceId, auditQuery(filter, timeZone)),
+          ...getSiteAuditExportSuspenseQueryOptions(workspaceId, auditQuery(filter, timeZone)),
           staleTime: 0,
           gcTime: 0,
         })
@@ -494,7 +494,7 @@ function RetentionForm({
 function RetentionControl({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
-  const query = useQuery(getSiteAuditGetRetentionQueryOptions(workspaceId))
+  const query = useQuery(getSiteAuditGetRetentionSuspenseQueryOptions(workspaceId))
   if (!query.isSuccess) {
     return null
   }
@@ -719,7 +719,7 @@ export function AuditLogSection({
   onFilterChange: (filter: AuditFilter) => void
   canConfigureRetention: boolean
 }) {
-  const probe = useQuery(getSiteAuditListQueryOptions(workspaceId, { limit: 1 }))
+  const probe = useQuery(getSiteAuditListSuspenseQueryOptions(workspaceId, { limit: 1 }))
   if (isHidden(probe.error)) {
     return null
   }

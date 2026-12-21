@@ -11,7 +11,7 @@ import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
-  getSiteCapturedMessagesGetQueryOptions,
+  getSiteCapturedMessagesGetSuspenseQueryOptions,
   useSiteCapturedMessagesDelete,
 } from '../../generated/site-orval/site-captured-messages/site-captured-messages.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
@@ -41,7 +41,7 @@ function CapturedMessage() {
   const navigate = capturedMessageRoute.useNavigate()
 
   const message = useSuspenseQuery(
-    getSiteCapturedMessagesGetQueryOptions(workspaceId, messageId),
+    getSiteCapturedMessagesGetSuspenseQueryOptions(workspaceId, messageId),
   ).data
   const kind = useResourceKind('capturedMessage')
   const confirm = useConfirmation()

@@ -11,7 +11,7 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteUpdateWorkspaceInput as zSiteUpdateWorkspaceInput } from '../../generated/site-orval/forms.ts'
 import type { SiteWorkspaceUpdateResult } from '../../generated/site-orval/models.ts'
 import {
-  getSiteWorkspacesGetQueryOptions,
+  getSiteWorkspacesGetSuspenseQueryOptions,
   useSiteWorkspacesUpdate,
 } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -40,7 +40,7 @@ export function WorkspaceForm({
 
   const { t } = useTranslation()
 
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetQueryOptions(workspaceId))
+  const { data } = useSuspenseQuery(getSiteWorkspacesGetSuspenseQueryOptions(workspaceId))
   const values: GeneralValues = data
   const form = useAppForm({
     defaultValues: values,

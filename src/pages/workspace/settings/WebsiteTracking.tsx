@@ -21,7 +21,7 @@ import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteWorkspacesGetTrackerConsentQueryOptions,
+  getSiteWorkspacesGetTrackerConsentSuspenseQueryOptions,
   useSiteWorkspacesSetTrackerConsent,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
@@ -145,7 +145,7 @@ function TrackerConsent({ workspace }: { workspace: SiteWorkspaceResource }) {
 
   const { t } = useTranslation()
   const { data: consent } = useSuspenseQuery(
-    getSiteWorkspacesGetTrackerConsentQueryOptions(workspace.id),
+    getSiteWorkspacesGetTrackerConsentSuspenseQueryOptions(workspace.id),
   )
   const mutation = useSiteWorkspacesSetTrackerConsent({
     mutation: {

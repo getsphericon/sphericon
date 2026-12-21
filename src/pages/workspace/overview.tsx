@@ -9,7 +9,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { SiteAnalyticsRange as zSiteAnalyticsRange } from '../../generated/site-orval/forms.ts'
 import type { SiteAnalyticsRange } from '../../generated/site-orval/models.ts'
-import { getSiteSetupChecklistGetQueryOptions } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
+import { getSiteSetupChecklistGetSuspenseQueryOptions } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { FiguresBlock } from './FiguresBlock.tsx'
 import { RevenueBlock } from './RevenueBlock.tsx'
@@ -22,7 +22,7 @@ const RANGES = zSiteAnalyticsRange.options
 // UnfinishedChecklist is the Setup checklist until it is finished, and nothing after.
 function UnfinishedChecklist({ workspaceId }: { workspaceId: string }) {
   const checklist = useSuspenseQuery({
-    ...getSiteSetupChecklistGetQueryOptions(workspaceId),
+    ...getSiteSetupChecklistGetSuspenseQueryOptions(workspaceId),
     // Acceptance can arrive from a job or API send while the Member is away.
     staleTime: 0,
   }).data

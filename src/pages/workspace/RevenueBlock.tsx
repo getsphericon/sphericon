@@ -10,7 +10,7 @@ import type {
   SiteAnalyticsRange,
   SiteAnalyticsRevenuePeriod,
 } from '../../generated/site-orval/models.ts'
-import { getSiteAnalyticsRevenueQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
+import { getSiteAnalyticsRevenueSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { usePeriodComparison } from './analytics/periodChange.ts'
@@ -31,7 +31,9 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
   const { comparisonOf } = usePeriodComparison(range)
   // formatShare is a credited share as a percentage, or a dash for a period with no revenue.
   const formatShare = (share: number | null) => (share === null ? '–' : formatPercent(share))
-  const revenue = useSuspenseQuery(getSiteAnalyticsRevenueQueryOptions(workspaceId, { range })).data
+  const revenue = useSuspenseQuery(
+    getSiteAnalyticsRevenueSuspenseQueryOptions(workspaceId, { range }),
+  ).data
   const currency = revenue.reportingCurrency
   if (revenue.firstOrderAt === null || currency === null) {
     return null

@@ -40,8 +40,8 @@ import {
 import { SignupItemKind, StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffSignupItemResource } from '../generated/staff-orval/models.ts'
 import {
-  getStaffSignupItemsListVersionsQueryOptions,
-  getStaffSignupItemsGetQueryOptions,
+  getStaffSignupItemsListVersionsSuspenseQueryOptions,
+  getStaffSignupItemsGetSuspenseQueryOptions,
   useStaffSignupItemsUpdate,
   useStaffSignupItemsDelete,
   useStaffSignupItemsSaveDraft,
@@ -174,7 +174,7 @@ function VersionHistory({ itemId }: { itemId: string }) {
 
 function VersionTable({ itemId }: { itemId: string }) {
   const { t } = useTranslation()
-  const options = getStaffSignupItemsListVersionsQueryOptions(itemId)
+  const options = getStaffSignupItemsListVersionsSuspenseQueryOptions(itemId)
   const versions = useSuspenseQuery(options).data.items
   return (
     <DataTable
@@ -392,7 +392,7 @@ export function ConsoleSignupItemPage() {
 function ConsoleSignupItem() {
   const { t } = useTranslation()
   const { itemId } = consoleSignupItemRoute.useParams()
-  const item = useSuspenseQuery(getStaffSignupItemsGetQueryOptions(itemId)).data
+  const item = useSuspenseQuery(getStaffSignupItemsGetSuspenseQueryOptions(itemId)).data
   const deleted = item.discardedAt !== undefined
   const canEdit = useStaffAccess()(StaffPermission.signup_itemswrite) && !deleted
   // An item is said by its own kind ("Notice"), as a Broadcast is by its Channel.

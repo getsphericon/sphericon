@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { getSiteAutomationsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
-import { getSiteBrandKitGetQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
+import { getSiteAutomationsGetSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteBrandKitGetSuspenseQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { brandStyle } from '../../utils/messageStyle.ts'
@@ -29,8 +29,8 @@ function AutomationEdit() {
   // The Brand kit gives a new email step its style (ADR 0218), as it does a new Template.
   const [{ data: automation }, { data: kit }] = useSuspenseQueries({
     queries: [
-      getSiteAutomationsGetQueryOptions(workspaceId, automationId),
-      getSiteBrandKitGetQueryOptions(workspaceId),
+      getSiteAutomationsGetSuspenseQueryOptions(workspaceId, automationId),
+      getSiteBrandKitGetSuspenseQueryOptions(workspaceId),
     ],
   })
 

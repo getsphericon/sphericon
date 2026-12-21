@@ -10,10 +10,7 @@ import {
   getSiteCustomFieldsGetMockHandler,
   getSiteCustomFieldsUnreadCountMockHandler,
 } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
-import {
-  getSiteCustomFieldsUpdateUrl,
-  getSiteCustomFieldsUnreadCountUrl,
-} from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
+import { getSiteCustomFieldsUpdateUrl } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { answerOf } from '../../test/answers.ts'
@@ -169,7 +166,7 @@ test('the edit shows how many contacts the selected type does not read', async (
     getSiteCustomFieldsListMockHandler(page([PLAN])),
     getSiteCustomFieldsGetMockHandler(PLAN),
     http.get<{ workspaceId: string; customFieldId: string }>(
-      getSiteCustomFieldsUnreadCountUrl(':workspaceId', ':customFieldId'),
+      '/site/workspaces/:workspaceId/custom-fields/:customFieldId/unread-count',
       ({ request }) => {
         const counts = new Map([
           ['string', 1],

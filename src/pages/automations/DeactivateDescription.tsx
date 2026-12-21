@@ -3,7 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { getSiteEnrollmentsListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteEnrollmentsListSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { activeEnrollmentsCountParams } from '../../utils/listParams.ts'
 
 // What Deactivate does, with the Enrollments it ends now. A count that fails to load leaves the
@@ -31,7 +31,11 @@ function DeactivateDescriptionWithCount({
 }) {
   const { t } = useTranslation()
   const { totalItems } = useSuspenseQuery(
-    getSiteEnrollmentsListQueryOptions(workspaceId, automationId, activeEnrollmentsCountParams()),
+    getSiteEnrollmentsListSuspenseQueryOptions(
+      workspaceId,
+      automationId,
+      activeEnrollmentsCountParams(),
+    ),
   ).data
   return <>{t(($) => $.automations.deactivateDescription, { count: totalItems })}</>
 }

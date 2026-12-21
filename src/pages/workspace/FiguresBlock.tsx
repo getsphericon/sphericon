@@ -8,8 +8,8 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import type { SiteAnalyticsRange } from '../../generated/site-orval/models.ts'
 import {
-  getSiteAnalyticsNewPeopleQueryOptions,
-  getSiteAnalyticsOverviewQueryOptions,
+  getSiteAnalyticsNewPeopleSuspenseQueryOptions,
+  getSiteAnalyticsOverviewSuspenseQueryOptions,
 } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { ChannelTable } from './ChannelTable.tsx'
 import { ContactsCard } from './ContactsCard.tsx'
@@ -32,9 +32,9 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
   const { t } = useTranslation()
   // The Contacts card's new people start with the overview, not after it: nothing loaded before the
   // overview says whether the Workspace has Contacts, so a Workspace with none costs one cheap read.
-  usePrefetchQuery(getSiteAnalyticsNewPeopleQueryOptions(workspaceId, { range }))
+  usePrefetchQuery(getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, { range }))
   const overview = useSuspenseQuery(
-    getSiteAnalyticsOverviewQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsOverviewSuspenseQueryOptions(workspaceId, { range }),
   ).data
   const { contacts, channels } = overview
   const hasChannels = channels.length > 0

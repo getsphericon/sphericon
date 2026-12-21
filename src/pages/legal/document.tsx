@@ -6,7 +6,7 @@ import { LegalMarkdown } from '../../components/LegalMarkdown.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { getSiteLegalDocumentsGetQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { getSiteLegalDocumentsGetSuspenseQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as legalDocumentRoute } from '../../routes/legal.$key.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
@@ -37,7 +37,7 @@ function LegalDocument() {
   const { t } = useTranslation()
   const { key } = legalDocumentRoute.useParams()
   const legal = useSuspenseQuery({
-    ...getSiteLegalDocumentsGetQueryOptions(key),
+    ...getSiteLegalDocumentsGetSuspenseQueryOptions(key),
     retry: false,
   }).data
 

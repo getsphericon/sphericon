@@ -34,7 +34,7 @@ import type {
   SiteJoinDomainResource,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteJoinDomainsListQueryOptions,
+  getSiteJoinDomainsListSuspenseQueryOptions,
   getSiteDomainJoinGetQueryOptions,
   useSiteDomainJoinSet,
   useSiteJoinDomainsVerify,
@@ -142,7 +142,7 @@ function JoinDomainsList({
   onRemove: (id: string) => void
 }) {
   const { t } = useTranslation()
-  const domains = useSuspenseQuery(getSiteJoinDomainsListQueryOptions(workspaceId)).data
+  const domains = useSuspenseQuery(getSiteJoinDomainsListSuspenseQueryOptions(workspaceId)).data
 
   if (domains.length === 0) {
     return <Text size="sm">{t(($) => $.joinDomains.empty)}</Text>

@@ -15,8 +15,8 @@ import { genericSenderChannels } from '../../../components/sending-setup/provide
 import { useUnsupportedMessage } from '../../../components/sending-setup/UnsupportedMessage.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
-  getSiteConnectionsCatalogQueryOptions,
-  getSiteConnectionsListQueryOptions,
+  getSiteConnectionsCatalogSuspenseQueryOptions,
+  getSiteConnectionsListSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
@@ -47,8 +47,8 @@ function NewSendingAccount() {
 
   const [{ data: catalog }, { data: connections }] = useSuspenseQueries({
     queries: [
-      getSiteConnectionsCatalogQueryOptions(workspaceId),
-      getSiteConnectionsListQueryOptions(workspaceId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+      getSiteConnectionsListSuspenseQueryOptions(workspaceId),
     ],
   })
   const provider = catalogEntry(catalog, providerId)

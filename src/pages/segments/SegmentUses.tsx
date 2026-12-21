@@ -7,7 +7,10 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { isBehind } from '../../components/segments/pinnedVersion.ts'
 import type { SegmentUse } from '../../generated/site-orval/models.ts'
-import { getSiteSegmentUsesListQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
+import {
+  getSiteSegmentUsesListSuspenseQueryOptions,
+  getSiteSegmentUsesListQueryOptions,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as onsiteFormRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
@@ -46,7 +49,7 @@ export function SegmentUses({
   latest: number
 }) {
   const { t } = useTranslation()
-  const options = getSiteSegmentUsesListQueryOptions(workspaceId, segmentId)
+  const options = getSiteSegmentUsesListSuspenseQueryOptions(workspaceId, segmentId)
   const { data } = useSuspenseQuery(options)
   return (
     <DataTable

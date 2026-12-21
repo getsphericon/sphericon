@@ -1,22 +1,20 @@
 import { expect, test } from 'vitest'
 
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { testId } from '../test/payloads.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
-import { DraftControls } from './DraftControls.tsx'
+import { DraftActions } from './DraftControls.tsx'
 
-const NOOP = { mutationFn: async () => Promise.resolve() }
+const noop = () => undefined
 
 test('a draft above a live version shows the pending badge, Revert and Publish', async () => {
   const screen = await renderWithProviders(
-    <DraftControls
-      pathOf={(id) => ({ workspaceId: '101', ruleId: id })}
-      resource={{ id: testId(1), publicationDecision: 'publish', live: {}, draft: {} }}
-      publishMutation={NOOP}
-      revertMutation={NOOP}
-      messages={{ published: 'Published', reverted: 'Reverted', errorTitle: 'Failed' }}
-      beforePublish={(publish) => publish(1)}
-      reviewing={false}
+    <DraftActions
+      pending
+      decision="publish"
+      publishing={false}
+      reverting={false}
+      onPublish={noop}
+      onRevert={noop}
     />,
   )
 
@@ -26,21 +24,17 @@ test('a draft above a live version shows the pending badge, Revert and Publish',
 })
 
 test('Revert asks first and drops the draft only once the confirmation is accepted', async () => {
-  const reverted: unknown[] = []
+  const reverted: number[] = []
   const screen = await renderWithProviders(
-    <DraftControls
-      pathOf={(id) => ({ workspaceId: '101', ruleId: id })}
-      resource={{ id: testId(1), publicationDecision: 'publish', live: {}, draft: {} }}
-      publishMutation={NOOP}
-      revertMutation={{
-        mutationFn: async (variables) => {
-          reverted.push(variables)
-          return Promise.resolve()
-        },
+    <DraftActions
+      pending
+      decision="publish"
+      publishing={false}
+      reverting={false}
+      onPublish={noop}
+      onRevert={() => {
+        reverted.push(1)
       }}
-      messages={{ published: 'Published', reverted: 'Reverted', errorTitle: 'Failed' }}
-      beforePublish={(publish) => publish(1)}
-      reviewing={false}
     />,
   )
 
@@ -50,7 +44,7 @@ test('Revert asks first and drops the draft only once the confirmation is accept
   expect(reverted).toEqual([])
   await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
 
-  await expect.poll(() => reverted).toEqual([{ path: { workspaceId: '101', ruleId: testId(1) } }])
+  await expect.poll(() => reverted).toEqual([1])
 })
 
 // With nothing to publish, Publish stays in view, looks disabled, does nothing on a click and says
@@ -58,17 +52,15 @@ test('Revert asks first and drops the draft only once the confirmation is accept
 test('with nothing to publish, Publish says when it is available and does nothing', async () => {
   const published: number[] = []
   const screen = await renderWithProviders(
-    <DraftControls
-      pathOf={(id) => ({ workspaceId: '101', ruleId: id })}
-      resource={{ id: testId(1), publicationDecision: 'nothingToPublish', live: {}, draft: null }}
-      publishMutation={NOOP}
-      revertMutation={NOOP}
-      messages={{ published: 'Published', reverted: 'Reverted', errorTitle: 'Failed' }}
-      beforePublish={(publish) => {
+    <DraftActions
+      pending={false}
+      decision="nothingToPublish"
+      publishing={false}
+      reverting={false}
+      onPublish={() => {
         published.push(1)
-        publish(1)
       }}
-      reviewing={false}
+      onRevert={noop}
     />,
   )
 

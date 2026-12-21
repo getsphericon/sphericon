@@ -19,7 +19,7 @@ import type {
 } from '../generated/staff-orval/models.ts'
 import {
   getStaffInstanceListActivityWorkspacesQueryOptions,
-  getStaffInstanceGetActivityDestinationQueryOptions,
+  getStaffInstanceGetActivityDestinationSuspenseQueryOptions,
   useStaffInstanceSetActivityDestination,
   useStaffInstanceClearActivityDestination,
 } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
@@ -46,7 +46,7 @@ export function ActivityDestinationCard() {
 
   const { t } = useTranslation()
   const { workspace: current } = useSuspenseQuery(
-    getStaffInstanceGetActivityDestinationQueryOptions(),
+    getStaffInstanceGetActivityDestinationSuspenseQueryOptions(),
   ).data
   const [selected, setSelected] = useState<StaffActivityWorkspace | undefined>(current)
   const [search, setSearch] = useState('')

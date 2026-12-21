@@ -11,7 +11,7 @@ import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
 import { SiteUpdateTelegramBroadcastInput as zSiteUpdateTelegramBroadcastInput } from '../../../generated/site-orval/forms.ts'
 import type { SiteTelegramBroadcastResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteTelegramBroadcastsGetQueryOptions,
+  getSiteTelegramBroadcastsGetSuspenseQueryOptions,
   useSiteTelegramBroadcastsUpdate,
 } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
@@ -42,7 +42,7 @@ export function TelegramBroadcastEditPage() {
 function TelegramBroadcastEdit() {
   const { workspaceId, broadcastId } = telegramEditRoute.useParams()
   const { data } = useSuspenseQuery(
-    getSiteTelegramBroadcastsGetQueryOptions(workspaceId, broadcastId),
+    getSiteTelegramBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
   )
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (

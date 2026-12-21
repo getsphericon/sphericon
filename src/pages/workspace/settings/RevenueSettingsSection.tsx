@@ -18,7 +18,7 @@ import {
 } from '../../../generated/site-orval/forms.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteWorkspacesGetRevenueSettingsQueryOptions,
+  getSiteWorkspacesGetRevenueSettingsSuspenseQueryOptions,
   useSiteWorkspacesUpdateRevenueSettings,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
@@ -49,7 +49,9 @@ function RevenueForm({
 
   const { t } = useTranslation()
 
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetRevenueSettingsQueryOptions(workspaceId))
+  const { data } = useSuspenseQuery(
+    getSiteWorkspacesGetRevenueSettingsSuspenseQueryOptions(workspaceId),
+  )
   const values: RevenueValues = {
     reportingCurrency: data.reportingCurrency,
     attributionWindowDays: data.attributionWindowDays,
@@ -129,7 +131,9 @@ function RevenueForm({
 function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetRevenueSettingsQueryOptions(workspaceId))
+  const { data } = useSuspenseQuery(
+    getSiteWorkspacesGetRevenueSettingsSuspenseQueryOptions(workspaceId),
+  )
   // An Owner or Admin changes them; a Member reads them (the server refuses a Member).
   const canEdit = can(workspace, 'revenue:configure')
   const errorTitle = t(($) => $.settings.revenue.loadError)

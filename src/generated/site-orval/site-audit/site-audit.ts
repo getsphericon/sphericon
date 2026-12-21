@@ -6,9 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useInfiniteQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -26,7 +28,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -292,6 +296,66 @@ export function useSiteAuditList<TData = Awaited<ReturnType<typeof siteAuditList
 
 
 
+export const getSiteAuditListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAuditListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAuditList>>> = ({ signal }) => siteAuditList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAuditListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAuditList>>>
+export type SiteAuditListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+export function useSiteAuditListSuspense<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAuditListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> }
+/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+export function useSiteAuditListSuspense<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> }
+/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+export function useSiteAuditListSuspense<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> }
+/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+export function useSiteAuditListSuspense<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> } {
+
+  const queryOptions = getSiteAuditListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteAuditExportUrl = (workspaceId: EntityId,
     params?: SiteAuditExportParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -425,6 +489,66 @@ export function useSiteAuditExport<TData = Awaited<ReturnType<typeof siteAuditEx
 
 
 
+export const getSiteAuditExportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAuditExport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAuditExportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditExport>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAuditExportQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAuditExport>>> = ({ signal }) => siteAuditExport(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditExport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditExport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAuditExportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAuditExport>>>
+export type SiteAuditExportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Export the Audit log as CSV, newest first, narrowed by the same filter as the list (Enterprise; owner and admin only) */
+export function useSiteAuditExportSuspense<TData = Awaited<ReturnType<typeof siteAuditExport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAuditExportParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditExport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditExport>>, TError> }
+/** Export the Audit log as CSV, newest first, narrowed by the same filter as the list (Enterprise; owner and admin only) */
+export function useSiteAuditExportSuspense<TData = Awaited<ReturnType<typeof siteAuditExport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAuditExportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditExport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditExport>>, TError> }
+/** Export the Audit log as CSV, newest first, narrowed by the same filter as the list (Enterprise; owner and admin only) */
+export function useSiteAuditExportSuspense<TData = Awaited<ReturnType<typeof siteAuditExport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAuditExportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditExport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditExport>>, TError> }
+/** Export the Audit log as CSV, newest first, narrowed by the same filter as the list (Enterprise; owner and admin only) */
+export function useSiteAuditExportSuspense<TData = Awaited<ReturnType<typeof siteAuditExport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAuditExportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditExport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditExport>>, TError> } {
+
+  const queryOptions = getSiteAuditExportSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditExport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteAuditFacetsUrl = (workspaceId: EntityId,) => {
 
 
@@ -543,6 +667,61 @@ export function useSiteAuditFacets<TData = Awaited<ReturnType<typeof siteAuditFa
 
 
 
+export const getSiteAuditFacetsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAuditFacets>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditFacets>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAuditFacetsQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAuditFacets>>> = ({ signal }) => siteAuditFacets(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditFacets>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditFacets>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAuditFacetsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAuditFacets>>>
+export type SiteAuditFacetsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The actors, actions and target types that occur in the Audit log, for its filter (Enterprise; owner and admin only) */
+export function useSiteAuditFacetsSuspense<TData = Awaited<ReturnType<typeof siteAuditFacets>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditFacets>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditFacets>>, TError> }
+/** The actors, actions and target types that occur in the Audit log, for its filter (Enterprise; owner and admin only) */
+export function useSiteAuditFacetsSuspense<TData = Awaited<ReturnType<typeof siteAuditFacets>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditFacets>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditFacets>>, TError> }
+/** The actors, actions and target types that occur in the Audit log, for its filter (Enterprise; owner and admin only) */
+export function useSiteAuditFacetsSuspense<TData = Awaited<ReturnType<typeof siteAuditFacets>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditFacets>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditFacets>>, TError> }
+/** The actors, actions and target types that occur in the Audit log, for its filter (Enterprise; owner and admin only) */
+export function useSiteAuditFacetsSuspense<TData = Awaited<ReturnType<typeof siteAuditFacets>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditFacets>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditFacets>>, TError> } {
+
+  const queryOptions = getSiteAuditFacetsSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditFacets>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteAuditGetRetentionUrl = (workspaceId: EntityId,) => {
 
 
@@ -652,6 +831,61 @@ export function useSiteAuditGetRetention<TData = Awaited<ReturnType<typeof siteA
   const queryOptions = getSiteAuditGetRetentionQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditGetRetention>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAuditGetRetentionSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAuditGetRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditGetRetention>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAuditGetRetentionQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAuditGetRetention>>> = ({ signal }) => siteAuditGetRetention(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditGetRetention>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditGetRetention>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAuditGetRetentionSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAuditGetRetention>>>
+export type SiteAuditGetRetentionSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read the Audit log retention window (Enterprise; owner and admin only) */
+export function useSiteAuditGetRetentionSuspense<TData = Awaited<ReturnType<typeof siteAuditGetRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditGetRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditGetRetention>>, TError> }
+/** Read the Audit log retention window (Enterprise; owner and admin only) */
+export function useSiteAuditGetRetentionSuspense<TData = Awaited<ReturnType<typeof siteAuditGetRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditGetRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditGetRetention>>, TError> }
+/** Read the Audit log retention window (Enterprise; owner and admin only) */
+export function useSiteAuditGetRetentionSuspense<TData = Awaited<ReturnType<typeof siteAuditGetRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditGetRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditGetRetention>>, TError> }
+/** Read the Audit log retention window (Enterprise; owner and admin only) */
+export function useSiteAuditGetRetentionSuspense<TData = Awaited<ReturnType<typeof siteAuditGetRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditGetRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditGetRetention>>, TError> } {
+
+  const queryOptions = getSiteAuditGetRetentionSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditGetRetention>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

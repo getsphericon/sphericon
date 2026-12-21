@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -471,6 +475,61 @@ export function useSitePasskeysList<TData = Awaited<ReturnType<typeof sitePasske
   const queryOptions = getSitePasskeysListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePasskeysList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSitePasskeysListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePasskeysList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePasskeysList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePasskeysListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePasskeysList>>> = ({ signal }) => sitePasskeysList({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePasskeysList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePasskeysList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SitePasskeysListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePasskeysList>>>
+export type SitePasskeysListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the authenticated User's Passkeys */
+export function useSitePasskeysListSuspense<TData = Awaited<ReturnType<typeof sitePasskeysList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePasskeysList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePasskeysList>>, TError> }
+/** List the authenticated User's Passkeys */
+export function useSitePasskeysListSuspense<TData = Awaited<ReturnType<typeof sitePasskeysList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePasskeysList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePasskeysList>>, TError> }
+/** List the authenticated User's Passkeys */
+export function useSitePasskeysListSuspense<TData = Awaited<ReturnType<typeof sitePasskeysList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePasskeysList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePasskeysList>>, TError> }
+/** List the authenticated User's Passkeys */
+export function useSitePasskeysListSuspense<TData = Awaited<ReturnType<typeof sitePasskeysList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePasskeysList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePasskeysList>>, TError> } {
+
+  const queryOptions = getSitePasskeysListSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePasskeysList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

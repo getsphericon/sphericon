@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -286,6 +290,66 @@ export function useSiteContactImportsGet<TData = Awaited<ReturnType<typeof siteC
   const queryOptions = getSiteContactImportsGetQueryOptions(workspaceId,importId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactImportsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    importId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactImportsGetQueryKey(workspaceId,importId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactImportsGet>>> = ({ signal }) => siteContactImportsGet(workspaceId,importId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteContactImportsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactImportsGet>>>
+export type SiteContactImportsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read an import: its progress state, its mapping and how far its run is */
+export function useSiteContactImportsGetSuspense<TData = Awaited<ReturnType<typeof siteContactImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsGet>>, TError> }
+/** Read an import: its progress state, its mapping and how far its run is */
+export function useSiteContactImportsGetSuspense<TData = Awaited<ReturnType<typeof siteContactImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsGet>>, TError> }
+/** Read an import: its progress state, its mapping and how far its run is */
+export function useSiteContactImportsGetSuspense<TData = Awaited<ReturnType<typeof siteContactImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsGet>>, TError> }
+/** Read an import: its progress state, its mapping and how far its run is */
+export function useSiteContactImportsGetSuspense<TData = Awaited<ReturnType<typeof siteContactImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsGet>>, TError> } {
+
+  const queryOptions = getSiteContactImportsGetSuspenseQueryOptions(workspaceId,importId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -616,6 +680,66 @@ export function useSiteContactImportsPreview<TData = Awaited<ReturnType<typeof s
 
 
 
+export const getSiteContactImportsPreviewSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactImportsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    importId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsPreview>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactImportsPreviewQueryKey(workspaceId,importId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactImportsPreview>>> = ({ signal }) => siteContactImportsPreview(workspaceId,importId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsPreview>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteContactImportsPreviewSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactImportsPreview>>>
+export type SiteContactImportsPreviewSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Preview the saved mapping over the file, writing nothing */
+export function useSiteContactImportsPreviewSuspense<TData = Awaited<ReturnType<typeof siteContactImportsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsPreview>>, TError> }
+/** Preview the saved mapping over the file, writing nothing */
+export function useSiteContactImportsPreviewSuspense<TData = Awaited<ReturnType<typeof siteContactImportsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsPreview>>, TError> }
+/** Preview the saved mapping over the file, writing nothing */
+export function useSiteContactImportsPreviewSuspense<TData = Awaited<ReturnType<typeof siteContactImportsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsPreview>>, TError> }
+/** Preview the saved mapping over the file, writing nothing */
+export function useSiteContactImportsPreviewSuspense<TData = Awaited<ReturnType<typeof siteContactImportsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsPreview>>, TError> } {
+
+  const queryOptions = getSiteContactImportsPreviewSuspenseQueryOptions(workspaceId,importId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsPreview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteContactImportsReportLinkUrl = (workspaceId: EntityId,
     importId: EntityId,) => {
 
@@ -849,6 +973,87 @@ export function useSiteContactImportsReport<TData = Awaited<ReturnType<typeof si
   const queryOptions = getSiteContactImportsReportQueryOptions(workspaceId,importId,token,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsReport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactImportsReportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactImportsReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    importId: EntityId,
+    token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsReport>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactImportsReportQueryKey(workspaceId,importId,token);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactImportsReport>>> = ({ signal }) => siteContactImportsReport(workspaceId,importId,token, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsReport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsReport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteContactImportsReportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactImportsReport>>>
+export type SiteContactImportsReportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Download the refused rows' report the link names: the file's header and each reported row's
+ * original cells, with a column saying why. It is deleted once downloaded whole; the link works
+ * once, in the session that asked for it, within a minute (400 otherwise).
+ */
+export function useSiteContactImportsReportSuspense<TData = Awaited<ReturnType<typeof siteContactImportsReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId,
+    token: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsReport>>, TError> }
+/**
+ * Download the refused rows' report the link names: the file's header and each reported row's
+ * original cells, with a column saying why. It is deleted once downloaded whole; the link works
+ * once, in the session that asked for it, within a minute (400 otherwise).
+ */
+export function useSiteContactImportsReportSuspense<TData = Awaited<ReturnType<typeof siteContactImportsReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId,
+    token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsReport>>, TError> }
+/**
+ * Download the refused rows' report the link names: the file's header and each reported row's
+ * original cells, with a column saying why. It is deleted once downloaded whole; the link works
+ * once, in the session that asked for it, within a minute (400 otherwise).
+ */
+export function useSiteContactImportsReportSuspense<TData = Awaited<ReturnType<typeof siteContactImportsReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId,
+    token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsReport>>, TError> }
+/**
+ * Download the refused rows' report the link names: the file's header and each reported row's
+ * original cells, with a column saying why. It is deleted once downloaded whole; the link works
+ * once, in the session that asked for it, within a minute (400 otherwise).
+ */
+export function useSiteContactImportsReportSuspense<TData = Awaited<ReturnType<typeof siteContactImportsReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    importId: EntityId,
+    token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactImportsReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsReport>>, TError> } {
+
+  const queryOptions = getSiteContactImportsReportSuspenseQueryOptions(workspaceId,importId,token,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactImportsReport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

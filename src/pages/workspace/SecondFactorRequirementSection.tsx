@@ -49,13 +49,13 @@ export function SecondFactorRequirementSection({
           }
           onChange={(event) => {
             if (event.currentTarget.checked) {
-              requireMutation.mutate({ workspaceId, data: {} })
+              requireMutation.mutate({ workspaceId: workspace.id, data: {} })
             } else {
               confirm({
                 title: t(($) => $.secondFactorRequirement.turnOffTitle),
                 description: t(($) => $.secondFactorRequirement.turnOffDescription),
                 confirmLabel: t(($) => $.secondFactorRequirement.turnOff),
-                onConfirm: () => liftMutation.mutate({ workspaceId }),
+                onConfirm: () => liftMutation.mutate({ workspaceId: workspace.id }),
               })
             }
           }}

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../../../components/PageHeader.tsx'
 import type { SiteAnalyticsSmsPeriod } from '../../../../generated/site-orval/models.ts'
-import { getSiteAnalyticsSmsReportQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
+import { getSiteAnalyticsSmsReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../../hooks/useFormat.ts'
 import { Route as smsRoute } from '../../../../routes/workspaces/$workspaceId/analytics/sms.tsx'
@@ -35,7 +35,7 @@ function SmsReport() {
   const { workspaceId } = smsRoute.useParams()
   const range = useAnalyticsRange()
   const report = useSuspenseQuery(
-    getSiteAnalyticsSmsReportQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsSmsReportSuspenseQueryOptions(workspaceId, { range }),
   ).data
   const { current, previous } = report
 

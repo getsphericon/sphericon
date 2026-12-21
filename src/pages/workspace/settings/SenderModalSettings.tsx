@@ -7,7 +7,7 @@ import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { connectionPageLink } from '../../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
-import { getSiteConnectionsGetQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteConnectionsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useSenderActions } from '../useSenderActions.ts'
 import { ProviderLimitValue } from './ConnectionLimit.tsx'
 import { SettingItem } from './Setting.tsx'
@@ -23,7 +23,7 @@ function ConnectionLimitSetting({
 }) {
   const { t } = useTranslation()
   const { data: connection } = useSuspenseQuery(
-    getSiteConnectionsGetQueryOptions(workspaceId, connectionId),
+    getSiteConnectionsGetSuspenseQueryOptions(workspaceId, connectionId),
   )
   return (
     <SettingItem label={t(($) => $.settings.connections.limit.title)}>

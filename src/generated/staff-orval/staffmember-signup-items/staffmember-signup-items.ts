@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -286,6 +290,61 @@ export function useStaffSignupItemsList<TData = Awaited<ReturnType<typeof staffS
 
 
 
+export const getStaffSignupItemsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignupItemsListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupItemsList>>> = ({ signal }) => staffSignupItemsList({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffSignupItemsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsList>>>
+export type StaffSignupItemsListSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
+export function useStaffSignupItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> }
+/** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
+export function useStaffSignupItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> }
+/** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
+export function useStaffSignupItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> }
+/** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
+export function useStaffSignupItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> } {
+
+  const queryOptions = getStaffSignupItemsListSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getStaffSignupItemsCreateUrl = () => {
 
 
@@ -487,6 +546,61 @@ export function useStaffSignupItemsGet<TData = Awaited<ReturnType<typeof staffSi
   const queryOptions = getStaffSignupItemsGetQueryOptions(signupItemId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffSignupItemsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignupItemsGetQueryKey(signupItemId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupItemsGet>>> = ({ signal }) => staffSignupItemsGet(signupItemId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffSignupItemsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsGet>>>
+export type StaffSignupItemsGetSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** One Sign-up item, a deleted one too */
+export function useStaffSignupItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signupItemId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> }
+/** One Sign-up item, a deleted one too */
+export function useStaffSignupItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> }
+/** One Sign-up item, a deleted one too */
+export function useStaffSignupItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> }
+/** One Sign-up item, a deleted one too */
+export function useStaffSignupItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> } {
+
+  const queryOptions = getStaffSignupItemsGetSuspenseQueryOptions(signupItemId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -902,6 +1016,73 @@ export function useStaffSignupItemsListVersions<TData = Awaited<ReturnType<typeo
   const queryOptions = getStaffSignupItemsListVersionsQueryOptions(signupItemId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffSignupItemsListVersionsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignupItemsListVersionsQueryKey(signupItemId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupItemsListVersions>>> = ({ signal }) => staffSignupItemsListVersions(signupItemId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffSignupItemsListVersionsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsListVersions>>>
+export type StaffSignupItemsListVersionsSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/**
+ * Every published version of the item's Legal document with who published it and when, the
+ * latest first
+ */
+export function useStaffSignupItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signupItemId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> }
+/**
+ * Every published version of the item's Legal document with who published it and when, the
+ * latest first
+ */
+export function useStaffSignupItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> }
+/**
+ * Every published version of the item's Legal document with who published it and when, the
+ * latest first
+ */
+export function useStaffSignupItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> }
+/**
+ * Every published version of the item's Legal document with who published it and when, the
+ * latest first
+ */
+export function useStaffSignupItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> } {
+
+  const queryOptions = getStaffSignupItemsListVersionsSuspenseQueryOptions(signupItemId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

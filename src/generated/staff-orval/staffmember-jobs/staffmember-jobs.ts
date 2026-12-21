@@ -6,9 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useInfiniteQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -26,7 +28,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -256,6 +260,61 @@ export function useStaffJobsList<TData = Awaited<ReturnType<typeof staffJobsList
 
 
 
+export const getStaffJobsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffJobsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(params?: StaffJobsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffJobsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffJobsList>>> = ({ signal }) => staffJobsList(params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffJobsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffJobsList>>>
+export type StaffJobsListSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** List jobs in the Instance queue, newest first. */
+export function useStaffJobsListSuspense<TData = Awaited<ReturnType<typeof staffJobsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params: undefined |  StaffJobsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsList>>, TError> }
+/** List jobs in the Instance queue, newest first. */
+export function useStaffJobsListSuspense<TData = Awaited<ReturnType<typeof staffJobsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params?: StaffJobsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsList>>, TError> }
+/** List jobs in the Instance queue, newest first. */
+export function useStaffJobsListSuspense<TData = Awaited<ReturnType<typeof staffJobsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params?: StaffJobsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsList>>, TError> }
+/** List jobs in the Instance queue, newest first. */
+export function useStaffJobsListSuspense<TData = Awaited<ReturnType<typeof staffJobsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params?: StaffJobsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsList>>, TError> } {
+
+  const queryOptions = getStaffJobsListSuspenseQueryOptions(params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getStaffJobsGetUrl = (jobId: EntityId,) => {
 
 
@@ -358,6 +417,57 @@ export function useStaffJobsGet<TData = Awaited<ReturnType<typeof staffJobsGet>>
   const queryOptions = getStaffJobsGetQueryOptions(jobId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffJobsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffJobsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(jobId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffJobsGetQueryKey(jobId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffJobsGet>>> = ({ signal }) => staffJobsGet(jobId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffJobsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffJobsGet>>>
+export type StaffJobsGetSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+export function useStaffJobsGetSuspense<TData = Awaited<ReturnType<typeof staffJobsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ jobId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsGet>>, TError> }
+export function useStaffJobsGetSuspense<TData = Awaited<ReturnType<typeof staffJobsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ jobId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsGet>>, TError> }
+export function useStaffJobsGetSuspense<TData = Awaited<ReturnType<typeof staffJobsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ jobId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsGet>>, TError> }
+export function useStaffJobsGetSuspense<TData = Awaited<ReturnType<typeof staffJobsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ jobId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsGet>>, TError> } {
+
+  const queryOptions = getStaffJobsGetSuspenseQueryOptions(jobId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -721,6 +831,57 @@ export function useStaffJobsListQueues<TData = Awaited<ReturnType<typeof staffJo
   const queryOptions = getStaffJobsListQueuesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsListQueues>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffJobsListQueuesSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffJobsListQueues>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsListQueues>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffJobsListQueuesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffJobsListQueues>>> = ({ signal }) => staffJobsListQueues({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsListQueues>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsListQueues>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffJobsListQueuesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffJobsListQueues>>>
+export type StaffJobsListQueuesSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+export function useStaffJobsListQueuesSuspense<TData = Awaited<ReturnType<typeof staffJobsListQueues>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsListQueues>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsListQueues>>, TError> }
+export function useStaffJobsListQueuesSuspense<TData = Awaited<ReturnType<typeof staffJobsListQueues>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsListQueues>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsListQueues>>, TError> }
+export function useStaffJobsListQueuesSuspense<TData = Awaited<ReturnType<typeof staffJobsListQueues>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsListQueues>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsListQueues>>, TError> }
+export function useStaffJobsListQueuesSuspense<TData = Awaited<ReturnType<typeof staffJobsListQueues>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffJobsListQueues>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsListQueues>>, TError> } {
+
+  const queryOptions = getStaffJobsListQueuesSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsListQueues>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

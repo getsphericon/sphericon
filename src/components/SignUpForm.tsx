@@ -11,7 +11,7 @@ import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import { SiteSignUpInput as zSiteSignUpInput } from '../generated/site-orval/forms.ts'
 import { useSiteAuthSignUpsCreate } from '../generated/site-orval/site-auth/site-auth.ts'
-import { getSiteLegalDocumentsSignUpItemsListQueryOptions } from '../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions } from '../generated/site-orval/site-legal-documents/site-legal-documents.ts'
 import { useBotCheck } from '../hooks/useBotCheck.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useVerificationMailWait } from '../hooks/useVerificationMailWait.ts'
@@ -43,7 +43,9 @@ export function SignUpForm({ email, verificationRequired, onSignedUp, joinLink }
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const { items } = useSuspenseQuery(getSiteLegalDocumentsSignUpItemsListQueryOptions()).data
+  const { items } = useSuspenseQuery(
+    getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions(),
+  ).data
   // The confirmation must repeat the password. It is checked with the form, so a change of the
   // password checks it again and leaves the password's own error; while another field is invalid
   // too.

@@ -16,13 +16,13 @@ import {
   SiteCreateBroadcastFields as zSiteCreateBroadcastFields,
 } from '../../generated/site-orval/forms.ts'
 import type { BroadcastChannel } from '../../generated/site-orval/models.ts'
-import { getSiteBrandKitGetQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
+import { getSiteBrandKitGetSuspenseQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import {
   useSiteEmailBroadcastsCreate,
   useSiteSmsBroadcastsCreate,
   useSiteTelegramBroadcastsCreate,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
@@ -67,9 +67,11 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
 
-  const { data: integrations } = useSuspenseQuery(getSiteIntegrationsListQueryOptions(workspaceId))
+  const { data: integrations } = useSuspenseQuery(
+    getSiteIntegrationsListSuspenseQueryOptions(workspaceId),
+  )
   // A new email Broadcast starts with the Brand kit's footer, copied into it (ADR 0255).
-  const { data: kit } = useSuspenseQuery(getSiteBrandKitGetQueryOptions(workspaceId))
+  const { data: kit } = useSuspenseQuery(getSiteBrandKitGetSuspenseQueryOptions(workspaceId))
   const sendable = (channel: BroadcastChannel) =>
     integrations.some((i) => i.enabled && i.channel === channel)
 

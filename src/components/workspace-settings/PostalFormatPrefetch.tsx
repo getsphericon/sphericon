@@ -1,12 +1,12 @@
 import { usePrefetchQuery } from '@tanstack/react-query'
 
-import { getSitePostalAddressFormatsGetQueryOptions } from '../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
+import { getSitePostalAddressFormatsGetSuspenseQueryOptions } from '../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
 
 // PostalFormatPrefetch starts the read of a country's address format; the fields of that country
 // read it from the cache, so it is read beside the country list, not after it.
 export function PostalFormatPrefetch({ country }: { country: string }) {
   usePrefetchQuery({
-    ...getSitePostalAddressFormatsGetQueryOptions(country),
+    ...getSitePostalAddressFormatsGetSuspenseQueryOptions(country),
     staleTime: 'static',
   })
   return null

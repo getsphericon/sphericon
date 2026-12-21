@@ -19,7 +19,7 @@ import type {
   StaffActivationStartResult,
 } from '../generated/staff-orval/models.ts'
 import {
-  getStaffActivationLookupCreateQueryOptions,
+  getStaffActivationLookupCreateSuspenseQueryOptions,
   useStaffActivationConfirmationCreate,
   useStaffActivationCreate,
 } from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
@@ -146,7 +146,7 @@ function ActivatePassword({
 }
 
 function recipientOptions(token: string) {
-  return getStaffActivationLookupCreateQueryOptions(
+  return getStaffActivationLookupCreateSuspenseQueryOptions(
     { token },
     { query: { gcTime: 0, staleTime: 'static', retry: false } },
   )

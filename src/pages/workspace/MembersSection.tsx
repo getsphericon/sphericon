@@ -14,14 +14,14 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteMembershipsListQueryOptions,
+  getSiteMembershipsListSuspenseQueryOptions,
   useSiteMembershipsUpdate,
   useSiteMembershipsDeactivate,
   useSiteMembershipsDelete,
   useSiteMembershipsReactivate,
   useSiteMembershipsResetSecondFactor,
 } from '../../generated/site-orval/site-memberships/site-memberships.ts'
-import { getSiteUserGetMeQueryOptions } from '../../generated/site-orval/site-user/site-user.ts'
+import { getSiteUserGetMeSuspenseQueryOptions } from '../../generated/site-orval/site-user/site-user.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { can } from '../../utils/permissions.ts'
@@ -173,9 +173,9 @@ function MembersTable({
   onDeleteForGood: (member: SiteMembershipResource) => void
 }) {
   const { t } = useTranslation()
-  const listOptions = getSiteMembershipsListQueryOptions(workspaceId)
+  const listOptions = getSiteMembershipsListSuspenseQueryOptions(workspaceId)
   const [{ data: me }, { data: members }] = useSuspenseQueries({
-    queries: [getSiteUserGetMeQueryOptions(), listOptions],
+    queries: [getSiteUserGetMeSuspenseQueryOptions(), listOptions],
   })
 
   return (

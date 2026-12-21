@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { assert, expect, test } from 'vitest'
 
 import type { SiteTopicResource, SiteTopicsList200 } from '../../generated/site-orval/models.ts'
 import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
@@ -136,16 +136,20 @@ test('a pending search keeps old topic rows visible and suspends their actions',
   const table = screen.getByRole('table', { name: 'Topics' })
   await expect.element(actions).toBeVisible()
 
+  const actionButton = actions.element()
+  assert.instanceOf(actionButton, HTMLButtonElement)
   await search.fill('different topic')
   try {
-    await expect.element(actions).not.toBeInTheDocument()
+    await expect.element(table).toHaveAttribute('aria-busy', 'true')
     await gate.received
     await expect.element(topic).toBeVisible()
     await expect.element(table).toHaveAttribute('aria-busy', 'true')
     await expect.element(search).toBeEnabled()
     await topic.click({ force: true })
     await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-    await expect.element(actions).not.toBeInTheDocument()
+    await search.focus()
+    actionButton.focus()
+    await expect.element(search).toHaveFocus()
   } finally {
     gate.release()
   }

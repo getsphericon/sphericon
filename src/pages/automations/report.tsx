@@ -16,8 +16,8 @@ import type { AutomationVersion } from '../../generated/site-orval/models.ts'
 import {
   useSiteAutomationsPublish,
   useSiteAutomationsRevert,
-  getSiteAutomationsGetQueryOptions,
-  getSiteEnrollmentsListQueryOptions,
+  getSiteAutomationsGetSuspenseQueryOptions,
+  getSiteEnrollmentsListSuspenseQueryOptions,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteIntegrationsGetQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -155,7 +155,7 @@ function AutomationReportContent() {
   const { t } = useTranslation()
   const { workspaceId, automationId } = automationsReportRoute.useParams()
   const automation = useSuspenseQuery(
-    getSiteAutomationsGetQueryOptions(workspaceId, automationId),
+    getSiteAutomationsGetSuspenseQueryOptions(workspaceId, automationId),
   ).data
   // The version Publish arms: the draft, else the live version made active again (ADR 0156).
   const armed = automation.draft ?? automation.live
@@ -201,7 +201,7 @@ function AutomationReportContent() {
           />
         ),
       }}
-      options={getSiteEnrollmentsListQueryOptions(
+      options={getSiteEnrollmentsListSuspenseQueryOptions(
         workspaceId,
         automationId,
         enrollmentsListParams(search),

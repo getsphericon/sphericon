@@ -9,7 +9,7 @@ import type {
   AutomationStepWarnings,
   SiteAutomationDraftReview,
 } from '../../generated/site-orval/models.ts'
-import { getSiteAutomationsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteAutomationsGetSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useSiteTopicsGet } from '../../generated/site-orval/site-topics/site-topics.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import {
@@ -62,7 +62,7 @@ function Review({ automationId, data }: { automationId: string; data: SiteAutoma
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const { data: automation } = useSuspenseQuery(
-    getSiteAutomationsGetQueryOptions(workspaceId, automationId),
+    getSiteAutomationsGetSuspenseQueryOptions(workspaceId, automationId),
   )
   const steps = allSteps(editedFlow(automation).path)
   const { data: topic } = useSiteTopicsGet(workspaceId, automation.topicId ?? '', {

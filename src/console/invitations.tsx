@@ -24,7 +24,7 @@ import type {
   StaffInvitationResource,
 } from '../generated/staff-orval/models.ts'
 import {
-  getStaffInvitationsListQueryOptions,
+  getStaffInvitationsListSuspenseQueryOptions,
   useStaffInvitationsCreate,
   useStaffInvitationsCancel,
   useStaffInvitationsReissue,
@@ -113,7 +113,7 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const listOptions = getStaffInvitationsListQueryOptions()
+  const listOptions = getStaffInvitationsListSuspenseQueryOptions()
   const { data, isFetching } = useSuspenseQuery({
     ...listOptions,
     refetchInterval: ({ state }) =>

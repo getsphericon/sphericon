@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -180,6 +184,61 @@ export function useSiteIdentitiesList<TData = Awaited<ReturnType<typeof siteIden
   const queryOptions = getSiteIdentitiesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitiesList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteIdentitiesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteIdentitiesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitiesList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteIdentitiesListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteIdentitiesList>>> = ({ signal }) => siteIdentitiesList({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitiesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitiesList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteIdentitiesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteIdentitiesList>>>
+export type SiteIdentitiesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the authenticated User's Linked identities */
+export function useSiteIdentitiesListSuspense<TData = Awaited<ReturnType<typeof siteIdentitiesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitiesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitiesList>>, TError> }
+/** List the authenticated User's Linked identities */
+export function useSiteIdentitiesListSuspense<TData = Awaited<ReturnType<typeof siteIdentitiesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitiesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitiesList>>, TError> }
+/** List the authenticated User's Linked identities */
+export function useSiteIdentitiesListSuspense<TData = Awaited<ReturnType<typeof siteIdentitiesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitiesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitiesList>>, TError> }
+/** List the authenticated User's Linked identities */
+export function useSiteIdentitiesListSuspense<TData = Awaited<ReturnType<typeof siteIdentitiesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitiesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitiesList>>, TError> } {
+
+  const queryOptions = getSiteIdentitiesListSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitiesList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -190,6 +194,61 @@ export function useSiteCustomFieldsList<TData = Awaited<ReturnType<typeof siteCu
 
 
 
+export const getSiteCustomFieldsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteCustomFieldsListQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteCustomFieldsList>>> = ({ signal }) => siteCustomFieldsList(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteCustomFieldsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteCustomFieldsList>>>
+export type SiteCustomFieldsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the workspace's custom field definitions */
+export function useSiteCustomFieldsListSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> }
+/** List the workspace's custom field definitions */
+export function useSiteCustomFieldsListSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> }
+/** List the workspace's custom field definitions */
+export function useSiteCustomFieldsListSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> }
+/** List the workspace's custom field definitions */
+export function useSiteCustomFieldsListSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> } {
+
+  const queryOptions = getSiteCustomFieldsListSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteCustomFieldsGetUrl = (workspaceId: string,
     customFieldId: string,) => {
 
@@ -307,6 +366,66 @@ export function useSiteCustomFieldsGet<TData = Awaited<ReturnType<typeof siteCus
   const queryOptions = getSiteCustomFieldsGetQueryOptions(workspaceId,customFieldId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteCustomFieldsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    customFieldId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteCustomFieldsGetQueryKey(workspaceId,customFieldId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteCustomFieldsGet>>> = ({ signal }) => siteCustomFieldsGet(workspaceId,customFieldId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteCustomFieldsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteCustomFieldsGet>>>
+export type SiteCustomFieldsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Get one custom field definition: what its editor opens with and reloads */
+export function useSiteCustomFieldsGetSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    customFieldId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> }
+/** Get one custom field definition: what its editor opens with and reloads */
+export function useSiteCustomFieldsGetSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    customFieldId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> }
+/** Get one custom field definition: what its editor opens with and reloads */
+export function useSiteCustomFieldsGetSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    customFieldId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> }
+/** Get one custom field definition: what its editor opens with and reloads */
+export function useSiteCustomFieldsGetSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    customFieldId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> } {
+
+  const queryOptions = getSiteCustomFieldsGetSuspenseQueryOptions(workspaceId,customFieldId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -539,6 +658,71 @@ export function useSiteCustomFieldsUnreadCount<TData = Awaited<ReturnType<typeof
   const queryOptions = getSiteCustomFieldsUnreadCountQueryOptions(workspaceId,customFieldId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteCustomFieldsUnreadCountSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    customFieldId: string,
+    params: SiteCustomFieldsUnreadCountParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteCustomFieldsUnreadCountQueryKey(workspaceId,customFieldId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>> = ({ signal }) => siteCustomFieldsUnreadCount(workspaceId,customFieldId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteCustomFieldsUnreadCountSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>>
+export type SiteCustomFieldsUnreadCountSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+export function useSiteCustomFieldsUnreadCountSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    customFieldId: string,
+    params: SiteCustomFieldsUnreadCountParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> }
+/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+export function useSiteCustomFieldsUnreadCountSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    customFieldId: string,
+    params: SiteCustomFieldsUnreadCountParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> }
+/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+export function useSiteCustomFieldsUnreadCountSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    customFieldId: string,
+    params: SiteCustomFieldsUnreadCountParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> }
+/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+export function useSiteCustomFieldsUnreadCountSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    customFieldId: string,
+    params: SiteCustomFieldsUnreadCountParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> } {
+
+  const queryOptions = getSiteCustomFieldsUnreadCountSuspenseQueryOptions(workspaceId,customFieldId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -21,8 +21,8 @@ import { useSubmitActions } from '../../forms/useSubmitActions.ts'
 import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
 import type { SiteRuleDraftReview } from '../../generated/site-orval/models.ts'
 import {
-  getSiteRulesGetQueryOptions,
-  getSiteRulesReviewQueryOptions,
+  getSiteRulesGetSuspenseQueryOptions,
+  getSiteRulesReviewSuspenseQueryOptions,
   useSiteRulesCreate,
   useSiteRulesUpdate,
   useSiteRulesPublish,
@@ -118,7 +118,7 @@ function RuleEdit() {
   const { t } = useTranslation()
   const { workspaceId, ruleId } = rulesEditRoute.useParams()
 
-  const { data } = useSuspenseQuery(getSiteRulesGetQueryOptions(workspaceId, ruleId))
+  const { data } = useSuspenseQuery(getSiteRulesGetSuspenseQueryOptions(workspaceId, ruleId))
   // The read Rule is the form's values as it is; it is typed as the values its fields edit.
   const rule: RuleValues = data
   const queryClient = useQueryClient()
@@ -158,7 +158,7 @@ function RuleEdit() {
   const review = useMutation({
     mutationFn: async () => {
       const reviewed = await queryClient.query({
-        ...getSiteRulesReviewQueryOptions(workspaceId, ruleId),
+        ...getSiteRulesReviewSuspenseQueryOptions(workspaceId, ruleId),
         staleTime: 0,
       })
       return reviewed

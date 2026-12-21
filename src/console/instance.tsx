@@ -9,9 +9,9 @@ import { ReleaseAlert } from '../components/UpdateBanner.tsx'
 import { StaffInstanceTelemetryLock, StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffInstanceState } from '../generated/staff-orval/models.ts'
 import {
-  getStaffInstanceGetLicenseQueryOptions,
-  getStaffInstanceGetStateQueryOptions,
-  getStaffInstanceGetWriteOptionsQueryOptions,
+  getStaffInstanceGetLicenseSuspenseQueryOptions,
+  getStaffInstanceGetStateSuspenseQueryOptions,
+  getStaffInstanceGetWriteOptionsSuspenseQueryOptions,
   useStaffInstanceSetTelemetry,
   useStaffInstanceAcknowledgeNotice,
 } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
@@ -74,7 +74,7 @@ function TelemetrySection({ state, canWrite }: { state: StaffInstanceState; canW
 // that has Send caps, that new Workspaces start with none while no default is set (ADR 0067).
 function InstanceAlerts({ state }: { state: StaffInstanceState }) {
   const { t } = useTranslation()
-  const license = useSuspenseQuery(getStaffInstanceGetLicenseQueryOptions()).data
+  const license = useSuspenseQuery(getStaffInstanceGetLicenseSuspenseQueryOptions()).data
   const expiredOn = license.expiredAt ? formatLongDate(license.expiredAt) : null
 
   return (
@@ -96,7 +96,7 @@ function InstanceAlerts({ state }: { state: StaffInstanceState }) {
 
 // The sections that read the Instance state; the page's boundary shows the load and its failure.
 function InstanceState() {
-  const state = useSuspenseQuery(getStaffInstanceGetStateQueryOptions()).data
+  const state = useSuspenseQuery(getStaffInstanceGetStateSuspenseQueryOptions()).data
   const canWrite = useStaffAccess()(StaffPermission.instance_settingswrite)
 
   return (
@@ -116,7 +116,7 @@ function InstanceWriteControls() {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const options = useSuspenseQuery(getStaffInstanceGetWriteOptionsQueryOptions()).data
+  const options = useSuspenseQuery(getStaffInstanceGetWriteOptionsSuspenseQueryOptions()).data
   const telemetry = useStaffInstanceSetTelemetry({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.console.instance.telemetry.saved)),

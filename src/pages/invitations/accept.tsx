@@ -16,11 +16,14 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteAcceptInvitationInput as zSiteAcceptInvitationInput } from '../../generated/site-orval/forms.ts'
 import {
-  getSitePublicInvitationsLookupQueryOptions,
+  getSitePublicInvitationsLookupSuspenseQueryOptions,
   useSitePublicInvitationsAccept,
 } from '../../generated/site-orval/site-invitations/site-invitations.ts'
-import { getSiteLegalDocumentsSignUpItemsListQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
-import { getSiteWorkspacesListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import {
+  getSiteWorkspacesListSuspenseQueryOptions,
+  getSiteWorkspacesListQueryOptions,
+} from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
@@ -47,10 +50,10 @@ function InvitationLoading() {
 // The reads of the page that do not depend on each other. The invitation is looked up with
 // `retry: false`, as is the session probe (a refused probe means signed out).
 const lookupOptions = (token: string) => ({
-  ...getSitePublicInvitationsLookupQueryOptions(token),
+  ...getSitePublicInvitationsLookupSuspenseQueryOptions(token),
   retry: false,
 })
-const sessionOptions = () => ({ ...getSiteWorkspacesListQueryOptions(), retry: false })
+const sessionOptions = () => ({ ...getSiteWorkspacesListSuspenseQueryOptions(), retry: false })
 
 export function AcceptInvitationPage() {
   const { t } = useTranslation()
@@ -58,7 +61,7 @@ export function AcceptInvitationPage() {
   // All three start with the page, before the boundary below waits for the first of them.
   usePrefetchQuery(lookupOptions(token))
   usePrefetchQuery(sessionOptions())
-  usePrefetchQuery(getSiteLegalDocumentsSignUpItemsListQueryOptions())
+  usePrefetchQuery(getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions())
 
   return (
     <QueryBoundary
@@ -95,11 +98,13 @@ function AcceptInvitation() {
   // page offers both ways in: set up an account, or join with the session of the account
   // that already holds the address. Probe the session to know which of the two to show. A
   // refused probe means signed out, not a failure, so it stays out of the boundary.
-  const session = useQuery(sessionOptions())
+  const session = useQuery({ ...getSiteWorkspacesListQueryOptions(), retry: false })
 
   // The Sign-up items in effect (ADR 0062), asked only of an invitee who sets up an account:
   // consent follows an existing User, so joining with a session answers none.
-  const { items } = useSuspenseQuery(getSiteLegalDocumentsSignUpItemsListQueryOptions()).data
+  const { items } = useSuspenseQuery(
+    getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions(),
+  ).data
   const blank: SetUpValues = { name: '', password: '', signupItems: blankAnswers(items) }
   const form = useAppForm({
     defaultValues: blank,

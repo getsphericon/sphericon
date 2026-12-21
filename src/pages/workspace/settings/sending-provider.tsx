@@ -31,11 +31,11 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteConnectionsCatalogQueryOptions,
-  getSiteConnectionsListQueryOptions,
+  getSiteConnectionsCatalogSuspenseQueryOptions,
+  getSiteConnectionsListSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
-  getSiteIntegrationsListQueryOptions,
+  getSiteIntegrationsListSuspenseQueryOptions,
   useSiteIntegrationsCreate,
 } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
@@ -71,9 +71,9 @@ function ProviderPage() {
 
   const [{ data: catalog }, { data: connections }, { data: senders }] = useSuspenseQueries({
     queries: [
-      getSiteConnectionsCatalogQueryOptions(workspaceId),
-      getSiteConnectionsListQueryOptions(workspaceId),
-      getSiteIntegrationsListQueryOptions(workspaceId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+      getSiteConnectionsListSuspenseQueryOptions(workspaceId),
+      getSiteIntegrationsListSuspenseQueryOptions(workspaceId),
     ],
   })
   const provider = catalogEntry(catalog, providerId)
@@ -227,8 +227,8 @@ function AccountsTable({
       data={group.accounts}
       getRowId={({ connection }) => connection.id}
       rowClick={{ link }}
-      refreshQueryKey={getSiteConnectionsListQueryOptions(workspaceId).queryKey}
-      refreshAlsoQueryKeys={[getSiteIntegrationsListQueryOptions(workspaceId).queryKey]}
+      refreshQueryKey={getSiteConnectionsListSuspenseQueryOptions(workspaceId).queryKey}
+      refreshAlsoQueryKeys={[getSiteIntegrationsListSuspenseQueryOptions(workspaceId).queryKey]}
       emptyState={
         <EmptyState
           title={t(($) => $.settings.sendingProviders.noNouns, {
@@ -382,7 +382,7 @@ function BuiltInSenders({
         data={senders}
         getRowId={(sender) => sender.id}
         rowClick="none"
-        refreshQueryKey={getSiteIntegrationsListQueryOptions(workspaceId).queryKey}
+        refreshQueryKey={getSiteIntegrationsListSuspenseQueryOptions(workspaceId).queryKey}
         emptyState={
           <EmptyState title={t(($) => $.settings.sendingProviders.noSenders)}>
             {canManage && (

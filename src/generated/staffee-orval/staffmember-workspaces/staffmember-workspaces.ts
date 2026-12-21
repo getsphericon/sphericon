@@ -6,9 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useInfiniteQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -26,7 +28,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -215,6 +219,61 @@ export function useStaffWorkspacesList<TData = Awaited<ReturnType<typeof staffWo
 
 
 
+export const getStaffWorkspacesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffWorkspacesList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(params?: StaffWorkspacesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffWorkspacesListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffWorkspacesList>>> = ({ signal }) => staffWorkspacesList(params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffWorkspacesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffWorkspacesList>>>
+export type StaffWorkspacesListSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** List all Workspaces, newest first, optionally narrowed by an id or name search */
+export function useStaffWorkspacesListSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params: undefined |  StaffWorkspacesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesList>>, TError> }
+/** List all Workspaces, newest first, optionally narrowed by an id or name search */
+export function useStaffWorkspacesListSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params?: StaffWorkspacesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesList>>, TError> }
+/** List all Workspaces, newest first, optionally narrowed by an id or name search */
+export function useStaffWorkspacesListSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params?: StaffWorkspacesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesList>>, TError> }
+/** List all Workspaces, newest first, optionally narrowed by an id or name search */
+export function useStaffWorkspacesListSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params?: StaffWorkspacesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesList>>, TError> } {
+
+  const queryOptions = getStaffWorkspacesListSuspenseQueryOptions(params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getStaffWorkspacesGetUrl = (workspaceId: EntityId,) => {
 
 
@@ -324,6 +383,61 @@ export function useStaffWorkspacesGet<TData = Awaited<ReturnType<typeof staffWor
   const queryOptions = getStaffWorkspacesGetQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffWorkspacesGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffWorkspacesGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffWorkspacesGetQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffWorkspacesGet>>> = ({ signal }) => staffWorkspacesGet(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffWorkspacesGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffWorkspacesGet>>>
+export type StaffWorkspacesGetSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** One Workspace's metadata, suspension state, rates and send volume */
+export function useStaffWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGet>>, TError> }
+/** One Workspace's metadata, suspension state, rates and send volume */
+export function useStaffWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGet>>, TError> }
+/** One Workspace's metadata, suspension state, rates and send volume */
+export function useStaffWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGet>>, TError> }
+/** One Workspace's metadata, suspension state, rates and send volume */
+export function useStaffWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGet>>, TError> } {
+
+  const queryOptions = getStaffWorkspacesGetSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -537,6 +651,66 @@ export function useStaffWorkspaceAuditList<TData = Awaited<ReturnType<typeof sta
   const queryOptions = getStaffWorkspaceAuditListQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffWorkspaceAuditListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(workspaceId: EntityId,
+    params?: StaffWorkspaceAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffWorkspaceAuditListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffWorkspaceAuditList>>> = ({ signal }) => staffWorkspaceAuditList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffWorkspaceAuditListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffWorkspaceAuditList>>>
+export type StaffWorkspaceAuditListSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded. */
+export function useStaffWorkspaceAuditListSuspense<TData = Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  StaffWorkspaceAuditListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError> }
+/** One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded. */
+export function useStaffWorkspaceAuditListSuspense<TData = Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    params?: StaffWorkspaceAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError> }
+/** One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded. */
+export function useStaffWorkspaceAuditListSuspense<TData = Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    params?: StaffWorkspaceAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError> }
+/** One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded. */
+export function useStaffWorkspaceAuditListSuspense<TData = Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    params?: StaffWorkspaceAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError> } {
+
+  const queryOptions = getStaffWorkspaceAuditListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

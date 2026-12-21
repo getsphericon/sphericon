@@ -6,7 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  useQuery
+  queryOptions as queryOptionsBuilder,
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -17,7 +19,9 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -177,6 +181,73 @@ export function useSiteLegalDocumentsGet<TData = Awaited<ReturnType<typeof siteL
 
 
 
+export const getSiteLegalDocumentsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(key: SignupItemKey, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteLegalDocumentsGetQueryKey(key);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteLegalDocumentsGet>>> = ({ signal }) => siteLegalDocumentsGet(key, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteLegalDocumentsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteLegalDocumentsGet>>>
+export type SiteLegalDocumentsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The current version of a Sign-up item's Legal document, for its public page. Public. 404
+ * for an unknown or deleted item and for one with no published version.
+ */
+export function useSiteLegalDocumentsGetSuspense<TData = Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ key: SignupItemKey, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError> }
+/**
+ * The current version of a Sign-up item's Legal document, for its public page. Public. 404
+ * for an unknown or deleted item and for one with no published version.
+ */
+export function useSiteLegalDocumentsGetSuspense<TData = Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ key: SignupItemKey, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError> }
+/**
+ * The current version of a Sign-up item's Legal document, for its public page. Public. 404
+ * for an unknown or deleted item and for one with no published version.
+ */
+export function useSiteLegalDocumentsGetSuspense<TData = Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ key: SignupItemKey, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError> }
+/**
+ * The current version of a Sign-up item's Legal document, for its public page. Public. 404
+ * for an unknown or deleted item and for one with no published version.
+ */
+export function useSiteLegalDocumentsGetSuspense<TData = Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ key: SignupItemKey, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError> } {
+
+  const queryOptions = getSiteLegalDocumentsGetSuspenseQueryOptions(key,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteLegalDocumentsSignUpItemsListUrl = () => {
 
 
@@ -299,6 +370,73 @@ export function useSiteLegalDocumentsSignUpItemsList<TData = Awaited<ReturnType<
   const queryOptions = getSiteLegalDocumentsSignUpItemsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteLegalDocumentsSignUpItemsListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>> = ({ signal }) => siteLegalDocumentsSignUpItemsList({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteLegalDocumentsSignUpItemsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>>
+export type SiteLegalDocumentsSignUpItemsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The Sign-up items in effect: those not deleted that have a published version, with that
+ * version's label. Public; empty when the Instance has none.
+ */
+export function useSiteLegalDocumentsSignUpItemsListSuspense<TData = Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError> }
+/**
+ * The Sign-up items in effect: those not deleted that have a published version, with that
+ * version's label. Public; empty when the Instance has none.
+ */
+export function useSiteLegalDocumentsSignUpItemsListSuspense<TData = Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError> }
+/**
+ * The Sign-up items in effect: those not deleted that have a published version, with that
+ * version's label. Public; empty when the Instance has none.
+ */
+export function useSiteLegalDocumentsSignUpItemsListSuspense<TData = Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError> }
+/**
+ * The Sign-up items in effect: those not deleted that have a published version, with that
+ * version's label. Public; empty when the Instance has none.
+ */
+export function useSiteLegalDocumentsSignUpItemsListSuspense<TData = Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError> } {
+
+  const queryOptions = getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

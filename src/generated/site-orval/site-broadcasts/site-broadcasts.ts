@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -230,6 +234,66 @@ export function useSiteBroadcastsList<TData = Awaited<ReturnType<typeof siteBroa
 
 
 
+export const getSiteBroadcastsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteBroadcastsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteBroadcastsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteBroadcastsList>>> = ({ signal }) => siteBroadcastsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteBroadcastsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsList>>>
+export type SiteBroadcastsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the broadcasts of every Channel, each as its summary */
+export function useSiteBroadcastsListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteBroadcastsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> }
+/** List the broadcasts of every Channel, each as its summary */
+export function useSiteBroadcastsListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteBroadcastsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> }
+/** List the broadcasts of every Channel, each as its summary */
+export function useSiteBroadcastsListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteBroadcastsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> }
+/** List the broadcasts of every Channel, each as its summary */
+export function useSiteBroadcastsListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteBroadcastsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> } {
+
+  const queryOptions = getSiteBroadcastsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteBroadcastsGetUrl = (workspaceId: string,
     broadcastId: string,) => {
 
@@ -347,6 +411,66 @@ export function useSiteBroadcastsGet<TData = Awaited<ReturnType<typeof siteBroad
   const queryOptions = getSiteBroadcastsGetQueryOptions(workspaceId,broadcastId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteBroadcastsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteBroadcastsGetQueryKey(workspaceId,broadcastId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteBroadcastsGet>>> = ({ signal }) => siteBroadcastsGet(workspaceId,broadcastId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteBroadcastsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsGet>>>
+export type SiteBroadcastsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+export function useSiteBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> }
+/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+export function useSiteBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> }
+/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+export function useSiteBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> }
+/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+export function useSiteBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> } {
+
+  const queryOptions = getSiteBroadcastsGetSuspenseQueryOptions(workspaceId,broadcastId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -795,6 +919,82 @@ export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof site
 
 
 
+export const getSiteBroadcastLinksListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    broadcastId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteBroadcastLinksListQueryKey(workspaceId,broadcastId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteBroadcastLinksList>>> = ({ signal }) => siteBroadcastLinksList(workspaceId,broadcastId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteBroadcastLinksListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastLinksList>>>
+export type SiteBroadcastLinksListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
+ * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
+ * broadcast's stats counts each clicked message once.
+ */
+export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    broadcastId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> }
+/**
+ * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
+ * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
+ * broadcast's stats counts each clicked message once.
+ */
+export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    broadcastId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> }
+/**
+ * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
+ * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
+ * broadcast's stats counts each clicked message once.
+ */
+export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    broadcastId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> }
+/**
+ * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
+ * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
+ * broadcast's stats counts each clicked message once.
+ */
+export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    broadcastId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> } {
+
+  const queryOptions = getSiteBroadcastLinksListSuspenseQueryOptions(workspaceId,broadcastId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteBroadcastsReviewUrl = (workspaceId: string,
     broadcastId: string,) => {
 
@@ -945,6 +1145,94 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
   const queryOptions = getSiteBroadcastsReviewQueryOptions(workspaceId,broadcastId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteBroadcastsReviewSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteBroadcastsReviewQueryKey(workspaceId,broadcastId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteBroadcastsReview>>> = ({ signal }) => siteBroadcastsReview(workspaceId,broadcastId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteBroadcastsReviewSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsReview>>>
+export type SiteBroadcastsReviewSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
+ * change to it since it was last scheduled or sent, and the revision that was read on, the
+ * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
+ * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
+ * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ */
+export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> }
+/**
+ * What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
+ * change to it since it was last scheduled or sent, and the revision that was read on, the
+ * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
+ * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
+ * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ */
+export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> }
+/**
+ * What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
+ * change to it since it was last scheduled or sent, and the revision that was read on, the
+ * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
+ * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
+ * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ */
+export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> }
+/**
+ * What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
+ * change to it since it was last scheduled or sent, and the revision that was read on, the
+ * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
+ * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
+ * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ */
+export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> } {
+
+  const queryOptions = getSiteBroadcastsReviewSuspenseQueryOptions(workspaceId,broadcastId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1441,6 +1729,66 @@ export function useSiteEmailBroadcastsGet<TData = Awaited<ReturnType<typeof site
 
 
 
+export const getSiteEmailBroadcastsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteEmailBroadcastsGetQueryKey(workspaceId,broadcastId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>> = ({ signal }) => siteEmailBroadcastsGet(workspaceId,broadcastId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteEmailBroadcastsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>>
+export type SiteEmailBroadcastsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+export function useSiteEmailBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> }
+/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+export function useSiteEmailBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> }
+/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+export function useSiteEmailBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> }
+/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+export function useSiteEmailBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> } {
+
+  const queryOptions = getSiteEmailBroadcastsGetSuspenseQueryOptions(workspaceId,broadcastId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteEmailBroadcastsUpdateUrl = (workspaceId: string,
     broadcastId: string,) => {
 
@@ -1790,6 +2138,90 @@ export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<t
 
 
 
+export const getSiteSendingWindowForecastsCreateSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSendingWindowForecastsCreateQueryKey(workspaceId,siteSendingWindowForecastInput);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>> = ({ signal }) => siteSendingWindowForecastsCreate(workspaceId,siteSendingWindowForecastInput, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSendingWindowForecastsCreateSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>>
+export type SiteSendingWindowForecastsCreateSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The share of a broadcast's audience its Sending window would hold if it were sent at
+ * `scheduledAt` (ADR 0134): how many of the recipients the segment preview counts for the Channel
+ * and Integration would wait for their window, judged in every zone their number may be in and
+ * their own time zone, and when the last of them is reached. A condition that does not compile is
+ * a 400.
+ */
+export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> }
+/**
+ * The share of a broadcast's audience its Sending window would hold if it were sent at
+ * `scheduledAt` (ADR 0134): how many of the recipients the segment preview counts for the Channel
+ * and Integration would wait for their window, judged in every zone their number may be in and
+ * their own time zone, and when the last of them is reached. A condition that does not compile is
+ * a 400.
+ */
+export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> }
+/**
+ * The share of a broadcast's audience its Sending window would hold if it were sent at
+ * `scheduledAt` (ADR 0134): how many of the recipients the segment preview counts for the Channel
+ * and Integration would wait for their window, judged in every zone their number may be in and
+ * their own time zone, and when the last of them is reached. A condition that does not compile is
+ * a 400.
+ */
+export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> }
+/**
+ * The share of a broadcast's audience its Sending window would hold if it were sent at
+ * `scheduledAt` (ADR 0134): how many of the recipients the segment preview counts for the Channel
+ * and Integration would wait for their window, judged in every zone their number may be in and
+ * their own time zone, and when the last of them is reached. A condition that does not compile is
+ * a 400.
+ */
+export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> } {
+
+  const queryOptions = getSiteSendingWindowForecastsCreateSuspenseQueryOptions(workspaceId,siteSendingWindowForecastInput,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteSmsBroadcastsCreateUrl = (workspaceId: string,) => {
 
 
@@ -1996,6 +2428,66 @@ export function useSiteSmsBroadcastsGet<TData = Awaited<ReturnType<typeof siteSm
   const queryOptions = getSiteSmsBroadcastsGetQueryOptions(workspaceId,broadcastId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteSmsBroadcastsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSmsBroadcastsGetQueryKey(workspaceId,broadcastId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>> = ({ signal }) => siteSmsBroadcastsGet(workspaceId,broadcastId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSmsBroadcastsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>>
+export type SiteSmsBroadcastsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read an SMS broadcast, its progress included while it is sending */
+export function useSiteSmsBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> }
+/** Read an SMS broadcast, its progress included while it is sending */
+export function useSiteSmsBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> }
+/** Read an SMS broadcast, its progress included while it is sending */
+export function useSiteSmsBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> }
+/** Read an SMS broadcast, its progress included while it is sending */
+export function useSiteSmsBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> } {
+
+  const queryOptions = getSiteSmsBroadcastsGetSuspenseQueryOptions(workspaceId,broadcastId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2399,6 +2891,66 @@ export function useSiteTelegramBroadcastsGet<TData = Awaited<ReturnType<typeof s
   const queryOptions = getSiteTelegramBroadcastsGetQueryOptions(workspaceId,broadcastId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteTelegramBroadcastsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteTelegramBroadcastsGetQueryKey(workspaceId,broadcastId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>> = ({ signal }) => siteTelegramBroadcastsGet(workspaceId,broadcastId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteTelegramBroadcastsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>>
+export type SiteTelegramBroadcastsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read a Telegram broadcast, its progress included while it is sending */
+export function useSiteTelegramBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> }
+/** Read a Telegram broadcast, its progress included while it is sending */
+export function useSiteTelegramBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> }
+/** Read a Telegram broadcast, its progress included while it is sending */
+export function useSiteTelegramBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> }
+/** Read a Telegram broadcast, its progress included while it is sending */
+export function useSiteTelegramBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> } {
+
+  const queryOptions = getSiteTelegramBroadcastsGetSuspenseQueryOptions(workspaceId,broadcastId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

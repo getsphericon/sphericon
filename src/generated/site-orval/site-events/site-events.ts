@@ -6,7 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  useQuery
+  queryOptions as queryOptionsBuilder,
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -17,7 +19,9 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -192,6 +196,71 @@ export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof sit
 
 
 
+export const getSiteContactTimelinesGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    contactId: EntityId,
+    params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactTimelinesGetQueryKey(workspaceId,contactId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactTimelinesGet>>> = ({ signal }) => siteContactTimelinesGet(workspaceId,contactId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteContactTimelinesGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactTimelinesGet>>>
+export type SiteContactTimelinesGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The last 30 report days of one Contact's events, by occurrence and action. */
+export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId,
+    params: undefined |  SiteContactTimelinesGetParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
+/** The last 30 report days of one Contact's events, by occurrence and action. */
+export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId,
+    params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
+/** The last 30 report days of one Contact's events, by occurrence and action. */
+export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId,
+    params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
+/** The last 30 report days of one Contact's events, by occurrence and action. */
+export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId,
+    params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> } {
+
+  const queryOptions = getSiteContactTimelinesGetSuspenseQueryOptions(workspaceId,contactId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteEventsListUrl = (workspaceId: string,
     params?: SiteEventsListParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -325,6 +394,66 @@ export function useSiteEventsList<TData = Awaited<ReturnType<typeof siteEventsLi
 
 
 
+export const getSiteEventsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteEventsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteEventsList>>> = ({ signal }) => siteEventsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteEventsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteEventsList>>>
+export type SiteEventsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List events for the site UI (most recent first) */
+export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteEventsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
+/** List events for the site UI (most recent first) */
+export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
+/** List events for the site UI (most recent first) */
+export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
+/** List events for the site UI (most recent first) */
+export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> } {
+
+  const queryOptions = getSiteEventsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteEventsActionsUrl = (workspaceId: string,) => {
 
 
@@ -434,6 +563,61 @@ export function useSiteEventsActions<TData = Awaited<ReturnType<typeof siteEvent
   const queryOptions = getSiteEventsActionsQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteEventsActionsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteEventsActionsQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteEventsActions>>> = ({ signal }) => siteEventsActions(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteEventsActionsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteEventsActions>>>
+export type SiteEventsActionsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Distinct event actions in the workspace, sorted — powers the segment builder */
+export function useSiteEventsActionsSuspense<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> }
+/** Distinct event actions in the workspace, sorted — powers the segment builder */
+export function useSiteEventsActionsSuspense<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> }
+/** Distinct event actions in the workspace, sorted — powers the segment builder */
+export function useSiteEventsActionsSuspense<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> }
+/** Distinct event actions in the workspace, sorted — powers the segment builder */
+export function useSiteEventsActionsSuspense<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> } {
+
+  const queryOptions = getSiteEventsActionsSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -580,6 +764,78 @@ export function useSiteEventsPropertyKeys<TData = Awaited<ReturnType<typeof site
   const queryOptions = getSiteEventsPropertyKeysQueryOptions(workspaceId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteEventsPropertyKeysSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params: SiteEventsPropertyKeysParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteEventsPropertyKeysQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteEventsPropertyKeys>>> = ({ signal }) => siteEventsPropertyKeys(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteEventsPropertyKeysSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteEventsPropertyKeys>>>
+export type SiteEventsPropertyKeysSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The property keys of the most recent events of the action, distinct and sorted — powers the
+ * automation Trigger's Enrollment key picker
+ */
+export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteEventsPropertyKeysParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError> }
+/**
+ * The property keys of the most recent events of the action, distinct and sorted — powers the
+ * automation Trigger's Enrollment key picker
+ */
+export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteEventsPropertyKeysParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError> }
+/**
+ * The property keys of the most recent events of the action, distinct and sorted — powers the
+ * automation Trigger's Enrollment key picker
+ */
+export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteEventsPropertyKeysParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError> }
+/**
+ * The property keys of the most recent events of the action, distinct and sorted — powers the
+ * automation Trigger's Enrollment key picker
+ */
+export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteEventsPropertyKeysParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError> } {
+
+  const queryOptions = getSiteEventsPropertyKeysSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

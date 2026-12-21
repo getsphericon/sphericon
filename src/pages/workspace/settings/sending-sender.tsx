@@ -8,7 +8,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
-import { getSiteIntegrationsGetQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteIntegrationsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
@@ -57,7 +57,7 @@ function SenderDetails({
 }) {
   const [{ data: sender }, { data: workspace }] = useSuspenseQueries({
     queries: [
-      getSiteIntegrationsGetQueryOptions(workspaceId, senderId),
+      getSiteIntegrationsGetSuspenseQueryOptions(workspaceId, senderId),
       workspaceOptions(workspaceId),
     ],
   })

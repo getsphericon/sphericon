@@ -7,8 +7,8 @@ import { ChoiceLink } from '../../../components/ChoiceTile.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
-import { getSiteConnectionsCatalogQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { getSiteDataSourcesListQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
+import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/backend.tsx'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/mobile.tsx'
@@ -83,8 +83,8 @@ function ProviderSources({ workspaceId, onClose }: { workspaceId: string; onClos
 
   const [{ data: catalog }, { data: summaries }] = useSuspenseQueries({
     queries: [
-      getSiteConnectionsCatalogQueryOptions(workspaceId),
-      getSiteDataSourcesListQueryOptions(workspaceId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+      getSiteDataSourcesListSuspenseQueryOptions(workspaceId),
     ],
   })
   const connectedProviders = new Set(summaries.map(({ providerId }) => providerId))

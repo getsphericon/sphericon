@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -188,6 +192,66 @@ export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof si
   const queryOptions = getSiteTelegramListBindingsQueryOptions(workspaceId,contactId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteTelegramListBindingsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteTelegramListBindingsQueryKey(workspaceId,contactId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteTelegramListBindings>>> = ({ signal }) => siteTelegramListBindings(workspaceId,contactId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteTelegramListBindingsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteTelegramListBindings>>>
+export type SiteTelegramListBindingsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the Telegram chats a contact is reached through */
+export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
+/** List the Telegram chats a contact is reached through */
+export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
+/** List the Telegram chats a contact is reached through */
+export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
+/** List the Telegram chats a contact is reached through */
+export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> } {
+
+  const queryOptions = getSiteTelegramListBindingsSuspenseQueryOptions(workspaceId,contactId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

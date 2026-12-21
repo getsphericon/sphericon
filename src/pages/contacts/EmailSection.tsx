@@ -15,7 +15,7 @@ import type {
   StandingOptOut,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteContactConsentsGetQueryOptions,
+  getSiteContactConsentsGetSuspenseQueryOptions,
   useSiteConfirmationRequestsCreate,
 } from '../../generated/site-orval/site-consent/site-consent.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
@@ -52,7 +52,7 @@ export function EmailSection(props: Props) {
 function EmailConsent({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const consent = useSuspenseQuery(
-    getSiteContactConsentsGetQueryOptions(workspaceId, contactId),
+    getSiteContactConsentsGetSuspenseQueryOptions(workspaceId, contactId),
   ).data
   const email = channelConsent(consent, 'email')
   if (!email) {

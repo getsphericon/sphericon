@@ -20,7 +20,7 @@ import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
-  getSiteSegmentsGetQueryOptions,
+  getSiteSegmentsGetSuspenseQueryOptions,
   getSiteSegmentContactsListInfiniteQueryOptions,
   useSiteSegmentsArchive,
   useSiteSegmentsUnarchive,
@@ -56,7 +56,9 @@ function SegmentDetail() {
   const { t } = useTranslation()
   const { workspaceId, segmentId } = segmentsDetailRoute.useParams()
   const { search } = segmentsDetailRoute.useSearch()
-  const segmentQuery = useSuspenseQuery(getSiteSegmentsGetQueryOptions(workspaceId, segmentId))
+  const segmentQuery = useSuspenseQuery(
+    getSiteSegmentsGetSuspenseQueryOptions(workspaceId, segmentId),
+  )
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
   const [erasureOpened, { open: openErasure, close: closeErasure }] = useDisclosure(false)

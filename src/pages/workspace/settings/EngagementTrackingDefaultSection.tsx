@@ -6,7 +6,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteWorkspacesGetEngagementTrackingDefaultQueryOptions,
+  getSiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryOptions,
   useSiteWorkspacesSetEngagementTrackingDefault,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
@@ -44,7 +44,7 @@ function EngagementTrackingDefault({ workspace }: { workspace: SiteWorkspaceReso
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const { data } = useSuspenseQuery(
-    getSiteWorkspacesGetEngagementTrackingDefaultQueryOptions(workspace.id),
+    getSiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryOptions(workspace.id),
   )
   const mutation = useSiteWorkspacesSetEngagementTrackingDefault({
     mutation: {

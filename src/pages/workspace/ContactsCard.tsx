@@ -10,7 +10,7 @@ import type {
   SiteAnalyticsOverview,
   SiteAnalyticsRange,
 } from '../../generated/site-orval/models.ts'
-import { getSiteAnalyticsNewPeopleQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
+import { getSiteAnalyticsNewPeopleSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as newPeopleRoute } from '../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
@@ -56,7 +56,7 @@ export function ContactsCard({
   const { formatChange, formatNumber, formatPercent } = useFormat()
   const series = useNewPeopleSeries()
   const people = useSuspenseQuery(
-    getSiteAnalyticsNewPeopleQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, { range }),
   ).data
   const { contacts, current, previous } = overview
   if (contacts.total === 0) {

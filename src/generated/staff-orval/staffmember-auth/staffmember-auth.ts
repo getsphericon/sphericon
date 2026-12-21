@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -274,6 +278,61 @@ export function useStaffActivationLookupCreate<TData = Awaited<ReturnType<typeof
   const queryOptions = getStaffActivationLookupCreateQueryOptions(staffInvitationLinkInput,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffActivationLookupCreateSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(staffInvitationLinkInput: StaffInvitationLinkInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffActivationLookupCreateQueryKey(staffInvitationLinkInput);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffActivationLookupCreate>>> = ({ signal }) => staffActivationLookupCreate(staffInvitationLinkInput, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffActivationLookupCreateSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffActivationLookupCreate>>>
+export type StaffActivationLookupCreateSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** Identify the fixed recipient of a valid invitation link. */
+export function useStaffActivationLookupCreateSuspense<TData = Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ staffInvitationLinkInput: StaffInvitationLinkInput, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> }
+/** Identify the fixed recipient of a valid invitation link. */
+export function useStaffActivationLookupCreateSuspense<TData = Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ staffInvitationLinkInput: StaffInvitationLinkInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> }
+/** Identify the fixed recipient of a valid invitation link. */
+export function useStaffActivationLookupCreateSuspense<TData = Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ staffInvitationLinkInput: StaffInvitationLinkInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> }
+/** Identify the fixed recipient of a valid invitation link. */
+export function useStaffActivationLookupCreateSuspense<TData = Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ staffInvitationLinkInput: StaffInvitationLinkInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> } {
+
+  const queryOptions = getStaffActivationLookupCreateSuspenseQueryOptions(staffInvitationLinkInput,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

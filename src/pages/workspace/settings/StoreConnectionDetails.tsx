@@ -12,7 +12,7 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteConnectionsGetQueryOptions,
+  getSiteConnectionsGetSuspenseQueryOptions,
   useSiteConnectionsPutOrderSubscription,
   useSiteConnectionsDeleteOrderSubscription,
   useSiteConnectionsCreateOAuthAttempt,
@@ -54,7 +54,7 @@ function StoreDetails({
   const { t } = useTranslation()
   const workspaceId = workspace.id
   const { data: store } = useSuspenseQuery(
-    getSiteConnectionsGetQueryOptions(workspaceId, connectionId),
+    getSiteConnectionsGetSuspenseQueryOptions(workspaceId, connectionId),
   )
   if (store.providerId !== provider.providerId) {
     return <Alert>{t(($) => $.settings.store.connectionNotFound)}</Alert>

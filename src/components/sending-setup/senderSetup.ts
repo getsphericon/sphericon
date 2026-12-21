@@ -2,14 +2,12 @@ import type {
   IntegrationChannel,
   SiteIntegrationResource,
 } from '../../generated/site-orval/models.ts'
-import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
-import { getSiteSetupChecklistGetQueryOptions } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
+import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteSetupChecklistGetSuspenseQueryOptions } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 
-export function senderSetupOptions(
-  workspaceId: string,
-): ReturnType<typeof getSiteSetupChecklistGetQueryOptions> {
+export function senderSetupOptions(workspaceId: string) {
   return {
-    ...getSiteSetupChecklistGetQueryOptions(workspaceId),
+    ...getSiteSetupChecklistGetSuspenseQueryOptions(workspaceId),
     // DNS and route health can change independently of console writes.
     staleTime: 0,
   }
@@ -19,12 +17,10 @@ export function senderSetupOptions(
 // editor opens sender setup there, ADR 0299), and the person comes back to the editor within the
 // 30 seconds a read stays fresh, so the list is read again whenever the window regains focus,
 // whatever its age: `'always'` turns the library's default, which skips a fresh read, for this list.
-export function editorSendersOptions(
-  workspaceId: string,
-): ReturnType<typeof getSiteIntegrationsListQueryOptions> & { refetchOnWindowFocus: 'always' } {
+export function editorSendersOptions(workspaceId: string) {
   return {
-    ...getSiteIntegrationsListQueryOptions(workspaceId),
-    refetchOnWindowFocus: 'always',
+    ...getSiteIntegrationsListSuspenseQueryOptions(workspaceId),
+    refetchOnWindowFocus: 'always' as const,
   }
 }
 

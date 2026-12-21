@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -801,6 +805,77 @@ export function useSiteAuthPendingSignUpGet<TData = Awaited<ReturnType<typeof si
   const queryOptions = getSiteAuthPendingSignUpGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAuthPendingSignUpGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(params: SiteAuthPendingSignUpGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAuthPendingSignUpGetQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>> = ({ signal }) => siteAuthPendingSignUpGet(params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAuthPendingSignUpGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>>
+export type SiteAuthPendingSignUpGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * A pending sign-up of a Sign-in provider (ADR 0062), for the screen that asks the Sign-up
+ * items. The token is the signed reference of the callback's redirect, valid for ten minutes;
+ * an expired, completed, declined or forged one answers 400.
+ */
+export function useSiteAuthPendingSignUpGetSuspense<TData = Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ params: SiteAuthPendingSignUpGetParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError> }
+/**
+ * A pending sign-up of a Sign-in provider (ADR 0062), for the screen that asks the Sign-up
+ * items. The token is the signed reference of the callback's redirect, valid for ten minutes;
+ * an expired, completed, declined or forged one answers 400.
+ */
+export function useSiteAuthPendingSignUpGetSuspense<TData = Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ params: SiteAuthPendingSignUpGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError> }
+/**
+ * A pending sign-up of a Sign-in provider (ADR 0062), for the screen that asks the Sign-up
+ * items. The token is the signed reference of the callback's redirect, valid for ten minutes;
+ * an expired, completed, declined or forged one answers 400.
+ */
+export function useSiteAuthPendingSignUpGetSuspense<TData = Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ params: SiteAuthPendingSignUpGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError> }
+/**
+ * A pending sign-up of a Sign-in provider (ADR 0062), for the screen that asks the Sign-up
+ * items. The token is the signed reference of the callback's redirect, valid for ten minutes;
+ * an expired, completed, declined or forged one answers 400.
+ */
+export function useSiteAuthPendingSignUpGetSuspense<TData = Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ params: SiteAuthPendingSignUpGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError> } {
+
+  const queryOptions = getSiteAuthPendingSignUpGetSuspenseQueryOptions(params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1623,6 +1698,73 @@ export function useSiteAuthSignInProvidersList<TData = Awaited<ReturnType<typeof
 
 
 
+export const getSiteAuthSignInProvidersListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAuthSignInProvidersListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAuthSignInProvidersList>>> = ({ signal }) => siteAuthSignInProvidersList({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAuthSignInProvidersListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAuthSignInProvidersList>>>
+export type SiteAuthSignInProvidersListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The Sign-in providers this Instance offers, for the buttons of the login and sign-up
+ * pages. Public; empty when none is configured.
+ */
+export function useSiteAuthSignInProvidersListSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError> }
+/**
+ * The Sign-in providers this Instance offers, for the buttons of the login and sign-up
+ * pages. Public; empty when none is configured.
+ */
+export function useSiteAuthSignInProvidersListSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError> }
+/**
+ * The Sign-in providers this Instance offers, for the buttons of the login and sign-up
+ * pages. Public; empty when none is configured.
+ */
+export function useSiteAuthSignInProvidersListSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError> }
+/**
+ * The Sign-in providers this Instance offers, for the buttons of the login and sign-up
+ * pages. Public; empty when none is configured.
+ */
+export function useSiteAuthSignInProvidersListSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError> } {
+
+  const queryOptions = getSiteAuthSignInProvidersListSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteAuthSignInProviderAuthorizationGetUrl = (provider: string,
     params?: SiteAuthSignInProviderAuthorizationGetParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -1775,6 +1917,90 @@ export function useSiteAuthSignInProviderAuthorizationGet<TData = Awaited<Return
   const queryOptions = getSiteAuthSignInProviderAuthorizationGetQueryOptions(provider,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAuthSignInProviderAuthorizationGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(provider: string,
+    params?: SiteAuthSignInProviderAuthorizationGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAuthSignInProviderAuthorizationGetQueryKey(provider,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>> = ({ signal }) => siteAuthSignInProviderAuthorizationGet(provider,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAuthSignInProviderAuthorizationGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>>
+export type SiteAuthSignInProviderAuthorizationGetSuspenseQueryError = globalThis.Error & { info?: void | SiteError; status?: number }
+
+
+/**
+ * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
+ * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
+ * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * the provider. `return_to` is honoured only as a relative in-app path; anything else
+ * is dropped. 404 for a provider that is not configured.
+ */
+export function useSiteAuthSignInProviderAuthorizationGetSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ provider: string,
+    params: undefined |  SiteAuthSignInProviderAuthorizationGetParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError> }
+/**
+ * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
+ * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
+ * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * the provider. `return_to` is honoured only as a relative in-app path; anything else
+ * is dropped. 404 for a provider that is not configured.
+ */
+export function useSiteAuthSignInProviderAuthorizationGetSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ provider: string,
+    params?: SiteAuthSignInProviderAuthorizationGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError> }
+/**
+ * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
+ * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
+ * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * the provider. `return_to` is honoured only as a relative in-app path; anything else
+ * is dropped. 404 for a provider that is not configured.
+ */
+export function useSiteAuthSignInProviderAuthorizationGetSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ provider: string,
+    params?: SiteAuthSignInProviderAuthorizationGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError> }
+/**
+ * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
+ * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
+ * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * the provider. `return_to` is honoured only as a relative in-app path; anything else
+ * is dropped. 404 for a provider that is not configured.
+ */
+export function useSiteAuthSignInProviderAuthorizationGetSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ provider: string,
+    params?: SiteAuthSignInProviderAuthorizationGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError> } {
+
+  const queryOptions = getSiteAuthSignInProviderAuthorizationGetSuspenseQueryOptions(provider,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1966,6 +2192,114 @@ export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typ
   const queryOptions = getSiteAuthSignInProviderCallbackQueryOptions(provider,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAuthSignInProviderCallbackSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(provider: string,
+    params?: SiteAuthSignInProviderCallbackParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAuthSignInProviderCallbackQueryKey(provider,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>> = ({ signal }) => siteAuthSignInProviderCallback(provider,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAuthSignInProviderCallbackSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>>
+export type SiteAuthSignInProviderCallbackSuspenseQueryError = globalThis.Error & { info?: void | SiteError; status?: number }
+
+
+/**
+ * Where the provider sends the browser back (the redirect URI derived from the app URL).
+ * Always answers 302: to `return_to` (or `/`) with the session cookie when the sign-in
+ * succeeds, and to `/sign-in?error=<code>` (see SiteSigninError) when it does not. A known
+ * identity signs in; a new, trusted email creates a Verified User with its first Workspace
+ * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
+ * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
+ * `return_to`), the screen that asks the items and completes the sign-up through
+ * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
+ * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * stray visit reaches the handler and gets the same redirect as any other refusal.
+ */
+export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ provider: string,
+    params: undefined |  SiteAuthSignInProviderCallbackParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError> }
+/**
+ * Where the provider sends the browser back (the redirect URI derived from the app URL).
+ * Always answers 302: to `return_to` (or `/`) with the session cookie when the sign-in
+ * succeeds, and to `/sign-in?error=<code>` (see SiteSigninError) when it does not. A known
+ * identity signs in; a new, trusted email creates a Verified User with its first Workspace
+ * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
+ * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
+ * `return_to`), the screen that asks the items and completes the sign-up through
+ * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
+ * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * stray visit reaches the handler and gets the same redirect as any other refusal.
+ */
+export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ provider: string,
+    params?: SiteAuthSignInProviderCallbackParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError> }
+/**
+ * Where the provider sends the browser back (the redirect URI derived from the app URL).
+ * Always answers 302: to `return_to` (or `/`) with the session cookie when the sign-in
+ * succeeds, and to `/sign-in?error=<code>` (see SiteSigninError) when it does not. A known
+ * identity signs in; a new, trusted email creates a Verified User with its first Workspace
+ * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
+ * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
+ * `return_to`), the screen that asks the items and completes the sign-up through
+ * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
+ * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * stray visit reaches the handler and gets the same redirect as any other refusal.
+ */
+export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ provider: string,
+    params?: SiteAuthSignInProviderCallbackParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError> }
+/**
+ * Where the provider sends the browser back (the redirect URI derived from the app URL).
+ * Always answers 302: to `return_to` (or `/`) with the session cookie when the sign-in
+ * succeeds, and to `/sign-in?error=<code>` (see SiteSigninError) when it does not. A known
+ * identity signs in; a new, trusted email creates a Verified User with its first Workspace
+ * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
+ * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
+ * `return_to`), the screen that asks the items and completes the sign-up through
+ * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
+ * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * stray visit reaches the handler and gets the same redirect as any other refusal.
+ */
+export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
+ provider: string,
+    params?: SiteAuthSignInProviderCallbackParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError> } {
+
+  const queryOptions = getSiteAuthSignInProviderCallbackSuspenseQueryOptions(provider,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

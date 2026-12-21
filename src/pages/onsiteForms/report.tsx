@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
-import { getSiteOnsiteFormReportsGetQueryOptions } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
+import { getSiteOnsiteFormReportsGetSuspenseQueryOptions } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
 export function OnsiteFormReportModal({
@@ -43,7 +43,9 @@ export function OnsiteFormReport({ workspaceId, id }: { workspaceId: string; id:
 function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
   const { t } = useTranslation()
   const { formatDay, formatNumber, formatPercent } = useFormat()
-  const { data } = useSuspenseQuery(getSiteOnsiteFormReportsGetQueryOptions(workspaceId, id))
+  const { data } = useSuspenseQuery(
+    getSiteOnsiteFormReportsGetSuspenseQueryOptions(workspaceId, id),
+  )
   const views = t(($) => $.onsiteForms.views)
   const closes = t(($) => $.onsiteForms.closes)
   const clicks = t(($) => $.onsiteForms.urlClicks)

@@ -16,10 +16,10 @@ import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteConnectionsGetQueryOptions,
-  getSiteConnectionsCatalogQueryOptions,
+  getSiteConnectionsGetSuspenseQueryOptions,
+  getSiteConnectionsCatalogSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { getSiteIntegrationsListQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
@@ -121,12 +121,12 @@ function SendingAccount() {
   const path = { workspaceId }
   const [{ data: connection }, { data: catalog }, { data: senders }] = useSuspenseQueries({
     queries: [
-      getSiteConnectionsGetQueryOptions(
+      getSiteConnectionsGetSuspenseQueryOptions(
         { ...path, connectionId: accountId }.workspaceId,
         accountId,
       ),
-      getSiteConnectionsCatalogQueryOptions(path.workspaceId),
-      getSiteIntegrationsListQueryOptions(path.workspaceId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(path.workspaceId),
+      getSiteIntegrationsListSuspenseQueryOptions(path.workspaceId),
     ],
   })
   const provider = catalogEntry(catalog, connection.providerId)

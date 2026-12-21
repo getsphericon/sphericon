@@ -18,9 +18,9 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { TemplatePurpose as zTemplatePurpose } from '../../generated/site-orval/forms.ts'
 import type { TemplatePurpose } from '../../generated/site-orval/models.ts'
-import { getSiteBrandKitGetQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
+import { getSiteBrandKitGetSuspenseQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import {
-  getSiteTemplatesGetQueryOptions,
+  getSiteTemplatesGetSuspenseQueryOptions,
   useSiteTemplatesCreate,
   useSiteTemplatesUpdate,
 } from '../../generated/site-orval/site-templates/site-templates.ts'
@@ -60,7 +60,7 @@ function TemplateCreate() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
-  const { data: kit } = useSuspenseQuery(getSiteBrandKitGetQueryOptions(workspaceId))
+  const { data: kit } = useSuspenseQuery(getSiteBrandKitGetSuspenseQueryOptions(workspaceId))
   // Chosen here once, outside the form: a Template keeps its purpose (ADR 0255), so no edit form has it.
   const [purpose, setPurpose] = useState<TemplatePurpose>('marketing')
   const form = useAppForm({
@@ -150,7 +150,9 @@ function TemplateEdit() {
   const { t } = useTranslation()
   const { workspaceId, templateId } = templatesEditRoute.useParams()
 
-  const { data } = useSuspenseQuery(getSiteTemplatesGetQueryOptions(workspaceId, templateId))
+  const { data } = useSuspenseQuery(
+    getSiteTemplatesGetSuspenseQueryOptions(workspaceId, templateId),
+  )
   // The read Template is the form's values as it is; it is typed as the values its fields edit.
   const template: TemplateValues = data
   const form = useAppForm({

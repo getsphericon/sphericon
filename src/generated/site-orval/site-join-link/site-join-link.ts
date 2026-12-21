@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -194,6 +198,73 @@ export function useSitePublicJoinLinksLookup<TData = Awaited<ReturnType<typeof s
   const queryOptions = getSitePublicJoinLinksLookupQueryOptions(token,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSitePublicJoinLinksLookupSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePublicJoinLinksLookupQueryKey(token);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>> = ({ signal }) => sitePublicJoinLinksLookup(token, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SitePublicJoinLinksLookupSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>>
+export type SitePublicJoinLinksLookupSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Look up a Join link by its token to render the join page. 404 for one that is unknown, revoked,
+ * replaced or ended, or whose workspace admits nobody.
+ */
+export function useSitePublicJoinLinksLookupSuspense<TData = Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError> }
+/**
+ * Look up a Join link by its token to render the join page. 404 for one that is unknown, revoked,
+ * replaced or ended, or whose workspace admits nobody.
+ */
+export function useSitePublicJoinLinksLookupSuspense<TData = Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError> }
+/**
+ * Look up a Join link by its token to render the join page. 404 for one that is unknown, revoked,
+ * replaced or ended, or whose workspace admits nobody.
+ */
+export function useSitePublicJoinLinksLookupSuspense<TData = Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError> }
+/**
+ * Look up a Join link by its token to render the join page. 404 for one that is unknown, revoked,
+ * replaced or ended, or whose workspace admits nobody.
+ */
+export function useSitePublicJoinLinksLookupSuspense<TData = Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError> } {
+
+  const queryOptions = getSitePublicJoinLinksLookupSuspenseQueryOptions(token,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -408,6 +479,61 @@ export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLin
   const queryOptions = getSiteJoinLinkGetQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteJoinLinkGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteJoinLinkGetQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteJoinLinkGet>>> = ({ signal }) => siteJoinLinkGet(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteJoinLinkGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteJoinLinkGet>>>
+export type SiteJoinLinkGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read the Join link (Owner and Admin only). */
+export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
+/** Read the Join link (Owner and Admin only). */
+export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
+/** Read the Join link (Owner and Admin only). */
+export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
+/** Read the Join link (Owner and Admin only). */
+export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> } {
+
+  const queryOptions = getSiteJoinLinkGetSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

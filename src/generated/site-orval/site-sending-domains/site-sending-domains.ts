@@ -6,9 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useInfiniteQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -26,7 +28,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -291,6 +295,66 @@ export function useSiteSendingDomainsList<TData = Awaited<ReturnType<typeof site
 
 
 
+export const getSiteSendingDomainsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSendingDomainsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSendingDomainsList>>> = ({ signal }) => siteSendingDomainsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSendingDomainsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSendingDomainsList>>>
+export type SiteSendingDomainsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List sending domains for the site UI */
+export function useSiteSendingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteSendingDomainsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> }
+/** List sending domains for the site UI */
+export function useSiteSendingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> }
+/** List sending domains for the site UI */
+export function useSiteSendingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> }
+/** List sending domains for the site UI */
+export function useSiteSendingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> } {
+
+  const queryOptions = getSiteSendingDomainsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteSendingDomainsCreateUrl = (workspaceId: string,) => {
 
 
@@ -497,6 +561,66 @@ export function useSiteSendingDomainsGet<TData = Awaited<ReturnType<typeof siteS
   const queryOptions = getSiteSendingDomainsGetQueryOptions(workspaceId,sendingDomainId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteSendingDomainsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    sendingDomainId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSendingDomainsGetQueryKey(workspaceId,sendingDomainId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSendingDomainsGet>>> = ({ signal }) => siteSendingDomainsGet(workspaceId,sendingDomainId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSendingDomainsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSendingDomainsGet>>>
+export type SiteSendingDomainsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Get a sending domain by ID for the site UI, deleted or not */
+export function useSiteSendingDomainsGetSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sendingDomainId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> }
+/** Get a sending domain by ID for the site UI, deleted or not */
+export function useSiteSendingDomainsGetSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sendingDomainId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> }
+/** Get a sending domain by ID for the site UI, deleted or not */
+export function useSiteSendingDomainsGetSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sendingDomainId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> }
+/** Get a sending domain by ID for the site UI, deleted or not */
+export function useSiteSendingDomainsGetSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sendingDomainId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> } {
+
+  const queryOptions = getSiteSendingDomainsGetSuspenseQueryOptions(workspaceId,sendingDomainId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

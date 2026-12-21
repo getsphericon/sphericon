@@ -29,7 +29,7 @@ import type {
   DeferralCauseCount,
   OpenCount,
 } from '../../generated/site-orval/models.ts'
-import { getSiteAutomationReportsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteAutomationReportsGetSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
@@ -442,7 +442,7 @@ export function AutomationReport({
 }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<AutomationReportPeriod>()
-  const reportOptions = getSiteAutomationReportsGetQueryOptions(
+  const reportOptions = getSiteAutomationReportsGetSuspenseQueryOptions(
     workspaceId,
     automationId,
     {
@@ -490,7 +490,7 @@ function ReportView({
   liveSteps: AutomationStep[]
   hasGoal: boolean
   liveNumber: number | undefined
-  options: ReturnType<typeof getSiteAutomationReportsGetQueryOptions>
+  options: ReturnType<typeof getSiteAutomationReportsGetSuspenseQueryOptions<AutomationReport>>
   picked: AutomationReportPeriod | undefined
   onPick: (period: AutomationReportPeriod | undefined) => void
   enrollments: ReactNode

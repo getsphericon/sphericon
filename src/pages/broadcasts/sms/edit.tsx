@@ -11,7 +11,7 @@ import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
 import { SiteUpdateSmsBroadcastInput as zSiteUpdateSmsBroadcastInput } from '../../../generated/site-orval/forms.ts'
 import type { SiteSmsBroadcastResource } from '../../../generated/site-orval/models.ts'
 import {
-  getSiteSmsBroadcastsGetQueryOptions,
+  getSiteSmsBroadcastsGetSuspenseQueryOptions,
   useSiteSmsBroadcastsUpdate,
 } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
@@ -42,7 +42,9 @@ export function SmsBroadcastEditPage() {
 // Only a draft is edited: one past it, or archived (ADR 0100), opens its report by its edit URL.
 function SmsBroadcastEdit() {
   const { workspaceId, broadcastId } = smsEditRoute.useParams()
-  const { data } = useSuspenseQuery(getSiteSmsBroadcastsGetQueryOptions(workspaceId, broadcastId))
+  const { data } = useSuspenseQuery(
+    getSiteSmsBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
+  )
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (
       <Navigate to={broadcastRoutes.sms.report} params={{ workspaceId, broadcastId }} replace />

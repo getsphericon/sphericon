@@ -5,10 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { IntegrationChannel as zIntegrationChannel } from '../../generated/site-orval/forms.ts'
 import type { IntegrationChannel } from '../../generated/site-orval/models.ts'
 import {
-  getSiteConnectionsCatalogQueryOptions,
-  getSiteConnectionsListQueryOptions,
+  getSiteConnectionsCatalogSuspenseQueryOptions,
+  getSiteConnectionsListSuspenseQueryOptions,
 } from '../../generated/site-orval/site-connections/site-connections.ts'
-import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as newAccountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { ChoiceLink } from '../ChoiceTile.tsx'
@@ -66,9 +66,9 @@ function Catalog({
 
   const [{ data: catalog }, { data: connections }, { data: senders }] = useSuspenseQueries({
     queries: [
-      getSiteConnectionsCatalogQueryOptions(workspaceId),
-      getSiteConnectionsListQueryOptions(workspaceId),
-      getSiteIntegrationsListQueryOptions(workspaceId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+      getSiteConnectionsListSuspenseQueryOptions(workspaceId),
+      getSiteIntegrationsListSuspenseQueryOptions(workspaceId),
     ],
   })
   const connected = new Set(

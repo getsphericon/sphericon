@@ -874,7 +874,7 @@ test('the period of the URL is the one sent to the server', async () => {
 
   await renderWithRouter(<OverviewPage />, withSearch(base, { range: '7d' }))
 
-  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['7D']])
+  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['7d']])
 })
 
 test('picking a period puts it in the URL', async () => {
@@ -885,7 +885,7 @@ test('picking a period puts it in the URL', async () => {
 
   await expect
     .poll(() => router.state.location.search)
-    .toEqual({ range: SiteAnalyticsRange['90D'] })
+    .toEqual({ range: SiteAnalyticsRange['90d'] })
   expect(router.state.location.pathname).toBe(base.initialPath)
 })
 
@@ -927,7 +927,7 @@ test('the default period is the absent param: opened bare, the URL stays bare, a
   )
   const { screen, router } = await renderWithRouter(<OverviewPage />, base)
 
-  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['30D']])
+  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['30d']])
   expect(router.state.location.searchStr).toBe('')
 
   await screen.getByText('Last 90 days').click()

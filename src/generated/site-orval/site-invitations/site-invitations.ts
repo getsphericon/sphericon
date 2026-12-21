@@ -6,8 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  queryOptions as queryOptionsBuilder,
   useMutation,
-  useQuery
+  useQuery,
+  useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -21,7 +23,9 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
+  UseSuspenseQueryOptions,
+  UseSuspenseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -182,6 +186,61 @@ export function useSitePublicInvitationsLookup<TData = Awaited<ReturnType<typeof
   const queryOptions = getSitePublicInvitationsLookupQueryOptions(token,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSitePublicInvitationsLookupSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePublicInvitationsLookupQueryKey(token);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>> = ({ signal }) => sitePublicInvitationsLookup(token, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SitePublicInvitationsLookupSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>>
+export type SitePublicInvitationsLookupSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Look up a pending invite by its token to render the accept page */
+export function useSitePublicInvitationsLookupSuspense<TData = Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError> }
+/** Look up a pending invite by its token to render the accept page */
+export function useSitePublicInvitationsLookupSuspense<TData = Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError> }
+/** Look up a pending invite by its token to render the accept page */
+export function useSitePublicInvitationsLookupSuspense<TData = Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError> }
+/** Look up a pending invite by its token to render the accept page */
+export function useSitePublicInvitationsLookupSuspense<TData = Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ token: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError> } {
+
+  const queryOptions = getSitePublicInvitationsLookupSuspenseQueryOptions(token,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -395,6 +454,61 @@ export function useSiteInvitationsList<TData = Awaited<ReturnType<typeof siteInv
   const queryOptions = getSiteInvitationsListQueryOptions(workspaceId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteInvitationsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteInvitationsListQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteInvitationsList>>> = ({ signal }) => siteInvitationsList(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteInvitationsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteInvitationsList>>>
+export type SiteInvitationsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List pending (unaccepted) invitations for the workspace */
+export function useSiteInvitationsListSuspense<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> }
+/** List pending (unaccepted) invitations for the workspace */
+export function useSiteInvitationsListSuspense<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> }
+/** List pending (unaccepted) invitations for the workspace */
+export function useSiteInvitationsListSuspense<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> }
+/** List pending (unaccepted) invitations for the workspace */
+export function useSiteInvitationsListSuspense<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> } {
+
+  const queryOptions = getSiteInvitationsListSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

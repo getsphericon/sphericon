@@ -18,7 +18,7 @@ import type {
   SitePublicBrand,
 } from '../generated/site-orval/models.ts'
 import {
-  getSitePublicPreferencesReadQueryOptions,
+  getSitePublicPreferencesReadSuspenseQueryOptions,
   useSitePublicPreferencesOptOut,
   useSitePublicPreferencesReturnToSource,
   useSitePublicPreferencesRefuseTracking,
@@ -85,7 +85,7 @@ const channelDisplay: Record<
 
 function Preferences({ token }: { token: string }) {
   const { t } = useTranslation()
-  const { data: page } = useSuspenseQuery(getSitePublicPreferencesReadQueryOptions(token))
+  const { data: page } = useSuspenseQuery(getSitePublicPreferencesReadSuspenseQueryOptions(token))
   const destination = page.destination?.label
   const display = page.channel && channelDisplay[page.channel]
   const firstKey = page.firstAction && sourceKey(page.firstAction)

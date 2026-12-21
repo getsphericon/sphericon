@@ -20,10 +20,10 @@ import { getSiteEventsActionsQueryOptions } from '../../generated/site-orval/sit
 import {
   useSiteRulesPublish,
   useSiteRulesRevert,
-  getSiteRulesGetQueryOptions,
+  getSiteRulesGetSuspenseQueryOptions,
   useSiteRulesDeactivate,
   useSiteRulesDelete,
-  getSiteRuleFiringsListQueryOptions,
+  getSiteRuleFiringsListSuspenseQueryOptions,
 } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
@@ -64,7 +64,7 @@ function RuleDetail() {
   const pageNavigate = rulesDetailRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId, ruleId } = rulesDetailRoute.useParams()
-  const { data: rule } = useSuspenseQuery(getSiteRulesGetQueryOptions(workspaceId, ruleId))
+  const { data: rule } = useSuspenseQuery(getSiteRulesGetSuspenseQueryOptions(workspaceId, ruleId))
   const kind = useResourceKind('rule')
   const sortedEvents = useSortedEventActions()
   const events = useQuery(getSiteEventsActionsQueryOptions(workspaceId))
@@ -181,7 +181,7 @@ function RuleDetail() {
 
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
-        options={getSiteRuleFiringsListQueryOptions(
+        options={getSiteRuleFiringsListSuspenseQueryOptions(
           workspaceId,
           ruleId,
           ruleFiringsListParams(search),

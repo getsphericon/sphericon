@@ -9,7 +9,7 @@ import type {
   SiteEmailBroadcastFigures,
   SiteEmailBroadcastResource,
 } from '../../../generated/site-orval/models.ts'
-import { getSiteEmailBroadcastsGetQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteEmailBroadcastsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
@@ -60,7 +60,7 @@ function EmailBroadcastReport() {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = emailReportRoute.useParams()
   const broadcast = useSuspenseQuery(
-    getSiteEmailBroadcastsGetQueryOptions(workspaceId, broadcastId),
+    getSiteEmailBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
   ).data
   const subject = subjectLine(broadcast)
   return (

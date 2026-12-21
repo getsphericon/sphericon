@@ -10,7 +10,7 @@ import { ButtonLink } from '../../../components/RouterLink.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
-import { getSiteIntegrationsListQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
@@ -31,7 +31,7 @@ export function SendingAccountSenders({
 }: SendingAccountSectionProps) {
   const { t } = useTranslation()
   const channelLabels = useChannelLabels()
-  const listOptions = getSiteIntegrationsListQueryOptions(workspace.id)
+  const listOptions = getSiteIntegrationsListSuspenseQueryOptions(workspace.id)
   const { data: all } = useSuspenseQuery(listOptions)
   const rows = accountSenders(all, connection.id)
   const historyOffered = useAuditLogOffered(workspace.id, rows.length > 0)

@@ -33,7 +33,7 @@ import type {
   SiteOnsiteFormEditableDefinition,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteOnsiteFormsGetQueryOptions,
+  getSiteOnsiteFormsGetSuspenseQueryOptions,
   useSiteOnsiteFormsUpdate,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -64,7 +64,7 @@ function EditorContent() {
   const params = Route.useParams()
   const { workspaceId, onsiteFormId } = params
   const { data: form } = useSuspenseQuery(
-    getSiteOnsiteFormsGetQueryOptions(workspaceId, onsiteFormId),
+    getSiteOnsiteFormsGetSuspenseQueryOptions(workspaceId, onsiteFormId),
   )
   const config = useMemo(() => canvasConfig(t), [t])
   const definition = form.definition

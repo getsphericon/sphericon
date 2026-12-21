@@ -16,7 +16,7 @@ import type {
   SiteAnalyticsRevenuePeriod,
   RevenuePerRecipient,
 } from '../../generated/site-orval/models.ts'
-import { getSiteAnalyticsRevenueQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
+import { getSiteAnalyticsRevenueSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { analyticsReportRoutes } from '../../utils/analyticsReports.ts'
@@ -99,7 +99,9 @@ export function ChannelTable({
   const channelNames = useAnalyticsChannelNames()
   const { formatMoney } = useFormat()
   const { totals } = overview
-  const revenue = useSuspenseQuery(getSiteAnalyticsRevenueQueryOptions(workspaceId, { range })).data
+  const revenue = useSuspenseQuery(
+    getSiteAnalyticsRevenueSuspenseQueryOptions(workspaceId, { range }),
+  ).data
   const currency = revenue.reportingCurrency
   // A Workspace that sends no Orders has no revenue column, as it has no revenue block.
   const revenueColumns: DataGridColumnDef<SiteAnalyticsOverviewChannel>[] =

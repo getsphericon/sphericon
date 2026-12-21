@@ -18,7 +18,7 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import type { SiteSegmentResource } from '../../generated/site-orval/models.ts'
 import {
-  getSiteSegmentsGetQueryOptions,
+  getSiteSegmentsGetSuspenseQueryOptions,
   useSiteSegmentsCreate,
   useSiteSegmentsUpdate,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
@@ -105,7 +105,7 @@ export function SegmentEditPage() {
 // which has no Edit, instead of a form whose Save would answer 409.
 function SegmentEdit() {
   const { workspaceId, segmentId } = segmentsEditRoute.useParams()
-  const { data } = useSuspenseQuery(getSiteSegmentsGetQueryOptions(workspaceId, segmentId))
+  const { data } = useSuspenseQuery(getSiteSegmentsGetSuspenseQueryOptions(workspaceId, segmentId))
   if (data.archivedAt) {
     return <Navigate to={segmentsDetailRoute.to} params={{ workspaceId, segmentId }} replace />
   }

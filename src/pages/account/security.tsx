@@ -21,7 +21,7 @@ import type {
   SiteSecondFactorStartInput,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteSecondFactorGetStatusQueryOptions,
+  getSiteSecondFactorGetStatusSuspenseQueryOptions,
   useSiteSecondFactorConfirmEnrollment,
   useSiteSecondFactorRegenerateRecoveryCodes,
   useSiteSecondFactorStartEnrollment,
@@ -355,7 +355,7 @@ type Step = 'enable' | 'disable' | 'regenerate'
 // while its mutation was pending.
 function TwoFactor() {
   const { t } = useTranslation()
-  const status = useSuspenseQuery(getSiteSecondFactorGetStatusQueryOptions()).data
+  const status = useSuspenseQuery(getSiteSecondFactorGetStatusSuspenseQueryOptions()).data
   const [step, setStep] = useState<Step | null>(null)
   const { codes, dismiss, confirm, regenerate } = useRecoveryCodes()
   const close = () => setStep(null)
