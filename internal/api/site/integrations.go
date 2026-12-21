@@ -84,6 +84,22 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 	return h.senderResource(v, true)
 }
 
+func (h *Handlers) SiteIntegrationsInspectHook(ctx context.Context, params siteapi.SiteIntegrationsInspectHookParams) (*siteapi.HookStatus, error) {
+	status, err := h.Integrations.InspectHook(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationID))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.HookStatusToResource(status)), nil
+}
+
+func (h *Handlers) SiteIntegrationsConfigureHook(ctx context.Context, req *siteapi.HookActionInput, params siteapi.SiteIntegrationsConfigureHookParams) (*siteapi.HookStatus, error) {
+	status, err := h.Integrations.ConfigureHook(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationID), mapper.HookActionToChange(req.Action))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.HookStatusToResource(status)), nil
+}
+
 // SiteIntegrationsRegenerateKey gives the integration a new hook key; the old hook URL
 // stops working at once. Owners and admins only.
 func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params siteapi.SiteIntegrationsRegenerateKeyParams) (*siteapi.SiteIntegrationResource, error) {

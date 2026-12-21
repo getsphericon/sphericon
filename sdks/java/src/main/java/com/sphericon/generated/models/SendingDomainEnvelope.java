@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * The envelope one email Integration of the Workspace sends the Sending domain&apos;s mail with(ADR 0184), read with the domain&apos;s checks. The app reads it; a custom MAIL FROM is set at SES bythe person, never by the app.
+ * The envelope one email Integration of the Workspace sends the Sending domain&apos;s mail with(ADR 0184), read with the domain&apos;s checks. Set a custom MAIL FROM at the Provider.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsable {
@@ -61,7 +61,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         return this.backingStore;
     }
     /**
-     * Gets the checkedAt property value. When the envelope was last read; null for an SMTP relay and before the first read
+     * Gets the checkedAt property value. When the envelope was last read; null for an externally managed envelope and before the first read
      * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
@@ -110,7 +110,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("mailFrom");
     }
     /**
-     * Gets the permissionNeeded property value. The permission the Integration&apos;s credentials need to read the identity at SES; null unless `state` is `unknown`
+     * Gets the permissionNeeded property value. The permission the Integration&apos;s credentials need to read the Provider&apos;s configuration; null unless `state` is `unknown`
      * @return a {@link SendingDomainEnvelopePermissionNeeded}
      */
     @jakarta.annotation.Nullable
@@ -126,7 +126,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("provider");
     }
     /**
-     * Gets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider
+     * Gets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
      * @return a {@link java.util.List<MailFromRecord>}
      */
     @jakarta.annotation.Nullable
@@ -173,7 +173,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         this.backingStore = value;
     }
     /**
-     * Sets the checkedAt property value. When the envelope was last read; null for an SMTP relay and before the first read
+     * Sets the checkedAt property value. When the envelope was last read; null for an externally managed envelope and before the first read
      * @param value Value to set for the checkedAt property.
      */
     public void setCheckedAt(@jakarta.annotation.Nullable final Timestamp value) {
@@ -201,7 +201,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         this.backingStore.set("mailFrom", value);
     }
     /**
-     * Sets the permissionNeeded property value. The permission the Integration&apos;s credentials need to read the identity at SES; null unless `state` is `unknown`
+     * Sets the permissionNeeded property value. The permission the Integration&apos;s credentials need to read the Provider&apos;s configuration; null unless `state` is `unknown`
      * @param value Value to set for the permissionNeeded property.
      */
     public void setPermissionNeeded(@jakarta.annotation.Nullable final SendingDomainEnvelopePermissionNeeded value) {
@@ -215,7 +215,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         this.backingStore.set("provider", value);
     }
     /**
-     * Sets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider
+     * Sets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
      * @param value Value to set for the records property.
      */
     public void setRecords(@jakarta.annotation.Nullable final java.util.List<MailFromRecord> value) {

@@ -71,3 +71,22 @@ func TestSiteCatalogSetupStepsComeFromChannelsCapabilitiesAndInboundAdapters(t *
 		assert.Equal(t, siteapi.ProviderSetupAccountSchema, entry.Setup, "setup names no Provider: %s", entry.ProviderID)
 	}
 }
+
+func TestSiteTelegramSenderUsesTheAccountIdentityOfAnotherProvider(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	provider := testhelper.FixtureSendingProviderID
+	// test writes: connecting the unfamiliar Provider must derive its declared identity from the account.
+	account, err := actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
+		Name: "Shop bulletin", ProviderID: provider, Authorization: siteapi.ConnectionSettings{"apiKey": "example-key"},
+		Sender: firstSenderOf(provider, siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{"chat": "wrong_value"}),
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+
+	sender := senderOfAccount(t.Context(), t, actor, workspace, account.ID)
+	cfg, ok := sender.Config.OneOf.GetSiteGenericConfig()
+	require.True(t, ok)
+	assert.Equal(t, "shop_bulletin", cfg.Address)
+	assert.Equal(t, "shop_bulletin", cfg.Values["chat"])
+}

@@ -53,15 +53,12 @@ func (m *Module) OAuthSetup(ctx context.Context, provider providers.ID) (OAuthSe
 	return OAuthSettings{}, ErrSetupUnsupported
 }
 
-// AccountField is the required identifier used for OAuth checks and signed callbacks.
-func (s OAuthSettings) AccountField() string { return s.account.Required[0] }
-
 // CallbackHeaders names the headers the adapter needs to verify a store delivery.
 func (s OAuthSettings) CallbackHeaders() []string { return s.account.CallbackHeaders }
 
 // ValidateAccount applies the manifest to the single account identifier the OAuth operation takes.
 func (s OAuthSettings) ValidateAccount(account string) error {
-	err := s.account.Validate(map[string]string{s.AccountField(): account})
+	err := s.account.Validate(map[string]string{s.account.Required[0]: account})
 	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
 		for i := range fields.Fields {
 			fields.Fields[i].Name = "account"

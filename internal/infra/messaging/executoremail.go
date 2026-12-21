@@ -21,8 +21,8 @@ import (
 // any Provider (ADR 0319): the Provider's account supplies the credentials, the sender's values
 // are the settings the adapter takes, and the app knows nothing of which Provider it is.
 type ExecutorEmailSender struct {
-	// Address and Name are the sender's From, the value of its use schema's identity field and of
-	// its `fromName`; a message that names its own From keeps it.
+	// Address and Name are the From saved from the sender's declared identity and display name.
+	// A message that names its own From keeps it.
 	Address emailaddress.Address
 	Name    string
 	// Settings are the sender's values, as its Provider's use schema describes them.
@@ -76,47 +76,96 @@ func (s ExecutorEmailSender) Send(ctx context.Context, msg EmailMessage) (Receip
 	case integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED:
 		return Receipt{MessageID: cmp.Or(out.GetMessageId(), wire.MessageID)}, nil
 	case integrationv1.SendOutcome_SEND_OUTCOME_REFUSED:
-		return Receipt{}, emailRefusal(out.GetDiagnostic())
+		return Receipt{}, emailRefusal(out.GetDiagnostic(), out.GetFailureKind())
 	case integrationv1.SendOutcome_SEND_OUTCOME_UNSPECIFIED, integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED:
 		// Neither verdict says the Provider took the message.
 	}
-	return Receipt{}, ErrAmbiguous
+	return Receipt{}, diagnosticError(ErrAmbiguous, out.GetDiagnostic())
 }
 
-// emailRefusal is what a refusal's diagnostic means for the send.
-func emailRefusal(diagnostic integrationv1.Diagnostic) error {
+// emailRefusal preserves distinctions the email recovery paths use.
+func emailRefusal(diagnostic integrationv1.Diagnostic, kind integrationv1.FailureKind) error {
 	switch diagnostic {
-	case integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE, integrationv1.Diagnostic_DIAGNOSTIC_UNSUPPORTED_PROVIDER:
-		return ErrNoProvider
-	case integrationv1.Diagnostic_DIAGNOSTIC_SENDER_REFUSED:
-		return ErrRefused
-	case integrationv1.Diagnostic_DIAGNOSTIC_MESSAGE_REJECTED, integrationv1.Diagnostic_DIAGNOSTIC_MESSAGE_TOO_LARGE,
-		integrationv1.Diagnostic_DIAGNOSTIC_INVALID_REQUEST:
-		return ErrMessageRefused
 	case integrationv1.Diagnostic_DIAGNOSTIC_NON_PUBLIC_ADDRESS, integrationv1.Diagnostic_DIAGNOSTIC_TLS_REQUIRED,
 		integrationv1.Diagnostic_DIAGNOSTIC_INVALID_CERTIFICATE, integrationv1.Diagnostic_DIAGNOSTIC_AUTHENTICATION_UNAVAILABLE,
 		integrationv1.Diagnostic_DIAGNOSTIC_INVALID_SETTINGS, integrationv1.Diagnostic_DIAGNOSTIC_SENDER_CONFIGURATION:
-		return ErrSenderConfiguration
+		if kind == integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION {
+			return diagnosticError(ErrRefused, diagnostic)
+		}
+		return diagnosticError(ErrSenderConfiguration, diagnostic)
 	case integrationv1.Diagnostic_DIAGNOSTIC_RECIPIENT_REJECTED:
-		return ErrRecipientRejected
-	case integrationv1.Diagnostic_DIAGNOSTIC_QUOTA_EXCEEDED:
-		return ErrQuotaExceeded
-	case integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED:
-		return ErrExecutorBusy
-	case integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE:
-		return ErrBusy
+		return diagnosticError(ErrRecipientRejected, diagnostic)
 	default:
-		return errors.New("email: the provider request failed")
+		// Other diagnostics follow the common executor policy.
 	}
+	if err := executorRefusal(diagnostic, kind); err != nil {
+		return err
+	}
+	return diagnosticError(ErrMessageRefused, diagnostic)
 }
 
-// check asks the executor to inspect the account, for what the report carries beyond access.
-func (s ExecutorEmailSender) check(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+// ErrAccountProbeUnsupported means the Provider offers no account check.
+var ErrAccountProbeUnsupported = errors.New("the Provider does not support a System sender account check")
+
+// Probe checks the configured sender's account and usage settings without sending a message.
+func (s ExecutorEmailSender) Probe(ctx context.Context) error {
+	if s.Checker == nil {
+		return ErrAccountProbeUnsupported
+	}
+	out, err := s.requestCheck(ctx, &integrationv1.CheckConnectionRequest{UseSettings: s.Settings})
+	if err != nil {
+		// RPC errors may contain values supplied by the executor.
+		return errors.New("could not complete the account check through the selected executor")
+	}
+	if err := probeIssue(out.GetIssue()); err != nil {
+		return err
+	}
+	if out.GetAccess() != integrationv1.CheckState_CHECK_STATE_AVAILABLE {
+		return errors.New("the Provider could not confirm account access")
+	}
+	for _, feature := range out.GetFeatures() {
+		if feature.GetCapability() == integrationv1.Capability_CAPABILITY_EMAIL_SEND &&
+			feature.GetAvailability() != integrationv1.CheckState_CHECK_STATE_AVAILABLE {
+			return errors.New("email sending is unavailable for this account")
+		}
+	}
+	for _, warning := range out.GetWarnings() {
+		if warning.GetCode() == integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND {
+			return errors.New("the Provider could not find a resource named in the System sender settings")
+		}
+	}
+	return nil
+}
+
+func probeIssue(issue integrationv1.CheckIssue) error {
+	switch issue {
+	case integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+		return nil
+	case integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
+		return ErrAccountProbeUnsupported
+	case integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS:
+		return errors.New("the Provider rejected the System sender credentials")
+	case integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
+		return errors.New("the Provider denied permission to check the System sender account")
+	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
+		return errors.New("the Provider is temporarily unavailable")
+	case integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
+		return errors.New("the Provider requires additional System sender setup")
+	}
+	return errors.New("the Provider returned an unknown account issue")
+}
+
+func (s ExecutorEmailSender) requestCheck(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	if s.Checker == nil {
 		return nil, ErrNoProvider
 	}
 	req.ProviderId, req.SettingsVersion, req.Credentials = string(s.Authorization.Provider), s.Authorization.SettingsVersion, s.Authorization.Credentials
-	out, err := s.Checker.CheckConnection(ctx, req)
+	return s.Checker.CheckConnection(ctx, req)
+}
+
+// check asks the executor to inspect the account, for what the report carries beyond access.
+func (s ExecutorEmailSender) check(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	out, err := s.requestCheck(ctx, req)
 	if err != nil {
 		return nil, fmt.Errorf("provider check: %w", err)
 	}
@@ -160,18 +209,6 @@ func quotaEnforcement(status string) providers.Enforcement {
 	}
 }
 
-var mailFromStatuses = map[string]providers.MailFromStatus{
-	"PENDING": providers.MailFromPending, "SUCCESS": providers.MailFromSuccess,
-	"FAILED": providers.MailFromFailed, "TEMPORARY_FAILURE": providers.MailFromTemporaryFailure,
-}
-
-var mxFailureBehaviors = map[string]providers.MXFailureBehavior{
-	"USE_DEFAULT_VALUE": providers.MXFailureFallBack, "REJECT_MESSAGE": providers.MXFailureReject,
-}
-
-// ErrKeepsNoEnvelope is an account whose Provider keeps no envelope to read.
-var ErrKeepsNoEnvelope = errors.New("messaging: the provider keeps no envelope")
-
 // MailFrom is the envelope the account's check reports for domain; ErrKeepsNoEnvelope when the
 // check carries none, as a Provider that sets none at its side.
 func (s ExecutorEmailSender) MailFrom(ctx context.Context, domain string) (MailFrom, error) {
@@ -179,26 +216,7 @@ func (s ExecutorEmailSender) MailFrom(ctx context.Context, domain string) (MailF
 	if err != nil {
 		return MailFrom{}, fmt.Errorf("email: get email identity: %w", err)
 	}
-	report := out.GetMailFrom()
-	if report == nil {
-		return MailFrom{}, ErrKeepsNoEnvelope
-	}
-	if report.GetDomain() == "" {
-		return MailFrom{Region: report.GetRegion()}, nil
-	}
-	status, statusKnown := mailFromStatuses[report.GetStatus()]
-	behavior, behaviorKnown := mxFailureBehaviors[report.GetMxFailureBehavior()]
-	if !statusKnown || !behaviorKnown {
-		return MailFrom{}, errors.New("email: get email identity returned unknown MAIL FROM settings")
-	}
-	return MailFrom{Region: report.GetRegion(), Domain: report.GetDomain(), Status: status, OnMXFailure: behavior}, nil
-}
-
-// genericEmailConfig is what a generic email sender's stored config says to the sender: its
-// values and the address its use schema's identity field gave.
-type genericEmailConfig struct {
-	Values  map[string]string    `json:"values"`
-	Address emailaddress.Address `json:"address"`
+	return mailFromOf(out.GetMailFrom())
 }
 
 // GenericEmailDescriptor builds the sender of any email Provider's sender over the executor: the
@@ -209,15 +227,19 @@ func GenericEmailDescriptor(executor providerexec.EmailExecutor) ProviderDescrip
 	return ProviderDescriptor{
 		Channel: channels.Email,
 		Build: func(raw []byte, deps Deps) (any, error) {
-			var cfg genericEmailConfig
+			var cfg GenericSenderConfig
 			if err := json.Unmarshal(raw, &cfg); err != nil {
 				return nil, fmt.Errorf("%w: %w", ErrUnusableConfig, err)
 			}
 			if deps.AccountAuthorization.Provider == "" || executor == nil {
 				return nil, ErrUnusableConfig
 			}
+			var address emailaddress.Address
+			if err := address.UnmarshalText([]byte(cfg.Address)); err != nil {
+				return nil, fmt.Errorf("%w: %w", ErrUnusableConfig, err)
+			}
 			return ExecutorEmailSender{
-				Address: cfg.Address, Name: cfg.Values["fromName"], Settings: cfg.Values,
+				Address: address, Name: cfg.FromName, Settings: cfg.Values,
 				Authorization: deps.AccountAuthorization, Executor: executor, Checker: checker, Echo: deps.Echo,
 			}, nil
 		},

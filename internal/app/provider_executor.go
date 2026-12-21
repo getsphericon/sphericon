@@ -13,14 +13,7 @@ import (
 	"strings"
 
 	providerexec "github.com/getsphericon/integrations"
-	"github.com/getsphericon/integrations/providers/rudderstack"
-	"github.com/getsphericon/integrations/providers/segment"
-	"github.com/getsphericon/integrations/providers/ses"
-	"github.com/getsphericon/integrations/providers/shopify"
-	"github.com/getsphericon/integrations/providers/smtp"
-	"github.com/getsphericon/integrations/providers/twilio"
-	"github.com/getsphericon/integrations/providers/vonage"
-	"github.com/getsphericon/integrations/providers/workflows"
+	"github.com/getsphericon/integrations/catalog"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/otel/propagation"
 	"google.golang.org/grpc"
@@ -29,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
@@ -46,7 +38,6 @@ type remoteOperations interface {
 	providerexec.SettingsMigrator
 	providerexec.OrderReader
 	providerexec.OrderSubscriber
-	providerexec.SMSCallbackConfigurer
 	providerexec.HookConfigurer
 }
 
@@ -69,55 +60,19 @@ type providerExecutionConfig struct {
 }
 
 func newProviderExecutor(cfg *config.Config, check providerexecutor.CompatibilityCheck, embeddedProviders EmbeddedProviders) (providerexec.Executor, error) {
-	embedded := providerexec.NewRegistry()
-	if err := embedded.Register(twilio.New(httptelemetry.New(), cfg.TwilioAPIURL)); err != nil {
+	embedded, err := newEmbeddedCatalog(cfg)
+	if err != nil {
 		return nil, err
-	}
-	if err := embedded.Register(vonage.New(nil, "")); err != nil {
-		return nil, err
-	}
-	if err := embedded.Register(telegram.Embedded(cfg.TelegramBotAPIURL, nil)); err != nil {
-		return nil, err
-	}
-	if err := embedded.Register(shopify.New(nil)); err != nil {
-		return nil, err
-	}
-	if err := embedded.Register(ses.New(nil)); err != nil {
-		return nil, err
-	}
-	for _, provider := range []*smtp.Adapter{
-		smtp.New(smtp.Connection{}, cfg.SMTPAllowPrivateHosts),
-		smtp.NewMailgun(smtp.Connection{}, cfg.SMTPAllowPrivateHosts),
-		smtp.NewPostmark(smtp.Connection{}, cfg.SMTPAllowPrivateHosts),
-	} {
-		if err := embedded.Register(provider); err != nil {
-			return nil, err
-		}
 	}
 	if err := embedded.Register(inbox.Adapter()); err != nil {
 		return nil, err
 	}
-	if err := embedded.Register(segment.New()); err != nil {
+	policy, err := readProviderExecution(cfg)
+	if err != nil {
 		return nil, err
 	}
-	if err := embedded.Register(rudderstack.New()); err != nil {
-		return nil, err
-	}
-	for _, provider := range workflows.Providers() {
-		if err := embedded.Register(provider); err != nil {
-			return nil, err
-		}
-	}
-	var policy providerExecutionConfig
-	if cfg.ProviderExecution != "" {
-		decoder := json.NewDecoder(strings.NewReader(cfg.ProviderExecution))
-		decoder.DisallowUnknownFields()
-		if err := decoder.Decode(&policy); err != nil || decoder.Decode(new(any)) != io.EOF {
-			return nil, errors.New("SPHERICON_PROVIDER_EXECUTION must be a valid Provider execution object")
-		}
-		if len(policy.Services) != 0 && cfg.ProviderCatalogCache == "" {
-			return nil, errors.New("remote Provider services require SPHERICON_PROVIDER_CATALOG_CACHE")
-		}
+	if len(policy.Services) != 0 && cfg.ProviderCatalogCache == "" {
+		return nil, errors.New("remote Provider services require SPHERICON_PROVIDER_CATALOG_CACHE")
 	}
 
 	remote := make(map[string]providerexec.Executor, len(policy.Services))
@@ -138,6 +93,30 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 		return nil, errors.Join(err, closeExecutors(remote))
 	}
 	return router, nil
+}
+
+func newEmbeddedCatalog(cfg *config.Config) (*providerexec.Registry, error) {
+	embedded, err := catalog.New(catalog.Options{
+		// Adapter request URLs can contain account credentials and fixture destinations.
+		HTTPClient:      httptelemetry.New(httptelemetry.WithoutDestination()),
+		ProviderOptions: cfg.ProviderOptions,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("SPHERICON_PROVIDER_OPTIONS: %w", err)
+	}
+	return embedded, nil
+}
+
+func readProviderExecution(cfg *config.Config) (providerExecutionConfig, error) {
+	var policy providerExecutionConfig
+	if cfg.ProviderExecution != "" {
+		decoder := json.NewDecoder(strings.NewReader(cfg.ProviderExecution))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&policy); err != nil || decoder.Decode(new(any)) != io.EOF {
+			return providerExecutionConfig{}, errors.New("SPHERICON_PROVIDER_EXECUTION must be a valid Provider execution object")
+		}
+	}
+	return policy, nil
 }
 
 func closeExecutors(executors map[string]providerexec.Executor) error {

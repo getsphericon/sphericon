@@ -1,7 +1,7 @@
 import { Anchor, Stack, Tabs, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
+import type { SiteProviderCatalogEntry } from '../generated/site-orval/models.ts'
 
 export function ProviderGuide({
   entry,
@@ -15,6 +15,10 @@ export function ProviderGuide({
   const { t } = useTranslation()
   const sections = entry?.setupSections ?? []
   const intro = entry?.setupInstructions || (sections.length === 0 ? fallback : undefined)
+
+  if (!intro && sections.length === 0 && !entry?.documentationUrl) {
+    return null
+  }
 
   return (
     <Stack gap="xs">

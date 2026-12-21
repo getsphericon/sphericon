@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # The custom MAIL FROM domain set at SES on the Sending domain's identity
+      # The custom MAIL FROM reported by the Provider
       class SendingDomainMailFrom
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -32,7 +32,7 @@ module Sphericon
           @backing_store.set("domain", value)
         end
 
-        # What SES does with a send while its MX record fails
+        # What the Provider does with a send while its MX record fails
         def on_mx_failure
           @backing_store.get("onMxFailure")
         end
@@ -41,7 +41,7 @@ module Sphericon
           @backing_store.set("onMxFailure", value)
         end
 
-        # SES's status of it
+        # The Provider's status of it
         def status
           @backing_store.get("status")
         end

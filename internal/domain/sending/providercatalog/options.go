@@ -5,7 +5,13 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
+
+// ErrOptionsAccess is a permanent refusal of a resource lookup by the Provider.
+var ErrOptionsAccess = validation.Refuse("provider refused the option lookup", i18n.ErrorsProviderSettingsInvalid)
 
 type ResourceOption struct {
 	Value string
@@ -27,7 +33,7 @@ func (m *Module) SenderOptions(ctx context.Context, request *integrationv1.ListO
 		return OptionsPage{}, errCatalogUnavailable
 	}
 	if page.GetIssue() != integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
-		return OptionsPage{}, invalidSetup()
+		return OptionsPage{}, ErrOptionsAccess
 	}
 	if len(page.GetOptions()) > 100 || len(page.GetNextPageToken()) > 2048 {
 		return OptionsPage{}, errCatalogUnavailable

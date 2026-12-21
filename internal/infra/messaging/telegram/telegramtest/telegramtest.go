@@ -3,8 +3,8 @@
 // records every method call with its parameters, and answers each call as Telegram would, or
 // with a failure the test scripts.
 //
-// The harness (testhelper.Setup) starts one per test and points SPHERICON_TELEGRAM_BOT_API_URL
-// at it, as env.Telegram.
+// The harness (testhelper.Setup) creates env.Telegram for each test and points the catalog
+// adapter at it.
 package telegramtest
 
 import (
@@ -189,7 +189,7 @@ func (s *Server) SetWebhookURL(botID int64, url string) {
 	s.webhooks[botID] = url
 }
 
-// URL is the base URL the fake serves the Bot API at, as SPHERICON_TELEGRAM_BOT_API_URL names it.
+// URL is the base URL at which the fake serves the Bot API.
 func (s *Server) URL() string { return "http://" + s.srv.Listener.Addr().String() }
 
 // AddBot makes the fake know a bot with id and username (without the @) and returns a token of it,

@@ -27,6 +27,10 @@ type Mutation struct {
 	mail_from_on_mx_failure *providers.MXFailureBehavior
 	record_host             *string
 	mx_exchanger            *string
+	mx_preference           *uint32
+	addmx_preference        *int32
+	spf_include             *string
+	recommended_txt         *string
 	mail_from_mx_status     *domainname.RecordStatus
 	mail_from_spf_status    *domainname.RecordStatus
 	checked_at              *time.Time
@@ -328,6 +332,123 @@ func (m *Mutation) ResetMxExchanger() {
 	delete(m.clearedFields, FieldMxExchanger)
 }
 
+// SetMxPreference sets the "mx_preference" field.
+func (m *Mutation) SetMxPreference(u uint32) {
+	m.mx_preference = &u
+	m.addmx_preference = nil
+}
+
+// MxPreference returns the value of the "mx_preference" field in the mutation.
+func (m *Mutation) MxPreference() (r uint32, exists bool) {
+	v := m.mx_preference
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddMxPreference adds u to the "mx_preference" field.
+func (m *Mutation) AddMxPreference(u int32) {
+	if m.addmx_preference != nil {
+		*m.addmx_preference += u
+	} else {
+		m.addmx_preference = &u
+	}
+}
+
+// AddedMxPreference returns the value that was added to the "mx_preference" field in this mutation.
+func (m *Mutation) AddedMxPreference() (r int32, exists bool) {
+	v := m.addmx_preference
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMxPreference clears the value of the "mx_preference" field.
+func (m *Mutation) ClearMxPreference() {
+	m.mx_preference = nil
+	m.addmx_preference = nil
+	m.clearedFields[FieldMxPreference] = struct{}{}
+}
+
+// MxPreferenceCleared returns if the "mx_preference" field was cleared in this mutation.
+func (m *Mutation) MxPreferenceCleared() bool {
+	_, ok := m.clearedFields[FieldMxPreference]
+	return ok
+}
+
+// ResetMxPreference resets all changes to the "mx_preference" field.
+func (m *Mutation) ResetMxPreference() {
+	m.mx_preference = nil
+	m.addmx_preference = nil
+	delete(m.clearedFields, FieldMxPreference)
+}
+
+// SetSpfInclude sets the "spf_include" field.
+func (m *Mutation) SetSpfInclude(s string) {
+	m.spf_include = &s
+}
+
+// SpfInclude returns the value of the "spf_include" field in the mutation.
+func (m *Mutation) SpfInclude() (r string, exists bool) {
+	v := m.spf_include
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSpfInclude clears the value of the "spf_include" field.
+func (m *Mutation) ClearSpfInclude() {
+	m.spf_include = nil
+	m.clearedFields[FieldSpfInclude] = struct{}{}
+}
+
+// SpfIncludeCleared returns if the "spf_include" field was cleared in this mutation.
+func (m *Mutation) SpfIncludeCleared() bool {
+	_, ok := m.clearedFields[FieldSpfInclude]
+	return ok
+}
+
+// ResetSpfInclude resets all changes to the "spf_include" field.
+func (m *Mutation) ResetSpfInclude() {
+	m.spf_include = nil
+	delete(m.clearedFields, FieldSpfInclude)
+}
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (m *Mutation) SetRecommendedTxt(s string) {
+	m.recommended_txt = &s
+}
+
+// RecommendedTxt returns the value of the "recommended_txt" field in the mutation.
+func (m *Mutation) RecommendedTxt() (r string, exists bool) {
+	v := m.recommended_txt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearRecommendedTxt clears the value of the "recommended_txt" field.
+func (m *Mutation) ClearRecommendedTxt() {
+	m.recommended_txt = nil
+	m.clearedFields[FieldRecommendedTxt] = struct{}{}
+}
+
+// RecommendedTxtCleared returns if the "recommended_txt" field was cleared in this mutation.
+func (m *Mutation) RecommendedTxtCleared() bool {
+	_, ok := m.clearedFields[FieldRecommendedTxt]
+	return ok
+}
+
+// ResetRecommendedTxt resets all changes to the "recommended_txt" field.
+func (m *Mutation) ResetRecommendedTxt() {
+	m.recommended_txt = nil
+	delete(m.clearedFields, FieldRecommendedTxt)
+}
+
 // SetMailFromMxStatus sets the "mail_from_mx_status" field.
 func (m *Mutation) SetMailFromMxStatus(ds domainname.RecordStatus) {
 	m.mail_from_mx_status = &ds
@@ -500,7 +621,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 17)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -533,6 +654,15 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.mx_exchanger != nil {
 		fields = append(fields, FieldMxExchanger)
+	}
+	if m.mx_preference != nil {
+		fields = append(fields, FieldMxPreference)
+	}
+	if m.spf_include != nil {
+		fields = append(fields, FieldSpfInclude)
+	}
+	if m.recommended_txt != nil {
+		fields = append(fields, FieldRecommendedTxt)
 	}
 	if m.mail_from_mx_status != nil {
 		fields = append(fields, FieldMailFromMxStatus)
@@ -573,6 +703,12 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.RecordHost()
 	case FieldMxExchanger:
 		return m.MxExchanger()
+	case FieldMxPreference:
+		return m.MxPreference()
+	case FieldSpfInclude:
+		return m.SpfInclude()
+	case FieldRecommendedTxt:
+		return m.RecommendedTxt()
 	case FieldMailFromMxStatus:
 		return m.MailFromMxStatus()
 	case FieldMailFromSpfStatus:
@@ -672,6 +808,27 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMxExchanger(v)
 		return nil
+	case FieldMxPreference:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMxPreference(v)
+		return nil
+	case FieldSpfInclude:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSpfInclude(v)
+		return nil
+	case FieldRecommendedTxt:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecommendedTxt(v)
+		return nil
 	case FieldMailFromMxStatus:
 		v, ok := value.(domainname.RecordStatus)
 		if !ok {
@@ -701,6 +858,9 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
+	if m.addmx_preference != nil {
+		fields = append(fields, FieldMxPreference)
+	}
 	return fields
 }
 
@@ -709,6 +869,8 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case FieldMxPreference:
+		return m.AddedMxPreference()
 	}
 	return nil, false
 }
@@ -718,6 +880,13 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case FieldMxPreference:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMxPreference(v)
+		return nil
 	}
 	return fmt.Errorf("unknown SendingDomainEnvelope numeric field %s", name)
 }
@@ -740,6 +909,15 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldMxExchanger) {
 		fields = append(fields, FieldMxExchanger)
+	}
+	if m.FieldCleared(FieldMxPreference) {
+		fields = append(fields, FieldMxPreference)
+	}
+	if m.FieldCleared(FieldSpfInclude) {
+		fields = append(fields, FieldSpfInclude)
+	}
+	if m.FieldCleared(FieldRecommendedTxt) {
+		fields = append(fields, FieldRecommendedTxt)
 	}
 	return fields
 }
@@ -769,6 +947,15 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldMxExchanger:
 		m.ClearMxExchanger()
+		return nil
+	case FieldMxPreference:
+		m.ClearMxPreference()
+		return nil
+	case FieldSpfInclude:
+		m.ClearSpfInclude()
+		return nil
+	case FieldRecommendedTxt:
+		m.ClearRecommendedTxt()
 		return nil
 	}
 	return fmt.Errorf("unknown SendingDomainEnvelope nullable field %s", name)
@@ -810,6 +997,15 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldMxExchanger:
 		m.ResetMxExchanger()
+		return nil
+	case FieldMxPreference:
+		m.ResetMxPreference()
+		return nil
+	case FieldSpfInclude:
+		m.ResetSpfInclude()
+		return nil
+	case FieldRecommendedTxt:
+		m.ResetRecommendedTxt()
 		return nil
 	case FieldMailFromMxStatus:
 		m.ResetMailFromMxStatus()

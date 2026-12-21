@@ -5,7 +5,7 @@ enum AttentionKind {
   /** A re-check found a verified Sending domain's DKIM record gone: its mail is held */
   sendingDomainVerificationLost,
 
-  /** SES reports a custom MAIL FROM failure or its DNS records are missing. The MX failure policy determines severity. */
+  /** The Provider reports a custom MAIL FROM failure or its DNS records are missing. The MX failure policy determines severity. */
   sendingDomainEnvelopeBroken,
 
   /** The provider has stopped the Connection's account: every send through it, by every Integration of the Connection, is held (ADR 0067, ADR 0327). The item is about the Connection. */

@@ -8,13 +8,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/integrations/providers/ses"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
@@ -37,12 +37,16 @@ func sesReplying(t *testing.T, reply sesReply) messaging.EmailSender {
 	}))
 	t.Cleanup(srv.Close)
 
-	raw := fmt.Sprintf(`{"region":"us-east-2","accessKeyId":"AKIATEST","secretAccessKey":"shh","from":"noreply@acme.com","endpoint":%q}`, srv.URL)
-	built, err := ses.NewDescriptor(srv.Client()).Build([]byte(raw), messaging.Deps{})
-	require.NoError(t, err)
-	sender, ok := built.(messaging.EmailSender)
-	require.True(t, ok)
-	return sender
+	return messaging.ExecutorEmailSender{
+		Address:  "noreply@acme.com",
+		Executor: ses.NewWithHTTPClient(srv.Client()),
+		Authorization: messaging.AccountAuthorization{
+			Provider: ses.ID, SettingsVersion: 1,
+			Credentials: map[string]string{
+				"region": "us-east-2", "accessKeyId": "AKIATEST", "secretAccessKey": "shh", "endpoint": srv.URL,
+			},
+		},
+	}
 }
 
 // failedNotice sends a Notice through river's real runtime, the System sender failing with what

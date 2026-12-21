@@ -443,9 +443,18 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
       }),
       envelope({
         integrationId: testId(13),
-        integrationName: 'SES custom',
+        integrationName: 'Journal sender',
+        provider: 'fixture-journal',
         state: 'custom',
         mailFrom: { domain: 'bounce.mail.acme.com', status: 'failed', onMxFailure: 'reject' },
+        records: [
+          {
+            type: 'MX',
+            host: 'bounce.mail.acme.com',
+            value: '25 mx.journal.example',
+            found: null,
+          },
+        ],
       }),
       envelope({
         integrationId: testId(14),
@@ -461,19 +470,29 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
   await screen.getByText('mail.acme.com').click()
 
   await expect.element(screen.getByText('Relay', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText(/Set at the SMTP provider/)).toBeInTheDocument()
+  await expect
+    .element(
+      screen.getByText('The envelope and its SPF are configured at the provider', { exact: true }),
+    )
+    .toBeInTheDocument()
   await expect.element(screen.getByText(/sends with its own MAIL FROM domain/)).toBeInTheDocument()
   await expect
     .element(screen.getByText('Custom MAIL FROM: bounce.mail.acme.com'))
     .toBeInTheDocument()
   await expect.element(screen.getByText('Failed', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText(/SES rejects the send/)).toBeInTheDocument()
-  await expect.element(screen.getByText(/need ses:GetEmailIdentity/)).toBeInTheDocument()
+  await expect.element(screen.getByText(/the provider rejects the send/)).toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/credentials have ses:GetEmailIdentity/))
+    .toBeInTheDocument()
   await expect
     .element(screen.getByText('Recommended MAIL FROM: mailfrom.mail.acme.com'))
     .toBeInTheDocument()
   await expect.element(screen.getByText('Found in DNS')).toBeInTheDocument()
   await expect.element(screen.getByText('Missing from DNS')).toBeInTheDocument()
+  await expect.element(screen.getByText('DNS lookup unavailable')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('25 mx.journal.example', { exact: true }))
+    .toBeInTheDocument()
   await expect
     .element(screen.getByText('10 feedback-smtp.eu-west-1.amazonses.com', { exact: true }))
     .toBeInTheDocument()
@@ -484,7 +503,7 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
   const prompt = screen.getByRole('tabpanel', { name: 'Prompt for agent' })
   await expect
     .element(prompt)
-    .toMatchTextContent('ask them to set mailfrom.mail.acme.com on this identity in SES')
+    .toMatchTextContent('ask them to set mailfrom.mail.acme.com at the provider')
   await expect
     .element(prompt)
     .toMatchTextContent('MX mailfrom.mail.acme.com -> 10 feedback-smtp.eu-west-1.amazonses.com')

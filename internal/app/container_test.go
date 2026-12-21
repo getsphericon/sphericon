@@ -3,6 +3,7 @@ package app_test
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -24,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -79,13 +81,19 @@ func storageContainer(t *testing.T, replicas int) *do.RootScope {
 	return injector
 }
 
+func TestSystemSenderRejectsAnUnknownProvider(t *testing.T) {
+	cfg := &config.Config{SystemEmailProvider: "unfamiliar", SystemEmailFrom: "system@example.com"}
+	_, err := do.Invoke[app.SystemSender](app.Container(cfg))
+	require.ErrorContains(t, err, "unfamiliar")
+}
+
 func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) {
 	noDatabase(t)
 	relay := testhelper.NewMailSink(t)
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	cfg.SMTPAllowPrivateHosts = true
-	cfg.SMTPHost, cfg.SMTPPort = relay.Host, relay.Port
+	cfg.ProviderOptions = `{"smtp":{"allowPrivateHosts":true}}`
+	cfg.SystemEmailCredentials = fmt.Sprintf(`{"host":%q,"port":%q}`, relay.Host, strconv.Itoa(relay.Port))
 	cfg.SystemEmailProvider = providers.ID("smtp")
 	cfg.SystemEmailFrom = "system@example.com"
 
@@ -103,8 +111,13 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 
 	catalog, err := do.Invoke[*messaging.Catalog](injector)
 	require.NoError(t, err)
-	smtpConfig := fmt.Appendf(nil, `{"host":%q,"port":%d,"from":"workspace@example.com"}`, relay.Host, relay.Port)
-	workspace, err := catalog.BuildEmail(providers.ID("smtp"), smtpConfig, messaging.Deps{})
+	workspace, err := catalog.BuildEmail("", []byte(`{"address":"workspace@example.com"}`), messaging.Deps{
+		Channel: channels.Email,
+		AccountAuthorization: messaging.AccountAuthorization{
+			Provider: sharedsmtp.ID, SettingsVersion: 1,
+			Credentials: map[string]string{"host": relay.Host, "port": strconv.Itoa(relay.Port)},
+		},
+	})
 	require.NoError(t, err)
 	msg := messaging.EmailMessage{To: "owner@example.com", Subject: "SMTP test", Text: "Hello", Unsigned: true}
 	_, err = workspace.Send(t.Context(), msg)

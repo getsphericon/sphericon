@@ -7,7 +7,6 @@ import (
 	"net"
 	"net/http"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 
@@ -18,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	appdb "github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -80,39 +80,28 @@ func checkSchema(ctx context.Context, r *Report, in Input, st appdb.SchemaStatus
 	r.add("database", Pass, detail, "")
 }
 
-// checkSMTP covers the Instance's own mail (verification, password reset), not a
-// Workspace's Integrations.
-func checkSMTP(ctx context.Context, r *Report, in Input) {
-	cfg := in.Config
-	if cfg.SystemMailViaSES() {
-		if cfg.SESRegion == "" || cfg.SESAccessKeyID == "" || cfg.SESSecretAccessKey == "" {
-			r.add("system mail", Fail, "SPHERICON_SYSTEM_EMAIL_PROVIDER is ses but the SES region or credentials are missing",
-				"Set SPHERICON_SES_REGION, SPHERICON_SES_ACCESS_KEY_ID and SPHERICON_SES_SECRET_ACCESS_KEY.")
+// checkSystemMail probes the operator's selected catalog Provider.
+func checkSystemMail(ctx context.Context, r *Report, in Input) {
+	const name = "system mail"
+	const fix = "Check SPHERICON_SYSTEM_EMAIL_PROVIDER, SPHERICON_SYSTEM_EMAIL_CREDENTIALS, SPHERICON_SYSTEM_EMAIL_SETTINGS and SPHERICON_SYSTEM_EMAIL_EXECUTOR."
+	err := in.ProbeSystemMail(ctx, in.Config)
+	if errors.Is(err, messaging.ErrAccountProbeUnsupported) {
+		r.add(name, Warn, err.Error(), "Use an explicit Test send to verify delivery.")
+		return
+	}
+	if err != nil {
+		r.add(name, Fail, err.Error(), fix)
+		return
+	}
+	if !in.Config.SystemMailConfigured() {
+		if in.Config.RequireEmailVerification {
+			r.add(name, Fail, "no System sender is configured and email verification needs mail", fix)
 			return
 		}
-		r.add("system mail", Pass, "SES region and credentials are set (not contacted)", "")
+		r.add(name, Skip, "no System sender is configured and email verification is off", "")
 		return
 	}
-	if cfg.SMTPHost == "" {
-		if cfg.RequireEmailVerification {
-			r.add("system mail", Fail, "SPHERICON_SMTP_HOST is not set, and email verification needs mail",
-				"Set SPHERICON_SMTP_HOST (and port, user, password).")
-			return
-		}
-		r.add("system mail", Skip, "no SMTP host is set and email verification is off", "")
-		return
-	}
-	target := net.JoinHostPort(cfg.SMTPHost, strconv.Itoa(cfg.SMTPPort))
-	if err := in.DialSMTP(ctx, cfg); err != nil {
-		r.add("system mail", Fail, fmt.Sprintf("cannot send through SMTP %s: %v", target, err),
-			"Check SPHERICON_SMTP_HOST, SPHERICON_SMTP_PORT, SPHERICON_SMTP_USER and SPHERICON_SMTP_PASS, and that this machine may reach the relay.")
-		return
-	}
-	detail := "connected to SMTP " + target
-	if cfg.SMTPUser != "" {
-		detail += " and authenticated"
-	}
-	r.add("system mail", Pass, detail, "")
+	r.add(name, Pass, "the Provider confirmed System sender account access", "")
 }
 
 // checkAppURL covers SPHERICON_APP_URL: https, and answering. Load already refused a value that

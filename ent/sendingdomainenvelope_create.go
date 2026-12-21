@@ -150,6 +150,48 @@ func (_c *SendingDomainEnvelopeCreate) SetNillableMxExchanger(v *string) *Sendin
 	return _c
 }
 
+// SetMxPreference sets the "mx_preference" field.
+func (_c *SendingDomainEnvelopeCreate) SetMxPreference(v uint32) *SendingDomainEnvelopeCreate {
+	_c.mutation.SetMxPreference(v)
+	return _c
+}
+
+// SetNillableMxPreference sets the "mx_preference" field if the given value is not nil.
+func (_c *SendingDomainEnvelopeCreate) SetNillableMxPreference(v *uint32) *SendingDomainEnvelopeCreate {
+	if v != nil {
+		_c.SetMxPreference(*v)
+	}
+	return _c
+}
+
+// SetSpfInclude sets the "spf_include" field.
+func (_c *SendingDomainEnvelopeCreate) SetSpfInclude(v string) *SendingDomainEnvelopeCreate {
+	_c.mutation.SetSpfInclude(v)
+	return _c
+}
+
+// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
+func (_c *SendingDomainEnvelopeCreate) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeCreate {
+	if v != nil {
+		_c.SetSpfInclude(*v)
+	}
+	return _c
+}
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (_c *SendingDomainEnvelopeCreate) SetRecommendedTxt(v string) *SendingDomainEnvelopeCreate {
+	_c.mutation.SetRecommendedTxt(v)
+	return _c
+}
+
+// SetNillableRecommendedTxt sets the "recommended_txt" field if the given value is not nil.
+func (_c *SendingDomainEnvelopeCreate) SetNillableRecommendedTxt(v *string) *SendingDomainEnvelopeCreate {
+	if v != nil {
+		_c.SetRecommendedTxt(*v)
+	}
+	return _c
+}
+
 // SetMailFromMxStatus sets the "mail_from_mx_status" field.
 func (_c *SendingDomainEnvelopeCreate) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeCreate {
 	_c.mutation.SetMailFromMxStatus(v)
@@ -386,6 +428,18 @@ func (_c *SendingDomainEnvelopeCreate) createSpec() (*SendingDomainEnvelope, *sq
 		_spec.SetField(sendingdomainenvelope.FieldMxExchanger, field.TypeString, value)
 		_node.MxExchanger = &value
 	}
+	if value, ok := _c.mutation.MxPreference(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMxPreference, field.TypeUint32, value)
+		_node.MxPreference = &value
+	}
+	if value, ok := _c.mutation.SpfInclude(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldSpfInclude, field.TypeString, value)
+		_node.SpfInclude = &value
+	}
+	if value, ok := _c.mutation.RecommendedTxt(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldRecommendedTxt, field.TypeString, value)
+		_node.RecommendedTxt = &value
+	}
 	if value, ok := _c.mutation.MailFromMxStatus(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldMailFromMxStatus, field.TypeEnum, value)
 		_node.MailFromMxStatus = value
@@ -615,6 +669,66 @@ func (u *SendingDomainEnvelopeUpsert) ClearMxExchanger() *SendingDomainEnvelopeU
 	return u
 }
 
+// SetMxPreference sets the "mx_preference" field.
+func (u *SendingDomainEnvelopeUpsert) SetMxPreference(v uint32) *SendingDomainEnvelopeUpsert {
+	u.Set(sendingdomainenvelope.FieldMxPreference, v)
+	return u
+}
+
+// UpdateMxPreference sets the "mx_preference" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsert) UpdateMxPreference() *SendingDomainEnvelopeUpsert {
+	u.SetExcluded(sendingdomainenvelope.FieldMxPreference)
+	return u
+}
+
+// AddMxPreference adds v to the "mx_preference" field.
+func (u *SendingDomainEnvelopeUpsert) AddMxPreference(v uint32) *SendingDomainEnvelopeUpsert {
+	u.Add(sendingdomainenvelope.FieldMxPreference, v)
+	return u
+}
+
+// ClearMxPreference clears the value of the "mx_preference" field.
+func (u *SendingDomainEnvelopeUpsert) ClearMxPreference() *SendingDomainEnvelopeUpsert {
+	u.SetNull(sendingdomainenvelope.FieldMxPreference)
+	return u
+}
+
+// SetSpfInclude sets the "spf_include" field.
+func (u *SendingDomainEnvelopeUpsert) SetSpfInclude(v string) *SendingDomainEnvelopeUpsert {
+	u.Set(sendingdomainenvelope.FieldSpfInclude, v)
+	return u
+}
+
+// UpdateSpfInclude sets the "spf_include" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsert) UpdateSpfInclude() *SendingDomainEnvelopeUpsert {
+	u.SetExcluded(sendingdomainenvelope.FieldSpfInclude)
+	return u
+}
+
+// ClearSpfInclude clears the value of the "spf_include" field.
+func (u *SendingDomainEnvelopeUpsert) ClearSpfInclude() *SendingDomainEnvelopeUpsert {
+	u.SetNull(sendingdomainenvelope.FieldSpfInclude)
+	return u
+}
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (u *SendingDomainEnvelopeUpsert) SetRecommendedTxt(v string) *SendingDomainEnvelopeUpsert {
+	u.Set(sendingdomainenvelope.FieldRecommendedTxt, v)
+	return u
+}
+
+// UpdateRecommendedTxt sets the "recommended_txt" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsert) UpdateRecommendedTxt() *SendingDomainEnvelopeUpsert {
+	u.SetExcluded(sendingdomainenvelope.FieldRecommendedTxt)
+	return u
+}
+
+// ClearRecommendedTxt clears the value of the "recommended_txt" field.
+func (u *SendingDomainEnvelopeUpsert) ClearRecommendedTxt() *SendingDomainEnvelopeUpsert {
+	u.SetNull(sendingdomainenvelope.FieldRecommendedTxt)
+	return u
+}
+
 // SetMailFromMxStatus sets the "mail_from_mx_status" field.
 func (u *SendingDomainEnvelopeUpsert) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpsert {
 	u.Set(sendingdomainenvelope.FieldMailFromMxStatus, v)
@@ -841,6 +955,76 @@ func (u *SendingDomainEnvelopeUpsertOne) UpdateMxExchanger() *SendingDomainEnvel
 func (u *SendingDomainEnvelopeUpsertOne) ClearMxExchanger() *SendingDomainEnvelopeUpsertOne {
 	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
 		s.ClearMxExchanger()
+	})
+}
+
+// SetMxPreference sets the "mx_preference" field.
+func (u *SendingDomainEnvelopeUpsertOne) SetMxPreference(v uint32) *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetMxPreference(v)
+	})
+}
+
+// AddMxPreference adds v to the "mx_preference" field.
+func (u *SendingDomainEnvelopeUpsertOne) AddMxPreference(v uint32) *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.AddMxPreference(v)
+	})
+}
+
+// UpdateMxPreference sets the "mx_preference" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertOne) UpdateMxPreference() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateMxPreference()
+	})
+}
+
+// ClearMxPreference clears the value of the "mx_preference" field.
+func (u *SendingDomainEnvelopeUpsertOne) ClearMxPreference() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.ClearMxPreference()
+	})
+}
+
+// SetSpfInclude sets the "spf_include" field.
+func (u *SendingDomainEnvelopeUpsertOne) SetSpfInclude(v string) *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetSpfInclude(v)
+	})
+}
+
+// UpdateSpfInclude sets the "spf_include" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertOne) UpdateSpfInclude() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateSpfInclude()
+	})
+}
+
+// ClearSpfInclude clears the value of the "spf_include" field.
+func (u *SendingDomainEnvelopeUpsertOne) ClearSpfInclude() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.ClearSpfInclude()
+	})
+}
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (u *SendingDomainEnvelopeUpsertOne) SetRecommendedTxt(v string) *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetRecommendedTxt(v)
+	})
+}
+
+// UpdateRecommendedTxt sets the "recommended_txt" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertOne) UpdateRecommendedTxt() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateRecommendedTxt()
+	})
+}
+
+// ClearRecommendedTxt clears the value of the "recommended_txt" field.
+func (u *SendingDomainEnvelopeUpsertOne) ClearRecommendedTxt() *SendingDomainEnvelopeUpsertOne {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.ClearRecommendedTxt()
 	})
 }
 
@@ -1242,6 +1426,76 @@ func (u *SendingDomainEnvelopeUpsertBulk) UpdateMxExchanger() *SendingDomainEnve
 func (u *SendingDomainEnvelopeUpsertBulk) ClearMxExchanger() *SendingDomainEnvelopeUpsertBulk {
 	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
 		s.ClearMxExchanger()
+	})
+}
+
+// SetMxPreference sets the "mx_preference" field.
+func (u *SendingDomainEnvelopeUpsertBulk) SetMxPreference(v uint32) *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetMxPreference(v)
+	})
+}
+
+// AddMxPreference adds v to the "mx_preference" field.
+func (u *SendingDomainEnvelopeUpsertBulk) AddMxPreference(v uint32) *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.AddMxPreference(v)
+	})
+}
+
+// UpdateMxPreference sets the "mx_preference" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertBulk) UpdateMxPreference() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateMxPreference()
+	})
+}
+
+// ClearMxPreference clears the value of the "mx_preference" field.
+func (u *SendingDomainEnvelopeUpsertBulk) ClearMxPreference() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.ClearMxPreference()
+	})
+}
+
+// SetSpfInclude sets the "spf_include" field.
+func (u *SendingDomainEnvelopeUpsertBulk) SetSpfInclude(v string) *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetSpfInclude(v)
+	})
+}
+
+// UpdateSpfInclude sets the "spf_include" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertBulk) UpdateSpfInclude() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateSpfInclude()
+	})
+}
+
+// ClearSpfInclude clears the value of the "spf_include" field.
+func (u *SendingDomainEnvelopeUpsertBulk) ClearSpfInclude() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.ClearSpfInclude()
+	})
+}
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (u *SendingDomainEnvelopeUpsertBulk) SetRecommendedTxt(v string) *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.SetRecommendedTxt(v)
+	})
+}
+
+// UpdateRecommendedTxt sets the "recommended_txt" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeUpsertBulk) UpdateRecommendedTxt() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.UpdateRecommendedTxt()
+	})
+}
+
+// ClearRecommendedTxt clears the value of the "recommended_txt" field.
+func (u *SendingDomainEnvelopeUpsertBulk) ClearRecommendedTxt() *SendingDomainEnvelopeUpsertBulk {
+	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
+		s.ClearRecommendedTxt()
 	})
 }
 

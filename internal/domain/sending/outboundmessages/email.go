@@ -360,9 +360,9 @@ func (emailAdapter) classify(err error) error {
 	switch {
 	case errors.Is(err, messaging.ErrUnverifiedSendingDomain):
 		return fmt.Errorf("%w: %w", holdError{reason: holdreason.UnverifiedDomain}, err)
-	case errors.Is(err, messaging.ErrRefused):
+	case errors.Is(err, messaging.ErrRefused), errors.Is(err, messaging.ErrSenderConfiguration):
 		return fmt.Errorf("%w: %w", holdError{reason: holdreason.ProviderRefused}, err)
-	case errors.Is(err, messaging.ErrMessageRefused):
+	case errors.Is(err, messaging.ErrMessageRefused), errors.Is(err, messaging.ErrRecipientRejected):
 		return chatRefusedError{description: ReasonMessageRefused + ": " + err.Error()}
 	default:
 		return err

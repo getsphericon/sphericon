@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
@@ -285,6 +286,16 @@ func TestSendNoticeWorker(t *testing.T) {
 
 	err := jobs.NewSendNoticeWorker(nil, time.Now).Work(t.Context(), job(jobs.SendNoticeArgs{To: "w@example.com"}))
 	require.Error(t, err, "no system sender configured")
+}
+
+func TestNoticeWithAnUnconfirmedSendIsCancelled(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.SystemMail.SetErr(messaging.ErrAmbiguous)
+	worker := jobs.NewSendNoticeWorker(env.SystemMail, time.Now)
+
+	err := worker.Work(t.Context(), job(jobs.SendNoticeArgs{EventID: "01NOTICE", To: "w@example.com", Subject: "Welcome", Text: "Hello Wendy"}))
+
+	require.ErrorAs(t, err, new(*rivertype.JobCancelError))
 }
 
 // webhookReceiver is an httptest server the Instance allowlist permits: the real hardened

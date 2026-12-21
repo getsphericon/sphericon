@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # The envelope one email Integration of the Workspace sends the Sending domain's mail with(ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES bythe person, never by the app.
+      # The envelope one email Integration of the Workspace sends the Sending domain's mail with(ADR 0184), read with the domain's checks. Set a custom MAIL FROM at the Provider.
       class SendingDomainEnvelope
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -23,7 +23,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # When the envelope was last read; null for an SMTP relay and before the first read
+        # When the envelope was last read; null for an externally managed envelope and before the first read
         def checked_at
           @backing_store.get("checkedAt")
         end
@@ -59,7 +59,7 @@ module Sphericon
           @backing_store.set("mailFrom", value)
         end
 
-        # The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown`
+        # The permission the Integration's credentials need to read the Provider's configuration; null unless `state` is `unknown`
         def permission_needed
           @backing_store.get("permissionNeeded")
         end
@@ -77,7 +77,7 @@ module Sphericon
           @backing_store.set("provider", value)
         end
 
-        # Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider
+        # Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
         def records
           @backing_store.get("records")
         end

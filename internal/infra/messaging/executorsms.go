@@ -40,16 +40,12 @@ func (s ExecutorSMSSender) Send(ctx context.Context, msg SMSMessage) (SMSSent, e
 			return SMSSent{ID: id}, nil
 		}
 	case integrationv1.SendOutcome_SEND_OUTCOME_REFUSED:
+		if err := executorRefusal(reply.GetDiagnostic(), reply.GetFailureKind()); err != nil {
+			return SMSSent{}, err
+		}
 		reason, detail := smsrefusal.Ambiguous, "provider refused the message"
 		switch reply.GetFailureKind() {
-		case integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION,
-			integrationv1.FailureKind_FAILURE_KIND_PERMISSION,
-			integrationv1.FailureKind_FAILURE_KIND_QUOTA,
-			integrationv1.FailureKind_FAILURE_KIND_UNSUPPORTED:
-			reason = smsrefusal.Account
-		case integrationv1.FailureKind_FAILURE_KIND_UNSPECIFIED,
-			integrationv1.FailureKind_FAILURE_KIND_VALIDATION,
-			integrationv1.FailureKind_FAILURE_KIND_AMBIGUOUS:
+		default:
 			// A definite refusal with no reliable recipient or sender diagnosis.
 		case integrationv1.FailureKind_FAILURE_KIND_DESTINATION:
 			reason = smsrefusal.Destination
@@ -59,15 +55,10 @@ func (s ExecutorSMSSender) Send(ctx context.Context, msg SMSMessage) (SMSSent, e
 			reason, detail = smsrefusal.DeadNumber, "not a valid mobile number"
 		case integrationv1.FailureKind_FAILURE_KIND_CONTENT:
 			reason = smsrefusal.Content
-		case integrationv1.FailureKind_FAILURE_KIND_THROTTLED:
-			if reply.GetDiagnostic() == integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED {
-				return SMSSent{}, ErrExecutorBusy
-			}
-			reason = smsrefusal.Rate
 		}
 		return SMSSent{}, &SMSError{Code: int(reply.GetErrorCode()), Refusal: reason, Message: detail}
 	case integrationv1.SendOutcome_SEND_OUTCOME_UNSPECIFIED, integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED:
 		// Neither verdict provides a confirmed provider message ID.
 	}
-	return SMSSent{}, ErrAmbiguous
+	return SMSSent{}, diagnosticError(ErrAmbiguous, reply.GetDiagnostic())
 }

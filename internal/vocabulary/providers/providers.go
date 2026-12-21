@@ -23,7 +23,7 @@ func (Enforcement) Values() []string {
 }
 
 // MailFromStatus is what a provider last said of a custom MAIL FROM domain it was told to use for a
-// Sending domain (SES MailFromDomainStatus, ADR 0184): whether it found the domain's MX record.
+// Sending domain (ADR 0184): whether it found the domain's MX record.
 type MailFromStatus string
 
 const (
@@ -43,7 +43,7 @@ func (MailFromStatus) Values() []string {
 }
 
 // MXFailureBehavior is what a provider does with a send while the custom MAIL FROM domain's MX
-// record fails (SES BehaviorOnMxFailure).
+// record fails.
 type MXFailureBehavior string
 
 const (
@@ -62,8 +62,3 @@ func (MXFailureBehavior) Values() []string {
 // their adapter by. It is an open set (an executor adds adapters this app does not name), so it is
 // not an enum, and the app names no member: an id is read from a manifest (ADR 0319).
 type ID string
-
-// SenderSetting is the key of the sender in the settings a sender's use schema describes (ADR 0307,
-// ADR 0319): the number or name an SMS goes out from, the address of an email's From, which the other
-// settings of the schema may select.
-const SenderSetting = "from"

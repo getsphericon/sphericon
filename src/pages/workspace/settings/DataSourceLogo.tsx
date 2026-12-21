@@ -14,8 +14,7 @@ import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/mod
 
 const providerIcons = { platform: IconDatabase, store: IconShoppingBag, guide: IconRoute }
 
-// The mark of a source a Provider supplies. Without iconUrl: a remote icon loads through a button
-// of its own, which neither a tile nor a row that is itself a link can hold.
+// The mark of a source a Provider supplies.
 export function DataSourceLogo({
   entry,
   workspaceId,
@@ -29,7 +28,7 @@ export function DataSourceLogo({
 }) {
   return (
     <ProviderLogo
-      entry={entry && { displayName: entry.displayName, logoHash: entry.logoHash }}
+      entry={entry}
       workspaceId={workspaceId}
       fallbackIcon={providerIcons[kind]}
       {...(size !== undefined && { size })}

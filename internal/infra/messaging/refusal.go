@@ -16,12 +16,10 @@ var ErrRefused = errors.New("provider refuses the send")
 // provider's own error.
 var ErrMessageRefused = errors.New("provider refuses the message")
 
-// ErrSenderConfiguration identifies a definite configuration failure for verification Notice
-// recovery. It does not change the retry policy of other sends.
+// ErrSenderConfiguration identifies a definite configuration failure.
 var ErrSenderConfiguration = errors.New("invalid sender configuration")
 
-// ErrRecipientRejected identifies a definite recipient or message rejection for verification
-// Notice recovery. It does not change the retry policy of other sends.
+// ErrRecipientRejected identifies a definite recipient or message rejection.
 var ErrRecipientRejected = errors.New("recipient or message rejected")
 
 // ErrAmbiguous says the provider's answer to a send never came, so the message may or may not have

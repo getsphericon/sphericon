@@ -2,7 +2,6 @@ package connections
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"maps"
 	"math"
@@ -16,13 +15,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 const migrationTimeout = 30 * time.Second
@@ -99,12 +98,14 @@ type candidateSettings struct {
 }
 
 func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, check candidateSettings, row *ent.Connection) providerexecutor.Status {
+	if (row.CustomerImportMode != customerimportmode.Disabled &&
+		!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_COMMERCE_SYNC)) ||
+		(row.OrderSubscriptionState != ordersubscription.Inactive &&
+			!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_BUSINESS_EVENTS)) {
+		return providerexecutor.SettingsIncompatible
+	}
 	if check.kind == providercatalog.SetupOAuth {
-		if narrow.Uint32(int64(row.SettingsVersion)) != check.setup.Version ||
-			(row.CustomerImportMode != customerimportmode.Disabled &&
-				!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_COMMERCE_SYNC)) ||
-			(row.OrderSubscriptionState != ordersubscription.Inactive &&
-				!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_BUSINESS_EVENTS)) {
+		if narrow.Uint32(int64(row.SettingsVersion)) != check.setup.Version || len(row.Edges.Integrations) != 0 {
 			return providerexecutor.SettingsIncompatible
 		}
 		// Revoked Connections remain inspectable. OAuth execution separately requires an access token.
@@ -148,19 +149,6 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	return ""
 }
 
-// checkUse is whether one Integration that sends through the Connection still fits the candidate
-// settings.
-func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, use *ent.Integration) providerexecutor.Status {
-	// A generic sender keeps no setting of the account's, only its own values; an SMS one's are
-	// checked and translated with the account's.
-	switch use.Channel {
-	case channels.SMS:
-		return c.checkSMSUse(ctx, scope, check, from, use)
-	case channels.Email, channels.Telegram:
-	}
-	return ""
-}
-
 func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog.Schema, from uint32, before, after map[string]string) bool {
 	source := target
 	if previous.GetSettingsVersion() == from {
@@ -181,38 +169,38 @@ func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog
 	return true
 }
 
-func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, row *ent.Integration) providerexecutor.Status {
-	if check.setup.SMS == nil {
+func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, row *ent.Integration) providerexecutor.Status {
+	schema, capability := providercatalog.ManifestSenderSchema(check.manifest, row.Channel)
+	if schema == nil || (row.InboundAdapter != nil && !slices.ContainsFunc(check.manifest.GetInboundAdapters(), func(adapter *v1.InboundAdapter) bool {
+		return adapter.GetName() == string(*row.InboundAdapter)
+	})) {
 		return providerexecutor.SettingsIncompatible
 	}
-	// The sender is stored whole (integrations.genericStored): only its values are rewritten.
-	stored, err := secrets.OpenJSON[map[string]json.RawMessage](c.cipher, row.ConfigEncrypted)
+	stored, err := secrets.OpenJSON[messaging.GenericSenderConfig](c.cipher, row.ConfigEncrypted)
 	if err != nil {
 		return providerexecutor.SettingsIncompatible
 	}
-	var settings map[string]string
-	var claimed bool
-	if json.Unmarshal(stored["values"], &settings) != nil || (stored["claimed"] != nil && json.Unmarshal(stored["claimed"], &claimed) != nil) {
-		return providerexecutor.SettingsIncompatible
-	}
-	selected, issue := check.translate(ctx, from, v1.Capability_CAPABILITY_SMS_SEND, settings)
+	selected, issue := check.translate(ctx, from, capability, stored.Values)
 	if issue != "" {
 		return issue
 	}
-	options := check.setup.SMS.Properties[providers.SenderSetting].Options
-	exclusive := options != nil && options.Exclusive
-	if check.setup.SMS.Validate(selected) != nil ||
-		exclusive != claimed || (exclusive && !maps.Equal(settings, selected)) {
+	if schema.Validate(selected) != nil || schema.Address(selected) != stored.Address ||
+		selected[schema.SenderName] != stored.FromName {
 		return providerexecutor.SettingsIncompatible
+	}
+	switch row.Channel {
+	case channels.Email, channels.Telegram:
+	case channels.SMS:
+		options := schema.Properties[schema.AddressField(selected)].Options
+		exclusive := options != nil && options.Exclusive
+		if exclusive != stored.Claimed || (exclusive && !maps.Equal(stored.Values, selected)) {
+			return providerexecutor.SettingsIncompatible
+		}
 	}
 	if from == check.setup.Version {
 		return ""
 	}
-	values, err := json.Marshal(maps.Clone(selected))
-	if err != nil {
-		return providerexecutor.Unavailable
-	}
-	stored["values"] = values
+	stored.Values = selected
 	sealed, err := secrets.SealJSON(c.cipher, stored)
 	if err != nil {
 		return providerexecutor.Unavailable

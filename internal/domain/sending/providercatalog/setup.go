@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"github.com/santhosh-tekuri/jsonschema/v6/kind"
@@ -69,6 +70,8 @@ func (u *schemaError) Unwrap() error { return u.cause }
 type Schema struct {
 	CallbackHeaders []string `json:"x-callback-headers"`
 	Identity        []string `json:"x-identity"`
+	// SenderName names the property that supplies the email From display name.
+	SenderName string `json:"x-sender-name"`
 	// Checked are the properties the Provider can check against the account: a sender that sets
 	// one is checked when it is saved (ADR 0319).
 	Checked    []string         `json:"x-checked"`
@@ -100,6 +103,7 @@ type OptionSource struct {
 }
 
 type Setup struct {
+	Capabilities      []integrationv1.Capability
 	ProviderID        providers.ID
 	Version           uint32
 	Account           *Schema
@@ -107,9 +111,6 @@ type Setup struct {
 	DeliveryCallbacks bool
 	// DisplayName is the Provider's name as its manifest gives it, which a refusal names.
 	DisplayName string
-	// CallbackSetup is the adapter's capability to point a sender's callbacks at a URL and read
-	// where they point (ADR 0308).
-	CallbackSetup bool
 	// HookSetup is the adapter's capability to register a sender's hook URL at the Provider and
 	// release it (ADR 0319): its own hook setup, or the callback setup of an SMS Provider.
 	HookSetup bool
@@ -119,7 +120,7 @@ type Setup struct {
 }
 
 func (s Setup) compatibleSMS() bool {
-	if s.Account == nil || s.SMS == nil {
+	if s.Account == nil || s.SMS == nil || len(s.SMS.Identity) != 1 {
 		return false
 	}
 	for name := range s.Account.Properties {
@@ -128,13 +129,14 @@ func (s Setup) compatibleSMS() bool {
 			return false
 		}
 	}
-	from, ok := s.SMS.Properties[providers.SenderSetting]
-	return ok && !from.WriteOnly && slices.Contains(s.SMS.Required, providers.SenderSetting) && s.compatibleSenderOptions(from)
+	identity := s.SMS.Identity[0]
+	from, ok := s.SMS.Properties[identity]
+	return ok && !from.WriteOnly && slices.Contains(s.SMS.Required, identity) && s.compatibleSenderOptions(identity, from)
 }
 
 // The sender can depend on static, non-secret settings. Only those fields
 // have a representation in the route config and its form.
-func (s Setup) compatibleSenderOptions(from Field) bool {
+func (s Setup) compatibleSenderOptions(identity string, from Field) bool {
 	if from.Options == nil {
 		return len(s.SMS.Properties) == 1
 	}
@@ -144,7 +146,7 @@ func (s Setup) compatibleSenderOptions(from Field) bool {
 	seen := make(map[string]bool, len(from.Options.DependsOn))
 	for _, name := range from.Options.DependsOn {
 		field, exists := s.SMS.Properties[name]
-		if seen[name] || !exists || field.WriteOnly || field.Options != nil || !slices.Contains(s.SMS.Required, name) {
+		if name == identity || seen[name] || !exists || field.WriteOnly || field.Options != nil || !slices.Contains(s.SMS.Required, name) {
 			return false
 		}
 		seen[name] = true
@@ -217,6 +219,11 @@ func parseSchemaOf(raw string, noFields bool) (*Schema, error) {
 	if err := json.Unmarshal([]byte(raw), &schema); err != nil {
 		return nil, schemaProblem(ProblemDoesNotCompile, "", err)
 	}
+	if schema.SenderName != "" {
+		if property, ok := schema.Properties[schema.SenderName]; !ok || property.WriteOnly {
+			return nil, schemaProblem(ProblemDoesNotCompile, schema.SenderName, errors.New("x-sender-name must name a visible property"))
+		}
+	}
 	return &schema, nil
 }
 
@@ -244,22 +251,55 @@ func checkAppRules(root *jsonschema.Schema, noFields bool) error {
 	return nil
 }
 
-// Validate checks a complete set of settings. A refusal is a *validation.FieldsError naming each
-// field it concerns; it never carries a value.
-func (s *Schema) Validate(values map[string]string) error {
-	return s.validate(values, "")
-}
-
-// ValidateDependencies checks just the settings required for a lookup: selectedField, the one
-// looked up, is left out of what is required and must not be given.
-func (s *Schema) ValidateDependencies(values map[string]string, selectedField string) error {
-	if _, exists := values[selectedField]; exists {
-		return s.Refuse(selectedField, i18n.ErrorsProviderSettingLookedUp)
+// SelectedOptions names the fields whose selected values require an exact lookup.
+func (s *Schema) SelectedOptions(values map[string]string) []string {
+	var selected []string
+	for _, name := range slices.Sorted(maps.Keys(values)) {
+		if values[name] != "" && s.Properties[name].Options != nil {
+			selected = append(selected, name)
+		}
 	}
-	return s.validate(values, selectedField)
+	return selected
 }
 
-func (s *Schema) validate(values map[string]string, ignoredRequired string) error {
+// ValidateDependencies checks the supplied values for the selected source. Other sender fields
+// can be blank while the Member is choosing an option, and never reach the Provider in this call.
+func (s *Schema) ValidateDependencies(values map[string]string, selectedField string) (map[string]string, *validation.FieldsError) {
+	source := s.Properties[selectedField].Options
+	form := &validation.FieldsError{}
+	dependencies := make(map[string]string, len(source.DependsOn))
+	for _, name := range slices.Sorted(maps.Keys(values)) {
+		if !slices.Contains(source.DependsOn, name) || name == selectedField || s.Properties[name].WriteOnly {
+			message := i18n.ErrorsProviderSettingNotOffered
+			if name == selectedField {
+				message = i18n.ErrorsProviderSettingLookedUp
+			}
+			form.Add(name, i18n.ID{}, i18n.T(message, s.field(name)))
+		}
+	}
+	for _, name := range source.DependsOn {
+		value := strings.TrimSpace(values[name])
+		if value == "" {
+			form.Add(name, i18n.ID{}, i18n.T(i18n.ErrorsIntegrationFieldRequired, nil))
+			continue
+		}
+		dependencies[name] = value
+	}
+	if invalid, ok := errors.AsType[*validation.FieldsError](s.Validate(dependencies)); ok {
+		for _, failure := range invalid.Fields {
+			if dependencies[failure.Name] != "" {
+				form.Add(failure.Name, failure.Label, failure.Messages...)
+			}
+		}
+	}
+	if len(form.Fields) != 0 {
+		return nil, form
+	}
+	return dependencies, nil
+}
+
+// Validate checks a complete set of settings and names each refused field without its value.
+func (s *Schema) Validate(values map[string]string) error {
 	refused := map[string][]string{}
 	instance := make(map[string]any, len(values))
 	for name, value := range values {
@@ -274,7 +314,7 @@ func (s *Schema) validate(values map[string]string, ignoredRequired string) erro
 	}
 	err := s.compiled.Validate(instance)
 	if invalid, ok := errors.AsType[*jsonschema.ValidationError](err); ok {
-		s.collectRefusals(invalid, refused, ignoredRequired)
+		s.collectRefusals(invalid, refused)
 	} else if err != nil {
 		return invalidSetup()
 	}
@@ -310,18 +350,16 @@ func (s *Schema) field(name string) map[string]any {
 // collectRefusals words each leaf of the validator's errors for the field it is at, from its kind
 // alone: the validator's own text names the value, which an error never carries. A leaf at no field
 // refuses the settings as a whole, whatever its kind.
-func (s *Schema) collectRefusals(err *jsonschema.ValidationError, refused map[string][]string, ignoredRequired string) {
+func (s *Schema) collectRefusals(err *jsonschema.ValidationError, refused map[string][]string) {
 	if len(err.Causes) > 0 {
 		for _, cause := range err.Causes {
-			s.collectRefusals(cause, refused, ignoredRequired)
+			s.collectRefusals(cause, refused)
 		}
 		return
 	}
 	if missing, ok := err.ErrorKind.(*kind.Required); ok {
 		for _, name := range missing.Missing {
-			if name != ignoredRequired {
-				refused[name] = append(refused[name], i18n.T(i18n.ErrorsIntegrationFieldRequired, nil))
-			}
+			refused[name] = append(refused[name], i18n.T(i18n.ErrorsIntegrationFieldRequired, nil))
 		}
 		return
 	}

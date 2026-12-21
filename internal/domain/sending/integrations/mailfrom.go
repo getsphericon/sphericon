@@ -3,6 +3,7 @@ package integrations
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -33,7 +34,8 @@ func (m *Module) EnvelopeIntegrations(ctx context.Context, s *ent.Scoped) ([]Env
 	}
 	keeping, err := m.providerCatalog.MailFromProviders(ctx)
 	if err != nil {
-		return nil, err
+		// Stored envelope snapshots remain readable when Provider discovery fails.
+		slog.WarnContext(ctx, "envelope providers unavailable", "err", err)
 	}
 	out := make([]EnvelopeIntegration, len(rows))
 	for i, row := range rows {

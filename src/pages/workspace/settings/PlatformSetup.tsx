@@ -2,8 +2,8 @@ import { Code, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
+import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
-import { ProviderGuide } from './ProviderGuide.tsx'
 
 const absoluteURL = (path: string) => new URL(path, window.location.origin).href
 

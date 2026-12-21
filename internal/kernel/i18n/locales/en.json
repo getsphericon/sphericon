@@ -192,6 +192,8 @@
   "errors.image_unsupported_type": "the file is not a PNG, JPEG or GIF picture",
   "errors.image_too_large": "the picture is larger than the limit of {{.Max}} bytes",
   "errors.connection_in_use": "Move or remove all uses before deleting the connection.",
+  "errors.connection_capability_permission": "This account lacks the required permission. Grant it in the provider account, then check the connection again.",
+  "errors.connection_capability_setup": "Finish setting up this capability with the provider, then check the connection again.",
   "errors.connection_different_account": "Create a new Connection to use a different account.",
   "errors.connection_authorization_rejected": "The provider refused access with these credentials. Check them and try again.",
   "errors.connection_identity_taken": "Another account of this provider already uses this {{.Field}}.",

@@ -1223,7 +1223,7 @@ run = [
   "go run ./tools/db drop",
   "go run ./tools/db create",
   "go run ./cmd/sphericon migrate",
-  "SPHERICON_SMTP_PORT=$CONTRACTSMTP_PORT go run ./tools/seed",
+  "SPHERICON_MAILPIT_SMTP_PORT=$CONTRACTSMTP_PORT go run ./tools/seed",
   "go build -o .bin/contract-server ./cmd/sphericon",
 ]
 
@@ -1320,3 +1320,7 @@ description = "Lines-of-code report (scc) over hand-written files only"
 # The set of generated files is the source of truth in .gitattributes
 # (linguist-generated=true), so only tracked files git marks as hand-written are fed to scc.
 run = "git ls-files -z -- . ':(exclude,attr:linguist-generated=true)' | xargs -0 scc"
+
+["check:providers"]
+description = "Check handwritten sources for dependencies on concrete external Providers"
+run = "heavy -- go test ./internal/providerguard"

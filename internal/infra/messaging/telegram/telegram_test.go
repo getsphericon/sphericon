@@ -8,11 +8,15 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	provider "github.com/getsphericon/integrations/providers/telegram"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -20,28 +24,52 @@ import (
 
 const token = "123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 
-func unreachableBot(t *testing.T) *telegram.Bot {
+func fixtureBot(t *testing.T, apiURL, token string, transport http.RoundTripper) (messaging.TelegramBot, *providerexec.Registry) {
+	t.Helper()
+	executor := providerexec.NewRegistry()
+	client := httptelemetry.New(httptelemetry.WithTransport(transport), httptelemetry.WithoutDestination())
+	require.NoError(t, executor.Register(provider.New(client, apiURL)))
+	catalog := messaging.NewCatalog(telegram.Descriptor(executor))
+	bot, err := catalog.BuildTelegram(messaging.Deps{AccountAuthorization: messaging.AccountAuthorization{
+		Provider: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": token},
+	}})
+	require.NoError(t, err)
+	return bot, executor
+}
+
+func botAccount(token string) *v1.CheckConnectionRequest {
+	return &v1.CheckConnectionRequest{
+		ProviderId: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": token},
+	}
+}
+
+func unreachableBot(t *testing.T) (messaging.TelegramBot, *providerexec.Registry) {
 	t.Helper()
 	srv := httptest.NewServer(http.NotFoundHandler())
 	url := srv.URL
 	srv.Close() // nothing listens at url any more: the connection fails
-	b := telegram.New(url, "telegram", map[string]string{"token": token})
-	return b
+	return fixtureBot(t, url, token, nil)
 }
 
 func TestConnectionFailureNeverExposesTheToken(t *testing.T) {
-	b := unreachableBot(t)
+	bot, executor := unreachableBot(t)
 
-	_, err := b.GetMe(t.Context())
+	report, err := executor.CheckConnection(t.Context(), botAccount(token))
+	require.NoError(t, err)
+	require.Equal(t, v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, report.GetIssue())
+	require.NotContains(t, report.String(), token)
+
+	_, err = bot.SendMessage(t.Context(), messaging.TelegramMessage{ChatID: "42", Text: "hi"})
 	require.Error(t, err)
 	require.NotContains(t, err.Error(), token)
-	require.NotContains(t, err.Error(), "123456789:")
 
-	_, err = b.SendMessage(t.Context(), messaging.TelegramMessage{ChatID: "42", Text: "hi"})
-	require.Error(t, err)
-	require.NotContains(t, err.Error(), token, err.Error())
-
-	require.NotContains(t, b.DeleteWebhook(t.Context(), "https://example.com/hooks/bot").Error(), token)
+	release, err := executor.ConfigureHook(t.Context(), &v1.ConfigureHookRequest{
+		ProviderId: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": token},
+		Action: v1.HookAction_HOOK_ACTION_RELEASE, Url: "https://example.com/hooks/bot",
+	})
+	require.NoError(t, err)
+	require.Equal(t, v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, release.GetIssue())
+	require.NotContains(t, release.String(), token)
 }
 
 func TestGetMeTracesTheBotRequestWithoutItsToken(t *testing.T) {
@@ -59,13 +87,17 @@ func TestGetMeTracesTheBotRequestWithoutItsToken(t *testing.T) {
 		_, _ = w.Write([]byte(`{"ok":true,"result":{"id":123456789,"is_bot":true,"first_name":"Test","username":"test_bot"}}`))
 	}))
 	t.Cleanup(srv.Close)
-	bot := telegram.New(srv.URL, "telegram", map[string]string{"token": token})
-	_, err := bot.GetMe(ctx)
+	_, executor := fixtureBot(t, srv.URL, token, nil)
+	report, err := executor.CheckConnection(ctx, botAccount(token))
 	require.NoError(t, err)
+	require.Equal(t, v1.CheckState_CHECK_STATE_AVAILABLE, report.GetAccess())
 
 	hit := testhelper.Receive(t, received, "Telegram received the bot lookup")
 	assert.Equal(t, "/bot"+token+"/getMe", hit.path)
-	span := testhelper.RequireClientSpan(t, recorder, hit.remote, parent.SpanContext())
+	span := testhelper.SpanByRemote(t, recorder, hit.remote)
+	executorSpan := testhelper.RequireClientSpan(t, recorder, span.Parent().WithRemote(true), parent.SpanContext())
+	assert.Equal(t, trace.SpanKindClient, span.SpanKind())
+	assert.NotContains(t, testhelper.AttrKeys(executorSpan), attribute.Key("url.full"))
 	assert.NotContains(t, testhelper.AttrKeys(span), attribute.Key("url.full"))
 }
 
@@ -84,7 +116,7 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 			assert.NoError(t, conn.Close())
 		}))
 		t.Cleanup(srv.Close)
-		bot := telegram.New(srv.URL, "telegram", map[string]string{"token": token})
+		bot, _ := fixtureBot(t, srv.URL, token, nil)
 		_, err := bot.SendMessage(t.Context(), msg)
 		require.ErrorIs(t, err, messaging.ErrAmbiguous)
 		assert.NotContains(t, err.Error(), token)
@@ -95,7 +127,7 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 		srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { <-release }))
 		t.Cleanup(srv.Close)
 		t.Cleanup(func() { close(release) })
-		bot := telegram.New(srv.URL, "telegram", map[string]string{"token": token})
+		bot, _ := fixtureBot(t, srv.URL, token, nil)
 		ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
 		t.Cleanup(cancel)
 		_, err := bot.SendMessage(ctx, msg)
@@ -103,7 +135,8 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 	})
 
 	t.Run("a refused connection is not ambiguous", func(t *testing.T) {
-		_, err := unreachableBot(t).SendMessage(t.Context(), msg)
+		bot, _ := unreachableBot(t)
+		_, err := bot.SendMessage(t.Context(), msg)
 		require.Error(t, err)
 		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
 	})
@@ -116,7 +149,7 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 			assert.NoError(t, writeErr)
 		}))
 		t.Cleanup(srv.Close)
-		bot := telegram.New(srv.URL, "telegram", map[string]string{"token": token})
+		bot, _ := fixtureBot(t, srv.URL, token, nil)
 		_, err := bot.SendMessage(t.Context(), msg)
 		require.Error(t, err)
 		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)

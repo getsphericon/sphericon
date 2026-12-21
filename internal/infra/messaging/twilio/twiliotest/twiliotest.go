@@ -4,8 +4,8 @@
 // records every call, keeps the webhooks a call sets and the messages it accepts. It also signs a callback as Twilio signs
 // the ones it posts.
 //
-// The harness (testhelper.Setup) starts one per test and points SPHERICON_TWILIO_API_URL at it, as
-// env.Twilio. Every SID and secret it hands out is random, made when the test runs, except an
+// The harness (testhelper.Setup) creates env.Twilio for each test and points the catalog adapter
+// at it. Every SID and secret it hands out is random, made when the test runs, except an
 // account a test adds by its own SID and Auth Token (AddAccountOf).
 package twiliotest
 
@@ -162,7 +162,7 @@ func (s *Server) AcceptSends() {
 // serving starts serving, once.
 func (s *Server) serving() { s.start.Do(s.srv.Start) }
 
-// URL is the base URL of the fake: SPHERICON_TWILIO_API_URL.
+// URL is the base URL of the fake.
 func (s *Server) URL() string { return "http://" + s.srv.Listener.Addr().String() }
 
 func sid(prefix string) string {

@@ -102,8 +102,7 @@ function BulkReady({ record }: { record: SendingDomainResource }) {
   )
 }
 
-// mailFromStatusColor is how SES's status of a custom MAIL FROM reads at a glance: in use, not
-// yet, or broken.
+// Colors distinguish the Provider's custom MAIL FROM status.
 const mailFromStatusColor: Record<MailFromStatus, string> = {
   pending: 'gray',
   success: 'teal',
@@ -111,9 +110,7 @@ const mailFromStatusColor: Record<MailFromStatus, string> = {
   temporary_failure: 'yellow',
 }
 
-// EnvelopeDetail says where one email Integration's envelope is set for this domain (ADR 0184): at
-// an SMTP relay's provider, SES's own domain, a custom MAIL FROM with SES's status of it, or not
-// known for want of the permission to read it.
+// EnvelopeDetail shows where the Integration's envelope is configured and its Provider status.
 function EnvelopeDetail({ envelope }: { envelope: SendingDomainEnvelope }) {
   const { t } = useTranslation()
   const mailFrom = envelope.mailFrom
@@ -123,9 +120,11 @@ function EnvelopeDetail({ envelope }: { envelope: SendingDomainEnvelope }) {
   if (envelope.state === 'unknown') {
     return (
       <Text variant="description" size="sm">
-        {t(($) => $.settings.sendingDomains.envelopeUnknown, {
-          permission: envelope.permissionNeeded ?? '',
-        })}
+        {envelope.permissionNeeded
+          ? t(($) => $.settings.sendingDomains.envelopeUnknownPermission, {
+              permission: envelope.permissionNeeded,
+            })
+          : t(($) => $.settings.sendingDomains.envelopeUnknown)}
       </Text>
     )
   }
@@ -268,8 +267,8 @@ function agentPrompt(record: SendingDomainResource): string {
     }
     const instruction =
       envelope.state === 'provider_default'
-        ? `If the sender chooses a custom MAIL FROM, ask them to set ${first.host} on this identity in SES and publish these records for it.`
-        : 'Check the DNS records for the custom MAIL FROM configured in SES.'
+        ? `If the sender chooses a custom MAIL FROM, ask them to set ${first.host} at the provider and publish these records for it.`
+        : 'Check the DNS records for the custom MAIL FROM configured at the provider.'
     return [
       '',
       `${envelope.integrationName}: ${instruction}`,

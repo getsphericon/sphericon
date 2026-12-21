@@ -471,6 +471,8 @@ func (c *InputsImpl) ConnectionOAuth(source *site.SiteStartConnectionOAuthInput)
 func (c *InputsImpl) ConnectionOptions(source *site.ConnectionOptionsInput) connections.SenderOptionsInput {
 	var connectionsSenderOptionsInput connections.SenderOptionsInput
 	if source != nil {
+		connectionsSenderOptionsInput.Channel = c.IntegrationChannelIn((*source).Channel)
+		connectionsSenderOptionsInput.Field = (*source).Field
 		connectionsSenderOptionsInput.Dependencies = c.siteapiIntegrationOptionDependenciesToMapStringString((*source).Dependencies.Value)
 		connectionsSenderOptionsInput.Search = stringIn((*source).Search)
 		connectionsSenderOptionsInput.PageToken = stringIn((*source).PageToken)
@@ -1663,9 +1665,7 @@ func (c *InputsImpl) PreviewSenderOptions(source *site.PreviewSenderOptionsInput
 	if source != nil {
 		connectionsPreviewSenderOptionsInput.Provider = providerIDIn((*source).ProviderID)
 		connectionsPreviewSenderOptionsInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization)
-		connectionsPreviewSenderOptionsInput.Dependencies = c.siteapiIntegrationOptionDependenciesToMapStringString((*source).Lookup.Dependencies.Value)
-		connectionsPreviewSenderOptionsInput.Search = stringIn((*source).Lookup.Search)
-		connectionsPreviewSenderOptionsInput.PageToken = stringIn((*source).Lookup.PageToken)
+		connectionsPreviewSenderOptionsInput.Lookup = previewOptions(c, (*source).Lookup)
 	}
 	return connectionsPreviewSenderOptionsInput
 }

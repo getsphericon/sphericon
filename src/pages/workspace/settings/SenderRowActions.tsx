@@ -24,11 +24,13 @@ export function SenderRowActions({
   sender,
   canManage,
   historyOffered,
+  activationUnavailable = false,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource
   canManage: boolean
   historyOffered: boolean
+  activationUnavailable?: boolean
 }) {
   const actionFeedback = useMutationFeedback()
 
@@ -93,6 +95,7 @@ export function SenderRowActions({
         <>
           <Menu.Item
             leftSection={<IconPower size={16} />}
+            disabled={!sender.enabled && activationUnavailable}
             onClick={() =>
               toggle.mutate({
                 workspaceId,

@@ -3,7 +3,6 @@ package connections
 import (
 	"context"
 	"errors"
-	"math"
 	"slices"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -12,39 +11,31 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// CheckState is whether an account check found the account, a permission or a feature available.
-type CheckState string
+type CheckState = accountcheck.CheckState
+type CheckIssue = accountcheck.CheckIssue
+type HookState = accountcheck.HookState
 
 const (
-	CheckAvailable   CheckState = "available"
-	CheckUnavailable CheckState = "unavailable"
-	CheckUnknown     CheckState = "unknown"
-)
+	CheckAvailable   = accountcheck.CheckAvailable
+	CheckUnavailable = accountcheck.CheckUnavailable
+	CheckUnknown     = accountcheck.CheckUnknown
 
-// CheckIssue is what an account check found standing in the account's way; the zero CheckIssue is
-// none.
-type CheckIssue string
+	IssueUnsupported            = accountcheck.IssueUnsupported
+	IssueInvalidCredentials     = accountcheck.IssueInvalidCredentials
+	IssuePermissionDenied       = accountcheck.IssuePermissionDenied
+	IssueSetupRequired          = accountcheck.IssueSetupRequired
+	IssueTemporarilyUnavailable = accountcheck.IssueTemporarilyUnavailable
 
-const (
-	IssueUnsupported            CheckIssue = "unsupported"
-	IssueInvalidCredentials     CheckIssue = "invalidCredentials"
-	IssuePermissionDenied       CheckIssue = "permissionDenied"
-	IssueSetupRequired          CheckIssue = "setupRequired"
-	IssueTemporarilyUnavailable CheckIssue = "temporarilyUnavailable"
-)
-
-// HookState is whether the provider's delivery callbacks are set up to reach the app; the zero
-// HookState is a feature without callbacks.
-type HookState string
-
-const (
-	HookSetupRequired HookState = "setupRequired"
-	HookConfigured    HookState = "configured"
-	HookVerified      HookState = "verified"
+	HookSetupRequired = accountcheck.HookSetupRequired
+	HookConfigured    = accountcheck.HookConfigured
+	HookVerified      = accountcheck.HookVerified
 )
 
 // WarningCode is what a check or a sender's setting found wrong, from a closed set the console
@@ -69,12 +60,7 @@ type CheckReport struct {
 	AccountBalance *AccountBalance
 }
 
-type FeatureCheck struct {
-	Capability   providercatalog.Capability
-	Availability CheckState
-	Issue        CheckIssue
-	HookState    HookState
-}
+type FeatureCheck = accountcheck.Feature[providercatalog.Capability]
 
 type PermissionCheck struct {
 	Permission   string
@@ -114,21 +100,17 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, met
 	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
 		Credentials: auth.SendCredentials(), ExpectedHookURL: hook,
 	})
-	return checkReport(report, len(auth.CallbackCredentials()) != 0), nil
+	return checkReport(report, auth.Setup.Capabilities, len(auth.CallbackCredentials()) != 0), nil
 }
 
 // SenderWarnings asks the Provider of the account about the settings of a sender that uses it, and
 // answers what it found wrong, by code and property. It is best effort: an account the Provider
 // cannot check says nothing.
-func (m *Module) SenderWarnings(ctx context.Context, s *ent.Scoped, id int64, use map[string]string) ([]CheckWarning, error) {
-	auth, err := m.authorize(ctx, s, id, false, m.catalog.AccountSetup)
-	if err != nil {
-		return nil, err
-	}
+func (m *Module) SenderWarnings(ctx context.Context, auth SMSAccount, use map[string]string) []CheckWarning {
 	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
 		Credentials: auth.SendCredentials(), UseSettings: use,
 	})
-	return checkReport(report, false).Warnings, nil
+	return checkReport(report, nil, false).Warnings
 }
 
 // expectedHookURL is the URL the account's callbacks should reach when the account has one enabled
@@ -141,7 +123,7 @@ func (m *Module) expectedHookURL(ctx context.Context, s *ent.Scoped, id int64) (
 	return paths.HookEndpoint.Link(rows[0].IngestKey).On(m.appURL), nil
 }
 
-func checkReport(report *integrationv1.CheckConnectionResponse, callbackConfigured bool) CheckReport {
+func checkReport(report *integrationv1.CheckConnectionResponse, capabilities []integrationv1.Capability, callbackConfigured bool) CheckReport {
 	result := CheckReport{Access: checkState(report.GetAccess()), Issue: checkIssue(report.GetIssue())}
 	for _, permission := range report.GetPermissions() {
 		if permission.GetPermission() == integrationv1.Permission_PERMISSION_ACCOUNT_BALANCE_READ {
@@ -150,59 +132,67 @@ func checkReport(report *integrationv1.CheckConnectionResponse, callbackConfigur
 			})
 		}
 	}
+	reported := make([]FeatureCheck, 0, len(report.GetFeatures()))
 	for _, feature := range report.GetFeatures() {
-		switch feature.GetCapability() {
-		case integrationv1.Capability_CAPABILITY_UNSPECIFIED,
-			integrationv1.Capability_CAPABILITY_WHATSAPP_SEND,
-			integrationv1.Capability_CAPABILITY_COMMERCE_SYNC,
-			integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS,
-			integrationv1.Capability_CAPABILITY_EVENT_SOURCE,
-			integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE,
-			integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP,
-			integrationv1.Capability_CAPABILITY_HOOK_SETUP:
-			continue
-		case integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:
-			status := FeatureCheck{Capability: providercatalog.CapabilityTelegramBot, Availability: checkState(feature.GetAvailability()), Issue: checkIssue(feature.GetIssue())}
-			switch feature.GetHookState() {
-			case integrationv1.HookState_HOOK_STATE_VERIFIED:
-				status.HookState = HookVerified
-			case integrationv1.HookState_HOOK_STATE_SETUP_REQUIRED:
-				status.HookState = HookSetupRequired
-			default:
-				// Access alone says nothing about where Telegram delivers updates.
-			}
-			result.Features = append(result.Features, status)
-		case integrationv1.Capability_CAPABILITY_EMAIL_SEND:
-			result.Features = append(result.Features, FeatureCheck{
-				Capability: providercatalog.CapabilityEmailSend, Availability: checkState(feature.GetAvailability()), Issue: checkIssue(feature.GetIssue()),
-			})
-		case integrationv1.Capability_CAPABILITY_SMS_SEND:
-			result.Features = append(result.Features, FeatureCheck{
-				Capability: providercatalog.CapabilitySMSSend, Availability: checkState(feature.GetAvailability()), Issue: checkIssue(feature.GetIssue()),
-			})
-		case integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK:
-			status := FeatureCheck{Capability: providercatalog.CapabilityDeliveryCallbacks, Availability: CheckUnavailable, Issue: IssueSetupRequired, HookState: HookSetupRequired}
-			if callbackConfigured {
-				status.Availability = checkState(feature.GetAvailability())
-				status.Issue = checkIssue(feature.GetIssue())
-				status.HookState = HookConfigured
-				if feature.GetHookState() == integrationv1.HookState_HOOK_STATE_VERIFIED {
-					status.HookState = HookVerified
-				}
-			}
-			result.Features = append(result.Features, status)
+		status := FeatureCheck{
+			Capability:   providercatalog.CapabilityName(feature.GetCapability()),
+			Availability: checkState(feature.GetAvailability()),
+			Issue:        checkIssue(feature.GetIssue()),
 		}
+		switch feature.GetHookState() {
+		case integrationv1.HookState_HOOK_STATE_VERIFIED:
+			status.HookState = HookVerified
+		case integrationv1.HookState_HOOK_STATE_SETUP_REQUIRED:
+			status.HookState = HookSetupRequired
+		case integrationv1.HookState_HOOK_STATE_CONFIGURED, integrationv1.HookState_HOOK_STATE_UNSPECIFIED:
+		}
+		reported = append(reported, status)
 	}
+	names := make([]providercatalog.Capability, 0, len(capabilities))
+	for _, capability := range capabilities {
+		names = append(names, providercatalog.CapabilityName(capability))
+	}
+	result.Features = accountcheck.Features(result.Access, result.Issue, names, reported, providercatalog.CapabilityDeliveryCallbacks, callbackConfigured)
+
 	for _, warning := range report.GetWarnings() {
 		if warning.GetCode() == integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND && warning.GetProperty() != "" {
 			result.Warnings = append(result.Warnings, CheckWarning{Code: WarningSettingNotFound, Property: warning.GetProperty()})
 		}
 	}
 	balance := report.GetAccountBalance()
-	if balance != nil && balance.GetCurrency() == "EUR" && !math.IsNaN(balance.GetAmount()) && !math.IsInf(balance.GetAmount(), 0) {
+	if balance != nil && accountcheck.ValidBalance(balance.GetAmount(), balance.GetCurrency()) {
 		result.AccountBalance = &AccountBalance{Amount: balance.GetAmount(), Currency: balance.GetCurrency()}
 	}
 	return result
+}
+
+// RequireCapability refuses a known denial. An inconclusive read-only probe leaves activation
+// available because Providers may lack a read-only operation for a permission they grant.
+func (r CheckReport) RequireCapability(capability providercatalog.Capability, field string) error {
+	for _, feature := range r.Features {
+		if feature.Capability != capability {
+			continue
+		}
+		if feature.Availability != CheckUnavailable {
+			return nil
+		}
+		key := i18n.ErrorsConnectionCapabilityPermission
+		switch feature.Issue {
+		case IssueInvalidCredentials:
+			key = i18n.ErrorsConnectionAuthorizationRejected
+		case IssueSetupRequired:
+			key = i18n.ErrorsConnectionCapabilitySetup
+		case "", IssuePermissionDenied, IssueTemporarilyUnavailable, IssueUnsupported:
+		}
+		return validation.RefuseField(field, "connections: account capability unavailable", key)
+	}
+	return validation.RefuseField(field, "connections: provider does not offer the capability", i18n.ErrorsProviderSetupUnsupported)
+}
+
+// CheckAuthorization checks the capabilities of the same authorization used to configure the sender.
+func (m *Module) CheckAuthorization(ctx context.Context, account SMSAccount) CheckReport {
+	report := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{Credentials: account.SendCredentials()})
+	return checkReport(report, account.Setup.Capabilities, len(account.CallbackCredentials()) != 0)
 }
 
 func checkState(state integrationv1.CheckState) CheckState {
@@ -211,9 +201,9 @@ func checkState(state integrationv1.CheckState) CheckState {
 		return CheckAvailable
 	case integrationv1.CheckState_CHECK_STATE_UNAVAILABLE:
 		return CheckUnavailable
-	default:
-		return CheckUnknown
+	case integrationv1.CheckState_CHECK_STATE_UNSPECIFIED, integrationv1.CheckState_CHECK_STATE_UNKNOWN:
 	}
+	return CheckUnknown
 }
 
 func checkIssue(issue integrationv1.CheckIssue) CheckIssue {
@@ -228,15 +218,18 @@ func checkIssue(issue integrationv1.CheckIssue) CheckIssue {
 		return IssuePermissionDenied
 	case integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
 		return IssueSetupRequired
-	default:
-		return IssueTemporarilyUnavailable
+	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
 	}
+	return IssueTemporarilyUnavailable
 }
 
 func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (CheckReport, error) {
 	row, auth, err := m.currentOAuth(ctx, s, id, false)
-	if errors.Is(err, errOAuthRequired) || errors.Is(err, errReplacementRejected) {
+	if errors.Is(err, errOAuthRequired) {
 		return CheckReport{Access: CheckUnavailable, Issue: IssueInvalidCredentials}, nil
+	}
+	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok && refusal.Kind() == validation.KindUnavailable {
+		return CheckReport{Access: CheckUnknown, Issue: IssueTemporarilyUnavailable}, ctx.Err()
 	}
 	if err != nil {
 		return CheckReport{}, err
@@ -247,14 +240,18 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 		report := CheckReport{Access: CheckUnknown, Issue: IssueTemporarilyUnavailable}
 		return report, ctx.Err()
 	}
+	return m.checkOAuthAuthorization(ctx, row, auth, config), nil
+}
+
+func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connection, auth oauthAuthorization, config providercatalog.OAuthSettings) CheckReport {
 	manifest := config.Manifest
 	report := m.catalog.CheckOAuth(ctx, &integrationv1.CheckConnectionRequest{
 		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)),
-		Credentials: map[string]string{config.AccountField(): *row.ExternalAccount, "accessToken": auth.AccessToken},
+		Oauth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken},
 	})
-	result := CheckReport{Access: checkState(report.GetAccess()), Issue: checkIssue(report.GetIssue())}
+	result := checkReport(report, manifest.GetCapabilities(), false)
 	if result.Access != CheckAvailable {
-		return result, nil
+		return result
 	}
 	granted := report.GetGrantedScopes()
 	for _, scope := range manifest.GetOauth().GetRequiredScopes() {
@@ -271,5 +268,5 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 			result.Permissions = append(result.Permissions, PermissionCheck{Permission: scope, Availability: CheckAvailable})
 		}
 	}
-	return result, nil
+	return result
 }

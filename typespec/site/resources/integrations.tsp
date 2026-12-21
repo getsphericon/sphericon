@@ -257,6 +257,25 @@ namespace SiteIntegrations {
     | TestSendEmailBroadcastResult
     | SiteErrorResponse;
 
+  /** Check whether the integration owns its callback endpoint without changing it. */
+  @segment("hook")
+  @get
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op inspectHook(...ResourceParameters<SiteIntegrationResource>):
+    | HookStatus
+    | SiteErrorResponse;
+
+  /** Register a free callback endpoint or release the endpoint this integration owns. */
+  @segment("hook")
+  @put
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op configureHook(
+    ...ResourceParameters<SiteIntegrationResource>,
+    @body body: HookActionInput,
+  ): HookStatus | SiteErrorResponse;
+
   /** Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only. */
   @action("regenerate-key")
   @post
@@ -274,4 +293,22 @@ namespace SiteIntegrations {
   op delete(...ResourceParameters<SiteIntegrationResource>):
     | NoContentResponse
     | SiteErrorResponse;
+}
+
+/** Ownership of this integration's callback endpoint. */
+enum HookOwnership {
+  free,
+  owned,
+  held,
+  uncertain: "unknown",
+  manual,
+  unavailable,
+}
+
+model HookStatus {
+  ownership: HookOwnership;
+}
+
+model HookActionInput {
+  action: "register" | "release";
 }

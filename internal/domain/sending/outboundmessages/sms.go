@@ -228,6 +228,9 @@ func (a smsAdapter) send(ctx context.Context, _ sendAs, msg any, to target, orig
 // that tells nothing fails this message alone (ReasonMessageRefused), with the provider's words and
 // code. A failure of the provider itself or of the network is left as it came: a retryable error.
 func (smsAdapter) classify(err error) error {
+	if errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrSenderConfiguration) {
+		return fmt.Errorf("%w: %w", holdError{reason: holdreason.ProviderRefused}, err)
+	}
 	e, ok := errors.AsType[*messaging.SMSError](err)
 	if !ok {
 		return err
@@ -327,6 +330,10 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 		}
 		if errors.Is(err, messaging.ErrAmbiguous) {
 			return ErrTestRefused.With(err.Error())
+		}
+		if errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrSenderConfiguration) ||
+			errors.Is(err, messaging.ErrNoProvider) || deferralBackoff(err) > 0 {
+			return fmt.Errorf("%w: %w", ErrTestRefused.With(testNotTaken), err)
 		}
 		return fmt.Errorf("outbound: sms test send: %w", err)
 	}

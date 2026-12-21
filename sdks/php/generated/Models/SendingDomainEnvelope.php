@@ -12,7 +12,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * The envelope one email Integration of the Workspace sends the Sending domain's mail with(ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES bythe person, never by the app.
+ * The envelope one email Integration of the Workspace sends the Sending domain's mail with(ADR 0184), read with the domain's checks. Set a custom MAIL FROM at the Provider.
 */
 class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -60,7 +60,7 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the checkedAt property value. When the envelope was last read; null for an SMTP relay and before the first read
+     * Gets the checkedAt property value. When the envelope was last read; null for an externally managed envelope and before the first read
      * @return Timestamp|null
     */
     public function getCheckedAt(): ?Timestamp {
@@ -126,7 +126,7 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the permissionNeeded property value. The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown`
+     * Gets the permissionNeeded property value. The permission the Integration's credentials need to read the Provider's configuration; null unless `state` is `unknown`
      * @return SendingDomainEnvelope_permissionNeeded|null
     */
     public function getPermissionNeeded(): ?SendingDomainEnvelope_permissionNeeded {
@@ -150,7 +150,7 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider
+     * Gets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
      * @return array<MailFromRecord>|null
     */
     public function getRecords(): ?array {
@@ -208,7 +208,7 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the checkedAt property value. When the envelope was last read; null for an SMTP relay and before the first read
+     * Sets the checkedAt property value. When the envelope was last read; null for an externally managed envelope and before the first read
      * @param Timestamp|null $value Value to set for the checkedAt property.
     */
     public function setCheckedAt(?Timestamp $value): void {
@@ -240,7 +240,7 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the permissionNeeded property value. The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown`
+     * Sets the permissionNeeded property value. The permission the Integration's credentials need to read the Provider's configuration; null unless `state` is `unknown`
      * @param SendingDomainEnvelope_permissionNeeded|null $value Value to set for the permissionNeeded property.
     */
     public function setPermissionNeeded(?SendingDomainEnvelope_permissionNeeded $value): void {
@@ -256,7 +256,7 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider
+     * Sets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
      * @param array<MailFromRecord>|null $value Value to set for the records property.
     */
     public function setRecords(?array $value): void {

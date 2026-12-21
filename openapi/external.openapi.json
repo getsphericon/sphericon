@@ -27092,7 +27092,16 @@
       },
       "ConnectionOptionsInput": {
         "type": "object",
+        "required": ["channel", "field"],
         "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel whose sender settings declare this option."
+          },
+          "field": {
+            "type": "string",
+            "description": "The property in the Channel's sender schema that declares the source."
+          },
           "dependencies": {
             "$ref": "#/components/schemas/IntegrationOptionDependencies"
           },
@@ -27108,6 +27117,8 @@
         "description": "Search the available sender resources on this account.",
         "examples": [
           {
+            "channel": "sms",
+            "field": "from",
             "search": "Support"
           }
         ],
@@ -38175,7 +38186,7 @@
       "MailFromStatus": {
         "type": "string",
         "enum": ["pending", "success", "failed", "temporary_failure"],
-        "description": "SES's status of a custom MAIL FROM domain: whether it found the domain's MX record"
+        "description": "The Provider's status of a custom MAIL FROM domain, independent of the app's DNS check"
       },
       "MailboxProvider": {
         "type": "string",
@@ -40270,7 +40281,7 @@
       "MxFailureBehavior": {
         "type": "string",
         "enum": ["fall_back", "reject"],
-        "description": "What SES does with a send while the custom MAIL FROM domain's MX record fails"
+        "description": "What the Provider does with a send while the custom MAIL FROM domain's MX record fails"
       },
       "Name": {
         "type": "string",
@@ -42308,7 +42319,7 @@
           "businessEvents",
           "smsSend",
           "deliveryCallbacks",
-          "smsCallbackSetup",
+          "hookSetup",
           "telegramBot",
           "emailSend",
           "httpApiGuide"
@@ -44720,7 +44731,7 @@
             "items": {
               "$ref": "#/components/schemas/MailFromRecord"
             },
-            "description": "Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider"
+            "description": "Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally"
           },
           "permissionNeeded": {
             "anyOf": [
@@ -44731,7 +44742,7 @@
                 "type": "null"
               }
             ],
-            "description": "The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown`"
+            "description": "The permission the Integration's credentials need to read the Provider's configuration; null unless `state` is `unknown`"
           },
           "checkedAt": {
             "anyOf": [
@@ -44742,10 +44753,10 @@
                 "type": "null"
               }
             ],
-            "description": "When the envelope was last read; null for an SMTP relay and before the first read"
+            "description": "When the envelope was last read; null for an externally managed envelope and before the first read"
           }
         },
-        "description": "The envelope one email Integration of the Workspace sends the Sending domain's mail with\n(ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by\nthe person, never by the app."
+        "description": "The envelope one email Integration of the Workspace sends the Sending domain's mail with\n(ADR 0184), read with the domain's checks. Set a custom MAIL FROM at the Provider."
       },
       "SendingDomainEnvelopeState": {
         "type": "string",
@@ -44819,14 +44830,14 @@
           },
           "status": {
             "$ref": "#/components/schemas/MailFromStatus",
-            "description": "SES's status of it"
+            "description": "The Provider's status of it"
           },
           "onMxFailure": {
             "$ref": "#/components/schemas/MxFailureBehavior",
-            "description": "What SES does with a send while its MX record fails"
+            "description": "What the Provider does with a send while its MX record fails"
           }
         },
-        "description": "The custom MAIL FROM domain set at SES on the Sending domain's identity"
+        "description": "The custom MAIL FROM reported by the Provider"
       },
       "SendingDomainRatesList": {
         "type": "object",

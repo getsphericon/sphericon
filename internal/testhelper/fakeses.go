@@ -1,7 +1,6 @@
 package testhelper
 
 import (
-	"cmp"
 	"strings"
 	"sync"
 
@@ -87,11 +86,20 @@ func (f *FakeSES) Check(req *integrationv1.CheckConnectionRequest) (*integration
 			return nil, f.mailFromErr
 		}
 		m := f.mailFrom[req.GetEmailDomain()]
-		out.MailFrom = &integrationv1.MailFromCheck{Region: cmp.Or(m.Region, "eu-west-1"), Domain: m.Domain}
+		out.MailFrom = &integrationv1.MailFromCheck{
+			Domain: m.Domain, MxTarget: "feedback-smtp.eu-west-1.amazonses.com", MxPreference: 10,
+			SpfInclude: "amazonses.com", RecommendedTxt: "v=spf1 include:amazonses.com ~all",
+		}
 		if m.Domain != "" {
-			out.MailFrom.Status = strings.ToUpper(string(m.Status))
-			out.MailFrom.MxFailureBehavior = map[providers.MXFailureBehavior]string{
-				providers.MXFailureFallBack: "USE_DEFAULT_VALUE", providers.MXFailureReject: "REJECT_MESSAGE",
+			out.MailFrom.Status = map[providers.MailFromStatus]integrationv1.MailFromStatus{
+				providers.MailFromPending:          integrationv1.MailFromStatus_MAIL_FROM_STATUS_PENDING,
+				providers.MailFromSuccess:          integrationv1.MailFromStatus_MAIL_FROM_STATUS_SUCCESS,
+				providers.MailFromFailed:           integrationv1.MailFromStatus_MAIL_FROM_STATUS_FAILED,
+				providers.MailFromTemporaryFailure: integrationv1.MailFromStatus_MAIL_FROM_STATUS_TEMPORARY_FAILURE,
+			}[m.Status]
+			out.MailFrom.MxFailureBehavior = map[providers.MXFailureBehavior]integrationv1.MxFailureBehavior{
+				providers.MXFailureFallBack: integrationv1.MxFailureBehavior_MX_FAILURE_BEHAVIOR_FALL_BACK,
+				providers.MXFailureReject:   integrationv1.MxFailureBehavior_MX_FAILURE_BEHAVIOR_REJECT,
 			}[m.OnMXFailure]
 		}
 	case len(req.GetUseSettings()) > 0:

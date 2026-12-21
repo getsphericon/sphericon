@@ -7,6 +7,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	mathrand "math/rand/v2"
@@ -37,7 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
 	providerexec "github.com/getsphericon/integrations"
-	transport "github.com/getsphericon/integrations/providers/smtp"
+	sharedses "github.com/getsphericon/integrations/providers/ses"
 	"github.com/riverqueue/river"
 	"github.com/samber/do/v2"
 
@@ -64,7 +65,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -207,11 +207,11 @@ type TestEnv struct {
 	SES *FakeSES
 
 	// Telegram is the fake Bot API every Telegram Integration's bot is reached at
-	// (SPHERICON_TELEGRAM_BOT_API_URL points at it): add bots, script failures, read the calls.
+	// (the embedded catalog points at it): add bots, script failures, read the calls.
 	Telegram *telegramtest.Server
 
 	// Twilio is the fake REST API every SMS Integration's Twilio account is reached at
-	// (SPHERICON_TWILIO_API_URL points at it): add accounts, keys and senders, read the calls.
+	// (the embedded catalog points at it): add accounts, keys and senders, read the calls.
 	Twilio *twiliotest.Server
 
 	PrivateRelay *FakeRelayRanges
@@ -244,11 +244,14 @@ type setup struct {
 	licenseKey string
 	licensePub ed25519.PublicKey
 	// certs is where the `ses` adapter gets its signing certificate; nil is the test certificate.
-	certs inbound.Certificates
+	certs sharedses.Certificates
 	// oauthFetcher downloads OAuth Client ID Metadata Documents; nil is the production fetcher.
-	oauthFetcher            webhook.Doer
-	providerExecutor        providerexec.Executor
-	remoteProviderExecution bool
+	oauthFetcher                 webhook.Doer
+	providerExecutor             providerexec.Executor
+	embeddedProvider             providerexec.Provider
+	useSystemMailProvider        bool
+	remoteProviderExecution      bool
+	workspaceMailThroughExecutor bool
 	// receiver is the base URL every Webhook delivery goes to; empty is the production client.
 	receiver string
 	// noSystemFrom gives the System sender no default From (it is not a DefaultFromer).
@@ -384,7 +387,7 @@ func WithOAuthFetcher(f webhook.Doer) Option { return func(s *setup) { s.oauthFe
 // WithoutSystemSender runs the Instance with no outbound mail, so it has no System sender
 // for a Test send to fall back to (ADR 0041).
 func WithoutSystemSender() Option {
-	return func(s *setup) { s.cfg.SMTPHost, s.cfg.SystemEmailProvider = "", transport.ID }
+	return func(s *setup) { s.cfg.SystemEmailProvider, s.cfg.SystemEmailCredentials = "", "" }
 }
 
 // WithSystemSenderWithoutFrom gives the Instance a System sender that names no From of its own,
@@ -397,7 +400,7 @@ func WithRunningVersion(v string) Option { return func(s *setup) { s.version = v
 
 // WithSNSCertificates replaces where the `ses` adapter gets its signing certificate (the
 // test certificate by default), so a test makes the fetch fail.
-func WithSNSCertificates(c inbound.Certificates) Option { return func(s *setup) { s.certs = c } }
+func WithSNSCertificates(c sharedses.Certificates) Option { return func(s *setup) { s.certs = c } }
 
 // DuringCustomerSend runs a provider action before it returns its acceptance to the sender.
 func DuringCustomerSend(f func()) Option { return func(s *setup) { s.duringCustomerSend = f } }
@@ -652,16 +655,15 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	// The `ses` adapter checks an SNS signature against the test certificate, so a test posts a
 	// notification signed offline; confirmations are recorded, never fetched. A test with
 	// certificates of its own checks against them.
-	var certs inbound.Certificates = inbound.NewTestCertificates()
+	var certs sharedses.Certificates = &testCertificates{}
 	if st.certs != nil {
 		certs = st.certs
 	}
 	oauthFetcher := st.fetcher(&cfg)
 	fakeSES := &FakeSES{}
 	botAPI := telegramtest.New(t)
-	cfg.TelegramBotAPIURL = botAPI.URL()
 	twilioAPI := twiliotest.New(t)
-	cfg.TwilioAPIURL = twilioAPI.URL()
+	cfg.ProviderOptions = offlineProviderOptions(t, botAPI.URL(), twilioAPI.URL())
 	relay := &FakeRelayRanges{}
 	confirmations := &Confirmations{}
 
@@ -670,8 +672,11 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	do.OverrideValue(injector, app.Database{DB: txDB})
 	do.OverrideValue(injector, lic)
 	do.OverrideValue(injector, Passwords())
-	do.OverrideValue(injector, app.SystemSender{EmailSender: systemSender})
+	if !st.useSystemMailProvider {
+		do.OverrideValue(injector, app.SystemSender{EmailSender: systemSender})
+	}
 	st.wireProviderCatalog(t, injector, &cfg, fakeSES, certs)
+	systemSender = do.MustInvoke[app.SystemSender](injector).EmailSender
 	st.provideDNS(injector)
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
 	do.Override(injector, fixtureStorage)
@@ -686,10 +691,13 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		do.OverrideValue(injector, st.turnstileURL)
 	}
 	do.OverrideValue[integrations.Confirmer](injector, confirmations)
-	// A Workspace's mail lands in CustomerMail unless its Integration is a Test inbox.
-	do.Override(injector, func(i do.Injector) (outboundmessages.Senders, error) {
-		return inboxResolver{fixed: fixedResolver{sender: customerMail}, real: do.MustInvoke[*messaging.Resolver](i)}, nil
-	})
+	// A Workspace's mail lands in CustomerMail unless its Integration is a Test inbox
+	// or the test exercises the real dispatch path over an offline executor.
+	if !st.workspaceMailThroughExecutor {
+		do.Override(injector, func(i do.Injector) (outboundmessages.Senders, error) {
+			return inboxResolver{fixed: fixedResolver{sender: customerMail}, real: do.MustInvoke[*messaging.Resolver](i)}, nil
+		})
+	}
 
 	// The job queue's UI is River UI's own; a test reaches a stand-in through the Staff session
 	// guard (JobsUIStub).
@@ -1138,4 +1146,15 @@ func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string, keep ...strin
 	// txDB is rolled back and its database goes on to the next test and the next package: the
 	// sequences, which a rollback does not restore, stay as they are.
 	return fixtures.LoadKeepingSequences(context.Background(), txDB, cipher, empty)
+}
+
+func offlineProviderOptions(t *testing.T, botURL, smsURL string) string {
+	t.Helper()
+	options, err := json.Marshal(map[string]map[string]any{
+		"telegram": {"apiURL": botURL},
+		"twilio":   {"endpoint": smsURL},
+		"smtp":     {"allowPrivateHosts": true},
+	})
+	require.NoError(t, err)
+	return string(options)
 }

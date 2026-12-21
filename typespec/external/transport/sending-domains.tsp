@@ -47,52 +47,52 @@ model DnsRecord {
  * domain, and so where SPF is checked for its mail (ADR 0184).
  */
 enum SendingDomainEnvelopeState {
-  /** SES sends the domain's mail with its own MAIL FROM domain: no custom one is set on the domain's identity */
+  /** The Provider sends the domain's mail with its own MAIL FROM domain */
   provider_default,
 
-  /** SES sends the domain's mail with the custom MAIL FROM domain set on its identity (`mailFrom`) */
+  /** The Provider sends the domain's mail with a configured custom MAIL FROM (`mailFrom`) */
   custom,
 
-  /** The identity could not be read: the Integration's credentials lack `permissionNeeded`, SES has no identity of the domain, the read timed out, or it has not been read yet */
+  /** The Provider's configuration was unavailable, invalid, or has not been checked */
   `unknown`,
 
-  /** An SMTP relay: the envelope and its SPF are set at that provider, which the app does not know */
+  /** The envelope and its SPF are managed by a service the app cannot inspect */
   set_at_provider,
 }
 
-/** SES's status of a custom MAIL FROM domain: whether it found the domain's MX record */
+/** The Provider's status of a custom MAIL FROM domain, independent of the app's DNS check */
 enum MailFromStatus {
-  /** SES has not looked for the MX record yet */
+  /** The Provider has not looked for the MX record yet */
   pending,
 
-  /** SES found the MX record and sends with the custom domain */
+  /** The Provider found the MX record and sends with the custom domain */
   success,
 
-  /** SES cannot find the MX record, or it no longer exists */
+  /** The Provider cannot find the MX record, or it no longer exists */
   failed,
 
   /** A passing issue kept SES from telling */
   temporary_failure,
 }
 
-/** What SES does with a send while the custom MAIL FROM domain's MX record fails */
+/** What the Provider does with a send while the custom MAIL FROM domain's MX record fails */
 enum MxFailureBehavior {
-  /** SES sends with its own MAIL FROM domain instead */
+  /** The Provider sends with its own MAIL FROM domain instead */
   fall_back,
 
-  /** SES refuses the send */
+  /** The Provider refuses the send */
   reject,
 }
 
-/** The custom MAIL FROM domain set at SES on the Sending domain's identity */
+/** The custom MAIL FROM reported by the Provider */
 model SendingDomainMailFrom {
   /** The custom MAIL FROM domain, e.g. "bounce.mail.acme.com" */
   domain: string;
 
-  /** SES's status of it */
+  /** The Provider's status of it */
   status: MailFromStatus;
 
-  /** What SES does with a send while its MX record fails */
+  /** What the Provider does with a send while its MX record fails */
   onMxFailure: MxFailureBehavior;
 }
 
@@ -113,8 +113,7 @@ model MailFromRecord {
 
 /**
  * The envelope one email Integration of the Workspace sends the Sending domain's mail with
- * (ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by
- * the person, never by the app.
+ * (ADR 0184), read with the domain's checks. Set a custom MAIL FROM at the Provider.
  */
 model SendingDomainEnvelope {
   /** The email Integration */
@@ -132,13 +131,13 @@ model SendingDomainEnvelope {
   /** The custom MAIL FROM; null unless `state` is `custom` */
   mailFrom: SendingDomainMailFrom | null;
 
-  /** Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider */
+  /** Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally */
   records: MailFromRecord[];
 
-  /** The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown` */
+  /** The permission the Integration's credentials need to read the Provider's configuration; null unless `state` is `unknown` */
   permissionNeeded: string | null;
 
-  /** When the envelope was last read; null for an SMTP relay and before the first read */
+  /** When the envelope was last read; null for an externally managed envelope and before the first read */
   checkedAt: Timestamp | null;
 }
 

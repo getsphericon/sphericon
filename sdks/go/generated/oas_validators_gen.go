@@ -9415,6 +9415,17 @@ func (s *ConnectionOptionsInput) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.Search.Get(); ok {
 			if err := func() error {
 				if err := (validate.String{
@@ -25332,7 +25343,7 @@ func (s ProviderCapability) Validate() error {
 		return nil
 	case "deliveryCallbacks":
 		return nil
-	case "smsCallbackSetup":
+	case "hookSetup":
 		return nil
 	case "telegramBot":
 		return nil

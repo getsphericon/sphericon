@@ -71,8 +71,7 @@ func TestVerificationNoticeAlertsOperatorWhenSenderConfigurationBlocksDelivery(t
 func TestVerificationNoticeIsNotQueuedWithoutASystemSenderButAlertsTheOperator(t *testing.T) {
 	metricstest.StartMetrics(t)
 	env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.SystemEmailProvider = ""
-		cfg.SMTPHost = ""
+		cfg.SystemEmailProvider, cfg.SystemEmailCredentials = "", ""
 	}))
 
 	requestVerificationNotice(t, env.SiteBrowser(t), "verification-no-sender@example.com")

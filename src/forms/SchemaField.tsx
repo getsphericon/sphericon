@@ -87,7 +87,7 @@ function SchemaPart({
     const readOnly = Object.entries(schema.properties ?? {}).flatMap(([name, property]) =>
       typeof property !== 'boolean' && property.readOnly ? [name] : [],
     )
-    return { schema: part, uiSchema: uiSchemaOf(part), readOnly }
+    return { manifest: schema, schema: part, uiSchema: uiSchemaOf(part), readOnly }
   })
   const transformErrors = useMemo(
     () =>
@@ -128,9 +128,10 @@ function SchemaPart({
   const workspaceId = connection?.workspaceId ?? ''
   const connectionId = connection && 'connectionId' in connection ? connection.connectionId : ''
   const access = connection && 'access' in connection ? connection.access : undefined
+  const channel = connection?.channel
   const formContext = useMemo(
-    () => ({ workspaceId, connectionId, access, values: value }),
-    [workspaceId, connectionId, access, value],
+    () => ({ workspaceId, channel, connectionId, access, values: value }),
+    [workspaceId, channel, connectionId, access, value],
   )
   return (
     <Form
@@ -154,10 +155,12 @@ function SchemaPart({
       formData={shown}
       // RJSF leaves an emptied field out of its data, so a blank value is never sent.
       onChange={({ formData }) =>
-        field.handleChange({
-          ...(names ? omit(value, [...names]) : {}),
-          ...omit(withoutStaleChoices(drawn.schema, value, stringsOf(formData)), readOnly),
-        })
+        field.handleChange(
+          withoutStaleChoices(drawn.manifest, value, {
+            ...(names ? omit(value, [...names]) : {}),
+            ...omit(stringsOf(formData), readOnly),
+          }),
+        )
       }
       liveValidate={attempts > 0 ? 'onChange' : undefined}
       transformErrors={transformErrors}

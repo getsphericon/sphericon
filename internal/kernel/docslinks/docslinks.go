@@ -8,6 +8,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 // base is the project's site, which every path of the registry is on.
@@ -39,4 +40,16 @@ func link(id string) string {
 		panic("docslinks: no link " + id + " in links.json")
 	}
 	return base + path
+}
+
+// RegisteredURL returns the canonical Docs link for an address supplied by a Provider manifest.
+// Providers may supply a trailing slash. Links outside the registry are omitted (ADR 0259).
+func RegisteredURL(raw string) string {
+	for _, path := range paths {
+		href := base + path
+		if strings.TrimSuffix(raw, "/") == strings.TrimSuffix(href, "/") {
+			return href
+		}
+	}
+	return ""
 }

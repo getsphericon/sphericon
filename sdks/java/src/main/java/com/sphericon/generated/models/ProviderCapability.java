@@ -13,7 +13,7 @@ public enum ProviderCapability implements ValuedEnum {
     BusinessEvents("businessEvents"),
     SmsSend("smsSend"),
     DeliveryCallbacks("deliveryCallbacks"),
-    SmsCallbackSetup("smsCallbackSetup"),
+    HookSetup("hookSetup"),
     TelegramBot("telegramBot"),
     EmailSend("emailSend"),
     HttpApiGuide("httpApiGuide");
@@ -32,7 +32,7 @@ public enum ProviderCapability implements ValuedEnum {
             case "businessEvents": return BusinessEvents;
             case "smsSend": return SmsSend;
             case "deliveryCallbacks": return DeliveryCallbacks;
-            case "smsCallbackSetup": return SmsCallbackSetup;
+            case "hookSetup": return HookSetup;
             case "telegramBot": return TelegramBot;
             case "emailSend": return EmailSend;
             case "httpApiGuide": return HttpApiGuide;

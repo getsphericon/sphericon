@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -253,5 +253,5 @@ func needsAttention(v View) bool {
 	if !v.Row.Enabled || v.BuiltIn {
 		return false
 	}
-	return v.Config.Generic.CallbackSetup == smsroute.CallbacksManual || (v.Row.Channel == channels.Email && v.Inbound == nil)
+	return v.Config.Generic.CallbackSetup == messaging.CallbacksManual || (v.Row.Channel == channels.Email && v.Inbound == nil)
 }

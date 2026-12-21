@@ -3,6 +3,7 @@ package site_test
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"path/filepath"
 	"testing"
@@ -46,6 +47,16 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, "Remote Vonage", catalog[0].DisplayName)
+	require.NotEmpty(t, catalog[0].LogoHash)
+	logo, err := actor.SiteConnectionsLogo(t.Context(), siteapi.SiteConnectionsLogoParams{
+		WorkspaceID: workspaceID, Hash: catalog[0].LogoHash,
+	})
+	require.NoError(t, err)
+	response, ok := logo.(*siteapi.SiteConnectionsLogoOKHeaders)
+	require.True(t, ok)
+	data, err := io.ReadAll(response.Response.Data)
+	require.NoError(t, err)
+	assert.Equal(t, manifest.GetLogoPng(), data)
 	assert.Equal(t, siteapi.ProviderSetupExecutorUnavailable, catalog[0].Setup)
 	assert.NotEmpty(t, catalog[0].AccountSchema)
 	assert.NotEmpty(t, catalog[0].UseSchemas["smsSend"])

@@ -40,10 +40,10 @@ import (
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	sendingrules "github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	accountcheck "github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
-	smsroute "github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -1249,14 +1249,14 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	externalapiBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
 	return externalapiBroadcastSummary
 }
-func (c *ConverterImpl) CallbackSetupToResource(source smsroute.CallbackSetup) external.CallbackSetup {
+func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) external.CallbackSetup {
 	var externalapiCallbackSetup external.CallbackSetup
 	switch source {
-	case smsroute.CallbacksManual:
+	case messaging.CallbacksManual:
 		externalapiCallbackSetup = external.CallbackSetupManual
-	case smsroute.CallbacksNone:
+	case messaging.CallbacksNone:
 		externalapiCallbackSetup = external.CallbackSetupNone
-	case smsroute.CallbacksRegistered:
+	case messaging.CallbacksRegistered:
 		externalapiCallbackSetup = external.CallbackSetupRegistered
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1544,18 +1544,18 @@ func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) externa
 	}
 	return externalapiConfirmationResource
 }
-func (c *ConverterImpl) ConnectionCheckIssueToResource(source connections.CheckIssue) external.ConnectionCheckIssue {
+func (c *ConverterImpl) ConnectionCheckIssueToResource(source accountcheck.CheckIssue) external.ConnectionCheckIssue {
 	var externalapiConnectionCheckIssue external.ConnectionCheckIssue
 	switch source {
-	case connections.IssueInvalidCredentials:
+	case accountcheck.IssueInvalidCredentials:
 		externalapiConnectionCheckIssue = external.ConnectionCheckIssueInvalidCredentials
-	case connections.IssuePermissionDenied:
+	case accountcheck.IssuePermissionDenied:
 		externalapiConnectionCheckIssue = external.ConnectionCheckIssuePermissionDenied
-	case connections.IssueSetupRequired:
+	case accountcheck.IssueSetupRequired:
 		externalapiConnectionCheckIssue = external.ConnectionCheckIssueSetupRequired
-	case connections.IssueTemporarilyUnavailable:
+	case accountcheck.IssueTemporarilyUnavailable:
 		externalapiConnectionCheckIssue = external.ConnectionCheckIssueTemporarilyUnavailable
-	case connections.IssueUnsupported:
+	case accountcheck.IssueUnsupported:
 		externalapiConnectionCheckIssue = external.ConnectionCheckIssueUnsupported
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1581,14 +1581,14 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *e
 	externalapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
 	return &externalapiConnectionCheck
 }
-func (c *ConverterImpl) ConnectionCheckStateToResource(source connections.CheckState) external.ConnectionCheckState {
+func (c *ConverterImpl) ConnectionCheckStateToResource(source accountcheck.CheckState) external.ConnectionCheckState {
 	var externalapiConnectionCheckState external.ConnectionCheckState
 	switch source {
-	case connections.CheckAvailable:
+	case accountcheck.CheckAvailable:
 		externalapiConnectionCheckState = external.ConnectionCheckStateAvailable
-	case connections.CheckUnavailable:
+	case accountcheck.CheckUnavailable:
 		externalapiConnectionCheckState = external.ConnectionCheckStateUnavailable
-	case connections.CheckUnknown:
+	case accountcheck.CheckUnknown:
 		externalapiConnectionCheckState = external.ConnectionCheckStateUnknown
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1610,7 +1610,7 @@ func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Depe
 	externalapiConnectionDependencies.OrderSubscription = source.OrderSubscription
 	return &externalapiConnectionDependencies
 }
-func (c *ConverterImpl) ConnectionFeatureCheckToResource(source connections.FeatureCheck) external.ConnectionFeatureCheck {
+func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Feature[providercatalog.Capability]) external.ConnectionFeatureCheck {
 	var externalapiConnectionFeatureCheck external.ConnectionFeatureCheck
 	externalapiConnectionFeatureCheck.Capability = c.ProviderCapabilityToResource(source.Capability)
 	externalapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
@@ -1618,14 +1618,14 @@ func (c *ConverterImpl) ConnectionFeatureCheckToResource(source connections.Feat
 	externalapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
 	return externalapiConnectionFeatureCheck
 }
-func (c *ConverterImpl) ConnectionHookStateToResource(source connections.HookState) external.ConnectionHookState {
+func (c *ConverterImpl) ConnectionHookStateToResource(source accountcheck.HookState) external.ConnectionHookState {
 	var externalapiConnectionHookState external.ConnectionHookState
 	switch source {
-	case connections.HookConfigured:
+	case accountcheck.HookConfigured:
 		externalapiConnectionHookState = external.ConnectionHookStateConfigured
-	case connections.HookSetupRequired:
+	case accountcheck.HookSetupRequired:
 		externalapiConnectionHookState = external.ConnectionHookStateSetupRequired
-	case connections.HookVerified:
+	case accountcheck.HookVerified:
 		externalapiConnectionHookState = external.ConnectionHookStateVerified
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -3350,8 +3350,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		externalapiProviderCapability = external.ProviderCapabilityEventSource
 	case providercatalog.CapabilityHTTPAPIGuide:
 		externalapiProviderCapability = external.ProviderCapabilityHTTPAPIGuide
-	case providercatalog.CapabilitySMSCallbackSetup:
-		externalapiProviderCapability = external.ProviderCapabilitySMSCallbackSetup
+	case providercatalog.CapabilityHookSetup:
+		externalapiProviderCapability = external.ProviderCapabilityHookSetup
 	case providercatalog.CapabilitySMSSend:
 		externalapiProviderCapability = external.ProviderCapabilitySMSSend
 	case providercatalog.CapabilityTelegramBot:

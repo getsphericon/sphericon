@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { senderUseSchema } from '../../components/sending-setup/providerSetup.ts'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { deliveryFeedback } from '../../components/sending-setup/senderSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
@@ -13,20 +14,14 @@ import { parseSchema } from '../../forms/schemaForm.ts'
 import type { SenderWarning, SiteIntegrationResource } from '../../generated/site-orval/models.ts'
 import { holdExplanation } from '../../utils/hold.ts'
 
-// The title the Provider's use schemas give a property, which the warning words name it by; the
-// property itself stands in for one no schema titles.
-function propertyTitle(useSchemas: Record<string, string> | undefined, property: string): string {
-  for (const schema of Object.values(useSchemas ?? {})) {
-    try {
-      const field = parseSchema(schema).properties?.[property]
-      if (typeof field === 'object' && field.title) {
-        return field.title
-      }
-    } catch {
-      // A schema the app cannot read titles nothing.
-    }
+// The sender's Channel selects the schema that titles the warned property.
+function propertyTitle(schema: string, property: string): string {
+  try {
+    const field = parseSchema(schema).properties?.[property]
+    return (typeof field === 'object' ? field.title : undefined) || property
+  } catch {
+    return property
   }
-  return property
 }
 
 interface Issue {
@@ -61,7 +56,10 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
   }
   // The words of each code of the closed set; a new code is a new case here.
   for (const warning of record.warnings) {
-    const field = propertyTitle(entry?.useSchemas, warning.property)
+    const field = propertyTitle(
+      entry ? senderUseSchema(entry, record.channel) : '',
+      warning.property,
+    )
     const words: Record<SenderWarning['code'], { title: string; body: string }> = {
       settingNotFound: {
         title: t(($) => $.settings.integrations.warnings.settingNotFound.title, { field }),

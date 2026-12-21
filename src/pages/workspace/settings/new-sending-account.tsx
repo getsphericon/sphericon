@@ -59,7 +59,7 @@ function NewSendingAccount() {
   return (
     <SettingsFrame
       workspaceId={workspaceId}
-      title={t(($) => $.settings.sendingProviders.newAccount.title)}
+      title={t(($) => $.settings.sendingProviders.addNoun, { noun: provider.accountNoun })}
       kind={kind}
       logo={<SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
     >
@@ -95,7 +95,7 @@ function NewSendingAccount() {
         }
         return (
           <Stack>
-            <ProviderAbout workspaceId={workspaceId} provider={provider} />
+            <ProviderAbout provider={provider} />
             {setup}
           </Stack>
         )

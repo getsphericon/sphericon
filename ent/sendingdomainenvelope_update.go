@@ -152,6 +152,73 @@ func (_u *SendingDomainEnvelopeUpdate) ClearMxExchanger() *SendingDomainEnvelope
 	return _u
 }
 
+// SetMxPreference sets the "mx_preference" field.
+func (_u *SendingDomainEnvelopeUpdate) SetMxPreference(v uint32) *SendingDomainEnvelopeUpdate {
+	_u.mutation.ResetMxPreference()
+	_u.mutation.SetMxPreference(v)
+	return _u
+}
+
+// SetNillableMxPreference sets the "mx_preference" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdate) SetNillableMxPreference(v *uint32) *SendingDomainEnvelopeUpdate {
+	if v != nil {
+		_u.SetMxPreference(*v)
+	}
+	return _u
+}
+
+// AddMxPreference adds value to the "mx_preference" field.
+func (_u *SendingDomainEnvelopeUpdate) AddMxPreference(v int32) *SendingDomainEnvelopeUpdate {
+	_u.mutation.AddMxPreference(v)
+	return _u
+}
+
+// ClearMxPreference clears the value of the "mx_preference" field.
+func (_u *SendingDomainEnvelopeUpdate) ClearMxPreference() *SendingDomainEnvelopeUpdate {
+	_u.mutation.ClearMxPreference()
+	return _u
+}
+
+// SetSpfInclude sets the "spf_include" field.
+func (_u *SendingDomainEnvelopeUpdate) SetSpfInclude(v string) *SendingDomainEnvelopeUpdate {
+	_u.mutation.SetSpfInclude(v)
+	return _u
+}
+
+// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdate) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeUpdate {
+	if v != nil {
+		_u.SetSpfInclude(*v)
+	}
+	return _u
+}
+
+// ClearSpfInclude clears the value of the "spf_include" field.
+func (_u *SendingDomainEnvelopeUpdate) ClearSpfInclude() *SendingDomainEnvelopeUpdate {
+	_u.mutation.ClearSpfInclude()
+	return _u
+}
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (_u *SendingDomainEnvelopeUpdate) SetRecommendedTxt(v string) *SendingDomainEnvelopeUpdate {
+	_u.mutation.SetRecommendedTxt(v)
+	return _u
+}
+
+// SetNillableRecommendedTxt sets the "recommended_txt" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdate) SetNillableRecommendedTxt(v *string) *SendingDomainEnvelopeUpdate {
+	if v != nil {
+		_u.SetRecommendedTxt(*v)
+	}
+	return _u
+}
+
+// ClearRecommendedTxt clears the value of the "recommended_txt" field.
+func (_u *SendingDomainEnvelopeUpdate) ClearRecommendedTxt() *SendingDomainEnvelopeUpdate {
+	_u.mutation.ClearRecommendedTxt()
+	return _u
+}
+
 // SetMailFromMxStatus sets the "mail_from_mx_status" field.
 func (_u *SendingDomainEnvelopeUpdate) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpdate {
 	_u.mutation.SetMailFromMxStatus(v)
@@ -328,6 +395,27 @@ func (_u *SendingDomainEnvelopeUpdate) sqlSave(ctx context.Context) (_node int, 
 	if _u.mutation.MxExchangerCleared() {
 		_spec.ClearField(sendingdomainenvelope.FieldMxExchanger, field.TypeString)
 	}
+	if value, ok := _u.mutation.MxPreference(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMxPreference, field.TypeUint32, value)
+	}
+	if value, ok := _u.mutation.AddedMxPreference(); ok {
+		_spec.AddField(sendingdomainenvelope.FieldMxPreference, field.TypeUint32, value)
+	}
+	if _u.mutation.MxPreferenceCleared() {
+		_spec.ClearField(sendingdomainenvelope.FieldMxPreference, field.TypeUint32)
+	}
+	if value, ok := _u.mutation.SpfInclude(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldSpfInclude, field.TypeString, value)
+	}
+	if _u.mutation.SpfIncludeCleared() {
+		_spec.ClearField(sendingdomainenvelope.FieldSpfInclude, field.TypeString)
+	}
+	if value, ok := _u.mutation.RecommendedTxt(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldRecommendedTxt, field.TypeString, value)
+	}
+	if _u.mutation.RecommendedTxtCleared() {
+		_spec.ClearField(sendingdomainenvelope.FieldRecommendedTxt, field.TypeString)
+	}
 	if value, ok := _u.mutation.MailFromMxStatus(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldMailFromMxStatus, field.TypeEnum, value)
 	}
@@ -476,6 +564,73 @@ func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMxExchanger(v *string) *Sen
 // ClearMxExchanger clears the value of the "mx_exchanger" field.
 func (_u *SendingDomainEnvelopeUpdateOne) ClearMxExchanger() *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.ClearMxExchanger()
+	return _u
+}
+
+// SetMxPreference sets the "mx_preference" field.
+func (_u *SendingDomainEnvelopeUpdateOne) SetMxPreference(v uint32) *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.ResetMxPreference()
+	_u.mutation.SetMxPreference(v)
+	return _u
+}
+
+// SetNillableMxPreference sets the "mx_preference" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMxPreference(v *uint32) *SendingDomainEnvelopeUpdateOne {
+	if v != nil {
+		_u.SetMxPreference(*v)
+	}
+	return _u
+}
+
+// AddMxPreference adds value to the "mx_preference" field.
+func (_u *SendingDomainEnvelopeUpdateOne) AddMxPreference(v int32) *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.AddMxPreference(v)
+	return _u
+}
+
+// ClearMxPreference clears the value of the "mx_preference" field.
+func (_u *SendingDomainEnvelopeUpdateOne) ClearMxPreference() *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.ClearMxPreference()
+	return _u
+}
+
+// SetSpfInclude sets the "spf_include" field.
+func (_u *SendingDomainEnvelopeUpdateOne) SetSpfInclude(v string) *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.SetSpfInclude(v)
+	return _u
+}
+
+// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdateOne) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeUpdateOne {
+	if v != nil {
+		_u.SetSpfInclude(*v)
+	}
+	return _u
+}
+
+// ClearSpfInclude clears the value of the "spf_include" field.
+func (_u *SendingDomainEnvelopeUpdateOne) ClearSpfInclude() *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.ClearSpfInclude()
+	return _u
+}
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (_u *SendingDomainEnvelopeUpdateOne) SetRecommendedTxt(v string) *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.SetRecommendedTxt(v)
+	return _u
+}
+
+// SetNillableRecommendedTxt sets the "recommended_txt" field if the given value is not nil.
+func (_u *SendingDomainEnvelopeUpdateOne) SetNillableRecommendedTxt(v *string) *SendingDomainEnvelopeUpdateOne {
+	if v != nil {
+		_u.SetRecommendedTxt(*v)
+	}
+	return _u
+}
+
+// ClearRecommendedTxt clears the value of the "recommended_txt" field.
+func (_u *SendingDomainEnvelopeUpdateOne) ClearRecommendedTxt() *SendingDomainEnvelopeUpdateOne {
+	_u.mutation.ClearRecommendedTxt()
 	return _u
 }
 
@@ -684,6 +839,27 @@ func (_u *SendingDomainEnvelopeUpdateOne) sqlSave(ctx context.Context) (_node *S
 	}
 	if _u.mutation.MxExchangerCleared() {
 		_spec.ClearField(sendingdomainenvelope.FieldMxExchanger, field.TypeString)
+	}
+	if value, ok := _u.mutation.MxPreference(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldMxPreference, field.TypeUint32, value)
+	}
+	if value, ok := _u.mutation.AddedMxPreference(); ok {
+		_spec.AddField(sendingdomainenvelope.FieldMxPreference, field.TypeUint32, value)
+	}
+	if _u.mutation.MxPreferenceCleared() {
+		_spec.ClearField(sendingdomainenvelope.FieldMxPreference, field.TypeUint32)
+	}
+	if value, ok := _u.mutation.SpfInclude(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldSpfInclude, field.TypeString, value)
+	}
+	if _u.mutation.SpfIncludeCleared() {
+		_spec.ClearField(sendingdomainenvelope.FieldSpfInclude, field.TypeString)
+	}
+	if value, ok := _u.mutation.RecommendedTxt(); ok {
+		_spec.SetField(sendingdomainenvelope.FieldRecommendedTxt, field.TypeString, value)
+	}
+	if _u.mutation.RecommendedTxtCleared() {
+		_spec.ClearField(sendingdomainenvelope.FieldRecommendedTxt, field.TypeString)
 	}
 	if value, ok := _u.mutation.MailFromMxStatus(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldMailFromMxStatus, field.TypeEnum, value)

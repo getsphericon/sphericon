@@ -2,13 +2,16 @@ package telegram_test
 
 import (
 	"errors"
+	"slices"
+	"strconv"
 	"testing"
 
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	provider "github.com/getsphericon/integrations/providers/telegram"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 )
 
@@ -19,22 +22,27 @@ import (
 func TestRecordedGetMeNamesTheBot(t *testing.T) {
 	r := recorded(t)
 
-	info, err := r.bot.GetMe(t.Context())
+	report, err := r.executor.CheckConnection(t.Context(), botAccount(r.token))
 
 	require.NoError(t, err)
-	assert.Equal(t, messaging.TelegramBotInfo{ID: r.botID, Username: r.botUsername}, info)
+	assert.Equal(t, strconv.FormatInt(r.botID, 10), report.GetAccountId())
+	assert.True(t, slices.ContainsFunc(report.GetFeatures(), func(feature *v1.FeatureCheck) bool {
+		return feature.GetCapability() == v1.Capability_CAPABILITY_TELEGRAM_BOT &&
+			feature.GetUseSettings()["username"] == r.botUsername
+	}))
 }
 
 func TestRecordedWebhookIsRegistered(t *testing.T) {
 	r := recorded(t)
 
 	const hookURL = "https://example.com/hooks/telegram"
-	require.NoError(t, r.bot.SetWebhook(t.Context(), messaging.TelegramWebhook{
-		URL:                hookURL,
-		SecretToken:        "recorded-secret_1",
-		DropPendingUpdates: true,
-	}))
-	releaseRecordedWebhook(t, r.bot, hookURL)
+	reply, err := r.executor.ConfigureHook(t.Context(), &v1.ConfigureHookRequest{
+		ProviderId: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": r.token},
+		Action: v1.HookAction_HOOK_ACTION_REGISTER, Url: hookURL, Secret: "recorded-secret_1", DiscardPending: true,
+	})
+	require.NoError(t, err)
+	require.True(t, reply.GetRegistered())
+	releaseRecordedWebhook(t, r, hookURL)
 }
 
 func TestRecordedSendMessageWithButtonsIsAccepted(t *testing.T) {
@@ -67,12 +75,10 @@ func TestRecordedSendMessageWithAnImageIsAPhoto(t *testing.T) {
 
 func TestRecordedWrongTokenIsUnauthorized(t *testing.T) {
 	r := recorded(t)
-	wrong := telegram.New(telegram.DefaultAPIURL, "telegram", map[string]string{"token": "987654321:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}, telegram.WithTransport(r.transport))
-
-	_, err := wrong.GetMe(t.Context())
-
-	requireRefusal(t, telegramtest.Unauthorized, "provider_refused", err)
-	require.ErrorIs(t, err, messaging.ErrTelegramUnauthorized)
+	_, executor := fixtureBot(t, provider.DefaultAPIURL, "987654321:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", r.transport)
+	report, err := executor.CheckConnection(t.Context(), botAccount("987654321:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"))
+	require.NoError(t, err)
+	require.Equal(t, v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, report.GetIssue())
 }
 
 func TestRecordedUnknownChatIsNotFound(t *testing.T) {
@@ -94,9 +100,13 @@ func TestRecordedUnknownTagIsBadEntities(t *testing.T) {
 func TestRecordedPlainHTTPWebhookIsBadWebhook(t *testing.T) {
 	r := recorded(t)
 
-	err := r.bot.SetWebhook(t.Context(), messaging.TelegramWebhook{URL: "http://example.com/hooks/telegram"})
-
-	requireRefusal(t, telegramtest.BadWebhook, "bad_webhook", err)
+	reply, err := r.executor.ConfigureHook(t.Context(), &v1.ConfigureHookRequest{
+		ProviderId: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": r.token},
+		Action: v1.HookAction_HOOK_ACTION_REGISTER, Url: "http://example.com/hooks/telegram",
+	})
+	require.NoError(t, err)
+	require.Equal(t, v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, reply.GetIssue())
+	require.EqualValues(t, telegramtest.BadWebhook.Code, reply.GetErrorCode())
 }
 
 // The person blocked the bot: recorded on its own, with the bot blocked

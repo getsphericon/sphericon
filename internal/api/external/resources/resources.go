@@ -50,7 +50,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
@@ -1526,7 +1525,7 @@ type Converter interface {
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
 	// goverter:enum:transform value
-	CallbackSetupToResource(source smsroute.CallbackSetup) externalapi.CallbackSetup
+	CallbackSetupToResource(source messaging.CallbackSetup) externalapi.CallbackSetup
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) externalapi.IntegrationChannel
 	// goverter:enum:transform value
@@ -2975,7 +2974,7 @@ func genericConfigKind(integrations.RedactedGeneric) externalapi.GenericConfigKi
 }
 
 // optCallbackSetup is the Callback setup of an SMS sender, absent on a sender of another Channel.
-func optCallbackSetup(c Converter, v smsroute.CallbackSetup) externalapi.OptCallbackSetup {
+func optCallbackSetup(c Converter, v messaging.CallbackSetup) externalapi.OptCallbackSetup {
 	if v == "" {
 		return externalapi.OptCallbackSetup{}
 	}

@@ -64,6 +64,17 @@ func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testin
 	assert.Equal(t, integrationv1.FailureKind_FAILURE_KIND_THROTTLED, response.GetFailureKind())
 
 	remote.offline = false
+	remote.catalogError = providerexec.ErrIncompatibleProtocol
+	router = newRouter()
+	catalog, err = router.ListProviders(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{"vonage:Remote updated"}, catalogNames(catalog))
+	assert.Equal(t, providerexecutor.UpgradeRequired, router.Availability("vonage"))
+	response, err = router.SendSMS(t.Context(), request)
+	require.NoError(t, err)
+	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
+
+	remote.catalogError = nil
 	remote.manifest = nil
 	catalog, err = router.Refresh(t.Context())
 	require.NoError(t, err)
@@ -87,13 +98,17 @@ func manifest(name string, version uint32, maturity integrationv1.Maturity) *int
 }
 
 type fixtureExecutor struct {
-	manifest *integrationv1.ProviderManifest
-	offline  bool
+	manifest     *integrationv1.ProviderManifest
+	offline      bool
+	catalogError error
 }
 
 func (e *fixtureExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
 	if e.offline {
 		return nil, errors.New("executor offline")
+	}
+	if e.catalogError != nil {
+		return nil, e.catalogError
 	}
 	if e.manifest == nil {
 		return nil, nil

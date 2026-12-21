@@ -6,11 +6,14 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	bundledcatalog "github.com/getsphericon/integrations/catalog"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -22,21 +25,67 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+func TestSiteCatalogOffersTheSameBundledProvidersInBothExecutionModes(t *testing.T) {
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
+	embedded := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
+		cfg.ProviderExecution = `{"allowed":["plivo","segment"]}`
+	}))
+
+	local, err := embedded.SiteActor(t, fixtures.OwnerJohnEmail).SiteConnectionsCatalog(t.Context(), params)
+	require.NoError(t, err)
+	available := func(entries []siteapi.SiteProviderCatalogEntry) []siteapi.SiteProviderCatalogEntry {
+		return lo.Filter(entries, func(entry siteapi.SiteProviderCatalogEntry, _ int) bool {
+			return entry.ProviderID == "plivo" || entry.ProviderID == "segment"
+		})
+	}
+	require.Equal(t, []string{"plivo", "segment"}, providerCatalogIDs(available(local)))
+
+	bundled, err := bundledcatalog.New(bundledcatalog.Options{})
+	require.NoError(t, err)
+	router, err := providerexecutor.New(providerexec.NewRegistry(),
+		map[string]providerexec.Executor{"service": integrationstest.Remote(t, bundled)},
+		providerexecutor.Policy{
+			Allowed:   []string{"plivo", "segment"},
+			Routes:    map[string]string{"plivo": "service", "segment": "service"},
+			CachePath: filepath.Join(t.TempDir(), "catalog.json"),
+			// test writes: apply the same stored sender compatibility checks before comparing both catalogs.
+			CheckCompatibility: connections.NewCompatibility(embedded.Unscoped, embedded.Cipher, integrations.SenderSettingsWriter()),
+		})
+	require.NoError(t, err)
+	remote := testhelper.Setup(t, testhelper.WithProviderExecutor(router))
+	executedRemotely, err := remote.SiteActor(t, fixtures.OwnerJohnEmail).SiteConnectionsCatalog(t.Context(), params)
+	require.NoError(t, err)
+	assert.Equal(t, available(local), available(executedRemotely))
+	twilio, found := lo.Find(local, func(entry siteapi.SiteProviderCatalogEntry) bool {
+		return entry.ProviderID == "twilio"
+	})
+	require.True(t, found, "a restricted provider remains visible for inspection")
+	assert.Equal(t, siteapi.ProviderSetupRestricted, twilio.Setup)
+}
 
 func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{
 		{
 			ProviderId: "fixture-sms", DisplayName: "Fixture SMS", SettingsVersion: 1,
-			DocumentationUrl: "https://example.com/sms",
-			Maturity:         integrationv1.Maturity_MATURITY_BETA,
-			Categories:       []integrationv1.Category{integrationv1.Category_CATEGORY_MESSAGING, integrationv1.Category_CATEGORY_SMS},
-			Capabilities:     []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
+			DocumentationUrl:  "https://getsphericon.com/docs/guide/webhooks/",
+			SetupInstructions: "Use <strong>your own API key</strong>.",
+			AccountNoun:       "workspace", AccountNounPlural: "workspaces",
+			Maturity:     integrationv1.Maturity_MATURITY_BETA,
+			Categories:   []integrationv1.Category{integrationv1.Category_CATEGORY_MESSAGING, integrationv1.Category_CATEGORY_SMS},
+			Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
 		},
 		{
 			ProviderId: "vonage", DisplayName: "Remote Vonage", SettingsVersion: 1,
+			DocumentationUrl:     "javascript:alert(1)",
+			IconUrl:              "data:image/svg+xml,<svg></svg>",
+			LogoPng:              []byte("<svg></svg>"),
 			Capabilities:         []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
 			RequiredCapabilities: []integrationv1.Capability{100},
 		},
@@ -48,11 +97,12 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"fixture-sms", "vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
-		ProviderID: "fixture-sms", DisplayName: "Fixture SMS", DocumentationURL: "https://example.com/sms",
-		Maturity: siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{siteapi.ProviderCategoryMessaging, siteapi.ProviderCategorySMS}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend},
+		ProviderID: "fixture-sms", DisplayName: "Fixture SMS", DocumentationURL: "https://getsphericon.com/docs/guide/webhooks",
+		SetupInstructions: siteapi.NewOptString("Use <strong>your own API key</strong>."),
+		Maturity:          siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{siteapi.ProviderCategoryMessaging, siteapi.ProviderCategorySMS}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend},
 		Setup:      siteapi.ProviderSetupUnsupportedProvider,
 		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany, SendingChannels: []siteapi.IntegrationChannel{},
-		AccountNoun: "account", AccountNounPlural: "accounts", InboundAdapters: []siteapi.SiteProviderInboundAdapter{},
+		AccountNoun: "workspace", AccountNounPlural: "workspaces", InboundAdapters: []siteapi.SiteProviderInboundAdapter{},
 		SetupKind:     siteapi.ProviderSetupKindUnsupported,
 		SetupSteps:    []siteapi.ProviderSetupStep{},
 		SetupSections: []siteapi.SiteProviderSetupSection{},
@@ -60,6 +110,9 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	assert.Equal(t, "Remote Vonage", catalog[1].DisplayName)
 	assert.Equal(t, siteapi.ProviderSetupUpgradeRequired, catalog[1].Setup)
 	assert.Empty(t, catalog[1].LogoHash)
+	assert.Empty(t, catalog[1].DocumentationURL)
+	assert.False(t, catalog[1].IconURL.Set)
+	assert.False(t, catalog[1].SetupInstructions.Set)
 
 	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		ProviderID:    "vonage",
@@ -130,7 +183,7 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 
 	offered, instruction, refused := catalog[0], catalog[1], catalog[2]
 	assert.Equal(t, "Fixture Data", offered.DisplayName)
-	assert.Equal(t, "https://example.com/data", offered.DocumentationURL)
+	assert.Empty(t, offered.DocumentationURL, "vendor guides are reached through registered Docs pages")
 	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}}, offered.SetupSections)
 	assert.Equal(t, siteapi.ProviderSetupOAuth, offered.Setup)
 	assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupEventSource), offered.EventSourceSetup)

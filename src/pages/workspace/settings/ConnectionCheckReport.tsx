@@ -31,7 +31,7 @@ function useCheckWords(report: ConnectionCheck) {
   }
   // Capabilities an account check reports have labels.
   const capabilities: Record<ProviderCapability, string | null> = {
-    eventSource: null,
+    eventSource: t(($) => $.settings.eventSources.pageTitle),
     httpApiGuide: null,
     commerceSync: t(($) => $.settings.connectionOAuth.commerceSync),
     businessEvents: t(($) => $.settings.connectionOAuth.businessEvents),
@@ -39,7 +39,7 @@ function useCheckWords(report: ConnectionCheck) {
     telegramBot: t(($) => $.settings.integrations.providers.telegram),
     emailSend: t(($) => $.settings.providerCatalog.emailSend),
     deliveryCallbacks: t(($) => $.settings.providerCatalog.deliveryCallbacks),
-    smsCallbackSetup: null,
+    hookSetup: null,
   }
   const hooks: Record<ConnectionHookState, string> = {
     configured: t(($) => $.settings.connectionCheck.hookConfigured),

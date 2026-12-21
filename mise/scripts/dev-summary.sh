@@ -24,7 +24,7 @@ Connect from your code
 
 Running services
   Caddy (HTTPS :$CADDY_PORT), Go backend (:$BACKEND_PORT), Vite frontend (:$FRONTEND_PORT)
-  Brightpath (:$DEMO_PORT), Mailpit (SMTP :$SPHERICON_SMTP_PORT), CoreDNS (:$DNS_PORT)
+  Brightpath (:$DEMO_PORT), Mailpit (SMTP :$SPHERICON_MAILPIT_SMTP_PORT), CoreDNS (:$DNS_PORT)
   Sentry local server (:$SPOTLIGHT_PORT)
   PostgreSQL at $PGHOST:$PGPORT, database $PGDATABASE
 

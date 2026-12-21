@@ -1,7 +1,28 @@
 ---
 version: 2
 interactions:
+    # Synthetic preflight for the recorded write below: the fixture bot begins with a free URL.
     - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 4
+        host: api.telegram.org
+        body: "null"
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.telegram.org/bot123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/getWebhookInfo
+        method: POST
+      response:
+        body: '{"ok":true,"result":{"url":"","has_custom_certificate":false,"pending_update_count":0}}'
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+    - id: 1
       request:
         proto: HTTP/1.1
         proto_major: 1

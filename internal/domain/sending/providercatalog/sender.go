@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -73,12 +75,34 @@ func (m *Module) SenderUse(ctx context.Context, provider providers.ID, channel c
 	return SenderUse{}, ErrSetupUnsupported
 }
 
+// ManifestSenderSchema reads the schema and capability of a Channel from a candidate manifest.
+func ManifestSenderSchema(manifest *v1.ProviderManifest, channel channels.Channel) (*Schema, v1.Capability) {
+	name, ok := SenderCapability(channel)
+	if ok {
+		for _, capability := range manifest.GetCapabilities() {
+			if capabilityNames[capability] == name {
+				schema, err := parseUseSchema(manifest.GetUseSchemasJson()[capability.String()])
+				if err != nil {
+					return nil, capability
+				}
+				return schema, capability
+			}
+		}
+	}
+	return nil, v1.Capability_CAPABILITY_UNSPECIFIED
+}
+
 // Address is the address a sender with these values is shown by: the value of the field the
 // schema annotates `x-identity`, the first of them that holds one, blank when none does.
 func (s *Schema) Address(values map[string]string) string {
+	return strings.TrimSpace(values[s.AddressField(values)])
+}
+
+// AddressField names the identity property holding this sender's address.
+func (s *Schema) AddressField(values map[string]string) string {
 	for _, name := range s.Identity {
-		if value := strings.TrimSpace(values[name]); value != "" {
-			return value
+		if strings.TrimSpace(values[name]) != "" {
+			return name
 		}
 	}
 	return ""

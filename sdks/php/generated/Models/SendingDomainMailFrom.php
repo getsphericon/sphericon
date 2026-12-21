@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * The custom MAIL FROM domain set at SES on the Sending domain's identity
+ * The custom MAIL FROM reported by the Provider
 */
 class SendingDomainMailFrom implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -84,7 +84,7 @@ class SendingDomainMailFrom implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the onMxFailure property value. What SES does with a send while its MX record fails
+     * Gets the onMxFailure property value. What the Provider does with a send while its MX record fails
      * @return MxFailureBehavior|null
     */
     public function getOnMxFailure(): ?MxFailureBehavior {
@@ -96,7 +96,7 @@ class SendingDomainMailFrom implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the status property value. SES's status of it
+     * Gets the status property value. The Provider's status of it
      * @return MailFromStatus|null
     */
     public function getStatus(): ?MailFromStatus {
@@ -143,7 +143,7 @@ class SendingDomainMailFrom implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the onMxFailure property value. What SES does with a send while its MX record fails
+     * Sets the onMxFailure property value. What the Provider does with a send while its MX record fails
      * @param MxFailureBehavior|null $value Value to set for the onMxFailure property.
     */
     public function setOnMxFailure(?MxFailureBehavior $value): void {
@@ -151,7 +151,7 @@ class SendingDomainMailFrom implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the status property value. SES's status of it
+     * Sets the status property value. The Provider's status of it
      * @param MailFromStatus|null $value Value to set for the status property.
     */
     public function setStatus(?MailFromStatus $value): void {

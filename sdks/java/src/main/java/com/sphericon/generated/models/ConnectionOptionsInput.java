@@ -44,6 +44,14 @@ public class ConnectionOptionsInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
+     * Gets the channel property value. The Channel whose sender settings declare this option.
+     * @return a {@link IntegrationChannel}
+     */
+    @jakarta.annotation.Nullable
+    public IntegrationChannel getChannel() {
+        return this.backingStore.get("channel");
+    }
+    /**
      * Gets the dependencies property value. The upstream settings that determine the available resources.
      * @return a {@link IntegrationOptionDependencies}
      */
@@ -52,13 +60,23 @@ public class ConnectionOptionsInput implements BackedModel, Parsable {
         return this.backingStore.get("dependencies");
     }
     /**
+     * Gets the field property value. The property in the Channel&apos;s sender schema that declares the source.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getField() {
+        return this.backingStore.get("field");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(IntegrationChannel::forValue)); });
         deserializerMap.put("dependencies", (n) -> { this.setDependencies(n.getObjectValue(IntegrationOptionDependencies::createFromDiscriminatorValue)); });
+        deserializerMap.put("field", (n) -> { this.setField(n.getStringValue()); });
         deserializerMap.put("pageToken", (n) -> { this.setPageToken(n.getStringValue()); });
         deserializerMap.put("search", (n) -> { this.setSearch(n.getStringValue()); });
         return deserializerMap;
@@ -85,7 +103,9 @@ public class ConnectionOptionsInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeEnumValue("channel", this.getChannel());
         writer.writeObjectValue("dependencies", this.getDependencies());
+        writer.writeStringValue("field", this.getField());
         writer.writeStringValue("pageToken", this.getPageToken());
         writer.writeStringValue("search", this.getSearch());
     }
@@ -98,11 +118,25 @@ public class ConnectionOptionsInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
+     * Sets the channel property value. The Channel whose sender settings declare this option.
+     * @param value Value to set for the channel property.
+     */
+    public void setChannel(@jakarta.annotation.Nullable final IntegrationChannel value) {
+        this.backingStore.set("channel", value);
+    }
+    /**
      * Sets the dependencies property value. The upstream settings that determine the available resources.
      * @param value Value to set for the dependencies property.
      */
     public void setDependencies(@jakarta.annotation.Nullable final IntegrationOptionDependencies value) {
         this.backingStore.set("dependencies", value);
+    }
+    /**
+     * Sets the field property value. The property in the Channel&apos;s sender schema that declares the source.
+     * @param value Value to set for the field property.
+     */
+    public void setField(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("field", value);
     }
     /**
      * Sets the pageToken property value. The pageToken property

@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
@@ -102,7 +103,7 @@ func (m *Module) SaveCustomerImportSettings(ctx context.Context, s *ent.Scoped, 
 		return err
 	}
 	if settings.Mode != customerimportmode.Disabled {
-		if _, err := m.storeSetup(ctx, row, v1.Capability_CAPABILITY_COMMERCE_SYNC); err != nil {
+		if err := m.requireStoreCapability(ctx, s, id, v1.Capability_CAPABILITY_COMMERCE_SYNC, fieldname.Mode); err != nil {
 			return err
 		}
 	}

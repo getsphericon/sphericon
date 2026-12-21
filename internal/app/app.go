@@ -145,6 +145,9 @@ func buildApp(injector *do.RootScope, cfg *config.Config, o options) (*App, erro
 	if _, err := do.Invoke[providerexec.Executor](injector); err != nil {
 		return nil, err
 	}
+	if _, err := do.Invoke[SystemSender](injector); err != nil {
+		return nil, err
+	}
 	handler, err := do.Invoke[Handler](injector)
 	if err != nil {
 		return nil, err

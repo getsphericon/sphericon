@@ -1,9 +1,14 @@
-import { genericSenderChannels } from '../../../components/sending-setup/providerSetup.ts'
+import {
+  genericSenderChannels,
+  senderCapability,
+} from '../../../components/sending-setup/providerSetup.ts'
 import type {
+  ConnectionCheck,
   IntegrationChannel,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
 } from '../../../generated/site-orval/models.ts'
+import { capabilityUnavailable } from './useAccountAccess.ts'
 
 // The senders that send through the account.
 export function accountSenders(senders: SiteIntegrationResource[], connectionId: string) {
@@ -17,9 +22,12 @@ export function accountSenders(senders: SiteIntegrationResource[], connectionId:
 export function addableChannels(
   provider: SiteProviderCatalogEntry,
   senders: SiteIntegrationResource[],
+  report?: ConnectionCheck,
 ): IntegrationChannel[] {
   if (provider.sendersPerAccount === 'one' && senders.length > 0) {
     return []
   }
-  return genericSenderChannels(provider)
+  return genericSenderChannels(provider).filter(
+    (channel) => !capabilityUnavailable(report, senderCapability(channel)),
+  )
 }

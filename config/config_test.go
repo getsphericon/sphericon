@@ -199,12 +199,12 @@ func TestSecretValuesRedactOnlyTheSecretVariables(t *testing.T) {
 		"SPHERICON_DATABASE_URL",
 		"SPHERICON_JWT_SECRET",
 		"SPHERICON_ENCRYPTION_KEY",
-		"SPHERICON_SMTP_PASS",
-		"SPHERICON_SES_ACCESS_KEY_ID",
+		"SPHERICON_SYSTEM_EMAIL_CREDENTIALS",
+		"SPHERICON_SYSTEM_EMAIL_SETTINGS",
 		"SPHERICON_BOOTSTRAP_TOKEN",
 		"SPHERICON_SIGNIN_GITHUB_CLIENT_SECRET",
 	}
-	public := []string{"SPHERICON_APP_URL", "SPHERICON_SMTP_USER", "SPHERICON_SIGNIN_GITHUB_CLIENT_ID"}
+	public := []string{"SPHERICON_APP_URL", "SPHERICON_SYSTEM_EMAIL_PROVIDER", "SPHERICON_SIGNIN_GITHUB_CLIENT_ID"}
 	for _, name := range append(secrets, public...) {
 		require.Contains(t, config.Variables(), name)
 		t.Setenv(name, "value-of-"+name)

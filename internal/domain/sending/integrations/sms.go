@@ -8,7 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -41,43 +41,38 @@ func (m *Module) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row
 	if len(credentials) == 0 {
 		return CallbackVerification{}, nil
 	}
-	cfg, err := m.smsConnectionConfig(row)
+	cfg, err := m.storedGeneric(row)
 	if err != nil {
 		return CallbackVerification{}, err
 	}
 	return CallbackVerification{Provider: account.Provider, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.Account.CallbackHeaders}, nil
 }
 
-func (m *Module) smsConnectionConfig(row *ent.Integration) (smsroute.Config, error) {
-	return secrets.OpenJSON[smsroute.Config](m.cipher, row.ConfigEncrypted)
-}
-
 // prepareSMSSender claims the exclusive resource an SMS sender names and sets its callbacks at the
 // hook of key, when the adapter declares Callback setup (ADR 0308); plaintext is the sender as
 // marshalGeneric made it, and the result what to store.
 func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, error) {
-	var stored genericStored
+	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return nil, err
 	}
-	from := stored.Values[providers.SenderSetting]
-	options := account.Setup.SMS.Properties[providers.SenderSetting].Options
+	options := account.Setup.SMS.Properties[account.Setup.SMS.AddressField(stored.Values)].Options
 	if options == nil || !options.Exclusive {
 		// A sender that is not an exclusive resource is never registered: its hook URL is pasted.
-		stored.CallbackSetup = smsroute.CallbacksManual
+		stored.CallbackSetup = messaging.CallbacksManual
 		return json.Marshal(stored)
 	}
-	if err := m.claimSMS(ctx, s, id, account.Provider, from); err != nil {
+	if err := m.claimSMS(ctx, s, id, account.Provider, stored.Address); err != nil {
 		return nil, err
 	}
 	stored.Claimed = true
-	if account.Setup.CallbackSetup {
+	if account.Setup.HookSetup {
 		var err error
-		if stored.CallbackSetup, err = m.configureSMSCallback(ctx, account, stored.Values, key); err != nil {
-			return nil, smsCallbackRefusal(err, account, from)
+		if stored.CallbackSetup, err = m.configureSMSCallback(ctx, account, stored.Values, key, ""); err != nil {
+			return nil, smsCallbackRefusal(err, account, stored.Values)
 		}
 	} else {
-		stored.CallbackSetup = smsroute.CallbacksManual
+		stored.CallbackSetup = messaging.CallbacksManual
 	}
 	return json.Marshal(stored)
 }
@@ -99,11 +94,11 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 		return err
 	}
 	for _, row := range rows {
-		other, err := secrets.OpenJSON[genericStored](m.cipher, row.ConfigEncrypted)
+		other, err := secrets.OpenJSON[messaging.GenericSenderConfig](m.cipher, row.ConfigEncrypted)
 		if err != nil {
 			return err
 		}
-		if other.Claimed && other.ProviderID == provider && other.Values[providers.SenderSetting] == from {
+		if other.Claimed && other.ProviderID == provider && other.Address == from {
 			return validation.Conflict("sender resource is already connected", i18n.ErrorsProviderSettingsInvalid)
 		}
 	}

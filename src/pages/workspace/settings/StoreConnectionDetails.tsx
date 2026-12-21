@@ -25,6 +25,7 @@ import { CustomerImport } from './CustomerImport.tsx'
 import { OrderImport } from './OrderImport.tsx'
 import { StoreOrderEvents } from './StoreOrderEvents.tsx'
 import { StoreOrderStatus } from './StoreOrderStatus.tsx'
+import { capabilityUnavailable, useConnectionCheck } from './useAccountAccess.ts'
 
 interface StoreConnectionDetailsProps {
   workspace: SiteWorkspaceResource
@@ -40,7 +41,7 @@ export function StoreConnectionDetails(props: StoreConnectionDetailsProps) {
       fallback={<BlockSkeleton />}
       errorTitle={t(($) => $.settings.connections.loadError)}
     >
-      <StoreDetails {...props} />
+      <StoreDetails key={props.connectionId} {...props} />
     </QueryBoundary>
   )
 }
@@ -53,6 +54,8 @@ function StoreDetails({
 }: StoreConnectionDetailsProps) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
+  const check = useConnectionCheck(workspaceId, connectionId)
+  const report = check.isError ? undefined : check.data
   const { data: store } = useSuspenseQuery(
     getSiteConnectionsGetSuspenseQueryOptions(workspaceId, connectionId),
   )
@@ -87,11 +90,19 @@ function StoreDetails({
               workspaceId={workspaceId}
               store={store}
               canImportCustomers={can(workspace, 'contacts:import')}
-              available={oauth}
+              available={oauth && !capabilityUnavailable(report, ProviderCapability.commerceSync)}
             />
           )}
           {provider.capabilities.includes(ProviderCapability.businessEvents) && (
-            <StoreEvents workspaceId={workspaceId} store={store} available={oauth} />
+            <StoreEvents
+              workspaceId={workspaceId}
+              store={store}
+              available={oauth}
+              activationUnavailable={capabilityUnavailable(
+                report,
+                ProviderCapability.businessEvents,
+              )}
+            />
           )}
         </>
       )}
@@ -200,10 +211,12 @@ function StoreEvents({
   workspaceId,
   store,
   available,
+  activationUnavailable,
 }: {
   workspaceId: string
   store: ConnectionDetails
   available: boolean
+  activationUnavailable: boolean
 }) {
   const actionFeedback = useMutationFeedback()
 
@@ -228,6 +241,7 @@ function StoreEvents({
   })
   const pending = start.isPending || stop.isPending
   const canStart =
+    !activationUnavailable &&
     !store.paused &&
     store.oauthMetadata?.hasAuthorization === true &&
     store.orderSubscriptionState !== 'active'

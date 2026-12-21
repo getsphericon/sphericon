@@ -67,7 +67,7 @@ test.each<Row>([
     names: ['bounce.acme.com (Production)'],
     title: 'The custom MAIL FROM for bounce.acme.com (Production) failed its check',
     detail:
-      'SES can reject sends while its MX record fails. Fix the MX record of that MAIL FROM domain.',
+      'The provider can reject sends while the custom MAIL FROM MX record fails. Check the MX and SPF records for that domain.',
   },
   {
     kind: 'sendingDomainEnvelopeBroken',
@@ -75,7 +75,7 @@ test.each<Row>([
     names: ['bounce.acme.com (Backup)'],
     title: 'The custom MAIL FROM for bounce.acme.com (Backup) failed its check',
     detail:
-      'SES can fall back to its own MAIL FROM domain, and SPF then does not align with yours. Fix the MX record of that MAIL FROM domain.',
+      'The provider can fall back to its own MAIL FROM domain. SPF then fails to align with yours. Check the MX and SPF records for that MAIL FROM domain.',
   },
   {
     kind: 'sendingDomainVerificationLost',

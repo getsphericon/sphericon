@@ -10,10 +10,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// The default catalog builds a generic sender of each Channel (ADR 0319) and names no Provider it
+// The app catalog builds a generic sender of each Channel (ADR 0319) and names no Provider it
 // does not hold a descriptor for.
-func TestDefaultRegistersTheGenericSenders(t *testing.T) {
-	cat := registry.Default()
+func TestRegistryRegistersTheGenericSenders(t *testing.T) {
+	cat := registry.New(nil, nil)
 	for _, channel := range channels.All() {
 		_, ok := cat.GenericDescriptor(channel)
 		assert.True(t, ok, "generic sender of %s", channel)

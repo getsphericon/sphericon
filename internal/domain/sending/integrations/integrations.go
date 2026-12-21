@@ -228,6 +228,12 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 	if err != nil {
 		return View{}, err
 	}
+	if enabled && account != nil {
+		capability, _ := providercatalog.SenderCapability(channel)
+		if err := account.RequireCapability(capability, validation.Nested(fieldname.Config, fieldname.ConnectionID)); err != nil {
+			return View{}, err
+		}
+	}
 	key := credentials.GenerateIngestKey()
 	var undo func()
 
@@ -235,6 +241,11 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 	insert := func(ts *ent.Scoped, q events.Enqueuer, resolveDefault func() (bool, error)) error {
 		if err := m.refuseSecondSender(ctx, ts, use, senderConnection(&in.Config), 0); err != nil {
 			return err
+		}
+		if enabled && account == nil {
+			if err := m.requireSenderCapability(ctx, ts, channel, senderConnection(&in.Config), validation.Nested(fieldname.Config, fieldname.ConnectionID)); err != nil {
+				return err
+			}
 		}
 		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled}
 		connected, release, err := m.connectNewSender(ctx, ts, kind.hook, in.Config, c)
@@ -358,6 +369,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
+		if err := m.checkSenderActivation(ctx, wl.Scope(), row, in); err != nil {
+			return err
+		}
 		edit, err = m.prepareConfigEdit(ctx, wl.Scope(), kind, row, in)
 		if err != nil {
 			return err
@@ -414,6 +428,36 @@ func (m *Module) editableRevision(ctx context.Context, s *ent.Scoped, id int64, 
 		return nil, ErrRevisionChanged
 	}
 	return row, nil
+}
+
+func (m *Module) checkSenderActivation(ctx context.Context, s *ent.Scoped, row *ent.Integration, in UpdateInput) error {
+	enabled := in.Enabled.Or(row.Enabled)
+	if !enabled {
+		return nil
+	}
+	id := senderConnection(in.Config.Ptr())
+	if id != nil && (row.ConnectionID == nil || *row.ConnectionID != *id) {
+		return m.requireSenderCapability(ctx, s, row.Channel, id, validation.Nested(fieldname.Config, fieldname.ConnectionID))
+	}
+	if !row.Enabled {
+		return m.requireSenderCapability(ctx, s, row.Channel, row.ConnectionID, fieldname.Enabled)
+	}
+	return nil
+}
+
+func (m *Module) requireSenderCapability(ctx context.Context, s *ent.Scoped, channel channels.Channel, id *int64, field string) error {
+	if id == nil {
+		return nil
+	}
+	capability, ok := providercatalog.SenderCapability(channel)
+	if !ok {
+		return refuse(field, i18n.ErrorsProviderSetupUnsupported, nil)
+	}
+	account, err := m.connections.Authorize(ctx, s, *id, false)
+	if err != nil {
+		return err
+	}
+	return m.connections.CheckAuthorization(ctx, account).RequireCapability(capability, field)
 }
 
 func (m *Module) prepareConfigEdit(ctx context.Context, s *ent.Scoped, kind providerKind, row *ent.Integration, in UpdateInput) (configEdit, error) {

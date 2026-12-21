@@ -86,6 +86,8 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 		assert.NoError(t, json.NewDecoder(req.Body).Decode(&operation))
 		assert.Equal(t, "fixture-access", req.Header.Get("X-Shopify-Access-Token"))
 		switch {
+		case strings.Contains(operation.Query, "currentAppInstallation"):
+			return storeAccessScopeResponse(response)
 		case strings.Contains(operation.Query, "query Orders"):
 			assert.Contains(t, operation.Variables["filter"], "updated_at:>=")
 			_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[{"id":"gid://shopify/Order/42","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"19.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}},{"id":"gid://shopify/Order/44","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"8.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}}],"pageInfo":{"hasNextPage":false}}}}`,

@@ -40,6 +40,12 @@ const (
 	FieldRecordHost = "record_host"
 	// FieldMxExchanger holds the string denoting the mx_exchanger field in the database.
 	FieldMxExchanger = "mx_exchanger"
+	// FieldMxPreference holds the string denoting the mx_preference field in the database.
+	FieldMxPreference = "mx_preference"
+	// FieldSpfInclude holds the string denoting the spf_include field in the database.
+	FieldSpfInclude = "spf_include"
+	// FieldRecommendedTxt holds the string denoting the recommended_txt field in the database.
+	FieldRecommendedTxt = "recommended_txt"
 	// FieldMailFromMxStatus holds the string denoting the mail_from_mx_status field in the database.
 	FieldMailFromMxStatus = "mail_from_mx_status"
 	// FieldMailFromSpfStatus holds the string denoting the mail_from_spf_status field in the database.
@@ -91,6 +97,9 @@ var Columns = []string{
 	FieldMailFromOnMxFailure,
 	FieldRecordHost,
 	FieldMxExchanger,
+	FieldMxPreference,
+	FieldSpfInclude,
+	FieldRecommendedTxt,
 	FieldMailFromMxStatus,
 	FieldMailFromSpfStatus,
 	FieldCheckedAt,
@@ -230,6 +239,21 @@ func ByRecordHost(opts ...sql.OrderTermOption) OrderOption {
 // ByMxExchanger orders the results by the mx_exchanger field.
 func ByMxExchanger(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMxExchanger, opts...).ToFunc()
+}
+
+// ByMxPreference orders the results by the mx_preference field.
+func ByMxPreference(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMxPreference, opts...).ToFunc()
+}
+
+// BySpfInclude orders the results by the spf_include field.
+func BySpfInclude(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSpfInclude, opts...).ToFunc()
+}
+
+// ByRecommendedTxt orders the results by the recommended_txt field.
+func ByRecommendedTxt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRecommendedTxt, opts...).ToFunc()
 }
 
 // ByMailFromMxStatus orders the results by the mail_from_mx_status field.

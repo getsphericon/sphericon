@@ -1686,6 +1686,15 @@ func (UnimplementedHandler) SiteInstanceGetRelease(ctx context.Context) (r *Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteIntegrationsConfigureHook implements SiteIntegrations_configureHook operation.
+//
+// Register a free callback endpoint or release the endpoint this integration owns.
+//
+// PUT /workspaces/{workspaceId}/integrations/{integrationId}/hook
+func (UnimplementedHandler) SiteIntegrationsConfigureHook(ctx context.Context, req *HookActionInput, params SiteIntegrationsConfigureHookParams) (r *HookStatus, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteIntegrationsCreate implements SiteIntegrations_create operation.
 //
 // Create an integration. Owners and admins only.
@@ -1713,6 +1722,15 @@ func (UnimplementedHandler) SiteIntegrationsDelete(ctx context.Context, params S
 //
 // GET /workspaces/{workspaceId}/integrations/{integrationId}
 func (UnimplementedHandler) SiteIntegrationsGet(ctx context.Context, params SiteIntegrationsGetParams) (r *SiteIntegrationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteIntegrationsInspectHook implements SiteIntegrations_inspectHook operation.
+//
+// Check whether the integration owns its callback endpoint without changing it.
+//
+// GET /workspaces/{workspaceId}/integrations/{integrationId}/hook
+func (UnimplementedHandler) SiteIntegrationsInspectHook(ctx context.Context, params SiteIntegrationsInspectHookParams) (r *HookStatus, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -117,16 +117,16 @@ func Boot() (_ *Env, _ func(), err error) {
 		return nil, nil, err
 	}
 	for k, v := range map[string]string{
-		"SPHERICON_PROVIDER_EXECUTION":     providerExecution,
-		"SPHERICON_PROVIDER_CATALOG_CACHE": providerCache,
-		"SPHERICON_SMTP_HOST":              mp.SMTPHost,
-		"SPHERICON_SMTP_PORT":              strconv.Itoa(mp.SMTPPort),
-		"SPHERICON_SYSTEM_EMAIL_FROM":      SystemSenderFrom,
-		"SPHERICON_MODE":                   "saas",
-		"SPHERICON_LICENSE_KEY":            licenseKey,
-		"SPHERICON_STAFF_JWT_SECRET":       "e2e-staff-secret-distinct-from-the-site-one",
-		"SPHERICON_INTERNAL_ADDR":          fmt.Sprintf("127.0.0.1:%d", internalPort),
-		"SPHERICON_TRACKING_CNAME_TARGET":  "edge.sphericon.e2e.test",
+		"SPHERICON_PROVIDER_EXECUTION":       providerExecution,
+		"SPHERICON_PROVIDER_CATALOG_CACHE":   providerCache,
+		"SPHERICON_SYSTEM_EMAIL_PROVIDER":    "smtp",
+		"SPHERICON_SYSTEM_EMAIL_CREDENTIALS": fmt.Sprintf(`{"host":%q,"port":%q}`, mp.SMTPHost, strconv.Itoa(mp.SMTPPort)),
+		"SPHERICON_SYSTEM_EMAIL_FROM":        SystemSenderFrom,
+		"SPHERICON_MODE":                     "saas",
+		"SPHERICON_LICENSE_KEY":              licenseKey,
+		"SPHERICON_STAFF_JWT_SECRET":         "e2e-staff-secret-distinct-from-the-site-one",
+		"SPHERICON_INTERNAL_ADDR":            fmt.Sprintf("127.0.0.1:%d", internalPort),
+		"SPHERICON_TRACKING_CNAME_TARGET":    "edge.sphericon.e2e.test",
 		// The suite polls freely: every per-policy rate limit is off (0), so a test client never
 		// trips a budget (ADR 0025).
 		"SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE":                     "0",
@@ -144,7 +144,7 @@ func Boot() (_ *Env, _ func(), err error) {
 		"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR":          "0",
 		"SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR":                   "0",
 		// Mailpit, the Workspaces' SMTP relay in the suite, is a loopback host.
-		"SPHERICON_SMTP_ALLOW_PRIVATE_HOSTS": "true",
+		"SPHERICON_PROVIDER_OPTIONS": `{"smtp":{"allowPrivateHosts":true}}`,
 		// The suite scrapes no metrics: no listener collides with a running dev stack's.
 		"SPHERICON_METRICS_ADDR": "",
 	} {

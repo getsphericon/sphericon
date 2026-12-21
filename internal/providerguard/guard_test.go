@@ -1,0 +1,68 @@
+package providerguard_test
+
+import (
+	"os"
+	"testing"
+	"testing/fstest"
+
+	"github.com/getsphericon/integrations/catalog"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/providerguard"
+)
+
+func TestApplicationUsesProviderManifests(t *testing.T) {
+	registry, err := catalog.New(catalog.Options{})
+	require.NoError(t, err)
+	manifests, err := registry.ListProviders(t.Context())
+	require.NoError(t, err)
+	require.NotEmpty(t, manifests)
+	found, err := providerguard.Scan(os.DirFS("../.."), manifests)
+	require.NoError(t, err)
+	require.Empty(t, found, "rule 6: source must take external Provider behavior from its manifest (ADR 0335)")
+}
+
+func TestProviderGuardReportsHardcodedAdapterBehavior(t *testing.T) {
+	manifests := []*v1.ProviderManifest{
+		{ProviderId: "example-sync", DisplayName: "Example Sync", Capabilities: []v1.Capability{v1.Capability_CAPABILITY_EVENT_SOURCE}},
+		{ProviderId: "telegram", DisplayName: "Telegram"},
+		{ProviderId: "meta", DisplayName: "WhatsApp (Meta Cloud API)"},
+	}
+	for _, tc := range []struct{ path, body string }{
+		{"internal/app/startup.go", `package app; import _ "github.com/getsphericon/integrations/providers/telegram"`},
+		{"internal/doctor/diagnose.go", `package doctor; import _ "github.com/getsphericon/integrations/providers/example-sync"`},
+		{"internal/sources/route.go", `package sources; func route(id string) bool { return id == "example-sync" }`},
+		{"internal/sources/route.go", `package sources; func route(provider string) { switch provider { case "telegram": return } }`},
+		{"config/config.go", "package config; type Config struct { Endpoint string `env:\"SPHERICON_EXAMPLE_SYNC_ENDPOINT\"` }"},
+		{"internal/sources/route.go", `package sources; const endpoint = "https://api.telegram.org"`},
+		{"src/pages/setup.tsx", `const hint = 'Open Example Sync and select Integrations'`},
+		{"src/pages/setup.tsx", `if (entry.providerId === 'telegram') configureBot()`},
+		{"src/pages/setup.tsx", "switch (entry.providerId) {\n  case 'telegram': configureBot(); break\n}"},
+		{"typespec/site/provider.tsp", "enum ProviderId {\n  telegram,\n}"},
+		{"typespec/site/provider.tsp", `@doc("Open Example Sync and select Integrations")`},
+		{"locales/en/translation.json", `{"setup":"Open Example Sync and select Integrations"}`},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			found, err := providerguard.Scan(fstest.MapFS{tc.path: {Data: []byte(tc.body)}}, manifests)
+			require.NoError(t, err)
+			require.NotEmpty(t, found)
+		})
+	}
+}
+
+func TestProviderGuardAllowsProviderIndependentBehavior(t *testing.T) {
+	found, err := providerguard.Scan(fstest.MapFS{
+		"internal/route.go": {Data: []byte(`package route; func find(id string, manifests map[string]int) int { meta := manifests[id]; return meta }
+func use(channel string) bool { return channel == "telegram" }`)},
+		"src/channel.ts":                          {Data: []byte("switch (channel) {\n case 'telegram': sendMessage(); break\n}")},
+		"locales/en/translation.json":             {Data: []byte(`{"channel":"Telegram messages"}`)},
+		"internal/infra/messaging/inbox/inbox.go": {Data: []byte("package inbox; const id = \"test-inbox\"")},
+		"internal/route_test.go":                  {Data: []byte("package route; const id = \"example-sync\"")},
+		"internal/fixtures/manifest.json":         {Data: []byte(`{"provider":"example-sync"}`)},
+		"docs/provider.md":                        {Data: []byte("Configure example-sync")},
+		"typespec/site/channels.tsp":              {Data: []byte("enum Channel {\n telegram,\n}")},
+	}, []*v1.ProviderManifest{{ProviderId: "telegram"}, {ProviderId: "meta"}, {ProviderId: "example-sync"}})
+	require.NoError(t, err)
+	require.Empty(t, found)
+}

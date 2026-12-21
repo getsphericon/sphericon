@@ -206,5 +206,5 @@ func TestMCPSetUpSendingDomainPromptReadsTheEnvelopesAndSuggestsNoSPFRecord(t *t
 	assert.NotContains(t, records[1], "SPF", "the domain carries no SPF record")
 	assert.NotContains(t, body, "v=spf1", "no SPF value is suggested")
 	assert.NotRegexp(t, `SPF (and|or) DMARC`, body, "SPF is not a record of the domain beside DMARC")
-	assert.Regexp(t, `custom MAIL FROM[^.]*the human sets`, body, "the human sets the custom MAIL FROM at SES")
+	assert.Regexp(t, `custom MAIL FROM[^.]*the human sets`, body, "the human sets the custom MAIL FROM at the Provider")
 }

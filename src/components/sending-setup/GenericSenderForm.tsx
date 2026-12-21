@@ -93,7 +93,7 @@ export function GenericSenderForm({
               <field.SchemaField
                 schema={schema}
                 parts={setup.parts}
-                connection={{ workspaceId, connectionId: connection.id }}
+                connection={{ workspaceId, channel, connectionId: connection.id }}
               />
             )}
           </form.AppField>

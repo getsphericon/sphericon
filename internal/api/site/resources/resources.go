@@ -70,7 +70,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -1665,8 +1664,13 @@ type Converter interface {
 	// goverter:map ConnectionID ConnectionID | optEntityID
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) siteapi.SiteGenericConfig
+	HookStatusToResource(source integrations.HookStatus) siteapi.HookStatus
 	// goverter:enum:transform value
-	CallbackSetupToResource(source smsroute.CallbackSetup) siteapi.CallbackSetup
+	HookOwnershipToResource(source integrations.HookOwnership) siteapi.HookOwnership
+	// goverter:enum:transform value
+	HookActionToChange(source siteapi.HookActionInputAction) integrations.HookChange
+	// goverter:enum:transform value
+	CallbackSetupToResource(source messaging.CallbackSetup) siteapi.CallbackSetup
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) siteapi.IntegrationChannel
 	// goverter:enum:transform value
@@ -3835,7 +3839,7 @@ func nilUseChannel(c Converter, v *channels.Channel) siteapi.NilBroadcastChannel
 }
 
 // optCallbackSetup is the Callback setup of an SMS sender, absent on a sender of another Channel.
-func optCallbackSetup(c Converter, v smsroute.CallbackSetup) siteapi.OptCallbackSetup {
+func optCallbackSetup(c Converter, v messaging.CallbackSetup) siteapi.OptCallbackSetup {
 	if v == "" {
 		return siteapi.OptCallbackSetup{}
 	}

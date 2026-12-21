@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
 
 // optionalEnd are the elements whose end tag HTML lets an author leave out.
@@ -18,9 +19,9 @@ var optionalEnd = map[string]bool{
 }
 
 // voidElements never have an end tag.
-var voidElements = map[string]bool{
-	"area": true, "base": true, "br": true, "col": true, "embed": true, "hr": true, "img": true,
-	"input": true, "link": true, "meta": true, "source": true, "track": true, "wbr": true,
+var voidElements = map[atom.Atom]bool{
+	atom.Area: true, atom.Base: true, atom.Br: true, atom.Col: true, atom.Embed: true, atom.Hr: true, atom.Img: true,
+	atom.Input: true, atom.Link: true, atom.Meta: true, atom.Source: true, atom.Track: true, atom.Wbr: true,
 }
 
 // checkHTML is the parse check of ADR 0040. HTML5 parsing never fails by itself (the
@@ -46,7 +47,7 @@ func checkHTML(src string) error {
 			return nil
 		case html.StartTagToken:
 			name, _ := z.TagName()
-			if !voidElements[string(name)] {
+			if !voidElements[atom.Lookup(name)] {
 				open = append(open, string(name))
 			}
 		case html.EndTagToken:

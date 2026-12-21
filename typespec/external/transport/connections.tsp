@@ -188,8 +188,14 @@ model OrderSubscription {
 }
 
 /** Search the available sender resources on this account. */
-@example(#{ search: "Support" })
+@example(#{ channel: IntegrationChannel.sms, field: "from", search: "Support" })
 model ConnectionOptionsInput {
+  /** The Channel whose sender settings declare this option. */
+  channel: IntegrationChannel;
+
+  /** The property in the Channel's sender schema that declares the source. */
+  field: string;
+
   dependencies?: IntegrationOptionDependencies;
   @maxLength(256) search?: string;
   @maxLength(2048) pageToken?: string;
@@ -294,7 +300,7 @@ enum ProviderCapability {
   businessEvents,
   smsSend,
   deliveryCallbacks,
-  smsCallbackSetup,
+  hookSetup,
   telegramBot,
   emailSend,
   httpApiGuide,

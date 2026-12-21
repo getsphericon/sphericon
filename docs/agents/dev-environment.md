@@ -231,7 +231,7 @@ stack fails to start with an error naming the daemon and the other project. Pin 
 in its `.mise.local.toml` (`[daemons.backend]` ... `port = 3601`, the same for `frontend`,
 `mailpit` and `caddy`; SMTP, metrics and Caddy's admin/HTTP ports follow from them). mise
 resolves the ports at config load, so
-`[env]` templates them (`PORT`, `SPHERICON_SMTP_PORT`, `SPHERICON_METRICS_ADDR`, `SPHERICON_APP_URL`, `SPHERICON_APP_HOST`, `SPHERICON_API_HOST`), and
+`[env]` templates them (`PORT`, `SPHERICON_MAILPIT_SMTP_PORT`, `SPHERICON_METRICS_ADDR`, `SPHERICON_APP_URL`, `SPHERICON_APP_HOST`, `SPHERICON_API_HOST`), and
 the Caddyfile (`{$BACKEND_PORT}`, `{$SPHERICON_APP_HOST}`, ...), `vite.config.ts` and the `ready_cmd`s read the
 exported `<NAME>_PORT` (`ready_port` cannot be templated). Ports with no daemon of their own (SMTP,
 metrics) are the base plus that same offset; Caddy's admin API (`CADDY_ADMIN`, 2019 + offset, what

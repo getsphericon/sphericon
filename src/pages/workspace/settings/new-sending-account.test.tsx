@@ -12,11 +12,13 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
   getSiteConnectionsCreateUrl,
+  getSiteConnectionsLogoUrl,
   getSiteConnectionsPreviewSenderOptionsUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
+import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   siteProvider,
@@ -29,6 +31,7 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
+import { docsLink } from '../../../utils/docs.ts'
 import { NewSendingAccountPage } from './new-sending-account.tsx'
 
 const object = (required: string[], properties: Record<string, unknown>) =>
@@ -98,7 +101,10 @@ test('walks the two steps of an account of any Provider, goes back to the access
     ),
   )
   const { screen, router } = await render('fixture-sender')
-  await expect.element(screen.getByRole('heading', { level: 1, name: 'Add account' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Add workspace' }))
+    .toBeVisible()
+  await expect.element(screen.getByText('A made-up Provider.')).toBeVisible()
   await expectAccessible()
 
   // Next checks the first step in the browser, and the second step is not shown yet.
@@ -164,60 +170,209 @@ test('shows a refusal of the sender at its field in the second step', async () =
   await expect.element(screen.getByLabelText(/^From address/)).toBeVisible()
 })
 
-test('looks the sender choices up with the access of the first step and saves nothing', async () => {
+test('recovers from an unavailable directory and selects from the current sender choices', async () => {
   const lookups: unknown[] = []
-  worker.use(
-    getSiteConnectionsCatalogMockHandler([
-      {
-        ...madeUp,
-        useSchemas: {
-          emailSend: object(['from'], {
-            from: {
-              type: 'string',
-              title: 'Sender',
-              'x-options': { source: 'senders', dependsOn: [], exclusive: false },
-            },
-          }),
-        },
+  const saved: unknown[] = []
+  const oldResponse = Promise.withResolvers<null>()
+  const catalogEntry = {
+    ...madeUp,
+    accountSchema: `{
+      "type": "object", "additionalProperties": false, "required": ["passphrase"],
+      "properties": {
+        "passphrase": { "type": "string", "title": "Directory key", "writeOnly": true },
+        "comment": { "type": "string", "title": "Directory label" }
       },
-    ]),
+      "if": { "properties": { "passphrase": { "const": "directory-key" } } },
+      "then": { "required": ["comment"] }
+    }`,
+    useSchemas: {
+      emailSend: `{
+        "type": "object", "additionalProperties": false, "required": ["territory", "mailbox"],
+        "x-identity": ["mailbox"],
+        "properties": {
+          "territory": { "type": "string", "title": "Territory", "enum": ["North", "South"] },
+          "mailbox": { "type": "string", "title": "Directory mailbox",
+            "x-options": { "source": "directory", "dependsOn": ["territory"] }
+          },
+          "desk": { "type": "string", "title": "Desk label" }
+        },
+        "if": { "required": ["territory"], "properties": { "territory": { "const": "North" } } },
+        "then": { "required": ["desk"] }
+      }`,
+    },
+  }
+  const pages = new Map<string, () => Response | Promise<Response>>([
+    [
+      JSON.stringify(['North', '', '']),
+      () =>
+        HttpResponse.json({
+          options: [{ value: 'news@example.com', label: 'News' }],
+          nextPageToken: 'next',
+        }),
+    ],
+    [
+      JSON.stringify(['North', '', 'next']),
+      () =>
+        HttpResponse.json({
+          options: [{ value: 'updates@example.com', label: 'Updates' }],
+          nextPageToken: '',
+        }),
+    ],
+    [
+      JSON.stringify(['North', 'late', '']),
+      async () => {
+        await oldResponse.promise
+        return HttpResponse.json({
+          options: [{ value: 'old@example.com', label: 'Old North choice' }],
+          nextPageToken: 'old-page',
+        })
+      },
+    ],
+    [
+      JSON.stringify(['South', '', '']),
+      () =>
+        HttpResponse.json({
+          options: [{ value: 'south@example.com', label: 'South Mail' }],
+          nextPageToken: '',
+        }),
+    ],
+    [
+      JSON.stringify(['South', 'missing', '']),
+      () => HttpResponse.json({ options: [], nextPageToken: '' }),
+    ],
+    [
+      JSON.stringify(['South', 'offline', '']),
+      () => HttpResponse.json({ title: 'Service unavailable', status: 503 }, { status: 503 }),
+    ],
+  ])
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([catalogEntry]),
     http.post<{ workspaceId: string }, PreviewSenderOptionsInput>(
       getSiteConnectionsPreviewSenderOptionsUrl(':workspaceId'),
       async ({ request }) => {
-        lookups.push(await request.json())
-        return HttpResponse.json({
-          options: [{ value: 'hello@example.com', label: 'Hello' }],
-          nextPageToken: '',
-        })
+        const body = await request.json()
+        lookups.push(body)
+        const { dependencies, pageToken, search } = body.lookup
+        return answerOf(pages, JSON.stringify([dependencies?.['territory'], search, pageToken]))()
+      },
+    ),
+    http.post<{ workspaceId: string }, SiteCreateConnectionInput>(
+      getSiteConnectionsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        saved.push(await request.json())
+        return HttpResponse.json(created, { status: 201 })
       },
     ),
   )
-  const { screen } = await render('fixture-sender')
-  await screen.getByLabelText(/^API key/).fill('the-key')
+  const { screen } = await render(madeUp.providerId)
+  await screen.getByLabelText(/^Directory key/).fill('directory-key')
   await screen.getByRole('button', { name: 'Next' }).click()
+  await expect.element(screen.getByText(/Directory label is required/)).toBeVisible()
+  await screen.getByLabelText(/^Directory label/).fill('Newsroom')
+  await screen.getByRole('button', { name: 'Next' }).click()
+  const territory = screen.getByRole('combobox', { name: /^Territory/ })
+  const mailbox = screen.getByRole('combobox', { name: /^Directory mailbox/ })
+  const search = screen.getByRole('textbox', { name: 'Search senders' })
+  const more = screen.getByRole('button', { name: 'Load more senders' })
+  await territory.click()
+  await screen.getByRole('option', { name: 'North' }).click()
   await expect
     .poll(() => lookups)
     .toContainEqual({
-      providerId: 'fixture-sender',
-      authorization: { apiKey: 'the-key' },
-      lookup: { dependencies: {}, search: '', pageToken: '' },
+      providerId: madeUp.providerId,
+      authorization: { passphrase: 'directory-key', comment: 'Newsroom' },
+      lookup: {
+        channel: 'email',
+        field: 'mailbox',
+        dependencies: { territory: 'North' },
+        search: '',
+        pageToken: '',
+      },
     })
-  await expect.element(screen.getByRole('combobox', { name: /^Sender/ })).toBeVisible()
+  await more.click()
+  await mailbox.click()
+  await screen.getByRole('option', { name: 'Updates' }).click()
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  await expect.element(screen.getByText(/Desk label is required/)).toBeVisible()
+  expect(saved).toEqual([])
+  await screen.getByLabelText(/^Desk label/).fill('Visitor desk')
+  await search.fill('late')
+  await expect
+    .poll(() => lookups)
+    .toContainEqual(
+      expect.objectContaining({ lookup: expect.objectContaining({ search: 'late' }) }),
+    )
+  await territory.click()
+  await screen.getByRole('option', { name: 'South' }).click()
+  oldResponse.resolve(null)
+  await expect.element(search).toHaveValue('')
+  await expect.element(mailbox).toHaveValue('')
+  await expect.element(more).not.toBeInTheDocument()
+  await search.fill('missing')
+  await mailbox.click()
+  await expect.element(screen.getByText('No matching senders')).toBeVisible()
+  await search.fill('offline')
+  await expect.element(screen.getByText('Could not load available senders')).toBeVisible()
+  await expect.element(screen.getByLabelText(/^Desk label/)).toHaveValue('Visitor desk')
+  await search.fill('')
+  await mailbox.click()
+  await expect
+    .element(screen.getByRole('option', { name: 'Old North choice' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('option', { name: 'South Mail' }).click()
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  await expect
+    .poll(() => saved)
+    .toMatchObject([
+      {
+        authorization: { passphrase: 'directory-key', comment: 'Newsroom' },
+        sender: {
+          config: {
+            channel: 'email',
+            values: {
+              territory: 'South',
+              mailbox: 'south@example.com',
+              desk: 'Visitor desk',
+            },
+          },
+        },
+      },
+    ])
 })
 
-test('links to the setup guide of the Provider the account is for', async () => {
+test('shows the manifest icon and plain-text setup instructions and links to Docs', async () => {
+  const logoHash = 'fixture-provider-logo'
+  const instructions = 'Use <img src=x onerror=alert(1)> as literal text.'
+  const png = Uint8Array.fromBase64(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC',
+  )
   worker.use(
+    http.get(
+      getSiteConnectionsLogoUrl(':workspaceId', ':hash'),
+      () => new HttpResponse(png, { headers: { 'Content-Type': 'image/png' } }),
+    ),
     getSiteConnectionsCatalogMockHandler([
       {
         ...madeUp,
         displayName: 'Example Mail',
-        documentationUrl: 'https://docs.example.com/example-mail',
+        documentationUrl: docsLink('guide-webhooks'),
+        logoHash,
+        setupInstructions: instructions,
+        setupSections: [{ title: 'Prepare access', body: 'Open the sending workspace.' }],
         setup: 'accountSchema',
       },
     ]),
   )
   const { screen } = await render(madeUp.providerId)
+  await expect.element(screen.getByText(instructions)).toBeVisible()
+  await expect
+    .poll(
+      () =>
+        screen.container.querySelector<HTMLImageElement>(`img[src$="/${logoHash}"]`)?.naturalWidth,
+    )
+    .toBe(1)
+  await expect.element(screen.getByText('Open the sending workspace.')).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'How to connect Example Mail' }))
-    .toHaveAttribute('href', 'https://docs.example.com/example-mail')
+    .toHaveAttribute('href', docsLink('guide-webhooks'))
 })

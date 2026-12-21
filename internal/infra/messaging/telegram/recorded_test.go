@@ -10,11 +10,14 @@ import (
 	"strings"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	provider "github.com/getsphericon/integrations/providers/telegram"
 	"github.com/stretchr/testify/require"
 	"gopkg.in/dnaeon/go-vcr.v4/pkg/cassette"
 	"gopkg.in/dnaeon/go-vcr.v4/pkg/recorder"
 
-	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
 // The recorded tests run the provider against answers of the real Bot API, kept in
@@ -37,7 +40,9 @@ const (
 // recording is a recorded test's bot, the chat with a person it sends to, and what getMe says
 // of the bot: the fakes when replaying, the real ones while recording.
 type recording struct {
-	bot         *telegram.Bot
+	bot         messaging.TelegramBot
+	executor    *providerexec.Registry
+	token       string
 	chatID      string
 	botID       int64
 	botUsername string
@@ -71,15 +76,20 @@ func recorded(t *testing.T) recording {
 			requireNoSecrets(t, name+".yaml", secrets)
 		}
 	})
-	b := telegram.New(telegram.DefaultAPIURL, "telegram", map[string]string{"token": token}, telegram.WithTransport(rec))
-	return recording{bot: b, chatID: chatID, botID: me.ID, botUsername: me.Username, transport: rec}
+	b, executor := fixtureBot(t, provider.DefaultAPIURL, token, rec)
+	return recording{bot: b, executor: executor, token: token, chatID: chatID, botID: me.ID, botUsername: me.Username, transport: rec}
 }
 
 // releaseRecordedWebhook cleans up the webhook when recording against the Bot API.
-func releaseRecordedWebhook(t *testing.T, bot *telegram.Bot, url string) {
+func releaseRecordedWebhook(t *testing.T, r recording, url string) {
 	t.Helper()
 	if os.Getenv("SPHERICON_TELEGRAM_RECORD") == "1" {
-		require.NoError(t, bot.DeleteWebhook(t.Context(), url))
+		reply, err := r.executor.ConfigureHook(t.Context(), &v1.ConfigureHookRequest{
+			ProviderId: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": r.token},
+			Action: v1.HookAction_HOOK_ACTION_RELEASE, Url: url,
+		})
+		require.NoError(t, err)
+		require.Equal(t, v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED, reply.GetIssue())
 	}
 }
 
@@ -137,7 +147,7 @@ func (s secret) apply(v string) string { return s.pattern.ReplaceAllString(v, s.
 // call is one Bot API call of the recording's own, never recorded.
 func call(t *testing.T, token, method string, result any) {
 	t.Helper()
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, telegram.DefaultAPIURL+"/bot"+token+"/"+method, http.NoBody)
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, provider.DefaultAPIURL+"/bot"+token+"/"+method, http.NoBody)
 	require.NoError(t, err)
 	resp, err := http.DefaultClient.Do(req)
 	require.NoError(t, err, "call %s", strings.SplitN(method, "?", 2)[0])

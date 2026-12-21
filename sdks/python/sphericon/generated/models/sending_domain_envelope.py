@@ -15,14 +15,14 @@ if TYPE_CHECKING:
 @dataclass
 class SendingDomainEnvelope(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The envelope one email Integration of the Workspace sends the Sending domain's mail with(ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES bythe person, never by the app.
+    The envelope one email Integration of the Workspace sends the Sending domain's mail with(ADR 0184), read with the domain's checks. Set a custom MAIL FROM at the Provider.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # When the envelope was last read; null for an SMTP relay and before the first read
+    # When the envelope was last read; null for an externally managed envelope and before the first read
     checked_at: Optional[Timestamp] = None
     # The email Integration
     integration_id: Optional[str] = None
@@ -30,11 +30,11 @@ class SendingDomainEnvelope(AdditionalDataHolder, BackedModel, Parsable):
     integration_name: Optional[str] = None
     # The custom MAIL FROM; null unless `state` is `custom`
     mail_from: Optional[SendingDomainMailFrom] = None
-    # The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown`
+    # The permission the Integration's credentials need to read the Provider's configuration; null unless `state` is `unknown`
     permission_needed: Optional[SendingDomainEnvelope_permissionNeeded] = None
     # The id of its account's Provider
     provider: Optional[str] = None
-    # Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider
+    # Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
     records: Optional[list[MailFromRecord]] = None
     # Where the envelope is set
     state: Optional[SendingDomainEnvelopeState] = None

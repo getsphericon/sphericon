@@ -14,10 +14,8 @@ import (
 )
 
 // SendingDomainEnvelope is what the last check of a Sending domain read of its envelope at one
-// email Integration whose provider keeps it as a setting of its own: SES's custom MAIL FROM of the
-// domain's identity (ADR 0184). SPF is checked on the envelope, not on the Sending domain. One row
-// per (Sending domain, Integration), written by the check and overwritten whole by the next one;
-// an Integration that keeps no such setting (SMTP, the Test inbox) has none.
+// email Integration whose Provider keeps it as a setting of its own (ADR 0184).
+// One row per (Sending domain, Integration) stores the latest Provider and DNS results.
 type SendingDomainEnvelope struct {
 	ent.Schema
 }
@@ -58,10 +56,12 @@ func (SendingDomainEnvelope) Fields() []ent.Field {
 			Annotations(Attribute(reasonLatest)).
 			Optional().
 			Nillable(),
-		// Host and regional exchanger of the records the check looked for. Rows from
-		// before DNS was checked have neither until their next check.
+		// Owner and Provider-supplied values of the records checked independently in DNS.
 		field.String("record_host").Optional().Nillable(),
 		field.String("mx_exchanger").Optional().Nillable(),
+		field.Uint32("mx_preference").Optional().Nillable(),
+		field.String("spf_include").Optional().Nillable(),
+		field.String("recommended_txt").Optional().Nillable(),
 		field.Enum("mail_from_mx_status").GoType(domainname.RecordStatus("")).Default(string(domainname.RecordUnknown)).Annotations(Attribute(reasonLatest)),
 		field.Enum("mail_from_spf_status").GoType(domainname.RecordStatus("")).Default(string(domainname.RecordUnknown)).Annotations(Attribute(reasonLatest)),
 		// When the envelope was read.

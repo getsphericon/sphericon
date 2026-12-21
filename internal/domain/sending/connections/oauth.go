@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"net/url"
 	"slices"
 	"strconv"
@@ -346,6 +347,20 @@ func (m *Module) storeSetup(ctx context.Context, row *ent.Connection, capability
 	return setup, nil
 }
 
+// requireStoreCapability checks the current grant before activating a store use.
+func (m *Module) requireStoreCapability(ctx context.Context, s *ent.Scoped, id int64, capability v1.Capability, field string) error {
+	row, auth, err := m.currentOAuth(ctx, s, id, false)
+	if err != nil {
+		return err
+	}
+	setup, err := m.storeSetup(ctx, row, capability)
+	if err != nil {
+		return err
+	}
+	report := m.checkOAuthAuthorization(ctx, row, auth, setup)
+	return report.RequireCapability(providercatalog.CapabilityName(capability), field)
+}
+
 // StoreAccess binds offline credentials to one active store and adapter version.
 type StoreAccess struct {
 	ProviderID  providers.ID
@@ -426,6 +441,9 @@ func (m *Module) refreshOAuth(ctx context.Context, s *ent.Scoped, row *ent.Conne
 		return oauthAuthorization{}, err
 	}
 	sealed, err := m.sealOAuthTokens(response)
+	if errors.Is(err, errReplacementRejected) {
+		return oauthAuthorization{}, errOAuthRequired
+	}
 	if err != nil {
 		return oauthAuthorization{}, err
 	}

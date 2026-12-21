@@ -13,6 +13,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # The Channel whose sender settings declare this option.
+        def channel
+          @backing_store.get("channel")
+        end
+
+        def channel=(value)
+          @backing_store.set("channel", value)
+        end
+
         # The upstream settings that determine the available resources.
         def dependencies
           @backing_store.get("dependencies")
@@ -20,6 +29,15 @@ module Sphericon
 
         def dependencies=(value)
           @backing_store.set("dependencies", value)
+        end
+
+        # The property in the Channel's sender schema that declares the source.
+        def field
+          @backing_store.get("field")
+        end
+
+        def field=(value)
+          @backing_store.set("field", value)
         end
 
         # The pageToken property
@@ -59,7 +77,9 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::IntegrationChannel)) },
             "dependencies" => ->(n) { @backing_store.set("dependencies", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationOptionDependencies.create_from_discriminator_value(pn) })) },
+            "field" => ->(n) { @backing_store.set("field", n.get_string_value) },
             "pageToken" => ->(n) { @backing_store.set("pageToken", n.get_string_value) },
             "search" => ->(n) { @backing_store.set("search", n.get_string_value) }
           }
@@ -71,7 +91,9 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_object_value("dependencies", @backing_store.get("dependencies"))
+          writer.write_string_value("field", @backing_store.get("field"))
           writer.write_string_value("pageToken", @backing_store.get("pageToken"))
           writer.write_string_value("search", @backing_store.get("search"))
         end

@@ -1,13 +1,5 @@
-// Package messaging is the channel-agnostic management layer for workspace
-// sending providers. It defines the per-channel send contracts (EmailSender
-// today; SmsSender later), a provider catalog that maps a (channel, provider)
-// pair to its validation + construction logic, and a resolver that turns a
-// workspace's stored integration into a ready-to-use sender.
-//
-// The split is deliberate: storage, encryption, CRUD, default-selection and the
-// catalog are generic across channels, while the send interface is channel
-// specific. Adding a provider = register a descriptor + an impl. Adding a
-// channel = a new send interface + descriptors, reusing all of the above.
+// Package messaging builds channel-specific senders over the Provider executor and the local
+// Test inbox. A Resolver turns a Workspace's stored Integration and Connection into a sender.
 package messaging
 
 import (

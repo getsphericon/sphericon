@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -46,44 +45,17 @@ type RedactedGeneric struct {
 	// DisplayName is the Provider's name, which names a sender with no address.
 	DisplayName string
 	// CallbackSetup is how an SMS sender's callbacks reach the hook; empty for a sender of another Channel.
-	CallbackSetup smsroute.CallbackSetup
-}
-
-// genericStored is the sealed config of a generic sender. The address is kept beside the values
-// because a read opens the row with no call to the Provider's catalog: it is the identity field the
-// manifest named when the sender was saved.
-type genericStored struct {
-	// StoredProvider is the Provider the sender is of, which the messaging catalog reads too.
-	messaging.StoredProvider
-
-	Channel channels.Channel  `json:"channel"`
-	Values  map[string]string `json:"values"`
-	Address string            `json:"address"`
-	// DisplayName is the Provider's name when the sender was saved, for the same reason as Address.
-	DisplayName string          `json:"displayName,omitempty"`
-	Warnings    []storedWarning `json:"warnings,omitempty"`
-	// CallbackSetup is how an SMS sender's callbacks reach the hook (ADR 0308); empty on any other
-	// Channel. It is read by a send (smsroute.Config) and by a callback.
-	CallbackSetup smsroute.CallbackSetup `json:"callbackSetup,omitempty"`
-	// Claimed is an SMS sender that holds an exclusive resource of its Provider (a number): no other
-	// sender may hold it (claimSMS).
-	Claimed bool `json:"claimed,omitempty"`
-}
-
-// storedWarning is a warning of the save, as it is kept.
-type storedWarning struct {
-	Code     connections.WarningCode `json:"code"`
-	Property string                  `json:"property"`
+	CallbackSetup messaging.CallbackSetup
 }
 
 func redactGeneric(plaintext []byte) (RedactedConfig, error) {
-	var stored genericStored
+	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return RedactedConfig{}, err
 	}
 	warnings := make([]connections.CheckWarning, len(stored.Warnings))
 	for i, w := range stored.Warnings {
-		warnings[i] = connections.CheckWarning{Code: w.Code, Property: w.Property}
+		warnings[i] = connections.CheckWarning{Code: connections.WarningCode(w.Code), Property: w.Property}
 	}
 	return RedactedConfig{Generic: &RedactedGeneric{
 		ProviderID: stored.ProviderID, Channel: stored.Channel, Values: stored.Values, Address: stored.Address, DisplayName: stored.DisplayName,
@@ -129,24 +101,31 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 	if err := m.validateValues(ctx, s, in, use, values); err != nil {
 		return "", nil, err
 	}
+	var fromName string
 	switch in.Channel {
+	case channels.SMS, channels.Telegram:
+		// These senders retain the identity declared by their schema.
 	case channels.Email:
-		if from := values[providers.SenderSetting]; from != "" {
-			// The From of an email sender is an address, in its Email case with its domain in ASCII (ADR 0244).
-			address, err := validation.ParseEmail(validation.Nested(fieldname.Config, validation.Nested(fieldname.Values, fieldname.From)), from)
+		if use.BuiltIn {
+			break
+		}
+		if field := use.Schema.AddressField(values); field != "" {
+			// The declared From is stored in Email case, with the domain in ASCII (ADR 0244).
+			path := validation.Nested(fieldname.Config, validation.Nested(fieldname.Values, field))
+			address, err := validation.ParseEmail(path, values[field])
 			if err != nil {
 				return "", nil, err
 			}
-			values[providers.SenderSetting] = address.String()
+			values[field] = address.String()
 		}
-	case channels.SMS, channels.Telegram:
+		fromName = values[use.Schema.SenderName]
 	}
-	stored := genericStored{
+	stored := messaging.GenericSenderConfig{
 		ProviderID: in.ProviderID,
-		Channel:    in.Channel, Values: values, Address: use.Schema.Address(values), DisplayName: use.DisplayName,
+		Channel:    in.Channel, Values: values, Address: use.Schema.Address(values), DisplayName: use.DisplayName, FromName: fromName,
 	}
-	if in.ConnectionID != nil {
-		stored.Warnings = m.settingWarnings(ctx, s, *in.ConnectionID, use.Schema, values)
+	if in.pending != nil || in.ConnectionID != nil {
+		stored.Warnings = m.settingWarnings(ctx, s, in, use.Schema, values)
 	}
 	plaintext, err := json.Marshal(stored)
 	return in.Channel, plaintext, err
@@ -155,34 +134,35 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 // settingWarnings asks the account's Provider about the settings of the sender its use schema names
 // as checked, best effort like the quota lookup: an answer it cannot give is logged and records
 // nothing, and a warning never refuses the save. A sender that sets none of them asks nothing.
-func (m *Module) settingWarnings(ctx context.Context, s *ent.Scoped, connectionID int64, schema *providercatalog.Schema, values map[string]string) []storedWarning {
+func (m *Module) settingWarnings(ctx context.Context, s *ent.Scoped, in GenericConfig, schema *providercatalog.Schema, values map[string]string) []messaging.StoredSettingWarning {
 	use := schema.CheckedSettings(values)
 	if use == nil {
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, quotaTimeout)
 	defer cancel()
-	found, err := m.connections.SenderWarnings(ctx, s, connectionID, use)
+	account, err := m.senderAccount(ctx, s, in)
 	if err != nil {
-		slog.WarnContext(ctx, "sender settings unchecked", "connection_id", connectionID, "err", err)
+		slog.WarnContext(ctx, "sender settings unchecked", "provider_id", in.ProviderID, "err", err)
 		return nil
 	}
-	warnings := make([]storedWarning, len(found))
+	found := m.connections.SenderWarnings(ctx, account, use)
+	warnings := make([]messaging.StoredSettingWarning, len(found))
 	for i, w := range found {
-		warnings[i] = storedWarning{Code: w.Code, Property: w.Property}
+		warnings[i] = messaging.StoredSettingWarning{Code: string(w.Code), Property: w.Property}
 	}
 	return warnings
 }
 
 // storedGeneric opens the stored config of a generic sender.
-func (m *Module) storedGeneric(row *ent.Integration) (genericStored, error) {
+func (m *Module) storedGeneric(row *ent.Integration) (messaging.GenericSenderConfig, error) {
 	plaintext, err := m.cipher.Decrypt(row.ConfigEncrypted)
 	if err != nil {
-		return genericStored{}, err
+		return messaging.GenericSenderConfig{}, err
 	}
-	var stored genericStored
+	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
-		return genericStored{}, err
+		return messaging.GenericSenderConfig{}, err
 	}
 	return stored, nil
 }
@@ -200,19 +180,23 @@ func (m *Module) refuseGenericChange(row *ent.Integration, in GenericConfig) err
 	return nil
 }
 
-// validateValues checks the values against the Provider's use schema. An SMS sender of a Connection
-// is checked with the account too: a sender the Provider lists for it must be one it offers.
+// validateValues checks both schema rules and the account's current access to any selected options.
 func (m *Module) validateValues(ctx context.Context, s *ent.Scoped, in GenericConfig, use providercatalog.SenderUse, values map[string]string) error {
-	options := connections.SMSSenderOptions{Settings: values}
-	switch {
-	case in.Channel.SetsUpSMSAccount() && in.pending != nil:
-		return m.connections.ValidateSenderOn(ctx, in.pending.SMSAccount(), options)
-	case in.Channel.SetsUpSMSAccount() && in.ConnectionID != nil:
-		return m.connections.ValidateSender(ctx, s, *in.ConnectionID, options)
+	if err := use.Schema.Validate(values); err != nil {
+		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
+			return form.Under(fieldname.Values).Under(fieldname.Config)
+		}
+		return err
 	}
-	err := use.Schema.Validate(values)
-	if form, ok := errors.AsType[*validation.FieldsError](err); ok {
-		return form.Under(fieldname.Values).Under(fieldname.Config)
+	if len(use.Schema.SelectedOptions(values)) == 0 {
+		return nil
 	}
-	return err
+	if in.pending == nil && in.ConnectionID == nil {
+		return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationFieldRequired, nil)
+	}
+	account, err := m.senderAccount(ctx, s, in)
+	if err != nil {
+		return err
+	}
+	return m.connections.ValidateSelections(ctx, account, connections.ValidateSelectionsInput{Schema: use.Schema, Values: values})
 }

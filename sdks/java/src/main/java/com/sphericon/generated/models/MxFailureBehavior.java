@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * What SES does with a send while the custom MAIL FROM domain&apos;s MX record fails
+ * What the Provider does with a send while the custom MAIL FROM domain&apos;s MX record fails
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum MxFailureBehavior implements ValuedEnum {

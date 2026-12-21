@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * The custom MAIL FROM domain set at SES on the Sending domain&apos;s identity
+ * The custom MAIL FROM reported by the Provider
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SendingDomainMailFrom implements AdditionalDataHolder, BackedModel, Parsable {
@@ -79,7 +79,7 @@ public class SendingDomainMailFrom implements AdditionalDataHolder, BackedModel,
         return deserializerMap;
     }
     /**
-     * Gets the onMxFailure property value. What SES does with a send while its MX record fails
+     * Gets the onMxFailure property value. What the Provider does with a send while its MX record fails
      * @return a {@link MxFailureBehavior}
      */
     @jakarta.annotation.Nullable
@@ -87,7 +87,7 @@ public class SendingDomainMailFrom implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("onMxFailure");
     }
     /**
-     * Gets the status property value. SES&apos;s status of it
+     * Gets the status property value. The Provider&apos;s status of it
      * @return a {@link MailFromStatus}
      */
     @jakarta.annotation.Nullable
@@ -128,14 +128,14 @@ public class SendingDomainMailFrom implements AdditionalDataHolder, BackedModel,
         this.backingStore.set("domain", value);
     }
     /**
-     * Sets the onMxFailure property value. What SES does with a send while its MX record fails
+     * Sets the onMxFailure property value. What the Provider does with a send while its MX record fails
      * @param value Value to set for the onMxFailure property.
      */
     public void setOnMxFailure(@jakarta.annotation.Nullable final MxFailureBehavior value) {
         this.backingStore.set("onMxFailure", value);
     }
     /**
-     * Sets the status property value. SES&apos;s status of it
+     * Sets the status property value. The Provider&apos;s status of it
      * @param value Value to set for the status property.
      */
     public void setStatus(@jakarta.annotation.Nullable final MailFromStatus value) {

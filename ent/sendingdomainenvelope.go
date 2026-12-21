@@ -45,6 +45,12 @@ type SendingDomainEnvelope struct {
 	RecordHost *string `json:"record_host,omitempty"`
 	// MxExchanger holds the value of the "mx_exchanger" field.
 	MxExchanger *string `json:"mx_exchanger,omitempty"`
+	// MxPreference holds the value of the "mx_preference" field.
+	MxPreference *uint32 `json:"mx_preference,omitempty"`
+	// SpfInclude holds the value of the "spf_include" field.
+	SpfInclude *string `json:"spf_include,omitempty"`
+	// RecommendedTxt holds the value of the "recommended_txt" field.
+	RecommendedTxt *string `json:"recommended_txt,omitempty"`
 	// MailFromMxStatus holds the value of the "mail_from_mx_status" field.
 	MailFromMxStatus domainname.RecordStatus `json:"mail_from_mx_status,omitempty"`
 	// MailFromSpfStatus holds the value of the "mail_from_spf_status" field.
@@ -108,9 +114,9 @@ func (*SendingDomainEnvelope) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case sendingdomainenvelope.FieldID, sendingdomainenvelope.FieldWorkspaceID, sendingdomainenvelope.FieldSendingDomainID, sendingdomainenvelope.FieldIntegrationID:
+		case sendingdomainenvelope.FieldID, sendingdomainenvelope.FieldWorkspaceID, sendingdomainenvelope.FieldSendingDomainID, sendingdomainenvelope.FieldIntegrationID, sendingdomainenvelope.FieldMxPreference:
 			values[i] = new(sql.NullInt64)
-		case sendingdomainenvelope.FieldState, sendingdomainenvelope.FieldMailFromDomain, sendingdomainenvelope.FieldMailFromStatus, sendingdomainenvelope.FieldMailFromOnMxFailure, sendingdomainenvelope.FieldRecordHost, sendingdomainenvelope.FieldMxExchanger, sendingdomainenvelope.FieldMailFromMxStatus, sendingdomainenvelope.FieldMailFromSpfStatus:
+		case sendingdomainenvelope.FieldState, sendingdomainenvelope.FieldMailFromDomain, sendingdomainenvelope.FieldMailFromStatus, sendingdomainenvelope.FieldMailFromOnMxFailure, sendingdomainenvelope.FieldRecordHost, sendingdomainenvelope.FieldMxExchanger, sendingdomainenvelope.FieldSpfInclude, sendingdomainenvelope.FieldRecommendedTxt, sendingdomainenvelope.FieldMailFromMxStatus, sendingdomainenvelope.FieldMailFromSpfStatus:
 			values[i] = new(sql.NullString)
 		case sendingdomainenvelope.FieldCreatedAt, sendingdomainenvelope.FieldUpdatedAt, sendingdomainenvelope.FieldCheckedAt:
 			values[i] = new(sql.NullTime)
@@ -205,6 +211,27 @@ func (_m *SendingDomainEnvelope) assignValues(columns []string, values []any) er
 			} else if value.Valid {
 				_m.MxExchanger = new(string)
 				*_m.MxExchanger = value.String
+			}
+		case sendingdomainenvelope.FieldMxPreference:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field mx_preference", values[i])
+			} else if value.Valid {
+				_m.MxPreference = new(uint32)
+				*_m.MxPreference = uint32(value.Int64)
+			}
+		case sendingdomainenvelope.FieldSpfInclude:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field spf_include", values[i])
+			} else if value.Valid {
+				_m.SpfInclude = new(string)
+				*_m.SpfInclude = value.String
+			}
+		case sendingdomainenvelope.FieldRecommendedTxt:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field recommended_txt", values[i])
+			} else if value.Valid {
+				_m.RecommendedTxt = new(string)
+				*_m.RecommendedTxt = value.String
 			}
 		case sendingdomainenvelope.FieldMailFromMxStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -315,6 +342,21 @@ func (_m *SendingDomainEnvelope) String() string {
 	builder.WriteString(", ")
 	if v := _m.MxExchanger; v != nil {
 		builder.WriteString("mx_exchanger=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.MxPreference; v != nil {
+		builder.WriteString("mx_preference=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.SpfInclude; v != nil {
+		builder.WriteString("spf_include=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.RecommendedTxt; v != nil {
+		builder.WriteString("recommended_txt=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

@@ -6,6 +6,8 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"os"
+	"strconv"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
@@ -39,7 +41,14 @@ func run() error {
 		return fmt.Errorf("init cipher: %w", err)
 	}
 
-	if err := fixtures.Seed(context.Background(), sqlDB, cipher, "fixtures", cfg.SMTPPort); err != nil {
+	port := 1025
+	if value := os.Getenv("SPHERICON_MAILPIT_SMTP_PORT"); value != "" {
+		port, err = strconv.Atoi(value)
+		if err != nil {
+			return fmt.Errorf("parse SPHERICON_MAILPIT_SMTP_PORT: %w", err)
+		}
+	}
+	if err := fixtures.Seed(context.Background(), sqlDB, cipher, "fixtures", port); err != nil {
 		return fmt.Errorf("load fixtures: %w", err)
 	}
 	return nil

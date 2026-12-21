@@ -5,6 +5,8 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { InboundForm } from '../../../components/sending-setup/InboundForm.tsx'
 import type {
   ConnectionResource,
+  HookOwnership,
+  HookActionInput,
   Permission,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
@@ -17,9 +19,12 @@ import {
   getSiteConnectionsCatalogMockHandler,
   getSiteConnectionsListMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteConnectionsGetUrl } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import {
   getSiteIntegrationsGetUrl,
+  getSiteIntegrationsConfigureHookUrl,
+  getSiteIntegrationsInspectHookUrl,
   getSiteIntegrationsUpdateUrl,
   getSiteIntegrationsRegenerateKeyUrl,
 } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
@@ -466,4 +471,51 @@ test("a Telegram bot's inbound settings offer no adapter to choose", async () =>
   await expect
     .element(screen.getByRole('button', { name: 'Change the inbound adapter' }))
     .not.toBeInTheDocument()
+})
+
+test('checks a callback endpoint before offering registration or release', async () => {
+  let ownership: HookOwnership = 'held'
+  const replyByAction = { register: 'owned', release: 'free' } as const
+  worker.use(
+    ...list([smtp]),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
+      ({ params }) => HttpResponse.json({ ...relayConnection, id: params.connectionId }),
+    ),
+    getSiteConnectionsCatalogMockHandler([
+      siteProvider({ providerId: 'smtp', capabilities: ['emailSend', 'hookSetup'] }),
+    ]),
+    http.get(getSiteIntegrationsInspectHookUrl(':workspaceId', ':integrationId'), () =>
+      HttpResponse.json({ ownership }),
+    ),
+    http.put<{ workspaceId: string; integrationId: string }, HookActionInput>(
+      getSiteIntegrationsConfigureHookUrl(':workspaceId', ':integrationId'),
+      async ({ request }) => {
+        const { action } = await request.json()
+        ownership = replyByAction[action]
+        return HttpResponse.json({ ownership })
+      },
+    ),
+  )
+  const screen = await render(manager, 'edit')
+  const check = screen.getByRole('button', { name: 'Check callback endpoint' })
+  const register = screen.getByRole('button', { name: 'Register callback' })
+  const release = screen.getByRole('button', { name: 'Release callback' })
+
+  await check.click()
+  await expect.element(screen.getByText(/Another route holds/)).toBeVisible()
+  await expect.element(register).not.toBeInTheDocument()
+  await expect.element(release).not.toBeInTheDocument()
+
+  ownership = 'free'
+  await check.click()
+  await register.click()
+  await expect.element(release).toBeEnabled()
+  await release.click()
+  await screen
+    .getByRole('dialog', { name: 'Release the callback endpoint?' })
+    .getByRole('button', { name: 'Release callback' })
+    .click()
+  await expect.element(register).toBeEnabled()
+  await expect.element(release).not.toBeInTheDocument()
 })

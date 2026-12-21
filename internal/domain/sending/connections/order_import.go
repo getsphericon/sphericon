@@ -110,6 +110,9 @@ func (m *Module) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64) (O
 	}
 	before := checkpoint.Before
 	if before.IsZero() {
+		if err := m.requireStoreCapability(ctx, s, id, v1.Capability_CAPABILITY_COMMERCE_SYNC, ""); err != nil {
+			return OrderImportProgress{}, err
+		}
 		before = historicalCutoff(row, m.now())
 	}
 	page, err := m.readOrderPage(ctx, &v1.ListOrdersRequest{

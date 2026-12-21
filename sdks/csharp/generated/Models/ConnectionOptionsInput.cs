@@ -16,6 +16,12 @@ namespace Sphericon.Generated.Models
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>The Channel whose sender settings declare this option.</summary>
+        public global::Sphericon.Generated.Models.IntegrationChannel? Channel
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationChannel?>("channel"); }
+            set { BackingStore?.Set("channel", value); }
+        }
         /// <summary>The upstream settings that determine the available resources.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -30,6 +36,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationOptionDependencies>("dependencies"); }
             set { BackingStore?.Set("dependencies", value); }
+        }
+#endif
+        /// <summary>The property in the Channel&apos;s sender schema that declares the source.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Field
+        {
+            get { return BackingStore?.Get<string?>("field"); }
+            set { BackingStore?.Set("field", value); }
+        }
+#nullable restore
+#else
+        public string Field
+        {
+            get { return BackingStore?.Get<string>("field"); }
+            set { BackingStore?.Set("field", value); }
         }
 #endif
         /// <summary>The pageToken property</summary>
@@ -89,7 +111,9 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.IntegrationChannel>(); } },
                 { "dependencies", n => { Dependencies = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationOptionDependencies>(global::Sphericon.Generated.Models.IntegrationOptionDependencies.CreateFromDiscriminatorValue); } },
+                { "field", n => { Field = n.GetStringValue(); } },
                 { "pageToken", n => { PageToken = n.GetStringValue(); } },
                 { "search", n => { Search = n.GetStringValue(); } },
             };
@@ -101,7 +125,9 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.IntegrationChannel>("channel", Channel);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationOptionDependencies>("dependencies", Dependencies);
+            writer.WriteStringValue("field", Field);
             writer.WriteStringValue("pageToken", PageToken);
             writer.WriteStringValue("search", Search);
         }

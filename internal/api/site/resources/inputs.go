@@ -217,9 +217,7 @@ type Inputs interface {
 	FirstSenderCreate(source siteapi.FirstSenderInput) (integrations.CreateInput, error)
 
 	// goverter:map ProviderID Provider
-	// goverter:map Lookup.Dependencies.Value Dependencies
-	// goverter:map Lookup.Search Search
-	// goverter:map Lookup.PageToken PageToken
+	// goverter:map Lookup Lookup | previewOptions
 	PreviewSenderOptions(input *siteapi.PreviewSenderOptionsInput) connections.PreviewSenderOptionsInput
 
 	// goverter:map Dependencies.Value Dependencies
@@ -1862,4 +1860,8 @@ func confirmationEmailPtrIn(c Inputs, o siteapi.OptSiteUpdateConfirmationEmailIn
 		return nil
 	}
 	return new(c.ConfirmationEmailSet(&v))
+}
+
+func previewOptions(c Inputs, lookup siteapi.ConnectionOptionsInput) connections.SenderOptionsInput {
+	return c.ConnectionOptions(&lookup)
 }
