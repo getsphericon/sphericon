@@ -5,6 +5,9 @@ build: [2083, 2084, 2085, 2086, 2087, 2088, 2089, 2090, 2091, 2092, 2093, 2094, 
 
 # A console form edits the /site resource as it is
 
+> **Amended by [[0332-the-site-contract-follows-the-task]].**
+> Site writes take the editable values for the task and omit read-only fields.
+
 > **Amended by [[0210-a-broadcasts-pages-and-contract-are-per-channel]]:** a Broadcast's form edits
 > the resource of its Channel, read and saved through that Channel's endpoint.
 

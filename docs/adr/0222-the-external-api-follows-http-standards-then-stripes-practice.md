@@ -5,6 +5,9 @@ build: [2323]
 
 # The external API follows HTTP's standards, then Stripe's practice
 
+> **Amended by [[0331-each-surface-owns-its-transport-contract]].**
+> The external API keeps Problem Details. Other surfaces own their error contracts.
+
 > **Amended by [[0330-every-url-follows-resource-routing]]:** Broadcasts are per Channel on `/api` too
 > (`/email-broadcasts`, `/sms-broadcasts`, `/telegram-broadcasts`), replacing the "One resource per
 > thing" `oneOf`; the lookup, Erasure and Data export names change (`/destination-lookups`,

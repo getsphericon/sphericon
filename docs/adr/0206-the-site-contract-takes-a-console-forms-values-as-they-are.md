@@ -5,6 +5,9 @@ build: [2157]
 
 # The /site contract takes a console form's values as they are
 
+> **Amended by [[0332-the-site-contract-follows-the-task]].**
+> Create and update have independent inputs. The site keeps field names on the wire.
+
 > **Amended by [[0210-a-broadcasts-pages-and-contract-are-per-channel]]:** a Broadcast's form takes
 > its Channel's update model as it is; the console composes no per-Channel schema.
 

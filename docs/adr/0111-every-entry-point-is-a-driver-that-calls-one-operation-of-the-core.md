@@ -4,6 +4,9 @@ status: accepted
 
 # Every entry point is a driver that calls one operation of the core
 
+> **Amended by [[0331-each-surface-owns-its-transport-contract]].**
+> Each surface owns even the transport models whose fields coincide.
+
 > Refines [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]] and
 > [[0104-a-use-case-has-one-call-contract]]: they said what a driver may call; this says what a
 > driver is, how much it may call, and moves the CLI's operations out of the wiring.

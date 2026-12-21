@@ -4,6 +4,9 @@ status: accepted
 
 # Every error is the default Problem response
 
+> **Amended by [[0332-the-site-contract-follows-the-task]].**
+> The site keeps one default error response and gives it a form-ready JSON body.
+
 > **Amended by [[0222-the-external-api-follows-http-standards-then-stripes-practice]]:** every problem carries a `code`
 > from one catalog, and its field errors are a list of `{ pointer, code, detail }`; a 429 carries
 > `RateLimit` and `RateLimit-Policy` in place of `X-RateLimit-*`.
