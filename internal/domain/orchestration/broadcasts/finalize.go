@@ -20,8 +20,8 @@ func (m *Module) Finalize(ctx context.Context, s *ent.Scoped, broadcastID int64)
 }
 
 // finalize is Finalize at the time at. The finalize move (sending -> sent, a compare-and-swap) makes
-// concurrent finalizers (one per per-recipient job) a no-op after the first, as is a Broadcast that is not sending at all, so sent_at is
-// set exactly once.
+// concurrent finalizers (one per per-recipient job) a no-op after the first, as is a Broadcast
+// that is not sending at all, so sent_at is set exactly once.
 func finalize(ctx context.Context, s *ent.Scoped, bus *events.Bus, segs *segments.Module, broadcastID int64, at time.Time) error {
 	pending, err := s.BroadcastRecipient().Query().
 		Where(broadcastrecipient.BroadcastID(broadcastID), Pending()).

@@ -70,7 +70,7 @@ func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler,
 func (d *Delivery) SendRecipient(ctx context.Context, s *ent.Scoped, recipientID int64) error {
 	rec, err := s.BroadcastRecipient().Get(ctx, recipientID)
 	if ent.IsNotFound(err) {
-		return nil // erased with its Contact (ADR 0021) after the job was queued: nothing to send
+		return nil // closed unsent by another run of its job (closeUnsent): nothing to send
 	}
 	if err != nil {
 		return fmt.Errorf("load recipient %d: %w", recipientID, err)

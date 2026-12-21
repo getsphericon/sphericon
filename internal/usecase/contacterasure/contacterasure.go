@@ -245,11 +245,11 @@ type ErasureOwners struct {
 }
 
 // New builds the Contact erasure use case over the bus whose transaction every erasure runs in,
-// the contacts module whose unchecked removal of the
-// Contact row it builds, the opt-outs whose standing stops it keeps, the chats whose Bindings
-// to the Contact it reads, the Engagement tracking consent whose refusals it keeps, and the
-// Outbound messages, Automations and Orders a refusal's reach-back deletes from, which it builds
-// (reachbackunchecked) on the clock its withdrawal records its moment by. The Automations and the
+// the contacts module whose unchecked removal of the Contact row it builds, the opt-outs whose
+// standing stops it keeps, the chats whose Bindings to the Contact it reads, the Engagement
+// tracking consent whose refusals it keeps, and the Outbound messages, Automations and Orders a
+// refusal's reach-back deletes from, which it builds (reachbackunchecked) on the clock its
+// withdrawal records its moment by. The Automations and the
 // Topics name what an opt-out is of.
 func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 	return &UseCase{

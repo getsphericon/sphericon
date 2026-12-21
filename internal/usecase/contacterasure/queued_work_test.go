@@ -27,6 +27,7 @@ import (
 func TestAQueuedNoticeAboutAnErasedContactIsNotSent(t *testing.T) {
 	env := testhelper.Setup(t)
 	to := "member-of-initech@example.com"
+	// test writes: the job queued before the Erasure is what it leaves to its worker: no fixture holds a job in the queue
 	env.EnqueueJob(t, jobs.SendNotifyNoticeArgs{
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID, EventID: "notify-1",
 		To: to, Subject: "About a Contact", Text: "The Contact's values",
@@ -42,6 +43,7 @@ func TestAQueuedNoticeAboutAnErasedContactIsNotSent(t *testing.T) {
 // The Notices' consumer of a Notify published before the Erasure queues no Notice after it.
 func TestTheNoticeConsumerOfAnErasedContactQueuesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: the event published before the Erasure queues the consumer job it leaves to its worker
 	require.NoError(t, env.Bus.Publish(t.Context(), &orchestrationevents.NotifyQueued{
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID,
 		Source: orchestrationevents.NotifySourceRule, SourceName: "A Rule", ContactLabel: "A Contact",
@@ -60,6 +62,7 @@ func TestTheNoticeConsumerOfAnErasedContactQueuesNothing(t *testing.T) {
 func TestTheWebhookConsumerOfAnErasedContactQueuesNoDelivery(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
+	// test writes: the events published before the Erasure queue the consumer jobs it leaves to its worker
 	require.NoError(t, env.Bus.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID}))
 	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.MessageDelivery{
 		Action: systemevent.EmailBounced, WorkspaceID: fixtures.InitechID, Email: fixtures.ContactErasableEmail,
@@ -86,6 +89,7 @@ func TestTheWebhookConsumerOfAnErasedContactQueuesNoDelivery(t *testing.T) {
 func TestAQueuedBroadcastSendOfAnErasedContactClosesItsRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
+	// test writes: the job queued before the Erasure is what it leaves to its worker: no fixture holds a job in the queue
 	env.EnqueueJob(t, jobs.SendRecipientArgs{
 		WorkspaceID: fixtures.InitechID, RecipientID: fixtures.BroadcastRecipientErasableSoloID, BroadcastID: fixtures.BroadcastInitechSendingSoloID,
 	})
