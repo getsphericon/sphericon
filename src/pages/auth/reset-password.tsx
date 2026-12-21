@@ -13,7 +13,7 @@ import { siteAuthPasswordUpdateMutation } from '../../generated/site/@tanstack/r
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
-import { getApiErrorMessage } from '../../utils/apiErrors.ts'
+import { getApiErrorMessage, isGoneError, isInvalidReferenceError } from '../../utils/apiErrors.ts'
 import { passwordSchema } from './passwordSchema.ts'
 
 export function ResetPasswordPage() {
@@ -45,6 +45,9 @@ export function ResetPasswordPage() {
       const refusal = placeRefusals(form, error)
       if (!refusal.unplaced) {
         return
+      }
+      if (isInvalidReferenceError(error) || isGoneError(error)) {
+        form.reset()
       }
       notify({
         outcome: 'error',
