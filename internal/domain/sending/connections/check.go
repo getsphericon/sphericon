@@ -269,11 +269,7 @@ func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connectio
 		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)),
 		Oauth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
 	})
-	capabilities := slices.Clone(manifest.GetCapabilities())
-	if len(manifest.GetDataSource().GetSubscriptionTopics()) > 0 {
-		capabilities = append(capabilities, integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS)
-	}
-	result := checkReport(report, capabilities, false)
+	result := checkReport(report, manifest.GetCapabilities(), false)
 	result.addResourceChecks(report, manifest.GetDataSource())
 	if result.Access != CheckAvailable {
 		return result

@@ -147,6 +147,15 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			report, err := owner.SiteConnectionsCheck(ctx, params)
 			require.NoError(t, err)
 			require.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+			assert.Empty(t, report.Features)
+			orders := siteapi.ConnectionResourceAccess{
+				ID: "orders", Availability: siteapi.ConnectionCheckStateUnavailable,
+				Issue: siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssuePermissionDenied),
+			}
+			assert.Equal(t, []siteapi.ConnectionResourceAccess{orders}, report.SubscriptionTopics)
+			assert.ElementsMatch(t, []siteapi.ConnectionResourceAccess{
+				{ID: "customers", Availability: siteapi.ConnectionCheckStateAvailable}, orders,
+			}, report.ImportStreams)
 			assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_customers", Availability: "available"})
 			assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_orders", Availability: "unavailable"})
 

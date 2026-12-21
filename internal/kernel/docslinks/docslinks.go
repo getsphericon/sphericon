@@ -44,11 +44,15 @@ func link(id string) string {
 
 // ProviderGuide resolves an adapter's advertised documentation through the link registry.
 func ProviderGuide(raw string) string {
-	canonical := strings.TrimSuffix(raw, "/")
 	for id, path := range paths {
-		if canonical == strings.TrimSuffix(base+path, "/") {
+		if MatchesPath(raw, path) {
 			return link(id)
 		}
 	}
 	return ""
+}
+
+// MatchesPath checks a manifest URL against a registry path, allowing a trailing slash.
+func MatchesPath(raw, path string) bool {
+	return strings.TrimSuffix(raw, "/") == strings.TrimSuffix(base+path, "/")
 }
