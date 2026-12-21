@@ -279,7 +279,7 @@ function StepNodeView({ data: { step } }: NodeProps<StepNode>) {
         warning={
           unpassed === undefined
             ? null
-            : t(($) => $.automations.awaitedWarning.node, { names: unpassed.join(', ') })
+            : t(($) => $.automations.awaitedWarning.node, { names: unpassed })
         }
         figures={figures}
       >

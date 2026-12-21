@@ -26,6 +26,7 @@ import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
+import { formatList } from '../../../utils/list.ts'
 import { can } from '../../../utils/permissions.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 import { useChannelLabels } from './useChannelLabels.ts'
@@ -143,7 +144,8 @@ function ProvidersTable({
         {
           id: 'channels',
           header: t(($) => $.settings.sendingProviders.channels),
-          accessorFn: (group) => group.channels.map((channel) => channelLabels[channel]).join(', '),
+          accessorFn: (group) =>
+            formatList(group.channels.map((channel) => channelLabels[channel])),
         },
         {
           id: 'accounts',

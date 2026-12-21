@@ -235,7 +235,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
                   {(f) => (
                     <f.CheckboxField
                       label={t(($) => $.oauthConsent.sendCheckbox, {
-                        scopes: sendScopes.join(', '),
+                        scopes: sendScopes,
                       })}
                     />
                   )}
@@ -252,7 +252,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
                   {(f) => (
                     <f.CheckboxField
                       label={t(($) => $.oauthConsent.setupCheckbox, {
-                        scopes: setupScopes.join(', '),
+                        scopes: setupScopes,
                       })}
                     />
                   )}

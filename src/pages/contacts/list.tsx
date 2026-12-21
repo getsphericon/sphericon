@@ -50,6 +50,7 @@ import { channelIcons } from '../../utils/channelIcons.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
+import { formatList } from '../../utils/list.ts'
 import {
   contactsFilterQuery,
   tagSuggestionsParams,
@@ -116,7 +117,7 @@ function LeftTopicFilter({ workspaceId, picked }: { workspaceId: string; picked:
   return (
     <DataGrid.FilterChip
       label={label}
-      value={labels.length > 0 ? labels.join(', ') : undefined}
+      value={labels.length > 0 ? formatList(labels) : undefined}
       onClear={() => column?.setFilterValue(undefined)}
     >
       <Stack gap="xs" miw={220}>

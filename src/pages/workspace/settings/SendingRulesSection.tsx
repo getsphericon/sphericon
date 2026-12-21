@@ -103,31 +103,29 @@ function WindowLine({ window }: { window: SiteSendingWindow }) {
   const { formatLocalTime } = useFormat()
   const scope = useRuleScope()
   const runs = dayRuns(window.days)
-  const line = runs
-    .map(({ first, last, opens, closes }) => {
-      const hours =
-        opens === END_OF_DAY && closes === END_OF_DAY
-          ? t(($) => $.settings.sendingRules.allDay)
-          : t(($) => $.settings.sendingRules.hours, {
-              opens: formatLocalTime(opens),
-              closes: formatLocalTime(closes, closes === END_OF_DAY),
-            })
-      if (runs.length === 1 && first === 'monday' && last === 'sunday') {
-        return t(($) => $.settings.sendingRules.everyDay, { hours })
-      }
-      if (first === last) {
-        return t(($) => $.settings.sendingRules.dayHours, {
-          day: weekdayName(first, i18n.language),
-          hours,
-        })
-      }
-      return t(($) => $.settings.sendingRules.daysHours, {
-        first: weekdayName(first, i18n.language),
-        last: weekdayName(last, i18n.language),
+  const line = runs.map(({ first, last, opens, closes }) => {
+    const hours =
+      opens === END_OF_DAY && closes === END_OF_DAY
+        ? t(($) => $.settings.sendingRules.allDay)
+        : t(($) => $.settings.sendingRules.hours, {
+            opens: formatLocalTime(opens),
+            closes: formatLocalTime(closes, closes === END_OF_DAY),
+          })
+    if (runs.length === 1 && first === 'monday' && last === 'sunday') {
+      return t(($) => $.settings.sendingRules.everyDay, { hours })
+    }
+    if (first === last) {
+      return t(($) => $.settings.sendingRules.dayHours, {
+        day: weekdayName(first, i18n.language),
         hours,
       })
+    }
+    return t(($) => $.settings.sendingRules.daysHours, {
+      first: weekdayName(first, i18n.language),
+      last: weekdayName(last, i18n.language),
+      hours,
     })
-    .join(', ')
+  })
   return (
     <Text size="sm">
       {t(($) => $.settings.sendingRules.windowLine, {

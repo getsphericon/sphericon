@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import type { SiteRuleResource, SiteRuleVersion } from '../../generated/site-orval/models.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
+import { formatList } from '../../utils/list.ts'
 import { useRuleActionsText } from './ruleActionText.ts'
 import { RuleStateBadge } from './RuleStateBadge.tsx'
 
@@ -19,7 +20,7 @@ function LiveVersionLine({ version }: { version: SiteRuleVersion }) {
       <Text size="sm">
         {t(($) => $.rules.firesOn)}{' '}
         <StatusLineValue>
-          {version.triggerEvents.map(({ selection }) => labelOf(selection.action)).join(', ')}
+          {formatList(version.triggerEvents.map(({ selection }) => labelOf(selection.action)))}
         </StatusLineValue>
       </Text>
       <Text size="sm">

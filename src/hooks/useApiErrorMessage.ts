@@ -18,24 +18,22 @@ export function useApiErrorMessage() {
   return (error: unknown, fallback: string) => {
     const usedBy = getUsedBy(error)
     if (usedBy) {
-      const users = usedBy
-        .map((user) => {
-          if (user.kind === 'enrollment') {
-            return t(($) => $.notifications.usedByEnrollments, {
-              count: user.count ?? 1,
-              name: user.name,
-            })
-          }
-          const kind = user.kind
-          return `${t(($) => $.usedByKind[kind])} "${user.name}"`
-        })
-        .join(', ')
+      const users = usedBy.map((user) => {
+        if (user.kind === 'enrollment') {
+          return t(($) => $.notifications.usedByEnrollments, {
+            count: user.count ?? 1,
+            name: user.name,
+          })
+        }
+        const kind = user.kind
+        return `${t(($) => $.usedByKind[kind])} "${user.name}"`
+      })
       return t(($) => $.notifications.inUse, { users })
     }
     const soleOwned = getSoleOwnedWorkspaces(error)
     if (soleOwned) {
       return t(($) => $.notifications.soleOwner, {
-        workspaces: soleOwned.map((workspace) => workspace.name).join(', '),
+        workspaces: soleOwned.map((workspace) => workspace.name),
       })
     }
     const wait = getRateLimitWait(error)

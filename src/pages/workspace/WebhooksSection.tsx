@@ -82,6 +82,7 @@ import { Route as webhookRoute } from '../../routes/workspaces/$workspaceId/sett
 import { withPage } from '../../searchSchemas.ts'
 import { actionFilter } from '../../utils/actionFilter.ts'
 import { AUDIT_TARGET_WEBHOOK_ENDPOINT } from '../../utils/auditFilter.ts'
+import { formatList } from '../../utils/list.ts'
 import { webhooksListParams } from '../../utils/listParams.ts'
 import { can } from '../../utils/permissions.ts'
 import { isSystemEvent, permitsSystemEvent } from '../../utils/systemEvents.ts'
@@ -144,7 +145,7 @@ function useWebhookOptionLabel() {
     const label = labelOf(selection.action)
     if (selection.kind === 'system' && selection.channels?.length) {
       const channels = selection.channels.map((channel) => t(($) => $.eventActionGroups[channel]))
-      return `${label} (${channels.join(', ')})`
+      return `${label} (${formatList(channels)})`
     }
     return label
   }

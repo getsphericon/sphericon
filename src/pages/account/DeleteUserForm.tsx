@@ -36,7 +36,7 @@ function SoleOwnedWindowAlert() {
   return (
     <Alert color="yellow">
       {t(($) => $.profile.deleteUserWindowWarning, {
-        workspaces: doomed.map((workspace) => workspace.name).join(', '),
+        workspaces: doomed.map((workspace) => workspace.name),
       })}
     </Alert>
   )

@@ -183,7 +183,7 @@ export function InboundForm({
           <Stack gap="xs" align="flex-start">
             <Text size="sm">
               {t(($) => $.settings.integrations.inbound.rotatingDescription, {
-                names: retiring.join(', '),
+                names: retiring,
               })}
             </Text>
             <Button
