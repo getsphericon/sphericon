@@ -544,7 +544,6 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "Webhooks_list", Parameter: limit, Doc: "is the size of a page of the Webhook endpoints a read returns."},
 	{Spec: external, Operation: "SendingDomainRates_list", Parameter: "windowDays", Doc: "is how many days of a Sending domain's rates a read returns."},
 	{Spec: site, Operation: "SiteAudit_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
-	{Spec: site, Operation: "SiteSegmentContacts_list", Parameter: limit, Doc: "is the size of a page of a Segment's Contacts a read returns."},
 	{Spec: site, Operation: "SiteConnections_listStoreOrderEvents", Parameter: limit, Doc: "is the size of a page of a Connection's order deliveries a read returns."},
 	{
 		Spec: site, Schema: "PersonalTokenLifetimeDays",

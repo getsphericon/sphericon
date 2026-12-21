@@ -6596,11 +6596,14 @@ func (c *ConverterImpl) SecondFactorStatusToResource(source SecondFactorState) s
 	siteapiSiteSecondFactorStatus.IdentityProofFresh = source.Standing.IdentityProofFresh
 	return siteapiSiteSecondFactorStatus
 }
-func (c *ConverterImpl) SegmentContactPageToResource(source segments.ContactPage) site.SiteSegmentContactList {
-	var siteapiSiteSegmentContactList site.SiteSegmentContactList
-	siteapiSiteSegmentContactList.Items = c.ContactsToResources(source.Contacts)
-	siteapiSiteSegmentContactList.NextCursor = omitEmpty(source.Next)
-	return siteapiSiteSegmentContactList
+func (c *ConverterImpl) SegmentContactsListPage(source pagination.Page[*ent.Contact]) *site.SiteSegmentContactsListOK {
+	var siteapiSiteSegmentContactsListOK site.SiteSegmentContactsListOK
+	siteapiSiteSegmentContactsListOK.Items = c.ContactsToResources(source.Items)
+	siteapiSiteSegmentContactsListOK.Page = count(source.Page)
+	siteapiSiteSegmentContactsListOK.PageSize = count(source.PageSize)
+	siteapiSiteSegmentContactsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteSegmentContactsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteSegmentContactsListOK
 }
 func (c *ConverterImpl) SegmentErasureJobToResource(source *ent.SegmentErasure) site.SiteSegmentErasureJob {
 	var siteapiSiteSegmentErasureJob site.SiteSegmentErasureJob

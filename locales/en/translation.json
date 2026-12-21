@@ -3721,7 +3721,6 @@
     "lineFilterTests_one": "Lines (1 test)",
     "lineFilterTests_other": "Lines ({{count, number}} tests)",
     "lineFilterTitle": "Orders with a line that matches",
-    "loadMoreContacts": "Load more contacts",
     "matchesEveryContact": "Every contact",
     "matchingContacts": "Matching contacts",
     "nameLabel": "Name",

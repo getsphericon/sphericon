@@ -500,7 +500,6 @@ var (
 	ErrorsSecondFactorResetSelf                           = ID{key: "errors.second_factor_reset_self"}
 	ErrorsSegmentArchived                                 = ID{key: "errors.segment_archived"}
 	ErrorsSegmentConditionInvalid                         = ID{key: "errors.segment_condition_invalid"}
-	ErrorsSegmentCursorInvalid                            = ID{key: "errors.segment_cursor_invalid"}
 	ErrorsSegmentErasureActive                            = ID{key: "errors.segment_erasure_active"}
 	ErrorsSegmentInvalid                                  = ID{key: "errors.segment_invalid"}
 	ErrorsSegmentNotFound                                 = ID{key: "errors.segment_not_found"}

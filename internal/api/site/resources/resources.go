@@ -1548,6 +1548,7 @@ type Converter interface {
 	// the list methods above. Items the handler maps itself (an extra per item) arrive as a
 	// page of resources (Page.Map), an unpaginated list as pagination.Whole.
 	ContactsListPage(source pagination.Page[contacts.Listed]) *siteapi.SiteContactsListOK
+	SegmentContactsListPage(source pagination.Page[*ent.Contact]) *siteapi.SiteSegmentContactsListOK
 	SegmentsListPage(source pagination.Page[*ent.Segment]) (*siteapi.SiteSegmentsListOK, error)
 	TopicsListPage(source pagination.Page[topicreading.Listed]) *siteapi.SiteTopicsListOK
 	TopicChoicesListPage(source pagination.Page[*ent.Topic]) *siteapi.SiteTopicChoicesListOK
@@ -1751,10 +1752,6 @@ type Converter interface {
 	DryRunHttpStepToResult(source automations.DryRunResult) siteapi.DryRunHTTPStepResult
 	// goverter:enum:transform value
 	DryRunErrorKindToResource(source httpcall.ErrorKind) siteapi.AutomationHTTPErrorKind
-	// A page of the Contacts a Segment matches right now.
-	// goverter:map Contacts Items
-	// goverter:map Next NextCursor | omitEmpty
-	SegmentContactPageToResource(source segments.ContactPage) siteapi.SiteSegmentContactList
 	// What a retype to a type leaves out: the Contacts whose stored value the type does not read.
 	CustomFieldUnreadCountToResource(source contacts.UnreadCount) siteapi.CustomFieldUnreadCount
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.

@@ -9,7 +9,7 @@ import type { SiteSegmentErasureJob } from '../../generated/site-orval/models.ts
 import {
   getSiteSegmentErasurePreviewsGetSuspenseQueryOptions,
   getSiteSegmentErasurePreviewsGetQueryOptions,
-  getSiteSegmentContactsListInfiniteQueryKey,
+  getSiteSegmentContactsListQueryKey,
   useSiteSegmentErasureJobsStop,
   useSiteSegmentErasuresCreate,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
@@ -85,7 +85,7 @@ export function SegmentErasure({
   useEffect(() => {
     if (erased > 0) {
       void client.invalidateQueries({
-        queryKey: getSiteSegmentContactsListInfiniteQueryKey(workspaceId, segmentId),
+        queryKey: getSiteSegmentContactsListQueryKey(workspaceId, segmentId),
       })
     }
   }, [client, erased, workspaceId, segmentId])
