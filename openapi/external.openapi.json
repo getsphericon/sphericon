@@ -8746,6 +8746,507 @@
         "x-required-scopes": ["broadcasts:write"]
       }
     },
+    "/email-broadcasts/{broadcastId}/report": {
+      "get": {
+        "operationId": "EmailBroadcasts_report",
+        "description": "Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmailBroadcastResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-required-scopes": ["broadcasts:read"]
+      }
+    },
+    "/email-broadcasts/{broadcastId}/review": {
+      "get": {
+        "operationId": "EmailBroadcasts_review",
+        "description": "Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmailBroadcastResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-required-scopes": ["broadcasts:read"]
+      }
+    },
+    "/email-broadcasts/{broadcastId}/segment": {
+      "get": {
+        "operationId": "EmailBroadcasts_getSegment",
+        "description": "Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmailBroadcastResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-required-scopes": ["broadcasts:read"]
+      },
+      "put": {
+        "operationId": "EmailBroadcasts_setSegment",
+        "description": "Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmailBroadcastResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetBroadcastSegmentInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["broadcasts:write"]
+      },
+      "delete": {
+        "operationId": "EmailBroadcasts_deleteSegment",
+        "description": "Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EmailBroadcastResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-effect": "remove",
+        "x-required-scopes": ["broadcasts:write"]
+      }
+    },
     "/email-broadcasts/{broadcastId}/test-send": {
       "post": {
         "operationId": "EmailBroadcasts_testSend",
@@ -14998,6 +15499,507 @@
         "x-required-scopes": ["broadcasts:write"]
       }
     },
+    "/sms-broadcasts/{broadcastId}/report": {
+      "get": {
+        "operationId": "SmsBroadcasts_report",
+        "description": "Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SmsBroadcastResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-required-scopes": ["broadcasts:read"]
+      }
+    },
+    "/sms-broadcasts/{broadcastId}/review": {
+      "get": {
+        "operationId": "SmsBroadcasts_review",
+        "description": "Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SmsBroadcastResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-required-scopes": ["broadcasts:read"]
+      }
+    },
+    "/sms-broadcasts/{broadcastId}/segment": {
+      "get": {
+        "operationId": "SmsBroadcasts_getSegment",
+        "description": "Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SmsBroadcastResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-required-scopes": ["broadcasts:read"]
+      },
+      "put": {
+        "operationId": "SmsBroadcasts_setSegment",
+        "description": "Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SmsBroadcastResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetBroadcastSegmentInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["broadcasts:write"]
+      },
+      "delete": {
+        "operationId": "SmsBroadcasts_deleteSegment",
+        "description": "Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SmsBroadcastResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-effect": "remove",
+        "x-required-scopes": ["broadcasts:write"]
+      }
+    },
     "/sms-broadcasts/{broadcastId}/test-send": {
       "post": {
         "operationId": "SmsBroadcasts_testSend",
@@ -15969,6 +16971,507 @@
           }
         },
         "x-effect": "change",
+        "x-required-scopes": ["broadcasts:write"]
+      }
+    },
+    "/telegram-broadcasts/{broadcastId}/report": {
+      "get": {
+        "operationId": "TelegramBroadcasts_report",
+        "description": "Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TelegramBroadcastResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-required-scopes": ["broadcasts:read"]
+      }
+    },
+    "/telegram-broadcasts/{broadcastId}/review": {
+      "get": {
+        "operationId": "TelegramBroadcasts_review",
+        "description": "Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TelegramBroadcastResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-required-scopes": ["broadcasts:read"]
+      }
+    },
+    "/telegram-broadcasts/{broadcastId}/segment": {
+      "get": {
+        "operationId": "TelegramBroadcasts_getSegment",
+        "description": "Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TelegramBroadcastResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-required-scopes": ["broadcasts:read"]
+      },
+      "put": {
+        "operationId": "TelegramBroadcasts_setSegment",
+        "description": "Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TelegramBroadcastResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetBroadcastSegmentInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["broadcasts:write"]
+      },
+      "delete": {
+        "operationId": "TelegramBroadcasts_deleteSegment",
+        "description": "Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TelegramBroadcastResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Broadcasts"],
+        "x-effect": "remove",
         "x-required-scopes": ["broadcasts:write"]
       }
     },

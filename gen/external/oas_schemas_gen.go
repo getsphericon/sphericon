@@ -25230,6 +25230,9 @@ func (s *EmailBroadcastResourceHeaders) SetResponse(val EmailBroadcastResource) 
 	s.Response = val
 }
 
+// EmailBroadcastsDeleteSegmentNoContent is response for EmailBroadcastsDeleteSegment operation.
+type EmailBroadcastsDeleteSegmentNoContent struct{}
+
 // EmailBroadcastsGetOKHeaders wraps EmailBroadcastResource with response headers.
 type EmailBroadcastsGetOKHeaders struct {
 	ETag     string
@@ -56469,6 +56472,9 @@ func (s *SMSBroadcastResourceHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
 }
 
+// SMSBroadcastsDeleteSegmentNoContent is response for SMSBroadcastsDeleteSegment operation.
+type SMSBroadcastsDeleteSegmentNoContent struct{}
+
 // SMSBroadcastsGetOKHeaders wraps SMSBroadcastResource with response headers.
 type SMSBroadcastsGetOKHeaders struct {
 	ETag     string
@@ -64760,6 +64766,9 @@ func (s *TelegramBroadcastResourceHeaders) SetLocation(val string) {
 func (s *TelegramBroadcastResourceHeaders) SetResponse(val TelegramBroadcastResource) {
 	s.Response = val
 }
+
+// TelegramBroadcastsDeleteSegmentNoContent is response for TelegramBroadcastsDeleteSegment operation.
+type TelegramBroadcastsDeleteSegmentNoContent struct{}
 
 // TelegramBroadcastsGetOKHeaders wraps TelegramBroadcastResource with response headers.
 type TelegramBroadcastsGetOKHeaders struct {

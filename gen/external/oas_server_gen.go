@@ -571,12 +571,52 @@ type Handler interface {
 	//
 	// POST /email-broadcasts
 	EmailBroadcastsCreate(ctx context.Context, req *CreateEmailBroadcastInput, params EmailBroadcastsCreateParams) (*EmailBroadcastResourceHeaders, error)
+	// EmailBroadcastsDeleteSegment implements EmailBroadcasts_deleteSegment operation.
+	//
+	// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+	// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+	// changes nothing. An archived broadcast is a 409.
+	//
+	// DELETE /email-broadcasts/{broadcastId}/segment
+	EmailBroadcastsDeleteSegment(ctx context.Context, params EmailBroadcastsDeleteSegmentParams) error
 	// EmailBroadcastsGet implements EmailBroadcasts_get operation.
 	//
 	// Read an email broadcast with its content. The answer's `ETag` is its Revision.
 	//
 	// GET /email-broadcasts/{broadcastId}
 	EmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams) (*EmailBroadcastsGetOKHeaders, error)
+	// EmailBroadcastsGetSegment implements EmailBroadcasts_getSegment operation.
+	//
+	// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+	// audience is not chosen. The answer's `ETag` is its Revision.
+	//
+	// GET /email-broadcasts/{broadcastId}/segment
+	EmailBroadcastsGetSegment(ctx context.Context, params EmailBroadcastsGetSegmentParams) (*BroadcastSummaryHeaders, error)
+	// EmailBroadcastsReport implements EmailBroadcasts_report operation.
+	//
+	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+	// credited to the broadcast and its Revenue per recipient.
+	//
+	// GET /email-broadcasts/{broadcastId}/report
+	EmailBroadcastsReport(ctx context.Context, params EmailBroadcastsReportParams) (*BroadcastReport, error)
+	// EmailBroadcastsReview implements EmailBroadcasts_review operation.
+	//
+	// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+	// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+	// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+	// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+	// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+	// mcp:send.
+	//
+	// GET /email-broadcasts/{broadcastId}/review
+	EmailBroadcastsReview(ctx context.Context, params EmailBroadcastsReviewParams) (*BroadcastReview, error)
+	// EmailBroadcastsSetSegment implements EmailBroadcasts_setSegment operation.
+	//
+	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+	// `If-Match`. An archived broadcast is a 409.
+	//
+	// PUT /email-broadcasts/{broadcastId}/segment
+	EmailBroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params EmailBroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error)
 	// EmailBroadcastsTestSend implements EmailBroadcasts_testSend operation.
 	//
 	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
@@ -880,12 +920,52 @@ type Handler interface {
 	//
 	// POST /sms-broadcasts
 	SMSBroadcastsCreate(ctx context.Context, req *CreateSMSBroadcastInput, params SMSBroadcastsCreateParams) (*SMSBroadcastResourceHeaders, error)
+	// SMSBroadcastsDeleteSegment implements SmsBroadcasts_deleteSegment operation.
+	//
+	// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+	// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+	// changes nothing. An archived broadcast is a 409.
+	//
+	// DELETE /sms-broadcasts/{broadcastId}/segment
+	SMSBroadcastsDeleteSegment(ctx context.Context, params SMSBroadcastsDeleteSegmentParams) error
 	// SMSBroadcastsGet implements SmsBroadcasts_get operation.
 	//
 	// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
 	//
 	// GET /sms-broadcasts/{broadcastId}
 	SMSBroadcastsGet(ctx context.Context, params SMSBroadcastsGetParams) (*SMSBroadcastsGetOKHeaders, error)
+	// SMSBroadcastsGetSegment implements SmsBroadcasts_getSegment operation.
+	//
+	// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+	// audience is not chosen. The answer's `ETag` is its Revision.
+	//
+	// GET /sms-broadcasts/{broadcastId}/segment
+	SMSBroadcastsGetSegment(ctx context.Context, params SMSBroadcastsGetSegmentParams) (*BroadcastSummaryHeaders, error)
+	// SMSBroadcastsReport implements SmsBroadcasts_report operation.
+	//
+	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+	// credited to the broadcast and its Revenue per recipient.
+	//
+	// GET /sms-broadcasts/{broadcastId}/report
+	SMSBroadcastsReport(ctx context.Context, params SMSBroadcastsReportParams) (*BroadcastReport, error)
+	// SMSBroadcastsReview implements SmsBroadcasts_review operation.
+	//
+	// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+	// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+	// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+	// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+	// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+	// mcp:send.
+	//
+	// GET /sms-broadcasts/{broadcastId}/review
+	SMSBroadcastsReview(ctx context.Context, params SMSBroadcastsReviewParams) (*BroadcastReview, error)
+	// SMSBroadcastsSetSegment implements SmsBroadcasts_setSegment operation.
+	//
+	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+	// `If-Match`. An archived broadcast is a 409.
+	//
+	// PUT /sms-broadcasts/{broadcastId}/segment
+	SMSBroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params SMSBroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error)
 	// SMSBroadcastsTestSend implements SmsBroadcasts_testSend operation.
 	//
 	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
@@ -1085,12 +1165,52 @@ type Handler interface {
 	//
 	// POST /telegram-broadcasts
 	TelegramBroadcastsCreate(ctx context.Context, req *CreateTelegramBroadcastInput, params TelegramBroadcastsCreateParams) (*TelegramBroadcastResourceHeaders, error)
+	// TelegramBroadcastsDeleteSegment implements TelegramBroadcasts_deleteSegment operation.
+	//
+	// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+	// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+	// changes nothing. An archived broadcast is a 409.
+	//
+	// DELETE /telegram-broadcasts/{broadcastId}/segment
+	TelegramBroadcastsDeleteSegment(ctx context.Context, params TelegramBroadcastsDeleteSegmentParams) error
 	// TelegramBroadcastsGet implements TelegramBroadcasts_get operation.
 	//
 	// Read a Telegram broadcast with its content. The answer's `ETag` is its Revision.
 	//
 	// GET /telegram-broadcasts/{broadcastId}
 	TelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams) (*TelegramBroadcastsGetOKHeaders, error)
+	// TelegramBroadcastsGetSegment implements TelegramBroadcasts_getSegment operation.
+	//
+	// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+	// audience is not chosen. The answer's `ETag` is its Revision.
+	//
+	// GET /telegram-broadcasts/{broadcastId}/segment
+	TelegramBroadcastsGetSegment(ctx context.Context, params TelegramBroadcastsGetSegmentParams) (*BroadcastSummaryHeaders, error)
+	// TelegramBroadcastsReport implements TelegramBroadcasts_report operation.
+	//
+	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+	// credited to the broadcast and its Revenue per recipient.
+	//
+	// GET /telegram-broadcasts/{broadcastId}/report
+	TelegramBroadcastsReport(ctx context.Context, params TelegramBroadcastsReportParams) (*BroadcastReport, error)
+	// TelegramBroadcastsReview implements TelegramBroadcasts_review operation.
+	//
+	// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+	// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+	// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+	// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+	// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+	// mcp:send.
+	//
+	// GET /telegram-broadcasts/{broadcastId}/review
+	TelegramBroadcastsReview(ctx context.Context, params TelegramBroadcastsReviewParams) (*BroadcastReview, error)
+	// TelegramBroadcastsSetSegment implements TelegramBroadcasts_setSegment operation.
+	//
+	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+	// `If-Match`. An archived broadcast is a 409.
+	//
+	// PUT /telegram-broadcasts/{broadcastId}/segment
+	TelegramBroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params TelegramBroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error)
 	// TelegramBroadcastsUpdate implements TelegramBroadcasts_update operation.
 	//
 	// Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps

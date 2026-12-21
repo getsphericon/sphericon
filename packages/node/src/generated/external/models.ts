@@ -16887,6 +16887,24 @@ export type EmailBroadcastsUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
+export type EmailBroadcastsSetSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type EmailBroadcastsDeleteSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
 export type EmailBroadcastsTestSendHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
@@ -17214,6 +17232,24 @@ export type SmsBroadcastsUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
+export type SmsBroadcastsSetSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type SmsBroadcastsDeleteSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
 export type SmsBroadcastsTestSendHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
@@ -17264,6 +17300,24 @@ export type TelegramBroadcastsCreateHeaders = {
 };
 
 export type TelegramBroadcastsUpdateHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type TelegramBroadcastsSetSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type TelegramBroadcastsDeleteSegmentHeaders = {
   /**
    * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
    * write is made only if the resource is still at it. Required: `428` without it, `412` when the

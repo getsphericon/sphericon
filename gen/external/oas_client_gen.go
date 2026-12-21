@@ -651,12 +651,52 @@ type Invoker interface {
 	//
 	// POST /email-broadcasts
 	EmailBroadcastsCreate(ctx context.Context, request *CreateEmailBroadcastInput, params EmailBroadcastsCreateParams, options ...RequestOption) (*EmailBroadcastResourceHeaders, error)
+	// EmailBroadcastsDeleteSegment invokes EmailBroadcasts_deleteSegment operation.
+	//
+	// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+	// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+	// changes nothing. An archived broadcast is a 409.
+	//
+	// DELETE /email-broadcasts/{broadcastId}/segment
+	EmailBroadcastsDeleteSegment(ctx context.Context, params EmailBroadcastsDeleteSegmentParams, options ...RequestOption) error
 	// EmailBroadcastsGet invokes EmailBroadcasts_get operation.
 	//
 	// Read an email broadcast with its content. The answer's `ETag` is its Revision.
 	//
 	// GET /email-broadcasts/{broadcastId}
 	EmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams, options ...RequestOption) (*EmailBroadcastsGetOKHeaders, error)
+	// EmailBroadcastsGetSegment invokes EmailBroadcasts_getSegment operation.
+	//
+	// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+	// audience is not chosen. The answer's `ETag` is its Revision.
+	//
+	// GET /email-broadcasts/{broadcastId}/segment
+	EmailBroadcastsGetSegment(ctx context.Context, params EmailBroadcastsGetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
+	// EmailBroadcastsReport invokes EmailBroadcasts_report operation.
+	//
+	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+	// credited to the broadcast and its Revenue per recipient.
+	//
+	// GET /email-broadcasts/{broadcastId}/report
+	EmailBroadcastsReport(ctx context.Context, params EmailBroadcastsReportParams, options ...RequestOption) (*BroadcastReport, error)
+	// EmailBroadcastsReview invokes EmailBroadcasts_review operation.
+	//
+	// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+	// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+	// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+	// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+	// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+	// mcp:send.
+	//
+	// GET /email-broadcasts/{broadcastId}/review
+	EmailBroadcastsReview(ctx context.Context, params EmailBroadcastsReviewParams, options ...RequestOption) (*BroadcastReview, error)
+	// EmailBroadcastsSetSegment invokes EmailBroadcasts_setSegment operation.
+	//
+	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+	// `If-Match`. An archived broadcast is a 409.
+	//
+	// PUT /email-broadcasts/{broadcastId}/segment
+	EmailBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params EmailBroadcastsSetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// EmailBroadcastsTestSend invokes EmailBroadcasts_testSend operation.
 	//
 	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
@@ -960,12 +1000,52 @@ type Invoker interface {
 	//
 	// POST /sms-broadcasts
 	SMSBroadcastsCreate(ctx context.Context, request *CreateSMSBroadcastInput, params SMSBroadcastsCreateParams, options ...RequestOption) (*SMSBroadcastResourceHeaders, error)
+	// SMSBroadcastsDeleteSegment invokes SmsBroadcasts_deleteSegment operation.
+	//
+	// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+	// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+	// changes nothing. An archived broadcast is a 409.
+	//
+	// DELETE /sms-broadcasts/{broadcastId}/segment
+	SMSBroadcastsDeleteSegment(ctx context.Context, params SMSBroadcastsDeleteSegmentParams, options ...RequestOption) error
 	// SMSBroadcastsGet invokes SmsBroadcasts_get operation.
 	//
 	// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
 	//
 	// GET /sms-broadcasts/{broadcastId}
 	SMSBroadcastsGet(ctx context.Context, params SMSBroadcastsGetParams, options ...RequestOption) (*SMSBroadcastsGetOKHeaders, error)
+	// SMSBroadcastsGetSegment invokes SmsBroadcasts_getSegment operation.
+	//
+	// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+	// audience is not chosen. The answer's `ETag` is its Revision.
+	//
+	// GET /sms-broadcasts/{broadcastId}/segment
+	SMSBroadcastsGetSegment(ctx context.Context, params SMSBroadcastsGetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
+	// SMSBroadcastsReport invokes SmsBroadcasts_report operation.
+	//
+	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+	// credited to the broadcast and its Revenue per recipient.
+	//
+	// GET /sms-broadcasts/{broadcastId}/report
+	SMSBroadcastsReport(ctx context.Context, params SMSBroadcastsReportParams, options ...RequestOption) (*BroadcastReport, error)
+	// SMSBroadcastsReview invokes SmsBroadcasts_review operation.
+	//
+	// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+	// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+	// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+	// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+	// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+	// mcp:send.
+	//
+	// GET /sms-broadcasts/{broadcastId}/review
+	SMSBroadcastsReview(ctx context.Context, params SMSBroadcastsReviewParams, options ...RequestOption) (*BroadcastReview, error)
+	// SMSBroadcastsSetSegment invokes SmsBroadcasts_setSegment operation.
+	//
+	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+	// `If-Match`. An archived broadcast is a 409.
+	//
+	// PUT /sms-broadcasts/{broadcastId}/segment
+	SMSBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params SMSBroadcastsSetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// SMSBroadcastsTestSend invokes SmsBroadcasts_testSend operation.
 	//
 	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
@@ -1165,12 +1245,52 @@ type Invoker interface {
 	//
 	// POST /telegram-broadcasts
 	TelegramBroadcastsCreate(ctx context.Context, request *CreateTelegramBroadcastInput, params TelegramBroadcastsCreateParams, options ...RequestOption) (*TelegramBroadcastResourceHeaders, error)
+	// TelegramBroadcastsDeleteSegment invokes TelegramBroadcasts_deleteSegment operation.
+	//
+	// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+	// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+	// changes nothing. An archived broadcast is a 409.
+	//
+	// DELETE /telegram-broadcasts/{broadcastId}/segment
+	TelegramBroadcastsDeleteSegment(ctx context.Context, params TelegramBroadcastsDeleteSegmentParams, options ...RequestOption) error
 	// TelegramBroadcastsGet invokes TelegramBroadcasts_get operation.
 	//
 	// Read a Telegram broadcast with its content. The answer's `ETag` is its Revision.
 	//
 	// GET /telegram-broadcasts/{broadcastId}
 	TelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams, options ...RequestOption) (*TelegramBroadcastsGetOKHeaders, error)
+	// TelegramBroadcastsGetSegment invokes TelegramBroadcasts_getSegment operation.
+	//
+	// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+	// audience is not chosen. The answer's `ETag` is its Revision.
+	//
+	// GET /telegram-broadcasts/{broadcastId}/segment
+	TelegramBroadcastsGetSegment(ctx context.Context, params TelegramBroadcastsGetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
+	// TelegramBroadcastsReport invokes TelegramBroadcasts_report operation.
+	//
+	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+	// credited to the broadcast and its Revenue per recipient.
+	//
+	// GET /telegram-broadcasts/{broadcastId}/report
+	TelegramBroadcastsReport(ctx context.Context, params TelegramBroadcastsReportParams, options ...RequestOption) (*BroadcastReport, error)
+	// TelegramBroadcastsReview invokes TelegramBroadcasts_review operation.
+	//
+	// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+	// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+	// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+	// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+	// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+	// mcp:send.
+	//
+	// GET /telegram-broadcasts/{broadcastId}/review
+	TelegramBroadcastsReview(ctx context.Context, params TelegramBroadcastsReviewParams, options ...RequestOption) (*BroadcastReview, error)
+	// TelegramBroadcastsSetSegment invokes TelegramBroadcasts_setSegment operation.
+	//
+	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+	// `If-Match`. An archived broadcast is a 409.
+	//
+	// PUT /telegram-broadcasts/{broadcastId}/segment
+	TelegramBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params TelegramBroadcastsSetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// TelegramBroadcastsUpdate invokes TelegramBroadcasts_update operation.
 	//
 	// Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps
@@ -14453,6 +14573,183 @@ func (c *Client) sendEmailBroadcastsCreate(ctx context.Context, request *CreateE
 	return result, nil
 }
 
+// EmailBroadcastsDeleteSegment invokes EmailBroadcasts_deleteSegment operation.
+//
+// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+// changes nothing. An archived broadcast is a 409.
+//
+// DELETE /email-broadcasts/{broadcastId}/segment
+func (c *Client) EmailBroadcastsDeleteSegment(ctx context.Context, params EmailBroadcastsDeleteSegmentParams, options ...RequestOption) error {
+	_, err := c.sendEmailBroadcastsDeleteSegment(ctx, params, options...)
+	return err
+}
+
+func (c *Client) sendEmailBroadcastsDeleteSegment(ctx context.Context, params EmailBroadcastsDeleteSegmentParams, requestOptions ...RequestOption) (res *EmailBroadcastsDeleteSegmentNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("EmailBroadcasts_deleteSegment"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/email-broadcasts/{broadcastId}/segment"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, EmailBroadcastsDeleteSegmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/email-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/segment"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, EmailBroadcastsDeleteSegmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeEmailBroadcastsDeleteSegmentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // EmailBroadcastsGet invokes EmailBroadcasts_get operation.
 //
 // Read an email broadcast with its content. The answer's `ETag` is its Revision.
@@ -14606,6 +14903,675 @@ func (c *Client) sendEmailBroadcastsGet(ctx context.Context, params EmailBroadca
 
 	stage = "DecodeResponse"
 	result, err := decodeEmailBroadcastsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// EmailBroadcastsGetSegment invokes EmailBroadcasts_getSegment operation.
+//
+// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+// audience is not chosen. The answer's `ETag` is its Revision.
+//
+// GET /email-broadcasts/{broadcastId}/segment
+func (c *Client) EmailBroadcastsGetSegment(ctx context.Context, params EmailBroadcastsGetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendEmailBroadcastsGetSegment(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendEmailBroadcastsGetSegment(ctx context.Context, params EmailBroadcastsGetSegmentParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("EmailBroadcasts_getSegment"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/email-broadcasts/{broadcastId}/segment"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, EmailBroadcastsGetSegmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/email-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/segment"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, EmailBroadcastsGetSegmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeEmailBroadcastsGetSegmentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// EmailBroadcastsReport invokes EmailBroadcasts_report operation.
+//
+// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+// credited to the broadcast and its Revenue per recipient.
+//
+// GET /email-broadcasts/{broadcastId}/report
+func (c *Client) EmailBroadcastsReport(ctx context.Context, params EmailBroadcastsReportParams, options ...RequestOption) (*BroadcastReport, error) {
+	res, err := c.sendEmailBroadcastsReport(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendEmailBroadcastsReport(ctx context.Context, params EmailBroadcastsReportParams, requestOptions ...RequestOption) (res *BroadcastReport, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("EmailBroadcasts_report"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/email-broadcasts/{broadcastId}/report"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, EmailBroadcastsReportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/email-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/report"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, EmailBroadcastsReportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeEmailBroadcastsReportResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// EmailBroadcastsReview invokes EmailBroadcasts_review operation.
+//
+// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+// mcp:send.
+//
+// GET /email-broadcasts/{broadcastId}/review
+func (c *Client) EmailBroadcastsReview(ctx context.Context, params EmailBroadcastsReviewParams, options ...RequestOption) (*BroadcastReview, error) {
+	res, err := c.sendEmailBroadcastsReview(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendEmailBroadcastsReview(ctx context.Context, params EmailBroadcastsReviewParams, requestOptions ...RequestOption) (res *BroadcastReview, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("EmailBroadcasts_review"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/email-broadcasts/{broadcastId}/review"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, EmailBroadcastsReviewOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/email-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/review"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, EmailBroadcastsReviewOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeEmailBroadcastsReviewResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// EmailBroadcastsSetSegment invokes EmailBroadcasts_setSegment operation.
+//
+// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+// `If-Match`. An archived broadcast is a 409.
+//
+// PUT /email-broadcasts/{broadcastId}/segment
+func (c *Client) EmailBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params EmailBroadcastsSetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendEmailBroadcastsSetSegment(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendEmailBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params EmailBroadcastsSetSegmentParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("EmailBroadcasts_setSegment"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/email-broadcasts/{broadcastId}/segment"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, EmailBroadcastsSetSegmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/email-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/segment"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeEmailBroadcastsSetSegmentRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, EmailBroadcastsSetSegmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeEmailBroadcastsSetSegmentResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -21148,6 +22114,183 @@ func (c *Client) sendSMSBroadcastsCreate(ctx context.Context, request *CreateSMS
 	return result, nil
 }
 
+// SMSBroadcastsDeleteSegment invokes SmsBroadcasts_deleteSegment operation.
+//
+// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+// changes nothing. An archived broadcast is a 409.
+//
+// DELETE /sms-broadcasts/{broadcastId}/segment
+func (c *Client) SMSBroadcastsDeleteSegment(ctx context.Context, params SMSBroadcastsDeleteSegmentParams, options ...RequestOption) error {
+	_, err := c.sendSMSBroadcastsDeleteSegment(ctx, params, options...)
+	return err
+}
+
+func (c *Client) sendSMSBroadcastsDeleteSegment(ctx context.Context, params SMSBroadcastsDeleteSegmentParams, requestOptions ...RequestOption) (res *SMSBroadcastsDeleteSegmentNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_deleteSegment"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}/segment"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SMSBroadcastsDeleteSegmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/sms-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/segment"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SMSBroadcastsDeleteSegmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSMSBroadcastsDeleteSegmentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SMSBroadcastsGet invokes SmsBroadcasts_get operation.
 //
 // Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
@@ -21301,6 +22444,675 @@ func (c *Client) sendSMSBroadcastsGet(ctx context.Context, params SMSBroadcastsG
 
 	stage = "DecodeResponse"
 	result, err := decodeSMSBroadcastsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SMSBroadcastsGetSegment invokes SmsBroadcasts_getSegment operation.
+//
+// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+// audience is not chosen. The answer's `ETag` is its Revision.
+//
+// GET /sms-broadcasts/{broadcastId}/segment
+func (c *Client) SMSBroadcastsGetSegment(ctx context.Context, params SMSBroadcastsGetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendSMSBroadcastsGetSegment(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSMSBroadcastsGetSegment(ctx context.Context, params SMSBroadcastsGetSegmentParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_getSegment"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}/segment"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SMSBroadcastsGetSegmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/sms-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/segment"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SMSBroadcastsGetSegmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSMSBroadcastsGetSegmentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SMSBroadcastsReport invokes SmsBroadcasts_report operation.
+//
+// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+// credited to the broadcast and its Revenue per recipient.
+//
+// GET /sms-broadcasts/{broadcastId}/report
+func (c *Client) SMSBroadcastsReport(ctx context.Context, params SMSBroadcastsReportParams, options ...RequestOption) (*BroadcastReport, error) {
+	res, err := c.sendSMSBroadcastsReport(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSMSBroadcastsReport(ctx context.Context, params SMSBroadcastsReportParams, requestOptions ...RequestOption) (res *BroadcastReport, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_report"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}/report"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SMSBroadcastsReportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/sms-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/report"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SMSBroadcastsReportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSMSBroadcastsReportResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SMSBroadcastsReview invokes SmsBroadcasts_review operation.
+//
+// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+// mcp:send.
+//
+// GET /sms-broadcasts/{broadcastId}/review
+func (c *Client) SMSBroadcastsReview(ctx context.Context, params SMSBroadcastsReviewParams, options ...RequestOption) (*BroadcastReview, error) {
+	res, err := c.sendSMSBroadcastsReview(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSMSBroadcastsReview(ctx context.Context, params SMSBroadcastsReviewParams, requestOptions ...RequestOption) (res *BroadcastReview, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_review"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}/review"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SMSBroadcastsReviewOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/sms-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/review"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SMSBroadcastsReviewOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSMSBroadcastsReviewResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SMSBroadcastsSetSegment invokes SmsBroadcasts_setSegment operation.
+//
+// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+// `If-Match`. An archived broadcast is a 409.
+//
+// PUT /sms-broadcasts/{broadcastId}/segment
+func (c *Client) SMSBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params SMSBroadcastsSetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendSMSBroadcastsSetSegment(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSMSBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params SMSBroadcastsSetSegmentParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_setSegment"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}/segment"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SMSBroadcastsSetSegmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/sms-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/segment"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSMSBroadcastsSetSegmentRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SMSBroadcastsSetSegmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSMSBroadcastsSetSegmentResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -26351,6 +28163,183 @@ func (c *Client) sendTelegramBroadcastsCreate(ctx context.Context, request *Crea
 	return result, nil
 }
 
+// TelegramBroadcastsDeleteSegment invokes TelegramBroadcasts_deleteSegment operation.
+//
+// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+// changes nothing. An archived broadcast is a 409.
+//
+// DELETE /telegram-broadcasts/{broadcastId}/segment
+func (c *Client) TelegramBroadcastsDeleteSegment(ctx context.Context, params TelegramBroadcastsDeleteSegmentParams, options ...RequestOption) error {
+	_, err := c.sendTelegramBroadcastsDeleteSegment(ctx, params, options...)
+	return err
+}
+
+func (c *Client) sendTelegramBroadcastsDeleteSegment(ctx context.Context, params TelegramBroadcastsDeleteSegmentParams, requestOptions ...RequestOption) (res *TelegramBroadcastsDeleteSegmentNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("TelegramBroadcasts_deleteSegment"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/telegram-broadcasts/{broadcastId}/segment"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, TelegramBroadcastsDeleteSegmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/telegram-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/segment"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, TelegramBroadcastsDeleteSegmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeTelegramBroadcastsDeleteSegmentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // TelegramBroadcastsGet invokes TelegramBroadcasts_get operation.
 //
 // Read a Telegram broadcast with its content. The answer's `ETag` is its Revision.
@@ -26504,6 +28493,675 @@ func (c *Client) sendTelegramBroadcastsGet(ctx context.Context, params TelegramB
 
 	stage = "DecodeResponse"
 	result, err := decodeTelegramBroadcastsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// TelegramBroadcastsGetSegment invokes TelegramBroadcasts_getSegment operation.
+//
+// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+// audience is not chosen. The answer's `ETag` is its Revision.
+//
+// GET /telegram-broadcasts/{broadcastId}/segment
+func (c *Client) TelegramBroadcastsGetSegment(ctx context.Context, params TelegramBroadcastsGetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendTelegramBroadcastsGetSegment(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendTelegramBroadcastsGetSegment(ctx context.Context, params TelegramBroadcastsGetSegmentParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("TelegramBroadcasts_getSegment"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/telegram-broadcasts/{broadcastId}/segment"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, TelegramBroadcastsGetSegmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/telegram-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/segment"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, TelegramBroadcastsGetSegmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeTelegramBroadcastsGetSegmentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// TelegramBroadcastsReport invokes TelegramBroadcasts_report operation.
+//
+// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+// credited to the broadcast and its Revenue per recipient.
+//
+// GET /telegram-broadcasts/{broadcastId}/report
+func (c *Client) TelegramBroadcastsReport(ctx context.Context, params TelegramBroadcastsReportParams, options ...RequestOption) (*BroadcastReport, error) {
+	res, err := c.sendTelegramBroadcastsReport(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendTelegramBroadcastsReport(ctx context.Context, params TelegramBroadcastsReportParams, requestOptions ...RequestOption) (res *BroadcastReport, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("TelegramBroadcasts_report"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/telegram-broadcasts/{broadcastId}/report"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, TelegramBroadcastsReportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/telegram-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/report"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, TelegramBroadcastsReportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeTelegramBroadcastsReportResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// TelegramBroadcastsReview invokes TelegramBroadcasts_review operation.
+//
+// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+// mcp:send.
+//
+// GET /telegram-broadcasts/{broadcastId}/review
+func (c *Client) TelegramBroadcastsReview(ctx context.Context, params TelegramBroadcastsReviewParams, options ...RequestOption) (*BroadcastReview, error) {
+	res, err := c.sendTelegramBroadcastsReview(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendTelegramBroadcastsReview(ctx context.Context, params TelegramBroadcastsReviewParams, requestOptions ...RequestOption) (res *BroadcastReview, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("TelegramBroadcasts_review"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/telegram-broadcasts/{broadcastId}/review"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, TelegramBroadcastsReviewOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/telegram-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/review"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, TelegramBroadcastsReviewOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeTelegramBroadcastsReviewResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// TelegramBroadcastsSetSegment invokes TelegramBroadcasts_setSegment operation.
+//
+// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+// `If-Match`. An archived broadcast is a 409.
+//
+// PUT /telegram-broadcasts/{broadcastId}/segment
+func (c *Client) TelegramBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params TelegramBroadcastsSetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendTelegramBroadcastsSetSegment(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendTelegramBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params TelegramBroadcastsSetSegmentParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("TelegramBroadcasts_setSegment"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/telegram-broadcasts/{broadcastId}/segment"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, TelegramBroadcastsSetSegmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/telegram-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/segment"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeTelegramBroadcastsSetSegmentRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, TelegramBroadcastsSetSegmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeTelegramBroadcastsSetSegmentResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

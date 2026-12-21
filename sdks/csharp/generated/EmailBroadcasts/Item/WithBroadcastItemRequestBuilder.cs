@@ -3,6 +3,9 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Sphericon.Generated.EmailBroadcasts.Item.Report;
+using Sphericon.Generated.EmailBroadcasts.Item.Review;
+using Sphericon.Generated.EmailBroadcasts.Item.Segment;
 using Sphericon.Generated.EmailBroadcasts.Item.TestSend;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
@@ -18,6 +21,21 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithBroadcastItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The report property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Report.ReportRequestBuilder Report
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Report.ReportRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The review property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Review.ReviewRequestBuilder Review
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Review.ReviewRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The segment property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Segment.SegmentRequestBuilder Segment
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Segment.SegmentRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The testSend property</summary>
         public global::Sphericon.Generated.EmailBroadcasts.Item.TestSend.TestSendRequestBuilder TestSend
         {

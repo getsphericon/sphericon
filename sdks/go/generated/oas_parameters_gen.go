@@ -554,10 +554,48 @@ type EmailBroadcastsCreateParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
+// EmailBroadcastsDeleteSegmentParams is parameters of EmailBroadcasts_deleteSegment operation.
+type EmailBroadcastsDeleteSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
+}
+
 // EmailBroadcastsGetParams is parameters of EmailBroadcasts_get operation.
 type EmailBroadcastsGetParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+}
+
+// EmailBroadcastsGetSegmentParams is parameters of EmailBroadcasts_getSegment operation.
+type EmailBroadcastsGetSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// EmailBroadcastsReportParams is parameters of EmailBroadcasts_report operation.
+type EmailBroadcastsReportParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// EmailBroadcastsReviewParams is parameters of EmailBroadcasts_review operation.
+type EmailBroadcastsReviewParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// EmailBroadcastsSetSegmentParams is parameters of EmailBroadcasts_setSegment operation.
+type EmailBroadcastsSetSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // EmailBroadcastsTestSendParams is parameters of EmailBroadcasts_testSend operation.
@@ -806,10 +844,48 @@ type SMSBroadcastsCreateParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
+// SMSBroadcastsDeleteSegmentParams is parameters of SmsBroadcasts_deleteSegment operation.
+type SMSBroadcastsDeleteSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
+}
+
 // SMSBroadcastsGetParams is parameters of SmsBroadcasts_get operation.
 type SMSBroadcastsGetParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+}
+
+// SMSBroadcastsGetSegmentParams is parameters of SmsBroadcasts_getSegment operation.
+type SMSBroadcastsGetSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// SMSBroadcastsReportParams is parameters of SmsBroadcasts_report operation.
+type SMSBroadcastsReportParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// SMSBroadcastsReviewParams is parameters of SmsBroadcasts_review operation.
+type SMSBroadcastsReviewParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// SMSBroadcastsSetSegmentParams is parameters of SmsBroadcasts_setSegment operation.
+type SMSBroadcastsSetSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // SMSBroadcastsTestSendParams is parameters of SmsBroadcasts_testSend operation.
@@ -1026,10 +1102,48 @@ type TelegramBroadcastsCreateParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
+// TelegramBroadcastsDeleteSegmentParams is parameters of TelegramBroadcasts_deleteSegment operation.
+type TelegramBroadcastsDeleteSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
+}
+
 // TelegramBroadcastsGetParams is parameters of TelegramBroadcasts_get operation.
 type TelegramBroadcastsGetParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+}
+
+// TelegramBroadcastsGetSegmentParams is parameters of TelegramBroadcasts_getSegment operation.
+type TelegramBroadcastsGetSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// TelegramBroadcastsReportParams is parameters of TelegramBroadcasts_report operation.
+type TelegramBroadcastsReportParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// TelegramBroadcastsReviewParams is parameters of TelegramBroadcasts_review operation.
+type TelegramBroadcastsReviewParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// TelegramBroadcastsSetSegmentParams is parameters of TelegramBroadcasts_setSegment operation.
+type TelegramBroadcastsSetSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // TelegramBroadcastsUpdateParams is parameters of TelegramBroadcasts_update operation.

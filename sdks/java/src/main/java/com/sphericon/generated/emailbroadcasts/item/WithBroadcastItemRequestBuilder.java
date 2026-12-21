@@ -8,6 +8,9 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
+import com.sphericon.generated.emailbroadcasts.item.report.ReportRequestBuilder;
+import com.sphericon.generated.emailbroadcasts.item.review.ReviewRequestBuilder;
+import com.sphericon.generated.emailbroadcasts.item.segment.SegmentRequestBuilder;
 import com.sphericon.generated.emailbroadcasts.item.testsend.TestSendRequestBuilder;
 import com.sphericon.generated.models.EmailBroadcastResource;
 import com.sphericon.generated.models.ProblemDetails;
@@ -21,6 +24,30 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
+    /**
+     * The report property
+     * @return a {@link ReportRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ReportRequestBuilder report() {
+        return new ReportRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The review property
+     * @return a {@link ReviewRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ReviewRequestBuilder review() {
+        return new ReviewRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The segment property
+     * @return a {@link SegmentRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public SegmentRequestBuilder segment() {
+        return new SegmentRequestBuilder(pathParameters, requestAdapter);
+    }
     /**
      * The testSend property
      * @return a {@link TestSendRequestBuilder}

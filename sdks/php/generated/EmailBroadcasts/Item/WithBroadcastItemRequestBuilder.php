@@ -8,6 +8,9 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
+use Sphericon\Generated\EmailBroadcasts\Item\Report\ReportRequestBuilder;
+use Sphericon\Generated\EmailBroadcasts\Item\Review\ReviewRequestBuilder;
+use Sphericon\Generated\EmailBroadcasts\Item\Segment\SegmentRequestBuilder;
 use Sphericon\Generated\EmailBroadcasts\Item\TestSend\TestSendRequestBuilder;
 use Sphericon\Generated\Models\EmailBroadcastResource;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -18,6 +21,27 @@ use Sphericon\Generated\Models\UpdateEmailBroadcastInput;
 */
 class WithBroadcastItemRequestBuilder extends BaseRequestBuilder 
 {
+    /**
+     * The report property
+    */
+    public function report(): ReportRequestBuilder {
+        return new ReportRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The review property
+    */
+    public function review(): ReviewRequestBuilder {
+        return new ReviewRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The segment property
+    */
+    public function segment(): SegmentRequestBuilder {
+        return new SegmentRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
     /**
      * The testSend property
     */

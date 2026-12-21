@@ -11,6 +11,9 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SmsBroadcastResource;
 use Sphericon\Generated\Models\UpdateSmsBroadcastInput;
+use Sphericon\Generated\SmsBroadcasts\Item\Report\ReportRequestBuilder;
+use Sphericon\Generated\SmsBroadcasts\Item\Review\ReviewRequestBuilder;
+use Sphericon\Generated\SmsBroadcasts\Item\Segment\SegmentRequestBuilder;
 use Sphericon\Generated\SmsBroadcasts\Item\TestSend\TestSendRequestBuilder;
 
 /**
@@ -18,6 +21,27 @@ use Sphericon\Generated\SmsBroadcasts\Item\TestSend\TestSendRequestBuilder;
 */
 class WithBroadcastItemRequestBuilder extends BaseRequestBuilder 
 {
+    /**
+     * The report property
+    */
+    public function report(): ReportRequestBuilder {
+        return new ReportRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The review property
+    */
+    public function review(): ReviewRequestBuilder {
+        return new ReviewRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The segment property
+    */
+    public function segment(): SegmentRequestBuilder {
+        return new SegmentRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
     /**
      * The testSend property
     */

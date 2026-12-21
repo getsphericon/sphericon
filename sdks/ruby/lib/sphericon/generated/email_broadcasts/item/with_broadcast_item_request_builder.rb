@@ -2,6 +2,9 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
+require_relative "./report/report_request_builder"
+require_relative "./review/review_request_builder"
+require_relative "./segment/segment_request_builder"
 require_relative "./test_send/test_send_request_builder"
 
 module Sphericon
@@ -10,6 +13,21 @@ module Sphericon
       module Item
         # Builds and executes requests for operations under #email-broadcasts#{broadcastId}
         class WithBroadcastItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+          # The report property
+          def report
+            Sphericon::Generated::EmailBroadcasts::Item::Report::ReportRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The review property
+          def review
+            Sphericon::Generated::EmailBroadcasts::Item::Review::ReviewRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The segment property
+          def segment
+            Sphericon::Generated::EmailBroadcasts::Item::Segment::SegmentRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
           # The testSend property
           def test_send
             Sphericon::Generated::EmailBroadcasts::Item::TestSend::TestSendRequestBuilder.new(@path_parameters, @request_adapter)

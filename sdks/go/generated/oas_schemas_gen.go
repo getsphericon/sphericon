@@ -27786,6 +27786,54 @@ func (s *EmailBroadcastResourceHeaders) SetResponse(val EmailBroadcastResource) 
 	s.Response = val
 }
 
+// EmailBroadcastsDeleteSegmentNoContent is response for EmailBroadcastsDeleteSegment operation.
+type EmailBroadcastsDeleteSegmentNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EmailBroadcastsDeleteSegmentNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EmailBroadcastsDeleteSegmentNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EmailBroadcastsDeleteSegmentNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *EmailBroadcastsDeleteSegmentNoContent) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EmailBroadcastsDeleteSegmentNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EmailBroadcastsDeleteSegmentNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EmailBroadcastsDeleteSegmentNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *EmailBroadcastsDeleteSegmentNoContent) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
 // EmailBroadcastsGetOKHeaders wraps EmailBroadcastResource with response headers.
 type EmailBroadcastsGetOKHeaders struct {
 	ETag               string
@@ -60881,6 +60929,54 @@ func (s *SMSBroadcastResourceHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
 }
 
+// SMSBroadcastsDeleteSegmentNoContent is response for SMSBroadcastsDeleteSegment operation.
+type SMSBroadcastsDeleteSegmentNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SMSBroadcastsDeleteSegmentNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SMSBroadcastsDeleteSegmentNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SMSBroadcastsDeleteSegmentNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *SMSBroadcastsDeleteSegmentNoContent) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SMSBroadcastsDeleteSegmentNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SMSBroadcastsDeleteSegmentNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SMSBroadcastsDeleteSegmentNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *SMSBroadcastsDeleteSegmentNoContent) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
 // SMSBroadcastsGetOKHeaders wraps SMSBroadcastResource with response headers.
 type SMSBroadcastsGetOKHeaders struct {
 	ETag               string
@@ -70441,6 +70537,54 @@ func (s *TelegramBroadcastResourceHeaders) SetSphericonVersion(val OptAPIVersion
 // SetResponse sets the value of Response.
 func (s *TelegramBroadcastResourceHeaders) SetResponse(val TelegramBroadcastResource) {
 	s.Response = val
+}
+
+// TelegramBroadcastsDeleteSegmentNoContent is response for TelegramBroadcastsDeleteSegment operation.
+type TelegramBroadcastsDeleteSegmentNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TelegramBroadcastsDeleteSegmentNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TelegramBroadcastsDeleteSegmentNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TelegramBroadcastsDeleteSegmentNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *TelegramBroadcastsDeleteSegmentNoContent) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TelegramBroadcastsDeleteSegmentNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TelegramBroadcastsDeleteSegmentNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TelegramBroadcastsDeleteSegmentNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *TelegramBroadcastsDeleteSegmentNoContent) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
 }
 
 // TelegramBroadcastsGetOKHeaders wraps TelegramBroadcastResource with response headers.

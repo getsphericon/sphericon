@@ -2,6 +2,9 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
+require_relative "./report/report_request_builder"
+require_relative "./review/review_request_builder"
+require_relative "./segment/segment_request_builder"
 
 module Sphericon
   module Generated
@@ -9,6 +12,21 @@ module Sphericon
       module Item
         # Builds and executes requests for operations under #telegram-broadcasts#{broadcastId}
         class WithBroadcastItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+          # The report property
+          def report
+            Sphericon::Generated::TelegramBroadcasts::Item::Report::ReportRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The review property
+          def review
+            Sphericon::Generated::TelegramBroadcasts::Item::Review::ReviewRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The segment property
+          def segment
+            Sphericon::Generated::TelegramBroadcasts::Item::Segment::SegmentRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
           # Instantiates a new WithBroadcastItemRequestBuilder and sets the default values.
           # @param path_parameters Path parameters for the request
           # @param request_adapter The request adapter to use to execute the requests.

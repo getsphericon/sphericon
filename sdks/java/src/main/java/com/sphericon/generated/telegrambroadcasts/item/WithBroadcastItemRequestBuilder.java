@@ -11,6 +11,9 @@ import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.TelegramBroadcastResource;
 import com.sphericon.generated.models.UpdateTelegramBroadcastInput;
+import com.sphericon.generated.telegrambroadcasts.item.report.ReportRequestBuilder;
+import com.sphericon.generated.telegrambroadcasts.item.review.ReviewRequestBuilder;
+import com.sphericon.generated.telegrambroadcasts.item.segment.SegmentRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -20,6 +23,30 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
+    /**
+     * The report property
+     * @return a {@link ReportRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ReportRequestBuilder report() {
+        return new ReportRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The review property
+     * @return a {@link ReviewRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ReviewRequestBuilder review() {
+        return new ReviewRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The segment property
+     * @return a {@link SegmentRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public SegmentRequestBuilder segment() {
+        return new SegmentRequestBuilder(pathParameters, requestAdapter);
+    }
     /**
      * Instantiates a new {@link WithBroadcastItemRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request

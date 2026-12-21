@@ -4,6 +4,9 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Models;
+using Sphericon.Generated.TelegramBroadcasts.Item.Report;
+using Sphericon.Generated.TelegramBroadcasts.Item.Review;
+using Sphericon.Generated.TelegramBroadcasts.Item.Segment;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -17,6 +20,21 @@ namespace Sphericon.Generated.TelegramBroadcasts.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithBroadcastItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The report property</summary>
+        public global::Sphericon.Generated.TelegramBroadcasts.Item.Report.ReportRequestBuilder Report
+        {
+            get => new global::Sphericon.Generated.TelegramBroadcasts.Item.Report.ReportRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The review property</summary>
+        public global::Sphericon.Generated.TelegramBroadcasts.Item.Review.ReviewRequestBuilder Review
+        {
+            get => new global::Sphericon.Generated.TelegramBroadcasts.Item.Review.ReviewRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The segment property</summary>
+        public global::Sphericon.Generated.TelegramBroadcasts.Item.Segment.SegmentRequestBuilder Segment
+        {
+            get => new global::Sphericon.Generated.TelegramBroadcasts.Item.Segment.SegmentRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.TelegramBroadcasts.Item.WithBroadcastItemRequestBuilder"/> and sets the default values.
         /// </summary>

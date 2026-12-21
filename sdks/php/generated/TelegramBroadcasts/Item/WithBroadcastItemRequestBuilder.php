@@ -11,12 +11,36 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\TelegramBroadcastResource;
 use Sphericon\Generated\Models\UpdateTelegramBroadcastInput;
+use Sphericon\Generated\TelegramBroadcasts\Item\Report\ReportRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\Item\Review\ReviewRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\Item\Segment\SegmentRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /telegram-broadcasts/{broadcastId}
 */
 class WithBroadcastItemRequestBuilder extends BaseRequestBuilder 
 {
+    /**
+     * The report property
+    */
+    public function report(): ReportRequestBuilder {
+        return new ReportRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The review property
+    */
+    public function review(): ReviewRequestBuilder {
+        return new ReviewRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The segment property
+    */
+    public function segment(): SegmentRequestBuilder {
+        return new SegmentRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
     /**
      * Instantiates a new WithBroadcastItemRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.

@@ -127,6 +127,8 @@ import type {
   DryRunRuleInput,
   EmailBroadcastResource,
   EmailBroadcastsCreateHeaders,
+  EmailBroadcastsDeleteSegmentHeaders,
+  EmailBroadcastsSetSegmentHeaders,
   EmailBroadcastsTestSendHeaders,
   EmailBroadcastsUpdateHeaders,
   EmailSchemaResult,
@@ -217,6 +219,8 @@ import type {
   SkippedEntryList,
   SmsBroadcastResource,
   SmsBroadcastsCreateHeaders,
+  SmsBroadcastsDeleteSegmentHeaders,
+  SmsBroadcastsSetSegmentHeaders,
   SmsBroadcastsTestSendHeaders,
   SmsBroadcastsUpdateHeaders,
   StoreOrderEventHistory,
@@ -231,6 +235,8 @@ import type {
   TagsListParams,
   TelegramBroadcastResource,
   TelegramBroadcastsCreateHeaders,
+  TelegramBroadcastsDeleteSegmentHeaders,
+  TelegramBroadcastsSetSegmentHeaders,
   TelegramBroadcastsUpdateHeaders,
   TelegramStartLinkResource,
   TelegramStartLinksIssueHeaders,
@@ -4609,6 +4615,259 @@ export const emailBroadcastsUpdate = async (broadcastId: string,
 
 
 
+export type emailBroadcastsReportResponse200 = {
+  data: BroadcastReport
+  status: 200
+}
+
+export type emailBroadcastsReportResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type emailBroadcastsReportResponseSuccess = (emailBroadcastsReportResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsReportResponseError = (emailBroadcastsReportResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsReportResponse = (emailBroadcastsReportResponseSuccess | emailBroadcastsReportResponseError)
+
+export const getEmailBroadcastsReportUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/report`
+}
+
+/**
+ * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient
+ */
+export const emailBroadcastsReport = async (broadcastId: string, options?: RequestInit): Promise<emailBroadcastsReportResponse> => {
+
+  const res = await fetch(getEmailBroadcastsReportUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsReportResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsReportResponse
+}
+
+
+
+export type emailBroadcastsReviewResponse200 = {
+  data: BroadcastReview
+  status: 200
+}
+
+export type emailBroadcastsReviewResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type emailBroadcastsReviewResponseSuccess = (emailBroadcastsReviewResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsReviewResponseError = (emailBroadcastsReviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsReviewResponse = (emailBroadcastsReviewResponseSuccess | emailBroadcastsReviewResponseError)
+
+export const getEmailBroadcastsReviewUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+}
+
+/**
+ * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
+ */
+export const emailBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<emailBroadcastsReviewResponse> => {
+
+  const res = await fetch(getEmailBroadcastsReviewUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsReviewResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsReviewResponse
+}
+
+
+
+export type emailBroadcastsGetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsGetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type emailBroadcastsGetSegmentResponseSuccess = (emailBroadcastsGetSegmentResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsGetSegmentResponseError = (emailBroadcastsGetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsGetSegmentResponse = (emailBroadcastsGetSegmentResponseSuccess | emailBroadcastsGetSegmentResponseError)
+
+export const getEmailBroadcastsGetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision
+ */
+export const emailBroadcastsGetSegment = async (broadcastId: string, options?: RequestInit): Promise<emailBroadcastsGetSegmentResponse> => {
+
+  const res = await fetch(getEmailBroadcastsGetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsGetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsGetSegmentResponse
+}
+
+
+
+export type emailBroadcastsSetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsSetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type emailBroadcastsSetSegmentResponseSuccess = (emailBroadcastsSetSegmentResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsSetSegmentResponseError = (emailBroadcastsSetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsSetSegmentResponse = (emailBroadcastsSetSegmentResponseSuccess | emailBroadcastsSetSegmentResponseError)
+
+export const getEmailBroadcastsSetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+ */
+export const emailBroadcastsSetSegment = async (broadcastId: string,
+    setBroadcastSegmentInput: SetBroadcastSegmentInput,
+    headers: EmailBroadcastsSetSegmentHeaders, options?: RequestInit): Promise<emailBroadcastsSetSegmentResponse> => {
+
+  const res = await fetch(getEmailBroadcastsSetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(setBroadcastSegmentInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsSetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsSetSegmentResponse
+}
+
+
+
+export type emailBroadcastsDeleteSegmentResponse204 = {
+  data: void
+  status: 204
+}
+
+export type emailBroadcastsDeleteSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type emailBroadcastsDeleteSegmentResponseSuccess = (emailBroadcastsDeleteSegmentResponse204) & {
+  headers: Headers;
+};
+export type emailBroadcastsDeleteSegmentResponseError = (emailBroadcastsDeleteSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsDeleteSegmentResponse = (emailBroadcastsDeleteSegmentResponseSuccess | emailBroadcastsDeleteSegmentResponseError)
+
+export const getEmailBroadcastsDeleteSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.
+ */
+export const emailBroadcastsDeleteSegment = async (broadcastId: string,
+    headers: EmailBroadcastsDeleteSegmentHeaders, options?: RequestInit): Promise<emailBroadcastsDeleteSegmentResponse> => {
+
+  const res = await fetch(getEmailBroadcastsDeleteSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsDeleteSegmentResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsDeleteSegmentResponse
+}
+
+
+
 export type emailBroadcastsTestSendResponse200 = {
   data: TestSendEmailBroadcastResult
   status: 200
@@ -7657,6 +7916,259 @@ export const smsBroadcastsUpdate = async (broadcastId: string,
 
 
 
+export type smsBroadcastsReportResponse200 = {
+  data: BroadcastReport
+  status: 200
+}
+
+export type smsBroadcastsReportResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type smsBroadcastsReportResponseSuccess = (smsBroadcastsReportResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsReportResponseError = (smsBroadcastsReportResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsReportResponse = (smsBroadcastsReportResponseSuccess | smsBroadcastsReportResponseError)
+
+export const getSmsBroadcastsReportUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/report`
+}
+
+/**
+ * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient
+ */
+export const smsBroadcastsReport = async (broadcastId: string, options?: RequestInit): Promise<smsBroadcastsReportResponse> => {
+
+  const res = await fetch(getSmsBroadcastsReportUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsReportResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsReportResponse
+}
+
+
+
+export type smsBroadcastsReviewResponse200 = {
+  data: BroadcastReview
+  status: 200
+}
+
+export type smsBroadcastsReviewResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type smsBroadcastsReviewResponseSuccess = (smsBroadcastsReviewResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsReviewResponseError = (smsBroadcastsReviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsReviewResponse = (smsBroadcastsReviewResponseSuccess | smsBroadcastsReviewResponseError)
+
+export const getSmsBroadcastsReviewUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+}
+
+/**
+ * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
+ */
+export const smsBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<smsBroadcastsReviewResponse> => {
+
+  const res = await fetch(getSmsBroadcastsReviewUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsReviewResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsReviewResponse
+}
+
+
+
+export type smsBroadcastsGetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsGetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type smsBroadcastsGetSegmentResponseSuccess = (smsBroadcastsGetSegmentResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsGetSegmentResponseError = (smsBroadcastsGetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsGetSegmentResponse = (smsBroadcastsGetSegmentResponseSuccess | smsBroadcastsGetSegmentResponseError)
+
+export const getSmsBroadcastsGetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision
+ */
+export const smsBroadcastsGetSegment = async (broadcastId: string, options?: RequestInit): Promise<smsBroadcastsGetSegmentResponse> => {
+
+  const res = await fetch(getSmsBroadcastsGetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsGetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsGetSegmentResponse
+}
+
+
+
+export type smsBroadcastsSetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsSetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type smsBroadcastsSetSegmentResponseSuccess = (smsBroadcastsSetSegmentResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsSetSegmentResponseError = (smsBroadcastsSetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsSetSegmentResponse = (smsBroadcastsSetSegmentResponseSuccess | smsBroadcastsSetSegmentResponseError)
+
+export const getSmsBroadcastsSetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+ */
+export const smsBroadcastsSetSegment = async (broadcastId: string,
+    setBroadcastSegmentInput: SetBroadcastSegmentInput,
+    headers: SmsBroadcastsSetSegmentHeaders, options?: RequestInit): Promise<smsBroadcastsSetSegmentResponse> => {
+
+  const res = await fetch(getSmsBroadcastsSetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(setBroadcastSegmentInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsSetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsSetSegmentResponse
+}
+
+
+
+export type smsBroadcastsDeleteSegmentResponse204 = {
+  data: void
+  status: 204
+}
+
+export type smsBroadcastsDeleteSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type smsBroadcastsDeleteSegmentResponseSuccess = (smsBroadcastsDeleteSegmentResponse204) & {
+  headers: Headers;
+};
+export type smsBroadcastsDeleteSegmentResponseError = (smsBroadcastsDeleteSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsDeleteSegmentResponse = (smsBroadcastsDeleteSegmentResponseSuccess | smsBroadcastsDeleteSegmentResponseError)
+
+export const getSmsBroadcastsDeleteSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.
+ */
+export const smsBroadcastsDeleteSegment = async (broadcastId: string,
+    headers: SmsBroadcastsDeleteSegmentHeaders, options?: RequestInit): Promise<smsBroadcastsDeleteSegmentResponse> => {
+
+  const res = await fetch(getSmsBroadcastsDeleteSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsDeleteSegmentResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsDeleteSegmentResponse
+}
+
+
+
 export type smsBroadcastsTestSendResponse204 = {
   data: void
   status: 204
@@ -8125,6 +8637,259 @@ export const telegramBroadcastsUpdate = async (broadcastId: string,
 
   const data: telegramBroadcastsUpdateResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as telegramBroadcastsUpdateResponse
+}
+
+
+
+export type telegramBroadcastsReportResponse200 = {
+  data: BroadcastReport
+  status: 200
+}
+
+export type telegramBroadcastsReportResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type telegramBroadcastsReportResponseSuccess = (telegramBroadcastsReportResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsReportResponseError = (telegramBroadcastsReportResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsReportResponse = (telegramBroadcastsReportResponseSuccess | telegramBroadcastsReportResponseError)
+
+export const getTelegramBroadcastsReportUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/report`
+}
+
+/**
+ * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient
+ */
+export const telegramBroadcastsReport = async (broadcastId: string, options?: RequestInit): Promise<telegramBroadcastsReportResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsReportUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsReportResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsReportResponse
+}
+
+
+
+export type telegramBroadcastsReviewResponse200 = {
+  data: BroadcastReview
+  status: 200
+}
+
+export type telegramBroadcastsReviewResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type telegramBroadcastsReviewResponseSuccess = (telegramBroadcastsReviewResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsReviewResponseError = (telegramBroadcastsReviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsReviewResponse = (telegramBroadcastsReviewResponseSuccess | telegramBroadcastsReviewResponseError)
+
+export const getTelegramBroadcastsReviewUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+}
+
+/**
+ * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
+ */
+export const telegramBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<telegramBroadcastsReviewResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsReviewUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsReviewResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsReviewResponse
+}
+
+
+
+export type telegramBroadcastsGetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsGetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type telegramBroadcastsGetSegmentResponseSuccess = (telegramBroadcastsGetSegmentResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsGetSegmentResponseError = (telegramBroadcastsGetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsGetSegmentResponse = (telegramBroadcastsGetSegmentResponseSuccess | telegramBroadcastsGetSegmentResponseError)
+
+export const getTelegramBroadcastsGetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision
+ */
+export const telegramBroadcastsGetSegment = async (broadcastId: string, options?: RequestInit): Promise<telegramBroadcastsGetSegmentResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsGetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsGetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsGetSegmentResponse
+}
+
+
+
+export type telegramBroadcastsSetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsSetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type telegramBroadcastsSetSegmentResponseSuccess = (telegramBroadcastsSetSegmentResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsSetSegmentResponseError = (telegramBroadcastsSetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsSetSegmentResponse = (telegramBroadcastsSetSegmentResponseSuccess | telegramBroadcastsSetSegmentResponseError)
+
+export const getTelegramBroadcastsSetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+ */
+export const telegramBroadcastsSetSegment = async (broadcastId: string,
+    setBroadcastSegmentInput: SetBroadcastSegmentInput,
+    headers: TelegramBroadcastsSetSegmentHeaders, options?: RequestInit): Promise<telegramBroadcastsSetSegmentResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsSetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(setBroadcastSegmentInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsSetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsSetSegmentResponse
+}
+
+
+
+export type telegramBroadcastsDeleteSegmentResponse204 = {
+  data: void
+  status: 204
+}
+
+export type telegramBroadcastsDeleteSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type telegramBroadcastsDeleteSegmentResponseSuccess = (telegramBroadcastsDeleteSegmentResponse204) & {
+  headers: Headers;
+};
+export type telegramBroadcastsDeleteSegmentResponseError = (telegramBroadcastsDeleteSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsDeleteSegmentResponse = (telegramBroadcastsDeleteSegmentResponseSuccess | telegramBroadcastsDeleteSegmentResponseError)
+
+export const getTelegramBroadcastsDeleteSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.
+ */
+export const telegramBroadcastsDeleteSegment = async (broadcastId: string,
+    headers: TelegramBroadcastsDeleteSegmentHeaders, options?: RequestInit): Promise<telegramBroadcastsDeleteSegmentResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsDeleteSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsDeleteSegmentResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsDeleteSegmentResponse
 }
 
 

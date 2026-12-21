@@ -17,6 +17,9 @@ if TYPE_CHECKING:
     from ...models.email_broadcast_resource import EmailBroadcastResource
     from ...models.problem_details import ProblemDetails
     from ...models.update_email_broadcast_input import UpdateEmailBroadcastInput
+    from .report.report_request_builder import ReportRequestBuilder
+    from .review.review_request_builder import ReviewRequestBuilder
+    from .segment.segment_request_builder import SegmentRequestBuilder
     from .test_send.test_send_request_builder import TestSendRequestBuilder
 
 class WithBroadcastItemRequestBuilder(BaseRequestBuilder):
@@ -110,6 +113,33 @@ class WithBroadcastItemRequestBuilder(BaseRequestBuilder):
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
         return WithBroadcastItemRequestBuilder(self.request_adapter, raw_url)
+    
+    @property
+    def report(self) -> ReportRequestBuilder:
+        """
+        The report property
+        """
+        from .report.report_request_builder import ReportRequestBuilder
+
+        return ReportRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def review(self) -> ReviewRequestBuilder:
+        """
+        The review property
+        """
+        from .review.review_request_builder import ReviewRequestBuilder
+
+        return ReviewRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def segment(self) -> SegmentRequestBuilder:
+        """
+        The segment property
+        """
+        from .segment.segment_request_builder import SegmentRequestBuilder
+
+        return SegmentRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def test_send(self) -> TestSendRequestBuilder:
