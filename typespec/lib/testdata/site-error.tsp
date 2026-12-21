@@ -15,7 +15,9 @@ op topics(): string[] | SiteErrorResponse;
 
 @error
 model Problem {
-  @body body: { message: string };
+  @body body: {
+    message: string;
+  };
 }
 
 // expect-next-line: sphericon/site-error-missing

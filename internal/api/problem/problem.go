@@ -5,7 +5,6 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/getsphericon/sphericon/internal/api/problem/mapping"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )

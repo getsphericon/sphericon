@@ -21,7 +21,7 @@ func TestGenerateExternalEmitsOneRowPerOperationWithItsScopes(t *testing.T) {
 
 	out := string(src)
 	require.Contains(t, out, "Code generated")
-	require.Contains(t, out, "package auth")
+	require.Contains(t, out, "package external")
 	require.Regexp(t, `ContactsListOperation:\s+\{apitokens.ScopeContactsRead\},`, out)
 	require.Regexp(t, `AutomationsPreviewHTTPStepOperation:\s+\{apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead\},`, out)
 	require.Regexp(t, `AuthMeGetOperation:\s+nil,`, out)
@@ -52,7 +52,7 @@ func TestGenerateExternalPermissionsEmitsTheOperationsThatDeclareThem(t *testing
 	require.NoError(t, err)
 
 	out := string(src)
-	require.Contains(t, out, "package auth")
+	require.Contains(t, out, "package external")
 	require.Regexp(t, `ContactsExportOperation:\s+\{memberships.PermContactsExport, memberships.PermContactsErase\},`, out)
 	require.Regexp(t, `SuppressionsCreateOperation:\s+\{memberships.PermSuppressionsManage\},`, out)
 	require.NotContains(t, out, "ContactsListOperation", "an operation that declares no Permission has no entry")
