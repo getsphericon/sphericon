@@ -1,10 +1,10 @@
 import { Box, Button, FileButton, Group, Image, Input, Skeleton, Stack } from '@mantine/core'
+import { useLatestRef } from '@mantine/hooks'
 import { RichTextEditor } from '@mantine/tiptap'
 import { mergeTag } from '@sphericon/liquid'
 import { IconEyeOff, IconPhoto } from '@tabler/icons-react'
 import { useEditor, useEditorState } from '@tiptap/react'
 import type { Editor } from '@tiptap/react'
-import { useLatest } from 'ahooks'
 import type { ReactNode, Ref } from 'react'
 import { useImperativeHandle, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -65,8 +65,8 @@ export function TelegramTextEditor({
   const [uploading, setUploading] = useState(false)
   // The editor is made once, with the handlers of that render; an upload answers renders later. Both
   // call the latest callbacks, which write over the latest message, not the one they started on.
-  const latestOnChange = useLatest(onChange)
-  const latestOnImage = useLatest(onImage)
+  const latestOnChange = useLatestRef(onChange)
+  const latestOnImage = useLatestRef(onImage)
 
   // A refused upload is told by its toast (useUploadImage) and leaves the image as it was.
   const put = (file: File | null | undefined) => {
@@ -82,7 +82,7 @@ export function TelegramTextEditor({
       .finally(() => setUploading(false))
     return true
   }
-  const latestPut = useLatest(put)
+  const latestPut = useLatestRef(put)
 
   const editor = useEditor({
     extensions: telegramExtensions(

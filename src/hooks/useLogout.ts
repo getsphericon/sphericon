@@ -14,14 +14,14 @@ export function useLogout() {
 
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [, setNotice] = useSignUpNotice()
+  const [, , removeNotice] = useSignUpNotice()
   const queryClient = useQueryClient()
 
   return useSiteAuthSessionDelete({
     mutation: {
       meta: { invalidates: false },
       onSuccess: async () => {
-        setNotice(undefined)
+        removeNotice()
         queryClient.clear()
         await navigate({ to: loginRoute.to })
       },
