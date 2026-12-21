@@ -23,7 +23,7 @@ type plainSMSProvider struct{ id string }
 
 func (p plainSMSProvider) Manifest() *integrationv1.ProviderManifest {
 	manifest := vonage.New(nil, "").Manifest()
-	manifest.ProviderID = p.id
+	manifest.ProviderId = p.id
 	manifest.DisplayName = "Fixture SMS " + p.id
 	manifest.UseSchemasJson[integrationv1.Capability_CAPABILITY_SMS_SEND.String()] = `{
 		"$schema": "https://json-schema.org/draft/2020-12/schema",
