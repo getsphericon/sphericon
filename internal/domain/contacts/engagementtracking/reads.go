@@ -66,10 +66,12 @@ func chatsRead(outer *sql.Selector, state State) *sql.Predicate {
 	return sql.And(sql.Exists(ownChats(outer)), sql.NotExists(ungranted))
 }
 
-// ownChats selects the Telegram Bindings of the outer query's Contact.
+// ownChats selects the Telegram Bindings of the outer query's Contact, read by its Workspace too,
+// which leads the index, so each Contact costs one descent.
 func ownChats(outer *sql.Selector) *sql.Selector {
 	chats := sql.Table(binding.Table).As("tracking_chats")
 	return sql.Select(chats.C(binding.FieldID)).From(chats).Where(sql.And(
+		sql.ColumnsEQ(chats.C(binding.FieldWorkspaceID), outer.C(contact.FieldWorkspaceID)),
 		sql.ColumnsEQ(chats.C(binding.FieldContactID), outer.C(contact.FieldID)),
 		sql.EQ(chats.C(binding.FieldChannel), string(channels.Telegram)),
 	))

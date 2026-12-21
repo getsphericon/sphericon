@@ -180,12 +180,17 @@ func decodeLine(f *conditiontree.LineFilter) (*Path, error) {
 
 // ordersOf selects from the Contact s's Orders that are not cancelled, whose placement passes
 // placed (nil for any) and that have a line the path line holds on (nil for any), as the rows of
-// columns.
-func ordersOf(s *sql.Selector, placed func(*sql.Selector) *sql.Predicate, line *Path, columns ...string) *sql.Selector {
+// columns. Each table is read by the scope's Workspace as well, which leads its indexes.
+func (c *compiler) ordersOf(s *sql.Selector, placed func(*sql.Selector) *sql.Predicate, line *Path, columns ...string) *sql.Selector {
+	ws := c.s.WorkspaceID()
 	orders := sql.Dialect(s.Dialect()).Select(columns...).From(sql.Table(order.Table))
-	orders.Where(sql.ColumnsEQ(orders.C(order.FieldContactID), s.C(contact.FieldID)))
+	orders.Where(sql.And(
+		sql.EQ(orders.C(order.FieldWorkspaceID), ws),
+		sql.ColumnsEQ(orders.C(order.FieldContactID), s.C(contact.FieldID)),
+	))
 	cancelled := sql.Dialect(s.Dialect()).Select(order.FieldID).From(sql.Table(ordermovement.Table))
 	cancelled.Where(sql.And(
+		sql.EQ(cancelled.C(ordermovement.FieldWorkspaceID), ws),
 		sql.ColumnsEQ(cancelled.C(ordermovement.FieldOrderID), orders.C(order.FieldID)),
 		sql.EQ(cancelled.C(ordermovement.FieldKind), orderfactkind.Cancelled),
 	))
@@ -196,6 +201,7 @@ func ordersOf(s *sql.Selector, placed func(*sql.Selector) *sql.Predicate, line *
 	if placed != nil {
 		completed := sql.Dialect(s.Dialect()).Select(order.FieldID).From(sql.Table(ordermovement.Table))
 		completed.Where(sql.And(
+			sql.EQ(completed.C(ordermovement.FieldWorkspaceID), ws),
 			sql.ColumnsEQ(completed.C(ordermovement.FieldOrderID), orders.C(order.FieldID)),
 			sql.EQ(completed.C(ordermovement.FieldKind), orderfactkind.Completed),
 			placed(completed),
@@ -238,8 +244,7 @@ func (c *compiler) placedIn(withinDays *int) func(*sql.Selector) *sql.Predicate 
 func (c *compiler) orderCount(l orderCountLeaf) predicate.Contact {
 	placed := c.placedIn(l.withinDays)
 	return predicate.Contact(func(s *sql.Selector) {
-		count := ordersOf(s, placed, l.line, sql.Count("*"))
-		s.Where(l.count.holds(count, sql.Count("*"), l.times))
+		s.Where(l.count.holds(c.ordersOf(s, placed, l.line, order.FieldID), l.times))
 	})
 }
 
@@ -248,14 +253,17 @@ func (c *compiler) orderCount(l orderCountLeaf) predicate.Contact {
 // zero and take a cancellation to zero, so a refund made after the window lowers an Order placed in
 // it; no Order is a sum of zero.
 func (c *compiler) orderRevenue(l orderRevenueLeaf) predicate.Contact {
-	placed := c.placedIn(l.withinDays)
+	placed, ws := c.placedIn(l.withinDays), c.s.WorkspaceID()
 	return predicate.Contact(func(s *sql.Selector) {
-		orders := ordersOf(s, placed, l.line, order.FieldID)
+		orders := c.ordersOf(s, placed, l.line, order.FieldID)
 		orders.Where(sql.EQ(orders.C(order.FieldCurrency), l.currency))
 		movements := sql.Dialect(s.Dialect()).Select(sql.Sum(ordermovement.FieldAmount)).From(sql.Table(ordermovement.Table))
-		movements.Where(sql.In(movements.C(ordermovement.FieldOrderID), orders))
+		movements.Where(sql.And(
+			sql.EQ(movements.C(ordermovement.FieldWorkspaceID), ws),
+			sql.In(movements.C(ordermovement.FieldOrderID), orders),
+		))
 		net := "COALESCE(" + sql.Sum(movements.C(ordermovement.FieldAmount)) + ", 0)"
-		s.Where(l.count.holds(movements, net, l.amount))
+		s.Where(l.count.sum(movements, net, l.amount))
 	})
 }
 
@@ -278,11 +286,11 @@ func (c *compiler) orderLast(ctx context.Context, l orderLastLeaf) (predicate.Co
 		return nil, fmt.Errorf("unsupported test %T for the last Order", l.when)
 	}
 	return predicate.Contact(func(s *sql.Selector) {
-		recent := sql.Exists(ordersOf(s, placedSince(since), l.line, order.FieldID))
+		recent := sql.Exists(c.ordersOf(s, placedSince(since), l.line, order.FieldID))
 		if !before {
 			s.Where(recent)
 			return
 		}
-		s.Where(sql.And(sql.Exists(ordersOf(s, nil, l.line, order.FieldID)), sql.Not(recent)))
+		s.Where(sql.And(sql.Exists(c.ordersOf(s, nil, l.line, order.FieldID)), sql.Not(recent)))
 	}), nil
 }
