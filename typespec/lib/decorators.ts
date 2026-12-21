@@ -1066,9 +1066,6 @@ function checksOf(program: Program): Record<Rule, Check> {
       )
         ? [{ code: 'rate-limit-headers-missing' }]
         : [],
-    // Every operation answers its errors with its surface's Problem, an `@error` model
-    // with no status code, which the emitter writes as the `default` response (ADR 0103). A model
-    // that is the Problem and declares more headers (`ApiProblem`) is the Problem.
     siteError: ({ responses }) => {
       const failures = responses.filter(
         ({ statusCodes }) =>
@@ -1081,6 +1078,9 @@ function checksOf(program: Program): Record<Rule, Check> {
         ? []
         : [{ code: 'site-error-missing' }]
     },
+    // Every operation answers its errors with its surface's Problem, an `@error` model
+    // with no status code, which the emitter writes as the `default` response (ADR 0103). A model
+    // that is the Problem and declares more headers (`ApiProblem`) is the Problem.
     problem: ({ responses }) =>
       responses.some(
         (response) =>

@@ -15,7 +15,6 @@ op topics(): string[] | SiteErrorResponse;
 
 @error
 model Problem {
-  @statusCode statusCode: 400;
   @body body: { message: string };
 }
 
