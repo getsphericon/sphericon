@@ -1,0 +1,100 @@
+package contacterasure_test
+
+import (
+	"encoding/json"
+	"testing"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+)
+
+// An Erasure leaves the queued work of its Contact to the workers (ADR 0021): each job that runs
+// after it loads the Contact first and sends nothing about it.
+
+// A Notify Notice queued before the Erasure is not sent after it.
+func TestAQueuedNoticeAboutAnErasedContactIsNotSent(t *testing.T) {
+	env := testhelper.Setup(t)
+	to := "member-of-initech@example.com"
+	env.EnqueueJob(t, jobs.SendNotifyNoticeArgs{
+		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID, EventID: "notify-1",
+		To: to, Subject: "About a Contact", Text: "The Contact's values",
+	})
+
+	eraseErasable(t, env)
+	env.PerformEnqueuedJobs(t, jobs.SendNotifyNoticeArgs{})
+
+	sent := lo.Filter(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) bool { return m.To == to })
+	assert.Empty(t, sent)
+}
+
+// The Notices' consumer of a Notify published before the Erasure queues no Notice after it.
+func TestTheNoticeConsumerOfAnErasedContactQueuesNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	require.NoError(t, env.Bus.Publish(t.Context(), &orchestrationevents.NotifyQueued{
+		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID,
+		Source: orchestrationevents.NotifySourceRule, SourceName: "A Rule", ContactLabel: "A Contact",
+		MembershipIDs: []int64{fixtures.InitechOwnerMembershipID},
+	}))
+
+	eraseErasable(t, env)
+	env.PerformEnqueuedJobs(t, jobs.NoticeEventArgs{})
+
+	notices := env.JobsOf(t, jobs.SendNotifyNoticeArgs{}.Kind())
+	assert.Empty(t, notices)
+}
+
+// The webhooks consumer of an event that names the erased Contact queues no delivery, while an event
+// that names only one of its Destinations, and contact.erased, are delivered.
+func TestTheWebhookConsumerOfAnErasedContactQueuesNoDelivery(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	require.NoError(t, env.Bus.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID}))
+	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.MessageDelivery{
+		Action: systemevent.EmailBounced, WorkspaceID: fixtures.InitechID, Email: fixtures.ContactErasableEmail,
+		BounceKind: systemevent.BounceKindHard, DedupID: "destination-only",
+	}))
+
+	eraseErasable(t, env)
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
+
+	types := lo.Map(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs, _ int) string {
+		var body struct {
+			Type string `json:"type"`
+		}
+		require.NoError(t, json.Unmarshal(d.Body, &body))
+		return body.Type
+	})
+	assert.NotContains(t, types, systemevent.ContactCreated, "the event of the erased Contact")
+	assert.Contains(t, types, systemevent.EmailBounced, "the event that names only a Destination")
+	assert.Contains(t, types, systemevent.ContactErased)
+}
+
+// A Broadcast recipient's send queued before the Erasure closes the recipient unsent, and a
+// Broadcast it was the last pending recipient of settles.
+func TestAQueuedBroadcastSendOfAnErasedContactClosesItsRecipient(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	env.EnqueueJob(t, jobs.SendRecipientArgs{
+		WorkspaceID: fixtures.InitechID, RecipientID: fixtures.BroadcastRecipientErasableSoloID, BroadcastID: fixtures.BroadcastInitechSendingSoloID,
+	})
+
+	eraseErasable(t, env)
+	env.PerformEnqueuedJobs(t, jobs.SendRecipientArgs{})
+
+	left := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasableSoloID)).ExistX(ctx)
+	assert.False(t, left, "the recipient is closed unsent")
+	solo := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
+	assert.Equal(t, sendstate.Sent, solo.SendState)
+}

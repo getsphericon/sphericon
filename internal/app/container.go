@@ -1518,7 +1518,6 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*contacterasure.UseCase, error) {
 		return contacterasure.New(do.MustInvoke[*events.Bus](i), contacterasure.ErasureOwners{
-			Broadcasts:         do.MustInvoke[*broadcasts.Module](i),
 			Contacts:           do.MustInvoke[*contacts.Module](i),
 			Unsubscribes:       do.MustInvoke[*unsubscribes.Module](i),
 			Chats:              do.MustInvoke[*bindings.Chats](i),

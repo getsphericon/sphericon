@@ -98,7 +98,7 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	}
 	c, err := s.Contact().Get(ctx, rec.ContactID)
 	if ent.IsNotFound(err) {
-		return nil // the Contact was erased (ADR 0021): never send to it
+		return closeUnsent(ctx, s, rec.ID)
 	}
 	if err != nil {
 		return fmt.Errorf("load contact %d: %w", rec.ContactID, err)
@@ -277,6 +277,18 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 		slog.WarnContext(ctx, "broadcast recipient deferral not recorded", "error", uerr, "recipient_id", rec.ID)
 	}
 	return &DeferredError{Delay: retry.After, Cause: res.Cause}
+}
+
+// closeUnsent closes a recipient whose Contact is gone, erased after the plan (ADR 0021), whose
+// foreign key cleared the recipient's Contact: it is never sent to, and its row goes, so it no longer
+// counts as pending and the Broadcast settles without it (SendRecipient finalizes). The Erasure leaves
+// the recipient to this job, queued or held: a held Broadcast's recipient is closed when the hold is
+// released and its send runs again.
+func closeUnsent(ctx context.Context, s *ent.Scoped, recipientID int64) error {
+	if err := s.BroadcastRecipient().DeleteOneID(recipientID).Exec(ctx); err != nil && !ent.IsNotFound(err) {
+		return fmt.Errorf("close recipient %d: %w", recipientID, err)
+	}
+	return nil
 }
 
 // giveUp records the terminal failure of a recipient whose last attempt failed with cause:

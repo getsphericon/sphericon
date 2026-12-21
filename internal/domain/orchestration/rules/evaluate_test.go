@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -240,7 +239,7 @@ func record(t *testing.T, env *testhelper.TestEnv, id string, contactID int64, a
 // evaluateQueued hands every queued rule evaluation to the module, as the evaluation job does.
 func evaluateQueued(t *testing.T, env *testhelper.TestEnv, m *rules.Module) {
 	t.Helper()
-	for _, raw := range env.JobsOf(t, jobkind.RuleEvaluate.Kind) {
+	for _, raw := range env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind()) {
 		encoded, err := json.Marshal(raw)
 		require.NoError(t, err)
 		var args jobs.EvaluateRulesArgs

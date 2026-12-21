@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -24,7 +23,7 @@ import (
 // when the Contact row goes. A lifted Suppression honors nothing, so it goes with the Contact. On
 // sms the rows keep refusing the number by its hash, never by the number itself (ADR 0021): the
 // phone leaves only its hash.
-func (u *UseCase) detachOptOuts(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+func (u *UseCase) detachOptOuts(ctx context.Context, s *ent.Scoped, t *Target) error {
 	if err := u.optOuts.EraseSMS(ctx, s, t.ContactID, t.Phone); err != nil {
 		return err
 	}
@@ -38,7 +37,7 @@ func (u *UseCase) detachOptOuts(ctx context.Context, s *ent.Scoped, t *Target, _
 // deletions: an observation in flight holds its stamp first and the Contact after, so the Erasure,
 // which holds the Contact, waits for it here rather than in the middle of rows that observation
 // writes next.
-func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Target) error {
 	if t.Email != "" {
 		if err := u.eraseStampsOf(ctx, s, channels.Email, t.Email); err != nil {
 			return err
@@ -108,16 +107,11 @@ func (u *UseCase) eraseStampsOf(ctx context.Context, s *ent.Scoped, channel chan
 // reach-back the job runs (reachbackunchecked). That job finds the messages by their Destination,
 // which anonymizeDelivery blanks, and the Events by the message ids EraseSubject strips: an Erasure
 // that comes first does the job's work itself, so the outcome does not depend on which runs first
-// (ADR 0113). A run after the job finds the messages withdrawn and nothing left to delete. The job,
-// which names the Destination (ADR 0021), is deleted while it waits: its refusal stands, since
-// nothing lifts a refusal yet, so the work it was queued for is done here. It reads the refusals
-// before eraseTracking rekeys a number's to its hash.
-func (u *UseCase) withdrawRefused(ctx context.Context, s *ent.Scoped, t *Target, pub events.PurgingPublisher) error {
-	held := t.held()
-	if err := pub.PurgeDestinationJobs(ctx, s.WorkspaceID(), jobkind.TrackingWithdrawal, addressesOf(held)); err != nil {
-		return err
-	}
-	for _, d := range held {
+// (ADR 0113). A run after the job finds the messages withdrawn and nothing left to delete, and so
+// does the job when it runs after the Erasure, which leaves it queued (ADR 0021). It reads the
+// refusals before eraseTracking rekeys a number's to its hash.
+func (u *UseCase) withdrawRefused(ctx context.Context, s *ent.Scoped, t *Target) error {
+	for _, d := range t.held() {
 		denied, err := u.trackingDenied(ctx, s, d.channel, d.address)
 		if err != nil {
 			return err
@@ -152,13 +146,8 @@ type heldDestination struct {
 	address string
 }
 
-// addressesOf is the Destinations of held, whatever their Channel.
-func addressesOf(held []heldDestination) []string {
-	return lo.Map(held, func(d heldDestination, _ int) string { return d.address })
-}
-
 // held is the subject's Destinations that take an Engagement tracking consent: its address, its
-// phone and the Telegram users of its chats; a queued job may name any of them.
+// phone and the Telegram users of its chats.
 func (t *Target) held() []heldDestination {
 	var out []heldDestination
 	if t.Email != "" {
@@ -176,7 +165,7 @@ func (t *Target) held() []heldDestination {
 // eraseTracking deletes the tracking grants of the subject's addresses, phone and Telegram users
 // and keeps their refusals, the phone's by its hash (ADR 0120). It comes after eraseConsentStamps,
 // which reads the refusals to keep their times.
-func (u *UseCase) eraseTracking(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+func (u *UseCase) eraseTracking(ctx context.Context, s *ent.Scoped, t *Target) error {
 	held := []engagementtrackingunchecked.EraseInput{
 		{Channel: channels.Email, Destinations: t.addresses()},
 		{Channel: channels.SMS, Destinations: lo.Compact([]string{t.Phone})},
@@ -197,7 +186,7 @@ func (u *UseCase) eraseTracking(ctx context.Context, s *ent.Scoped, t *Target, _
 // the Contact reference, which their foreign key sets null when the Contact row goes. The places
 // those messages took under the Frequency cap go before them, found by the Contact the anonymizing
 // clears: they name the Destination, and its count restarts (ADR 0178).
-func (u *UseCase) anonymizeDelivery(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+func (u *UseCase) anonymizeDelivery(ctx context.Context, s *ent.Scoped, t *Target) error {
 	if err := u.counts.EraseContact(ctx, s, t.ContactID, t.destinations()); err != nil {
 		return err
 	}
@@ -209,7 +198,7 @@ func (u *UseCase) anonymizeDelivery(ctx context.Context, s *ent.Scoped, t *Targe
 
 // eraseOrderCustomer removes the subject's address from the store order deliveries that wait or have
 // failed for it (ADR 0337); each keeps its order without them and settles as any other.
-func (u *UseCase) eraseOrderCustomer(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+func (u *UseCase) eraseOrderCustomer(ctx context.Context, s *ent.Scoped, t *Target) error {
 	if t.Email == "" {
 		return nil
 	}
@@ -220,11 +209,11 @@ func (u *UseCase) eraseOrderCustomer(ctx context.Context, s *ent.Scoped, t *Targ
 	return u.deliveries.EraseCustomer(ctx, s, address)
 }
 
-// publishErased emits the PII-free contact.erased Event in the erasure's transaction,
-// once per Erasure. The subject id travels in the message for the webhook delivery
+// publishErased emits the PII-free contact.erased Event in the erasure's transaction, which s is
+// bound to, once per Erasure. The subject id travels in the message for the webhook delivery
 // and is not stored on the Event (contactevents.ContactErased.Project).
-func publishErased(ctx context.Context, s *ent.Scoped, t *Target, pub events.PurgingPublisher) error {
-	return pub.Publish(ctx, &contactevents.ContactErased{
+func (u *UseCase) publishErased(ctx context.Context, s *ent.Scoped, t *Target) error {
+	return u.bus.PublishIn(ctx, s, &contactevents.ContactErased{
 		WorkspaceID:    s.WorkspaceID(),
 		SubjectID:      t.SubjectID,
 		IdentifierKind: t.IdentifierKind,

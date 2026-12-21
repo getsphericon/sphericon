@@ -23,7 +23,6 @@ func (*EmailSuppressionRecorded) EventName() string            { return NameEmai
 func (*EmailSuppressionRecorded) EventVersion() int            { return 1 }
 func (e *EmailSuppressionRecorded) Workspace() int64           { return e.WorkspaceID }
 func (e *EmailSuppressionRecorded) ObservationTime() time.Time { return e.ObservedAt }
-func (*EmailSuppressionRecorded) NamesContact()                {}
 
 // Suppression changes are explicit subscriptions and carry no Destination or Contact.
 const (

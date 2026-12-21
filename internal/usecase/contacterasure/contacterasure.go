@@ -4,8 +4,11 @@
 // and an Identifier and gets back nil or a domain error; none re-implements what is
 // removed, anonymized or kept.
 //
-// The whole erasure is one transaction, opened through events.Bus.WithinScopedPurgeTx so
-// the Contact change, its events and the purge of its queued jobs commit together. Inside it the work
+// The whole erasure is one transaction, opened through events.Bus.WithinScopedTx so the Contact
+// change and its events commit together. It does not touch the job queue: a job queued or running
+// when it commits runs as it would have, and what keeps the job from acting on the erased person is
+// the job itself, whose worker loads the Contact (or the row the Contact's erasure removes) first and
+// ends when it is gone (ADR 0021, "queued work is left to its workers"). Inside it the work
 // is an ordered list of steps (see UseCase.steps), each a call to the module that owns the rows over
 // the resolved Target: the use case reads the tables, and changes each only through its owner's
 // erase function. What the foreign keys of the Contact row do is no step: deleting the row
@@ -56,12 +59,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors/visitorsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsunchecked"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies/notifiesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation/callbackinterpretationunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
@@ -195,21 +193,17 @@ func (t *Target) addresses() []string { return lo.Compact([]string{t.Email}) }
 func (t *Target) destinations() []string { return lo.Compact([]string{t.Email, t.Phone}) }
 
 // step is one part of the erasure, run inside the transaction.
-type step func(ctx context.Context, s *ent.Scoped, t *Target, pub events.PurgingPublisher) error
+type step func(ctx context.Context, s *ent.Scoped, t *Target) error
 
 // UseCase erases data subjects. Every call receives the Workspace-scoped client (ADR 0017) built by
 // the entry point; the use case opens the transaction the modules it calls join.
 type UseCase struct {
-	bus         *events.Bus
-	segments    *segments.Module
-	broadcasts  *broadcastsunchecked.Module
-	automations *automationsunchecked.Module
+	bus      *events.Bus
+	segments *segments.Module
 	// automationsRead names the Automation an opt-out of one is of, archived or not.
 	automationsRead *automations.Module
 	// topicsRead names the Topic an opt-out of one is of, archived or not.
 	topicsRead *topics.Module
-	rules      *rulesunchecked.Module
-	notifies   *notifiesunchecked.Module
 	// unsubs reads the opt-outs whose stops an Erasure keeps.
 	unsubs *unsubscribes.Module
 	// The Erasure steps of the owners' unchecked subpackages, which New builds (ADR 0110: only a
@@ -239,7 +233,6 @@ type UseCase struct {
 
 // ErasureOwners are the modules whose records Contact erasure reads, preserves, or removes.
 type ErasureOwners struct {
-	Broadcasts         *broadcasts.Module
 	Contacts           *contacts.Module
 	Unsubscribes       *unsubscribes.Module
 	Chats              *bindings.Chats
@@ -252,7 +245,7 @@ type ErasureOwners struct {
 }
 
 // New builds the Contact erasure use case over the bus whose transaction every erasure runs in,
-// the Broadcasts whose pending work it cancels, the contacts module whose unchecked removal of the
+// the contacts module whose unchecked removal of the
 // Contact row it builds, the opt-outs whose standing stops it keeps, the chats whose Bindings
 // to the Contact it reads, the Engagement tracking consent whose refusals it keeps, and the
 // Outbound messages, Automations and Orders a refusal's reach-back deletes from, which it builds
@@ -260,8 +253,8 @@ type ErasureOwners struct {
 // Topics name what an opt-out is of.
 func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 	return &UseCase{
-		bus: bus, segments: owners.Segments, broadcasts: broadcastsunchecked.New(owners.Broadcasts, bus), unsubs: owners.Unsubscribes,
-		automations: automationsunchecked.New(bus), automationsRead: owners.Automations, topicsRead: owners.Topics, rules: rulesunchecked.New(bus), notifies: notifiesunchecked.New(bus),
+		bus: bus, segments: owners.Segments, unsubs: owners.Unsubscribes,
+		automationsRead: owners.Automations, topicsRead: owners.Topics,
 		locks:         contactlock.New(),
 		contacts:      contactsunchecked.New(owners.Contacts),
 		visitors:      visitorsunchecked.New(),
@@ -294,14 +287,14 @@ func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Re
 	if err != nil {
 		return err
 	}
-	return u.bus.WithinScopedPurgeTx(ctx, s, func(ts *ent.Scoped, pub events.PurgingPublisher) error {
-		return u.erase(ctx, ts, pub, subj, by, origin)
+	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		return u.erase(ctx, ts, subj, by, origin)
 	})
 }
 
 // EraseInternalIn erases the Internal Contacts of the Users (ADR 0231), in every Workspace that
-// holds one, each as Erase does, in the purging transaction tx is bound to, which the caller opened
-// with events.Bus.WithinPurgeTx and holds the Users' rows in: User deletion and the prune of
+// holds one, each as Erase does, in the transaction of the bus tx is bound to, which the caller
+// opened and holds the Users' rows in: User deletion and the prune of
 // Unverified Users erase their Users' Internal Contacts first, then delete the Users, in one
 // transaction (the foreign key from an Internal Contact refuses the opposite order). The Instance
 // erases them as no actor: the Audit log keeps no entry of it.
@@ -321,11 +314,7 @@ func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs .
 		}
 		for _, c := range held {
 			s := events.Unaudited(tx.Scoped(c.WorkspaceID))
-			pub, err := u.bus.PurgingIn(s)
-			if err != nil {
-				return err
-			}
-			if err := u.erase(ctx, s, pub, subj, Requester{Kind: contactevents.RequestedByUser, ID: id}, intakemetrics.OriginInstance); err != nil {
+			if err := u.erase(ctx, s, subj, Requester{Kind: contactevents.RequestedByUser, ID: id}, intakemetrics.OriginInstance); err != nil {
 				return err
 			}
 		}
@@ -333,19 +322,19 @@ func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs .
 	return nil
 }
 
-// erase runs every step of the Erasure of subj in the transaction s and pub are bound to.
+// erase runs every step of the Erasure of subj in the transaction of the bus s is bound to.
 //
 // A Contact it erases is counted as erased from origin, the door the Erasure came through, once the
 // transaction committed (ADR 0260); an Erasure that finds no Contact, an address or a visitor id
 // alone, counts none.
-func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, pub events.PurgingPublisher, subj subject, by Requester, origin intakemetrics.Origin) error {
+func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, subj subject, by Requester, origin intakemetrics.Origin) error {
 	target, err := u.resolve(ctx, s, subj)
 	if err != nil {
 		return err
 	}
 	target.Requester = by
 	for _, run := range u.steps() {
-		if err := run(ctx, s, target, pub); err != nil {
+		if err := run(ctx, s, target); err != nil {
 			return err
 		}
 	}
@@ -368,49 +357,15 @@ func originOf(by Requester) (intakemetrics.Origin, error) {
 	return "", fmt.Errorf("contacterasure: no origin for a requester of kind %q", by.Kind)
 }
 
-// steps is the ordered erasure: first the cancellation of work still queued for the
-// subject, then the deletions, then the signal. Each owner of pending work cancels it itself, and
-// each owner of the subject's rows erases them itself; Erasure only sequences them. A send a worker already handed to the
-// provider is not recalled; one queued but not started finds its row gone and, at the
-// send chokepoint, its Contact gone (ADR 0021).
+// steps is the ordered erasure: the deletions, then the signal. Each owner of the subject's rows
+// erases them itself; Erasure only sequences them. It cancels no queued work: a send a worker
+// already handed to the provider is not recalled, and a job that runs after the commit loads its
+// Contact, or the row the Contact's erasure removed, finds it gone and sends nothing (ADR 0021).
 //
-// The cancellations come before every step that deletes the rows their ids are read from
-// (the Contact's recipients and the Contact itself, whose runs go with it) and before the
-// signal, which names no Contact. The Contact row goes last of the deletions: the other steps find
-// the Contact's rows by its id, and the rows its foreign keys cascade to or detach are what they
-// leave to it.
+// The Contact row goes last of the deletions: the other steps find the Contact's rows by its id,
+// and the rows its foreign keys cascade to or detach are what they leave to it.
 func (u *UseCase) steps() []step {
 	return []step{
-		// The Broadcast delivery module cancels the Contact's unsent recipients; a Broadcast left
-		// with nothing pending settles.
-		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
-			return u.broadcasts.CancelPending(ctx, s, t.ContactID)
-		},
-		// The Automation module cancels the queued step calls and trigger evaluations that name the
-		// Contact or its runs; it reads the run ids before the Contact row goes, which deletes the
-		// runs (a failure's response excerpt sits on one) by their cascading foreign key.
-		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
-			return u.automations.CancelPending(ctx, s, t.ContactID)
-		},
-		// The Rule module cancels the queued evaluations that name the Contact.
-		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
-			return u.rules.CancelPending(ctx, s, t.ContactID)
-		},
-		// The Notify module cancels the Notices of Notifies about the Contact that are not sent yet;
-		// their rows go with the Contact row.
-		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
-			return u.notifies.CancelPending(ctx, s, t.ContactID)
-		},
-		// The queued event consumer jobs whose envelope names the subject: the bus inserted them,
-		// and the purge shares Erasure's transaction.
-		func(ctx context.Context, s *ent.Scoped, t *Target, pub events.PurgingPublisher) error {
-			return pub.PurgeEventJobs(ctx, s.WorkspaceID(), t.ContactID, addressesOf(t.held()))
-		},
-		// The queued webhook deliveries whose payload names the subject; the event envelope's
-		// owner knows that payload shape.
-		func(ctx context.Context, s *ent.Scoped, t *Target, pub events.PurgingPublisher) error {
-			return pub.PurgeWebhookJobs(ctx, s.WorkspaceID(), t.ContactID, addressesOf(t.held()))
-		},
 		u.eraseConsentStamps,
 		// What a refusal of the subject's Destinations deletes, should its reach-back not have run
 		// yet: the steps below blank what the reach-back finds the messages by.
@@ -419,12 +374,12 @@ func (u *UseCase) steps() []step {
 		u.eraseTracking,
 		// The Outbound message module deletes the short links of the Contact's messages, before
 		// anonymizeDelivery clears the contact_id they are found by.
-		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.outbound.EraseShortLinks(ctx, s, t.ContactID)
 		},
 		// The bus, which stores the Events, deletes the subject's customer-tracked Events and
 		// anonymizes its system Events in place.
-		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			subject := eventsunchecked.Subject{
 				ContactID: t.ContactID, Phone: t.Phone, Addresses: t.addresses(), Visitors: t.Visitors,
 			}
@@ -435,12 +390,12 @@ func (u *UseCase) steps() []step {
 		},
 		// The Visitors, and with them their Bindings and Start tokens. Telegram opt-outs are not
 		// here: they are keyed by the user id and stay.
-		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.visitors.EraseSubject(ctx, s, t.ContactID, t.Visitors)
 		},
 		// The Confirmation of the Contact's number that names no Contact; the Contact's own go with
 		// its row. Losing one fails safe (re-confirmation).
-		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.confirmations.EraseNumber(ctx, s, t.Phone)
 		},
 		u.detachOptOuts,
@@ -449,16 +404,16 @@ func (u *UseCase) steps() []step {
 		// (ADR 0337); each keeps its order without them and settles as any other.
 		u.eraseOrderCustomer,
 		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.
-		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.captured.EraseTo(ctx, s, t.addresses())
 		},
 		// The Contact itself. Its Custom field values go with the row, and its foreign keys delete
 		// its Tag links, Automation runs, Rule firings, Bindings, Start tokens and Confirmations and
 		// detach its Broadcast recipients, Unsubscribes and Suppressions.
-		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.contacts.DeleteIn(ctx, s, t.ContactID)
 		},
-		publishErased,
+		u.publishErased,
 	}
 }
 

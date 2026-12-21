@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -25,7 +24,7 @@ import (
 func (e *riverEnv) recipientJobTimes(t *testing.T) []time.Time {
 	t.Helper()
 	res, err := e.queue.JobList(e.workCtx(),
-		river.NewJobListParams().Kinds(jobkind.SendRecipient.Kind).
+		river.NewJobListParams().Kinds(jobs.SendRecipientArgs{}.Kind()).
 			OrderBy(river.JobListOrderByScheduledAt, river.SortOrderAsc).First(1000))
 	require.NoError(t, err)
 	times := make([]time.Time, 0, len(res.Jobs))
@@ -39,7 +38,7 @@ func (e *riverEnv) recipientJobTimes(t *testing.T) []time.Time {
 func (e *riverEnv) recipientJobRecipients(t *testing.T) []int64 {
 	t.Helper()
 	res, err := e.queue.JobList(e.workCtx(),
-		river.NewJobListParams().Kinds(jobkind.SendRecipient.Kind).
+		river.NewJobListParams().Kinds(jobs.SendRecipientArgs{}.Kind()).
 			OrderBy(river.JobListOrderByScheduledAt, river.SortOrderAsc).First(1000))
 	require.NoError(t, err)
 	return lo.Map(res.Jobs, func(j *rivertype.JobRow, _ int) int64 {

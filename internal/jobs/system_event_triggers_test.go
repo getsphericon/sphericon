@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -90,7 +89,7 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 	onlyEnvelope(t, env, systemevent.AutomationCompleted)
-	evaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind),
+	evaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind()),
 		func(args jobs.EvaluateRulesArgs, _ int) bool { return args.Action == systemevent.AutomationCompleted })
 	evaluated := lo.Map(evaluations, func(args jobs.EvaluateRulesArgs, _ int) int64 { return args.ContactID })
 	require.Equal(t, []int64{fixtures.ContactAliceID}, evaluated)
@@ -106,7 +105,7 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 	// test writes: running the Firing's actions is the operation under test: the Tag it applies must fire no Rule, Rules never chain
 	require.NoError(t, rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env)).Run(ctx, acme, fired[0]))
 	tagged := onlyEnvelope(t, env, systemevent.ContactTagged)
-	taggedEvaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind),
+	taggedEvaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind()),
 		func(args jobs.EvaluateRulesArgs, _ int) bool { return args.Action == systemevent.ContactTagged })
 	aliceTags := tagNames(t, env, fixtures.ContactAliceID)
 	firing := env.Unscoped.RuleFiring.GetX(ctx, fired[0])

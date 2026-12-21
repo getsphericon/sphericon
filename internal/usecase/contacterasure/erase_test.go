@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -16,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
-	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -32,14 +30,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -189,7 +184,7 @@ func TestAnErasureLeavesOtherContactsAlone(t *testing.T) {
 }
 
 // A failure of the last step, deleting the Contact, comes after every other step wrote: the whole
-// Erasure rolls back with it, the work it cancelled included.
+// Erasure rolls back with it.
 func TestAnErasureIsAllOrNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -197,9 +192,6 @@ func TestAnErasureIsAllOrNothing(t *testing.T) {
 	isContact := func(_ context.Context, m ent.Mutation) bool { return m.Type() == ent.TypeContact }
 	deletesAContact := hook.And(isContact, hook.HasOp(ent.OpDelete|ent.OpDeleteOne))
 	env.DB.Use(hook.If(hook.FixedError(errDown), deletesAContact))
-	env.EnqueueJob(t, jobs.EvaluateTriggerArgs{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID, Action: "x", OccurredAt: time.Now(), SourceID: "evt-1"})
-	env.EnqueueJob(t, jobs.EvaluateRulesArgs{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID, Action: "rule_initech", SourceID: "evt-1"})
-	env.EnqueueJob(t, automations.RunHTTPStepArgs{WorkspaceID: fixtures.InitechID, RunID: fixtures.AutomationRunErasableID})
 
 	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{ContactID: fixtures.ContactErasableID})
 
@@ -219,18 +211,10 @@ func TestAnErasureIsAllOrNothing(t *testing.T) {
 	assert.True(t, env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(ctx))
 	suppressionIDs := env.Unscoped.Suppression.Query().Where(suppression.ContactID(fixtures.ContactErasableID)).IDsX(ctx)
 	assert.ElementsMatch(t, []int64{fixtures.SuppressionErasableID, fixtures.SuppressionErasableLiftedID}, suppressionIDs, "the active and the lifted Suppression")
-	assert.True(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasablePendingID)).ExistX(ctx), "the unsent recipient")
-	assert.Equal(t, sendstate.Sending, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID).SendState, "the Broadcast is not settled")
 	assert.True(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunErasableID)).ExistX(ctx), "the Enrollment")
 	assert.True(t, env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(fixtures.ContactErasableID)).ExistX(ctx), "the Rule firing")
 	unsubscribeIDs := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ContactID(fixtures.ContactErasableID)).IDsX(ctx)
 	assert.Equal(t, []int64{fixtures.UnsubscribeErasableID}, unsubscribeIDs)
-	triggers := argIDs(env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()), "contact_id")
-	assert.Equal(t, []int64{fixtures.ContactErasableID}, triggers, "the queued trigger evaluation")
-	ruleEvaluations := argIDs(env.JobsOf(t, jobkind.RuleEvaluate.Kind), "contact_id")
-	assert.Equal(t, []int64{fixtures.ContactErasableID}, ruleEvaluations, "the queued Rule evaluation")
-	httpSteps := argIDs(env.JobsOf(t, jobkind.HTTPStep.Kind), "run_id")
-	assert.Equal(t, []int64{fixtures.AutomationRunErasableID}, httpSteps, "the queued HTTP step call")
 	signals := env.QueuedEnvelopes(t, systemevent.ContactErased)
 	assert.Empty(t, signals, "no signal")
 }

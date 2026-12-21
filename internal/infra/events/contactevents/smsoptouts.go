@@ -26,6 +26,3 @@ func (*SmsSuppressionRecorded) EventName() string            { return NameSmsSup
 func (*SmsSuppressionRecorded) EventVersion() int            { return 1 }
 func (e *SmsSuppressionRecorded) Workspace() int64           { return e.WorkspaceID }
 func (e *SmsSuppressionRecorded) ObservationTime() time.Time { return e.ObservedAt }
-
-func (*SmsOptOutRecorded) NamesContact()      {}
-func (*SmsSuppressionRecorded) NamesContact() {}

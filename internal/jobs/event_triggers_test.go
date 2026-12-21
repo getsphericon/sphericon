@@ -48,11 +48,11 @@ func TestALiveEventOfAContactQueuesItsAutomationAndRuleEvaluations(t *testing.T)
 	env := testhelper.Setup(t)
 	publishEvent(t, env, aliceOpened())
 
-	triggers := env.JobsOf(t, jobkind.EvaluateTrigger.Kind)
+	triggers := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
 	require.Equal(t, []any{systemevent.EmailOpened}, jobActions(triggers))
 	assert.EqualValues(t, fixtures.AcmeID, triggers[0][jobkind.WorkspaceArg])
 	assert.EqualValues(t, fixtures.ContactAliceID, triggers[0]["contact_id"])
-	evaluations := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
+	evaluations := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
 	require.Equal(t, []any{systemevent.EmailOpened}, jobActions(evaluations))
 	assert.EqualValues(t, fixtures.AcmeID, evaluations[0][jobkind.WorkspaceArg])
 	assert.EqualValues(t, fixtures.ContactAliceID, evaluations[0]["contact_id"])
@@ -67,7 +67,7 @@ func TestTheAutomationEvaluationSaysWhenTheEventOccurred(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Action: "payment_succeeded", OccurredAt: occurred,
 	})
 
-	triggers := env.JobsOf(t, jobkind.EvaluateTrigger.Kind)
+	triggers := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
 	require.Equal(t, []any{"payment_succeeded"}, jobActions(triggers))
 	assert.Equal(t, "2026-03-01T12:00:00Z", triggers[0]["occurred_at"])
 }
@@ -94,8 +94,8 @@ func TestAnEventThatTriggersNothingQueuesNoAutomationOrRuleJob(t *testing.T) {
 
 			publishEvent(t, env, ev)
 
-			automationJobs := env.JobsOf(t, jobkind.EvaluateTrigger.Kind)
-			ruleJobs := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
+			automationJobs := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
+			ruleJobs := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
 
 			assert.Empty(t, automationJobs)
 			assert.Empty(t, ruleJobs)
@@ -108,8 +108,8 @@ func TestAnEventThatTriggersNothingQueuesNoAutomationOrRuleJob(t *testing.T) {
 
 		publishIn(events.WithCause(t.Context(), events.Backfill()), t, env, history)
 
-		automationJobs := env.JobsOf(t, jobkind.EvaluateTrigger.Kind)
-		ruleJobs := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
+		automationJobs := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
+		ruleJobs := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
 
 		assert.Empty(t, automationJobs)
 		assert.Empty(t, ruleJobs)
@@ -120,8 +120,8 @@ func TestAnEventThatTriggersNothingQueuesNoAutomationOrRuleJob(t *testing.T) {
 
 		publishIn(events.CausedBy(t.Context(), "rule:1"), t, env, aliceOpened())
 
-		automationJobs := env.JobsOf(t, jobkind.EvaluateTrigger.Kind)
-		ruleJobs := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
+		automationJobs := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
+		ruleJobs := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
 
 		assert.Equal(t, []any{systemevent.EmailOpened}, jobActions(automationJobs))
 		assert.Empty(t, ruleJobs)
@@ -140,7 +140,7 @@ func TestTheRuleEvaluationCarriesTheSourceIDAndTheProperties(t *testing.T) {
 	publishedActions := collectedActions(t, published)
 	require.Equal(t, []string{"rule_click"}, publishedActions)
 
-	evaluations := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
+	evaluations := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
 	require.Equal(t, []any{"rule_click"}, jobActions(evaluations))
 	assert.Equal(t, published[0].ID, evaluations[0]["source_id"])
 	assert.Equal(t, map[string]any{"url": "https://example.com/a"}, evaluations[0]["properties"])
@@ -154,7 +154,7 @@ func TestTheRuleEvaluationOfAnOversizedEventHasNoProperties(t *testing.T) {
 		Properties: map[string]any{"pad": strings.Repeat("x", events.PropertiesBound)},
 	})
 
-	evaluations := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
+	evaluations := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
 	require.Equal(t, []any{"rule_click"}, jobActions(evaluations))
 	assert.NotContains(t, evaluations[0], "properties")
 }
@@ -170,7 +170,7 @@ func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, SubjectID: "liam", Action: "rule_revisit",
 	})
 
-	evaluations := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind)
+	evaluations := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind())
 	evaluated := lo.Map(evaluations, func(args jobs.EvaluateRulesArgs, _ int) string { return args.Action })
 	require.Equal(t, []string{"rule_revisit"}, evaluated)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)

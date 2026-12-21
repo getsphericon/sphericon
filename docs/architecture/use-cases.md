@@ -50,7 +50,7 @@ what it needs (the bus, the Instance clock) and hands it to drivers through thei
 (the job runner's included: the Workspace erase job calls `workspacedeletion`). A use case takes the
 `*ent.Scoped` its driver built, opens the transaction the domain modules it calls join (taking the
 Workspace lock where ADR 0099 requires it, so a removal that runs the Removal check opens it with
-`WithinWorkspaceLockTx`, as `tagdeletion` and `customfieldretyping` do; `contacterasure` opens `WithinScopedPurgeTx`, takes no Workspace lock and locks the Contact through `contactlock` (it deletes the Contact's queued jobs, and a job already running finishes, ADR 0021); `unsubscriberecording` opens one `WithinScopedTx` for the opt-out, any Telegram link exit and anonymous attribution work), reads them, and changes their rows only through their functions
+`WithinWorkspaceLockTx`, as `tagdeletion` and `customfieldretyping` do; `contacterasure` opens `WithinScopedTx`, takes no Workspace lock and locks the Contact through `contactlock` (it changes the rows and leaves the job queue alone: a job queued or running when it commits runs, and its worker loads the Contact first and sends nothing about one that is gone, ADR 0021); `unsubscriberecording` opens one `WithinScopedTx` for the opt-out, any Telegram link exit and anonymous attribution work), reads them, and changes their rows only through their functions
 (Erasure calls an erase function of each owner, from its `<module>unchecked` subpackage: `eventsunchecked.Module.EraseSubject`, `visitorsunchecked.Module.EraseSubject`, `outboundmessagesunchecked.Module.AnonymizeContact`, `confirmationsunchecked.Module.EraseNumber`, `unsubscribesunchecked.Module.EraseSMS` and the rest, then `contactsunchecked.Module.DeleteIn`, whose foreign keys delete or detach the Contact's other rows; an unsubscribe records the opt-out with its contacts effects through `channelstop`, `StopEmail` or `StopEmailByHand` then `PublishEmailStop` on email and `StopTelegramByLink` then `PublishTelegramStop` on Telegram, calls `automations.Module.Exit` for an Automation-scoped Telegram link and publishes anonymous attribution for the Broadcast consumer; the grammar of its sending source is `eligibility.CheckSource`, and whether the Automation it names exists is asked of `automations`).
 Work that starts before any scope exists, such as a job given only a row's id, has its driver read
 the row's Workspace and build the scope the use case takes (a sealed unsubscribe link's comes from
@@ -124,7 +124,7 @@ calls another is named in that one's component's `allow_importers` (`infra-unche
 fence holds, and the first does the check the second leaves to its caller (the reach-back deletes
 only the Events of the messages it withdrew in the same transaction). User deletion (`internal/usecase/userdeletion`) and the prune of Unverified Users
 (`internal/usecase/unverifieduserprune`) erase the User's Internal Contacts (ADR 0231) before they delete
-the User, each in one transaction opened with `events.Bus.WithinPurgeTx`: they call
+the User, each in one transaction opened with `events.Bus.WithinTx`: they call
 `contacterasure.UseCase.EraseInternalIn`, which lists the Contacts that refer to the User, in every
 Workspace that holds one, and runs an ordinary Contact Erasure on each, of a new identifier kind (the
 User's id), and then the User's module deletes the User (`users.Module.StaleUnverifiedIn` and
@@ -166,11 +166,11 @@ Removal writes), the restore and the tombstone of a Workspace's deletion cycle
 0110, so no owner's removal of them has a name) and each owner's step of a Contact's Erasure (`visitorsunchecked.Module.EraseSubject`, `eventsunchecked.Module.EraseSubject` of
 the bus, `suppressionsunchecked.Module.EraseContact` and the others
 `internal/usecase/contacterasure`
-sequences, with the Contact row last, `contactsunchecked.Module.DeleteIn`; the purge of its queued jobs runs in the Erasure's transaction: an owner's step purges through `Bus.PurgeJobsIn`, and the use case purges the Events' and Webhooks' jobs through the `events.PurgingPublisher` that `WithinScopedPurgeTx` hands it), and a refusal's reach-back (`reachbackunchecked.Module.Withdraw`, with the bus's `eventsunchecked.Module.DeleteEngagementOf` it calls). A new fence for any other caller has the same form: a
+sequences, with the Contact row last, `contactsunchecked.Module.DeleteIn`; no step touches the job queue, whose work for the Contact is left to its workers, ADR 0021), and a refusal's reach-back (`reachbackunchecked.Module.Withdraw`, with the bus's `eventsunchecked.Module.DeleteEngagementOf` it calls). A new fence for any other caller has the same form: a
 subpackage and one component whose `allow_importers` names who may import it, as the readers of
 the Removal check are (`<module>use`). The tests of the operation live in the use case's own `_test` package
 (`internal/usecase/tagdeletion`, `internal/usecase/customfieldretyping`, `internal/usecase/unsubscriberecording`; a retype's refusal is also tested through the API's Custom field update, an Erasure through the APIs' Contact deletion and Privacy request), through its exports; the domain module keeps the tests of its own
-rows, and an unchecked operation's own tests of its rows are its subpackage's (`broadcastsunchecked`, `suppressionsunchecked`, and the reach-back's batch in `reachbackunchecked`). What the Removal check finds is tested in its own package
+rows, and an unchecked operation's own tests of its rows are its subpackage's (`suppressionsunchecked`, and the reach-back's batch in `reachbackunchecked`). What the Removal check finds is tested in its own package
 (`internal/domain/orchestration/removalcheck`, with the writes that create a use waiting for the
 Workspace lock), and each removal that runs it races those writes in its use case's own
 `workspace_lock_test.go`. The Secret re-encryption (`sphericon encryption-key reencrypt`) spans
