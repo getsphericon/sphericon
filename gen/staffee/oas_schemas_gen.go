@@ -39,6 +39,47 @@ func (s *APIKeyAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
+// The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
+// last is the current one. A client names the version it speaks in the `Sphericon-Version` request
+// header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the current
+// one when they are created. A version is added here and nowhere else: the server and its SDKs read it
+// from this enum. It lives in the common contract because the `unknown_api_version` refusal lists the
+// served ones in `ProblemDetails.servedVersions`; only /api sends it.
+// Ref: #/components/schemas/ApiVersion
+type APIVersion string
+
+const (
+	APIVersion20261210 APIVersion = "2026-12-10"
+)
+
+// AllValues returns all APIVersion values.
+func (APIVersion) AllValues() []APIVersion {
+	return []APIVersion{
+		APIVersion20261210,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s APIVersion) MarshalText() ([]byte, error) {
+	switch s {
+	case APIVersion20261210:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *APIVersion) UnmarshalText(data []byte) error {
+	switch APIVersion(data) {
+	case APIVersion20261210:
+		*s = APIVersion20261210
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The metric of a Sending domain that is over a limit of the deliverability warning.
 // Ref: #/components/schemas/AbuseMetric
 type AbuseMetric string
@@ -2901,6 +2942,9 @@ type ProblemDetails struct {
 	// A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each handed
 	// over or deleted first; empty when the refusal is another rule's.
 	Workspaces []SoleOwnedWorkspace `json:"workspaces"`
+	// The versions of the API this instance serves, oldest first, sent only by `unknown_api_version` (ADR
+	// 0222): what the client can name in `Sphericon-Version` instead.
+	ServedVersions []APIVersion `json:"servedVersions"`
 }
 
 // GetCode returns the value of Code.
@@ -2968,6 +3012,11 @@ func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
 	return s.Workspaces
 }
 
+// GetServedVersions returns the value of ServedVersions.
+func (s *ProblemDetails) GetServedVersions() []APIVersion {
+	return s.ServedVersions
+}
+
 // SetCode sets the value of Code.
 func (s *ProblemDetails) SetCode(val ProblemCode) {
 	s.Code = val
@@ -3031,6 +3080,11 @@ func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
 // SetWorkspaces sets the value of Workspaces.
 func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
+}
+
+// SetServedVersions sets the value of ServedVersions.
+func (s *ProblemDetails) SetServedVersions(val []APIVersion) {
+	s.ServedVersions = val
 }
 
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.

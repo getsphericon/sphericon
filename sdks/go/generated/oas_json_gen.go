@@ -76730,6 +76730,46 @@ func (s *PathStepSum) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes PinnedAPIVersion as json.
+func (s PinnedAPIVersion) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes PinnedAPIVersion from json.
+func (s *PinnedAPIVersion) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode PinnedAPIVersion to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = PinnedAPIVersion(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s PinnedAPIVersion) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *PinnedAPIVersion) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *PostalAddress) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -78452,9 +78492,19 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		if s.ServedVersions != nil {
+			e.FieldStart("servedVersions")
+			e.ArrStart()
+			for _, elem := range s.ServedVersions {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfProblemDetails = [13]string{
+var jsonFieldsNameOfProblemDetails = [14]string{
 	0:  "code",
 	1:  "type",
 	2:  "title",
@@ -78468,6 +78518,7 @@ var jsonFieldsNameOfProblemDetails = [13]string{
 	10: "debug",
 	11: "usedBy",
 	12: "workspaces",
+	13: "servedVersions",
 }
 
 // Decode decodes ProblemDetails from json.
@@ -78629,6 +78680,23 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"workspaces\"")
+			}
+		case "servedVersions":
+			if err := func() error {
+				s.ServedVersions = make([]APIVersion, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem APIVersion
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.ServedVersions = append(s.ServedVersions, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"servedVersions\"")
 			}
 		default:
 			return d.Skip()

@@ -54,11 +54,11 @@ class WebhookResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it
-     * @return ApiVersion|null
+     * @return string|null
     */
-    public function getApiVersion(): ?ApiVersion {
+    public function getApiVersion(): ?string {
         $val = $this->getBackingStore()->get('apiVersion');
-        if (is_null($val) || $val instanceof ApiVersion) {
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'apiVersion'");
@@ -153,7 +153,7 @@ class WebhookResource implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'apiVersion' => fn(ParseNode $n) => $o->setApiVersion($n->getEnumValue(ApiVersion::class)),
+            'apiVersion' => fn(ParseNode $n) => $o->setApiVersion($n->getStringValue()),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'disabledAt' => fn(ParseNode $n) => $o->setDisabledAt($n->getDateTimeValue()),
             'disabledReason' => fn(ParseNode $n) => $o->setDisabledReason($n->getEnumValue(WebhookDisabledReason::class)),
@@ -220,7 +220,7 @@ class WebhookResource implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeEnumValue('apiVersion', $this->getApiVersion());
+        $writer->writeStringValue('apiVersion', $this->getApiVersion());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeDateTimeValue('disabledAt', $this->getDisabledAt());
         $writer->writeEnumValue('disabledReason', $this->getDisabledReason());
@@ -244,9 +244,9 @@ class WebhookResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it
-     * @param ApiVersion|null $value Value to set for the apiVersion property.
+     * @param string|null $value Value to set for the apiVersion property.
     */
-    public function setApiVersion(?ApiVersion $value): void {
+    public function setApiVersion(?string $value): void {
         $this->getBackingStore()->set('apiVersion', $value);
     }
 

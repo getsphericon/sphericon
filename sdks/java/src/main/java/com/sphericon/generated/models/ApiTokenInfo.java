@@ -50,10 +50,10 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the apiVersion property value. The version of the API the token was created at and pins (ADR 0222): a request that sends no`Sphericon-Version` is answered at it
-     * @return a {@link ApiVersion}
+     * @return a {@link String}
      */
     @jakarta.annotation.Nullable
-    public ApiVersion getApiVersion() {
+    public String getApiVersion() {
         return this.backingStore.get("apiVersion");
     }
     /**
@@ -87,7 +87,7 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
-        deserializerMap.put("apiVersion", (n) -> { this.setApiVersion(n.getEnumValue(ApiVersion::forValue)); });
+        deserializerMap.put("apiVersion", (n) -> { this.setApiVersion(n.getStringValue()); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("expiresAt", (n) -> { this.setExpiresAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
@@ -152,7 +152,7 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeEnumValue("apiVersion", this.getApiVersion());
+        writer.writeStringValue("apiVersion", this.getApiVersion());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeObjectValue("expiresAt", this.getExpiresAt());
         writer.writeStringValue("id", this.getId());
@@ -174,7 +174,7 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the apiVersion property value. The version of the API the token was created at and pins (ADR 0222): a request that sends no`Sphericon-Version` is answered at it
      * @param value Value to set for the apiVersion property.
      */
-    public void setApiVersion(@jakarta.annotation.Nullable final ApiVersion value) {
+    public void setApiVersion(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("apiVersion", value);
     }
     /**

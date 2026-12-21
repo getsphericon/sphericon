@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -58,15 +59,18 @@ func TestARefusedRequestStillSaysTheVersionItWasAnsweredAt(t *testing.T) {
 
 func TestAnUnknownVersionIsRefusedWithItsOwnCode(t *testing.T) {
 	env := testhelper.Setup(t)
+	served := lo.Map(apiversion.Versions, func(v apiversion.Version, _ int) string { return string(v) })
 
 	for _, version := range []string{"1999-01-01", "v1", "latest"} {
 		rec := getAt(t, env, "/api/me", apiversion.Version(version))
 
 		assert.Equal(t, http.StatusBadRequest, rec.Code, version)
 		var problem struct {
-			Code string `json:"code"`
+			Code           string   `json:"code"`
+			ServedVersions []string `json:"servedVersions"`
 		}
 		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &problem), version)
 		assert.Equal(t, "unknown_api_version", problem.Code, version)
+		assert.Equal(t, served, problem.ServedVersions, version)
 	}
 }

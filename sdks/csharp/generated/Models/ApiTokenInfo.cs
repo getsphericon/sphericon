@@ -20,11 +20,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore.Set("AdditionalData", value); }
         }
         /// <summary>The version of the API the token was created at and pins (ADR 0222): a request that sends no`Sphericon-Version` is answered at it</summary>
-        public global::Sphericon.Generated.Models.ApiVersion? ApiVersion
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? ApiVersion
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ApiVersion?>("apiVersion"); }
+            get { return BackingStore?.Get<string?>("apiVersion"); }
             set { BackingStore?.Set("apiVersion", value); }
         }
+#nullable restore
+#else
+        public string ApiVersion
+        {
+            get { return BackingStore?.Get<string>("apiVersion"); }
+            set { BackingStore?.Set("apiVersion", value); }
+        }
+#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>The createdAt property</summary>
@@ -161,7 +171,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "apiVersion", n => { ApiVersion = n.GetEnumValue<global::Sphericon.Generated.Models.ApiVersion>(); } },
+                { "apiVersion", n => { ApiVersion = n.GetStringValue(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "expiresAt", n => { ExpiresAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "id", n => { Id = n.GetStringValue(); } },
@@ -179,7 +189,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.ApiVersion>("apiVersion", ApiVersion);
+            writer.WriteStringValue("apiVersion", ApiVersion);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("expiresAt", ExpiresAt);
             writer.WriteStringValue("id", Id);

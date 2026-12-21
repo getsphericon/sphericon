@@ -175,7 +175,7 @@ type renamableEventSourceCatalog struct {
 func (catalog *renamableEventSourceCatalog) ListProviders(ctx context.Context) ([]*v1.ProviderManifest, error) {
 	manifests, err := catalog.Registry.ListProviders(ctx)
 	for _, manifest := range manifests {
-		if manifest.GetProviderID() == examplecdp.ID && catalog.renamed.Load() {
+		if manifest.GetProviderId() == examplecdp.ID && catalog.renamed.Load() {
 			manifest.DisplayName = "Renamed CDP"
 			manifest.SetupInstructions += "\n\nCatalog destination: Configure it with the same endpoint and bearer Key."
 		}

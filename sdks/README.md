@@ -19,7 +19,10 @@ instance's HTTPS API URL, including `/api`. The examples read the token from `SP
 
 Every request carries `Sphericon-Version`, the API version the SDK was generated against (the latest
 of the contract's `ApiVersion` enum), so a client is answered at that version whatever the
-instance's current one is (ADR 0222).
+instance's current one is (ADR 0222). A request that names a version the instance does not serve is
+refused with `unknown_api_version`, whose `servedVersions` lists the ones it does; that member is
+also what keeps the `ApiVersion` enum in the generated models, since Kiota only generates schemas a
+body uses.
 
 ## Regeneration
 

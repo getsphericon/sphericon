@@ -98,7 +98,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
         deserializerMap.put("code", (n) -> { this.setCode(n.getEnumValue(ProblemCode::forValue)); });
         deserializerMap.put("debug", (n) -> { this.setDebug(n.getObjectValue(ProblemDebug::createFromDiscriminatorValue)); });
         deserializerMap.put("detail", (n) -> { this.setDetail(n.getStringValue()); });
@@ -106,6 +106,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         deserializerMap.put("instance", (n) -> { this.setInstance(n.getStringValue()); });
         deserializerMap.put("nextRequestAt", (n) -> { this.setNextRequestAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("retryAfter", (n) -> { this.setRetryAfter(n.getIntegerValue()); });
+        deserializerMap.put("servedVersions", (n) -> { this.setServedVersions(n.getCollectionOfEnumValues(ApiVersion::forValue)); });
         deserializerMap.put("status", (n) -> { this.setStatus(n.getIntegerValue()); });
         deserializerMap.put("title", (n) -> { this.setTitle(n.getStringValue()); });
         deserializerMap.put("type", (n) -> { this.setType(n.getStringValue()); });
@@ -146,6 +147,14 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
     @jakarta.annotation.Nullable
     public Integer getRetryAfter() {
         return this.backingStore.get("retryAfter");
+    }
+    /**
+     * Gets the servedVersions property value. The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`(ADR 0222): what the client can name in `Sphericon-Version` instead
+     * @return a {@link java.util.List<ApiVersion>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<ApiVersion> getServedVersions() {
+        return this.backingStore.get("servedVersions");
     }
     /**
      * Gets the status property value. HTTP status code
@@ -208,6 +217,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         writer.writeStringValue("instance", this.getInstance());
         writer.writeOffsetDateTimeValue("nextRequestAt", this.getNextRequestAt());
         writer.writeIntegerValue("retryAfter", this.getRetryAfter());
+        writer.writeCollectionOfEnumValues("servedVersions", this.getServedVersions());
         writer.writeIntegerValue("status", this.getStatus());
         writer.writeStringValue("title", this.getTitle());
         writer.writeStringValue("type", this.getType());
@@ -279,6 +289,13 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
      */
     public void setRetryAfter(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("retryAfter", value);
+    }
+    /**
+     * Sets the servedVersions property value. The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`(ADR 0222): what the client can name in `Sphericon-Version` instead
+     * @param value Value to set for the servedVersions property.
+     */
+    public void setServedVersions(@jakarta.annotation.Nullable final java.util.List<ApiVersion> value) {
+        this.backingStore.set("servedVersions", value);
     }
     /**
      * Sets the status property value. HTTP status code

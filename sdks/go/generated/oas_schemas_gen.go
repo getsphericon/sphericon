@@ -22,12 +22,12 @@ type APITokenInfo struct {
 	Scopes []APITokenScope `json:"scopes"`
 	// The version of the API the token was created at and pins (ADR 0222): a request that sends no
 	// `Sphericon-Version` is answered at it.
-	APIVersion APIVersion   `json:"apiVersion"`
-	ExpiresAt  NilTimestamp `json:"expiresAt"`
-	RevokedAt  NilTimestamp `json:"revokedAt"`
-	LastUsedAt NilTimestamp `json:"lastUsedAt"`
-	CreatedAt  Timestamp    `json:"createdAt"`
-	UpdatedAt  Timestamp    `json:"updatedAt"`
+	APIVersion PinnedAPIVersion `json:"apiVersion"`
+	ExpiresAt  NilTimestamp     `json:"expiresAt"`
+	RevokedAt  NilTimestamp     `json:"revokedAt"`
+	LastUsedAt NilTimestamp     `json:"lastUsedAt"`
+	CreatedAt  Timestamp        `json:"createdAt"`
+	UpdatedAt  Timestamp        `json:"updatedAt"`
 }
 
 // GetID returns the value of ID.
@@ -46,7 +46,7 @@ func (s *APITokenInfo) GetScopes() []APITokenScope {
 }
 
 // GetAPIVersion returns the value of APIVersion.
-func (s *APITokenInfo) GetAPIVersion() APIVersion {
+func (s *APITokenInfo) GetAPIVersion() PinnedAPIVersion {
 	return s.APIVersion
 }
 
@@ -91,7 +91,7 @@ func (s *APITokenInfo) SetScopes(val []APITokenScope) {
 }
 
 // SetAPIVersion sets the value of APIVersion.
-func (s *APITokenInfo) SetAPIVersion(val APIVersion) {
+func (s *APITokenInfo) SetAPIVersion(val PinnedAPIVersion) {
 	s.APIVersion = val
 }
 
@@ -601,7 +601,8 @@ func (s *APITokenScope) UnmarshalText(data []byte) error {
 // last is the current one. A client names the version it speaks in the `Sphericon-Version` request
 // header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the current
 // one when they are created. A version is added here and nowhere else: the server and its SDKs read it
-// from this enum.
+// from this enum. It lives in the common contract because the `unknown_api_version` refusal lists the
+// served ones in `ProblemDetails.servedVersions`; only /api sends it.
 // Ref: #/components/schemas/ApiVersion
 type APIVersion string
 
@@ -52613,6 +52614,8 @@ func NewRecordOptOutStepPathStepSum(v RecordOptOutStep) PathStepSum {
 	return s
 }
 
+type PinnedAPIVersion string
+
 // A Workspace’s physical mailing address in the layout of its country (ADR 0183).
 // Ref: #/components/schemas/PostalAddress
 type PostalAddress struct {
@@ -53766,6 +53769,9 @@ type ProblemDetails struct {
 	// A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each handed
 	// over or deleted first; empty when the refusal is another rule's.
 	Workspaces []SoleOwnedWorkspace `json:"workspaces"`
+	// The versions of the API this instance serves, oldest first, sent only by `unknown_api_version` (ADR
+	// 0222): what the client can name in `Sphericon-Version` instead.
+	ServedVersions []APIVersion `json:"servedVersions"`
 }
 
 // GetCode returns the value of Code.
@@ -53833,6 +53839,11 @@ func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
 	return s.Workspaces
 }
 
+// GetServedVersions returns the value of ServedVersions.
+func (s *ProblemDetails) GetServedVersions() []APIVersion {
+	return s.ServedVersions
+}
+
 // SetCode sets the value of Code.
 func (s *ProblemDetails) SetCode(val ProblemCode) {
 	s.Code = val
@@ -53896,6 +53907,11 @@ func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
 // SetWorkspaces sets the value of Workspaces.
 func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
+}
+
+// SetServedVersions sets the value of ServedVersions.
+func (s *ProblemDetails) SetServedVersions(val []APIVersion) {
+	s.ServedVersions = val
 }
 
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
@@ -76718,7 +76734,7 @@ type WebhookResource struct {
 	// The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in
 	// its `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:
 	// once a second version exists, the payload is shaped by it.
-	APIVersion APIVersion `json:"apiVersion"`
+	APIVersion PinnedAPIVersion `json:"apiVersion"`
 	// When the endpoint was turned off; absent while it is enabled.
 	DisabledAt OptTimestamp `json:"disabledAt"`
 	// Why the endpoint is off; present exactly when `disabledAt` is.
@@ -76755,7 +76771,7 @@ func (s *WebhookResource) GetEnabled() bool {
 }
 
 // GetAPIVersion returns the value of APIVersion.
-func (s *WebhookResource) GetAPIVersion() APIVersion {
+func (s *WebhookResource) GetAPIVersion() PinnedAPIVersion {
 	return s.APIVersion
 }
 
@@ -76810,7 +76826,7 @@ func (s *WebhookResource) SetEnabled(val bool) {
 }
 
 // SetAPIVersion sets the value of APIVersion.
-func (s *WebhookResource) SetAPIVersion(val APIVersion) {
+func (s *WebhookResource) SetAPIVersion(val PinnedAPIVersion) {
 	s.APIVersion = val
 }
 

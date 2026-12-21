@@ -78,7 +78,7 @@ export type ApiTokenInfo = {
    * The version of the API the token was created at and pins (ADR 0222): a request that sends no
    * `Sphericon-Version` is answered at it
    */
-  apiVersion: ApiVersion;
+  apiVersion: PinnedApiVersion;
   expiresAt: Timestamp | null;
   revokedAt: Timestamp | null;
   lastUsedAt: Timestamp | null;
@@ -156,7 +156,8 @@ export type ApiTokenScope = typeof ApiTokenScope[keyof typeof ApiTokenScope];
  * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
  * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
  * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum.
+ * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
+ * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
  */
 export const ApiVersion = { '2026_12_10': '2026-12-10' } as const;
 
@@ -165,7 +166,8 @@ export const ApiVersion = { '2026_12_10': '2026-12-10' } as const;
  * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
  * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
  * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum.
+ * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
+ * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
  */
 export type ApiVersion = typeof ApiVersion[keyof typeof ApiVersion];
 
@@ -12535,6 +12537,14 @@ export const Permission = {
 export type Permission = typeof Permission[keyof typeof Permission];
 
 /**
+ * The version a credential or a Webhook endpoint pins (ADR 0222): the version of `ApiVersion` that
+ * was current when it was created. It stays pinned after its version is retired, so it is a date
+ * rather than a member of `ApiVersion`: a request at a retired pin is refused unless it names a
+ * served version, and the credential still reads back the version it pins.
+ */
+export type PinnedApiVersion = string;
+
+/**
  * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
  */
 export type PostalAddress = {
@@ -12862,6 +12872,11 @@ export type ProblemDetails = {
    * handed over or deleted first; empty when the refusal is another rule's
    */
   workspaces?: Array<SoleOwnedWorkspace>;
+  /**
+   * The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`
+   * (ADR 0222): what the client can name in `Sphericon-Version` instead
+   */
+  servedVersions?: Array<ApiVersion>;
 };
 
 /**
@@ -18762,7 +18777,7 @@ export type WebhookResource = {
    * its `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:
    * once a second version exists, the payload is shaped by it
    */
-  apiVersion: ApiVersion;
+  apiVersion: PinnedApiVersion;
   /**
    * When the endpoint was turned off; absent while it is enabled
    */

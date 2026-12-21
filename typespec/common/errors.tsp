@@ -178,7 +178,7 @@ enum ProblemCode {
 
   /** The `Sphericon-Version` header names a version the API does not have, or the credential pins one
    * it no longer serves (ADR 0222). Nothing was done; send a version of `ApiVersion`, or, when the
-   * credential's own is retired, make a new credential. A 400 */
+   * credential's own is retired, make a new credential. `servedVersions` lists them. A 400 */
   @status(400)
   unknownApiVersion: "unknown_api_version",
 
@@ -233,6 +233,18 @@ enum ProblemCode {
    * or give the automation another one */
   @status(409)
   topicArchived: "topic_archived",
+}
+
+/**
+ * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
+ * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
+ * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
+ * current one when they are created. A version is added here and nowhere else: the server and its
+ * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
+ * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
+ */
+enum ApiVersion {
+  `2026-12-10`: "2026-12-10",
 }
 
 /** What a development server adds to a 500 so the page can show the fault; a production
@@ -310,6 +322,10 @@ model ProblemDetails {
   /** A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each
    * handed over or deleted first; empty when the refusal is another rule's */
   workspaces?: SoleOwnedWorkspace[];
+
+  /** The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`
+   * (ADR 0222): what the client can name in `Sphericon-Version` instead */
+  servedVersions?: ApiVersion[];
 }
 
 /** The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the

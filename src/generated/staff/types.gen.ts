@@ -6,6 +6,26 @@ export type ClientOptions = {
 };
 
 /**
+ * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
+ * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
+ * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
+ * current one when they are created. A version is added here and nowhere else: the server and its
+ * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
+ * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
+ */
+export const ApiVersion = { '2026_12_10': '2026-12-10' } as const;
+
+/**
+ * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
+ * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
+ * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
+ * current one when they are created. A version is added here and nowhere else: the server and its
+ * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
+ * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
+ */
+export type ApiVersion = typeof ApiVersion[keyof typeof ApiVersion];
+
+/**
  * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
  */
 export type CountryCode = string;
@@ -261,6 +281,11 @@ export type ProblemDetails = {
    * handed over or deleted first; empty when the refusal is another rule's
    */
   workspaces?: Array<SoleOwnedWorkspace>;
+  /**
+   * The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`
+   * (ADR 0222): what the client can name in `Sphericon-Version` instead
+   */
+  servedVersions?: Array<ApiVersion>;
 };
 
 /**

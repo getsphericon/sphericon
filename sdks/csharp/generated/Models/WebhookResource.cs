@@ -21,11 +21,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore.Set("AdditionalData", value); }
         }
         /// <summary>The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it</summary>
-        public global::Sphericon.Generated.Models.ApiVersion? ApiVersion
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? ApiVersion
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ApiVersion?>("apiVersion"); }
+            get { return BackingStore?.Get<string?>("apiVersion"); }
             set { BackingStore?.Set("apiVersion", value); }
         }
+#nullable restore
+#else
+        public string ApiVersion
+        {
+            get { return BackingStore?.Get<string>("apiVersion"); }
+            set { BackingStore?.Set("apiVersion", value); }
+        }
+#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>Creation timestamp</summary>
@@ -154,7 +164,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "apiVersion", n => { ApiVersion = n.GetEnumValue<global::Sphericon.Generated.Models.ApiVersion>(); } },
+                { "apiVersion", n => { ApiVersion = n.GetStringValue(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "disabledAt", n => { DisabledAt = n.GetDateTimeOffsetValue(); } },
                 { "disabledReason", n => { DisabledReason = n.GetEnumValue<global::Sphericon.Generated.Models.WebhookDisabledReason>(); } },
@@ -174,7 +184,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.ApiVersion>("apiVersion", ApiVersion);
+            writer.WriteStringValue("apiVersion", ApiVersion);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteDateTimeOffsetValue("disabledAt", DisabledAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.WebhookDisabledReason>("disabledReason", DisabledReason);

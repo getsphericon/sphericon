@@ -315,6 +315,11 @@
   ],
   "components": {
     "schemas": {
+      "ApiVersion": {
+        "type": "string",
+        "enum": ["2026-12-10"],
+        "description": "The versions of the external API (ADR 0222), each the date it was released on, oldest first. The\nlast is the current one. A client names the version it speaks in the `Sphericon-Version` request\nheader, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the\ncurrent one when they are created. A version is added here and nowhere else: the server and its\nSDKs read it from this enum. It lives in the common contract because the `unknown_api_version`\nrefusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it."
+      },
       "BrowserLocale": {
         "type": "string",
         "maxLength": 35
@@ -990,6 +995,13 @@
               "$ref": "#/components/schemas/SoleOwnedWorkspace"
             },
             "description": "A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each\nhanded over or deleted first; empty when the refusal is another rule's"
+          },
+          "servedVersions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiVersion"
+            },
+            "description": "The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`\n(ADR 0222): what the client can name in `Sphericon-Version` instead"
           }
         },
         "description": "RFC 9457 Problem Details"

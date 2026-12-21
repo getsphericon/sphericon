@@ -87,6 +87,15 @@ module Sphericon
           @backing_store.set("retryAfter", value)
         end
 
+        # The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`(ADR 0222): what the client can name in `Sphericon-Version` instead
+        def served_versions
+          @backing_store.get("servedVersions")
+        end
+
+        def served_versions=(value)
+          @backing_store.set("servedVersions", value)
+        end
+
         # HTTP status code
         def status
           @backing_store.get("status")
@@ -169,6 +178,7 @@ module Sphericon
             "instance" => ->(n) { @backing_store.set("instance", n.get_string_value) },
             "nextRequestAt" => ->(n) { @backing_store.set("nextRequestAt", n.get_date_time_value) },
             "retryAfter" => ->(n) { @backing_store.set("retryAfter", n.get_number_value) },
+            "servedVersions" => ->(n) { @backing_store.set("servedVersions", n.get_collection_of_enum_values(Sphericon::Generated::Models::ApiVersion)) },
             "status" => ->(n) { @backing_store.set("status", n.get_number_value) },
             "title" => ->(n) { @backing_store.set("title", n.get_string_value) },
             "type" => ->(n) { @backing_store.set("type", n.get_string_value) },
@@ -192,6 +202,7 @@ module Sphericon
           writer.write_string_value("instance", @backing_store.get("instance"))
           writer.write_date_time_value("nextRequestAt", @backing_store.get("nextRequestAt"))
           writer.write_number_value("retryAfter", @backing_store.get("retryAfter"))
+          writer.write_collection_of_enum_values("servedVersions", @backing_store.get("servedVersions"))
           writer.write_number_value("status", @backing_store.get("status"))
           writer.write_string_value("title", @backing_store.get("title"))
           writer.write_string_value("type", @backing_store.get("type"))

@@ -5,8 +5,10 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-// What only /api declares: its version and the headers and the error answer that carry it. The
-// other surfaces keep their design (ADR 0222), so none of this is imported by them.
+// What only /api declares: the headers and the error answer that carry its version, and the date a
+// credential pins. The other surfaces keep their design (ADR 0222), so none of this is imported by
+// them. The `ApiVersion` enum itself is in common/errors.tsp: the shared `ProblemDetails` lists the
+// served versions in it.
 
 /**
  * The name of the header that carries the API's version, in a request and in a response. The
@@ -18,15 +20,13 @@ namespace Sphericon;
 const VersionHeader = "Sphericon-Version";
 
 /**
- * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
- * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
- * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
- * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum.
+ * The version a credential or a Webhook endpoint pins (ADR 0222): the version of `ApiVersion` that
+ * was current when it was created. It stays pinned after its version is retired, so it is a date
+ * rather than a member of `ApiVersion`: a request at a retired pin is refused unless it names a
+ * served version, and the credential still reads back the version it pins.
  */
-enum ApiVersion {
-  `2026-12-10`: "2026-12-10",
-}
+@pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+scalar PinnedApiVersion extends string;
 
 /**
  * The version an answer was made at, in the `Sphericon-Version` header (ADR 0222): the one the

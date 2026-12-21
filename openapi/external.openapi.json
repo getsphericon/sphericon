@@ -3,7 +3,7 @@
   "info": {
     "title": "Sphericon External API",
     "version": "1.0.0",
-    "description": "The Sphericon external API: manage a workspace's contacts, events, segments, automations and broadcasts with a workspace API token.\n\nWhat a client may rely on, for every operation (ADR 0222):\n\n- **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.\n- **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as \"other\", instead of failing.\n- **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.\n- **The version travels in a header, not in the path.** `Sphericon-Version: YYYY-MM-DD` is an optional request header naming the version the client speaks (`ApiVersion`). A credential pins the current version when it is created: a request without the header is answered at its credential's pinned version, so a client that never sends it does not break when the instance upgrades. A version the API does not have is refused with `400` and the code `unknown_api_version`. Every response carries `Sphericon-Version` with the version it was answered at.\n- **Property names are camelCase** everywhere, in a JSON body and a webhook payload alike."
+    "description": "The Sphericon external API: manage a workspace's contacts, events, segments, automations and broadcasts with a workspace API token.\n\nWhat a client may rely on, for every operation (ADR 0222):\n\n- **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.\n- **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as \"other\", instead of failing.\n- **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.\n- **The version travels in a header, not in the path.** `Sphericon-Version: YYYY-MM-DD` is an optional request header naming the version the client speaks (`ApiVersion`). A credential pins the current version when it is created: a request without the header is answered at its credential's pinned version, so a client that never sends it does not break when the instance upgrades. A version the API does not have is refused with `400` and the code `unknown_api_version`, whose `servedVersions` lists the versions the instance serves, oldest first. Every response carries `Sphericon-Version` with the version it was answered at.\n- **Property names are camelCase** everywhere, in a JSON body and a webhook payload alike."
   },
   "tags": [
     {
@@ -19785,7 +19785,7 @@
             }
           },
           "apiVersion": {
-            "$ref": "#/components/schemas/ApiVersion",
+            "$ref": "#/components/schemas/PinnedApiVersion",
             "description": "The version of the API the token was created at and pins (ADR 0222): a request that sends no\n`Sphericon-Version` is answered at it"
           },
           "expiresAt": {
@@ -19933,7 +19933,7 @@
       "ApiVersion": {
         "type": "string",
         "enum": ["2026-12-10"],
-        "description": "The versions of the external API (ADR 0222), each the date it was released on, oldest first. The\nlast is the current one. A client names the version it speaks in the `Sphericon-Version` request\nheader, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the\ncurrent one when they are created. A version is added here and nowhere else: the server and its\nSDKs read it from this enum."
+        "description": "The versions of the external API (ADR 0222), each the date it was released on, oldest first. The\nlast is the current one. A client names the version it speaks in the `Sphericon-Version` request\nheader, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the\ncurrent one when they are created. A version is added here and nowhere else: the server and its\nSDKs read it from this enum. It lives in the common contract because the `unknown_api_version`\nrefusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it."
       },
       "ApiVersionHeader": {
         "type": "object",
@@ -41594,6 +41594,11 @@
         ],
         "description": "A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY \"Permission\"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership's\nPermissions from its Workspace instead of computing them."
       },
+      "PinnedApiVersion": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The version a credential or a Webhook endpoint pins (ADR 0222): the version of `ApiVersion` that\nwas current when it was created. It stays pinned after its version is retired, so it is a date\nrather than a member of `ApiVersion`: a request at a retired pin is refused unless it names a\nserved version, and the credential still reads back the version it pins."
+      },
       "PostalAddress": {
         "type": "object",
         "required": ["country", "line1"],
@@ -42106,6 +42111,13 @@
               "$ref": "#/components/schemas/SoleOwnedWorkspace"
             },
             "description": "A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each\nhanded over or deleted first; empty when the refusal is another rule's"
+          },
+          "servedVersions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiVersion"
+            },
+            "description": "The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`\n(ADR 0222): what the client can name in `Sphericon-Version` instead"
           }
         },
         "description": "RFC 9457 Problem Details"
@@ -51836,7 +51848,7 @@
             "description": "Whether the endpoint receives deliveries: true while it has no `disabledAt`"
           },
           "apiVersion": {
-            "$ref": "#/components/schemas/ApiVersion",
+            "$ref": "#/components/schemas/PinnedApiVersion",
             "description": "The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in\nits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:\nonce a second version exists, the payload is shaped by it"
           },
           "disabledAt": {

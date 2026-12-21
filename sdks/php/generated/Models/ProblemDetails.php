@@ -125,6 +125,7 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
             'instance' => fn(ParseNode $n) => $o->setInstance($n->getStringValue()),
             'nextRequestAt' => fn(ParseNode $n) => $o->setNextRequestAt($n->getDateTimeValue()),
             'retryAfter' => fn(ParseNode $n) => $o->setRetryAfter($n->getIntegerValue()),
+            'servedVersions' => fn(ParseNode $n) => $o->setServedVersions($n->getCollectionOfEnumValues(ApiVersion::class)),
             'status' => fn(ParseNode $n) => $o->setStatus($n->getIntegerValue()),
             'title' => fn(ParseNode $n) => $o->setTitle($n->getStringValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getStringValue()),
@@ -176,6 +177,20 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'retryAfter'");
+    }
+
+    /**
+     * Gets the servedVersions property value. The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`(ADR 0222): what the client can name in `Sphericon-Version` instead
+     * @return array<ApiVersion>|null
+    */
+    public function getServedVersions(): ?array {
+        $val = $this->getBackingStore()->get('servedVersions');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, ApiVersion::class);
+            /** @var array<ApiVersion>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'servedVersions'");
     }
 
     /**
@@ -266,6 +281,7 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
         $writer->writeStringValue('instance', $this->getInstance());
         $writer->writeDateTimeValue('nextRequestAt', $this->getNextRequestAt());
         $writer->writeIntegerValue('retryAfter', $this->getRetryAfter());
+        $writer->writeCollectionOfEnumValues('servedVersions', $this->getServedVersions());
         $writer->writeIntegerValue('status', $this->getStatus());
         $writer->writeStringValue('title', $this->getTitle());
         $writer->writeStringValue('type', $this->getType());
@@ -345,6 +361,14 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
     */
     public function setRetryAfter(?int $value): void {
         $this->getBackingStore()->set('retryAfter', $value);
+    }
+
+    /**
+     * Sets the servedVersions property value. The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`(ADR 0222): what the client can name in `Sphericon-Version` instead
+     * @param array<ApiVersion>|null $value Value to set for the servedVersions property.
+    */
+    public function setServedVersions(?array $value): void {
+        $this->getBackingStore()->set('servedVersions', $value);
     }
 
     /**

@@ -4,6 +4,16 @@
 import * as z from 'zod';
 
 /**
+ * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
+ * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
+ * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
+ * current one when they are created. A version is added here and nowhere else: the server and its
+ * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
+ * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
+ */
+export const zApiVersion = z.enum(['2026-12-10']);
+
+/**
  * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
  */
 export const zCountryCode = z.string().regex(/^[A-Z]{2}$/);
@@ -743,7 +753,8 @@ export const zProblemDetails = z.object({
   via: z.string().exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
-  workspaces: z.array(zSoleOwnedWorkspace).exactOptional()
+  workspaces: z.array(zSoleOwnedWorkspace).exactOptional(),
+  servedVersions: z.array(zApiVersion).exactOptional()
 });
 
 /**

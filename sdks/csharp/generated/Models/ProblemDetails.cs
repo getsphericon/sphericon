@@ -107,6 +107,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("retryAfter"); }
             set { BackingStore?.Set("retryAfter", value); }
         }
+        /// <summary>The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`(ADR 0222): what the client can name in `Sphericon-Version` instead</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.ApiVersion?>? ServedVersions
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ApiVersion?>?>("servedVersions"); }
+            set { BackingStore?.Set("servedVersions", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.ApiVersion?> ServedVersions
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ApiVersion?>>("servedVersions"); }
+            set { BackingStore?.Set("servedVersions", value); }
+        }
+#endif
         /// <summary>HTTP status code</summary>
         public int? Status
         {
@@ -226,6 +242,7 @@ namespace Sphericon.Generated.Models
                 { "instance", n => { Instance = n.GetStringValue(); } },
                 { "nextRequestAt", n => { NextRequestAt = n.GetDateTimeOffsetValue(); } },
                 { "retryAfter", n => { RetryAfter = n.GetIntValue(); } },
+                { "servedVersions", n => { ServedVersions = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ApiVersion>()?.AsList(); } },
                 { "status", n => { Status = n.GetIntValue(); } },
                 { "title", n => { Title = n.GetStringValue(); } },
                 { "type", n => { Type = n.GetStringValue(); } },
@@ -248,6 +265,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("instance", Instance);
             writer.WriteDateTimeOffsetValue("nextRequestAt", NextRequestAt);
             writer.WriteIntValue("retryAfter", RetryAfter);
+            writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ApiVersion>("servedVersions", ServedVersions);
             writer.WriteIntValue("status", Status);
             writer.WriteStringValue("title", Title);
             writer.WriteStringValue("type", Type);

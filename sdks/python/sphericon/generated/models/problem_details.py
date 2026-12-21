@@ -8,6 +8,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .api_version import ApiVersion
     from .field_problem import FieldProblem
     from .problem_code import ProblemCode
     from .problem_debug import ProblemDebug
@@ -38,6 +39,8 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
     next_request_at: Optional[datetime.datetime] = None
     # Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
     retry_after: Optional[int] = None
+    # The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`(ADR 0222): what the client can name in `Sphericon-Version` instead
+    served_versions: Optional[list[ApiVersion]] = None
     # HTTP status code
     status: Optional[int] = None
     # A short, human-readable summary of the problem type
@@ -67,12 +70,14 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .api_version import ApiVersion
         from .field_problem import FieldProblem
         from .problem_code import ProblemCode
         from .problem_debug import ProblemDebug
         from .sole_owned_workspace import SoleOwnedWorkspace
         from .used_by import UsedBy
 
+        from .api_version import ApiVersion
         from .field_problem import FieldProblem
         from .problem_code import ProblemCode
         from .problem_debug import ProblemDebug
@@ -87,6 +92,7 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
             "instance": lambda n : setattr(self, 'instance', n.get_str_value()),
             "nextRequestAt": lambda n : setattr(self, 'next_request_at', n.get_datetime_value()),
             "retryAfter": lambda n : setattr(self, 'retry_after', n.get_int_value()),
+            "servedVersions": lambda n : setattr(self, 'served_versions', n.get_collection_of_enum_values(ApiVersion)),
             "status": lambda n : setattr(self, 'status', n.get_int_value()),
             "title": lambda n : setattr(self, 'title', n.get_str_value()),
             "type": lambda n : setattr(self, 'type', n.get_str_value()),
@@ -111,6 +117,7 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("instance", self.instance)
         writer.write_datetime_value("nextRequestAt", self.next_request_at)
         writer.write_int_value("retryAfter", self.retry_after)
+        writer.write_collection_of_enum_values("servedVersions", self.served_versions)
         writer.write_int_value("status", self.status)
         writer.write_str_value("title", self.title)
         writer.write_str_value("type", self.type)

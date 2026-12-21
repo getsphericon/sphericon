@@ -13,6 +13,44 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
+// Encode encodes APIVersion as json.
+func (s APIVersion) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes APIVersion from json.
+func (s *APIVersion) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode APIVersion to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch APIVersion(v) {
+	case APIVersion20261210:
+		*s = APIVersion20261210
+	default:
+		*s = APIVersion(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s APIVersion) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *APIVersion) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes BrowserLocale as json.
 func (s BrowserLocale) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
@@ -3231,9 +3269,19 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		if s.ServedVersions != nil {
+			e.FieldStart("servedVersions")
+			e.ArrStart()
+			for _, elem := range s.ServedVersions {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfProblemDetails = [13]string{
+var jsonFieldsNameOfProblemDetails = [14]string{
 	0:  "code",
 	1:  "type",
 	2:  "title",
@@ -3247,6 +3295,7 @@ var jsonFieldsNameOfProblemDetails = [13]string{
 	10: "debug",
 	11: "usedBy",
 	12: "workspaces",
+	13: "servedVersions",
 }
 
 // Decode decodes ProblemDetails from json.
@@ -3408,6 +3457,23 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"workspaces\"")
+			}
+		case "servedVersions":
+			if err := func() error {
+				s.ServedVersions = make([]APIVersion, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem APIVersion
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.ServedVersions = append(s.ServedVersions, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"servedVersions\"")
 			}
 		default:
 			return d.Skip()

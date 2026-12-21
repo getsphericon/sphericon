@@ -75,6 +75,19 @@ type Converter interface {
 	StaffeeUsedByKind(source siteapi.UsedByKind) staffeeapi.UsedByKind
 	// goverter:enum:transform value
 	ServiceUsedByKind(source siteapi.UsedByKind) serviceapi.UsedByKind
+
+	// goverter:enum:transform value
+	ExternalAPIVersion(source siteapi.APIVersion) externalapi.APIVersion
+	// goverter:enum:transform value
+	CollectAPIVersion(source siteapi.APIVersion) collectapi.APIVersion
+	// goverter:enum:transform value
+	FormsAPIVersion(source siteapi.APIVersion) formsapi.APIVersion
+	// goverter:enum:transform value
+	StaffAPIVersion(source siteapi.APIVersion) staffapi.APIVersion
+	// goverter:enum:transform value
+	StaffeeAPIVersion(source siteapi.APIVersion) staffeeapi.APIVersion
+	// goverter:enum:transform value
+	ServiceAPIVersion(source siteapi.APIVersion) serviceapi.APIVersion
 }
 
 // Each contract emits its own Timestamp type over time.Time, which goverter cannot copy field by field.

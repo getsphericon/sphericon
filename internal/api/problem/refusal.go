@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
 // The refusals every surface answers alike (review rule 15): a handler returns the module's error
@@ -55,6 +56,12 @@ func refusal(err error) (int, *siteapi.ProblemDetails, bool) {
 		// A refused lift of an opt-out names how the person stopped (ADR 0270).
 		if notLiftable, ok := errors.AsType[*unsubscribes.NotLiftableError](err); ok && notLiftable.Via != "" {
 			p.Via = siteapi.NewOptString(string(notLiftable.Via))
+		}
+		// A refused version lists the versions the instance serves (ADR 0222).
+		if refused.Code() == validation.CodeUnknownAPIVersion {
+			p.ServedVersions = lo.Map(apiversion.Versions, func(v apiversion.Version, _ int) siteapi.APIVersion {
+				return siteapi.APIVersion(v)
+			})
 		}
 		return status, p, true
 	}

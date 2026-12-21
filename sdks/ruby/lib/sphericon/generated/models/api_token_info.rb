@@ -124,7 +124,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "apiVersion" => ->(n) { @backing_store.set("apiVersion", n.get_enum_value(Sphericon::Generated::Models::ApiVersion)) },
+            "apiVersion" => ->(n) { @backing_store.set("apiVersion", n.get_string_value) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "expiresAt" => ->(n) { @backing_store.set("expiresAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
@@ -142,7 +142,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_enum_value("apiVersion", @backing_store.get("apiVersion"))
+          writer.write_string_value("apiVersion", @backing_store.get("apiVersion"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_object_value("expiresAt", @backing_store.get("expiresAt"))
           writer.write_string_value("id", @backing_store.get("id"))

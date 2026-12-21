@@ -163,7 +163,7 @@ func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.APITokenIn
 		for i := 0; i < len((*source).Scopes); i++ {
 			externalapiAPITokenInfo.Scopes[i] = external.APITokenScope((*source).Scopes[i])
 		}
-		externalapiAPITokenInfo.APIVersion = external.APIVersion((*source).APIVersion)
+		externalapiAPITokenInfo.APIVersion = external.PinnedAPIVersion((*source).APIVersion)
 		externalapiAPITokenInfo.ExpiresAt = nilTimestamp((*source).ExpiresAt)
 		externalapiAPITokenInfo.RevokedAt = nilTimestamp((*source).RevokedAt)
 		externalapiAPITokenInfo.LastUsedAt = nilTimestamp((*source).LastUsedAt)
@@ -5235,7 +5235,7 @@ func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) (external
 		}
 		externalapiWebhookResource.EventTypes = externalapiWebhookEventSelectionList
 		externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source)
-		externalapiWebhookResource.APIVersion = external.APIVersion((*source).APIVersion)
+		externalapiWebhookResource.APIVersion = external.PinnedAPIVersion((*source).APIVersion)
 		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)
 		externalapiWebhookResource.DisabledReason = optWebhookDisabledReason(c, (*source).DisabledReason)
 		externalapiWebhookResource.Failure = webhookFailure(c, source)

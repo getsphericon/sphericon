@@ -142,8 +142,24 @@ func (c *ConverterImpl) Collect(source *site.ProblemDetails) collect.ProblemDeta
 				collectapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToCollectapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
+		if (*source).ServedVersions != nil {
+			collectapiProblemDetails.ServedVersions = make([]collect.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				collectapiProblemDetails.ServedVersions[l] = c.CollectAPIVersion((*source).ServedVersions[l])
+			}
+		}
 	}
 	return collectapiProblemDetails
+}
+func (c *ConverterImpl) CollectAPIVersion(source site.APIVersion) collect.APIVersion {
+	var collectapiAPIVersion collect.APIVersion
+	switch source {
+	case site.APIVersion20261210:
+		collectapiAPIVersion = collect.APIVersion20261210
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return collectapiAPIVersion
 }
 func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode {
 	var collectapiProblemCode collect.ProblemCode
@@ -290,8 +306,24 @@ func (c *ConverterImpl) External(source *site.ProblemDetails) external.ProblemDe
 				externalapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToExternalapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
+		if (*source).ServedVersions != nil {
+			externalapiProblemDetails.ServedVersions = make([]external.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				externalapiProblemDetails.ServedVersions[l] = c.ExternalAPIVersion((*source).ServedVersions[l])
+			}
+		}
 	}
 	return externalapiProblemDetails
+}
+func (c *ConverterImpl) ExternalAPIVersion(source site.APIVersion) external.APIVersion {
+	var externalapiAPIVersion external.APIVersion
+	switch source {
+	case site.APIVersion20261210:
+		externalapiAPIVersion = external.APIVersion20261210
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAPIVersion
 }
 func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCode {
 	var externalapiProblemCode external.ProblemCode
@@ -438,8 +470,24 @@ func (c *ConverterImpl) Forms(source *site.ProblemDetails) forms.ProblemDetails 
 				formsapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToFormsapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
+		if (*source).ServedVersions != nil {
+			formsapiProblemDetails.ServedVersions = make([]forms.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				formsapiProblemDetails.ServedVersions[l] = c.FormsAPIVersion((*source).ServedVersions[l])
+			}
+		}
 	}
 	return formsapiProblemDetails
+}
+func (c *ConverterImpl) FormsAPIVersion(source site.APIVersion) forms.APIVersion {
+	var formsapiAPIVersion forms.APIVersion
+	switch source {
+	case site.APIVersion20261210:
+		formsapiAPIVersion = forms.APIVersion20261210
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return formsapiAPIVersion
 }
 func (c *ConverterImpl) FormsCode(source site.ProblemCode) forms.ProblemCode {
 	var formsapiProblemCode forms.ProblemCode
@@ -586,8 +634,24 @@ func (c *ConverterImpl) Service(source *site.ProblemDetails) service.ProblemDeta
 				serviceapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToServiceapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
+		if (*source).ServedVersions != nil {
+			serviceapiProblemDetails.ServedVersions = make([]service.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				serviceapiProblemDetails.ServedVersions[l] = c.ServiceAPIVersion((*source).ServedVersions[l])
+			}
+		}
 	}
 	return serviceapiProblemDetails
+}
+func (c *ConverterImpl) ServiceAPIVersion(source site.APIVersion) service.APIVersion {
+	var serviceapiAPIVersion service.APIVersion
+	switch source {
+	case site.APIVersion20261210:
+		serviceapiAPIVersion = service.APIVersion20261210
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return serviceapiAPIVersion
 }
 func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode {
 	var serviceapiProblemCode service.ProblemCode
@@ -750,8 +814,24 @@ func (c *ConverterImpl) Staff(source *site.ProblemDetails) staff.ProblemDetails 
 				staffapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToStaffapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
+		if (*source).ServedVersions != nil {
+			staffapiProblemDetails.ServedVersions = make([]staff.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				staffapiProblemDetails.ServedVersions[l] = c.StaffAPIVersion((*source).ServedVersions[l])
+			}
+		}
 	}
 	return staffapiProblemDetails
+}
+func (c *ConverterImpl) StaffAPIVersion(source site.APIVersion) staff.APIVersion {
+	var staffapiAPIVersion staff.APIVersion
+	switch source {
+	case site.APIVersion20261210:
+		staffapiAPIVersion = staff.APIVersion20261210
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return staffapiAPIVersion
 }
 func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 	var staffapiProblemCode staff.ProblemCode
@@ -898,8 +978,24 @@ func (c *ConverterImpl) Staffee(source *site.ProblemDetails) staffee.ProblemDeta
 				staffeeapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToStaffeeapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
+		if (*source).ServedVersions != nil {
+			staffeeapiProblemDetails.ServedVersions = make([]staffee.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				staffeeapiProblemDetails.ServedVersions[l] = c.StaffeeAPIVersion((*source).ServedVersions[l])
+			}
+		}
 	}
 	return staffeeapiProblemDetails
+}
+func (c *ConverterImpl) StaffeeAPIVersion(source site.APIVersion) staffee.APIVersion {
+	var staffeeapiAPIVersion staffee.APIVersion
+	switch source {
+	case site.APIVersion20261210:
+		staffeeapiAPIVersion = staffee.APIVersion20261210
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return staffeeapiAPIVersion
 }
 func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode {
 	var staffeeapiProblemCode staffee.ProblemCode
