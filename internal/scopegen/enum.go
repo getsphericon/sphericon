@@ -134,7 +134,7 @@ var OperationEffects = Table{
 var SystemEventActions = Table{
 	Spec:    siteSpec,
 	Out:     "internal/vocabulary/systemevent/actions_gen.go",
-	Package: "systemevent",
+	Package: systemEventPackage,
 	Decls: Enum{
 		Schema: "SystemEventAction",
 		Doc: []string{
@@ -152,7 +152,7 @@ var SystemEventActions = Table{
 var ReservedActionPrefixes = Table{
 	Spec:    siteSpec,
 	Out:     "internal/vocabulary/systemevent/reserved_gen.go",
-	Package: "systemevent",
+	Package: systemEventPackage,
 	Decls: Enum{
 		Schema:  "ReservedActionPrefix",
 		Prefix:  "ReservedPrefix",
@@ -165,7 +165,7 @@ var ReservedActionPrefixes = Table{
 var InstanceActivityActions = Table{
 	Spec:    siteSpec,
 	Out:     "internal/vocabulary/systemevent/instance_activity_gen.go",
-	Package: "systemevent",
+	Package: systemEventPackage,
 	Decls: Enum{
 		Schema:  "InstanceActivityAction",
 		Type:    "ActivityKind",
@@ -177,7 +177,7 @@ var InstanceActivityActions = Table{
 
 // WebhookOperationalActions names the events delivered only by explicit subscription.
 var WebhookOperationalActions = Table{
-	Spec: externalSpec, Out: "internal/vocabulary/systemevent/webhook_operational_gen.go", Package: "systemevent",
+	Spec: externalSpec, Out: "internal/vocabulary/systemevent/webhook_operational_gen.go", Package: systemEventPackage,
 	Decls: Enum{
 		Schema:  "WebhookOperationalAction",
 		List:    "OperationalWebhookActions",
@@ -307,6 +307,9 @@ var ConditionCombinators = Table{
 
 // conditionTreePackage is the kernel package the Condition's generated vocabulary is in.
 const conditionTreePackage = "conditiontree"
+
+// systemEventPackage is the kernel package of the System events' vocabulary, which five tables write into.
+const systemEventPackage = "systemevent"
 
 // ConditionAttributes is the text attributes of a Contact an attribute leaf of a Condition tests,
 // from the contract's ContactAttribute enum.
