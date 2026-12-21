@@ -50,11 +50,13 @@ adds the per-person path that ADR 0019's "evidentiary Events are never deleted" 
   with no Contact (a transactional send), erasure by email anonymizes `OutboundMessage` rows by
   destination. Visitors, tags, field values and
   `AutomationRun`s are deleted. Domain-event outbox rows and queued river jobs for the Contact are
-  deleted (work already running finishes, see the amendment below); application logs carry no email/phone; backups are not rewritten (they age out; the
-  rotation window is documented and a restore re-applies erasures).
+  deleted (work already running finishes, see the amendment below); application logs carry no
+  email/phone; backups are not rewritten (they age out; the rotation window is documented and a
+  restore re-applies erasures).
 - **Synchronous, one transaction**: active runs and unsent broadcast recipients of the Contact are
-  removed, and send workers re-check the Contact exists. Work already running is not cancelled
-  (see the amendment below).
+  removed, and a worker that sends the Contact a message loads the Contact first, so a send of
+  it after the Erasure finds it gone. Work already running is not cancelled (see the amendment
+  below).
   A message already handed to the provider is not recalled.
 - **Proof without PII:** an immutable system Event `contact.erased` (Workspace, time, requester,
   identifier kind; stored with no email and no contact id) is the accountability record. Its
