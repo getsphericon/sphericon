@@ -146,6 +146,7 @@ type Deps struct {
 	SignUp         *signup.Registration
 	Verification   *signup.Verification
 	ProviderSignIn *signup.ProviderSignIn
+	ProviderEntry  *signup.ProviderEntry
 	PendingSignup  *signup.PendingSignup
 	// UserDeletion is a User's deletion of themself (a use case, ADR 0050, ADR 0111).
 	UserDeletion *userdeletion.UseCase

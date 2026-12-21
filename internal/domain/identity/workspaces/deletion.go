@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -109,13 +110,14 @@ func (*Erasures) Erased(ctx context.Context, s *ent.Scoped) (bool, error) {
 	return DeletionStateOf(ws) == StateErased, nil
 }
 
-var errPreferenceWorkspaceUnavailable = validation.InvalidReference("preference page: invalid link", i18n.ErrorsTrackingLinkInvalid)
-
 // RequirePreferenceWorkspace refuses to use a Preference link if its Workspace is gone.
 func (m *Erasures) RequirePreferenceWorkspace(ctx context.Context, s *ent.Scoped) error {
 	erased, err := m.Erased(ctx, s)
-	if ent.IsNotFound(err) || erased {
-		return errPreferenceWorkspaceUnavailable
+	if ent.IsNotFound(err) {
+		return fmt.Errorf("%w: %w", linktarget.ErrInvalidPreference, err)
+	}
+	if erased {
+		return fmt.Errorf("%w: workspace was erased", linktarget.ErrInvalidPreference)
 	}
 	if err != nil {
 		return fmt.Errorf("read the preference link's workspace: %w", err)

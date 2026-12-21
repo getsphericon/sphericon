@@ -48,9 +48,13 @@ func NewReleases(unscoped *ent.Unscoped, env Environment, now func() time.Time, 
 	if log == nil {
 		panic("instancestates: the module needs a logger")
 	}
-	return &Releases{ent: unscoped, now: now, releases: source, log: log, policy: releasecheck.Policy{
+	return &Releases{ent: unscoped, now: now, releases: source, log: log, policy: env.releasePolicy()}
+}
+
+func (env Environment) releasePolicy() releasecheck.Policy {
+	return releasecheck.Policy{
 		Enabled: env.ReleaseCheck, DoNotTrack: env.DoNotTrack, Development: env.Dev, Running: env.Version,
-	}}
+	}
 }
 
 // ReleaseFor is the banner of a newer release for the User userID: a User who holds the

@@ -1,29 +1,17 @@
 package unsubscriberecording
 
-import (
-	"context"
+import "github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
-	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
-)
-
-// freshLinkOption is the proceed state for an older link whose Destination still has a Contact.
-func (u *PreferencePage) freshLinkOption(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (grant Grant, reason *WideningReason, err error) {
-	availability, err := u.actions.FreshLinkOption(ctx, s, target, link)
-	if err != nil {
-		return "", nil, err
+// freshLinkOption maps the Destination's delivery conditions to the page's widening action.
+func freshLinkOption(fresh preferenceactions.FreshLink) (Grant, *WideningReason) {
+	switch {
+	case fresh.CanRequest:
+		return GrantFreshLink, nil
+	case fresh.Suppressed:
+		return GrantUnavailable, new(WideningCannotDeliver)
+	case fresh.NoSender:
+		return GrantUnavailable, new(WideningNoSender)
+	default:
+		return GrantUnavailable, nil
 	}
-	switch availability {
-	case preferenceactions.FreshLinkAvailable:
-		return GrantFreshLink, nil, nil
-	case preferenceactions.FreshLinkCannotDeliver:
-		return GrantUnavailable, new(WideningCannotDeliver), nil
-	case preferenceactions.FreshLinkNoSender:
-		return GrantUnavailable, new(WideningNoSender), nil
-	case preferenceactions.FreshLinkUnavailable:
-		return GrantUnavailable, nil, nil
-	}
-	return GrantUnavailable, nil, nil
 }

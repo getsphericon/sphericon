@@ -141,7 +141,7 @@ const (
 // ReadPreferences uses a verified link and its Workspace's scope. An inert link has no recipient data.
 func (u *PreferencePage) ReadPreferences(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) (PreferenceView, error) {
 	if err := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, s); err != nil {
-		return PreferenceView{}, err
+		return PreferenceView{}, preferenceRefusal(err)
 	}
 	ws, err := s.Workspace(ctx)
 	if err != nil {
@@ -158,17 +158,17 @@ func (u *PreferencePage) ReadPreferences(ctx context.Context, s *ent.Scoped, lin
 
 	target, proof, err := u.verifyPreference(ctx, s, link)
 	if err != nil {
-		return PreferenceView{}, err
+		return PreferenceView{}, preferenceRefusal(err)
 	}
 	consent, err := u.consent.ReadDestination(ctx, s, target.Channel, target.Destination)
 	if err != nil {
-		return PreferenceView{}, err
+		return PreferenceView{}, preferenceRefusal(err)
 	}
 	target.Destination = consent.Destination
 	page.Channel = &target.Channel
-	description, err := u.actions.Describe(ctx, s, target, link)
+	description, err := u.actions.Describe(ctx, s, preferenceactions.LinkInput{Link: link, Target: target, Proof: proof})
 	if err != nil {
-		return PreferenceView{}, err
+		return PreferenceView{}, preferenceRefusal(err)
 	}
 	page.Destination = &MaskedDestination{Label: description.Label}
 	page.HasContact = description.Held
@@ -181,7 +181,7 @@ func (u *PreferencePage) ReadPreferences(ctx context.Context, s *ent.Scoped, lin
 	}
 	listed, err := u.sources(ctx, s, target, consent.OptOuts)
 	if err != nil {
-		return PreferenceView{}, err
+		return PreferenceView{}, preferenceRefusal(err)
 	}
 	page.Sources, page.Topics = nest(listed)
 	for _, choice := range listed {
@@ -192,11 +192,8 @@ func (u *PreferencePage) ReadPreferences(ctx context.Context, s *ent.Scoped, lin
 			page.ChannelStop = channelStop(target.Channel)
 		}
 	}
-	if page.HasContact && page.Grant != GrantDirect {
-		page.Grant, page.WideningReason, err = u.freshLinkOption(ctx, s, target, link)
-		if err != nil {
-			return PreferenceView{}, err
-		}
+	if description.FreshLink != nil {
+		page.Grant, page.WideningReason = freshLinkOption(*description.FreshLink)
 	}
 	switch target.Channel {
 	case channels.Email:

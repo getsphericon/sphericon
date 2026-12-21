@@ -26,8 +26,7 @@ func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, target li
 	if proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
 		return nil
 	}
-	optOuts := unsubscribes.New(m.bus)
-	_, err := optOuts.Get(ctx, s, unsubscribes.Key{
+	_, err := m.optOuts.Get(ctx, s, unsubscribes.Key{
 		Channel: target.Channel, Destination: target.Destination, Source: sendingsource.Everything(),
 	})
 	if ent.IsNotFound(err) {

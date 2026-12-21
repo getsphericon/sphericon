@@ -592,7 +592,7 @@ type Module struct {
 // New builds the Automation definition and enrollment lifecycle over the Workspace scope.
 func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, checks *DefinitionChecks, hosts *knownhosts.Module, now func() time.Time) *Module {
 	m := &Module{cipher: cipher, bus: bus, kits: brandkits.New(), out: out, checks: checks, now: now,
-		topics: topics.New(now), conditions: condition.New(now), hosts: hosts}
+		topics: topics.New(now), conditions: checks.conditions, hosts: hosts}
 
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
@@ -614,9 +614,9 @@ type DefinitionChecks struct {
 	senders    *messagesenders.Module
 }
 
-func NewDefinitionChecks(enrollers *rules.Module, people *contacts.Module, notify *notifies.Module, now func() time.Time) *DefinitionChecks {
+func NewDefinitionChecks(enrollers *rules.Module, people *contacts.Module, notify *notifies.Module, conditions *condition.Module) *DefinitionChecks {
 	return &DefinitionChecks{rules: enrollers, people: people, notify: notify, tags: tags.New(),
-		conditions: condition.New(now), senders: messagesenders.New()}
+		conditions: conditions, senders: messagesenders.New()}
 }
 
 // dateFieldProblem says why the Workspace's catalogue cannot hold the date d names: a Custom

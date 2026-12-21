@@ -89,7 +89,7 @@ func (m *Returns) LiftPreference(ctx context.Context, s *ent.Scoped, in Preferen
 		if err != nil {
 			return err
 		}
-		return m.optOuts.LiftFromPreference(ctx, sc, PreferenceReturn{
+		return m.optOuts.liftFromPreference(ctx, sc, preferenceReturn{
 			Key:     Key{Channel: in.Target.Channel, Destination: in.Target.Destination, Source: in.Source},
 			Offered: offered, ContactID: holder, At: at, ResolveIntegration: in.ResolveIntegration,
 		}, proof)

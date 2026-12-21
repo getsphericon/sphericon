@@ -6,8 +6,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop/channelstopunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -24,13 +24,12 @@ type Hand struct {
 	unsubs      *unsubscribes.Module
 	returns     *unsubscribes.Returns
 	consent     *contactconsent.Module
-	topics      *topics.Module
 	automations *automations.Module
 }
 
 // NewHand builds recording for an opt-out by hand and lifting an API-recorded opt-out.
-func NewHand(stops *channelstop.Module, unsubs *unsubscribes.Module, returns *unsubscribes.Returns, consent *contactconsent.Module, sourceTopics *topics.Module, enrollments *automations.Module) *Hand {
-	return &Hand{stops: stops, unsubs: unsubs, returns: returns, consent: consent, topics: sourceTopics, automations: enrollments}
+func NewHand(stops *channelstop.Module, unsubs *unsubscribes.Module, returns *unsubscribes.Returns, consent *contactconsent.Module, enrollments *automations.Module) *Hand {
+	return &Hand{stops: stops, unsubs: unsubs, returns: returns, consent: consent, automations: enrollments}
 }
 
 // Intake: opt-outs recorded by an authenticated caller (an API token, an agent over MCP) rather
@@ -40,9 +39,6 @@ func NewHand(stops *channelstop.Module, unsubs *unsubscribes.Module, returns *un
 
 // ErrUnknownAutomation refuses an Automation's source that names no Automation of this Workspace.
 var ErrUnknownAutomation = validation.RefuseField(fieldname.SendingSource, "consent: unknown automation in sendingSource", i18n.ErrorsSendingSourceAutomationUnknown)
-
-// ErrUnknownTopic refuses a Topic's source that names no Topic of this Workspace.
-var ErrUnknownTopic = validation.RefuseField(fieldname.SendingSource, "consent: unknown topic in sendingSource", i18n.ErrorsSendingSourceTopicUnknown)
 
 // OptOutInput is an opt-out recorded by hand: the Channel, the destination that opted out and the
 // sending source it opted out of. The zero Source is `everything` on telegram and sms, the only
@@ -78,7 +74,7 @@ func (u *Hand) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.
 
 // Unsubscribe records by hand, now, an opt-out of an email address from a sending source (OptOut on
 // email), with the same effects as the unsubscribe link (RecordLink): the Channel stops' email
-// effects (StopEmailByHand, which attributes the event to the Contact whose address it is),
+// effects (which attribute the event to the Contact whose address it is),
 // atomically and idempotently. The address is checked first, then the source.
 func (u *Hand) Unsubscribe(ctx context.Context, s *ent.Scoped, destination string, source sendingsource.Source) (*ent.Unsubscribe, error) {
 	return u.unsubscribeAs(ctx, s, destination, source, events.UnsubscribedByManual)
@@ -102,13 +98,15 @@ func (u *Hand) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination str
 // unsubscribeChecked records Unsubscribe's opt-out of dest, an address in its stored form, from a
 // source its caller has checked, made the way via says.
 func (u *Hand) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest string, source sendingsource.Source, via string) error {
-	return u.stops.RecordCheckedEmailByHand(ctx, s, channelstop.HandStop{
-		Destination: dest, Source: source, Via: via,
-	})
+	in := channelstop.HandStop{Destination: dest, Source: source, Via: via}
+	if _, ok := source.AutomationID(); ok {
+		return channelstopunchecked.RecordAutomationEmail(ctx, s, u.stops, in)
+	}
+	return u.stops.RecordEmailByHand(ctx, s, in)
 }
 
 // checkSource holds an Automation's source to an Automation of the Workspace, archived or not
-// (ErrUnknownAutomation), a Topic's to a Topic of the Workspace, archived or not (ErrUnknownTopic: an
+// (ErrUnknownAutomation), a Topic's to a Topic of the Workspace, archived or not (channelstop.ErrUnknownTopic: an
 // opt-out of an archived Topic goes on stopping, ADR 0276), and refuses the zero Source
 // (validation.ErrSendingSourceInvalid): the Automations are above the opt-outs' context, so the use
 // case asks them.
@@ -125,16 +123,7 @@ func (u *Hand) checkSource(ctx context.Context, s *ent.Scoped, source sendingsou
 			return ErrUnknownAutomation
 		}
 	}
-	if topicID, isTopic := source.TopicID(); isTopic {
-		found, err := u.topics.ByIDs(ctx, s, []int64{topicID})
-		if err != nil {
-			return err
-		}
-		if _, ok := found[topicID]; !ok {
-			return ErrUnknownTopic
-		}
-	}
-	return nil
+	return u.stops.RequireHandTopic(ctx, s, source)
 }
 
 // LiftOptOut lifts, now, the email opt-out of the destination from the source, which an API token

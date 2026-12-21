@@ -28,15 +28,6 @@ func (m *Module) AskFromLink(ctx context.Context, s *ent.Scoped, in LinkInput, p
 	return m.Ask(ctx, s, fresh)
 }
 
-// AvailabilityFromLink tells whether the Destination of a checked link can receive a fresh link.
-func (m *Module) AvailabilityFromLink(ctx context.Context, s *ent.Scoped, in LinkInput) (Availability, error) {
-	fresh, err := m.freshLinkTarget(ctx, s, in.Target, in.Link)
-	if err != nil {
-		return Unavailable, err
-	}
-	return m.AvailableFor(ctx, s, fresh)
-}
-
 func (m *Module) freshLinkTarget(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (linktarget.Preference, error) {
 	fresh := linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: target.Channel, Destination: target.Destination}
 	switch target.Channel {

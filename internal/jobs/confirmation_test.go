@@ -27,7 +27,7 @@ func TestARefusedConfirmationEmailFailsOnTheAttemptThatEndsItsJob(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	sender := refusingMailbox(validation.Refuse("test: refused", i18n.ErrorsNameEmpty))
-	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, time.Now)
+	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, nil, time.Now)
 
 	// test writes: delivering the Confirmation request to a refusing sender is the operation under test: the email must fail on the attempt that ends its job
 	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
@@ -46,7 +46,7 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	sender := refusingMailbox(fmt.Errorf("ses: send: %w: AccessDeniedException", messaging.ErrRefused))
-	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, time.Now)
+	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, nil, time.Now)
 
 	// test writes: delivering the Confirmation request to a provider refusing the account is the operation under test: the job waits on the hold and the message is not failed
 	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
@@ -65,7 +65,7 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 func TestADeferredConfirmationEmailWaitsByTheRetryPolicy(t *testing.T) {
 	env := testhelper.Setup(t)
 	sender := refusingMailbox(messaging.ErrQuotaExceeded)
-	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, time.Now)
+	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, nil, time.Now)
 
 	// test writes: delivering the Confirmation request over the provider's spent quota is the operation under test: the job must wait by the retry policy
 	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{

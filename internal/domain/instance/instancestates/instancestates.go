@@ -212,7 +212,7 @@ func (m *Settings) State(ctx context.Context) (State, error) {
 		SignUp:             signUp,
 		Telemetry:          Effective(m.env, row.TelemetryEnabled),
 		NoticeAcknowledged: row.NoticeAcknowledgedAt != nil,
-		LatestRelease:      lo.EmptyableToPtr(newer(m.env, row.LatestRelease)),
+		LatestRelease:      lo.EmptyableToPtr(m.env.releasePolicy().Newer(row.LatestRelease)),
 		TelemetrySchemaURL: m.env.SchemaURL,
 	}
 	if m.defaultSendCap == nil {

@@ -7,14 +7,10 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
-
-var errPreferenceChannelInvalid = validation.InvalidReference("preference page: invalid link", i18n.ErrorsTrackingLinkInvalid)
 
 // DestinationReads looks up the current holders of a Destination in its Workspace.
 type DestinationReads struct{}
@@ -51,5 +47,5 @@ func (m *DestinationReads) Holds(ctx context.Context, s *ent.Scoped, target link
 		ids, err := bindings.NewReads().TelegramUserContacts(ctx, s, target.Destination)
 		return len(ids) > 0, err
 	}
-	return false, errPreferenceChannelInvalid
+	return false, fmt.Errorf("%w: unsupported destination channel %q", linktarget.ErrInvalidPreference, target.Channel)
 }

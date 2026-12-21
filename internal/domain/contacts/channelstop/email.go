@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop/internal/automationstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
@@ -14,6 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -114,11 +118,11 @@ func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailSto
 	})
 }
 
-// StopEmailByHand is StopEmail for an email opt-out that reached the Workspace by another route
+// stopEmailByHand is StopEmail for an email opt-out that reached the Workspace by another route
 // than a link in a message (by hand or brought by an import): of the address in, attributed to the
 // Contact whose address it is, if any, and to no message. The zero time is now. Run it inside the
 // bus transaction s is bound to, and PublishEmailStop after it.
-func (m *Module) StopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop) (EmailStopped, error) {
+func (m *Module) stopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop) (EmailStopped, error) {
 	dest, err := unsubscribes.EmailDestination(in.Destination)
 	if err != nil {
 		return EmailStopped{}, err
@@ -134,7 +138,7 @@ func (m *Module) StopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop
 }
 
 // EmailUnsubscribe records an email opt-out that reached the Workspace by another route than a
-// link in a message (StopEmailByHand), with the effects of the link's, in a transaction of its own
+// link in a message (stopEmailByHand), with the effects of the link's, in a transaction of its own
 // and as the ingest actor, never audited, as the link's are: an opt-out of `everything`,
 // `broadcasts` or a Topic. The unsubscribe use case validates an Automation source before
 // recording it. A Workspace being erased records nothing. It returns the opt-out, not found when none stands: one
@@ -144,18 +148,55 @@ func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandSto
 	if err != nil {
 		return nil, err
 	}
-	if !AcceptsHand(channels.Email, in.Source, in.Via) {
-		return nil, fmt.Errorf("channelstop: an email opt-out by another route is of everything, broadcasts or a topic, not %q", in.Source.String())
-	}
-	if err := m.recordEmailHand(ctx, s, in); err != nil {
+	if err := m.recordOrdinaryEmailStop(ctx, s, in); err != nil {
 		return nil, err
 	}
 	return m.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channels.Email, Destination: dest.String(), Source: in.Source})
 }
 
-// RecordCheckedEmailByHand records an email stop after its caller validates the Destination
-// and source, including Automation sources. The Ingest transaction ignores an erasing Workspace.
-func (m *Module) RecordCheckedEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop) error {
+// RecordEmailByHand records an email opt-out from the source allowed by EmailUnsubscribe, at the
+// Instance's current time. It does not read the row back.
+func (m *Module) RecordEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop) error {
+	in.At = m.now()
+	return m.recordOrdinaryEmailStop(ctx, s, in)
+}
+
+func (m *Module) recordOrdinaryEmailStop(ctx context.Context, s *ent.Scoped, in HandStop) error {
+	if !AcceptsHand(channels.Email, in.Source, in.Via) {
+		return fmt.Errorf("channelstop: an email opt-out by another route is of everything, broadcasts or a topic, not %q", in.Source.String())
+	}
+	if err := m.RequireHandTopic(ctx, s, in.Source); err != nil {
+		return err
+	}
+	return m.recordEmailHand(ctx, s, in)
+}
+
+// ErrUnknownTopic refuses a Topic's source that names no Topic of this Workspace.
+var ErrUnknownTopic = validation.RefuseField(fieldname.SendingSource, "consent: unknown topic in sendingSource", i18n.ErrorsSendingSourceTopicUnknown)
+
+// RequireHandTopic checks that a Topic source belongs to the Workspace. An archived Topic still
+// accepts an opt-out.
+func (m *Module) RequireHandTopic(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
+	topicID, isTopic := source.TopicID()
+	if !isTopic {
+		return nil
+	}
+	found, err := m.topics.ByIDs(ctx, s, []int64{topicID})
+	if err != nil {
+		return err
+	}
+	if _, ok := found[topicID]; !ok {
+		return ErrUnknownTopic
+	}
+	return nil
+}
+
+// RecordAutomationEmailByHand records the checked Automation's email opt-out. Only the unchecked
+// subpackage can supply a checked Automation source, after the use case validates it.
+func (m *Module) RecordAutomationEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop, checked automationstop.Checked) error {
+	if !checked.Matches(in.Source) {
+		return validation.ErrSendingSourceInvalid
+	}
 	in.At = m.now()
 	return m.recordEmailHand(ctx, s, in)
 }
@@ -166,7 +207,7 @@ func (m *Module) recordEmailHand(ctx context.Context, s *ent.Scoped, in HandStop
 		if err != nil || erased {
 			return err
 		}
-		stopped, err := m.StopEmailByHand(ctx, ts, in)
+		stopped, err := m.stopEmailByHand(ctx, ts, in)
 		if err != nil {
 			return err
 		}

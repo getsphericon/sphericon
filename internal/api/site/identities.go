@@ -23,14 +23,14 @@ func (h *Handlers) SiteIdentitiesList(ctx context.Context) (*siteapi.SiteLinkedI
 }
 
 // SiteIdentitiesLinksCreate begins linking a provider account to the session User once they prove their
-// identity (the password, or a fresh provider login or Passkey check; signup.ProviderSignIn.StartLink):
+// identity (the password, or a fresh provider login or Passkey check; signup.ProviderEntry.StartLink):
 // the same flow as a sign-in, but the signed flow cookie also names the User the callback adds
 // the subject to. The browser is sent on to the provider's URL.
 func (h *Handlers) SiteIdentitiesLinksCreate(ctx context.Context, req *siteapi.SiteIdentityLinkInput) (*siteapi.SiteIdentityLinkStartedHeaders, error) {
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	in := inputs.IdentityLinkStart(req)
 	in.Proof = proof
-	started, err := h.ProviderSignIn.StartLink(ctx, u, in)
+	started, err := h.ProviderEntry.StartLink(ctx, u, in)
 	if err != nil {
 		return nil, err
 	}

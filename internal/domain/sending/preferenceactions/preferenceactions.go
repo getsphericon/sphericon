@@ -40,49 +40,58 @@ func New(bots *integrations.Module, tracking *engagementtracking.Module, prefere
 
 // Description is the public identity of a Destination and whether a Contact still holds it.
 type Description struct {
-	Label string
-	Held  bool
+	Label     string
+	Held      bool
+	FreshLink *FreshLink
 }
 
-// Describe masks an email or SMS Destination or labels the Telegram bot associated with the link.
-func (m *Module) Describe(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (Description, error) {
-	held, err := m.destinations.Holds(ctx, s, target)
+// FreshLink describes whether a Destination's current holder can receive a fresh link.
+type FreshLink struct {
+	CanRequest bool
+	Suppressed bool
+	NoSender   bool
+}
+
+// Describe reads the identity and the available fresh-link action of the current Destination.
+func (m *Module) Describe(ctx context.Context, s *ent.Scoped, in LinkInput) (Description, error) {
+	held, err := m.destinations.Holds(ctx, s, in.Target)
 	if err != nil {
 		return Description{}, err
 	}
-	var label string
+	target := in.Target
+	fresh := linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: target.Channel, Destination: target.Destination}
+	d := Description{Held: held}
 	switch target.Channel {
 	case channels.Email:
 		address := emailaddress.Address(target.Destination)
 		local := address.Local()
 		_, size := utf8.DecodeRuneInString(local)
-		label = local[:size] + "***@" + address.Domain()
+		d.Label = local[:size] + "***@" + address.Domain()
 	case channels.SMS:
-		label = target.Destination[len(target.Destination)-2:]
+		d.Label = target.Destination[len(target.Destination)-2:]
 	case channels.Telegram:
-		botID, err := m.out.PreferenceBot(ctx, s, target, link)
+		fresh.IntegrationID, err = m.out.PreferenceBot(ctx, s, target, in.Link)
 		if err != nil {
 			return Description{}, err
 		}
-		label, err = m.integrations.BotLabel(ctx, s, botID)
-		return Description{Label: label, Held: held}, err
+		d.Label, err = m.integrations.BotLabel(ctx, s, fresh.IntegrationID)
+		if err != nil {
+			return Description{}, err
+		}
 	}
-	return Description{Label: label, Held: held}, err
-}
-
-// FreshLinkStatus is the delivery result the page can present.
-type FreshLinkStatus = preferencerequests.Availability
-
-const (
-	FreshLinkUnavailable   = preferencerequests.Unavailable
-	FreshLinkAvailable     = preferencerequests.Available
-	FreshLinkCannotDeliver = preferencerequests.CannotDeliver
-	FreshLinkNoSender      = preferencerequests.NoSender
-)
-
-// FreshLinkOption checks whether the page can offer a fresh link in the absence of a direct grant.
-func (m *Module) FreshLinkOption(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (FreshLinkStatus, error) {
-	return m.preference.AvailabilityFromLink(ctx, s, preferencerequests.LinkInput{Link: link, Target: target})
+	if !held || unsubscribes.SupportsSourceReturn(target.Channel) && in.Proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
+		return d, nil
+	}
+	availability, err := m.preference.AvailableFor(ctx, s, fresh)
+	if err != nil {
+		return Description{}, err
+	}
+	d.FreshLink = &FreshLink{
+		CanRequest: availability == preferencerequests.Available,
+		Suppressed: availability == preferencerequests.CannotDeliver,
+		NoSender:   availability == preferencerequests.NoSender,
+	}
+	return d, nil
 }
 
 // LinkInput carries the checked link, its normalized Destination and any proof it gives.

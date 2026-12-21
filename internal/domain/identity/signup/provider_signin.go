@@ -18,38 +18,43 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
-// ProviderSignIn signs in a User through a Sign-in provider and links provider identities.
+// ProviderSignIn applies a Sign-in provider's answer and completes the sign-in.
 type ProviderSignIn struct {
 	users      *users.Module
 	enrollment *Enrollment
 	proof      *FirstProof
 	factors    *secondfactors.Module
-	providers  SignInConfig
+	entry      *ProviderEntry
 	now        func() time.Time
 }
 
-// NewProviderSignIn builds the provider callback and the identity linking flow.
+// NewProviderSignIn builds the provider callback.
 func NewProviderSignIn(accounts *users.Module, enrollment *Enrollment, proof *FirstProof,
-	factors *secondfactors.Module, cfg SignInConfig, now func() time.Time,
+	factors *secondfactors.Module, entry *ProviderEntry, now func() time.Time,
 ) *ProviderSignIn {
-	return &ProviderSignIn{users: accounts, enrollment: enrollment, proof: proof, factors: factors, providers: cfg, now: now}
+	return &ProviderSignIn{users: accounts, enrollment: enrollment, proof: proof, factors: factors, entry: entry, now: now}
 }
 
-// SignInConfig is what a sign-in through a Sign-in provider needs besides the users module.
-type SignInConfig struct {
-	Profile         *users.Profile
-	InvitedAccounts *users.InvitedAccounts
-	// Providers completes a flow with the provider and judges its proof of the email.
-	Providers *signinprovider.Providers
-	// Invitations finds the pending Invitation a flow began from.
-	Invitations *invitations.Module
-	// JoinLinks finds the Join link a flow began from (ADR 0317).
-	JoinLinks *joinlinks.Module
-	// SignupItems says whether the Instance asks Sign-up items (ADR 0062).
-	SignupItems *signupitems.Module
+// ProviderEntry authenticates the provider and resolves how a browser entered the sign-in.
+type ProviderEntry struct {
+	profile         *users.Profile
+	invitedAccounts *users.InvitedAccounts
+	providers       *signinprovider.Providers
+	invitations     *invitations.Module
+	joinLinks       *joinlinks.Module
+	signupItems     *signupitems.Module
+}
+
+// NewProviderEntry builds the provider flow and its invitation, Join link and sign-up checks.
+func NewProviderEntry(profile *users.Profile, invitedAccounts *users.InvitedAccounts, providers *signinprovider.Providers,
+	workspaceInvites *invitations.Module, joinLinks *joinlinks.Module, items *signupitems.Module,
+) *ProviderEntry {
+	return &ProviderEntry{profile: profile, invitedAccounts: invitedAccounts, providers: providers,
+		invitations: workspaceInvites, joinLinks: joinLinks, signupItems: items}
 }
 
 // ProviderSignInInput is a Sign-in provider's answer to a flow this browser began: the flow its
@@ -122,54 +127,22 @@ func (r *ProviderSignInResult) Session(current sessions.Session) sessions.Sessio
 // answer is not usable, the Invitation is no longer pending, the link flow's session is not live,
 // or the decision refused.
 func (m *ProviderSignIn) SignInWithProvider(ctx context.Context, in ProviderSignInInput) (*ProviderSignInResult, error) {
-	cfg := m.providers
 	flow := in.Flow
-	profile, err := cfg.Providers.Complete(ctx, flow, in.Code)
+	profile, err := m.entry.complete(ctx, in)
 	if err != nil {
-		// The error names the provider's failure, never a token or the subject.
-		slog.WarnContext(ctx, "signin: the provider's answer was not usable", "provider", flow.Provider, "error", err)
-		return nil, &users.SigninRefusedError{Reason: signinreason.ProviderError}
+		return nil, err
 	}
 	at := m.now()
 	if flow.LinkUserID != 0 {
 		return m.linkIdentity(ctx, flow, in.Session, profile.Subject, at)
 	}
 
-	var invite *ent.Invitation
-	if flow.Invitation != "" {
-		invite, err = cfg.Invitations.PendingInvitation(ctx, flow.Invitation)
-		if errors.Is(err, invitations.ErrInvitationLinkNotFound) {
-			return nil, &users.SigninRefusedError{Reason: signinreason.InvitationInvalid}
-		}
-		if err != nil {
-			return nil, err
-		}
-	}
-	var link *ent.JoinLink
-	if flow.JoinLink != "" {
-		link, err = cfg.JoinLinks.Standing(ctx, flow.JoinLink)
-		if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
-			return nil, &users.SigninRefusedError{Reason: signinreason.JoinLinkInvalid}
-		}
-		if err != nil {
-			return nil, err
-		}
-	}
-	asked, err := cfg.SignupItems.Asked(ctx)
+	login, err := m.entry.login(ctx, flow, profile)
 	if err != nil {
 		return nil, err
 	}
-	signedIn, err := m.signInWithIdentity(ctx, users.ProviderLogin{
-		Provider:            flow.Provider,
-		Subject:             profile.Subject,
-		Email:               profile.Email,
-		Name:                profile.Name,
-		TrustFailure:        cfg.Providers.Trust(flow.Provider, profile),
-		Invitation:          invite,
-		JoinLink:            link,
-		SurveyDue:           m.enrollment.surveyDue(),
-		SignupItemsInEffect: asked,
-	})
+	login.SurveyDue = m.enrollment.surveyDue()
+	signedIn, err := m.signInWithIdentity(ctx, login)
 	if err != nil {
 		return nil, err
 	}
@@ -189,6 +162,50 @@ func (m *ProviderSignIn) SignInWithProvider(ctx context.Context, in ProviderSign
 	}
 	m.users.RecordLogin(ctx, usr, flow.Provider)
 	return &ProviderSignInResult{Outcome: SignedIn, User: usr, At: at, LoginAt: &at}, nil
+}
+
+// complete verifies the provider's answer before either a sign-in or a link.
+func (m *ProviderEntry) complete(ctx context.Context, in ProviderSignInInput) (signinprovider.Profile, error) {
+	profile, err := m.providers.Complete(ctx, in.Flow, in.Code)
+	if err != nil {
+		// The error names the provider's failure, never a token or the subject.
+		slog.WarnContext(ctx, "signin: the provider's answer was not usable", "provider", in.Flow.Provider, "error", err)
+		return signinprovider.Profile{}, &users.SigninRefusedError{Reason: signinreason.ProviderError}
+	}
+	return profile, nil
+}
+
+// login reads the admissions a provider flow names and gathers the facts for the sign-in decision.
+func (m *ProviderEntry) login(ctx context.Context, flow signinprovider.Flow, profile signinprovider.Profile) (users.ProviderLogin, error) {
+	var err error
+	var invite *ent.Invitation
+	if flow.Invitation != "" {
+		invite, err = m.invitations.PendingInvitation(ctx, flow.Invitation)
+		if errors.Is(err, invitations.ErrInvitationLinkNotFound) {
+			return users.ProviderLogin{}, &users.SigninRefusedError{Reason: signinreason.InvitationInvalid}
+		}
+		if err != nil {
+			return users.ProviderLogin{}, err
+		}
+	}
+	var link *ent.JoinLink
+	if flow.JoinLink != "" {
+		link, err = m.joinLinks.Standing(ctx, flow.JoinLink)
+		if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
+			return users.ProviderLogin{}, &users.SigninRefusedError{Reason: signinreason.JoinLinkInvalid}
+		}
+		if err != nil {
+			return users.ProviderLogin{}, err
+		}
+	}
+	asked, err := m.signupItems.Asked(ctx)
+	if err != nil {
+		return users.ProviderLogin{}, err
+	}
+	return users.ProviderLogin{
+		Provider: flow.Provider, Subject: profile.Subject, Email: profile.Email, Name: profile.Name,
+		TrustFailure: m.providers.Trust(flow.Provider, profile), Invitation: invite, JoinLink: link, SignupItemsInEffect: asked,
+	}, nil
 }
 
 // LinkStartInput is a link of the Sign-in provider Provider (its registry name) the signed-in
@@ -212,11 +229,11 @@ type LinkStarted struct {
 // then draws a flow that names u, which the callback completes (linkIdentity). A proof that does
 // not hold is the users module's refusal, before any flow; signinprovider.ErrProviderUnknown for a
 // provider the Instance does not offer. The callback lands on the account's settings.
-func (m *ProviderSignIn) StartLink(ctx context.Context, u *ent.User, in LinkStartInput) (*LinkStarted, error) {
-	if err := m.providers.Profile.ProveIdentity(ctx, u, in.Proof); err != nil {
+func (m *ProviderEntry) StartLink(ctx context.Context, u *ent.User, in LinkStartInput) (*LinkStarted, error) {
+	if err := m.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return nil, err
 	}
-	authURL, flow, err := m.providers.Providers.Start(in.Provider, "")
+	authURL, flow, err := m.providers.Start(in.Provider, "")
 	if err != nil {
 		return nil, err
 	}
@@ -285,16 +302,20 @@ func (m *ProviderSignIn) signInWithIdentity(ctx context.Context, in users.Provid
 		// The pending sign-up keeps the Invitation, which its completion accepts.
 		return signedIn, nil
 	}
-	if signedIn.User.Email != lo.FromPtr(in.Invitation.Email) {
-		// A Linked identity of an account with another address: nothing was created.
-		return nil, &users.SigninRefusedError{Reason: signinreason.InvitationEmailMismatch}
-	}
-	// The provider's proof of the address is the session proof AcceptInvitation asks of a
-	// Verified User.
-	if err := m.providers.InvitedAccounts.AcceptInvitation(ctx, in.Invitation, users.InvitationAcceptance{SessionEmail: signedIn.User.Email}); err != nil {
+	if err := m.entry.acceptInvitation(ctx, in.Invitation, signedIn.User.Email); err != nil {
 		return nil, err
 	}
 	return signedIn, nil
+}
+
+func (m *ProviderEntry) acceptInvitation(ctx context.Context, invite *ent.Invitation, email emailaddress.Address) error {
+	if email != lo.FromPtr(invite.Email) {
+		// A Linked identity of an account with another address: nothing was created.
+		return &users.SigninRefusedError{Reason: signinreason.InvitationEmailMismatch}
+	}
+	// The provider's proof of the address is the session proof AcceptInvitation asks of a
+	// Verified User.
+	return m.invitedAccounts.AcceptInvitation(ctx, invite, users.InvitationAcceptance{SessionEmail: email})
 }
 
 // signInByJoinLink is a sign-in that began from a Join link (ADR 0317): the link opens a closed

@@ -15,19 +15,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-var errPreferenceHolderMissing = validation.InvalidReference("preference page: invalid link", i18n.ErrorsTrackingLinkInvalid)
+var errPreferenceHolderMissing = fmt.Errorf("%w: destination has no contact", linktarget.ErrInvalidPreference)
 
 // ErrPreferenceSourceUnavailable refuses a source the Preference page did not offer for return.
 var ErrPreferenceSourceUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
 
-// PreferenceReturn is a checked Destination's return to one source, in the page's transaction.
+// preferenceReturn is a checked Destination's return to one source, in the page's transaction.
 // Offered contains sources the person may return to without first returning to a wider source.
-type PreferenceReturn struct {
+type preferenceReturn struct {
 	Key       Key
 	Offered   []sendingsource.Source
 	ContactID int64
@@ -36,8 +37,8 @@ type PreferenceReturn struct {
 	At                 time.Time
 }
 
-// LiftFromPreference lifts one offered source opt-out and records its return in the same transaction.
-func (m *Module) LiftFromPreference(ctx context.Context, s *ent.Scoped, in PreferenceReturn, proof destinationproof.Proof) error {
+// liftFromPreference lifts one offered source opt-out and records its return in the same transaction.
+func (m *Module) liftFromPreference(ctx context.Context, s *ent.Scoped, in preferenceReturn, proof destinationproof.Proof) error {
 	if err := proof.Require(s.WorkspaceID(), in.Key.Channel, in.Key.Destination); err != nil {
 		return err
 	}
@@ -64,7 +65,7 @@ func (m *Module) LiftFromPreference(ctx context.Context, s *ent.Scoped, in Prefe
 	return ErrPreferenceSourceUnavailable
 }
 
-func (m *Module) publishTelegramPreferenceReturn(ctx context.Context, s *ent.Scoped, in PreferenceReturn) error {
+func (m *Module) publishTelegramPreferenceReturn(ctx context.Context, s *ent.Scoped, in preferenceReturn) error {
 	locked, err := contactlock.New().Lock(ctx, s, in.ContactID)
 	if err != nil {
 		return fmt.Errorf("lock the preference return's Telegram contact: %w", err)

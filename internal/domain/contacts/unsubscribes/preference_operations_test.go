@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -25,16 +24,21 @@ func TestPreferenceSourceReturnRequiresAnOfferedSourceAndFreshProof(t *testing.T
 	s := env.DB.Scoped(fixtures.AcmeID)
 	optOuts := testhelper.Module[*unsubscribes.Module](env)
 	key := unsubscribes.Key{Channel: channels.Email, Destination: fixtures.ContactBobEmail, Source: sendingsource.Broadcasts()}
-	in := unsubscribes.PreferenceReturn{Key: key, ContactID: fixtures.ContactBobID, At: env.FixturesNow()}
+	returns := testhelper.Module[*unsubscribes.Returns](env)
+	in := unsubscribes.PreferenceSourceReturn{
+		Target:  linktarget.Unsubscribe{WorkspaceID: s.WorkspaceID(), Channel: key.Channel, Destination: key.Destination},
+		Source:  key.Source,
+		Offered: func(context.Context, *ent.Scoped) ([]sendingsource.Source, error) { return nil, nil },
+	}
 	proof := env.PreferenceProof(t, s, linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: key.Channel, Destination: key.Destination})
 
-	attempt := func(in unsubscribes.PreferenceReturn, proof destinationproof.Proof) error {
-		return env.Bus.WithinScopedTx(ctx, s, func(sc *ent.Scoped, _ events.Publisher) error {
-			return optOuts.LiftFromPreference(ctx, sc, in, proof)
-		})
+	attempt := func(in unsubscribes.PreferenceSourceReturn, proof destinationproof.Proof) error {
+		return returns.LiftPreference(ctx, s, in, proof)
 	}
 	require.ErrorIs(t, attempt(in, proof), unsubscribes.ErrPreferenceSourceUnavailable)
-	in.Offered = []sendingsource.Source{key.Source}
+	in.Offered = func(context.Context, *ent.Scoped) ([]sendingsource.Source, error) {
+		return []sendingsource.Source{key.Source}, nil
+	}
 	require.Error(t, attempt(in, destinationproof.Proof{}))
 
 	// test writes: returning to the offered source deletes its existing opt-out and records the return.
@@ -55,17 +59,18 @@ func TestPreferenceTelegramReturnNamesTheBotAndHolder(t *testing.T) {
 	require.NotNil(t, optOut.ContactID)
 	key := unsubscribes.Key{Channel: channels.Telegram, Destination: fixtures.UnsubscribeLacunaStoppedDestination, Source: sendingsource.Broadcasts()}
 	proof := env.PreferenceProof(t, scope, linktarget.Preference{WorkspaceID: scope.WorkspaceID(), Channel: key.Channel, Destination: key.Destination, IntegrationID: fixtures.IntegrationLacunaTelegramID})
-	in := unsubscribes.PreferenceReturn{
-		Key: key, Offered: []sendingsource.Source{key.Source}, ContactID: *optOut.ContactID,
-		At: env.FixturesNow(),
+	in := unsubscribes.PreferenceSourceReturn{
+		Target: linktarget.Unsubscribe{WorkspaceID: scope.WorkspaceID(), Channel: key.Channel, Destination: key.Destination},
+		Source: key.Source,
+		Offered: func(context.Context, *ent.Scoped) ([]sendingsource.Source, error) {
+			return []sendingsource.Source{key.Source}, nil
+		},
 		ResolveIntegration: func(context.Context, *ent.Scoped) (int64, error) {
 			return fixtures.IntegrationLacunaTelegramID, nil
 		},
 	}
 	// test writes: the Telegram return lifts the fixture opt-out and publishes the bot and current holder.
-	require.NoError(t, env.Bus.WithinScopedTx(ctx, scope, func(sc *ent.Scoped, _ events.Publisher) error {
-		return optOuts.LiftFromPreference(ctx, sc, in, proof)
-	}))
+	require.NoError(t, testhelper.Module[*unsubscribes.Returns](env).LiftPreference(ctx, scope, in, proof))
 	env.QueuedOne(t, systemevent.TelegramResubscribed, map[string]any{
 		"contactId": *optOut.ContactID, "integrationId": fixtures.IntegrationLacunaTelegramID, "source": "broadcasts", "via": "page",
 	})

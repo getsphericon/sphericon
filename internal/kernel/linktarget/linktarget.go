@@ -5,8 +5,9 @@
 package linktarget
 
 import (
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"errors"
+	"fmt"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -31,12 +32,13 @@ type Unsubscribe struct {
 	OutboundMessageID int64
 }
 
-var errPreferenceScopeMismatch = validation.InvalidReference("preference page: invalid link", i18n.ErrorsTrackingLinkInvalid)
+// ErrInvalidPreference marks a Preference link whose scope or Destination cannot be used.
+var ErrInvalidPreference = errors.New("invalid preference link")
 
 // RequireWorkspace refuses a Preference link scoped to another Workspace.
 func (u Unsubscribe) RequireWorkspace(workspaceID int64) error {
 	if u.WorkspaceID != workspaceID {
-		return errPreferenceScopeMismatch
+		return fmt.Errorf("%w: workspace does not match the link", ErrInvalidPreference)
 	}
 	return nil
 }

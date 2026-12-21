@@ -47,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -499,7 +500,7 @@ var infraPackage = do.Package(
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
 		unsubs := unsubscribes.New(bus)
 		confs := confirmations.New(bus, unsubs, clock)
-		stops := channelstop.New(bus, confs, unsubs, clock)
+		stops := channelstop.New(bus, confs, unsubs, do.MustInvoke[*topics.Module](i), clock)
 		bus.UseSubscribers(stops.Subscribers()...)
 		bus.UseSubscribers(suppressions.Subscribers()...)
 		spaces := workspaces.New(do.MustInvoke[*ent.Client](i), bus, clock)
@@ -843,15 +844,12 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*signup.ProviderSignIn, error) {
 		return signup.NewProviderSignIn(do.MustInvoke[*users.Module](i), do.MustInvoke[*signup.Enrollment](i),
 			do.MustInvoke[*signup.FirstProof](i), do.MustInvoke[*secondfactors.Module](i),
-			signup.SignInConfig{
-				Profile:         do.MustInvoke[*users.Profile](i),
-				InvitedAccounts: do.MustInvoke[*users.InvitedAccounts](i),
-				Providers:       do.MustInvoke[*signinprovider.Providers](i),
-				Invitations:     do.MustInvoke[*invitations.Module](i),
-				JoinLinks:       do.MustInvoke[*joinlinks.Module](i),
-				SignupItems:     do.MustInvoke[*signupitems.Module](i),
-			},
-			do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*signup.ProviderEntry](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*signup.ProviderEntry, error) {
+		return signup.NewProviderEntry(do.MustInvoke[*users.Profile](i), do.MustInvoke[*users.InvitedAccounts](i),
+			do.MustInvoke[*signinprovider.Providers](i), do.MustInvoke[*invitations.Module](i),
+			do.MustInvoke[*joinlinks.Module](i), do.MustInvoke[*signupitems.Module](i)), nil
 	}),
 	// Notice delivery (ADR 0105, a domain module of identity): what sphericon tells a User, a Member
 	// or a Workspace's Owners on its own behalf when a domain event calls for it, sent through the
@@ -1215,7 +1213,7 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*confirmationrequests.Module, error) {
 		return confirmationrequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i),
-			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*preferenceactions.Module, error) {
 		return preferenceactions.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*engagementtracking.Module](i),
@@ -1363,8 +1361,11 @@ var orchestrationPackage = do.Package(
 		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
 			do.MustInvoke[*automations.DefinitionChecks](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*condition.Module, error) {
+		return condition.New(do.MustInvoke[Clock](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*automations.DefinitionChecks, error) {
-		return automations.NewDefinitionChecks(do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[Clock](i)), nil
+		return automations.NewDefinitionChecks(do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*condition.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*automations.Reports, error) {
 		return automations.NewReports(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[Clock](i)), nil
@@ -1594,8 +1595,7 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.Hand, error) {
 		return unsubscriberecording.NewHand(do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*unsubscribes.Module](i),
-			do.MustInvoke[*unsubscribes.Returns](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i),
-			do.MustInvoke[*automations.Module](i)), nil
+			do.MustInvoke[*unsubscribes.Returns](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*automations.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.Link, error) {
 		return unsubscriberecording.NewLink(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
@@ -1964,6 +1964,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		SignUp:               do.MustInvoke[*signup.Registration](i),
 		Verification:         do.MustInvoke[*signup.Verification](i),
 		ProviderSignIn:       do.MustInvoke[*signup.ProviderSignIn](i),
+		ProviderEntry:        do.MustInvoke[*signup.ProviderEntry](i),
 		PendingSignup:        do.MustInvoke[*signup.PendingSignup](i),
 		UserDeletion:         do.MustInvoke[*userdeletion.UseCase](i),
 		Passkeys:             do.MustInvoke[*passkeys.Module](i),

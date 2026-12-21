@@ -16,10 +16,10 @@ import (
 )
 
 // linkEnv is an Instance that offers Google as a Sign-in provider.
-func linkEnv(t *testing.T) (*testhelper.TestEnv, *signup.ProviderSignIn) {
+func linkEnv(t *testing.T) (*testhelper.TestEnv, *signup.ProviderEntry) {
 	t.Helper()
 	env := testhelper.Setup(t, testhelper.WithSignin(testhelper.NewFakeSignin(t)))
-	return env, testhelper.Module[*signup.ProviderSignIn](env)
+	return env, testhelper.Module[*signup.ProviderEntry](env)
 }
 
 // ADR 0176: a User with a password starts a link only with it, as they add a Passkey, whatever

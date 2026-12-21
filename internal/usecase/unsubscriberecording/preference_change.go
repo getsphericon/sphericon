@@ -50,7 +50,7 @@ func (u *PreferencePage) ApplyPreference(ctx context.Context, s *ent.Scoped, lin
 	case PreferenceRequestFreshLink, PreferenceRequestConfirmation, PreferenceGrantTracking:
 		target, proof, verifyErr := u.verifyPreference(ctx, s, link)
 		if verifyErr != nil {
-			return PreferenceResult{}, verifyErr
+			return PreferenceResult{}, preferenceRefusal(verifyErr)
 		}
 		in := preferenceactions.LinkInput{Link: link, Target: target, Proof: proof}
 		if change.Action == PreferenceGrantTracking {
@@ -58,7 +58,7 @@ func (u *PreferencePage) ApplyPreference(ctx context.Context, s *ent.Scoped, lin
 			break
 		}
 		if liveErr := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, s); liveErr != nil {
-			return PreferenceResult{}, liveErr
+			return PreferenceResult{}, preferenceRefusal(liveErr)
 		}
 		err = u.actions.Request(ctx, s, in, change.Action == PreferenceRequestConfirmation)
 	case PreferenceRefuseTracking:
@@ -66,5 +66,5 @@ func (u *PreferencePage) ApplyPreference(ctx context.Context, s *ent.Scoped, lin
 	default:
 		err = fmt.Errorf("unknown preference action %d", change.Action)
 	}
-	return PreferenceResult{}, err
+	return PreferenceResult{}, preferenceRefusal(err)
 }
