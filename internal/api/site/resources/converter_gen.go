@@ -4004,6 +4004,7 @@ func (c *ConverterImpl) HoldingsToResource(source contacterasure.Holdings) site.
 	siteapiSiteContactHoldings.Unsubscribes = count(source.Unsubscribes)
 	siteapiSiteContactHoldings.Suppressions = count(source.Suppressions)
 	siteapiSiteContactHoldings.CapturedMessages = count(source.CapturedMessages)
+	siteapiSiteContactHoldings.UnsettledOrderDeliveries = count(source.UnsettledOrderDeliveries)
 	siteapiSiteContactHoldings.StandingOptOuts = make([]site.SiteHeldOptOut, len(source.OptOuts))
 	for i := 0; i < len(source.OptOuts); i++ {
 		siteapiSiteContactHoldings.StandingOptOuts[i] = c.HeldOptOutToResource(source.OptOuts[i])

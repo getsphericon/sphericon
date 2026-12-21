@@ -49,6 +49,26 @@ func (_u *StoreOrderEventUpdate) ClearNormalizedOrder() *StoreOrderEventUpdate {
 	return _u
 }
 
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (_u *StoreOrderEventUpdate) SetCustomerEmailHash(v string) *StoreOrderEventUpdate {
+	_u.mutation.SetCustomerEmailHash(v)
+	return _u
+}
+
+// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
+func (_u *StoreOrderEventUpdate) SetNillableCustomerEmailHash(v *string) *StoreOrderEventUpdate {
+	if v != nil {
+		_u.SetCustomerEmailHash(*v)
+	}
+	return _u
+}
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (_u *StoreOrderEventUpdate) ClearCustomerEmailHash() *StoreOrderEventUpdate {
+	_u.mutation.ClearCustomerEmailHash()
+	return _u
+}
+
 // SetProcessingState sets the "processing_state" field.
 func (_u *StoreOrderEventUpdate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventUpdate {
 	_u.mutation.SetProcessingState(v)
@@ -100,6 +120,26 @@ func (_u *StoreOrderEventUpdate) SetNillableConflictAcknowledgedBy(v *int64) *St
 // ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
 func (_u *StoreOrderEventUpdate) ClearConflictAcknowledgedBy() *StoreOrderEventUpdate {
 	_u.mutation.ClearConflictAcknowledgedBy()
+	return _u
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (_u *StoreOrderEventUpdate) SetSettledAt(v time.Time) *StoreOrderEventUpdate {
+	_u.mutation.SetSettledAt(v)
+	return _u
+}
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (_u *StoreOrderEventUpdate) SetNillableSettledAt(v *time.Time) *StoreOrderEventUpdate {
+	if v != nil {
+		_u.SetSettledAt(*v)
+	}
+	return _u
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (_u *StoreOrderEventUpdate) ClearSettledAt() *StoreOrderEventUpdate {
+	_u.mutation.ClearSettledAt()
 	return _u
 }
 
@@ -212,6 +252,12 @@ func (_u *StoreOrderEventUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.NormalizedOrderCleared() {
 		_spec.ClearField(storeorderevent.FieldNormalizedOrder, field.TypeBytes)
 	}
+	if value, ok := _u.mutation.CustomerEmailHash(); ok {
+		_spec.SetField(storeorderevent.FieldCustomerEmailHash, field.TypeString, value)
+	}
+	if _u.mutation.CustomerEmailHashCleared() {
+		_spec.ClearField(storeorderevent.FieldCustomerEmailHash, field.TypeString)
+	}
 	if value, ok := _u.mutation.ProcessingState(); ok {
 		_spec.SetField(storeorderevent.FieldProcessingState, field.TypeEnum, value)
 	}
@@ -220,6 +266,12 @@ func (_u *StoreOrderEventUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if _u.mutation.ConflictAcknowledgedAtCleared() {
 		_spec.ClearField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SettledAt(); ok {
+		_spec.SetField(storeorderevent.FieldSettledAt, field.TypeTime, value)
+	}
+	if _u.mutation.SettledAtCleared() {
+		_spec.ClearField(storeorderevent.FieldSettledAt, field.TypeTime)
 	}
 	if _u.mutation.ConflictAcknowledgerCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -290,6 +342,26 @@ func (_u *StoreOrderEventUpdateOne) ClearNormalizedOrder() *StoreOrderEventUpdat
 	return _u
 }
 
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (_u *StoreOrderEventUpdateOne) SetCustomerEmailHash(v string) *StoreOrderEventUpdateOne {
+	_u.mutation.SetCustomerEmailHash(v)
+	return _u
+}
+
+// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
+func (_u *StoreOrderEventUpdateOne) SetNillableCustomerEmailHash(v *string) *StoreOrderEventUpdateOne {
+	if v != nil {
+		_u.SetCustomerEmailHash(*v)
+	}
+	return _u
+}
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (_u *StoreOrderEventUpdateOne) ClearCustomerEmailHash() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearCustomerEmailHash()
+	return _u
+}
+
 // SetProcessingState sets the "processing_state" field.
 func (_u *StoreOrderEventUpdateOne) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventUpdateOne {
 	_u.mutation.SetProcessingState(v)
@@ -341,6 +413,26 @@ func (_u *StoreOrderEventUpdateOne) SetNillableConflictAcknowledgedBy(v *int64) 
 // ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
 func (_u *StoreOrderEventUpdateOne) ClearConflictAcknowledgedBy() *StoreOrderEventUpdateOne {
 	_u.mutation.ClearConflictAcknowledgedBy()
+	return _u
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (_u *StoreOrderEventUpdateOne) SetSettledAt(v time.Time) *StoreOrderEventUpdateOne {
+	_u.mutation.SetSettledAt(v)
+	return _u
+}
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (_u *StoreOrderEventUpdateOne) SetNillableSettledAt(v *time.Time) *StoreOrderEventUpdateOne {
+	if v != nil {
+		_u.SetSettledAt(*v)
+	}
+	return _u
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (_u *StoreOrderEventUpdateOne) ClearSettledAt() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearSettledAt()
 	return _u
 }
 
@@ -483,6 +575,12 @@ func (_u *StoreOrderEventUpdateOne) sqlSave(ctx context.Context) (_node *StoreOr
 	if _u.mutation.NormalizedOrderCleared() {
 		_spec.ClearField(storeorderevent.FieldNormalizedOrder, field.TypeBytes)
 	}
+	if value, ok := _u.mutation.CustomerEmailHash(); ok {
+		_spec.SetField(storeorderevent.FieldCustomerEmailHash, field.TypeString, value)
+	}
+	if _u.mutation.CustomerEmailHashCleared() {
+		_spec.ClearField(storeorderevent.FieldCustomerEmailHash, field.TypeString)
+	}
 	if value, ok := _u.mutation.ProcessingState(); ok {
 		_spec.SetField(storeorderevent.FieldProcessingState, field.TypeEnum, value)
 	}
@@ -491,6 +589,12 @@ func (_u *StoreOrderEventUpdateOne) sqlSave(ctx context.Context) (_node *StoreOr
 	}
 	if _u.mutation.ConflictAcknowledgedAtCleared() {
 		_spec.ClearField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SettledAt(); ok {
+		_spec.SetField(storeorderevent.FieldSettledAt, field.TypeTime, value)
+	}
+	if _u.mutation.SettledAtCleared() {
+		_spec.ClearField(storeorderevent.FieldSettledAt, field.TypeTime)
 	}
 	if _u.mutation.ConflictAcknowledgerCleared() {
 		edge := &sqlgraph.EdgeSpec{

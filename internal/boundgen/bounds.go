@@ -527,7 +527,6 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "CapturedMessages_list", Parameter: limit, Doc: "is the size of a page of the Captured messages a read returns."},
 	{Spec: external, Operation: "CustomFields_list", Parameter: limit, Doc: "is the size of a page of the Custom fields a read returns."},
 	{Spec: external, Operation: "Enrollments_list", Parameter: limit, Doc: "is the size of a page of the Enrollments of an Automation a read returns."},
-	{Spec: external, Operation: "EventActions_list", Parameter: limit, Doc: "is the size of a page of the event actions a read returns."},
 	{Spec: external, Operation: "Connections_list", Parameter: limit, Doc: "is the size of a page of the Connections a read returns."},
 	{Spec: external, Operation: "Connections_listStoreOrderEvents", Parameter: limit, Doc: "is the size of a page of a Connection's order deliveries a read returns."},
 	{Spec: external, Operation: "Integrations_list", Parameter: limit, Doc: "is the size of a page of the Integrations a read returns."},

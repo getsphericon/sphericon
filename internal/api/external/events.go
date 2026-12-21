@@ -26,10 +26,10 @@ func (h *Handlers) EventsCreate(ctx context.Context, req *externalapi.RecordEven
 	return new(mapper.EventsRecordedToResult(recorded, ctx)), nil
 }
 
-func (h *Handlers) EventActionsList(ctx context.Context, params externalapi.EventActionsListParams) (*externalapi.EventActionList, error) {
-	page, err := eventlogpage.ActionsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+func (h *Handlers) EventActionsList(ctx context.Context) (*externalapi.EventActionList, error) {
+	actions, err := eventlogpage.DistinctActions(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.EventActionList(page), nil
+	return mapper.EventActionList(pagination.Whole(actions)), nil
 }

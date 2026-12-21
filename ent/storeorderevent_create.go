@@ -78,6 +78,20 @@ func (_c *StoreOrderEventCreate) SetNormalizedOrder(v []byte) *StoreOrderEventCr
 	return _c
 }
 
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (_c *StoreOrderEventCreate) SetCustomerEmailHash(v string) *StoreOrderEventCreate {
+	_c.mutation.SetCustomerEmailHash(v)
+	return _c
+}
+
+// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
+func (_c *StoreOrderEventCreate) SetNillableCustomerEmailHash(v *string) *StoreOrderEventCreate {
+	if v != nil {
+		_c.SetCustomerEmailHash(*v)
+	}
+	return _c
+}
+
 // SetProcessingState sets the "processing_state" field.
 func (_c *StoreOrderEventCreate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventCreate {
 	_c.mutation.SetProcessingState(v)
@@ -108,6 +122,20 @@ func (_c *StoreOrderEventCreate) SetConflictAcknowledgedBy(v int64) *StoreOrderE
 func (_c *StoreOrderEventCreate) SetNillableConflictAcknowledgedBy(v *int64) *StoreOrderEventCreate {
 	if v != nil {
 		_c.SetConflictAcknowledgedBy(*v)
+	}
+	return _c
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (_c *StoreOrderEventCreate) SetSettledAt(v time.Time) *StoreOrderEventCreate {
+	_c.mutation.SetSettledAt(v)
+	return _c
+}
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (_c *StoreOrderEventCreate) SetNillableSettledAt(v *time.Time) *StoreOrderEventCreate {
+	if v != nil {
+		_c.SetSettledAt(*v)
 	}
 	return _c
 }
@@ -272,6 +300,10 @@ func (_c *StoreOrderEventCreate) createSpec() (*StoreOrderEvent, *sqlgraph.Creat
 		_spec.SetField(storeorderevent.FieldNormalizedOrder, field.TypeBytes, value)
 		_node.NormalizedOrder = value
 	}
+	if value, ok := _c.mutation.CustomerEmailHash(); ok {
+		_spec.SetField(storeorderevent.FieldCustomerEmailHash, field.TypeString, value)
+		_node.CustomerEmailHash = &value
+	}
 	if value, ok := _c.mutation.ProcessingState(); ok {
 		_spec.SetField(storeorderevent.FieldProcessingState, field.TypeEnum, value)
 		_node.ProcessingState = value
@@ -279,6 +311,10 @@ func (_c *StoreOrderEventCreate) createSpec() (*StoreOrderEvent, *sqlgraph.Creat
 	if value, ok := _c.mutation.ConflictAcknowledgedAt(); ok {
 		_spec.SetField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime, value)
 		_node.ConflictAcknowledgedAt = &value
+	}
+	if value, ok := _c.mutation.SettledAt(); ok {
+		_spec.SetField(storeorderevent.FieldSettledAt, field.TypeTime, value)
+		_node.SettledAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -413,6 +449,24 @@ func (u *StoreOrderEventUpsert) ClearNormalizedOrder() *StoreOrderEventUpsert {
 	return u
 }
 
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (u *StoreOrderEventUpsert) SetCustomerEmailHash(v string) *StoreOrderEventUpsert {
+	u.Set(storeorderevent.FieldCustomerEmailHash, v)
+	return u
+}
+
+// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
+func (u *StoreOrderEventUpsert) UpdateCustomerEmailHash() *StoreOrderEventUpsert {
+	u.SetExcluded(storeorderevent.FieldCustomerEmailHash)
+	return u
+}
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (u *StoreOrderEventUpsert) ClearCustomerEmailHash() *StoreOrderEventUpsert {
+	u.SetNull(storeorderevent.FieldCustomerEmailHash)
+	return u
+}
+
 // SetProcessingState sets the "processing_state" field.
 func (u *StoreOrderEventUpsert) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventUpsert {
 	u.Set(storeorderevent.FieldProcessingState, v)
@@ -458,6 +512,24 @@ func (u *StoreOrderEventUpsert) UpdateConflictAcknowledgedBy() *StoreOrderEventU
 // ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
 func (u *StoreOrderEventUpsert) ClearConflictAcknowledgedBy() *StoreOrderEventUpsert {
 	u.SetNull(storeorderevent.FieldConflictAcknowledgedBy)
+	return u
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (u *StoreOrderEventUpsert) SetSettledAt(v time.Time) *StoreOrderEventUpsert {
+	u.Set(storeorderevent.FieldSettledAt, v)
+	return u
+}
+
+// UpdateSettledAt sets the "settled_at" field to the value that was provided on create.
+func (u *StoreOrderEventUpsert) UpdateSettledAt() *StoreOrderEventUpsert {
+	u.SetExcluded(storeorderevent.FieldSettledAt)
+	return u
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (u *StoreOrderEventUpsert) ClearSettledAt() *StoreOrderEventUpsert {
+	u.SetNull(storeorderevent.FieldSettledAt)
 	return u
 }
 
@@ -556,6 +628,27 @@ func (u *StoreOrderEventUpsertOne) ClearNormalizedOrder() *StoreOrderEventUpsert
 	})
 }
 
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (u *StoreOrderEventUpsertOne) SetCustomerEmailHash(v string) *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetCustomerEmailHash(v)
+	})
+}
+
+// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertOne) UpdateCustomerEmailHash() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateCustomerEmailHash()
+	})
+}
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (u *StoreOrderEventUpsertOne) ClearCustomerEmailHash() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearCustomerEmailHash()
+	})
+}
+
 // SetProcessingState sets the "processing_state" field.
 func (u *StoreOrderEventUpsertOne) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
@@ -609,6 +702,27 @@ func (u *StoreOrderEventUpsertOne) UpdateConflictAcknowledgedBy() *StoreOrderEve
 func (u *StoreOrderEventUpsertOne) ClearConflictAcknowledgedBy() *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
 		s.ClearConflictAcknowledgedBy()
+	})
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (u *StoreOrderEventUpsertOne) SetSettledAt(v time.Time) *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetSettledAt(v)
+	})
+}
+
+// UpdateSettledAt sets the "settled_at" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertOne) UpdateSettledAt() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateSettledAt()
+	})
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (u *StoreOrderEventUpsertOne) ClearSettledAt() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearSettledAt()
 	})
 }
 
@@ -873,6 +987,27 @@ func (u *StoreOrderEventUpsertBulk) ClearNormalizedOrder() *StoreOrderEventUpser
 	})
 }
 
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (u *StoreOrderEventUpsertBulk) SetCustomerEmailHash(v string) *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetCustomerEmailHash(v)
+	})
+}
+
+// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertBulk) UpdateCustomerEmailHash() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateCustomerEmailHash()
+	})
+}
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (u *StoreOrderEventUpsertBulk) ClearCustomerEmailHash() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearCustomerEmailHash()
+	})
+}
+
 // SetProcessingState sets the "processing_state" field.
 func (u *StoreOrderEventUpsertBulk) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
@@ -926,6 +1061,27 @@ func (u *StoreOrderEventUpsertBulk) UpdateConflictAcknowledgedBy() *StoreOrderEv
 func (u *StoreOrderEventUpsertBulk) ClearConflictAcknowledgedBy() *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
 		s.ClearConflictAcknowledgedBy()
+	})
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (u *StoreOrderEventUpsertBulk) SetSettledAt(v time.Time) *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetSettledAt(v)
+	})
+}
+
+// UpdateSettledAt sets the "settled_at" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertBulk) UpdateSettledAt() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateSettledAt()
+	})
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (u *StoreOrderEventUpsertBulk) ClearSettledAt() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearSettledAt()
 	})
 }
 

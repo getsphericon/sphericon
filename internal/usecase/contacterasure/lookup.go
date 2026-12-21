@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -56,6 +57,9 @@ type Holdings struct {
 	Suppressions    int
 	// CapturedMessages are the Captured messages (Test inbox) sent to the address.
 	CapturedMessages int
+	// UnsettledOrderDeliveries are the store order deliveries that wait or have failed with the
+	// address as their customer, a count, never their content (ADR 0337).
+	UnsettledOrderDeliveries int
 	// OptOuts are the opt-outs that stand, oldest first, each with its Automation or its Topic
 	// loaded when it is of one, archived or not.
 	OptOuts []*ent.Unsubscribe
@@ -97,7 +101,8 @@ func (u *UseCase) Lookup(ctx context.Context, s *ent.Scoped, address string) (Ho
 
 // lookupEmail counts what the Workspace holds for an address: the Contact with it, that Contact's
 // Events and the Events carrying it, the delivery records to it, the Captured messages sent to it,
-// and the Unsubscribes and Suppressions on it; and lists the refusals that stand for it on email.
+// the store order deliveries that wait or have failed for it, and the Unsubscribes and Suppressions
+// on it; and lists the refusals that stand for it on email.
 func (u *UseCase) lookupEmail(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (Holdings, error) {
 	h := Holdings{AddressKind: AddressEmail}
 	c, err := s.Contact().Query().Where(contact.Email(address)).Only(ctx)
@@ -119,6 +124,10 @@ func (u *UseCase) lookupEmail(ctx context.Context, s *ent.Scoped, address emaila
 		return h, err
 	}
 	h.CapturedMessages, err = s.CapturedMessage().Query().Where(capturedmessage.Recipient(address.String())).Count(ctx)
+	if err != nil {
+		return h, err
+	}
+	h.UnsettledOrderDeliveries, err = s.StoreOrderEvent().Query().Where(callbackinterpretation.UnsettledDeliveriesOf(s.WorkspaceID(), address)).Count(ctx)
 	if err != nil {
 		return h, err
 	}

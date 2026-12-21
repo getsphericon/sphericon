@@ -116689,6 +116689,10 @@ func (s *SiteContactHoldings) encodeFields(e *jx.Encoder) {
 		e.Int32(s.CapturedMessages)
 	}
 	{
+		e.FieldStart("unsettledOrderDeliveries")
+		e.Int32(s.UnsettledOrderDeliveries)
+	}
+	{
 		e.FieldStart("standingOptOuts")
 		e.ArrStart()
 		for _, elem := range s.StandingOptOuts {
@@ -116714,17 +116718,18 @@ func (s *SiteContactHoldings) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteContactHoldings = [10]string{
-	0: "addressKind",
-	1: "contactHeld",
-	2: "events",
-	3: "deliveryRecords",
-	4: "unsubscribes",
-	5: "suppressions",
-	6: "capturedMessages",
-	7: "standingOptOuts",
-	8: "activeSuppressions",
-	9: "trackingRefusals",
+var jsonFieldsNameOfSiteContactHoldings = [11]string{
+	0:  "addressKind",
+	1:  "contactHeld",
+	2:  "events",
+	3:  "deliveryRecords",
+	4:  "unsubscribes",
+	5:  "suppressions",
+	6:  "capturedMessages",
+	7:  "unsettledOrderDeliveries",
+	8:  "standingOptOuts",
+	9:  "activeSuppressions",
+	10: "trackingRefusals",
 }
 
 // Decode decodes SiteContactHoldings from json.
@@ -116818,8 +116823,20 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"capturedMessages\"")
 			}
-		case "standingOptOuts":
+		case "unsettledOrderDeliveries":
 			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Int32()
+				s.UnsettledOrderDeliveries = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unsettledOrderDeliveries\"")
+			}
+		case "standingOptOuts":
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.StandingOptOuts = make([]SiteHeldOptOut, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -116837,7 +116854,7 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"standingOptOuts\"")
 			}
 		case "activeSuppressions":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				s.ActiveSuppressions = make([]SiteHeldSuppression, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -116855,7 +116872,7 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"activeSuppressions\"")
 			}
 		case "trackingRefusals":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				s.TrackingRefusals = make([]SiteHeldTrackingRefusal, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -116883,7 +116900,7 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

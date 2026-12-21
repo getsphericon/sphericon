@@ -53,6 +53,10 @@ such as a company's deal or an account's subscription.
   the tracker or the API do. Rejected: the person gave the address for something else. Platforms
   that create such people as not marketable until a consent is recorded were followed, not those
   that mail them by default.
+- A Workspace setting that treats purchasers as subscribed (a soft opt-in). Rejected: a source
+  cannot vouch for the sale, the similar products and the opt-out the law ties it to. A store
+  passes its own subscription state, and a customer who relies on a soft opt-in imports that
+  consent through the API or a CSV import.
 - Create Contacts from a Backfill too, or let the Member choose at import. Rejected: years of
   history would add people nobody has heard from for a long time, and importing people already has
   its own explicit stream.

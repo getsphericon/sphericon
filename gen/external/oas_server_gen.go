@@ -682,7 +682,7 @@ type Handler interface {
 	// List unique event actions.
 	//
 	// GET /events/actions
-	EventActionsList(ctx context.Context, params EventActionsListParams) (*EventActionList, error)
+	EventActionsList(ctx context.Context) (*EventActionList, error)
 	// EventsCreate implements Events_create operation.
 	//
 	// Record one Event or many, at most 1000. The answer is `200` with a result per Event, in request

@@ -1437,8 +1437,7 @@ type Converter interface {
 	EngagementTrackingConsentList(source pagination.NewestPage[*ent.EngagementTrackingConsent]) *externalapi.EngagementTrackingConsentList
 	// goverter:map Next NextCursor | omitEmpty
 	CustomFieldList(source pagination.NewestPage[*ent.CustomField]) *externalapi.CustomFieldList
-	// goverter:map Next NextCursor | omitEmpty
-	EventActionList(source pagination.NewestPage[string]) *externalapi.EventActionList
+	EventActionList(source pagination.Page[string]) *externalapi.EventActionList
 	// goverter:map Next NextCursor | omitEmpty
 	// goverter:skipCopySameType
 	WebhookList(source pagination.NewestPage[externalapi.WebhookResource]) *externalapi.WebhookList

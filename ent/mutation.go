@@ -35500,6 +35500,23 @@ func (m *StoreOrderEventMutation) OldNormalizedOrder(ctx context.Context) (v []b
 	return oldValue.NormalizedOrder, nil
 }
 
+// OldCustomerEmailHash returns the old "customer_email_hash" field's value of the StoreOrderEvent entity.
+// If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StoreOrderEventMutation) OldCustomerEmailHash(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCustomerEmailHash is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCustomerEmailHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCustomerEmailHash: %w", err)
+	}
+	return oldValue.CustomerEmailHash, nil
+}
+
 // OldProcessingState returns the old "processing_state" field's value of the StoreOrderEvent entity.
 // If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -35551,6 +35568,23 @@ func (m *StoreOrderEventMutation) OldConflictAcknowledgedBy(ctx context.Context)
 	return oldValue.ConflictAcknowledgedBy, nil
 }
 
+// OldSettledAt returns the old "settled_at" field's value of the StoreOrderEvent entity.
+// If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StoreOrderEventMutation) OldSettledAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSettledAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSettledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettledAt: %w", err)
+	}
+	return oldValue.SettledAt, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -35568,12 +35602,16 @@ func (m *StoreOrderEventMutation) OldField(ctx context.Context, name string) (en
 		return m.OldDeliveryKey(ctx)
 	case storeorderevent.FieldNormalizedOrder:
 		return m.OldNormalizedOrder(ctx)
+	case storeorderevent.FieldCustomerEmailHash:
+		return m.OldCustomerEmailHash(ctx)
 	case storeorderevent.FieldProcessingState:
 		return m.OldProcessingState(ctx)
 	case storeorderevent.FieldConflictAcknowledgedAt:
 		return m.OldConflictAcknowledgedAt(ctx)
 	case storeorderevent.FieldConflictAcknowledgedBy:
 		return m.OldConflictAcknowledgedBy(ctx)
+	case storeorderevent.FieldSettledAt:
+		return m.OldSettledAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown StoreOrderEvent field %s", name)
 }
