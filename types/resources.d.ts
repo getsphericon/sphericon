@@ -847,7 +847,6 @@ export default interface Resources {
         "noSends": "No step has sent a message yet",
         "ofEnded": "{{part, number}} of {{whole, number}} ended",
         "orders": "{{count, number}} order" | "{{count, number}} orders",
-        "pointChange": "{{change}} pp",
         "range": "{{from}} – {{to}}, against the {{period}} before",
         "refused": "Refused at entry",
         "refusedCount": "{{count, number}} refused" | "{{count, number}} refused",
@@ -2637,6 +2636,12 @@ export default interface Resources {
       "untagged": "Untagged",
       "visited": "Visited \"{{name}}\"",
       "wasSent": "Was sent"
+    },
+    "figureChange": {
+      "decrease": "decrease",
+      "increase": "increase",
+      "none": "no change",
+      "points": "{{change}} pp"
     },
     "figureTable": {
       "columns": {

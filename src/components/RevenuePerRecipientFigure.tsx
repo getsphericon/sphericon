@@ -1,4 +1,4 @@
-import { Card, Text } from '@mantine/core'
+import { Card, Stat, Text } from '@mantine/core'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -46,17 +46,21 @@ export function RevenuePerRecipientCard({
   const labelId = useId()
   return (
     <Card component="article" withBorder padding="md" aria-labelledby={labelId}>
-      <Text id={labelId} size="xs" c="dimmed" tt="uppercase">
-        {label ?? t(($) => $.messageRevenue.perRecipient)}
-      </Text>
-      <Text component="div" fw={700} size="xl">
-        <RevenuePerRecipientFigure figure={figure} />
-      </Text>
-      {comparison === undefined ? null : (
-        <Text component="div" size="xs" c="dimmed">
-          {comparison.label}: <RevenuePerRecipientFigure figure={comparison.figure} />
-        </Text>
-      )}
+      <Stat size="xs">
+        <Stat.Label id={labelId} tt="uppercase">
+          {label ?? t(($) => $.messageRevenue.perRecipient)}
+        </Stat.Label>
+        <Stat.Value>
+          <div>
+            <RevenuePerRecipientFigure figure={figure} />
+          </div>
+        </Stat.Value>
+        {comparison === undefined ? null : (
+          <Text component="div" size="xs" c="dimmed">
+            {comparison.label}: <RevenuePerRecipientFigure figure={comparison.figure} />
+          </Text>
+        )}
+      </Stat>
     </Card>
   )
 }

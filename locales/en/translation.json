@@ -881,7 +881,6 @@
       "ofEnded": "{{part, number}} of {{whole, number}} ended",
       "orders_one": "{{count, number}} order",
       "orders_other": "{{count, number}} orders",
-      "pointChange": "{{change}} pp",
       "range": "{{from}} – {{to}}, against the {{period}} before",
       "refused": "Refused at entry",
       "refusedCount_one": "{{count, number}} refused",
@@ -2691,6 +2690,12 @@
     "untagged": "Untagged",
     "visited": "Visited \"{{name}}\"",
     "wasSent": "Was sent"
+  },
+  "figureChange": {
+    "decrease": "decrease",
+    "increase": "increase",
+    "none": "no change",
+    "points": "{{change}} pp"
   },
   "figureTable": {
     "columns": {

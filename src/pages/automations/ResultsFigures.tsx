@@ -14,6 +14,7 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
+import { pointsChange, shareChange } from '../../utils/change.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { shareOf } from '../../utils/shareOf.ts'
 
@@ -68,8 +69,7 @@ interface ResultsProps {
 // refused entries, the revenue, and whether Goal reached is shown. An outcome's share is over the
 // enrollments that ended in the period, and the change of a share is in percentage points.
 function useResults({ workspaceId, automationId, report, hasGoal }: ResultsProps) {
-  const { formatPointChange, locale } = useFormat()
-  const { t } = useTranslation()
+  const { locale } = useFormat()
   const refusedReasons = useRefusedReasons()
   const { current, previous } = report.results
   const ended = endedIn(current)
@@ -93,11 +93,7 @@ function useResults({ workspaceId, automationId, report, hasGoal }: ResultsProps
     pointChange: (now: number, before: number) => {
       const rate = shareOf(now, ended)
       const rateBefore = shareOf(before, endedBefore)
-      return rate === null || rateBefore === null
-        ? null
-        : t(($) => $.automations.report.pointChange, {
-            change: formatPointChange(rate, rateBefore),
-          })
+      return rate === null || rateBefore === null ? null : pointsChange(rate, rateBefore)
     },
   }
 }
@@ -113,7 +109,7 @@ function of(text: ReactNode) {
 // The key figures of the period against the period before as cards, above the tabs.
 export function ResultsCards(props: ResultsProps) {
   const { t } = useTranslation()
-  const { formatChange, formatNumber, formatRate } = useFormat()
+  const { formatNumber, formatRate } = useFormat()
   const { current, previous, ended, refused, revenue, skippedLink, showGoal, pointChange } =
     useResults(props)
   const exitedOrFailed = current.exited + current.failed
@@ -135,7 +131,7 @@ export function ResultsCards(props: ResultsProps) {
       <HeadlineCard
         label={t(($) => $.automations.results.entered)}
         value={formatNumber(current.entered)}
-        change={formatChange(current.entered, previous.entered)}
+        change={shareChange(current.entered, previous.entered)}
       >
         {of(
           <>
@@ -166,7 +162,7 @@ export function ResultsCards(props: ResultsProps) {
         <HeadlineCard
           label={t(($) => $.automations.results.revenue)}
           value={revenue}
-          change={formatChange(current.revenue.amount, previous.revenue.amount)}
+          change={shareChange(current.revenue.amount, previous.revenue.amount)}
         >
           {of(t(($) => $.automations.report.orders, { count: current.revenue.orders }))}
         </HeadlineCard>
@@ -179,7 +175,7 @@ export function ResultsCards(props: ResultsProps) {
 // count, its share and what the share is over, and the period before with the change since.
 export function ResultsTable(props: ResultsProps) {
   const { t } = useTranslation()
-  const { formatChange, formatDuration, formatNumber, formatRate } = useFormat()
+  const { formatDuration, formatNumber, formatRate } = useFormat()
   const {
     current,
     previous,
@@ -202,13 +198,13 @@ export function ResultsTable(props: ResultsProps) {
     base: t(($) => $.automations.report.base.ended),
     adverse,
     previous: `${formatNumber(before)} · ${formatRate(shareOf(before, endedBefore))}`,
-    change: formatChange(now, before),
+    change: shareChange(now, before),
   })
   const count = (label: string, now: number, before: number): FigureRow => ({
     label,
     count: formatNumber(now),
     previous: formatNumber(before),
-    change: formatChange(now, before),
+    change: shareChange(now, before),
   })
 
   const groups = [
@@ -232,7 +228,7 @@ export function ResultsTable(props: ResultsProps) {
           base: t(($) => $.automations.report.base.attempts),
           adverse: true,
           previous: formatNumber(refusedEarlier),
-          change: formatChange(refused, refusedEarlier),
+          change: shareChange(refused, refusedEarlier),
           details:
             refused + refusedEarlier > 0 ? (
               <AnchorLink {...skippedLink} size="xs">
@@ -288,7 +284,7 @@ export function ResultsTable(props: ResultsProps) {
           change:
             current.averageDurationSeconds === null || previous.averageDurationSeconds === null
               ? null
-              : formatChange(current.averageDurationSeconds, previous.averageDurationSeconds),
+              : shareChange(current.averageDurationSeconds, previous.averageDurationSeconds),
         },
       ] satisfies FigureRow[],
     },
@@ -309,7 +305,7 @@ export function ResultsTable(props: ResultsProps) {
                 label: t(($) => $.automations.results.revenue),
                 count: revenue,
                 previous: revenueBefore,
-                change: formatChange(current.revenue.amount, previous.revenue.amount),
+                change: shareChange(current.revenue.amount, previous.revenue.amount),
               },
               {
                 label: t(($) => $.automations.results.perRecipient),

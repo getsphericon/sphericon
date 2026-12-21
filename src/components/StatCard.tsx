@@ -1,4 +1,4 @@
-import { Card, Text } from '@mantine/core'
+import { Card, Stat, Text } from '@mantine/core'
 import { useId } from 'react'
 import type { ReactNode } from 'react'
 
@@ -46,19 +46,21 @@ export function StatCard({
   }
   return (
     <Card component="article" withBorder padding="md" aria-labelledby={labelId}>
-      <Text id={labelId} size="xs" c="dimmed" tt="uppercase">
-        {label}
-      </Text>
-      <Text fw={700} size="xl">
-        {figure(value)}
-      </Text>
-      {children}
-      {comparison === undefined ? null : (
-        <Text size="xs" c="dimmed">
-          {comparison.label}: {figure(comparison.value, comparison.changeTo)}
-          {comparison.change === null ? null : ` (${comparison.change})`}
-        </Text>
-      )}
+      <Stat size="xs">
+        <Stat.Label id={labelId} tt="uppercase">
+          {label}
+        </Stat.Label>
+        <Stat.Value>
+          <div>{figure(value)}</div>
+        </Stat.Value>
+        {children}
+        {comparison === undefined ? null : (
+          <Text size="xs" c="dimmed">
+            {comparison.label}: {figure(comparison.value, comparison.changeTo)}
+            {comparison.change === null ? null : ` (${comparison.change})`}
+          </Text>
+        )}
+      </Stat>
     </Card>
   )
 }
