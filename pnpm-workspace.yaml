@@ -163,10 +163,12 @@ permissions:
     skills: true
 patchedDependencies:
   # BlockNote's schema constraints exclude its own heading (exact optional properties) and
-  # boolean styles (render and extensions can take undefined). Drop when both specs infer without the patch.
+  # boolean styles (extensions can take undefined). Drop when both specs infer without the patch:
+  # https://github.com/TypeCellOS/BlockNote/issues/3560
   '@blocknote/core@0.58.0': patches/@blocknote__core@0.58.0.patch
   # The ESM entry re-exports CommonJS declarations. Resolve Editor against the same Tiptap
-  # class as useEditor until Mantine ships ESM declarations throughout.
+  # class as useEditor until Mantine ships ESM declarations throughout:
+  # https://github.com/mantinedev/mantine/issues/9666
   '@mantine/tiptap@10.0.0-alpha.1': patches/@mantine__tiptap@10.0.0-alpha.1.patch
   # The suspense builder always supplies queryFn. Keep it required so useSuspenseQueries
   # can infer each result with exactOptionalPropertyTypes enabled.
@@ -174,7 +176,8 @@ patchedDependencies:
   # TanStack Form sends its options, validators included, to the devtools bus, which serializes every
   # event and throws on a cycle: the Segment form's recursive schema made each of its renders an
   # unhandled error in development. The patch writes a cycle as "[Circular]" (MDN's replacer for
-  # circular references). Drop it once the bus serializes a cyclic event itself.
+  # circular references). Drop it once the bus serializes a cyclic event itself:
+  # https://github.com/TanStack/devtools/pull/690
   '@tanstack/devtools-event-bus@0.4.3': patches/@tanstack__devtools-event-bus@0.4.3.patch
   # Support js-yaml 5 and keep recursive Zod schemas typed across references.
   orval@8.54.0: patches/orval@8.54.0.patch

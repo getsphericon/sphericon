@@ -32,7 +32,6 @@ diff --git a/types/src/schema/styles/types.d.ts b/types/src/schema/styles/types.
 +    extensions?: (Extension | ExtensionFactoryInstance)[] | undefined;
  };
  export type StyleSchema = Record<string, StyleConfig>;
--export type StyleSpecs = Record<string, StyleSpec<StyleConfig>>;
-+export type StyleSpecs = Record<string, StyleSpec<StyleConfig & { propSchema: "boolean" }> | StyleSpec<StyleConfig & { propSchema: "string" }>>;
+ export type StyleSpecs = Record<string, StyleSpec<StyleConfig>>;
  export type StyleSchemaFromSpecs<T extends StyleSpecs> = {
      [K in keyof T]: T[K]["config"];
