@@ -72,6 +72,8 @@ const STATS = {
 const BROADCAST = {
   id: testId(5),
   name: 'Big news',
+  segmentId: null,
+  segmentVersion: null,
   content: { channel: 'email', subject: 'Read this', body: '<p></p>' },
   sendState: 'sent',
   stats: STATS,

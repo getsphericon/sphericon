@@ -445,10 +445,7 @@ export function AutomationReport({
   const reportOptions = getSiteAutomationReportsGetSuspenseQueryOptions(
     workspaceId,
     automationId,
-    {
-      path: { workspaceId, automationId },
-      ...(picked === undefined ? {} : { query: { period: picked } }),
-    }.query,
+    picked === undefined ? undefined : { period: picked },
   )
 
   return (
