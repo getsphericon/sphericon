@@ -32,10 +32,9 @@ func classify(ctx context.Context, err error) response.Failure {
 	_, decoding := errors.AsType[*ogenerrors.DecodeRequestError](err)
 	if decoding {
 		for i := range failure.Fields {
-			switch failure.Fields[i].Code {
-			case validation.CodeInvalidType:
+			if failure.Fields[i].Code == validation.CodeInvalidType {
 				failure.Fields[i].Detail = "invalid value type"
-			case validation.CodeInvalidValue:
+			} else if failure.Fields[i].Code == validation.CodeInvalidValue {
 				failure.Fields[i].Detail = "value does not match the allowed format"
 			}
 		}

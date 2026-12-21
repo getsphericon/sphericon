@@ -125,7 +125,7 @@ func TestBearerAuthLetsATokenCallOnlyWhatItsScopesCover(t *testing.T) {
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 
 	_, err = security.HandleBearerAuth(t.Context(), "NotListed", reader)
-	require.ErrorIs(t, err, auth.ErrClosedToTokens)
+	require.ErrorIs(t, err, external.ErrClosedToTokens)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
 

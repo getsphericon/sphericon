@@ -157,12 +157,8 @@ func requireScopes(auth *TokenAuth, required []apitokens.Scope) error {
 }
 
 // ErrScopeRequired refuses a valid API token an operation it lacks a scope of (403), with the
-// missing scopes as its detail; ErrClosedToTokens one the contract does not open to tokens at all,
-// with the operation's name.
-var (
-	ErrScopeRequired  = validation.Denied("auth: the API token lacks a scope this operation needs", i18n.ErrorsTokenScopeRequired)
-	ErrClosedToTokens = validation.Denied("auth: the operation is not open to API tokens", i18n.ErrorsOperationClosedToTokens)
-)
+// missing scopes as its detail.
+var ErrScopeRequired = validation.Denied("auth: the API token lacks a scope this operation needs", i18n.ErrorsTokenScopeRequired)
 
 // guardedAuth is the sequence both token surfaces share (ADR 0025): a client address
 // that spent its failed-authentication budget is refused before the credential is

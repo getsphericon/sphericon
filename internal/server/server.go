@@ -317,7 +317,7 @@ func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *
 // into an ogen server here so it renders errors like the other surfaces.
 type ServiceSurface interface {
 	Server(opts ...serviceapi.ServerOption) (http.Handler, error)
-	WriteFailure(context.Context, http.ResponseWriter, response.Failure)
+	WriteFailure(ctx context.Context, w http.ResponseWriter, failure response.Failure)
 }
 
 // NewInternal builds the handler of the internal listener (ADR 0026): the service

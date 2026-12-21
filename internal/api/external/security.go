@@ -6,6 +6,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
@@ -66,6 +67,9 @@ func BootstrapToken(ctx context.Context) string {
 	return v
 }
 
+// ErrClosedToTokens refuses an operation the external contract does not open to tokens.
+var ErrClosedToTokens = validation.Denied("external: the operation is not open to API tokens", i18n.ErrorsOperationClosedToTokens)
+
 // permitted reports, as a refusal, whether the token may call op: the contract must declare op,
 // the token must carry each of its scopes, and the User of an Agent connection or a Personal token must
 // hold, in their current Role, the Permission granting each scope needs (memberships.MayGrant) and
@@ -74,7 +78,7 @@ func BootstrapToken(ctx context.Context) string {
 func permitted(ctx context.Context, op externalapi.OperationName, token *auth.TokenAuth) error {
 	required, declared := ExternalOperationScopes[op]
 	if !declared {
-		return auth.ErrClosedToTokens.With(op)
+		return ErrClosedToTokens.With(op)
 	}
 	if err := auth.RequireTokenScopes(ctx, required...); err != nil {
 		return err
