@@ -3646,7 +3646,6 @@ export default interface Resources {
       "lineFilterDone": "Done",
       "lineFilterTests": "Lines (1 test)" | "Lines ({{count, number}} tests)",
       "lineFilterTitle": "Orders with a line that matches",
-      "loadMoreContacts": "Load more contacts",
       "matchesEveryContact": "Every contact",
       "matchingContacts": "Matching contacts",
       "nameLabel": "Name",

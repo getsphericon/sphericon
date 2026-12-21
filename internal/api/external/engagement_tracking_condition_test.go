@@ -59,7 +59,7 @@ func segmentMembersIn(t *testing.T, env *testhelper.TestEnv, c *externalapi.Clie
 	}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
 	members, err := env.SiteActor(t, ownerEmail).SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](ws), SegmentID: siteapi.EntityID(segment.Response.ID), Limit: siteapi.NewOptInt32(100),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](ws), SegmentID: siteapi.EntityID(segment.Response.ID), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
 	return lo.Map(members.Items, func(item siteapi.SiteContactResource, _ int) string { return item.Email })
