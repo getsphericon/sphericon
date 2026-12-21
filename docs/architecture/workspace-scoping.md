@@ -157,7 +157,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    (`apitokens.Module.RevokeOfUser`);
 6. the Workspace comes from a secret rather than a login: the ingest hook
    `POST /hooks/{key}` (driver `internal/api/hooks`, ADR 0037), where the key belongs to one
-   Integration, so the Callback interpretation (`callbackinterpretation.Module.Receive`) finds
+   Integration, so the Callback interpretation (`callbackinterpretation.Receiver.Receive`) finds
    the Integration by key (`integrations.Module.ByIngestKey`, on an `*ent.Unscoped`) and then
    scopes to its Workspace (`row.WorkspaceID`); the paid-order hook
    (`callbackinterpretation.OrderHooks.Receive`) finds the Connection by ID and its private subscription URL,

@@ -56,13 +56,24 @@ func (m *Module) OrderImport(ctx context.Context, s *ent.Scoped, id int64) (Orde
 	return OrderImportConnection{Row: row, SettingsVersion: narrow.Uint32(int64(version)), Checkpoint: checkpoint}, nil
 }
 
+// OrderSync reads orders from stores, records their events and advances the store's checkpoints.
+type OrderSync struct {
+	accounts  *Module
+	recording *eventrecording.Module
+	executor  providerexec.Executor
+}
+
+func NewOrderSync(accounts *Module, recording *eventrecording.Module, executor providerexec.Executor) *OrderSync {
+	return &OrderSync{accounts: accounts, recording: recording, executor: executor}
+}
+
 // saveOrderImportIn commits the checkpoint with the accepted order facts while the caller holds the Workspace lock.
-func (m *Module) saveOrderImportIn(ctx context.Context, l *ent.WorkspaceLocked, id int64, checkpoint OrderImportCheckpoint) error {
+func (m *OrderSync) saveOrderImportIn(ctx context.Context, l *ent.WorkspaceLocked, id int64, checkpoint OrderImportCheckpoint) error {
 	return l.Scope().Connection().UpdateOneID(id).
 		SetOrderImportBefore(checkpoint.Before).
 		SetOrderImportCursor(checkpoint.Cursor).
 		SetOrderImportProcessed(checkpoint.Processed).
-		SetLastStoreSyncAt(m.now()).
+		SetLastStoreSyncAt(m.accounts.now()).
 		Exec(ctx)
 }
 
@@ -73,8 +84,8 @@ type OrderReconciliationCheckpoint struct {
 }
 
 // saveOrderReconciliationIn advances the store's reconciliation checkpoint with its accepted facts.
-func (m *Module) saveOrderReconciliationIn(ctx context.Context, l *ent.WorkspaceLocked, id int64, checkpoint OrderReconciliationCheckpoint) error {
-	update := l.Scope().Connection().UpdateOneID(id).SetOrderReconcileFrom(checkpoint.From).SetLastStoreSyncAt(m.now())
+func (m *OrderSync) saveOrderReconciliationIn(ctx context.Context, l *ent.WorkspaceLocked, id int64, checkpoint OrderReconciliationCheckpoint) error {
+	update := l.Scope().Connection().UpdateOneID(id).SetOrderReconcileFrom(checkpoint.From).SetLastStoreSyncAt(m.accounts.now())
 	if checkpoint.Until == nil {
 		return update.ClearOrderReconcileUntil().ClearOrderReconcileCursor().Exec(ctx)
 	}
@@ -95,13 +106,13 @@ func (m *Module) ReadOrderImportProgress(ctx context.Context, s *ent.Scoped, id 
 	return orderImportProgress(account.Checkpoint), err
 }
 
-func (m *Module) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64) (OrderImportProgress, error) {
-	account, err := m.OrderImport(ctx, s, id)
+func (m *OrderSync) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64) (OrderImportProgress, error) {
+	account, err := m.accounts.OrderImport(ctx, s, id)
 	row, checkpoint := account.Row, account.Checkpoint
 	if err != nil || checkpoint.Complete() {
 		return orderImportProgress(checkpoint), err
 	}
-	authorization, err := m.AuthorizeStoreSync(ctx, s, id)
+	authorization, err := m.accounts.AuthorizeStoreSync(ctx, s, id)
 	if err != nil {
 		return OrderImportProgress{}, err
 	}
@@ -110,10 +121,10 @@ func (m *Module) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64) (O
 	}
 	before := checkpoint.Before
 	if before.IsZero() {
-		if err := m.requireStoreCapability(ctx, s, id, v1.Capability_CAPABILITY_COMMERCE_SYNC, ""); err != nil {
+		if err := m.accounts.requireStoreCapability(ctx, s, id, v1.Capability_CAPABILITY_COMMERCE_SYNC, ""); err != nil {
 			return OrderImportProgress{}, err
 		}
-		before = historicalCutoff(row, m.now())
+		before = historicalCutoff(row, m.accounts.now())
 	}
 	page, err := m.readOrderPage(ctx, &v1.ListOrdersRequest{
 		ProviderId: string(row.ProviderID), SettingsVersion: account.SettingsVersion,
@@ -126,9 +137,9 @@ func (m *Module) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64) (O
 	next := page.GetNextPageToken()
 
 	var result OrderImportProgress
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.accounts.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		fresh, err := m.OrderImport(ctx, ts, id)
+		fresh, err := m.accounts.OrderImport(ctx, ts, id)
 		if err != nil {
 			return err
 		}
@@ -159,7 +170,7 @@ func (m *Module) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64) (O
 	return result, err
 }
 
-func (m *Module) readOrderPage(ctx context.Context, request *v1.ListOrdersRequest) (*v1.ListOrdersResponse, error) {
+func (m *OrderSync) readOrderPage(ctx context.Context, request *v1.ListOrdersRequest) (*v1.ListOrdersResponse, error) {
 	reader, ok := m.executor.(providerexec.OrderReader)
 	if !ok {
 		return nil, errOrderImportUnavailable
@@ -182,7 +193,7 @@ func (m *Module) readOrderPage(ctx context.Context, request *v1.ListOrdersReques
 	return page, nil
 }
 
-func (m *Module) recordOrderPage(ctx context.Context, ts *ent.Scoped, row *ent.Connection, page *v1.ListOrdersResponse, liveSince *time.Time) error {
+func (m *OrderSync) recordOrderPage(ctx context.Context, ts *ent.Scoped, row *ent.Connection, page *v1.ListOrdersResponse, liveSince *time.Time) error {
 	source := orderorigin.Origin{System: string(row.ProviderID), Store: *row.ExternalAccount}
 	for _, order := range page.GetOrders() {
 		err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
@@ -233,8 +244,8 @@ func (w reconciliationWindow) matches(other reconciliationWindow) bool {
 
 // ReconcileOrders recovers one page of paid orders, using the subscription start to distinguish historical orders. Its window and cursor are
 // independent of the Member's historical import. Both reads converge on the same Order identity.
-func (m *Module) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64) error {
-	account, err := m.OrderImport(ctx, s, id)
+func (m *OrderSync) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64) error {
+	account, err := m.accounts.OrderImport(ctx, s, id)
 	if errors.Is(err, ErrNotFound) {
 		return nil
 	}
@@ -245,7 +256,7 @@ func (m *Module) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64) e
 	if !SyncsOrders(row) {
 		return nil
 	}
-	setup, err := m.OrderCallbackSetup(ctx, row)
+	setup, err := m.accounts.OrderCallbackSetup(ctx, row)
 	if err != nil {
 		return err
 	}
@@ -259,12 +270,12 @@ func (m *Module) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64) e
 	}
 	until := saved.until
 	if until.IsZero() {
-		until = m.now().UTC().Add(-reconciliationDelay).Truncate(time.Second)
+		until = m.accounts.now().UTC().Add(-reconciliationDelay).Truncate(time.Second)
 	}
 	if !from.Before(until) {
 		return nil
 	}
-	_, authorization, err := m.currentOAuth(ctx, s, id, true)
+	_, authorization, err := m.accounts.currentOAuth(ctx, s, id, true)
 	if err != nil {
 		return err
 	}
@@ -280,9 +291,9 @@ func (m *Module) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64) e
 		// An older remote executor would otherwise silently read the wrong window.
 		return errOrderImportUnavailable
 	}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.accounts.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		fresh, err := m.OrderImport(ctx, ts, id)
+		fresh, err := m.accounts.OrderImport(ctx, ts, id)
 		if errors.Is(err, ErrNotFound) {
 			return nil
 		}

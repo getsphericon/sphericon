@@ -63,6 +63,7 @@ type Shared struct {
 	CustomerImport  *customerimport.UseCase
 	OrderHooks      *callbackinterpretation.OrderHooks
 	Connections     *connections.Module
+	StoreOrderSync  *connections.OrderSync
 	ProviderCatalog *providercatalog.Module
 	AppURL          origin.Origin
 

@@ -358,7 +358,7 @@ func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 	}}
 
 	// test writes: interpreting the deactivation is the transition whose effects the test checks.
-	err := callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Ingest](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, time.Now), time.Now, nil).Interpret(t.Context(), events.Ingest(env.DB.Scoped(fixtures.JlTgBobID)), callbackinterpretation.InterpretInput{Integration: row, Adapter: inboundadapter.Adapter("telegram"), Result: res})
+	err := callbackinterpretation.New(env.Bus, testhelper.Module[*integrations.Ingest](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, time.Now), time.Now).Interpret(t.Context(), events.Ingest(env.DB.Scoped(fixtures.JlTgBobID)), callbackinterpretation.InterpretInput{Integration: row, Adapter: inboundadapter.Adapter("telegram"), Result: res})
 
 	require.NoError(t, err)
 	bound := env.Unscoped.Binding.Query().Where(binding.WorkspaceID(fixtures.JlTgBobID), binding.Destination(strconv.Itoa(optOutUser))).AllX(t.Context())

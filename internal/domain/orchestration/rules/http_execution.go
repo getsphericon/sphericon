@@ -50,12 +50,23 @@ type ExecuteHTTPInput struct {
 	Attempt  jobrun.Attempt
 }
 
+// HTTPExecution runs the pending HTTP Actions of Rule Firings.
+type HTTPExecution struct {
+	rules  *Module
+	client webhook.Doer
+}
+
+func NewHTTPExecution(rules *Module, client webhook.Doer) *HTTPExecution {
+	return &HTTPExecution{rules: rules, client: client}
+}
+
 // ExecuteHTTP selects and executes the pending HTTP Action of a Firing through the module's
 // protected HTTP client, and records its result. The adapter supplies only the ordinary attempt
 // information. It needs no queue job, and keeps the Firing's independent Actions and completion
 // semantics. A zero jobrun.Outcome means the Action is decided or no longer exists; an Err and a
 // Wait leave it Pending, and a final failure is recorded on the Firing (it never Cancels).
-func (m *Module) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
+func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
+	m := h.rules
 	index, attempt := in.Index, in.Attempt
 	f, err := s.RuleFiring().Get(ctx, in.FiringID)
 	if ent.IsNotFound(err) {
@@ -71,7 +82,7 @@ func (m *Module) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPI
 	action := actions[index]
 	record := func(res ruleaction.Result) (jobrun.Outcome, error) {
 		res.Type = ruleaction.HTTP
-		_, err := m.record(ctx, s, f.ID, index, res, nil, len(actions))
+		_, err := m.record(ctx, s, firingAction{firingID: f.ID, index: index, count: len(actions)}, res, nil)
 		return jobrun.Outcome{}, err
 	}
 	c, err := s.Contact().Get(ctx, f.ContactID)
@@ -90,7 +101,7 @@ func (m *Module) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPI
 	if err != nil {
 		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: string(httpcall.KindInvalidBody) + ": " + httpcall.BodyDetail(err)})
 	}
-	sendErr := webhook.Post(ctx, m.client, webhook.Call{
+	sendErr := webhook.Post(ctx, h.client, webhook.Call{
 		URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.now(),
 		ID: fmt.Sprintf("rule_%d_%s", f.ID, action.ID),
 	})

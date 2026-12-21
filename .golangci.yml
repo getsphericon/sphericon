@@ -363,34 +363,6 @@ linters:
           - revive
         text: '^argument-limit:'
       # Temporary exclusions for packages with seven-argument functions (ADR 0338).
-      - path: ^internal/domain/orchestration/onsiteforms/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/orchestration/rules/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/sending/callbackinterpretation/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/sending/connections/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/sending/frequencycap/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/sending/outboundmessages/engagement/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/sending/sendingdomains/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
       # The reads of the wall clock the Instance keeps (#1172): the container provides app.Clock
       # from it; the access log measures a duration on it; httprate's
       # windows run on it, so its reset header counts from it; the doctor and a CLI command run

@@ -6,9 +6,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"time"
+
+	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -44,6 +48,19 @@ type Answer struct {
 	ContentType string
 }
 
+// Receiver authenticates and reads Ingest hooks before handing their facts to interpretation.
+type Receiver struct {
+	client         *ent.Unscoped
+	integ          *integrations.Ingest
+	interpretation *Module
+	now            func() time.Time
+	sms            *smscallback.Handler
+}
+
+func NewReceiver(client *ent.Unscoped, integ *integrations.Ingest, interpretation *Module, now func() time.Time, executor providerexec.CallbackExecutor) *Receiver {
+	return &Receiver{client: client, integ: integ, interpretation: interpretation, now: now, sms: smscallback.New(executor)}
+}
+
 // Receive reads one callback. The Integration's Inbound adapter verifies the request and turns
 // its payload into facts. Receive confirms a subscription the adapter asks to confirm and
 // interprets the facts in one transaction of the Integration's Workspace as the ingest actor.
@@ -51,7 +68,7 @@ type Answer struct {
 // The refusals come back as the Inbound adapters' own (inboundfacts.ErrUnauthentic, ErrUnavailable,
 // ErrMalformed, ErrUnreadable), beside ErrNoHook and ErrUnconfirmed; any other error is our own
 // failure, and the provider retries. A valid request that carries nothing to record is no error.
-func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
+func (m *Receiver) Receive(ctx context.Context, in Callback) (Answer, error) {
 	receivedAt := m.now()
 	row, err := m.integ.ByIngestKey(ctx, m.client, in.Key)
 	if errors.Is(err, integrations.ErrNotFound) {
@@ -96,7 +113,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 		}
 	}
 
-	if err := m.interpret(ctx, s, row, from, res, receivedAt, 0); err != nil {
+	if err := m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Adapter: from.adapter, Provider: from.provider, Result: res}, receivedAt, 0); err != nil {
 		slog.ErrorContext(ctx, "ingest hook: interpreting the facts failed", "integration_id", row.ID, "err", err)
 		return Answer{}, err
 	}
@@ -105,7 +122,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 
 // readByAdapter hands the request to the Integration's Inbound adapter and returns where the facts
 // come from with the facts it read.
-func (m *Module) readByAdapter(ctx context.Context, s *ent.Scoped, row *ent.Integration, in Callback) (source, inboundfacts.Result, error) {
+func (m *Receiver) readByAdapter(ctx context.Context, s *ent.Scoped, row *ent.Integration, in Callback) (source, inboundfacts.Result, error) {
 	from := source{adapter: *row.InboundAdapter}
 	provider, err := m.integ.ProviderOf(ctx, s, row)
 	if err != nil {
@@ -118,7 +135,7 @@ func (m *Module) readByAdapter(ctx context.Context, s *ent.Scoped, row *ent.Inte
 
 // refused logs what a refused request is and returns err as it is: the refusals are the hook's to
 // answer, each with its status.
-func (m *Module) refused(ctx context.Context, row *ent.Integration, adapter inboundadapter.Adapter, err error) error {
+func (m *Receiver) refused(ctx context.Context, row *ent.Integration, adapter inboundadapter.Adapter, err error) error {
 	switch {
 	case err == nil:
 	case errors.Is(err, inboundfacts.ErrUnauthentic):
