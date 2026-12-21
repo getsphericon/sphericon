@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { MessageRevenue } from '../generated/site/types.gen.ts'
+import type { MessageRevenue } from '../generated/site-orval/models.ts'
 import { formatMessageRevenue } from './messageRevenue.ts'
 
 const CREDITED: MessageRevenue = { reportingCurrency: 'USD', orders: 4, amount: 12_000 }

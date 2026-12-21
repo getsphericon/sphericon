@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAnalyticsNewPeople } from '../../../generated/site/msw.gen.ts'
+import { getSiteAnalyticsNewPeopleMockHandler } from '../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { Route as newPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -22,7 +22,7 @@ const report = {
 }
 
 test('shows how many people joined in the window and the legend of the sources', async () => {
-  worker.use(handleSiteAnalyticsNewPeople({ body: report }))
+  worker.use(getSiteAnalyticsNewPeopleMockHandler(report))
 
   const { screen } = await renderWithRouter(<NewPeoplePage />, mount)
 
@@ -35,7 +35,7 @@ test('shows how many people joined in the window and the legend of the sources',
 })
 
 test('a window without new people shows the empty state instead of the chart', async () => {
-  worker.use(handleSiteAnalyticsNewPeople({ body: { total: 0, timeseries: [] } }))
+  worker.use(getSiteAnalyticsNewPeopleMockHandler({ total: 0, timeseries: [] }))
   const { screen } = await renderWithRouter(<NewPeoplePage />, mount)
 
   await expect.element(screen.getByText('No new people in this window')).toBeInTheDocument()
@@ -43,13 +43,11 @@ test('a window without new people shows the empty state instead of the chart', a
 
 test('a window whose only new people were imported shows the chart, not the empty state', async () => {
   worker.use(
-    handleSiteAnalyticsNewPeople({
-      body: {
-        total: 0,
-        timeseries: [
-          { date: '2026-03-07', manual: 0, api: 0, tracker: 0, eventSource: 0, import: 4 },
-        ],
-      },
+    getSiteAnalyticsNewPeopleMockHandler({
+      total: 0,
+      timeseries: [
+        { date: '2026-03-07', manual: 0, api: 0, tracker: 0, eventSource: 0, import: 4 },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<NewPeoplePage />, mount)

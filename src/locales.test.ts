@@ -2,7 +2,7 @@ import { camelCase } from 'es-toolkit'
 import { expect, test } from 'vitest'
 
 import en from '../locales/en/translation.json' with { type: 'json' }
-import { InstanceActivityAction, WebhookOperationalAction } from './generated/site/types.gen.ts'
+import { InstanceActivityAction, WebhookOperationalAction } from './generated/site-orval/models.ts'
 import { systemEventCatalogue } from './generated/systemEvents.ts'
 import { PAGE_VIEW_ACTION } from './utils/systemEvents.ts'
 

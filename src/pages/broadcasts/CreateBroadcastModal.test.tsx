@@ -1,12 +1,18 @@
 import { noop } from 'es-toolkit'
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
+import type {
+  SiteCreateSmsBroadcastInput,
+  SiteCreateTelegramBroadcastInput,
+  SiteCreateEmailBroadcastInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteEmailBroadcastsCreate,
-  handleSiteIntegrationsList,
-  handleSiteSmsBroadcastsCreate,
-  handleSiteTelegramBroadcastsCreate,
-} from '../../generated/site/msw.gen.ts'
+  getSiteSmsBroadcastsCreateUrl,
+  getSiteTelegramBroadcastsCreateUrl,
+  getSiteEmailBroadcastsCreateUrl,
+} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as emailEditRoute } from '../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { Route as smsEditRoute } from '../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
@@ -43,8 +49,11 @@ const INTEGRATIONS = [...SENDERS, { ...BOT, enabled: false }]
 test('an SMS broadcast is created through its own endpoint and opens on its own route', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteIntegrationsList({ body: INTEGRATIONS }),
-    handleSiteSmsBroadcastsCreate(recording(bodies, { id: testId(42), name: 'Spring' }, 201)),
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
+    http.post<{ workspaceId: string }, SiteCreateSmsBroadcastInput>(
+      getSiteSmsBroadcastsCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(42), name: 'Spring' }, 201),
+    ),
   )
   const { screen, router } = await renderWithRouter(
     <CreateBroadcastModal opened onClose={noop} />,
@@ -66,8 +75,11 @@ test('an SMS broadcast is created through its own endpoint and opens on its own 
 test('a Workspace without senders can create a Telegram draft and open its editor', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteTelegramBroadcastsCreate(recording(bodies, { id: testId(42), name: 'News' }, 201)),
+    getSiteIntegrationsListMockHandler([]),
+    http.post<{ workspaceId: string }, SiteCreateTelegramBroadcastInput>(
+      getSiteTelegramBroadcastsCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(42), name: 'News' }, 201),
+    ),
   )
   const { screen, router } = await renderWithRouter(
     <CreateBroadcastModal opened onClose={noop} />,
@@ -90,8 +102,11 @@ test('a Workspace without senders can create a Telegram draft and open its edito
 test('an email broadcast is created through its own endpoint and opens on its own route', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteIntegrationsList({ body: INTEGRATIONS }),
-    handleSiteEmailBroadcastsCreate(recording(bodies, { id: testId(42), name: 'Spring' }, 201)),
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
+    http.post<{ workspaceId: string }, SiteCreateEmailBroadcastInput>(
+      getSiteEmailBroadcastsCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(42), name: 'Spring' }, 201),
+    ),
   )
   const { screen, router } = await renderWithRouter(
     <CreateBroadcastModal opened onClose={noop} />,
@@ -114,9 +129,10 @@ test('an email broadcast is created through its own endpoint and opens on its ow
 // A refusal the server names the name by shows under it, not as a toast.
 test('a refused name shows under its field', async () => {
   worker.use(
-    handleSiteIntegrationsList({ body: INTEGRATIONS }),
-    handleSiteEmailBroadcastsCreate(() =>
-      siteRefusal(400, { fields: { name: 'A broadcast of this name exists' } }),
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
+    http.post<{ workspaceId: string }, SiteCreateEmailBroadcastInput>(
+      getSiteEmailBroadcastsCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: { name: 'A broadcast of this name exists' } }),
     ),
   )
   const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)
@@ -136,8 +152,11 @@ test('a refused name shows under its field', async () => {
 test('no Channel is picked until the person picks one', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteIntegrationsList({ body: INTEGRATIONS }),
-    handleSiteEmailBroadcastsCreate(recording(bodies, { id: testId(42), name: 'Spring' }, 201)),
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
+    http.post<{ workspaceId: string }, SiteCreateEmailBroadcastInput>(
+      getSiteEmailBroadcastsCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(42), name: 'Spring' }, 201),
+    ),
   )
   const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)
 
@@ -154,7 +173,7 @@ test('no Channel is picked until the person picks one', async () => {
 // Every Channel can be picked, the ones that can send first: a Channel without a provider gets one
 // from its draft's editor (ADR 0299).
 test('every Channel is listed, the ones that can send first', async () => {
-  worker.use(handleSiteIntegrationsList({ body: INTEGRATIONS }))
+  worker.use(getSiteIntegrationsListMockHandler(INTEGRATIONS))
   const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)
 
   await screen.getByRole('combobox', { name: 'Channel' }).click()

@@ -1,11 +1,9 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAgentConnectionsDelete,
-  handleSiteAgentConnectionsList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import { getSiteAgentConnectionsListMockHandler } from '../../../generated/site-orval/site-agent-connections/site-agent-connections.msw.ts'
+import { getSiteAgentConnectionsDeleteUrl } from '../../../generated/site-orval/site-agent-connections/site-agent-connections.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as aiAgentsRoute } from '../../../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
@@ -33,8 +31,8 @@ const agentConnection = {
 
 test('shows the MCP endpoint of the instance', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteAgentConnectionsList({ body: [] }),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteAgentConnectionsListMockHandler([]),
   )
 
   const { screen } = await renderWithRouter(<AiAgentsPage />, AI_AGENTS_ROUTE)
@@ -47,8 +45,8 @@ test('shows the MCP endpoint of the instance', async () => {
 
 test('lists the Agent connections with the member each belongs to', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteAgentConnectionsList({ body: [agentConnection] }),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteAgentConnectionsListMockHandler([agentConnection]),
   )
 
   const { screen } = await renderWithRouter(<AiAgentsPage />, AI_AGENTS_ROUTE)
@@ -60,12 +58,15 @@ test('lists the Agent connections with the member each belongs to', async () => 
 test('revoking an agent connection asks first, then removes it', async () => {
   const revoked: string[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteAgentConnectionsList({ body: [agentConnection] }),
-    handleSiteAgentConnectionsDelete(({ params }) => {
-      revoked.push(params.agentConnectionId)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteAgentConnectionsListMockHandler([agentConnection]),
+    http.delete<{ workspaceId: string; agentConnectionId: string }>(
+      getSiteAgentConnectionsDeleteUrl(':workspaceId', ':agentConnectionId'),
+      ({ params }) => {
+        revoked.push(params.agentConnectionId)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AiAgentsPage />, AI_AGENTS_ROUTE)

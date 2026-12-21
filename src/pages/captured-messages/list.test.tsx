@@ -1,11 +1,9 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteCapturedMessagesDeleteAll,
-  handleSiteCapturedMessagesList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteCapturedMessageSummary } from '../../generated/site/types.gen.ts'
+import type { SiteCapturedMessageSummary } from '../../generated/site-orval/models.ts'
+import { getSiteCapturedMessagesListMockHandler } from '../../generated/site-orval/site-captured-messages/site-captured-messages.msw.ts'
+import { getSiteCapturedMessagesDeleteAllUrl } from '../../generated/site-orval/site-captured-messages/site-captured-messages.ts'
 import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
@@ -41,7 +39,7 @@ const NEWSLETTER: SiteCapturedMessageSummary = {
 }
 
 test('lists captured messages with recipient, subject, surface and time', async () => {
-  worker.use(handleSiteCapturedMessagesList({ body: page([NEWSLETTER, WELCOME]) }))
+  worker.use(getSiteCapturedMessagesListMockHandler(page([NEWSLETTER, WELCOME])))
 
   const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
 
@@ -59,11 +57,14 @@ test('lists captured messages with recipient, subject, surface and time', async 
 test('deletes all captured messages after a confirmation', async () => {
   let deleted = false
   worker.use(
-    handleSiteCapturedMessagesList({ body: page([WELCOME]) }),
-    handleSiteCapturedMessagesDeleteAll(() => {
-      deleted = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    getSiteCapturedMessagesListMockHandler(page([WELCOME])),
+    http.delete<{ workspaceId: string }>(
+      getSiteCapturedMessagesDeleteAllUrl(':workspaceId'),
+      () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
 

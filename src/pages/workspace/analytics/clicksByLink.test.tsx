@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAnalyticsClicksByLink } from '../../../generated/site/msw.gen.ts'
-import { BroadcastChannel } from '../../../generated/site/types.gen.ts'
-import type { SiteAnalyticsClicksByLink } from '../../../generated/site/types.gen.ts'
+import { BroadcastChannel } from '../../../generated/site-orval/models.ts'
+import type { SiteAnalyticsClicksByLink } from '../../../generated/site-orval/models.ts'
+import { getSiteAnalyticsClicksByLinkMockHandler } from '../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { Route as clicksByLinkRoute } from '../../../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId } from '../../../test/payloads.ts'
@@ -30,7 +30,7 @@ const report: SiteAnalyticsClicksByLink = {
 }
 
 test('lists each link with its clicks and the Broadcast or Automation that carried it, linked to its report', async () => {
-  worker.use(handleSiteAnalyticsClicksByLink({ body: report }))
+  worker.use(getSiteAnalyticsClicksByLinkMockHandler(report))
 
   const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
 
@@ -52,11 +52,9 @@ test.each(Object.values(BroadcastChannel))(
       clicks: 2,
     } as const
     worker.use(
-      handleSiteAnalyticsClicksByLink({
-        body: {
-          ...report,
-          links: [{ url: 'https://shop.test/pricing', clicks: 2, owners: [owner] }],
-        },
+      getSiteAnalyticsClicksByLinkMockHandler({
+        ...report,
+        links: [{ url: 'https://shop.test/pricing', clicks: 2, owners: [owner] }],
       }),
     )
 
@@ -82,20 +80,18 @@ test.each(Object.values(BroadcastChannel))(
   'names the Channel of a %s Broadcast and none for an Automation, which spans Channels',
   async (channel) => {
     worker.use(
-      handleSiteAnalyticsClicksByLink({
-        body: {
-          ...report,
-          links: [
-            {
-              url: 'https://shop.test/pricing',
-              clicks: 3,
-              owners: [
-                { kind: 'broadcast', id: testId(200), name: 'Spring sale', channel, clicks: 2 },
-                { kind: 'automation', id: testId(100), name: 'Welcome series', clicks: 1 },
-              ],
-            },
-          ],
-        },
+      getSiteAnalyticsClicksByLinkMockHandler({
+        ...report,
+        links: [
+          {
+            url: 'https://shop.test/pricing',
+            clicks: 3,
+            owners: [
+              { kind: 'broadcast', id: testId(200), name: 'Spring sale', channel, clicks: 2 },
+              { kind: 'automation', id: testId(100), name: 'Welcome series', clicks: 1 },
+            ],
+          },
+        ],
       }),
     )
 
@@ -109,14 +105,14 @@ test.each(Object.values(BroadcastChannel))(
 )
 
 test('a window without clicks shows the empty state', async () => {
-  worker.use(handleSiteAnalyticsClicksByLink({ body: { ...report, links: [] } }))
+  worker.use(getSiteAnalyticsClicksByLinkMockHandler({ ...report, links: [] }))
   const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
 
   await expect.element(screen.getByText('No links were clicked in this window')).toBeInTheDocument()
 })
 
 test('the longest window shows its clicks with no note about older ones', async () => {
-  worker.use(handleSiteAnalyticsClicksByLink({ body: report }))
+  worker.use(getSiteAnalyticsClicksByLinkMockHandler(report))
   const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('90d'))
 
   await expect.element(screen.getByText('https://shop.test/pricing')).toBeInTheDocument()

@@ -1,11 +1,13 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteAutomationsUpdate } from '../../generated/site/msw.gen.ts'
 import type {
   AutomationStep,
   AutomationVersion,
   SiteAutomationResource,
-} from '../../generated/site/types.gen.ts'
+  SiteUpdateAutomationInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsUpdateUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
 import {
   draftAutomation,
   eventTrigger,
@@ -24,8 +26,9 @@ import { siteFields, siteRefusal } from '../../test/siteRefusal.ts'
 
 // A Save the server refuses at the fields named, by their location in the body.
 function refusing(errors: Record<string, string[]>) {
-  return handleSiteAutomationsUpdate(() =>
-    siteRefusal(400, { fields: siteFields(errors), form: 'The request is not valid.' }),
+  return http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+    getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
+    () => siteRefusal(400, { fields: siteFields(errors), form: 'The request is not valid.' }),
   )
 }
 

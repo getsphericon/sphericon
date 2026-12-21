@@ -1,16 +1,20 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSitePersonalTokensCreate,
-  handleSitePersonalTokensDelete,
-  handleSitePersonalTokensGrantableScopes,
-  handleSitePersonalTokensList,
-} from '../../generated/site/msw.gen.ts'
 import type {
   SitePersonalTokenResource,
   SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
+  SiteCreatePersonalTokenInput,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSitePersonalTokensListMockHandler,
+  getSitePersonalTokensGrantableScopesMockHandler,
+} from '../../generated/site-orval/site-personal-tokens/site-personal-tokens.msw.ts'
+import {
+  getSitePersonalTokensListUrl,
+  getSitePersonalTokensCreateUrl,
+  getSitePersonalTokensDeleteUrl,
+} from '../../generated/site-orval/site-personal-tokens/site-personal-tokens.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
@@ -37,7 +41,7 @@ const token: SitePersonalTokenResource = {
 }
 
 test('lists the personal tokens with whom each belongs to', async () => {
-  worker.use(handleSitePersonalTokensList({ body: [token] }))
+  worker.use(getSitePersonalTokensListMockHandler([token]))
 
   const { screen } = await renderWithRouter(<PersonalTokensSection workspace={workspace} />)
 
@@ -52,17 +56,22 @@ test('lists the personal tokens with whom each belongs to', async () => {
 test('mints a token with only the scopes the role may grant, reveals its secret once and lists it', async () => {
   let listed: SitePersonalTokenResource[] = []
   worker.use(
-    handleSitePersonalTokensList(() => HttpResponse.json(listed)),
-    handleSitePersonalTokensGrantableScopes({ body: ['contacts:read', 'contacts:write'] }),
-    handleSitePersonalTokensCreate(async ({ request }) => {
-      const input = await request.json()
-      const minted = { ...token, name: input.name, scopes: input.scopes }
-      listed = [minted]
-      return HttpResponse.json(
-        { token: 'omtk_pt12_supersecret', resource: minted },
-        { status: 201 },
-      )
-    }),
+    http.get<{ workspaceId: string }>(getSitePersonalTokensListUrl(':workspaceId'), () =>
+      HttpResponse.json(listed),
+    ),
+    getSitePersonalTokensGrantableScopesMockHandler(['contacts:read', 'contacts:write']),
+    http.post<{ workspaceId: string }, SiteCreatePersonalTokenInput>(
+      getSitePersonalTokensCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        const input = await request.json()
+        const minted = { ...token, name: input.name, scopes: input.scopes }
+        listed = [minted]
+        return HttpResponse.json(
+          { token: 'omtk_pt12_supersecret', resource: minted },
+          { status: 201 },
+        )
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<PersonalTokensSection workspace={workspace} />)
@@ -86,9 +95,10 @@ test('mints a token with only the scopes the role may grant, reveals its secret 
 test('mints a token that lasts the days chosen', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSitePersonalTokensList({ body: [] }),
-    handleSitePersonalTokensGrantableScopes({ body: ['contacts:read'] }),
-    handleSitePersonalTokensCreate(
+    getSitePersonalTokensListMockHandler([]),
+    getSitePersonalTokensGrantableScopesMockHandler(['contacts:read']),
+    http.post<{ workspaceId: string }, SiteCreatePersonalTokenInput>(
+      getSitePersonalTokensCreateUrl(':workspaceId'),
       recording(bodies, { token: 'omtk_pt12_supersecret', resource: token }, 201),
     ),
   )
@@ -108,10 +118,11 @@ test('mints a token that lasts the days chosen', async () => {
 // A refusal of the scopes shows under the scope list, not as a toast: the form keeps it.
 test('a refused scope shows its message under the scopes', async () => {
   worker.use(
-    handleSitePersonalTokensList({ body: [] }),
-    handleSitePersonalTokensGrantableScopes({ body: ['contacts:read'] }),
-    handleSitePersonalTokensCreate(() =>
-      siteRefusal(400, { fields: { scopes: 'unknown scope contacts:launch' } }),
+    getSitePersonalTokensListMockHandler([]),
+    getSitePersonalTokensGrantableScopesMockHandler(['contacts:read']),
+    http.post<{ workspaceId: string }, SiteCreatePersonalTokenInput>(
+      getSitePersonalTokensCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: { scopes: 'unknown scope contacts:launch' } }),
     ),
   )
 
@@ -131,11 +142,16 @@ test('a refused scope shows its message under the scopes', async () => {
 test('revokes a token after confirmation', async () => {
   let listed = [token]
   worker.use(
-    handleSitePersonalTokensList(() => HttpResponse.json(listed)),
-    handleSitePersonalTokensDelete(() => {
-      listed = []
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.get<{ workspaceId: string }>(getSitePersonalTokensListUrl(':workspaceId'), () =>
+      HttpResponse.json(listed),
+    ),
+    http.delete<{ workspaceId: string; personalTokenId: string }>(
+      getSitePersonalTokensDeleteUrl(':workspaceId', ':personalTokenId'),
+      () => {
+        listed = []
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<PersonalTokensSection workspace={workspace} />)

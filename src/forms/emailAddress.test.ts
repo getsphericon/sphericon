@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { zEmailAddress as zSiteEmailAddress } from '../generated/site/zod.gen.ts'
+import { EmailAddress as zSiteEmailAddress } from '../generated/site-orval/forms.ts'
 import { EmailAddress as zStaffEmailAddress } from '../generated/staff-orval/forms.ts'
 import { EmailAddress as zStaffeeEmailAddress } from '../generated/staffee-orval/forms.ts'
 

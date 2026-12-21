@@ -1,17 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
-import { siteTagsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteWorkspaceHold, SiteWorkspaceResource } from '../generated/site-orval/models.ts'
+import { getSiteAttentionGetMockHandler } from '../generated/site-orval/site-attention/site-attention.msw.ts'
+import { getSiteInstanceGetReleaseUrl } from '../generated/site-orval/site-instance/site-instance.ts'
+import { getSiteTagsListUrl } from '../generated/site-orval/site-tags/site-tags.ts'
+import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import {
-  handleSiteAttentionGet,
-  handleSiteInstanceGetRelease,
-  handleSiteTagsList,
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesLiftSecondFactorRequirement,
-} from '../generated/site/msw.gen.ts'
-import type { SiteWorkspaceHold, SiteWorkspaceResource } from '../generated/site/types.gen.ts'
+  getSiteWorkspacesListUrl,
+  getSiteWorkspacesLiftSecondFactorRequirementUrl,
+} from '../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { siteTagsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
 import { Route as securityRoute } from '../routes/account/security.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
@@ -33,7 +34,7 @@ const WIDE_HEIGHT = 800
 
 // Most users own no Workspace: the release banner is refused to them.
 beforeEach(() => {
-  worker.use(handleSiteInstanceGetRelease(() => siteRefusal(403)))
+  worker.use(http.get(getSiteInstanceGetReleaseUrl(), () => siteRefusal(403)))
 })
 
 const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource =>
@@ -45,7 +46,7 @@ const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource 
     ...over,
   })
 
-const list = (items: SiteWorkspaceResource[]) => handleSiteWorkspacesList({ body: items })
+const list = (items: SiteWorkspaceResource[]) => getSiteWorkspacesListMockHandler(items)
 
 // A narrow viewport (the tests') has no room for the switcher in the header: it sits on top of the
 // sidebar, behind the burger, and a person on a phone opens the navigation first.
@@ -214,7 +215,7 @@ const FAILED_RUNS = attentionItem(
 )
 
 test('a hidden sidebar leaves its count of what needs attention to the burger', async () => {
-  worker.use(list([workspace({})]), handleSiteAttentionGet({ body: { items: [FAILED_RUNS] } }))
+  worker.use(list([workspace({})]), getSiteAttentionGetMockHandler({ items: [FAILED_RUNS] }))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   const burger = screen.getByRole('button', {
@@ -231,7 +232,7 @@ test('a hidden sidebar leaves its count of what needs attention to the burger', 
 })
 
 test('the burger says nothing of what needs attention in the settings, whose sidebar has no entry of it', async () => {
-  worker.use(list([workspace({})]), handleSiteAttentionGet({ body: { items: [FAILED_RUNS] } }))
+  worker.use(list([workspace({})]), getSiteAttentionGetMockHandler({ items: [FAILED_RUNS] }))
   const { screen } = await renderWithRouter(
     <WorkspaceLayout />,
     routeMount(teamRoute, { workspaceId: '1' }),
@@ -305,8 +306,8 @@ test('after the grace the workspace is replaced by the screen that leads to enro
 test('a 403 second_factor_required reads the workspace list again, whose word shows the blocked screen', async () => {
   let listed = workspace({})
   worker.use(
-    handleSiteWorkspacesList(() => HttpResponse.json([listed])),
-    handleSiteTagsList(() => {
+    http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([listed])),
+    http.get<{ workspaceId: string }>(getSiteTagsListUrl(':workspaceId'), () => {
       listed = workspace(GRACE_OVER)
       return SECOND_FACTOR_REFUSED()
     }),
@@ -329,14 +330,17 @@ test('a withheld second_factor:manage holder can turn the requirement off from t
   // The Tags list is refused until the requirement is lifted.
   let tags: () => Response = SECOND_FACTOR_REFUSED
   worker.use(
-    handleSiteWorkspacesList(() => HttpResponse.json([current])),
-    handleSiteWorkspacesLiftSecondFactorRequirement(({ params }) => {
-      lifted.push(params.workspaceId)
-      current = workspace({ role: 'owner', permissions: ['second_factor:manage'] })
-      tags = () => HttpResponse.json(page([]))
-      return HttpResponse.json(current)
-    }),
-    handleSiteTagsList(() => tags()),
+    http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([current])),
+    http.delete<{ workspaceId: string }>(
+      getSiteWorkspacesLiftSecondFactorRequirementUrl(':workspaceId'),
+      ({ params }) => {
+        lifted.push(params.workspaceId)
+        current = workspace({ role: 'owner', permissions: ['second_factor:manage'] })
+        tags = () => HttpResponse.json(page([]))
+        return HttpResponse.json(current)
+      },
+    ),
+    http.get<{ workspaceId: string }>(getSiteTagsListUrl(':workspaceId'), () => tags()),
   )
   const { screen } = await renderWithRouter(
     <>

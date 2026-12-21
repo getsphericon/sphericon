@@ -1,15 +1,13 @@
 import { beforeEach, expect, test } from 'vitest'
 
-import {
-  handleSiteContactConsentsGet,
-  handleSiteTelegramListBindings,
-  handleSiteContactsGet,
-} from '../../generated/site/msw.gen.ts'
 import type {
   ChannelConsent,
   DestinationConsentHistory,
   SiteContactResource,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteContactConsentsGetMockHandler } from '../../generated/site-orval/site-consent/site-consent.msw.ts'
+import { getSiteContactsGetMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import { getSiteTelegramListBindingsMockHandler } from '../../generated/site-orval/site-telegram/site-telegram.msw.ts'
 import { ADA, renderChannels, serveContactChannels } from '../../test/contactChannels.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -67,7 +65,7 @@ beforeEach(() => {
 })
 
 function consentOf(...channels: ChannelConsent[]) {
-  return handleSiteContactConsentsGet({ body: contactConsent(channels) })
+  return getSiteContactConsentsGetMockHandler(contactConsent(channels))
 }
 
 test('the email section keeps its history closed and opens it, the past address marked', async () => {
@@ -97,7 +95,7 @@ test('the email section keeps its history closed and opens it, the past address 
 
 test('a Contact whose only email facts are of a past address shows the history without a state', async () => {
   worker.use(
-    handleSiteContactsGet({ body: { ...ADA, email: '' } }),
+    getSiteContactsGetMockHandler({ ...ADA, email: '' }),
     consentOf(
       channelConsent({
         destination: null,
@@ -151,17 +149,15 @@ test('the SMS section keeps the history of its number closed and opens it', asyn
 
 test('the Telegram section keeps the history of its user closed and opens it', async () => {
   worker.use(
-    handleSiteTelegramListBindings({
-      body: [
-        {
-          id: testId(1),
-          integrationId: testId(9),
-          integrationName: 'Acme bot',
-          botUsername: 'acme_bot',
-          boundAt: TIMESTAMPS.createdAt,
-        },
-      ],
-    }),
+    getSiteTelegramListBindingsMockHandler([
+      {
+        id: testId(1),
+        integrationId: testId(9),
+        integrationName: 'Acme bot',
+        botUsername: 'acme_bot',
+        boundAt: TIMESTAMPS.createdAt,
+      },
+    ]),
     consentOf(
       channelConsent({
         channel: 'telegram',

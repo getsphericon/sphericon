@@ -1,21 +1,22 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteAuditList,
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsList,
-  handleSiteIntegrationsCreate,
-  handleSiteIntegrationsList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionResource,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+  SiteCreateIntegrationInput,
+} from '../../../generated/site-orval/models.ts'
+import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/site-audit.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteIntegrationsCreateUrl } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
@@ -48,11 +49,11 @@ async function renderProvider(
 ) {
   const workspace = data.workspace ?? manager
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsCatalog({ body: data.catalog ?? catalog }),
-    handleSiteConnectionsList({ body: data.connections ?? [] }),
-    handleSiteIntegrationsList({ body: data.senders ?? [] }),
-    handleSiteAuditList(() => siteRefusal(402)),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsCatalogMockHandler(data.catalog ?? catalog),
+    getSiteConnectionsListMockHandler(data.connections ?? []),
+    getSiteIntegrationsListMockHandler(data.senders ?? []),
+    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
   )
   const { screen } = await renderWithRouter(
     <SendingProviderPage />,
@@ -196,10 +197,13 @@ test("a Built-in provider's page lists its senders and adds one", async () => {
   )
 
   worker.use(
-    handleSiteIntegrationsCreate(async ({ request }) => {
-      created.push(await request.json())
-      return HttpResponse.json(inbox, { status: 201 })
-    }),
+    http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
+      getSiteIntegrationsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        created.push(await request.json())
+        return HttpResponse.json(inbox, { status: 201 })
+      },
+    ),
   )
   await screen.getByRole('button', { name: 'Add sender' }).click()
   await expect

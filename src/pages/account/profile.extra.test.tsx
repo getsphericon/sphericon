@@ -1,15 +1,20 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
+import type {
+  SiteUserResource,
+  SiteUpdateMeInput,
+  SiteEmailChangeInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteSecondFactorGetStatusMockHandler } from '../../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
 import {
-  handleSiteSecondFactorGetStatus,
-  handleSiteUserEmailChangesCreate,
-  handleSiteUserGetMe,
-  handleSiteUserSessionsDelete,
-  handleSiteUserUpdateMe,
-  handleSiteWorkspaceDeletionsList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteUserResource } from '../../generated/site/types.gen.ts'
+  getSiteUserGetMeUrl,
+  getSiteUserUpdateMeUrl,
+  getSiteUserEmailChangesCreateUrl,
+  getSiteUserSessionsDeleteUrl,
+} from '../../generated/site-orval/site-user/site-user.ts'
+import { getSiteWorkspaceDeletionsListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
@@ -55,22 +60,23 @@ function serveProfile(
     }
   const json = () => HttpResponse.json(me)
   worker.use(
-    handleSiteUserGetMe(async ({ request }) => serve('get', json)(request)),
-    handleSiteSecondFactorGetStatus({
-      body: {
-        enabled: false,
-        pending: false,
-        recoveryCodesRemaining: 0,
-        passwordSet: true,
-        identityProofFresh: false,
-      },
+    http.get(getSiteUserGetMeUrl(), async ({ request }) => serve('get', json)(request)),
+    getSiteSecondFactorGetStatusMockHandler({
+      enabled: false,
+      pending: false,
+      recoveryCodesRemaining: 0,
+      passwordSet: true,
+      identityProofFresh: false,
     }),
-    handleSiteWorkspaceDeletionsList({ body: [] }),
-    handleSiteUserUpdateMe(async ({ request }) => serve('update', json)(request)),
-    handleSiteUserEmailChangesCreate(async ({ request }) =>
-      serve('emailChange', noContent)(request),
+    getSiteWorkspaceDeletionsListMockHandler([]),
+    http.put<PathParams, SiteUpdateMeInput>(getSiteUserUpdateMeUrl(), async ({ request }) =>
+      serve('update', json)(request),
     ),
-    handleSiteUserSessionsDelete(async ({ request }) =>
+    http.post<PathParams, SiteEmailChangeInput>(
+      getSiteUserEmailChangesCreateUrl(),
+      async ({ request }) => serve('emailChange', noContent)(request),
+    ),
+    http.delete(getSiteUserSessionsDeleteUrl(), async ({ request }) =>
       serve('signOutEverywhere', noContent)(request),
     ),
   )

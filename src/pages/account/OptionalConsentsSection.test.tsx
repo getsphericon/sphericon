@@ -1,12 +1,15 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import { SiteOptionalConsentDecision } from '../../generated/site-orval/models.ts'
+import type {
+  SiteOptionalConsent,
+  SiteOptionalConsentWithdrawal,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteOptionalConsentsList,
-  handleSiteOptionalConsentsWithdraw,
-} from '../../generated/site/msw.gen.ts'
-import { SiteOptionalConsentDecision } from '../../generated/site/types.gen.ts'
-import type { SiteOptionalConsent } from '../../generated/site/types.gen.ts'
+  getSiteOptionalConsentsListUrl,
+  getSiteOptionalConsentsWithdrawUrl,
+} from '../../generated/site-orval/site-user/site-user.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { OptionalConsentsSection } from './OptionalConsentsSection.tsx'
@@ -17,7 +20,7 @@ const NEWS: SiteOptionalConsent = {
   key: 'news',
   title: 'News from us',
   version: '2026-01',
-  decision: SiteOptionalConsentDecision.ACCEPTED,
+  decision: SiteOptionalConsentDecision.accepted,
   decidedAt: '2026-01-05T00:00:00Z',
 }
 const OFFERS: SiteOptionalConsent = { key: 'offers', title: 'Partner offers', version: '2026-03' }
@@ -26,13 +29,16 @@ test('shows each consent ticked only while given, and withdraws one at its versi
   let consents = [NEWS, OFFERS]
   const changes: { key: string; body: unknown }[] = []
   worker.use(
-    handleSiteOptionalConsentsList(() => HttpResponse.json({ items: consents })),
-    handleSiteOptionalConsentsWithdraw(async ({ request, params }) => {
-      changes.push({ key: params.key, body: await request.json() })
-      const withdrawn = { ...NEWS, decision: SiteOptionalConsentDecision.WITHDRAWN }
-      consents = [withdrawn, OFFERS]
-      return HttpResponse.json(withdrawn)
-    }),
+    http.get(getSiteOptionalConsentsListUrl(), () => HttpResponse.json({ items: consents })),
+    http.delete<{ key: string }, SiteOptionalConsentWithdrawal>(
+      getSiteOptionalConsentsWithdrawUrl(':key'),
+      async ({ request, params }) => {
+        changes.push({ key: params.key, body: await request.json() })
+        const withdrawn = { ...NEWS, decision: SiteOptionalConsentDecision.withdrawn }
+        consents = [withdrawn, OFFERS]
+        return HttpResponse.json(withdrawn)
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<OptionalConsentsSection />)
 

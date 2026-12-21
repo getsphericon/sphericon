@@ -1,13 +1,18 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
+import type {
+  SiteCustomFieldResource,
+  SiteRuleResource,
+  SiteUpdateRuleInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import {
-  handleSiteCustomFieldsList,
-  handleSiteEventsActions,
-  handleSiteEventsList,
-  handleSiteRulesGet,
-  handleSiteRulesUpdate,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteCustomFieldResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
+  getSiteEventsActionsMockHandler,
+  getSiteEventsListMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteRulesGetMockHandler } from '../../generated/site-orval/site-rules/site-rules.msw.ts'
+import { getSiteRulesUpdateUrl } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -63,16 +68,16 @@ function customField(
 
 function serve(rule: SiteRuleResource) {
   worker.use(
-    handleSiteEventsActions({ body: eventActions(['plan_chosen']) }),
-    handleSiteCustomFieldsList({
-      body: page([
+    getSiteEventsActionsMockHandler(eventActions(['plan_chosen'])),
+    getSiteCustomFieldsListMockHandler(
+      page([
         customField(1, { key: 'plan', name: 'Plan', type: 'string' }),
         customField(2, { key: 'courses_completed', name: 'Courses completed', type: 'number' }),
         customField(3, { key: 'is_trial', name: 'On trial', type: 'bool' }),
       ]),
-    }),
-    handleSiteEventsList({ body: page([]) }),
-    handleSiteRulesGet({ body: rule }),
+    ),
+    getSiteEventsListMockHandler(page([])),
+    getSiteRulesGetMockHandler(rule),
   )
 }
 
@@ -87,7 +92,12 @@ async function switchToSetField(screen: Awaited<ReturnType<typeof renderWithRout
 test('a set field action writes a literal fit for the type of its Custom field and saves it', async () => {
   const bodies: unknown[] = []
   serve(STORED)
-  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
+  worker.use(
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
+  )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToSetField(screen)
@@ -111,7 +121,12 @@ test('a set field action writes a literal fit for the type of its Custom field a
 test('a set field action on a boolean field offers yes and no', async () => {
   const bodies: unknown[] = []
   serve(STORED)
-  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
+  worker.use(
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
+  )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToSetField(screen)
@@ -129,7 +144,12 @@ test('a set field action on a boolean field offers yes and no', async () => {
 test('a set field action clears its field', async () => {
   const bodies: unknown[] = []
   serve(STORED)
-  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
+  worker.use(
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
+  )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToSetField(screen)
@@ -148,7 +168,12 @@ test('a set field action clears its field', async () => {
 test('a set field action copies a property of the event the rule fired on', async () => {
   const bodies: unknown[] = []
   serve(STORED)
-  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
+  worker.use(
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
+  )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToSetField(screen)
@@ -172,10 +197,12 @@ test('a literal its Custom field does not read is refused under the Custom field
   const set = ruleAction({ type: 'set_field', field: 'courses_completed', literal: '42' })
   serve(ruleRead({ ...STORED, draft: { ...DRAFT, actions: [set] } }))
   worker.use(
-    handleSiteRulesUpdate(() =>
-      siteRefusal(400, {
-        fields: { 'actions[0].field': 'action 1: the number field does not read this value' },
-      }),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      () =>
+        siteRefusal(400, {
+          fields: { 'actions[0].field': 'action 1: the number field does not read this value' },
+        }),
     ),
   )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)

@@ -1,32 +1,38 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  getSiteTopicChoicesListMockHandler,
-  getSiteTopicsGetMockHandler,
-} from '../../../generated/site-orval/site-topics/site-topics.msw.ts'
-import {
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsList,
-  handleSiteEmailBroadcastsGet,
-  handleSiteEmailBroadcastsUpdate,
-  handleSiteIntegrationsList,
-  handleSiteSegmentsGet,
-  handleSiteSegmentsList,
-  handleSiteSendingDomainsList,
-  handleSiteSetupChecklistGet,
-  handleSiteTemplatesGet,
-  handleSiteTemplatesList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import { SiteUpdateEmailBroadcastInput as zSiteUpdateEmailBroadcastInput } from '../../../generated/site-orval/forms.ts'
 import type {
   MessageStyle,
   SegmentCondition,
   SiteEmailTemplateResource,
   SendingDomainResource,
-} from '../../../generated/site/types.gen.ts'
-import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
+  SiteUpdateEmailBroadcastInput,
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteEmailBroadcastsGetUrl,
+  getSiteEmailBroadcastsUpdateUrl,
+} from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import {
+  getSiteConnectionsListMockHandler,
+  getSiteConnectionsCatalogMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteSegmentsGetMockHandler } from '../../../generated/site-orval/site-segments/site-segments.msw.ts'
+import { getSiteSegmentsListUrl } from '../../../generated/site-orval/site-segments/site-segments.ts'
+import { getSiteSendingDomainsListMockHandler } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
+import { getSiteSendingDomainsListUrl } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
+import { getSiteSetupChecklistGetMockHandler } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.msw.ts'
+import {
+  getSiteTemplatesListUrl,
+  getSiteTemplatesGetUrl,
+} from '../../../generated/site-orval/site-templates/site-templates.ts'
+import {
+  getSiteTopicChoicesListMockHandler,
+  getSiteTopicsGetMockHandler,
+} from '../../../generated/site-orval/site-topics/site-topics.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { EVERYONE, openRow } from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -143,15 +149,21 @@ function serve({
   const bodies: unknown[] = []
   const draft = { ...DRAFT, content }
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json(draft)),
-    handleSiteEmailBroadcastsUpdate(recording(bodies, draft)),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteSegmentsGet({ body: EVERYONE }),
-    handleSiteSegmentsList(() =>
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(draft),
+    ),
+    http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateEmailBroadcastInput>(
+      getSiteEmailBroadcastsUpdateUrl(':workspaceId', ':broadcastId'),
+      recording(bodies, draft),
+    ),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteSegmentsGetMockHandler(EVERYONE),
+    http.get<{ workspaceId: string }>(getSiteSegmentsListUrl(':workspaceId'), () =>
       HttpResponse.json(page([EVERYONE, { id: testId(9), name: 'VIPs', condition: VIPS }])),
     ),
     // The server lists the purposes the request names, every purpose when it names none.
-    handleSiteTemplatesList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteTemplatesListUrl(':workspaceId'), ({ request }) => {
       const purposes = new URL(request.url).searchParams.getAll('purpose')
       const listed = templates.filter(
         (tpl) => purposes.length === 0 || purposes.includes(tpl.purpose),
@@ -159,13 +171,16 @@ function serve({
       return HttpResponse.json(page(listed))
     }),
     // A Template is copied as it is stored when it is picked (ADR 0003).
-    handleSiteTemplatesGet(({ params }) =>
-      HttpResponse.json(templates.find((tpl) => tpl.id === params.templateId)),
+    http.get<{ workspaceId: string; templateId: string }>(
+      getSiteTemplatesGetUrl(':workspaceId', ':templateId'),
+      ({ params }) => HttpResponse.json(templates.find((tpl) => tpl.id === params.templateId)),
     ),
-    handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
+    http.get<{ workspaceId: string }>(getSiteSendingDomainsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([])),
+    ),
     getSiteTopicChoicesListMockHandler(page([])),
-    handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
-    handleSiteConnectionsList({ body: [] }),
+    getSiteIntegrationsListMockHandler([EMAIL_INTEGRATION]),
+    getSiteConnectionsListMockHandler([]),
   )
   return bodies
 }
@@ -295,7 +310,10 @@ test('editing the subject keeps a saved archived topic and explains its availabi
   const bodies = serve()
   const topic = { id: testId(131), name: 'Retired promotions', archived: true }
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json({ ...DRAFT, topicId: topic.id })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ ...DRAFT, topicId: topic.id }),
+    ),
     getSiteTopicsGetMockHandler(topic),
   )
   const screen = await openEditor()
@@ -343,30 +361,31 @@ test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast 
     envelopes: [],
   }
   worker.use(
-    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json({ ...DRAFT, integrationId: sender.id })),
-    handleSiteIntegrationsList({ body: [sender] }),
-    handleSiteConnectionsCatalog({ body: [SMTP_SETUP_PROVIDER] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteSendingDomainsList({ body: page([verified]) }),
-    handleSiteSetupChecklistGet({
-      body: {
-        completedAt: null,
-        dismissed: false,
-        senders: [
-          {
-            id: sender.id,
-            name: sender.name,
-            channel: 'email',
-            status: 'missingBusinessDetails',
-            transactionalReady: false,
-            routeReady: true,
-            routeHold: null,
-            needsPostalAddress: true,
-            needsConsent: false,
-          },
-        ],
-      },
+    getSiteWorkspacesListMockHandler([{ ...workspace, permissions: ['integrations:manage'] }]),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ ...DRAFT, integrationId: sender.id }),
+    ),
+    getSiteIntegrationsListMockHandler([sender]),
+    getSiteConnectionsCatalogMockHandler([SMTP_SETUP_PROVIDER]),
+    getSiteConnectionsListMockHandler([]),
+    getSiteSendingDomainsListMockHandler(page([verified])),
+    getSiteSetupChecklistGetMockHandler({
+      completedAt: null,
+      dismissed: false,
+      senders: [
+        {
+          id: sender.id,
+          name: sender.name,
+          channel: 'email',
+          status: 'missingBusinessDetails',
+          transactionalReady: false,
+          routeReady: true,
+          routeHold: null,
+          needsPostalAddress: true,
+          needsConsent: false,
+        },
+      ],
     }),
   )
   const screen = await openEditor()

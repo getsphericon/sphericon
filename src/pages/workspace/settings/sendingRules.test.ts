@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { SendingWindowDay } from '../../../generated/site/types.gen.ts'
+import type { SendingWindowDay } from '../../../generated/site-orval/models.ts'
 import { dayRuns, periodIn } from './sendingRules.ts'
 
 test('a period reads in the largest unit that divides it', () => {

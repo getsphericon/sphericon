@@ -1,15 +1,16 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteWorkspacesLiftSecondFactorRequirement,
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesRequireSecondFactor,
-} from '../../generated/site/msw.gen.ts'
 import type {
   SiteSecondFactorRequirementResource,
   SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
+  SiteRequireSecondFactorInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspacesRequireSecondFactorUrl,
+  getSiteWorkspacesLiftSecondFactorRequirementUrl,
+} from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -38,16 +39,19 @@ const requirement = (over: Partial<SiteSecondFactorRequirementResource> = {}) =>
   ...over,
 })
 
-const listRoute = handleSiteWorkspacesList({ body: [workspace()] })
+const listRoute = getSiteWorkspacesListMockHandler([workspace()])
 
 test('a member holding second_factor:manage switches the requirement on', async () => {
   const required: string[] = []
   worker.use(
     listRoute,
-    handleSiteWorkspacesRequireSecondFactor(({ params }) => {
-      required.push(params.workspaceId)
-      return HttpResponse.json(requirement({ secondFactorRequiredAt: '2026-03-01T00:00:00Z' }))
-    }),
+    http.put<{ workspaceId: string }, SiteRequireSecondFactorInput>(
+      getSiteWorkspacesRequireSecondFactorUrl(':workspaceId'),
+      ({ params }) => {
+        required.push(params.workspaceId)
+        return HttpResponse.json(requirement({ secondFactorRequiredAt: '2026-03-01T00:00:00Z' }))
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <SecondFactorRequirementSection
@@ -66,10 +70,13 @@ test('switching the requirement off asks first, then lifts it', async () => {
   const lifted: string[] = []
   worker.use(
     listRoute,
-    handleSiteWorkspacesLiftSecondFactorRequirement(({ params }) => {
-      lifted.push(params.workspaceId)
-      return HttpResponse.json(requirement())
-    }),
+    http.delete<{ workspaceId: string }>(
+      getSiteWorkspacesLiftSecondFactorRequirementUrl(':workspaceId'),
+      ({ params }) => {
+        lifted.push(params.workspaceId)
+        return HttpResponse.json(requirement())
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <SecondFactorRequirementSection

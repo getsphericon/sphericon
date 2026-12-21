@@ -3,7 +3,10 @@ import { expect, test } from 'vitest'
 import { cdp, userEvent } from 'vitest/browser'
 import { z } from 'zod'
 
-import { zConsentEvidence, zSiteUpdateContactInput } from '../generated/site/zod.gen.ts'
+import {
+  ConsentEvidence as zConsentEvidence,
+  SiteUpdateContactInput as zSiteUpdateContactInput,
+} from '../generated/site-orval/forms.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { siteFields } from '../test/siteRefusal.ts'
 import { placeRefusals, refusedBy } from './refusals.ts'

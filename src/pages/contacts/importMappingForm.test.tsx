@@ -1,18 +1,19 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteContactImportsGet,
-  handleSiteContactImportsPreview,
-  handleSiteContactImportsRun,
-  handleSiteContactImportsSaveMapping,
-  handleSiteCustomFieldsList,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
 import type {
   ContactImportMappingInput,
   SiteContactImportPreview,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteContactImportsPreviewMockHandler } from '../../generated/site-orval/site-contact-imports/site-contact-imports.msw.ts'
+import {
+  getSiteContactImportsGetUrl,
+  getSiteContactImportsSaveMappingUrl,
+  getSiteContactImportsRunUrl,
+  getSiteContactImportsPreviewUrl,
+} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
@@ -81,32 +82,36 @@ async function renderMapping(
 ) {
   let stored = uploaded
   worker.use(
-    handleSiteWorkspacesList({
-      body: [
-        workspace({
-          permissions: ['contacts:import', 'custom_fields:manage', 'suppressions:manage'],
-        }),
-      ],
-    }),
-    handleSiteContactImportsGet(() => HttpResponse.json(stored)),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteContactImportsSaveMapping(async ({ request }) => {
-      const body = await request.json()
-      sent.push(body)
-      const birthday = body.columns[1]
-      const errors =
-        birthday?.kind === 'attribute' &&
-        birthday.attribute === 'birthday' &&
-        birthday.dateFormat === null
-          ? { 'columns[1].dateFormat': ['Choose the date format.'] }
-          : refuse(body)
-      if (errors !== undefined) {
-        return siteRefusal(400, { fields: siteFields(errors) })
-      }
-      stored = { ...stored, progressState: 'ready', mapping: body }
-      return HttpResponse.json(stored)
-    }),
-    handleSiteContactImportsPreview({ body: PREVIEW }),
+    getSiteWorkspacesListMockHandler([
+      workspace({
+        permissions: ['contacts:import', 'custom_fields:manage', 'suppressions:manage'],
+      }),
+    ]),
+    http.get<{ workspaceId: string; importId: string }>(
+      getSiteContactImportsGetUrl(':workspaceId', ':importId'),
+      () => HttpResponse.json(stored),
+    ),
+    getSiteCustomFieldsListMockHandler(page([])),
+    http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>(
+      getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
+      async ({ request }) => {
+        const body = await request.json()
+        sent.push(body)
+        const birthday = body.columns[1]
+        const errors =
+          birthday?.kind === 'attribute' &&
+          birthday.attribute === 'birthday' &&
+          birthday.dateFormat === null
+            ? { 'columns[1].dateFormat': ['Choose the date format.'] }
+            : refuse(body)
+        if (errors !== undefined) {
+          return siteRefusal(400, { fields: siteFields(errors) })
+        }
+        stored = { ...stored, progressState: 'ready', mapping: body }
+        return HttpResponse.json(stored)
+      },
+    ),
+    getSiteContactImportsPreviewMockHandler(PREVIEW),
   )
   return renderWithRouter(
     <ContactImportPage />,
@@ -250,16 +255,18 @@ test('a refusal column on Telegram turned into consent starts on email', async (
 test('a save, a run or a preview refused as a whole is an alert', async () => {
   const sent: ContactImportMappingInput[] = []
   worker.use(
-    handleSiteContactImportsRun(() =>
-      siteRefusal(409, { fields: {}, form: 'Another import of the workspace runs.' }),
+    http.post<{ workspaceId: string; importId: string }>(
+      getSiteContactImportsRunUrl(':workspaceId', ':importId'),
+      () => siteRefusal(409, { fields: {}, form: 'Another import of the workspace runs.' }),
     ),
   )
   const { screen } = await renderMapping(sent)
   await screen.getByRole('combobox', { name: 'Date format of born' }).click()
   await screen.getByRole('option', { name: 'dd/mm/yyyy' }).click()
   worker.use(
-    handleSiteContactImportsSaveMapping(() =>
-      siteRefusal(403, { fields: {}, form: 'Your role cannot import.' }),
+    http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>(
+      getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
+      () => siteRefusal(403, { fields: {}, form: 'Your role cannot import.' }),
     ),
   )
   await screen.getByRole('button', { name: 'Save and preview' }).click()
@@ -268,11 +275,14 @@ test('a save, a run or a preview refused as a whole is an alert', async () => {
   await expect.element(screen.getByText('Your role cannot import.')).toBeVisible()
 
   worker.use(
-    handleSiteContactImportsSaveMapping(async ({ request }) =>
-      HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: await request.json() }),
+    http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>(
+      getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
+      async ({ request }) =>
+        HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: await request.json() }),
     ),
-    handleSiteContactImportsPreview(() =>
-      siteRefusal(500, { fields: {}, form: 'The preview broke.' }),
+    http.get<{ workspaceId: string; importId: string }>(
+      getSiteContactImportsPreviewUrl(':workspaceId', ':importId'),
+      () => siteRefusal(500, { fields: {}, form: 'The preview broke.' }),
     ),
   )
   await screen.getByRole('button', { name: 'Save and preview' }).click()

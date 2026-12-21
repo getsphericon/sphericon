@@ -1,16 +1,19 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import type {
+  SiteJoinLinkResource,
+  SiteCreateJoinLinkInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteInvitationsListMockHandler } from '../../generated/site-orval/site-invitations/site-invitations.msw.ts'
+import { getSiteJoinLinkGetMockHandler } from '../../generated/site-orval/site-join-link/site-join-link.msw.ts'
 import {
-  handleSiteInvitationsList,
-  handleSiteJoinLinkCreate,
-  handleSiteJoinLinkGet,
-  handleSiteJoinLinkRevoke,
-  handleSiteMembershipsList,
-  handleSiteUserGetMe,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteJoinLinkResource } from '../../generated/site/types.gen.ts'
+  getSiteJoinLinkCreateUrl,
+  getSiteJoinLinkRevokeUrl,
+} from '../../generated/site-orval/site-join-link/site-join-link.ts'
+import { getSiteMembershipsListMockHandler } from '../../generated/site-orval/site-memberships/site-memberships.msw.ts'
+import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as teamRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
@@ -31,7 +34,7 @@ const link: SiteJoinLinkResource = {
 const none: SiteJoinLinkResource = {}
 
 test('shows the link with its expiry to copy, and Create new link and Revoke', async () => {
-  worker.use(handleSiteJoinLinkGet({ body: link }))
+  worker.use(getSiteJoinLinkGetMockHandler(link))
   const { screen } = await renderWithRouter(<JoinLinkSection workspaceId={WORKSPACE_ID} />)
 
   await expect
@@ -48,8 +51,11 @@ test('shows the link with its expiry to copy, and Create new link and Revoke', a
 test('offers Create link while there is none, asking to be told when someone joins, ticked', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteJoinLinkGet({ body: none }),
-    handleSiteJoinLinkCreate(recording(bodies, link, 201)),
+    getSiteJoinLinkGetMockHandler(none),
+    http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
+      getSiteJoinLinkCreateUrl(':workspaceId'),
+      recording(bodies, link, 201),
+    ),
   )
   const { screen } = await renderWithRouter(<JoinLinkSection workspaceId={WORKSPACE_ID} />)
 
@@ -64,8 +70,11 @@ test('offers Create link while there is none, asking to be told when someone joi
 test('sends the unticked choice when the link is made', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteJoinLinkGet({ body: none }),
-    handleSiteJoinLinkCreate(recording(bodies, link, 201)),
+    getSiteJoinLinkGetMockHandler(none),
+    http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
+      getSiteJoinLinkCreateUrl(':workspaceId'),
+      recording(bodies, link, 201),
+    ),
   )
   const { screen } = await renderWithRouter(<JoinLinkSection workspaceId={WORKSPACE_ID} />)
 
@@ -78,8 +87,11 @@ test('sends the unticked choice when the link is made', async () => {
 test('replaces the link after confirmation', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteJoinLinkGet({ body: link }),
-    handleSiteJoinLinkCreate(recording(bodies, link, 201)),
+    getSiteJoinLinkGetMockHandler(link),
+    http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
+      getSiteJoinLinkCreateUrl(':workspaceId'),
+      recording(bodies, link, 201),
+    ),
   )
   const { screen } = await renderWithRouter(<JoinLinkSection workspaceId={WORKSPACE_ID} />)
 
@@ -95,8 +107,8 @@ test('replaces the link after confirmation', async () => {
 test('revokes the link after confirmation', async () => {
   let revoked = false
   worker.use(
-    handleSiteJoinLinkGet({ body: link }),
-    handleSiteJoinLinkRevoke(() => {
+    getSiteJoinLinkGetMockHandler(link),
+    http.delete<{ workspaceId: string }>(getSiteJoinLinkRevokeUrl(':workspaceId'), () => {
       revoked = true
       return new HttpResponse(null, { status: 204 })
     }),
@@ -130,11 +142,11 @@ const ME = {
 
 test('the Access tab holds the Join link for who manages members', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [managing] }),
-    handleSiteUserGetMe({ body: ME }),
-    handleSiteMembershipsList({ body: [] }),
-    handleSiteInvitationsList({ body: [] }),
-    handleSiteJoinLinkGet({ body: link }),
+    getSiteWorkspacesListMockHandler([managing]),
+    getSiteUserGetMeMockHandler(ME),
+    getSiteMembershipsListMockHandler([]),
+    getSiteInvitationsListMockHandler([]),
+    getSiteJoinLinkGetMockHandler(link),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,
@@ -149,10 +161,10 @@ test('the Access tab holds the Join link for who manages members', async () => {
 
 test('the invite dialog shows the Join link to copy below the addresses', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [managing] }),
-    handleSiteUserGetMe({ body: ME }),
-    handleSiteMembershipsList({ body: [] }),
-    handleSiteJoinLinkGet({ body: link }),
+    getSiteWorkspacesListMockHandler([managing]),
+    getSiteUserGetMeMockHandler(ME),
+    getSiteMembershipsListMockHandler([]),
+    getSiteJoinLinkGetMockHandler(link),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,
@@ -171,11 +183,14 @@ test('the invite dialog shows the Join link to copy below the addresses', async 
 test('the invite dialog offers Create link while there is none', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [managing] }),
-    handleSiteUserGetMe({ body: ME }),
-    handleSiteMembershipsList({ body: [] }),
-    handleSiteJoinLinkGet({ body: none }),
-    handleSiteJoinLinkCreate(recording(bodies, link, 201)),
+    getSiteWorkspacesListMockHandler([managing]),
+    getSiteUserGetMeMockHandler(ME),
+    getSiteMembershipsListMockHandler([]),
+    getSiteJoinLinkGetMockHandler(none),
+    http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
+      getSiteJoinLinkCreateUrl(':workspaceId'),
+      recording(bodies, link, 201),
+    ),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,
@@ -191,11 +206,14 @@ test('the invite dialog offers Create link while there is none', async () => {
 test('the invite dialog asks to be told when someone joins, and sends the unticked choice', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [managing] }),
-    handleSiteUserGetMe({ body: ME }),
-    handleSiteMembershipsList({ body: [] }),
-    handleSiteJoinLinkGet({ body: none }),
-    handleSiteJoinLinkCreate(recording(bodies, link, 201)),
+    getSiteWorkspacesListMockHandler([managing]),
+    getSiteUserGetMeMockHandler(ME),
+    getSiteMembershipsListMockHandler([]),
+    getSiteJoinLinkGetMockHandler(none),
+    http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
+      getSiteJoinLinkCreateUrl(':workspaceId'),
+      recording(bodies, link, 201),
+    ),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,

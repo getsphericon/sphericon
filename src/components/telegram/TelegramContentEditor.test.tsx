@@ -1,4 +1,5 @@
 import { Button } from '@mantine/core'
+import { http } from 'msw'
 import type { ReactElement } from 'react'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -6,10 +7,10 @@ import { userEvent } from 'vitest/browser'
 import { refusedBy } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  handleSiteTelegramPreviewRender,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
+import type { SitePreviewTelegramInput } from '../../generated/site-orval/models.ts'
+import { getSiteTelegramPreviewRenderMockHandler } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.msw.ts'
+import { getSiteTelegramPreviewRenderUrl } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
@@ -191,7 +192,10 @@ test('the toolbar formats the text, which is stored as Telegram HTML', async () 
 test('the Preview shows the text as the server renders the unsaved one, with its buttons', async () => {
   const previews: unknown[] = []
   worker.use(
-    handleSiteTelegramPreviewRender(recording(previews, { text: '<b>Hi ALEX</b> in Berlin' })),
+    http.post<{ workspaceId: string }, SitePreviewTelegramInput>(
+      getSiteTelegramPreviewRenderUrl(':workspaceId'),
+      recording(previews, { text: '<b>Hi ALEX</b> in Berlin' }),
+    ),
   )
   const text = '<b>Hi {{ first_name | upcase }}</b>{% if country %} in Berlin{% endif %}'
   const screen = await renderEditor(
@@ -209,11 +213,13 @@ test('the Preview shows the text as the server renders the unsaved one, with its
 
 test('a text the server cannot render is refused with its reason in the Preview', async () => {
   worker.use(
-    handleSiteTelegramPreviewRender(() =>
-      siteRefusal(400, {
-        fields: { text: 'The tag "if" has no condition.' },
-        form: 'The text is not valid',
-      }),
+    http.post<{ workspaceId: string }, SitePreviewTelegramInput>(
+      getSiteTelegramPreviewRenderUrl(':workspaceId'),
+      () =>
+        siteRefusal(400, {
+          fields: { text: 'The tag "if" has no condition.' },
+          form: 'The text is not valid',
+        }),
     ),
   )
   const screen = await renderEditor(<Harness initial={{ ...BASE, text: 'Hi {% if %}' }} />)
@@ -226,7 +232,7 @@ test('a text the server cannot render is refused with its reason in the Preview'
 })
 
 test('the unsubscribe button is part of the content and shows last in the preview', async () => {
-  worker.use(handleSiteTelegramPreviewRender({ body: { text: '' } }))
+  worker.use(getSiteTelegramPreviewRenderMockHandler({ text: '' }))
   const screen = await renderEditor(
     <Harness initial={{ ...BASE, buttons: [{ label: 'Open', url: 'https://example.com/a' }] }} />,
   )
@@ -244,7 +250,7 @@ test('the unsubscribe button is part of the content and shows last in the previe
 // A picture dropped on the text is uploaded and becomes the message's image, shown over the text;
 // the message holds the address the image library gave it.
 test('a picture dropped on the text becomes the image', async () => {
-  worker.use(handleSiteWorkspacesList({ body: [workspacePayload({ id: '1' })] }))
+  worker.use(getSiteWorkspacesListMockHandler([workspacePayload({ id: '1' })]))
   servePictureUploads()
   const onChange = vi.fn<(next: TelegramContentValue) => void>()
   const screen = await renderEditor(<Harness initial={BASE} onChange={onChange} />)

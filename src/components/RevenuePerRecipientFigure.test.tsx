@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { RevenuePerRecipient } from '../generated/site/types.gen.ts'
+import type { RevenuePerRecipient } from '../generated/site-orval/models.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { RevenuePerRecipientFigure } from './RevenuePerRecipientFigure.tsx'
 

@@ -1,8 +1,8 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { handleSiteContactImportsUpload } from '../../generated/site/msw.gen.ts'
+import { getSiteContactImportsUploadUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -20,10 +20,13 @@ const UPLOADED = contactImport({ mapping: { tag: 'Imported 2026-11-27' } })
 test('uploads the chosen file as text/csv and opens its import', async () => {
   const sent: { type: string | null; body: string }[] = []
   worker.use(
-    handleSiteContactImportsUpload(async ({ request }) => {
-      sent.push({ type: request.headers.get('Content-Type'), body: await request.text() })
-      return HttpResponse.json(UPLOADED)
-    }),
+    http.post<{ workspaceId: string }, Blob>(
+      getSiteContactImportsUploadUrl(':workspaceId'),
+      async ({ request }) => {
+        sent.push({ type: request.headers.get('Content-Type'), body: await request.text() })
+        return HttpResponse.json(UPLOADED)
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(
     <ContactImportUploadPage />,
@@ -48,10 +51,13 @@ test('uploads the chosen file as text/csv and opens its import', async () => {
 test('uploads nothing without a file, and says why a file is refused', async () => {
   const uploaded: string[] = []
   worker.use(
-    handleSiteContactImportsUpload(async ({ request }) => {
-      uploaded.push(await request.text())
-      return siteRefusal(400, { fields: {}, form: 'The file is not UTF-8.' })
-    }),
+    http.post<{ workspaceId: string }, Blob>(
+      getSiteContactImportsUploadUrl(':workspaceId'),
+      async ({ request }) => {
+        uploaded.push(await request.text())
+        return siteRefusal(400, { fields: {}, form: 'The file is not UTF-8.' })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <ContactImportUploadPage />,

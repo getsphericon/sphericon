@@ -1,17 +1,20 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
+import type { RevisionInput } from '../../../generated/site-orval/models.ts'
 import {
-  handleSiteBroadcastLinksList,
-  handleSiteBroadcastsArchive,
-  handleSiteBroadcastsCancel,
-  handleSiteBroadcastsContinue,
-  handleSiteBroadcastsUnarchive,
-  handleSiteEmailBroadcastsGet,
-  handleSiteSegmentVersionsGet,
-  handleSiteSegmentsGet,
-} from '../../../generated/site/msw.gen.ts'
+  getSiteEmailBroadcastsGetUrl,
+  getSiteBroadcastLinksListUrl,
+  getSiteBroadcastsCancelUrl,
+  getSiteBroadcastsContinueUrl,
+  getSiteBroadcastsArchiveUrl,
+  getSiteBroadcastsUnarchiveUrl,
+} from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import {
+  getSiteSegmentsGetUrl,
+  getSiteSegmentVersionsGetUrl,
+} from '../../../generated/site-orval/site-segments/site-segments.ts'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -79,8 +82,14 @@ const BROADCAST = {
 
 test('reports delivery and engagement rates against their respective totals', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(BROADCAST),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -129,8 +138,14 @@ test('reports delivery and engagement rates against their respective totals', as
 // Broadcast's email unsubscribes.
 test('links its unsubscribe count to its email unsubscribes on the Activity page', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(BROADCAST),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -146,13 +161,18 @@ test('links its unsubscribe count to its email unsubscribes on the Activity page
 // The subject is left out where it only repeats the name above it.
 test('leaves out a subject that starts with the name', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        content: { ...BROADCAST.content, subject: 'Big news: read this' },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          content: { ...BROADCAST.content, subject: 'Big news: read this' },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -165,8 +185,14 @@ test('leaves out a subject that starts with the name', async () => {
 // A draft is edited from its Channel's page (ADR 0210); one past draft, or archived, shows what it sends instead.
 test('a draft links to its edit page and offers no preview', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json({ ...BROADCAST, sendState: 'draft' })),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ ...BROADCAST, sendState: 'draft' }),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -179,20 +205,25 @@ test('a draft links to its edit page and offers no preview', async () => {
 
 test('a sent email broadcast previews its sender, subject and body', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        content: {
-          channel: 'email',
-          subject: 'Read this',
-          fromName: 'Team',
-          fromEmail: 'team@example.com',
-          body: '<p>Hello</p>',
-          doc: null,
-        },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          content: {
+            channel: 'email',
+            subject: 'Read this',
+            fromName: 'Team',
+            fromEmail: 'team@example.com',
+            body: '<p>Hello</p>',
+            doc: null,
+          },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -208,18 +239,23 @@ test('a sent email broadcast previews its sender, subject and body', async () =>
 
 test('names why recipients were skipped and what the pending wait for', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        stats: {
-          ...STATS,
-          pendingCount: 5,
-          skippedByReason: [{ reason: 'suppressed', count: 4 }],
-          waitingByCause: [{ cause: 'sending_window', count: 5 }],
-        },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          stats: {
+            ...STATS,
+            pendingCount: 5,
+            skippedByReason: [{ reason: 'suppressed', count: 4 }],
+            waitingByCause: [{ cause: 'sending_window', count: 5 }],
+          },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -234,14 +270,19 @@ test('names why recipients were skipped and what the pending wait for', async ()
 
 test('lists the clicked links with their counts', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
-    handleSiteBroadcastLinksList(() =>
-      HttpResponse.json({
-        items: [
-          { url: 'https://dest.test/a', clicks: 7 },
-          { url: 'https://dest.test/b', clicks: 2 },
-        ],
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(BROADCAST),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          items: [
+            { url: 'https://dest.test/a', clicks: 7 },
+            { url: 'https://dest.test/b', clicks: 2 },
+          ],
+        }),
     ),
   )
 
@@ -256,8 +297,14 @@ test('lists the clicked links with their counts', async () => {
 
 test('says no click is recorded while none is', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(BROADCAST),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -268,10 +315,14 @@ test('says no click is recorded while none is', async () => {
 
 test('shows the hold alert when the broadcast is on hold', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({ ...BROADCAST, sendState: 'sending', holdReason: 'no_integration' }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ ...BROADCAST, sendState: 'sending', holdReason: 'no_integration' }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -285,20 +336,28 @@ test('shows the hold alert when the broadcast is on hold', async () => {
 test('cancels a sending broadcast after a confirmation that names the unsent', async () => {
   const cancelled: unknown[] = []
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        sendState: 'sending',
-        stats: { ...STATS, pendingCount: 42 },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          sendState: 'sending',
+          stats: { ...STATS, pendingCount: 42 },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-    handleSiteBroadcastsCancel(({ params }) => {
-      cancelled.push(params.broadcastId)
-      return HttpResponse.json(
-        broadcastSummary({ id: BROADCAST.id, sendState: 'cancelled', unsent: 41 }),
-      )
-    }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsCancelUrl(':workspaceId', ':broadcastId'),
+      ({ params }) => {
+        cancelled.push(params.broadcastId)
+        return HttpResponse.json(
+          broadcastSummary({ id: BROADCAST.id, sendState: 'cancelled', unsent: 41 }),
+        )
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
@@ -322,20 +381,28 @@ test('cancels a sending broadcast after a confirmation that names the unsent', a
 test('continues a broadcast held for its bounces after a confirmation', async () => {
   const continued: unknown[] = []
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        sendState: 'sending',
-        holdReason: 'high_bounces',
-        revision: 7,
-        stats: { ...STATS, sentCount: 200, pendingCount: 42, hardBouncedCount: 12 },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          sendState: 'sending',
+          holdReason: 'high_bounces',
+          revision: 7,
+          stats: { ...STATS, sentCount: 200, pendingCount: 42, hardBouncedCount: 12 },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-    handleSiteBroadcastsContinue(async ({ params, request }) => {
-      continued.push([params.broadcastId, await request.json()])
-      return HttpResponse.json(broadcastSummary({ id: BROADCAST.id, sendState: 'sending' }))
-    }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
+    http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>(
+      getSiteBroadcastsContinueUrl(':workspaceId', ':broadcastId'),
+      async ({ params, request }) => {
+        continued.push([params.broadcastId, await request.json()])
+        return HttpResponse.json(broadcastSummary({ id: BROADCAST.id, sendState: 'sending' }))
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
@@ -359,14 +426,19 @@ test('continues a broadcast held for its bounces after a confirmation', async ()
 // A cancelled broadcast shows how many it left unsent, and no Cancel.
 test('a cancelled broadcast shows its cancelled figure', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        sendState: 'cancelled',
-        stats: { ...STATS, cancelledCount: 37 },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          sendState: 'cancelled',
+          stats: { ...STATS, cancelledCount: 37 },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -381,14 +453,19 @@ test('a cancelled broadcast shows its cancelled figure', async () => {
 
 test('shows how far a sending broadcast has got', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        sendState: 'sending',
-        progress: { processedCount: 120, remainingCount: 80, limitedBy: null },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          sendState: 'sending',
+          progress: { processedCount: 120, remainingCount: 80, limitedBy: null },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -401,27 +478,32 @@ test('shows how far a sending broadcast has got', async () => {
 // not yet due.
 test('shows a local-time schedule, the span of its due moments and the Recipients not yet due', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        sendState: 'sending',
-        schedule: {
-          kind: 'localTime',
-          date: '2030-05-06',
-          time: '10:00',
-          startsAt: '2030-05-05T20:00:00Z',
-          endsAt: '2030-05-06T22:00:00Z',
-        },
-        progress: { processedCount: 120, remainingCount: 80, limitedBy: 'localTime' },
-        stats: {
-          ...STATS,
-          firstDueAt: '2030-05-05T20:00:00Z',
-          lastDueAt: '2030-05-06T22:00:00Z',
-          notYetDueCount: 60,
-        },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          sendState: 'sending',
+          schedule: {
+            kind: 'localTime',
+            date: '2030-05-06',
+            time: '10:00',
+            startsAt: '2030-05-05T20:00:00Z',
+            endsAt: '2030-05-06T22:00:00Z',
+          },
+          progress: { processedCount: 120, remainingCount: 80, limitedBy: 'localTime' },
+          stats: {
+            ...STATS,
+            firstDueAt: '2030-05-05T20:00:00Z',
+            lastDueAt: '2030-05-06T22:00:00Z',
+            notYetDueCount: 60,
+          },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -443,21 +525,26 @@ test('shows a local-time schedule, the span of its due moments and the Recipient
 
 test("says a scheduled local time is the Recipient's own, and shows no span before it is frozen", async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        sendState: 'scheduled',
-        schedule: {
-          kind: 'localTime',
-          date: '2030-05-06',
-          time: '10:00',
-          startsAt: '2030-05-05T20:00:00Z',
-          endsAt: '2030-05-06T22:00:00Z',
-        },
-        stats: { ...STATS, firstDueAt: null, lastDueAt: null, notYetDueCount: 0 },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          sendState: 'scheduled',
+          schedule: {
+            kind: 'localTime',
+            date: '2030-05-06',
+            time: '10:00',
+            startsAt: '2030-05-05T20:00:00Z',
+            endsAt: '2030-05-06T22:00:00Z',
+          },
+          stats: { ...STATS, firstDueAt: null, lastDueAt: null, notYetDueCount: 0 },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -474,8 +561,14 @@ test("says a scheduled local time is the Recipient's own, and shows no span befo
 
 test('shows the orders, the net revenue and the revenue per recipient credited to the broadcast', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(BROADCAST),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -491,13 +584,18 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
 
 test('shows no orders or revenue until the first order sets the reporting currency', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        stats: { ...STATS, revenue: { reportingCurrency: null, orders: 0, amount: 0 } },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          stats: { ...STATS, revenue: { reportingCurrency: null, orders: 0, amount: 0 } },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -509,38 +607,47 @@ test('shows no orders or revenue until the first order sets the reporting curren
 
 test('names the segment a scheduled broadcast pinned, archived since, with the pinned condition and the newer version', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        sendState: 'scheduled',
-        segmentId: testId(7),
-        segmentVersion: 1,
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          sendState: 'scheduled',
+          segmentId: testId(7),
+          segmentVersion: 1,
+        }),
     ),
-    handleSiteSegmentsGet(() =>
-      HttpResponse.json({
-        id: testId(7),
-        name: 'Renewal audience',
-        version: 3,
-        condition: { kind: 'group', combinator: 'and', entries: [] },
-        archivedAt: '2026-10-01T00:00:00Z',
-        createdAt: '2026-09-01T00:00:00Z',
-        updatedAt: '2026-10-01T00:00:00Z',
-      }),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
+      () =>
+        HttpResponse.json({
+          id: testId(7),
+          name: 'Renewal audience',
+          version: 3,
+          condition: { kind: 'group', combinator: 'and', entries: [] },
+          archivedAt: '2026-10-01T00:00:00Z',
+          createdAt: '2026-09-01T00:00:00Z',
+          updatedAt: '2026-10-01T00:00:00Z',
+        }),
     ),
-    handleSiteSegmentVersionsGet(() =>
-      HttpResponse.json({
-        number: 1,
-        condition: {
-          kind: 'group',
-          combinator: 'and',
-          entries: [{ kind: 'tag', name: 'renewal-due', operator: 'has' }],
-        },
-        author: null,
-        createdAt: '2026-09-01T00:00:00Z',
-      }),
+    http.get<{ workspaceId: string; segmentId: string; number: string }>(
+      getSiteSegmentVersionsGetUrl(':workspaceId', ':segmentId', ':number'),
+      () =>
+        HttpResponse.json({
+          number: 1,
+          condition: {
+            kind: 'group',
+            combinator: 'and',
+            entries: [{ kind: 'tag', name: 'renewal-due', operator: 'has' }],
+          },
+          author: null,
+          createdAt: '2026-09-01T00:00:00Z',
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -555,30 +662,37 @@ test('names the segment a scheduled broadcast pinned, archived since, with the p
 
 test('shows the latest condition of the segment of a draft, with no newer-version mark', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        sendState: 'draft',
-        segmentId: testId(7),
-        segmentVersion: null,
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          sendState: 'draft',
+          segmentId: testId(7),
+          segmentVersion: null,
+        }),
     ),
-    handleSiteSegmentsGet(() =>
-      HttpResponse.json({
-        id: testId(7),
-        name: 'Renewal audience',
-        version: 3,
-        condition: {
-          kind: 'group',
-          combinator: 'and',
-          entries: [{ kind: 'tag', name: 'latest-tag', operator: 'has' }],
-        },
-        archivedAt: null,
-        createdAt: '2026-09-01T00:00:00Z',
-        updatedAt: '2026-10-01T00:00:00Z',
-      }),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
+      () =>
+        HttpResponse.json({
+          id: testId(7),
+          name: 'Renewal audience',
+          version: 3,
+          condition: {
+            kind: 'group',
+            combinator: 'and',
+            entries: [{ kind: 'tag', name: 'latest-tag', operator: 'has' }],
+          },
+          archivedAt: null,
+          createdAt: '2026-09-01T00:00:00Z',
+          updatedAt: '2026-10-01T00:00:00Z',
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -589,13 +703,18 @@ test('shows the latest condition of the segment of a draft, with no newer-versio
 
 test('splits the messages by mailbox provider, a dash where the provider reports no complaints', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        stats: { ...STATS, mailboxProviders: MAILBOX_PROVIDER_ROWS },
-      }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          ...BROADCAST,
+          stats: { ...STATS, mailboxProviders: MAILBOX_PROVIDER_ROWS },
+        }),
     ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -614,8 +733,14 @@ test('splits the messages by mailbox provider, a dash where the provider reports
 
 test('has no tab by mailbox provider while no message is split by one', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(BROADCAST),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -629,7 +754,10 @@ test('has no tab by mailbox provider while no message is split by one', async ()
 test('a broadcast of another Channel at the email report path shows the not-found page', async () => {
   worker.use(
     ...appShell(),
-    handleSiteEmailBroadcastsGet(() => siteRefusal(404, { fields: {}, form: 'Not found' })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => siteRefusal(404, { fields: {}, form: 'Not found' }),
+    ),
   )
 
   await renderApp(REPORT_ROUTE.initialPath)
@@ -643,18 +771,30 @@ test('the broadcast actions menu archives a sent broadcast and restores it', asy
   let current: Record<string, unknown> = { ...BROADCAST, archivedAt: null }
   const calls: string[] = []
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json(current)),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-    handleSiteBroadcastsArchive(({ params }) => {
-      calls.push(`archive ${params.broadcastId}`)
-      current = { ...current, archivedAt: TIMESTAMPS.updatedAt }
-      return HttpResponse.json(current)
-    }),
-    handleSiteBroadcastsUnarchive(({ params }) => {
-      calls.push(`restore ${params.broadcastId}`)
-      current = { ...current, archivedAt: null }
-      return HttpResponse.json(current)
-    }),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(current),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsArchiveUrl(':workspaceId', ':broadcastId'),
+      ({ params }) => {
+        calls.push(`archive ${params.broadcastId}`)
+        current = { ...current, archivedAt: TIMESTAMPS.updatedAt }
+        return HttpResponse.json(current)
+      },
+    ),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsUnarchiveUrl(':workspaceId', ':broadcastId'),
+      ({ params }) => {
+        calls.push(`restore ${params.broadcastId}`)
+        current = { ...current, archivedAt: null }
+        return HttpResponse.json(current)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)

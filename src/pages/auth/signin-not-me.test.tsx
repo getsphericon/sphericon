@@ -1,7 +1,10 @@
+import { http } from 'msw'
+import type { PathParams } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
 
-import { handleSiteAuthLinkedIdentityRevocationsCreate } from '../../generated/site/msw.gen.ts'
+import type { SiteSigninNotMeInput } from '../../generated/site-orval/models.ts'
+import { getSiteAuthLinkedIdentityRevocationsCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { Route as signinNotMeRoute } from '../../routes/sign-in-not-me.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -17,7 +20,12 @@ const MOUNT = withSearch(mount, { token: 'tok-n' })
 
 test('unlinks the provider once, under StrictMode too, and links to sign in', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthLinkedIdentityRevocationsCreate(recording(bodies, {})))
+  worker.use(
+    http.post<PathParams, SiteSigninNotMeInput>(
+      getSiteAuthLinkedIdentityRevocationsCreateUrl(),
+      recording(bodies, {}),
+    ),
+  )
   const { screen } = await renderWithRouter(
     <StrictMode>
       <SigninNotMePage />
@@ -35,8 +43,9 @@ test('unlinks the provider once, under StrictMode too, and links to sign in', as
 
 test('shows the failure state when the link is rejected', async () => {
   worker.use(
-    handleSiteAuthLinkedIdentityRevocationsCreate(() =>
-      siteRefusal(400, { fields: {}, code: 'invalid_reference' }),
+    http.post<PathParams, SiteSigninNotMeInput>(
+      getSiteAuthLinkedIdentityRevocationsCreateUrl(),
+      () => siteRefusal(400, { fields: {}, code: 'invalid_reference' }),
     ),
   )
   const { screen } = await renderWithRouter(<SigninNotMePage />, MOUNT)

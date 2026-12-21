@@ -1100,7 +1100,7 @@ examples:
     expect: rejected
     because: scanning plain text must work independently of the message channel
   - from: libs/sms/sms.ts
-    to: src/generated/site/types.gen.ts
+    to: src/generated/site-orval/models.ts
     expect: rejected
     because: callers supply the encoding limits without the generated client
   - from: libs/liquid/liquid.go
@@ -1116,7 +1116,7 @@ examples:
     expect: allowed
     because: the renderer preserves Liquid tags
   - from: libs/email-editor/editor/EmailBlocksEditor.tsx
-    to: src/generated/site/types.gen.ts
+    to: src/generated/site-orval/models.ts
     expect: rejected
     because: the editor has no dependency on the console
   - from: libs/calendar/window/window.go
@@ -1339,7 +1339,6 @@ unowned:
   - i18next.config.ts
   - knip.ts
   - openapi-ts.config.ts
-  - orval-tags.ts
   - orval.config.ts
   - oxfmt.config.ts
   - oxlint.config.ts

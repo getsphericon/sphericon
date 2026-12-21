@@ -1,18 +1,29 @@
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/browser'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test, vi } from 'vitest'
 
+import type {
+  SitePasskeyList,
+  SitePasskeyRegistrationInput,
+  SitePasskeyCheckInput,
+  SitePasskeyRenameInput,
+  SitePasskeyRemoveInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
 import {
-  handleSiteAuthSignInProvidersList,
-  handleSitePasskeysCheckChallengeCreate,
-  handleSitePasskeysChallengeCreate,
-  handleSitePasskeysChecksCreate,
-  handleSitePasskeysCreate,
-  handleSitePasskeysList,
-  handleSitePasskeysRemove,
-  handleSitePasskeysRename,
-} from '../../generated/site/msw.gen.ts'
-import type { SitePasskeyList } from '../../generated/site/types.gen.ts'
+  getSitePasskeysListMockHandler,
+  getSitePasskeysChallengeCreateMockHandler,
+  getSitePasskeysCheckChallengeCreateMockHandler,
+} from '../../generated/site-orval/site-passkeys/site-passkeys.msw.ts'
+import {
+  getSitePasskeysCreateUrl,
+  getSitePasskeysChallengeCreateUrl,
+  getSitePasskeysListUrl,
+  getSitePasskeysChecksCreateUrl,
+  getSitePasskeysRenameUrl,
+  getSitePasskeysRemoveUrl,
+} from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
@@ -53,8 +64,8 @@ const ATTESTATION: RegistrationResponseJSON = {
 
 function serve(list: SitePasskeyList) {
   worker.use(
-    handleSitePasskeysList({ body: list }),
-    handleSiteAuthSignInProvidersList({ body: { items: [], signUpOpen: true } }),
+    getSitePasskeysListMockHandler(list),
+    getSiteAuthSignInProvidersListMockHandler({ items: [], signUpOpen: true }),
   )
 }
 
@@ -80,8 +91,11 @@ test('adding a Passkey passes the options to the authenticator and finishes with
   registration.start.mockResolvedValue(ATTESTATION)
   const finished: unknown[] = []
   worker.use(
-    handleSitePasskeysChallengeCreate({ body: { options: OPTIONS } }),
-    handleSitePasskeysCreate(recording(finished, LAPTOP)),
+    getSitePasskeysChallengeCreateMockHandler({ options: OPTIONS }),
+    http.post<PathParams, SitePasskeyRegistrationInput>(
+      getSitePasskeysCreateUrl(),
+      recording(finished, LAPTOP),
+    ),
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
@@ -101,7 +115,7 @@ test('a blank name, or one of spaces, starts no registration', async () => {
   serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
   const begun: unknown[] = []
   worker.use(
-    handleSitePasskeysChallengeCreate(() => {
+    http.post(getSitePasskeysChallengeCreateUrl(), () => {
       begun.push('begin')
       return HttpResponse.json({ options: OPTIONS })
     }),
@@ -144,8 +158,11 @@ test('a User with no password adds one after a fresh provider login, with no pas
   registration.start.mockResolvedValue(ATTESTATION)
   const finished: unknown[] = []
   worker.use(
-    handleSitePasskeysChallengeCreate({ body: { options: OPTIONS } }),
-    handleSitePasskeysCreate(recording(finished, LAPTOP)),
+    getSitePasskeysChallengeCreateMockHandler({ options: OPTIONS }),
+    http.post<PathParams, SitePasskeyRegistrationInput>(
+      getSitePasskeysCreateUrl(),
+      recording(finished, LAPTOP),
+    ),
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
@@ -184,7 +201,7 @@ const ASSERTION: AuthenticationResponseJSON = {
 test('a User with no password and a Passkey proves it with a Passkey check', async () => {
   let fresh = false
   worker.use(
-    handleSitePasskeysList(() =>
+    http.get(getSitePasskeysListUrl(), () =>
       HttpResponse.json({
         items: [LAPTOP],
         available: true,
@@ -192,17 +209,20 @@ test('a User with no password and a Passkey proves it with a Passkey check', asy
         identityProofFresh: fresh,
       }),
     ),
-    handleSiteAuthSignInProvidersList({ body: { items: [], signUpOpen: true } }),
+    getSiteAuthSignInProvidersListMockHandler({ items: [], signUpOpen: true }),
   )
   registration.check.mockResolvedValue(ASSERTION)
   const finished: unknown[] = []
   worker.use(
-    handleSitePasskeysCheckChallengeCreate({ body: { options: REQUEST_OPTIONS } }),
-    handleSitePasskeysChecksCreate(async ({ request }) => {
-      finished.push(await request.json())
-      fresh = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    getSitePasskeysCheckChallengeCreateMockHandler({ options: REQUEST_OPTIONS }),
+    http.post<PathParams, SitePasskeyCheckInput>(
+      getSitePasskeysChecksCreateUrl(),
+      async ({ request }) => {
+        finished.push(await request.json())
+        fresh = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
@@ -218,8 +238,8 @@ test('a refused registration is reported', async () => {
   serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
   registration.start.mockResolvedValue(ATTESTATION)
   worker.use(
-    handleSitePasskeysChallengeCreate({ body: { options: OPTIONS } }),
-    handleSitePasskeysCreate(() =>
+    getSitePasskeysChallengeCreateMockHandler({ options: OPTIONS }),
+    http.post<PathParams, SitePasskeyRegistrationInput>(getSitePasskeysCreateUrl(), () =>
       siteRefusal(400, { fields: {}, form: 'the passkey could not be added: start again' }),
     ),
   )
@@ -237,10 +257,13 @@ test('renaming a Passkey sends the new name', async () => {
   serve({ items: [LAPTOP], available: true, passwordSet: true, identityProofFresh: false })
   const renamed: unknown[] = []
   worker.use(
-    handleSitePasskeysRename(async ({ request, params }) => {
-      renamed.push({ id: params.passkeyId, body: await request.json() })
-      return HttpResponse.json({ ...LAPTOP, name: 'My desk' })
-    }),
+    http.patch<{ passkeyId: string }, SitePasskeyRenameInput>(
+      getSitePasskeysRenameUrl(':passkeyId'),
+      async ({ request, params }) => {
+        renamed.push({ id: params.passkeyId, body: await request.json() })
+        return HttpResponse.json({ ...LAPTOP, name: 'My desk' })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
@@ -256,10 +279,13 @@ test('removing a Passkey asks for the password', async () => {
   serve({ items: [LAPTOP], available: true, passwordSet: true, identityProofFresh: false })
   const removed: unknown[] = []
   worker.use(
-    handleSitePasskeysRemove(async ({ request, params }) => {
-      removed.push({ id: params.passkeyId, body: await request.json() })
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ passkeyId: string }, SitePasskeyRemoveInput>(
+      getSitePasskeysRemoveUrl(':passkeyId'),
+      async ({ request, params }) => {
+        removed.push({ id: params.passkeyId, body: await request.json() })
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
@@ -285,8 +311,9 @@ test('a User with no password and no fresh provider login is sent to sign in aga
 test('a refused removal is reported', async () => {
   serve({ items: [LAPTOP], available: true, passwordSet: true, identityProofFresh: false })
   worker.use(
-    handleSitePasskeysRemove(() =>
-      siteRefusal(409, { fields: {}, form: 'this passkey is the last way' }),
+    http.delete<{ passkeyId: string }, SitePasskeyRemoveInput>(
+      getSitePasskeysRemoveUrl(':passkeyId'),
+      () => siteRefusal(409, { fields: {}, form: 'this passkey is the last way' }),
     ),
   )
   const { screen } = await renderWithRouter(<Passkeys />)

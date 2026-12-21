@@ -4,7 +4,7 @@ import type {
   AutomationStep,
   AutomationVersion,
   BranchCondition,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
 import { flowOf } from './definition.ts'
 import { layoutFlow, TRIGGER_NODE_ID } from './flowLayout.ts'

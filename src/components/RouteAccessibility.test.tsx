@@ -1,13 +1,11 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
-import {
-  handleSiteInstanceGetRelease,
-  handleSitePublicInvitationsLookup,
-  handleSiteWorkspacesList,
-  handleSiteSecondFactorGetStatus,
-} from '../generated/site/msw.gen.ts'
+import { getSiteInstanceGetReleaseMockHandler } from '../generated/site-orval/site-instance/site-instance.msw.ts'
+import { getSitePublicInvitationsLookupUrl } from '../generated/site-orval/site-invitations/site-invitations.ts'
+import { getSiteSecondFactorGetStatusMockHandler } from '../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { workspace } from '../test/payloads.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
 import { requestGate } from '../test/requestGate.ts'
@@ -22,17 +20,15 @@ test.each([
   ['/workspaces/1/brand-kit', 'Brand kit · Acme'],
 ])('%s sets the browser title', async (path, title) => {
   worker.use(
-    handleSiteInstanceGetRelease({ body: {} }),
-    handleSiteSecondFactorGetStatus({
-      body: {
-        enabled: false,
-        pending: false,
-        recoveryCodesRemaining: 0,
-        passwordSet: true,
-        identityProofFresh: false,
-      },
+    getSiteInstanceGetReleaseMockHandler({}),
+    getSiteSecondFactorGetStatusMockHandler({
+      enabled: false,
+      pending: false,
+      recoveryCodesRemaining: 0,
+      passwordSet: true,
+      identityProofFresh: false,
     }),
-    handleSiteWorkspacesList({ body: [workspace({ id: '1', name: 'Acme' })] }),
+    getSiteWorkspacesListMockHandler([workspace({ id: '1', name: 'Acme' })]),
   )
   await renderApp(path)
   await expect.poll(() => document.title).toBe(`${title} · sphericon`)
@@ -57,14 +53,11 @@ test('the first Tab skips navigation and a page change focuses the new heading',
 test('the main landmark keeps focus while an invitation finishes loading', async () => {
   const gate = requestGate()
   worker.use(
-    handleSiteWorkspacesList({ body: [] }),
-    handleSitePublicInvitationsLookup(
-      async () => {
-        await gate.hold()
-        return HttpResponse.json({ workspaceName: 'Acme', email: 'ada@example.com' })
-      },
-      { baseUrl: '/site' },
-    ),
+    getSiteWorkspacesListMockHandler([]),
+    http.get<{ token: string }>(getSitePublicInvitationsLookupUrl(':token'), async () => {
+      await gate.hold()
+      return HttpResponse.json({ workspaceName: 'Acme', email: 'ada@example.com' })
+    }),
   )
   const { router } = await renderApp('/console/sign-in')
   await expect.element(page.getByRole('heading', { name: 'Staff sign in' })).toBeVisible()

@@ -1,17 +1,24 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
+import type {
+  RuleCondition,
+  SiteRuleResource,
+  SiteCreateRuleInput,
+  SiteUpdateRuleInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import {
-  handleSiteCustomFieldsList,
-  handleSiteEventsActions,
-  handleSiteEventsList,
-  handleSiteRulesCreate,
-  handleSiteRulesGet,
-  handleSiteRulesUpdate,
-} from '../../generated/site/msw.gen.ts'
-import type { RuleCondition, SiteRuleResource } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
+  getSiteEventsActionsMockHandler,
+  getSiteEventsListMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import {
+  getSiteRulesCreateUrl,
+  getSiteRulesGetUrl,
+  getSiteRulesUpdateUrl,
+} from '../../generated/site-orval/site-rules/site-rules.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -68,20 +75,29 @@ test('creating and reopening a rule preserves the triggering event and each list
   let stored: SiteRuleResource
   const saved: RuleCondition[] = []
   worker.use(
-    handleSiteEventsActions({ body: eventActions(['purchased']) }),
-    handleSiteEventsList({ body: page([]) }),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteRulesCreate(async ({ request }) => {
-      stored = savedRule(await request.json())
-      saved.push(stored.condition)
-      return HttpResponse.json(stored, { status: 201 })
-    }),
-    handleSiteRulesGet(() => HttpResponse.json(stored)),
-    handleSiteRulesUpdate(async ({ request }) => {
-      stored = savedRule(await request.json())
-      saved.push(stored.condition)
-      return HttpResponse.json(stored)
-    }),
+    getSiteEventsActionsMockHandler(eventActions(['purchased'])),
+    getSiteEventsListMockHandler(page([])),
+    getSiteCustomFieldsListMockHandler(page([])),
+    http.post<{ workspaceId: string }, SiteCreateRuleInput>(
+      getSiteRulesCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        stored = savedRule(await request.json())
+        saved.push(stored.condition)
+        return HttpResponse.json(stored, { status: 201 })
+      },
+    ),
+    http.get<{ workspaceId: string; ruleId: string }>(
+      getSiteRulesGetUrl(':workspaceId', ':ruleId'),
+      () => HttpResponse.json(stored),
+    ),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      async ({ request }) => {
+        stored = savedRule(await request.json())
+        saved.push(stored.condition)
+        return HttpResponse.json(stored)
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<RuleCreatePage />, {
     ...CREATE_ROUTE,

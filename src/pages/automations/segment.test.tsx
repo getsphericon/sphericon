@@ -1,23 +1,27 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAutomationsGet,
-  handleSiteAutomationsPublish,
-  handleSiteAutomationsReview,
-  handleSiteAutomationsUpdate,
-  handleSiteSegmentsGet,
-  handleSiteSegmentsList,
-  handleSiteSegmentsPreview,
-  handleSiteSegmentVersionsGet,
-} from '../../generated/site/msw.gen.ts'
 import type {
   SegmentCondition,
   SegmentObservation,
   SiteAutomationResource,
   SiteSegmentResource,
   SiteUpdateAutomationInput,
-} from '../../generated/site/types.gen.ts'
+  RevisionInput,
+  SitePreviewSegmentInput,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteAutomationsGetUrl,
+  getSiteAutomationsUpdateUrl,
+  getSiteAutomationsReviewUrl,
+  getSiteAutomationsPublishUrl,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
+import {
+  getSiteSegmentsGetMockHandler,
+  getSiteSegmentsListMockHandler,
+  getSiteSegmentVersionsGetMockHandler,
+} from '../../generated/site-orval/site-segments/site-segments.msw.ts'
+import { getSiteSegmentsPreviewUrl } from '../../generated/site-orval/site-segments/site-segments.ts'
 import {
   draftAutomation,
   nodeButton,
@@ -72,44 +76,60 @@ test('shows the pinned version with a newer-version mark and no refresh, and the
   const publications: unknown[] = []
   const { screen } = await renderEditor(
     stored,
-    handleSiteAutomationsGet(() => HttpResponse.json(stored)),
-    handleSiteAutomationsUpdate(async ({ request }) => {
-      updates.push(await request.json())
-      stored = {
-        ...stored,
-        publicationDecision: 'publish',
-        draft: followed.draft && { ...followed.draft, number: 2 },
-        revision: 2,
-      }
-      return HttpResponse.json(stored)
-    }),
-    handleSiteAutomationsReview(() =>
-      HttpResponse.json({ ...EMPTY_PUBLICATION_REVIEW, revision: stored.revision }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(stored),
     ),
-    handleSiteAutomationsPublish(async ({ request }) => {
-      publications.push(await request.json())
-      stored = {
-        ...stored,
-        live: stored.draft && {
-          ...stored.draft,
-          trigger: segmentTrigger(NEWER.version, EDITED.name),
-        },
-        publicationDecision: 'nothingToPublish',
-        draft: null,
-        revision: 3,
-        segmentObservation: { startedAt: TIMESTAMPS.updatedAt },
-      }
-      return HttpResponse.json(stored)
+    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
+      async ({ request }) => {
+        updates.push(await request.json())
+        stored = {
+          ...stored,
+          publicationDecision: 'publish',
+          draft: followed.draft && { ...followed.draft, number: 2 },
+          revision: 2,
+        }
+        return HttpResponse.json(stored)
+      },
+    ),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsReviewUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json({ ...EMPTY_PUBLICATION_REVIEW, revision: stored.revision }),
+    ),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      async ({ request }) => {
+        publications.push(await request.json())
+        stored = {
+          ...stored,
+          live: stored.draft && {
+            ...stored.draft,
+            trigger: segmentTrigger(NEWER.version, EDITED.name),
+          },
+          publicationDecision: 'nothingToPublish',
+          draft: null,
+          revision: 3,
+          segmentObservation: { startedAt: TIMESTAMPS.updatedAt },
+        }
+        return HttpResponse.json(stored)
+      },
+    ),
+    getSiteSegmentsGetMockHandler(NEWER),
+    getSiteSegmentsListMockHandler(page([NEWER])),
+    getSiteSegmentVersionsGetMockHandler({
+      number: 1,
+      condition: PINNED,
+      author: null,
+      createdAt: TIMESTAMPS.createdAt,
     }),
-    handleSiteSegmentsGet({ body: NEWER }),
-    handleSiteSegmentsList({ body: page([NEWER]) }),
-    handleSiteSegmentVersionsGet({
-      body: { number: 1, condition: PINNED, author: null, createdAt: TIMESTAMPS.createdAt },
-    }),
-    handleSiteSegmentsPreview(async ({ request }) => {
-      previews.push(await request.json())
-      return HttpResponse.json({ count: 4, unknownEngagement: 0 })
-    }),
+    http.post<{ workspaceId: string }, SitePreviewSegmentInput>(
+      getSiteSegmentsPreviewUrl(':workspaceId'),
+      async ({ request }) => {
+        previews.push(await request.json())
+        return HttpResponse.json({ count: 4, unknownEngagement: 0 })
+      },
+    ),
   )
 
   await nodeButton(screen, 'Trigger', 'Live audience').click()
@@ -155,12 +175,15 @@ test('selects a saved segment and names it by its current name after saving', as
   const reviewed = draftAutomation([], { trigger: segmentTrigger(null, EDITED.name) })
   const { screen } = await renderEditor(
     draftAutomation([]),
-    handleSiteSegmentsList({ body: page([EDITED]) }),
-    handleSiteSegmentsGet({ body: EDITED }),
-    handleSiteAutomationsUpdate(async ({ request }) => {
-      selected.push(await request.json())
-      return HttpResponse.json({ ...reviewed, revision: 2 })
-    }),
+    getSiteSegmentsListMockHandler(page([EDITED])),
+    getSiteSegmentsGetMockHandler(EDITED),
+    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
+      async ({ request }) => {
+        selected.push(await request.json())
+        return HttpResponse.json({ ...reviewed, revision: 2 })
+      },
+    ),
   )
 
   await nodeButton(screen, 'Trigger').click()
@@ -212,8 +235,8 @@ test.each(observationCases)(
         draft: null,
         segmentObservation: observation,
       },
-      handleSiteSegmentsGet({ body: EDITED }),
-      handleSiteSegmentsList({ body: page([EDITED]) }),
+      getSiteSegmentsGetMockHandler(EDITED),
+      getSiteSegmentsListMockHandler(page([EDITED])),
     )
     await expect.element(screen.getByText(announcement, { exact: false })).toBeVisible()
   },

@@ -1,9 +1,10 @@
+import { http } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import {
-  handleSiteAutomationsPreviewHttpStep,
-  handleSiteContactsList,
-} from '../../generated/site/msw.gen.ts'
+import type { DryRunHttpStepInput } from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsPreviewHttpStepMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import { getSiteAutomationsPreviewHttpStepUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import { AUTOMATION_EDIT } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -44,24 +45,22 @@ function StepField({ data, onChange }: { data: StepData; onChange?: (data: StepD
   )
 }
 
-const contacts = handleSiteContactsList({
-  body: {
-    items: [
-      {
-        ...NO_CONTACT_FIELDS,
-        ...NO_CHANNEL_STATES,
-        id: testId(11),
-        email: 'alice@example.com',
-        tags: [],
-        revision: 1,
-        ...TIMESTAMPS,
-      },
-    ],
-    page: 1,
-    pageSize: 50,
-    totalItems: 1,
-    totalPages: 1,
-  },
+const contacts = getSiteContactsListMockHandler({
+  items: [
+    {
+      ...NO_CONTACT_FIELDS,
+      ...NO_CHANNEL_STATES,
+      id: testId(11),
+      email: 'alice@example.com',
+      tags: [],
+      revision: 1,
+      ...TIMESTAMPS,
+    },
+  ],
+  page: 1,
+  pageSize: 50,
+  totalItems: 1,
+  totalPages: 1,
 })
 
 // The dry run under the body offers the Workspace's Contacts.
@@ -121,7 +120,8 @@ test('a dry run renders the body being edited for a contact, sending nothing', a
   const asked: unknown[] = []
   worker.use(
     contacts,
-    handleSiteAutomationsPreviewHttpStep(
+    http.post<{ workspaceId: string }, DryRunHttpStepInput>(
+      getSiteAutomationsPreviewHttpStepUrl(':workspaceId'),
       recording(asked, { body: '{"email":"alice@example.com"}' }),
     ),
   )
@@ -140,26 +140,25 @@ test('a dry run renders the body being edited for a contact, sending nothing', a
 
 test('a contact without an email is offered by its id, and a dry run says why it refused the body or failed', async () => {
   worker.use(
-    handleSiteContactsList({
-      body: {
-        items: [
-          {
-            ...NO_CONTACT_FIELDS,
-            ...NO_CHANNEL_STATES,
-            id: testId(12),
-            tags: [],
-            revision: 1,
-            ...TIMESTAMPS,
-          },
-        ],
-        page: 1,
-        pageSize: 50,
-        totalItems: 1,
-        totalPages: 1,
-      },
+    getSiteContactsListMockHandler({
+      items: [
+        {
+          ...NO_CONTACT_FIELDS,
+          ...NO_CHANNEL_STATES,
+          id: testId(12),
+          tags: [],
+          revision: 1,
+          ...TIMESTAMPS,
+        },
+      ],
+      page: 1,
+      pageSize: 50,
+      totalItems: 1,
+      totalPages: 1,
     }),
-    handleSiteAutomationsPreviewHttpStep({
-      body: { errorKind: 'invalid_body', detail: 'the body is not valid JSON' },
+    getSiteAutomationsPreviewHttpStepMockHandler({
+      errorKind: 'invalid_body',
+      detail: 'the body is not valid JSON',
     }),
   )
   const { screen } = await renderWithRouter(
@@ -175,8 +174,9 @@ test('a contact without an email is offered by its id, and a dry run says why it
   await expect.element(screen.getByText('the body is not valid JSON')).toBeInTheDocument()
 
   worker.use(
-    handleSiteAutomationsPreviewHttpStep(() =>
-      siteRefusal(500, { fields: {}, form: 'renderer down' }),
+    http.post<{ workspaceId: string }, DryRunHttpStepInput>(
+      getSiteAutomationsPreviewHttpStepUrl(':workspaceId'),
+      () => siteRefusal(500, { fields: {}, form: 'renderer down' }),
     ),
   )
   await screen.getByRole('button', { name: 'Dry run' }).click()
@@ -190,10 +190,13 @@ test('a contact without an email is offered by its id, and a dry run says why it
 test('a dry run with no contact chosen says one is needed, and a refusal of it shows under it', async () => {
   const asked: unknown[] = []
   worker.use(
-    handleSiteAutomationsPreviewHttpStep(async ({ request }) => {
-      asked.push(await request.json())
-      return siteRefusal(400, { fields: { contactId: 'the contact is no longer stored' } })
-    }),
+    http.post<{ workspaceId: string }, DryRunHttpStepInput>(
+      getSiteAutomationsPreviewHttpStepUrl(':workspaceId'),
+      async ({ request }) => {
+        asked.push(await request.json())
+        return siteRefusal(400, { fields: { contactId: 'the contact is no longer stored' } })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<StepField data={NEW} />, AUTOMATION_EDIT)
 

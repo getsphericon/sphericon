@@ -1,12 +1,15 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browser } from 'vitest/browser'
 
+import type {
+  SiteOnsiteFormDetail,
+  SiteOnsiteFormInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteOnsiteFormsGet,
-  handleSiteOnsiteFormsUpdate,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteOnsiteFormDetail } from '../../generated/site/types.gen.ts'
+  getSiteOnsiteFormsGetUrl,
+  getSiteOnsiteFormsUpdateUrl,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { UNSAVED_BRAND_KIT } from '../../test/payloads.ts'
@@ -53,13 +56,19 @@ test('edits the first name label and engagement permission statement in the popu
     },
   }
   worker.use(
-    handleSiteOnsiteFormsGet(() => HttpResponse.json(draft)),
-    handleSiteOnsiteFormsUpdate(async ({ request }) => {
-      const saved = await request.json()
-      draft.definition = { ...saved.definition, segmentVersion: null }
-      draft.revision += 1
-      return HttpResponse.json(draft)
-    }),
+    http.get<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
+      () => HttpResponse.json(draft),
+    ),
+    http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
+      getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
+      async ({ request }) => {
+        const saved = await request.json()
+        draft.definition = { ...saved.definition, segmentVersion: null }
+        draft.revision += 1
+        return HttpResponse.json(draft)
+      },
+    ),
   )
 
   const mount = async () =>

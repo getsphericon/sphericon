@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw'
 
-import type { SiteError } from '../generated/site/types.gen.ts'
+import type { SiteError } from '../generated/site-orval/models.ts'
 
 // The Site sends form-ready fields and puts the status on the HTTP response.
 export function siteRefusal(status: number, body: SiteError = { fields: {}, form: 'Boom' }) {

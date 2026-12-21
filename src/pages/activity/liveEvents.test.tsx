@@ -1,12 +1,10 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteConnectionsCatalog,
-  handleSiteEventSourcesList,
-  handleSiteLiveEventsList,
-} from '../../generated/site/msw.gen.ts'
+import { getSiteLiveEventsListUrl } from '../../generated/site-orval/live-events/live-events.ts'
+import { getSiteConnectionsCatalogMockHandler } from '../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteEventSourcesListMockHandler } from '../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
@@ -16,7 +14,7 @@ import { worker } from '../../test/worker.ts'
 import { LiveEventsPage } from './liveEvents.tsx'
 
 beforeEach(() => {
-  worker.use(handleSiteConnectionsCatalog({ body: [] }), handleSiteEventSourcesList({ body: [] }))
+  worker.use(getSiteConnectionsCatalogMockHandler([]), getSiteEventSourcesListMockHandler([]))
 })
 
 const attempt = (n: number) => ({
@@ -36,7 +34,7 @@ const attempt = (n: number) => ({
 test('looks up a rejected Identify and keeps its payload visible while paused', async () => {
   let lastQuery = ''
   worker.use(
-    handleSiteLiveEventsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteLiveEventsListUrl(':workspaceId'), ({ request }) => {
       lastQuery = new URL(request.url).search
       return HttpResponse.json(
         page([
@@ -91,7 +89,7 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
 
 test('shows the call of an attempt, an action only for an Event, and the token only for an Identify', async () => {
   worker.use(
-    handleSiteLiveEventsList(() =>
+    http.get<{ workspaceId: string }>(getSiteLiveEventsListUrl(':workspaceId'), () =>
       HttpResponse.json(
         page([
           { ...attempt(1), call: 'identify', action: '', reason: 'identify-reason' },
@@ -115,7 +113,7 @@ test('shows the call of an attempt, an action only for an Event, and the token o
 
 test('names a tracked action the system words, its code under the name', async () => {
   worker.use(
-    handleSiteLiveEventsList(() =>
+    http.get<{ workspaceId: string }>(getSiteLiveEventsListUrl(':workspaceId'), () =>
       HttpResponse.json(
         page([
           {
@@ -147,7 +145,7 @@ test('pages the live events and refreshes them while live mode is on', async () 
   // Each read brings the next attempt, so a refetch shows as a new row.
   const reads: number[] = []
   worker.use(
-    handleSiteLiveEventsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteLiveEventsListUrl(':workspaceId'), ({ request }) => {
       const served = reads.length + 1
       reads.push(served)
       const pageNumber = Number(new URL(request.url).searchParams.get('page') ?? 1)

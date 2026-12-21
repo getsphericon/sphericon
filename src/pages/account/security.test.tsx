@@ -1,20 +1,25 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteAuthSignInProvidersList,
-  handleSitePasskeysList,
-  handleSiteSecondFactorConfirmEnrollment,
-  handleSiteSecondFactorDisable,
-  handleSiteSecondFactorGetStatus,
-  handleSiteSecondFactorRegenerateRecoveryCodes,
-  handleSiteSecondFactorStartEnrollment,
-} from '../../generated/site/msw.gen.ts'
 import type {
   SiteSecondFactorEnrollment,
   SiteSecondFactorStatus,
-} from '../../generated/site/types.gen.ts'
+  SiteSecondFactorStartInput,
+  SiteSecondFactorConfirmInput,
+  SiteRecoveryCodesInput,
+  SiteSecondFactorDisableInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
+import { getSitePasskeysListMockHandler } from '../../generated/site-orval/site-passkeys/site-passkeys.msw.ts'
+import {
+  getSiteSecondFactorGetStatusUrl,
+  getSiteSecondFactorStartEnrollmentUrl,
+  getSiteSecondFactorConfirmEnrollmentUrl,
+  getSiteSecondFactorRegenerateRecoveryCodesUrl,
+  getSiteSecondFactorDisableUrl,
+} from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -66,28 +71,40 @@ function serveSecurity(
       return (overrides[op] ?? fallback)(req)
     }
   worker.use(
-    handleSiteSecondFactorGetStatus(() => HttpResponse.json(status)),
-    handleSiteSecondFactorStartEnrollment(async ({ request }) =>
-      serve('start', () => {
-        status = { ...initial, enabled: false, pending: true, recoveryCodesRemaining: 0 }
-        started += 1
-        return HttpResponse.json({ ...enrollment, enrollmentId: testId(started) })
-      })(request),
+    http.get(getSiteSecondFactorGetStatusUrl(), () => HttpResponse.json(status)),
+    http.post<PathParams, SiteSecondFactorStartInput>(
+      getSiteSecondFactorStartEnrollmentUrl(),
+      async ({ request }) =>
+        serve('start', () => {
+          status = { ...initial, enabled: false, pending: true, recoveryCodesRemaining: 0 }
+          started += 1
+          return HttpResponse.json({ ...enrollment, enrollmentId: testId(started) })
+        })(request),
     ),
-    handleSiteSecondFactorConfirmEnrollment(async ({ request }) =>
-      serve('confirm', () => {
-        status = { ...initial, enabled: true, pending: false, recoveryCodesRemaining: codes.length }
-        return HttpResponse.json({ codes })
-      })(request),
+    http.post<PathParams, SiteSecondFactorConfirmInput>(
+      getSiteSecondFactorConfirmEnrollmentUrl(),
+      async ({ request }) =>
+        serve('confirm', () => {
+          status = {
+            ...initial,
+            enabled: true,
+            pending: false,
+            recoveryCodesRemaining: codes.length,
+          }
+          return HttpResponse.json({ codes })
+        })(request),
     ),
-    handleSiteSecondFactorRegenerateRecoveryCodes(async ({ request }) =>
-      serve('regenerate', () => HttpResponse.json({ codes }))(request),
+    http.post<PathParams, SiteRecoveryCodesInput>(
+      getSiteSecondFactorRegenerateRecoveryCodesUrl(),
+      async ({ request }) => serve('regenerate', () => HttpResponse.json({ codes }))(request),
     ),
-    handleSiteSecondFactorDisable(async ({ request }) =>
-      serve('disable', () => {
-        status = { ...initial, enabled: false, pending: false, recoveryCodesRemaining: 0 }
-        return new HttpResponse(null, { status: 204 })
-      })(request),
+    http.delete<PathParams, SiteSecondFactorDisableInput>(
+      getSiteSecondFactorDisableUrl(),
+      async ({ request }) =>
+        serve('disable', () => {
+          status = { ...initial, enabled: false, pending: false, recoveryCodesRemaining: 0 }
+          return new HttpResponse(null, { status: 204 })
+        })(request),
     ),
   )
 }
@@ -172,7 +189,7 @@ test('shows the recovery codes once the confirmed status has loaded', async () =
   const refetch = Promise.withResolvers<undefined>()
   let refetched = false
   worker.use(
-    handleSiteSecondFactorGetStatus(async () => {
+    http.get(getSiteSecondFactorGetStatusUrl(), async () => {
       refetched = true
       await refetch.promise
       return HttpResponse.json({ ...on, recoveryCodesRemaining: codes.length })
@@ -357,13 +374,11 @@ test('a User with no password enrolls with a fresh provider login and no passwor
 test('a User with no password and a Passkey is offered a Passkey check for the Second factor', async () => {
   serveSecurity([], { ...off, passwordSet: false, identityProofFresh: false })
   worker.use(
-    handleSitePasskeysList({
-      body: {
-        items: [{ id: testId(1), name: 'My laptop', createdAt: '2026-01-01T00:00:00Z' }],
-        available: true,
-        passwordSet: false,
-        identityProofFresh: false,
-      },
+    getSitePasskeysListMockHandler({
+      items: [{ id: testId(1), name: 'My laptop', createdAt: '2026-01-01T00:00:00Z' }],
+      available: true,
+      passwordSet: false,
+      identityProofFresh: false,
     }),
   )
   const { screen } = await renderPage()
@@ -378,8 +393,9 @@ test('a User with no password and a Passkey is offered a Passkey check for the S
 test('a User with no password and an old provider login is sent to sign in with a provider again', async () => {
   serveSecurity([], { ...off, passwordSet: false, identityProofFresh: false })
   worker.use(
-    handleSiteAuthSignInProvidersList({
-      body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true },
+    getSiteAuthSignInProvidersListMockHandler({
+      items: [{ name: 'google', displayName: 'Google' }],
+      signUpOpen: true,
     }),
   )
   const { screen } = await renderPage()

@@ -1,11 +1,12 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import { handleSiteAnalyticsEmailReport } from '../../../../generated/site/msw.gen.ts'
 import type {
   SiteAnalyticsEmailPeriod,
   SiteAnalyticsEmailReport,
-} from '../../../../generated/site/types.gen.ts'
+} from '../../../../generated/site-orval/models.ts'
+import { getSiteAnalyticsEmailReportMockHandler } from '../../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
+import { getSiteAnalyticsEmailReportUrl } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { Route as emailReportRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
 import { openFigure } from '../../../../test/payloads.ts'
@@ -41,7 +42,7 @@ const report: SiteAnalyticsEmailReport = {
 
 // Every test reads the report, unless it serves another.
 beforeEach(() => {
-  worker.use(handleSiteAnalyticsEmailReport({ body: report }))
+  worker.use(getSiteAnalyticsEmailReportMockHandler(report))
 })
 
 // One render reads every figure of the report: the counts with the previous period, the machine
@@ -100,11 +101,9 @@ test("shows email's figures, each with the previous period", async () => {
 // change from, though it had tracked emails.
 test('shows no click-to-open change from a previous period without an open', async () => {
   worker.use(
-    handleSiteAnalyticsEmailReport({
-      body: {
-        ...report,
-        previous: { ...period, opened: openFigure(0), clickToOpenRate: openFigure(0) },
-      },
+    getSiteAnalyticsEmailReportMockHandler({
+      ...report,
+      previous: { ...period, opened: openFigure(0), clickToOpenRate: openFigure(0) },
     }),
   )
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
@@ -120,10 +119,13 @@ test('shows no click-to-open change from a previous period without an open', asy
 test('reads the section window from the URL', async () => {
   const ranges: (string | null)[] = []
   worker.use(
-    handleSiteAnalyticsEmailReport(({ request }) => {
-      ranges.push(new URL(request.url).searchParams.get('range'))
-      return HttpResponse.json(report)
-    }),
+    http.get<{ workspaceId: string }>(
+      getSiteAnalyticsEmailReportUrl(':workspaceId'),
+      ({ request }) => {
+        ranges.push(new URL(request.url).searchParams.get('range'))
+        return HttpResponse.json(report)
+      },
+    ),
   )
   await renderWithRouter(<EmailReportPage />, withSearch(base, { range: '7d' }))
 
@@ -144,9 +146,7 @@ test('a window without sent email shows the empty state instead of the chart', a
     complained: 0,
   }
   worker.use(
-    handleSiteAnalyticsEmailReport({
-      body: { current: none, previous: none, timeseries: [] },
-    }),
+    getSiteAnalyticsEmailReportMockHandler({ current: none, previous: none, timeseries: [] }),
   )
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 

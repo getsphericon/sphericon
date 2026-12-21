@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { ContactImportColumnInput } from '../../generated/site/types.gen.ts'
+import type { ContactImportColumnInput } from '../../generated/site-orval/models.ts'
 import { columnFor, targetOf, targets, writesDate } from './importMapping.ts'
 
 const fields = [

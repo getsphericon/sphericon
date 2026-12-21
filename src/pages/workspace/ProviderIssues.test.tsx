@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { handleSiteConnectionsCatalog } from '../../generated/site/msw.gen.ts'
-import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type { SiteIntegrationResource } from '../../generated/site-orval/models.ts'
+import { getSiteConnectionsCatalogMockHandler } from '../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { genericSender, madeUpProvider } from '../../test/sendingProviders.ts'
 import { worker } from '../../test/worker.ts'
@@ -19,7 +19,7 @@ function sender(hold: SiteIntegrationResource['connectionHold']) {
 }
 
 async function renderIssues(record: SiteIntegrationResource) {
-  worker.use(handleSiteConnectionsCatalog({ body: [madeUpProvider] }))
+  worker.use(getSiteConnectionsCatalogMockHandler([madeUpProvider]))
   const { screen } = await renderWithRouter(
     <QueryBoundary fallback={null} errorTitle="Failed to load">
       <ProviderIssueBadge workspaceId={WORKSPACE} record={record} onOpen={() => undefined} />

@@ -4,7 +4,7 @@ import type {
   AutomationStep,
   AutomationVersion,
   BranchCondition,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { DEFAULT_STYLE, paragraphBlocks, stepId } from '../../test/payloads.ts'
 import { awaitedBefore, httpBefore, keptWarnings } from './awaitedNames.ts'
 import { flowOf } from './definition.ts'

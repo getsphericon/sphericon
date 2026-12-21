@@ -6,6 +6,656 @@
  * OpenAPI spec version: 1.0.0
  */
 /**
+ * What a figure of a Split's comparison is: the share of counted enrollments whose contact recorded
+ * the goal action within the Conversion window, the share of tracked messages clicked, or the
+ * revenue per tracked message
+ */
+export type ComparedFigure = typeof ComparedFigure[keyof typeof ComparedFigure];
+
+
+export const ComparedFigure = {
+  goal_rate: 'goal_rate',
+  click_rate: 'click_rate',
+  revenue_per_recipient: 'revenue_per_recipient',
+} as const;
+
+/**
+ * Why a figure of a Split is not given
+ */
+export type AbsentFigureReason = typeof AbsentFigureReason[keyof typeof AbsentFigureReason];
+
+
+export const AbsentFigureReason = {
+  no_goal: 'no_goal',
+  paths_unlike: 'paths_unlike',
+} as const;
+
+/**
+ * A figure of a Split the comparison does not give, and why
+ */
+export interface AbsentFigure {
+  figure: ComparedFigure;
+  reason: AbsentFigureReason;
+}
+
+/**
+ * The metric of a Sending domain that is over a limit of the deliverability warning
+ */
+export type AbuseMetric = typeof AbuseMetric[keyof typeof AbuseMetric];
+
+
+export const AbuseMetric = {
+  complaint: 'complaint',
+  bounce: 'bounce',
+} as const;
+
+/**
+ * A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard
+ * bounces that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined,
+ * over the last 7 days. Computed live, never stored.
+ */
+export interface AbuseWarning {
+  /** The Sending domain over the limit */
+  domain: string;
+  /** Which rate is over */
+  metric: AbuseMetric;
+  /** The rate, 0–1 */
+  rate: number;
+  /** The hard bounces, or the complaints, behind the rate */
+  count: number;
+  /**
+     * What the rate is over: the messages sent, or the deliveries to the Mailbox providers that
+     * report complaints
+     */
+  total: number;
+}
+
+/**
+ * Every API token scope: the one vocabulary of the external API
+ */
+export type ApiTokenScope = typeof ApiTokenScope[keyof typeof ApiTokenScope];
+
+
+export const ApiTokenScope = {
+  'attention:read': 'attention:read',
+  'contacts:read': 'contacts:read',
+  'contacts:write': 'contacts:write',
+  'contacts:export': 'contacts:export',
+  'suppressions:write': 'suppressions:write',
+  'events:read': 'events:read',
+  'events:write': 'events:write',
+  'segments:read': 'segments:read',
+  'segments:write': 'segments:write',
+  'topics:read': 'topics:read',
+  'topics:write': 'topics:write',
+  'broadcasts:read': 'broadcasts:read',
+  'broadcasts:write': 'broadcasts:write',
+  'automations:read': 'automations:read',
+  'automations:write': 'automations:write',
+  'enrollments:read': 'enrollments:read',
+  'messages:read': 'messages:read',
+  'templates:read': 'templates:read',
+  'templates:write': 'templates:write',
+  'webhooks:read': 'webhooks:read',
+  'webhooks:regenerate': 'webhooks:regenerate',
+  'webhooks:test': 'webhooks:test',
+  'custom_fields:read': 'custom_fields:read',
+  'custom_fields:write': 'custom_fields:write',
+  'sending_domains:read': 'sending_domains:read',
+  'tracking_domains:read': 'tracking_domains:read',
+  'integrations:read': 'integrations:read',
+  'emails:send': 'emails:send',
+  'broadcasts:send': 'broadcasts:send',
+  'automations:publish': 'automations:publish',
+  'confirmations:send': 'confirmations:send',
+  'mcp:send': 'mcp:send',
+  'contacts:import': 'contacts:import',
+  'sending_domains:write': 'sending_domains:write',
+  'tracking_domains:write': 'tracking_domains:write',
+  'integrations:write': 'integrations:write',
+  'webhooks:write': 'webhooks:write',
+  'contacts:erase': 'contacts:erase',
+  'captured_messages:read': 'captured_messages:read',
+  'captured_messages:write': 'captured_messages:write',
+  'tokens:read': 'tokens:read',
+  'tokens:write': 'tokens:write',
+  'audit:read': 'audit:read',
+} as const;
+
+export type ApplyTagActionType = typeof ApplyTagActionType[keyof typeof ApplyTagActionType];
+
+
+export const ApplyTagActionType = {
+  apply_tag: 'apply_tag',
+} as const;
+
+/**
+ * An Action that applies a Tag to the Contact
+ */
+export interface ApplyTagAction {
+  type: ApplyTagActionType;
+  /** The Tag's name */
+  tag: string;
+}
+
+export type ApplyTagActionInputType = typeof ApplyTagActionInputType[keyof typeof ApplyTagActionInputType];
+
+
+export const ApplyTagActionInputType = {
+  apply_tag: 'apply_tag',
+} as const;
+
+/**
+ * An Action that applies a Tag, as a request writes it
+ */
+export interface ApplyTagActionInput {
+  type: ApplyTagActionInputType;
+  /** The Tag's name, trimmed: a name blank once trimmed is refused */
+  tag: string;
+}
+
+/**
+ * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
+ * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
+ * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
+ * @maxLength 100
+ */
+export type Name = string;
+
+/**
+ * Request body for applying a tag to a contact
+ */
+export interface ApplyTagInput {
+  /** The label to apply; created on first use */
+  name: Name;
+}
+
+export type ApplyTagStepType = typeof ApplyTagStepType[keyof typeof ApplyTagStepType];
+
+
+export const ApplyTagStepType = {
+  apply_tag: 'apply_tag',
+} as const;
+
+/**
+ * The id of a Step or a path: a UUID, kept by every version of the automation. A client mints it
+ * when it creates the Step or path and sends it back on every save; one sent without an id is given
+ * one. Unique within a version, Steps and paths together.
+ */
+export type StepId = string;
+
+/**
+ * A Step that applies a Tag to the enrolled Contact
+ */
+export interface ApplyTagStep {
+  /** The Step's id */
+  id: StepId;
+  type: ApplyTagStepType;
+  /** The Tag's name */
+  tag: string;
+}
+
+export type ApplyTagStepInputType = typeof ApplyTagStepInputType[keyof typeof ApplyTagStepInputType];
+
+
+export const ApplyTagStepInputType = {
+  apply_tag: 'apply_tag',
+} as const;
+
+/**
+ * A Step that applies a Tag, as a request writes it
+ */
+export interface ApplyTagStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: ApplyTagStepInputType;
+  /**
+     * The Tag's name, trimmed: a name blank once trimmed is refused
+     * @minLength 1
+     */
+  tag: string;
+}
+
+/**
+ * The hard bounces behind a Broadcast held for them (ADR 0269), as they stand when it is read
+ */
+export interface AttentionBounces {
+  /** The Broadcast's messages that bounced hard */
+  hardBounces: number;
+  /** The messages the Broadcast has sent */
+  sent: number;
+  /** The Recipients not sent to yet */
+  left: number;
+}
+
+/**
+ * Counts for an SMS broadcast held for content refusals (ADR 0290).
+ */
+export interface AttentionContentRefusals {
+  /** Distinct texts refused for their content, at send time or in a delivery report */
+  refused: number;
+  /** Texts accepted by the provider */
+  sent: number;
+  /** Pending recipients */
+  left: number;
+}
+
+/**
+ * What a Needs attention item is about
+ */
+export type AttentionKind = typeof AttentionKind[keyof typeof AttentionKind];
+
+
+export const AttentionKind = {
+  sendingDomainVerificationLost: 'sendingDomainVerificationLost',
+  sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken',
+  connectionProviderStopped: 'connectionProviderStopped',
+  connectionProviderRefused: 'connectionProviderRefused',
+  broadcastHeld: 'broadcastHeld',
+  automationCannotSend: 'automationCannotSend',
+  deliverabilityWarning: 'deliverabilityWarning',
+  sendCapSpent: 'sendCapSpent',
+  providerLimitSpent: 'providerLimitSpent',
+  scheduledBroadcastOverSendCap: 'scheduledBroadcastOverSendCap',
+  connectionProviderProbation: 'connectionProviderProbation',
+  connectionProviderSandbox: 'connectionProviderSandbox',
+  enrollmentsFailed: 'enrollmentsFailed',
+  broadcastFailed: 'broadcastFailed',
+  webhookDisabled: 'webhookDisabled',
+  sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
+  integrationNoInboundAdapter: 'integrationNoInboundAdapter',
+  integrationSilentIngestHook: 'integrationSilentIngestHook',
+  postalAddressMissing: 'postalAddressMissing',
+  consentStatementMissing: 'consentStatementMissing',
+  notifyCapReached: 'notifyCapReached',
+  mailboxProviderRejectsSendingDomain: 'mailboxProviderRejectsSendingDomain',
+  eventSourceQuiet: 'eventSourceQuiet',
+  automationTriggerQuiet: 'automationTriggerQuiet',
+} as const;
+
+/**
+ * What happens to sending now; the list orders items by it, most urgent first. A closed set:
+ * `blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or at
+ * risk) and `notice` (sending is not hurt now: something failed or switched itself off).
+ */
+export type AttentionSeverity = typeof AttentionSeverity[keyof typeof AttentionSeverity];
+
+
+export const AttentionSeverity = {
+  blocked: 'blocked',
+  degraded: 'degraded',
+  notice: 'notice',
+} as const;
+
+export type AttributeLeafKind = typeof AttributeLeafKind[keyof typeof AttributeLeafKind];
+
+
+export const AttributeLeafKind = {
+  attribute: 'attribute',
+} as const;
+
+/**
+ * A text attribute of a Contact
+ */
+export type ContactAttribute = typeof ContactAttribute[keyof typeof ContactAttribute];
+
+
+export const ContactAttribute = {
+  email: 'email',
+  phone: 'phone',
+  subject_id: 'subject_id',
+  first_name: 'first_name',
+  last_name: 'last_name',
+  time_zone: 'time_zone',
+  country: 'country',
+  locale: 'locale',
+  city: 'city',
+} as const;
+
+export type TextTestKind = typeof TextTestKind[keyof typeof TextTestKind];
+
+
+export const TextTestKind = {
+  text: 'text',
+} as const;
+
+/**
+ * How a text test compares the value with its own
+ */
+export type TextOperator = typeof TextOperator[keyof typeof TextOperator];
+
+
+export const TextOperator = {
+  eq: 'eq',
+  neq: 'neq',
+  contains: 'contains',
+  beginsWith: 'beginsWith',
+} as const;
+
+/**
+ * A test of a text value. On a Contact attribute or an Event's property, contains is a
+ * case-insensitive substring. On a Custom field, contains holds when the field's value is a list
+ * that holds `value`, and a number or boolean field's eq and neq compare the text of its value.
+ */
+export interface TextTest {
+  kind: TextTestKind;
+  /** How the value compares */
+  operator: TextOperator;
+  /** The text compared with */
+  value: string;
+}
+
+export type PresenceTestKind = typeof PresenceTestKind[keyof typeof PresenceTestKind];
+
+
+export const PresenceTestKind = {
+  presence: 'presence',
+} as const;
+
+/**
+ * Whether a value is set
+ */
+export type PresenceOperator = typeof PresenceOperator[keyof typeof PresenceOperator];
+
+
+export const PresenceOperator = {
+  set: 'set',
+  notSet: 'notSet',
+} as const;
+
+/**
+ * A test of whether a value is set at all
+ */
+export interface PresenceTest {
+  kind: PresenceTestKind;
+  /** Set or not set */
+  operator: PresenceOperator;
+}
+
+/**
+ * What a test of a Contact attribute asks of it, by `kind`
+ */
+export type AttributeTest = TextTest | PresenceTest;
+
+/**
+ * A test of a Contact's text attribute
+ */
+export interface AttributeLeaf {
+  kind: AttributeLeafKind;
+  /** The attribute tested */
+  attribute: ContactAttribute;
+  /** What it asks of the attribute */
+  test: AttributeTest;
+}
+
+export type AttributeLeafInputKind = typeof AttributeLeafInputKind[keyof typeof AttributeLeafInputKind];
+
+
+export const AttributeLeafInputKind = {
+  attribute: 'attribute',
+} as const;
+
+export type TextTestInputKind = typeof TextTestInputKind[keyof typeof TextTestInputKind];
+
+
+export const TextTestInputKind = {
+  text: 'text',
+} as const;
+
+/**
+ * A test of a text value. On a Contact attribute or an Event's property, contains is a
+ * case-insensitive substring. On a Custom field, contains holds when the field's value is a list
+ * that holds `value`, and a number or boolean field's eq and neq compare the text of its value.
+ */
+export interface TextTestInput {
+  kind: TextTestInputKind;
+  /** How the value compares */
+  operator: TextOperator;
+  /** The text compared with */
+  value: string;
+}
+
+export type PresenceTestInputKind = typeof PresenceTestInputKind[keyof typeof PresenceTestInputKind];
+
+
+export const PresenceTestInputKind = {
+  presence: 'presence',
+} as const;
+
+/**
+ * A test of whether a value is set at all
+ */
+export interface PresenceTestInput {
+  kind: PresenceTestInputKind;
+  /** Set or not set */
+  operator: PresenceOperator;
+}
+
+/**
+ * What a test of a Contact attribute asks of it, by `kind`
+ */
+export type AttributeTestInput = TextTestInput | PresenceTestInput;
+
+/**
+ * A test of a Contact's text attribute
+ */
+export interface AttributeLeafInput {
+  kind: AttributeLeafInputKind;
+  /** The attribute tested */
+  attribute: ContactAttribute;
+  /** What it asks of the attribute */
+  test: AttributeTestInput;
+}
+
+/**
+ * A whole number of days the Attribution window lasts: 1 to 90 (ADR 0064)
+ * @minimum 1
+ * @maximum 90
+ */
+export type AttributionWindowDays = number;
+
+/**
+ * What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its
+ * own, or the create, update or delete of an audited object
+ */
+export type AuditAction = typeof AuditAction[keyof typeof AuditAction];
+
+
+export const AuditAction = {
+  connectionconfigure: 'connection.configure',
+  connectionsetup_failed: 'connection.setup_failed',
+  connectionorder_event_retry: 'connection.order_event_retry',
+  connectionorder_event_discard: 'connection.order_event_discard',
+  connectionorder_event_acknowledge: 'connection.order_event_acknowledge',
+  connectionauthorization_update: 'connection.authorization_update',
+  membershipupdate: 'membership.update',
+  membershipdeactivate: 'membership.deactivate',
+  membershipreactivate: 'membership.reactivate',
+  membershipdelete: 'membership.delete',
+  membershipdomain_join: 'membership.domain_join',
+  membershiplink_join: 'membership.link_join',
+  join_linkcreate: 'join_link.create',
+  join_linkrevoke: 'join_link.revoke',
+  invitationcreate: 'invitation.create',
+  invitationaccept: 'invitation.accept',
+  invitationrevoke: 'invitation.revoke',
+  userlogin: 'user.login',
+  useridentity_link: 'user.identity_link',
+  useridentity_unlink: 'user.identity_unlink',
+  useremail_verify: 'user.email_verify',
+  userpassword_change: 'user.password_change',
+  usersign_out_everywhere: 'user.sign_out_everywhere',
+  usersecond_factor_enroll: 'user.second_factor_enroll',
+  usersecond_factor_disable: 'user.second_factor_disable',
+  usersecond_factor_reset: 'user.second_factor_reset',
+  userrecovery_codes_regenerate: 'user.recovery_codes_regenerate',
+  userrecovery_code_use: 'user.recovery_code_use',
+  workspacecreate: 'workspace.create',
+  workspaceupdate: 'workspace.update',
+  workspacemarketing_email_armed: 'workspace.marketing_email_armed',
+  workspacedelete: 'workspace.delete',
+  workspacerestore: 'workspace.restore',
+  workspacesuspend: 'workspace.suspend',
+  workspaceunsuspend: 'workspace.unsuspend',
+  workspaceabuse_exempt: 'workspace.abuse_exempt',
+  workspaceabuse_unexempt: 'workspace.abuse_unexempt',
+  workspacesend_cap_change: 'workspace.send_cap_change',
+  workspacesending_rules_change: 'workspace.sending_rules_change',
+  workspacecontrol_group_change: 'workspace.control_group_change',
+  contactimport: 'contact.import',
+  segmenterasure: 'segment.erasure',
+  contactexport: 'contact.export',
+  unsubscribelift: 'unsubscribe.lift',
+  audit_logexport: 'audit_log.export',
+  webhook_endpointtest: 'webhook_endpoint.test',
+  api_tokencreate: 'api_token.create',
+  api_tokenupdate: 'api_token.update',
+  api_tokendelete: 'api_token.delete',
+  event_sourcecreate: 'event_source.create',
+  event_sourceupdate: 'event_source.update',
+  event_sourcedelete: 'event_source.delete',
+  event_source_inputcreate: 'event_source_input.create',
+  event_source_inputupdate: 'event_source_input.update',
+  event_source_inputarchive: 'event_source_input.archive',
+  event_source_inputunarchive: 'event_source_input.unarchive',
+  event_source_inputdelete: 'event_source_input.delete',
+  event_source_keycreate: 'event_source_key.create',
+  event_source_keyupdate: 'event_source_key.update',
+  event_source_keydelete: 'event_source_key.delete',
+  automationcreate: 'automation.create',
+  automationupdate: 'automation.update',
+  automationdelete: 'automation.delete',
+  automationarchive: 'automation.archive',
+  automationunarchive: 'automation.unarchive',
+  automationpublish: 'automation.publish',
+  automationrevert: 'automation.revert',
+  automationdeactivate: 'automation.deactivate',
+  brand_kitcreate: 'brand_kit.create',
+  brand_kitupdate: 'brand_kit.update',
+  brand_kitdelete: 'brand_kit.delete',
+  broadcastcreate: 'broadcast.create',
+  broadcastupdate: 'broadcast.update',
+  broadcastdelete: 'broadcast.delete',
+  broadcastarchive: 'broadcast.archive',
+  broadcastunarchive: 'broadcast.unarchive',
+  contactcreate: 'contact.create',
+  contactupdate: 'contact.update',
+  contactdelete: 'contact.delete',
+  custom_fieldcreate: 'custom_field.create',
+  custom_fieldupdate: 'custom_field.update',
+  custom_fielddelete: 'custom_field.delete',
+  templatecreate: 'template.create',
+  templateupdate: 'template.update',
+  templatedelete: 'template.delete',
+  holdcreate: 'hold.create',
+  holdupdate: 'hold.update',
+  holddelete: 'hold.delete',
+  identity_secretcreate: 'identity_secret.create',
+  identity_secretupdate: 'identity_secret.update',
+  identity_secretdelete: 'identity_secret.delete',
+  integrationcreate: 'integration.create',
+  integrationupdate: 'integration.update',
+  integrationdelete: 'integration.delete',
+  integrationdiscard: 'integration.discard',
+  join_domaincreate: 'join_domain.create',
+  join_domainupdate: 'join_domain.update',
+  join_domaindelete: 'join_domain.delete',
+  onsite_formcreate: 'onsite_form.create',
+  onsite_formupdate: 'onsite_form.update',
+  onsite_formdelete: 'onsite_form.delete',
+  onsite_formarchive: 'onsite_form.archive',
+  onsite_formunarchive: 'onsite_form.unarchive',
+  onsite_formpublish: 'onsite_form.publish',
+  onsite_formrevert: 'onsite_form.revert',
+  onsite_formdeactivate: 'onsite_form.deactivate',
+  rulecreate: 'rule.create',
+  ruleupdate: 'rule.update',
+  ruledelete: 'rule.delete',
+  rulediscard: 'rule.discard',
+  rulepublish: 'rule.publish',
+  rulerevert: 'rule.revert',
+  ruledeactivate: 'rule.deactivate',
+  segmentcreate: 'segment.create',
+  segmentupdate: 'segment.update',
+  segmentdelete: 'segment.delete',
+  segmentarchive: 'segment.archive',
+  segmentunarchive: 'segment.unarchive',
+  sending_domaincreate: 'sending_domain.create',
+  sending_domainupdate: 'sending_domain.update',
+  sending_domaindelete: 'sending_domain.delete',
+  sending_domaindiscard: 'sending_domain.discard',
+  tagcreate: 'tag.create',
+  tagupdate: 'tag.update',
+  tagdelete: 'tag.delete',
+  topiccreate: 'topic.create',
+  topicupdate: 'topic.update',
+  topicdelete: 'topic.delete',
+  topicarchive: 'topic.archive',
+  topicunarchive: 'topic.unarchive',
+  tracking_domaincreate: 'tracking_domain.create',
+  tracking_domainupdate: 'tracking_domain.update',
+  tracking_domaindelete: 'tracking_domain.delete',
+  webhook_endpointcreate: 'webhook_endpoint.create',
+  webhook_endpointupdate: 'webhook_endpoint.update',
+  webhook_endpointdelete: 'webhook_endpoint.delete',
+} as const;
+
+/**
+ * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * spreads them and names one more
+ */
+export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
+
+
+export const AuditActorKind = {
+  user: 'user',
+  api_token: 'api_token',
+  staff: 'staff',
+  system: 'system',
+} as const;
+
+/**
+ * The actor of an Audit entry
+ */
+export interface AuditActor {
+  /** The kind of actor; a staff member is shown to the customer as "Sphericon staff" */
+  kind: AuditActorKind;
+  /** The actor's id (a User id or an API token id); null for the system */
+  id: string | null;
+  /** Display name snapshot taken when the entry was written */
+  name: string | null;
+}
+
+/**
+ * What the actor of an audited change acted with
+ */
+export type AuditCredentialKind = typeof AuditCredentialKind[keyof typeof AuditCredentialKind];
+
+
+export const AuditCredentialKind = {
+  session: 'session',
+  personal_token: 'personal_token',
+  agent_connection: 'agent_connection',
+  api_token: 'api_token',
+} as const;
+
+/**
+ * The credential an audited change was made with, which tells an agent from a person
+ */
+export interface AuditCredential {
+  /** What the actor acted with; a Personal token and an Agent connection act as their User */
+  kind: AuditCredentialKind;
+  /** The token's id; null for a session */
+  tokenId: string | null;
+  /** Name snapshot of the token taken when the entry was written; null for a session */
+  tokenName: string | null;
+  /** An Agent connection's client name, as the client declared it when the entry was written; null for any other credential */
+  clientName: string | null;
+  /** The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential */
+  clientHost: string | null;
+}
+
+/**
  * A primary key, written as a decimal string so JavaScript never rounds it. The pattern
  * says what a key is: positive and written without leading zeros, and eighteen digits is the
  * most it reaches, so every id the schema admits fits a 64-bit integer. A malformed id is
@@ -15,25 +665,12823 @@
  */
 export type EntityId = string;
 
-/**
- * ID of an existing choice to omit, as a positive decimal string.
- * @pattern ^[1-9][0-9]{0,17}$
- */
-export type SiteExcludedTopicId = string;
+export type Timestamp = string;
 
 /**
- * A Topic label and its current availability, without its related senders.
+ * What an audited change was done to
  */
-export interface SiteTopicChoice {
-  id: EntityId;
-  name: string;
-  archived: boolean;
+export interface AuditTarget {
+  /** Entity type, e.g. membership */
+  type: string;
+  /** The target's id */
+  id: string | null;
+  /** Name snapshot taken when the entry was written; null for a Contact */
+  name: string | null;
 }
 
 /**
- * Messages by form field name, including bracket indexes such as `entries[0].name`.
+ * A JSON object whose members the contract leaves open: custom field values, event properties,
+ * integration params, an audit diff. One named model, so every surface's Go code has one type for
+ * it rather than one per field.
  */
-export type SiteErrorFields = {[key: string]: string};
+export interface JsonObject {[key: string]: unknown}
+
+/**
+ * One immutable Audit entry (Enterprise)
+ */
+export interface AuditEntryResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** When the change happened */
+  occurredAt: Timestamp;
+  /** Who did it */
+  actor: AuditActor;
+  /** What the actor acted with; null for the system, a staff member and work the server does for a User */
+  credential: AuditCredential | null;
+  /** What was done */
+  action: AuditAction;
+  /** What it was done to */
+  target: AuditTarget;
+  /** Before/after of the changed fields; secrets appear as changed only */
+  diff: JsonObject | null;
+  /** Request id of the change */
+  requestId: string | null;
+  /** Client address of the change */
+  ip: string | null;
+  /** Client user agent of the change */
+  userAgent: string | null;
+}
+
+/**
+ * A page of Audit entries, newest first
+ */
+export interface AuditEntryList {
+  items: AuditEntryResource[];
+  /** Pass as `cursor` for the next page; null on the last page */
+  nextCursor: string | null;
+}
+
+/**
+ * What wrote a change to an authored object (ADR 0132)
+ */
+export type AuthorKind = typeof AuthorKind[keyof typeof AuthorKind];
+
+
+export const AuthorKind = {
+  user: 'user',
+  api_token: 'api_token',
+  agent_connection: 'agent_connection',
+} as const;
+
+/**
+ * The User an author is or acts for
+ */
+export interface AuthorUser {
+  /** The User's id; absent once the User was deleted */
+  id?: EntityId;
+  /** The User's name as it was at the author's last write */
+  name: string;
+}
+
+/**
+ * The token an author wrote with: an API token, a Personal token or an Agent connection
+ */
+export interface AuthorToken {
+  /** The token's id; absent once the token was deleted */
+  id?: EntityId;
+  /** The token's name as it was at the author's last write */
+  name: string;
+}
+
+/**
+ * An Agent connection's client as it declared itself at the author's last write: nothing in it is checked
+ */
+export interface AuthorClient {
+  /** The client's self-declared name */
+  name: string;
+  /** The host of the client's id, known only when that id is the URL of a Client ID Metadata Document; null for a client that declared none (a dynamically registered one) */
+  host: string | null;
+}
+
+/**
+ * Who wrote a change to an authored object (ADR 0132)
+ */
+export interface Author {
+  /** What wrote it */
+  kind: AuthorKind;
+  /** The User: a User in the app, the User of a Personal token or of an Agent connection; absent for the Workspace's API token */
+  user?: AuthorUser;
+  /** The token: absent for a User in the app */
+  token?: AuthorToken;
+  /** The client of an Agent connection; absent for any other kind */
+  client?: AuthorClient;
+  /** The author's first write since the object was last approved, or since it was made for an object never approved (a segment, a template) */
+  firstWriteAt: Timestamp;
+  /** The author's last write */
+  lastWriteAt: Timestamp;
+}
+
+/**
+ * Write-only account settings. Field names come from the installed Provider manifest.
+ */
+export interface ConnectionSettings {[key: string]: string}
+
+/**
+ * The account half of a new Connection: its name, Provider and authorization.
+ */
+export interface AuthorizeConnectionInput {
+  name: Name;
+  providerId: string;
+  authorization: ConnectionSettings;
+}
+
+/**
+ * Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is
+ * the live and draft of the automation, not this state.
+ */
+export type AutomationActivityState = typeof AutomationActivityState[keyof typeof AutomationActivityState];
+
+
+export const AutomationActivityState = {
+  active: 'active',
+  inactive: 'inactive',
+} as const;
+
+export type AutomationEmailFiguresChannel = typeof AutomationEmailFiguresChannel[keyof typeof AutomationEmailFiguresChannel];
+
+
+export const AutomationEmailFiguresChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * How reliably a reported figure describes a recipient's engagement
+ */
+export type FigureConfidence = typeof FigureConfidence[keyof typeof FigureConfidence];
+
+
+export const FigureConfidence = {
+  low: 'low',
+} as const;
+
+/**
+ * An open count and the confidence in its signal
+ */
+export interface OpenCount {
+  value: number;
+  confidence: FigureConfidence;
+}
+
+/**
+ * Email delivery and engagement for this Automation.
+ */
+export interface AutomationEmailFigures {
+  /** Human click Events on this Channel, including repeated clicks. */
+  clicks: number;
+  /** Outbound messages answered by an opt-out. The count survives a Contact's Erasure. */
+  unsubscribed: number;
+  channel: AutomationEmailFiguresChannel;
+  /** Human open Events, including repeats. */
+  opens: OpenCount;
+  /** Machine open Events, including repeats. */
+  machineOpens: OpenCount;
+  /** Outbound messages with a provider delivery stamp, excluding Test inbox captures. */
+  delivered: number;
+  /** Outbound messages with a bounce stamp. */
+  bounced: number;
+  /** Outbound messages with a complaint stamp. */
+  complained: number;
+  /** Outbound messages captured by a Test inbox. */
+  captured: number;
+}
+
+export type AutomationSmsFiguresChannel = typeof AutomationSmsFiguresChannel[keyof typeof AutomationSmsFiguresChannel];
+
+
+export const AutomationSmsFiguresChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * SMS delivery and engagement for this Automation.
+ */
+export interface AutomationSmsFigures {
+  /** Human click Events on this Channel, including repeated clicks. */
+  clicks: number;
+  /** Outbound messages answered by an opt-out. The count survives a Contact's Erasure. */
+  unsubscribed: number;
+  channel: AutomationSmsFiguresChannel;
+  /** Outbound messages with a provider delivery stamp. */
+  delivered: number;
+  /** Outbound messages with an undelivered stamp. */
+  undelivered: number;
+}
+
+export type AutomationTelegramFiguresChannel = typeof AutomationTelegramFiguresChannel[keyof typeof AutomationTelegramFiguresChannel];
+
+
+export const AutomationTelegramFiguresChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * Telegram engagement for this Automation.
+ */
+export interface AutomationTelegramFigures {
+  /** Human click Events on this Channel, including repeated clicks. */
+  clicks: number;
+  /** Outbound messages answered by an opt-out. The count survives a Contact's Erasure. */
+  unsubscribed: number;
+  channel: AutomationTelegramFiguresChannel;
+}
+
+/**
+ * One Channel's delivery and engagement figures.
+ */
+export type AutomationChannelFigures = AutomationEmailFigures | AutomationSmsFigures | AutomationTelegramFigures;
+
+export type AutomationCompletedHistoryEventAction = typeof AutomationCompletedHistoryEventAction[keyof typeof AutomationCompletedHistoryEventAction];
+
+
+export const AutomationCompletedHistoryEventAction = {
+  automationcompleted: 'automation.completed',
+} as const;
+
+export interface EnrollmentCompletedEventProperties {
+  automationId: number;
+  /** Matches the Enrollment across its beginning and terminal outcome. */
+  enrollmentId: EntityId;
+  /** The Automation version on which the Enrollment began. */
+  automationVersion: number;
+  /** The last Step reached, when applicable. */
+  stepId?: StepId;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface AutomationCompletedHistoryEvent {
+  action: AutomationCompletedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: EnrollmentCompletedEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it
+ * shows moves it, a background job's record of its own (a delivery failure, a provider's reading)
+ * does not.
+ * The resource carries the one of the state it shows, and an update names the one it was made on:
+ * a stale one is a 409 with code `revision_changed`, and nothing is written.
+ * @minimum 1
+ */
+export type Revision = number;
+
+/**
+ * What uses a host: a message's link or image, or an HTTP call
+ */
+export type HostUse = typeof HostUse[keyof typeof HostUse];
+
+
+export const HostUse = {
+  link: 'link',
+  image: 'image',
+  http: 'http',
+} as const;
+
+/**
+ * A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient (ADR 0132)
+ */
+export interface ReviewHost {
+  /** The host: lower case, in its ASCII form, without a port; absent for a link whose host is decided per recipient */
+  host?: string;
+  /** Whether the Workspace never sent to the host in a send a person confirmed, and it is none of its Sending or Tracking domains; false for a link whose host is decided per recipient */
+  new: boolean;
+  /** What uses the host: a link, an image, an HTTP call, or several of them */
+  uses: HostUse[];
+  /** The URL as written, with its merge tag, for a link whose host is decided per recipient; absent for a host */
+  url?: string;
+}
+
+/**
+ * The structure that an Automation author may want to review before publishing (ADR 0285)
+ */
+export type AutomationStructuralWarningCode = typeof AutomationStructuralWarningCode[keyof typeof AutomationStructuralWarningCode];
+
+
+export const AutomationStructuralWarningCode = {
+  purchase_ending_missing: 'purchase_ending_missing',
+  send_before_wait: 'send_before_wait',
+  repeat_order_skipped: 'repeat_order_skipped',
+} as const;
+
+/**
+ * The editor setting associated with a structural warning
+ */
+export type AutomationWarningSetting = typeof AutomationWarningSetting[keyof typeof AutomationWarningSetting];
+
+
+export const AutomationWarningSetting = {
+  exitEvents: 'exitEvents',
+  entryPolicy: 'entryPolicy',
+} as const;
+
+/**
+ * Advice computed from this version's definition. A warning alone never blocks Publish.
+ */
+export interface AutomationStructuralWarning {
+  /** The structure that was found */
+  code: AutomationStructuralWarningCode;
+  /** The setting to review, when the warning refers to a setting */
+  setting?: AutomationWarningSetting;
+  /** The Step to review, when the warning refers to a Step */
+  stepId?: StepId;
+}
+
+/**
+ * What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks.
+ */
+export interface AutomationDraftReview {
+  /** The automation's revision the review was computed on (ADR 0119): Publish names the revision it approves */
+  revision: Revision;
+  /** Every author of a change to the automation's draft since it was last published, earliest first; none when it has no draft */
+  authors: Author[];
+  /** Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL */
+  hosts: ReviewHost[];
+  /** Structural warnings of the definition this review would publish. A warning alone never blocks Publish. */
+  structuralWarnings?: AutomationStructuralWarning[];
+}
+
+/**
+ * The counts shared by every Channel an Automation has sent on.
+ */
+export interface AutomationEngagementCounts {
+  /** Human click Events on this Channel, including repeated clicks. */
+  clicks: number;
+  /** Outbound messages answered by an opt-out. The count survives a Contact's Erasure. */
+  unsubscribed: number;
+}
+
+/**
+ * How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target.
+ */
+export interface AutomationEnrollSkippedCounts {
+  /** The entry was refused as no key: the Event copied lacks the property the target's Enrollment key names */
+  noEnrollmentKey: number;
+  /** The enrolling Enrollment's chain already passed through the target */
+  cycle: number;
+  /** The Contact had an active Enrollment in the target */
+  activeEnrollment: number;
+  /** The Contact had been enrolled in the target before, under its `once` Entry policy */
+  once: number;
+  /** The Contact's previous Enrollment in the target began sooner than its cooldown */
+  cooldown: number;
+  /** The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day */
+  enrollmentCeiling: number;
+  /** The target was inactive or archived, so no entry check was made */
+  inactiveTarget: number;
+  /** The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made */
+  dateTrigger: number;
+}
+
+/**
+ * What one Enroll step did in the current period, over every version that had it
+ */
+export interface AutomationEnrollFigures {
+  /** The Enroll step's id, the same in every version */
+  stepId: StepId;
+  /** Enrollments the Step made in the target */
+  done: number;
+  /** Entries the Step skipped, the sum of `skipped` */
+  skippedTotal: number;
+  /** The skipped entries by reason */
+  skipped: AutomationEnrollSkippedCounts;
+}
+
+export type AutomationEnrolledHistoryEventAction = typeof AutomationEnrolledHistoryEventAction[keyof typeof AutomationEnrolledHistoryEventAction];
+
+
+export const AutomationEnrolledHistoryEventAction = {
+  automationenrolled: 'automation.enrolled',
+} as const;
+
+export interface EnrollmentEventProperties {
+  automationId: number;
+  /** Matches the Enrollment across its beginning and terminal outcome. */
+  enrollmentId: EntityId;
+  /** The Automation version on which the Enrollment began. */
+  automationVersion: number;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface AutomationEnrolledHistoryEvent {
+  action: AutomationEnrolledHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: EnrollmentEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * How many Contacts go through an automation, for a row of the list (ADR 0209)
+ */
+export interface AutomationEnrollmentCounts {
+  /** Enrollments active now */
+  inProgress: number;
+  /** Enrollments that began in the last 7 days */
+  entered: number;
+  /** Enrollments that ended `failed` in the last 7 days, as Needs attention reports them; 0 for an archived automation (ADR 0099) */
+  failed: number;
+}
+
+/**
+ * System Event actions eligible for Automation exit on at least one Channel.
+ */
+export type AutomationExitAction = typeof AutomationExitAction[keyof typeof AutomationExitAction];
+
+
+export const AutomationExitAction = {
+  onsite_formclicked: 'onsite_form.clicked',
+  onsite_formsubmitted: 'onsite_form.submitted',
+  contactcreated: 'contact.created',
+  messageclicked: 'message.clicked',
+  messagedelivered: 'message.delivered',
+  messageundelivered: 'message.undelivered',
+  emailopened: 'email.opened',
+  emailunsubscribed: 'email.unsubscribed',
+  emailconfirmed: 'email.confirmed',
+  contacttagged: 'contact.tagged',
+  contactuntagged: 'contact.untagged',
+  contactfield_changed: 'contact.field_changed',
+  automationenrolled: 'automation.enrolled',
+  automationcompleted: 'automation.completed',
+  automationgoal_reached: 'automation.goal_reached',
+  automationexited: 'automation.exited',
+  telegrambound: 'telegram.bound',
+  telegramreceived: 'telegram.received',
+  telegramunsubscribed: 'telegram.unsubscribed',
+  smsreceived: 'sms.received',
+  smsconfirmed: 'sms.confirmed',
+  smsunsubscribed: 'sms.unsubscribed',
+  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+} as const;
+
+export type AutomationExitSystemSelectionKind = typeof AutomationExitSystemSelectionKind[keyof typeof AutomationExitSystemSelectionKind];
+
+
+export const AutomationExitSystemSelectionKind = {
+  system: 'system',
+} as const;
+
+/**
+ * A Channel a Contact has a Channel state on
+ */
+export type ChannelStateChannel = typeof ChannelStateChannel[keyof typeof ChannelStateChannel];
+
+
+export const ChannelStateChannel = {
+  email: 'email',
+  sms: 'sms',
+  telegram: 'telegram',
+} as const;
+
+export interface AutomationExitSystemSelection {
+  kind: AutomationExitSystemSelectionKind;
+  action: AutomationExitAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type CustomerEventSelectionKind = typeof CustomerEventSelectionKind[keyof typeof CustomerEventSelectionKind];
+
+
+export const CustomerEventSelectionKind = {
+  customer: 'customer',
+} as const;
+
+/**
+ * A customer action in a customer-owned namespace.
+ */
+export interface CustomerEventSelection {
+  kind: CustomerEventSelectionKind;
+  action: string;
+}
+
+export type InstanceActivityEventSelectionKind = typeof InstanceActivityEventSelectionKind[keyof typeof InstanceActivityEventSelectionKind];
+
+
+export const InstanceActivityEventSelectionKind = {
+  instanceActivity: 'instanceActivity',
+} as const;
+
+/**
+ * Instance activity actions recorded in the Workspace selected by Staff.
+ * Only the Instance can write these actions. They enter the Activity Workspace as ordinary
+ * Events and pass through its usual Rule, Automation and Webhook checks.
+ */
+export type InstanceActivityAction = typeof InstanceActivityAction[keyof typeof InstanceActivityAction];
+
+
+export const InstanceActivityAction = {
+  instance_activitysignup_started: 'instance_activity.signup_started',
+  instance_activityemail_confirmed: 'instance_activity.email_confirmed',
+  instance_activityworkspace_created: 'instance_activity.workspace_created',
+  instance_activitysending_domain_verified: 'instance_activity.sending_domain_verified',
+  instance_activityautomation_created: 'instance_activity.automation_created',
+  instance_activityautomation_published: 'instance_activity.automation_published',
+  instance_activitybroadcast_created: 'instance_activity.broadcast_created',
+  instance_activitybroadcast_sending_started: 'instance_activity.broadcast_sending_started',
+} as const;
+
+/**
+ * A trusted activity Event written by the Instance.
+ */
+export interface InstanceActivityEventSelection {
+  kind: InstanceActivityEventSelectionKind;
+  action: InstanceActivityAction;
+}
+
+export type AutomationExitSelection = AutomationExitSystemSelection | CustomerEventSelection | InstanceActivityEventSelection;
+
+export type EventFilterKind = typeof EventFilterKind[keyof typeof EventFilterKind];
+
+
+export const EventFilterKind = {
+  group: 'group',
+} as const;
+
+/**
+ * How a condition group combines its entries
+ */
+export type ConditionCombinator = typeof ConditionCombinator[keyof typeof ConditionCombinator];
+
+
+export const ConditionCombinator = {
+  and: 'and',
+  or: 'or',
+} as const;
+
+export type FilterPropertyLeafKind = typeof FilterPropertyLeafKind[keyof typeof FilterPropertyLeafKind];
+
+
+export const FilterPropertyLeafKind = {
+  property: 'property',
+} as const;
+
+export type NumberTestKind = typeof NumberTestKind[keyof typeof NumberTestKind];
+
+
+export const NumberTestKind = {
+  number: 'number',
+} as const;
+
+/**
+ * How a number test compares the value with its own: greater than, greater than or equal, less
+ * than, or less than or equal
+ */
+export type NumberOperator = typeof NumberOperator[keyof typeof NumberOperator];
+
+
+export const NumberOperator = {
+  gt: 'gt',
+  gte: 'gte',
+  lt: 'lt',
+  lte: 'lte',
+} as const;
+
+/**
+ * A test of a number. A missing value, or one that is not a number (text, a boolean, null, a
+ * list), fails it.
+ */
+export interface NumberTest {
+  kind: NumberTestKind;
+  /** How the value compares */
+  operator: NumberOperator;
+  /** The number compared with */
+  value: number;
+}
+
+export type BooleanPropertyTestKind = typeof BooleanPropertyTestKind[keyof typeof BooleanPropertyTestKind];
+
+
+export const BooleanPropertyTestKind = {
+  boolean: 'boolean',
+} as const;
+
+/**
+ * Compare a boolean Event property with true or false.
+ */
+export type BooleanPropertyOperator = typeof BooleanPropertyOperator[keyof typeof BooleanPropertyOperator];
+
+
+export const BooleanPropertyOperator = {
+  isTrue: 'isTrue',
+  isFalse: 'isFalse',
+} as const;
+
+export interface BooleanPropertyTest {
+  kind: BooleanPropertyTestKind;
+  operator: BooleanPropertyOperator;
+}
+
+export type ListTestKind = typeof ListTestKind[keyof typeof ListTestKind];
+
+
+export const ListTestKind = {
+  list: 'list',
+} as const;
+
+export type ElementFilterKind = typeof ElementFilterKind[keyof typeof ElementFilterKind];
+
+
+export const ElementFilterKind = {
+  group: 'group',
+} as const;
+
+export type ElementPropertyLeafKind = typeof ElementPropertyLeafKind[keyof typeof ElementPropertyLeafKind];
+
+
+export const ElementPropertyLeafKind = {
+  property: 'property',
+} as const;
+
+/**
+ * What a property test asks of the property's value, by `kind`. A key the Event lacks fails
+ * every test; a text test fails on a value that is not text; set holds for a text value and notSet
+ * for an explicit null.
+ */
+export type PropertyTest = TextTest | NumberTest | PresenceTest;
+
+/**
+ * A scalar test of the current list element. Omitting the key tests the element itself.
+ * Providing a key tests that literal key on an object element.
+ */
+export interface ElementPropertyLeaf {
+  kind: ElementPropertyLeafKind;
+  /** @minLength 1 */
+  key?: string;
+  test: PropertyTest;
+}
+
+export type ElementFilterNode = ElementFilter | ElementPropertyLeaf;
+
+/**
+ * The tests one list element must pass. The filter can group scalar tests and negate a group.
+ */
+export interface ElementFilter {
+  kind: ElementFilterKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: ElementFilterNode[];
+}
+
+/**
+ * A test that holds when at least one element of a list passes the whole filter.
+ * Separate list tests may match different elements. A missing key, a value that is not
+ * a list, or an empty list fails the test.
+ */
+export interface ListTest {
+  kind: ListTestKind;
+  filter: ElementFilter;
+}
+
+/**
+ * What a test asks of an Event property, including a filter of one list element.
+ */
+export type EventPropertyTest = TextTest | NumberTest | PresenceTest | BooleanPropertyTest | ListTest;
+
+/**
+ * A test of one property of the Event or line a filter is about, its key in a field of its own,
+ * so a key holding a dot is one key. It names no subject: a filter tests the one object it is
+ * about.
+ */
+export interface FilterPropertyLeaf {
+  kind: FilterPropertyLeafKind;
+  /** The property's key */
+  key: string;
+  /** What it asks of the property's value */
+  test: EventPropertyTest;
+}
+
+export type SentByLeafKind = typeof SentByLeafKind[keyof typeof SentByLeafKind];
+
+
+export const SentByLeafKind = {
+  sentBy: 'sentBy',
+} as const;
+
+/**
+ * What sends the message a message's System event is about
+ */
+export type MessageSender = typeof MessageSender[keyof typeof MessageSender];
+
+
+export const MessageSender = {
+  broadcast: 'broadcast',
+  automation: 'automation',
+} as const;
+
+/**
+ * A test of what sent the message a message's sent, delivery or engagement System event is about
+ * (ADR 0153, ADR 0180): the Broadcast or the Automation named by its id, archived or not, which the
+ * Event carries as its `broadcastId` or `automationId`. A filter of any other action refuses it, and
+ * so does one that names a Broadcast or Automation the Workspace does not have.
+ */
+export interface SentByLeaf {
+  kind: SentByLeafKind;
+  /** Whether a Broadcast or an Automation sent it */
+  sender: MessageSender;
+  /** The Broadcast's or the Automation's id */
+  id: EntityId;
+}
+
+/**
+ * An entry of an Event filter, by `kind`: a test of a property of the one Event the filter is
+ * about, of what sent the message a message's System event is about, or a nested group. A test of
+ * the Contact is a Rule's, never a filter's (ADR 0133).
+ */
+export type EventFilterNode = EventFilter | FilterPropertyLeaf | SentByLeaf;
+
+/**
+ * An Event matcher's filter (ADR 0133): the tests of the Event's own properties it holds. A
+ * property the Event lacks, or holds with another type, fails its test, so a `not` over it holds.
+ */
+export interface EventFilter {
+  kind: EventFilterKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: EventFilterNode[];
+}
+
+/**
+ * An Event matcher that exits an Automation Enrollment.
+ */
+export interface AutomationExitMatcher {
+  selection: AutomationExitSelection;
+  filter?: EventFilter;
+  /**
+     * For email.unsubscribed, require the source opted out of to cover this Automation's
+     * marketing email. Use true to match this Automation, its Topic, or all marketing email.
+     */
+  coversAutomationEmail?: boolean;
+}
+
+export type AutomationExitSystemSelectionInputKind = typeof AutomationExitSystemSelectionInputKind[keyof typeof AutomationExitSystemSelectionInputKind];
+
+
+export const AutomationExitSystemSelectionInputKind = {
+  system: 'system',
+} as const;
+
+export interface AutomationExitSystemSelectionInput {
+  kind: AutomationExitSystemSelectionInputKind;
+  action: AutomationExitAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type CustomerEventSelectionInputKind = typeof CustomerEventSelectionInputKind[keyof typeof CustomerEventSelectionInputKind];
+
+
+export const CustomerEventSelectionInputKind = {
+  customer: 'customer',
+} as const;
+
+/**
+ * A customer action in a customer-owned namespace.
+ */
+export interface CustomerEventSelectionInput {
+  kind: CustomerEventSelectionInputKind;
+  action: string;
+}
+
+export type InstanceActivityEventSelectionInputKind = typeof InstanceActivityEventSelectionInputKind[keyof typeof InstanceActivityEventSelectionInputKind];
+
+
+export const InstanceActivityEventSelectionInputKind = {
+  instanceActivity: 'instanceActivity',
+} as const;
+
+/**
+ * A trusted activity Event written by the Instance.
+ */
+export interface InstanceActivityEventSelectionInput {
+  kind: InstanceActivityEventSelectionInputKind;
+  action: InstanceActivityAction;
+}
+
+export type AutomationExitSelectionInput = AutomationExitSystemSelectionInput | CustomerEventSelectionInput | InstanceActivityEventSelectionInput;
+
+export type EventFilterInputKind = typeof EventFilterInputKind[keyof typeof EventFilterInputKind];
+
+
+export const EventFilterInputKind = {
+  group: 'group',
+} as const;
+
+export type FilterPropertyLeafInputKind = typeof FilterPropertyLeafInputKind[keyof typeof FilterPropertyLeafInputKind];
+
+
+export const FilterPropertyLeafInputKind = {
+  property: 'property',
+} as const;
+
+export type NumberTestInputKind = typeof NumberTestInputKind[keyof typeof NumberTestInputKind];
+
+
+export const NumberTestInputKind = {
+  number: 'number',
+} as const;
+
+/**
+ * A test of a number. A missing value, or one that is not a number (text, a boolean, null, a
+ * list), fails it.
+ */
+export interface NumberTestInput {
+  kind: NumberTestInputKind;
+  /** How the value compares */
+  operator: NumberOperator;
+  /** The number compared with */
+  value: number;
+}
+
+export type BooleanPropertyTestInputKind = typeof BooleanPropertyTestInputKind[keyof typeof BooleanPropertyTestInputKind];
+
+
+export const BooleanPropertyTestInputKind = {
+  boolean: 'boolean',
+} as const;
+
+export interface BooleanPropertyTestInput {
+  kind: BooleanPropertyTestInputKind;
+  operator: BooleanPropertyOperator;
+}
+
+export type ListTestInputKind = typeof ListTestInputKind[keyof typeof ListTestInputKind];
+
+
+export const ListTestInputKind = {
+  list: 'list',
+} as const;
+
+export type ElementFilterInputKind = typeof ElementFilterInputKind[keyof typeof ElementFilterInputKind];
+
+
+export const ElementFilterInputKind = {
+  group: 'group',
+} as const;
+
+export type ElementPropertyLeafInputKind = typeof ElementPropertyLeafInputKind[keyof typeof ElementPropertyLeafInputKind];
+
+
+export const ElementPropertyLeafInputKind = {
+  property: 'property',
+} as const;
+
+/**
+ * What a property test asks of the property's value, by `kind`. A key the Event lacks fails
+ * every test; a text test fails on a value that is not text; set holds for a text value and notSet
+ * for an explicit null.
+ */
+export type PropertyTestInput = TextTestInput | NumberTestInput | PresenceTestInput;
+
+/**
+ * A scalar test of the current list element. Omitting the key tests the element itself.
+ * Providing a key tests that literal key on an object element.
+ */
+export interface ElementPropertyLeafInput {
+  kind: ElementPropertyLeafInputKind;
+  /** @minLength 1 */
+  key?: string;
+  test: PropertyTestInput;
+}
+
+export type ElementFilterNodeInput = ElementFilterInput | ElementPropertyLeafInput;
+
+/**
+ * The tests one list element must pass. The filter can group scalar tests and negate a group.
+ */
+export interface ElementFilterInput {
+  kind: ElementFilterInputKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: ElementFilterNodeInput[];
+}
+
+/**
+ * A test that holds when at least one element of a list passes the whole filter.
+ * Separate list tests may match different elements. A missing key, a value that is not
+ * a list, or an empty list fails the test.
+ */
+export interface ListTestInput {
+  kind: ListTestInputKind;
+  filter: ElementFilterInput;
+}
+
+/**
+ * What a test asks of an Event property, including a filter of one list element.
+ */
+export type EventPropertyTestInput = TextTestInput | NumberTestInput | PresenceTestInput | BooleanPropertyTestInput | ListTestInput;
+
+/**
+ * A test of one property of the Event or line a filter is about, its key in a field of its own,
+ * so a key holding a dot is one key. It names no subject: a filter tests the one object it is
+ * about.
+ */
+export interface FilterPropertyLeafInput {
+  kind: FilterPropertyLeafInputKind;
+  /** The property's key */
+  key: string;
+  /** What it asks of the property's value */
+  test: EventPropertyTestInput;
+}
+
+export type SentByLeafInputKind = typeof SentByLeafInputKind[keyof typeof SentByLeafInputKind];
+
+
+export const SentByLeafInputKind = {
+  sentBy: 'sentBy',
+} as const;
+
+/**
+ * A test of what sent the message a message's sent, delivery or engagement System event is about
+ * (ADR 0153, ADR 0180): the Broadcast or the Automation named by its id, archived or not, which the
+ * Event carries as its `broadcastId` or `automationId`. A filter of any other action refuses it, and
+ * so does one that names a Broadcast or Automation the Workspace does not have.
+ */
+export interface SentByLeafInput {
+  kind: SentByLeafInputKind;
+  /** Whether a Broadcast or an Automation sent it */
+  sender: MessageSender;
+  /** The Broadcast's or the Automation's id */
+  id: EntityId;
+}
+
+/**
+ * An entry of an Event filter, by `kind`: a test of a property of the one Event the filter is
+ * about, of what sent the message a message's System event is about, or a nested group. A test of
+ * the Contact is a Rule's, never a filter's (ADR 0133).
+ */
+export type EventFilterNodeInput = EventFilterInput | FilterPropertyLeafInput | SentByLeafInput;
+
+/**
+ * An Event matcher's filter (ADR 0133): the tests of the Event's own properties it holds. A
+ * property the Event lacks, or holds with another type, fails its test, so a `not` over it holds.
+ */
+export interface EventFilterInput {
+  kind: EventFilterInputKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: EventFilterNodeInput[];
+}
+
+export interface AutomationExitMatcherInput {
+  selection: AutomationExitSelectionInput;
+  filter?: EventFilterInput;
+  /**
+     * For email.unsubscribed, require the source opted out of to cover this Automation's
+     * marketing email. Use true to match this Automation, its Topic, or all marketing email.
+     */
+  coversAutomationEmail?: boolean;
+}
+
+export type AutomationExitedHistoryEventAction = typeof AutomationExitedHistoryEventAction[keyof typeof AutomationExitedHistoryEventAction];
+
+
+export const AutomationExitedHistoryEventAction = {
+  automationexited: 'automation.exited',
+} as const;
+
+/**
+ * What exited an Enrollment before it completed.
+ */
+export type EnrollmentExitReason = typeof EnrollmentExitReason[keyof typeof EnrollmentExitReason];
+
+
+export const EnrollmentExitReason = {
+  configured: 'configured',
+  deactivated: 'deactivated',
+  direct: 'direct',
+  telegram_link: 'telegram_link',
+  reply: 'reply',
+  merged: 'merged',
+} as const;
+
+export interface EnrollmentExitEventProperties {
+  automationId: number;
+  /** Matches the Enrollment across its beginning and terminal outcome. */
+  enrollmentId: EntityId;
+  /** The Automation version on which the Enrollment began. */
+  automationVersion: number;
+  /** The last Step reached, when applicable. */
+  stepId?: StepId;
+  /** The Event action that decided the exit or goal, when one did. */
+  decidingAction?: string;
+  reason: EnrollmentExitReason;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface AutomationExitedHistoryEvent {
+  action: AutomationExitedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: EnrollmentExitEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type AutomationFailedHistoryEventAction = typeof AutomationFailedHistoryEventAction[keyof typeof AutomationFailedHistoryEventAction];
+
+
+export const AutomationFailedHistoryEventAction = {
+  automationfailed: 'automation.failed',
+} as const;
+
+/**
+ * Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render
+ * to valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address
+ * this instance does not permit), `http_status` (a non-2xx answer, see `status`) and
+ * `network` (any other transport failure) and `execution` (another Step execution failure).
+ */
+export type EnrollmentFailureKind = typeof EnrollmentFailureKind[keyof typeof EnrollmentFailureKind];
+
+
+export const EnrollmentFailureKind = {
+  timeout: 'timeout',
+  blocked_address: 'blocked_address',
+  http_status: 'http_status',
+  network: 'network',
+  execution: 'execution',
+  invalid_body: 'invalid_body',
+} as const;
+
+export interface EnrollmentFailedEventProperties {
+  automationId: number;
+  /** Matches the Enrollment across its beginning and terminal outcome. */
+  enrollmentId: EntityId;
+  /** The Automation version on which the Enrollment began. */
+  automationVersion: number;
+  /** The last Step reached, when applicable. */
+  stepId?: StepId;
+  failureKind: EnrollmentFailureKind;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface AutomationFailedHistoryEvent {
+  action: AutomationFailedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: EnrollmentFailedEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * System Event actions eligible for Automation goal on at least one Channel.
+ */
+export type AutomationGoalAction = typeof AutomationGoalAction[keyof typeof AutomationGoalAction];
+
+
+export const AutomationGoalAction = {
+  onsite_formclicked: 'onsite_form.clicked',
+  onsite_formsubmitted: 'onsite_form.submitted',
+  contactcreated: 'contact.created',
+  messageclicked: 'message.clicked',
+  messagedelivered: 'message.delivered',
+  messageundelivered: 'message.undelivered',
+  emailopened: 'email.opened',
+  emailunsubscribed: 'email.unsubscribed',
+  emailconfirmed: 'email.confirmed',
+  contacttagged: 'contact.tagged',
+  contactuntagged: 'contact.untagged',
+  contactfield_changed: 'contact.field_changed',
+  automationenrolled: 'automation.enrolled',
+  automationcompleted: 'automation.completed',
+  automationgoal_reached: 'automation.goal_reached',
+  automationexited: 'automation.exited',
+  telegrambound: 'telegram.bound',
+  telegramreceived: 'telegram.received',
+  telegramunsubscribed: 'telegram.unsubscribed',
+  smsreceived: 'sms.received',
+  smsconfirmed: 'sms.confirmed',
+  smsunsubscribed: 'sms.unsubscribed',
+  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+} as const;
+
+export type AutomationGoalReachedHistoryEventAction = typeof AutomationGoalReachedHistoryEventAction[keyof typeof AutomationGoalReachedHistoryEventAction];
+
+
+export const AutomationGoalReachedHistoryEventAction = {
+  automationgoal_reached: 'automation.goal_reached',
+} as const;
+
+export interface EnrollmentGoalEventProperties {
+  automationId: number;
+  /** Matches the Enrollment across its beginning and terminal outcome. */
+  enrollmentId: EntityId;
+  /** The Automation version on which the Enrollment began. */
+  automationVersion: number;
+  /** The last Step reached, when applicable. */
+  stepId?: StepId;
+  /** The Event action that decided the exit or goal, when one did. */
+  decidingAction?: string;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface AutomationGoalReachedHistoryEvent {
+  action: AutomationGoalReachedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: EnrollmentGoalEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type AutomationGoalSystemSelectionKind = typeof AutomationGoalSystemSelectionKind[keyof typeof AutomationGoalSystemSelectionKind];
+
+
+export const AutomationGoalSystemSelectionKind = {
+  system: 'system',
+} as const;
+
+export interface AutomationGoalSystemSelection {
+  kind: AutomationGoalSystemSelectionKind;
+  action: AutomationGoalAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type AutomationGoalSelection = AutomationGoalSystemSelection | CustomerEventSelection | InstanceActivityEventSelection;
+
+export type AutomationGoalSystemSelectionInputKind = typeof AutomationGoalSystemSelectionInputKind[keyof typeof AutomationGoalSystemSelectionInputKind];
+
+
+export const AutomationGoalSystemSelectionInputKind = {
+  system: 'system',
+} as const;
+
+export interface AutomationGoalSystemSelectionInput {
+  kind: AutomationGoalSystemSelectionInputKind;
+  action: AutomationGoalAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type AutomationGoalSelectionInput = AutomationGoalSystemSelectionInput | CustomerEventSelectionInput | InstanceActivityEventSelectionInput;
+
+/**
+ * Closed error kind of an HTTP step's body
+ */
+export type AutomationHttpErrorKind = typeof AutomationHttpErrorKind[keyof typeof AutomationHttpErrorKind];
+
+
+export const AutomationHttpErrorKind = {
+  invalid_body: 'invalid_body',
+} as const;
+
+/**
+ * One request header of an HTTP step. The value is a secret: it is never read back, and reads
+ * blank.
+ */
+export interface AutomationHttpHeader {
+  /** Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon. */
+  name: string;
+  /** Header value: blank on a read */
+  value: string;
+}
+
+/**
+ * One request header of an HTTP step, as a request writes it
+ */
+export interface AutomationHttpHeaderInput {
+  /** Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon. */
+  name: string;
+  /** Header value. Omitted or blank, the header keeps the stored value of the header with this name. */
+  value?: string;
+}
+
+export interface AutomationMessageEventProperties {
+  automationVersion?: number;
+  automationStepId?: string;
+}
+
+/**
+ * How many times a Notify step was skipped, by reason
+ */
+export interface AutomationNotifySkippedCounts {
+  /** Every Member the Step names had left the Workspace */
+  noMembers: number;
+  /** The Workspace's hourly cap of Notices was reached */
+  notifyCap: number;
+  /** The Instance has no outbound mail, so no System sender */
+  noSystemSender: number;
+  /** The text could not be rendered with the Contact's data */
+  renderFailed: number;
+}
+
+/**
+ * What one Notify step did in the current period, over every version that had it
+ */
+export interface AutomationNotifyFigures {
+  /** The Notify step's id, the same in every version */
+  stepId: StepId;
+  /** Enrollments whose Notice the Step queued */
+  done: number;
+  /** Enrollments the Step skipped, the sum of `skipped` */
+  skippedTotal: number;
+  /** The skips by reason */
+  skipped: AutomationNotifySkippedCounts;
+}
+
+/**
+ * How many times a Record opt-out step was skipped, by reason
+ */
+export interface AutomationOptOutSkippedCounts {
+  /** The Contact had no Destination on the Step's Channel: no address, phone number or Telegram chat to opt out */
+  noDestination: number;
+}
+
+/**
+ * What one Record opt-out step did in the current period, over every version that had it
+ */
+export interface AutomationOptOutFigures {
+  /** The Record opt-out step's id, the same in every version */
+  stepId: StepId;
+  /** Enrollments whose Contact the Step opted out or found opted out already */
+  done: number;
+  /** Enrollments the Step skipped, the sum of `skipped` */
+  skippedTotal: number;
+  /** The skips by reason */
+  skipped: AutomationOptOutSkippedCounts;
+}
+
+export type EmailStepType = typeof EmailStepType[keyof typeof EmailStepType];
+
+
+export const EmailStepType = {
+  email: 'email',
+} as const;
+
+/**
+ * A color written `#rrggbb`
+ * @pattern ^#[0-9a-fA-F]{6}$
+ */
+export type HexColor = string;
+
+/**
+ * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206).
+ * @maxLength 200
+ * @pattern ^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$
+ */
+export type FontFamily = string;
+
+/**
+ * The style of an email message (ADR 0218): its colors, fonts and button radius, set when the
+ * message is authored and changed for that message alone. A write without one takes the Workspace's
+ * saved style. Every field is required.
+ */
+export interface MessageStyle {
+  /** Color behind the message, `#rrggbb` */
+  backgroundColor: HexColor;
+  /** Color of text, `#rrggbb` */
+  textColor: HexColor;
+  /** Color of buttons and links, `#rrggbb` */
+  accentColor: HexColor;
+  /** Color of the text on a button, `#rrggbb` */
+  buttonTextColor: HexColor;
+  /** Font of headings: a CSS font-family list of web-safe families */
+  headingFont: FontFamily;
+  /** Font of body text: a CSS font-family list of web-safe families */
+  bodyFont: FontFamily;
+  /**
+     * Corner radius of a button in pixels, 0 to 32
+     * @minimum 0
+     * @maximum 32
+     */
+  buttonRadius: number;
+}
+
+/**
+ * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
+ * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
+ * blocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocks
+ * in order, BlockNote's `Block[]` stored as the editor gives it.
+ */
+export interface EmailBlock {[key: string]: unknown}
+
+/**
+ * A Step that sends an email through the Integration it names
+ */
+export interface EmailStep {
+  /** The Step's id */
+  id: StepId;
+  type: EmailStepType;
+  /** Email subject */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: string;
+  /** The message's style, copied from the Brand kit when the Step was written without one */
+  style: MessageStyle;
+  /** Email body as HTML, the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it */
+  body: string;
+  /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
+  doc: EmailBlock[] | null;
+  /** The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081). */
+  integrationId: EntityId | null;
+}
+
+export type TelegramStepType = typeof TelegramStepType[keyof typeof TelegramStepType];
+
+
+export const TelegramStepType = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * A link button under a Telegram message: an inline URL button on a row of its own
+ */
+export interface TelegramButton {
+  /** The button's label */
+  label: string;
+  /** The URL it opens: absolute, http or https */
+  url: string;
+}
+
+/**
+ * A Step that sends a Telegram message through the Integration it names
+ */
+export interface TelegramStep {
+  /** The Step's id */
+  id: StepId;
+  type: TelegramStepType;
+  /** The message: Telegram's HTML subset (b, strong, i, em, u, ins, s, strike, del, a with an http(s) href, code, pre, tg-spoiler, blockquote) with Liquid merge tags, whose values are escaped. With an image, its caption. */
+  text: string;
+  /** The label of an unsubscribe button under the message; empty for none */
+  unsubscribeButton: string;
+  /** The https image sent with the message; empty for a text message */
+  imageUrl: string;
+  /** The link buttons under the message, one per row, in order */
+  buttons: TelegramButton[];
+  /** Whether a link in the text unfolds a preview; no effect with an image */
+  linkPreview: boolean;
+  /** The Integration the Step sends through, of the Telegram Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+}
+
+export type SmsStepType = typeof SmsStepType[keyof typeof SmsStepType];
+
+
+export const SmsStepType = {
+  sms: 'sms',
+} as const;
+
+/**
+ * A Step that sends an SMS through the Integration it names
+ */
+export interface SmsStep {
+  /** The Step's id */
+  id: StepId;
+  type: SmsStepType;
+  /** The text: plain text with Liquid merge tags (the Contact's fields, `event.action` and `event.properties`, `unsubscribe_url`), whose values are written as they are. It is sent to the Contact's phone with nothing appended. */
+  text: string;
+  /** Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083) */
+  linkTracking: boolean;
+  /** The Integration the Step sends through, of the SMS Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+}
+
+export type WaitStepType = typeof WaitStepType[keyof typeof WaitStepType];
+
+
+export const WaitStepType = {
+  wait: 'wait',
+} as const;
+
+/**
+ * A Step that waits before the next one
+ */
+export interface WaitStep {
+  /** The Step's id */
+  id: StepId;
+  type: WaitStepType;
+  /** Delay before the next Step, in seconds */
+  seconds: number;
+}
+
+export type WaitUntilStepType = typeof WaitUntilStepType[keyof typeof WaitUntilStepType];
+
+
+export const WaitUntilStepType = {
+  wait_until: 'wait_until',
+} as const;
+
+export type WaitUntilTimeOfDayForm = typeof WaitUntilTimeOfDayForm[keyof typeof WaitUntilTimeOfDayForm];
+
+
+export const WaitUntilTimeOfDayForm = {
+  time_of_day: 'time_of_day',
+} as const;
+
+/**
+ * A local time of day, `HH:MM` in whole minutes from 00:00 to 23:59, read in a time zone the
+ * place that holds it names (`09:00`, `18:30`)
+ * @pattern ^([01]\d|2[0-3]):[0-5]\d$
+ */
+export type LocalTime = string;
+
+/**
+ * A day of the week, by its ISO name in lower case
+ */
+export type Weekday = typeof Weekday[keyof typeof Weekday];
+
+
+export const Weekday = {
+  monday: 'monday',
+  tuesday: 'tuesday',
+  wednesday: 'wednesday',
+  thursday: 'thursday',
+  friday: 'friday',
+  saturday: 'saturday',
+  sunday: 'sunday',
+} as const;
+
+/**
+ * Wait until the next moment a local time comes, on chosen weekdays or on any day, in the
+ * Contact's time zone, or the Workspace time zone when the Contact has no valid one (ADR 0126)
+ */
+export interface WaitUntilTimeOfDay {
+  form: WaitUntilTimeOfDayForm;
+  /** The local time of day */
+  localTime: LocalTime;
+  /** The weekdays the local time counts on; empty is every day */
+  weekdays: Weekday[];
+}
+
+export type WaitUntilDateForm = typeof WaitUntilDateForm[keyof typeof WaitUntilDateForm];
+
+
+export const WaitUntilDateForm = {
+  date: 'date',
+} as const;
+
+export type BirthdayDateFieldKind = typeof BirthdayDateFieldKind[keyof typeof BirthdayDateFieldKind];
+
+
+export const BirthdayDateFieldKind = {
+  birthday: 'birthday',
+} as const;
+
+/**
+ * The Contact's date of birth, a date field every Contact has
+ */
+export interface BirthdayDateField {
+  kind: BirthdayDateFieldKind;
+}
+
+export type CustomFieldDateFieldKind = typeof CustomFieldDateFieldKind[keyof typeof CustomFieldDateFieldKind];
+
+
+export const CustomFieldDateFieldKind = {
+  customField: 'customField',
+} as const;
+
+/**
+ * A datetime Custom field of the Workspace, its key in a field of its own. Its value's calendar
+ * date is read in the Workspace time zone: a value with an offset is moved into it, one without an
+ * offset or a bare date keeps its own date.
+ */
+export interface CustomFieldDateField {
+  kind: CustomFieldDateFieldKind;
+  /** The Custom field's key */
+  key: string;
+}
+
+/**
+ * A date a Contact holds, by `kind`: its `birthday`, or a datetime Custom field
+ */
+export type DateField = BirthdayDateField | CustomFieldDateField;
+
+/**
+ * How often a date comes: `yearly` on each anniversary, from the year after the date's own;
+ * `once` on the date itself. The birthday is always past, so it is only yearly.
+ */
+export type DateRecurrence = typeof DateRecurrence[keyof typeof DateRecurrence];
+
+
+export const DateRecurrence = {
+  yearly: 'yearly',
+  once: 'once',
+} as const;
+
+/**
+ * A whole number of days before (negative) or after the date, within a year
+ * @minimum -365
+ * @maximum 365
+ */
+export type DateOffsetDays = number;
+
+/**
+ * Wait until the next occurrence of a date the Contact holds (ADR 0126), at or after the moment
+ * the Enrollment reaches the Step: `offsetDays` before or after the date, at `localTime` in the
+ * Contact's time zone, or the Workspace time zone when the Contact has no valid one. A yearly date
+ * waits for its next anniversary, from the year after the date's own; a once date for the date
+ * itself. When there is no such moment within 366 days the Enrollment goes on at once, and the
+ * report counts why: the moment has passed (`past`), the Contact holds no date in the field
+ * (`no_date`), or it lies more than 366 days ahead (`beyond_bound`).
+ */
+export interface WaitUntilDate {
+  form: WaitUntilDateForm;
+  /** The date the occurrences come from */
+  field: DateField;
+  /** Every year, or once */
+  recurrence: DateRecurrence;
+  /** Days before (negative) or after the date */
+  offsetDays: DateOffsetDays;
+  /** The time of day of each occurrence, in the Contact's time zone */
+  localTime: LocalTime;
+}
+
+/**
+ * The moment a Wait until holds an Enrollment until, by `form`
+ */
+export type WaitUntilMoment = WaitUntilTimeOfDay | WaitUntilDate;
+
+/**
+ * A Step that holds the Enrollment until a calendar moment (ADR 0126): the moment is computed
+ * once, from when the Enrollment reaches the Step, and kept, so neither a restart nor a time zone
+ * changed during the wait moves it. A moment equal to the arrival waits zero.
+ */
+export interface WaitUntilStep {
+  /** The Step's id */
+  id: StepId;
+  type: WaitUntilStepType;
+  /** The moment the Enrollment waits for */
+  until: WaitUntilMoment;
+}
+
+export type RemoveTagStepType = typeof RemoveTagStepType[keyof typeof RemoveTagStepType];
+
+
+export const RemoveTagStepType = {
+  remove_tag: 'remove_tag',
+} as const;
+
+/**
+ * A Step that removes a Tag from the enrolled Contact
+ */
+export interface RemoveTagStep {
+  /** The Step's id */
+  id: StepId;
+  type: RemoveTagStepType;
+  /** The Tag's name */
+  tag: string;
+}
+
+export type HttpStepType = typeof HttpStepType[keyof typeof HttpStepType];
+
+
+export const HttpStepType = {
+  http: 'http',
+} as const;
+
+/**
+ * The name of a Wait for event (ADR 0136) or an HTTP step (ADR 0161), which later Steps read what
+ * it kept by, as `awaited.<name>` or `http.<name>`: lower-case letters, digits and underscores,
+ * starting with a letter. It belongs to one Step id across every version of its Automation, and no
+ * other Wait for event or HTTP step there holds it.
+ * @maxLength 64
+ * @pattern ^[a-z][a-z0-9_]*$
+ */
+export type StepName = string;
+
+/**
+ * A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret are secrets: never read back, they read blank, and a blank one written keeps the stored one.
+ */
+export interface HttpStep {
+  /** The Step's id: send it back on edit so the Step keeps its secrets */
+  id: StepId;
+  type: HttpStepType;
+  /**
+     * The Step's name, fixed when it is created: later Steps read the response it kept as
+     * `http.<name>` (ADR 0161)
+     */
+  name: StepName;
+  /** The Liquid JSON request body, bound as an email Step's body is */
+  body: string;
+  /** Hook URL to POST to: a secret, blank on a read */
+  url: string;
+  /** The request headers, each with its value blank */
+  headers: AutomationHttpHeader[];
+  /** Signing secret: a secret, blank on a read */
+  secret: string;
+  /** Whether a signing secret is stored */
+  hasSecret: boolean;
+}
+
+export type EndStepType = typeof EndStepType[keyof typeof EndStepType];
+
+
+export const EndStepType = {
+  end: 'end',
+} as const;
+
+/**
+ * A Step that finishes its path and ends the Enrollment as `completed` at once (ADR 0124): a path
+ * stops early by design, which is no exit. It is the last Step of its path.
+ */
+export interface EndStep {
+  /** The Step's id */
+  id: StepId;
+  type: EndStepType;
+}
+
+export type BranchStepType = typeof BranchStepType[keyof typeof BranchStepType];
+
+
+export const BranchStepType = {
+  branch: 'branch',
+} as const;
+
+export type BranchConditionKind = typeof BranchConditionKind[keyof typeof BranchConditionKind];
+
+
+export const BranchConditionKind = {
+  group: 'group',
+} as const;
+
+export type BirthdayLeafKind = typeof BirthdayLeafKind[keyof typeof BirthdayLeafKind];
+
+
+export const BirthdayLeafKind = {
+  birthday: 'birthday',
+} as const;
+
+export type MomentTestKind = typeof MomentTestKind[keyof typeof MomentTestKind];
+
+
+export const MomentTestKind = {
+  moment: 'moment',
+} as const;
+
+/**
+ * Which side of `day` a moment is on. The day is whole on both sides, so a moment on it is on
+ * neither: before is earlier than the start of the day, after is from the start of the next day
+ */
+export type MomentOperator = typeof MomentOperator[keyof typeof MomentOperator];
+
+
+export const MomentOperator = {
+  before: 'before',
+  after: 'after',
+} as const;
+
+/**
+ * A test of a moment: before or after a calendar day. The day begins and ends in the workspace's
+ * time zone, where a date without a time, or a date-time without a UTC offset, is read too; a
+ * birthday is a date, compared with the day as one. A missing value, or one that is neither a date
+ * nor a date-time, fails it.
+ */
+export interface MomentTest {
+  kind: MomentTestKind;
+  /** Which side of `day` the moment is on */
+  operator: MomentOperator;
+  /** The calendar day compared with */
+  day: string;
+}
+
+export type WithinLastTestKind = typeof WithinLastTestKind[keyof typeof WithinLastTestKind];
+
+
+export const WithinLastTestKind = {
+  withinLast: 'withinLast',
+} as const;
+
+/**
+ * A test of a moment: within the last `days` days up to now, so a moment still to come is not
+ * within. A moment is read as for the moment test.
+ */
+export interface WithinLastTest {
+  kind: WithinLastTestKind;
+  /**
+     * The window, in days back from now
+     * @minimum 1
+     */
+  days: number;
+}
+
+/**
+ * What a test of the Contact's birthday asks of it, by `kind`
+ */
+export type BirthdayTest = MomentTest | WithinLastTest;
+
+/**
+ * A test of the Contact's date of birth
+ */
+export interface BirthdayLeaf {
+  kind: BirthdayLeafKind;
+  /** What it asks of the birthday */
+  test: BirthdayTest;
+}
+
+export type TagLeafKind = typeof TagLeafKind[keyof typeof TagLeafKind];
+
+
+export const TagLeafKind = {
+  tag: 'tag',
+} as const;
+
+/**
+ * Whether a Contact has a Tag
+ */
+export type HasOperator = typeof HasOperator[keyof typeof HasOperator];
+
+
+export const HasOperator = {
+  has: 'has',
+  doesNotHave: 'doesNotHave',
+} as const;
+
+/**
+ * A test of whether a Contact has the Tag called `name`
+ */
+export interface TagLeaf {
+  kind: TagLeafKind;
+  /** The Tag's name */
+  name: string;
+  /** Has it or does not */
+  operator: HasOperator;
+}
+
+export type ChannelStateLeafKind = typeof ChannelStateLeafKind[keyof typeof ChannelStateLeafKind];
+
+
+export const ChannelStateLeafKind = {
+  channelState: 'channelState',
+} as const;
+
+/**
+ * Whether a Contact's Channel state is one of the states named, or none of them
+ */
+export type ChannelStateOperator = typeof ChannelStateOperator[keyof typeof ChannelStateOperator];
+
+
+export const ChannelStateOperator = {
+  is: 'is',
+  isNot: 'isNot',
+} as const;
+
+/**
+ * A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
+ * Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
+ * the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or
+ * of Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
+ * `may_receive`. On Telegram a Contact reads as the chat that fares best.
+ */
+export type ChannelState = typeof ChannelState[keyof typeof ChannelState];
+
+
+export const ChannelState = {
+  none: 'none',
+  may_receive: 'may_receive',
+  needs_confirmation: 'needs_confirmation',
+  opted_out: 'opted_out',
+  suppressed: 'suppressed',
+} as const;
+
+/**
+ * A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`.
+ */
+export interface ChannelStateLeaf {
+  kind: ChannelStateLeafKind;
+  /** The Channel whose state is tested */
+  channel: ChannelStateChannel;
+  /** Whether the state is one of the states, or none of them */
+  operator: ChannelStateOperator;
+  /**
+     * The states compared with
+     * @minItems 1
+     */
+  states: ChannelState[];
+}
+
+export type EngagementTrackingLeafKind = typeof EngagementTrackingLeafKind[keyof typeof EngagementTrackingLeafKind];
+
+
+export const EngagementTrackingLeafKind = {
+  engagementTracking: 'engagementTracking',
+} as const;
+
+/**
+ * A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)
+ */
+export type EngagementTrackingChannel = typeof EngagementTrackingChannel[keyof typeof EngagementTrackingChannel];
+
+
+export const EngagementTrackingChannel = {
+  email: 'email',
+  sms: 'sms',
+  telegram: 'telegram',
+} as const;
+
+export type EngagementTrackingStateTestKind = typeof EngagementTrackingStateTestKind[keyof typeof EngagementTrackingStateTestKind];
+
+
+export const EngagementTrackingStateTestKind = {
+  text: 'text',
+} as const;
+
+/**
+ * How a test of a Contact's Engagement tracking consent compares it with a state: it reads as
+ * the state, or it does not
+ */
+export type StateOperator = typeof StateOperator[keyof typeof StateOperator];
+
+
+export const StateOperator = {
+  eq: 'eq',
+  neq: 'neq',
+} as const;
+
+/**
+ * Whether a Destination agreed to have its opens and clicks tracked (ADR 0120)
+ */
+export type EngagementTrackingState = typeof EngagementTrackingState[keyof typeof EngagementTrackingState];
+
+
+export const EngagementTrackingState = {
+  granted: 'granted',
+  denied: 'denied',
+} as const;
+
+/**
+ * A test of a Contact's Engagement tracking consent against a state. eq holds where the consent
+ * reads as `value`; neq holds everywhere else, where none is recorded included, so a test and its
+ * negation split every Contact.
+ */
+export interface EngagementTrackingStateTest {
+  kind: EngagementTrackingStateTestKind;
+  /** Whether the consent reads as the state, or does not */
+  operator: StateOperator;
+  /** The state compared with */
+  value: EngagementTrackingState;
+}
+
+/**
+ * What a test of a Contact's Engagement tracking consent on one Channel asks of it, by `kind`: a
+ * comparison with `granted` or `denied`, or a presence test of whether any is recorded.
+ */
+export type EngagementTrackingTest = EngagementTrackingStateTest | PresenceTest;
+
+/**
+ * A test of the Contact's Engagement tracking consent on one Channel (ADR 0120), read live as
+ * recorded, whatever the Workspace's default: on email the consent of its email address, on sms of
+ * its phone, on telegram of its own chats, which read `denied` when any is denied, `granted` when it
+ * has one and all are granted, and as none recorded otherwise. A Contact without a Destination on
+ * the Channel has none recorded.
+ */
+export interface EngagementTrackingLeaf {
+  kind: EngagementTrackingLeafKind;
+  /** The Channel whose consent is tested */
+  channel: EngagementTrackingChannel;
+  /** What it asks of the consent */
+  test: EngagementTrackingTest;
+}
+
+export type CustomFieldLeafKind = typeof CustomFieldLeafKind[keyof typeof CustomFieldLeafKind];
+
+
+export const CustomFieldLeafKind = {
+  customField: 'customField',
+} as const;
+
+/**
+ * What a Custom field test asks of the field's value, by `kind`. Which tests and operators a
+ * field takes depends on its type, which the Custom field lists as `conditionTests`; a test the
+ * type does not take is refused when the Condition is saved.
+ */
+export type CustomFieldTest = TextTest | NumberTest | MomentTest | WithinLastTest | PresenceTest;
+
+/**
+ * A test of a Custom field of the Workspace, its key in a field of its own
+ */
+export interface CustomFieldLeaf {
+  kind: CustomFieldLeafKind;
+  /** The Custom field's key */
+  key: string;
+  /** What it asks of the field's value */
+  test: CustomFieldTest;
+}
+
+export type EventLeafKind = typeof EventLeafKind[keyof typeof EventLeafKind];
+
+
+export const EventLeafKind = {
+  event: 'event',
+} as const;
+
+export type CountSystemEventSelectionKind = typeof CountSystemEventSelectionKind[keyof typeof CountSystemEventSelectionKind];
+
+
+export const CountSystemEventSelectionKind = {
+  system: 'system',
+} as const;
+
+/**
+ * A System action whose occurrences can be counted by a Condition.
+ */
+export type CountSystemEventAction = typeof CountSystemEventAction[keyof typeof CountSystemEventAction];
+
+
+export const CountSystemEventAction = {
+  onsite_formshown: 'onsite_form.shown',
+  onsite_formclosed: 'onsite_form.closed',
+  onsite_formclicked: 'onsite_form.clicked',
+  onsite_formsubmitted: 'onsite_form.submitted',
+  contactcreated: 'contact.created',
+  messageclicked: 'message.clicked',
+  messagesent: 'message.sent',
+  messageskipped: 'message.skipped',
+  messagefailed: 'message.failed',
+  messageunconfirmed: 'message.unconfirmed',
+  messagedelivered: 'message.delivered',
+  messageundelivered: 'message.undelivered',
+  emaildelayed: 'email.delayed',
+  emaildropped: 'email.dropped',
+  emailopened: 'email.opened',
+  emailunsubscribed: 'email.unsubscribed',
+  emailbounced: 'email.bounced',
+  emailcomplained: 'email.complained',
+  emailconfirmed: 'email.confirmed',
+  contacttagged: 'contact.tagged',
+  contactuntagged: 'contact.untagged',
+  contactfield_changed: 'contact.field_changed',
+  automationenrolled: 'automation.enrolled',
+  automationcompleted: 'automation.completed',
+  automationgoal_reached: 'automation.goal_reached',
+  automationexited: 'automation.exited',
+  automationfailed: 'automation.failed',
+  telegrambound: 'telegram.bound',
+  telegramunbound: 'telegram.unbound',
+  telegramreceived: 'telegram.received',
+  telegramunsubscribed: 'telegram.unsubscribed',
+  telegramresubscribed: 'telegram.resubscribed',
+  smsreceived: 'sms.received',
+  smsconfirmed: 'sms.confirmed',
+  smsunsubscribed: 'sms.unsubscribed',
+  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+  emailresubscribed: 'email.resubscribed',
+} as const;
+
+/**
+ * A System action and the explicit set of Channels to count. An action without a Channel takes an empty set.
+ */
+export interface CountSystemEventSelection {
+  kind: CountSystemEventSelectionKind;
+  action: CountSystemEventAction;
+  channels: ChannelStateChannel[];
+}
+
+/**
+ * A System action or a customer action to count.
+ */
+export type EventCountSelection = CountSystemEventSelection | CustomerEventSelection | InstanceActivityEventSelection;
+
+/**
+ * How an event count is bounded: at least `times`, or at most `times`
+ */
+export type EventCountOperator = typeof EventCountOperator[keyof typeof EventCountOperator];
+
+
+export const EventCountOperator = {
+  atLeast: 'atLeast',
+  atMost: 'atMost',
+} as const;
+
+/**
+ * A count of how many times a Contact performed an Event action, over all time or within the
+ * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
+ * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
+ * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
+ * (ADR 0215).
+ */
+export interface EventLeaf {
+  kind: EventLeafKind;
+  /** The Event action and applicable Channels counted */
+  selection: EventCountSelection;
+  /** How the count is bounded */
+  operator: EventCountOperator;
+  /**
+     * The bound: atLeast takes 1 or more, atMost 0 or more
+     * @minimum 0
+     */
+  times: number;
+  /**
+     * Count only the Events of the last this many days; absent counts all time
+     * @minimum 1
+     */
+  withinDays?: number;
+  /**
+     * Count only the Events whose properties pass these tests, as an Event matcher's filter does;
+     * absent, every Event of the action counts. On a message's sent, delivery and engagement Events
+     * it may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of
+     * contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,
+     * name a Tag or Custom field, which is then kept from removal while the Condition names it.
+     */
+  filter?: EventFilter;
+}
+
+export type OrderLeafKind = typeof OrderLeafKind[keyof typeof OrderLeafKind];
+
+
+export const OrderLeafKind = {
+  order: 'order',
+} as const;
+
+export type OrderCountTestMeasure = typeof OrderCountTestMeasure[keyof typeof OrderCountTestMeasure];
+
+
+export const OrderCountTestMeasure = {
+  count: 'count',
+} as const;
+
+export type LineFilterKind = typeof LineFilterKind[keyof typeof LineFilterKind];
+
+
+export const LineFilterKind = {
+  group: 'group',
+} as const;
+
+export type LineFilterPropertyLeafKind = typeof LineFilterPropertyLeafKind[keyof typeof LineFilterPropertyLeafKind];
+
+
+export const LineFilterPropertyLeafKind = {
+  property: 'property',
+} as const;
+
+/**
+ * A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests
+ */
+export type LineKey = typeof LineKey[keyof typeof LineKey];
+
+
+export const LineKey = {
+  product_id: 'product_id',
+  sku: 'sku',
+  name: 'name',
+  category: 'category',
+  brand: 'brand',
+  variant: 'variant',
+  quantity: 'quantity',
+  price: 'price',
+} as const;
+
+/**
+ * A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line.
+ */
+export interface LineFilterPropertyLeaf {
+  kind: LineFilterPropertyLeafKind;
+  /** The line's key */
+  key: LineKey;
+  /** What it asks of the key's value */
+  test: PropertyTest;
+}
+
+/**
+ * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+ */
+export type LineFilterNode = LineFilter | LineFilterPropertyLeaf;
+
+/**
+ * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches.
+ */
+export interface LineFilter {
+  kind: LineFilterKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: LineFilterNode[];
+}
+
+/**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export interface OrderCountTest {
+  measure: OrderCountTestMeasure;
+  /** How the count is bounded */
+  operator: EventCountOperator;
+  /**
+     * The bound: zero or more
+     * @minimum 0
+     */
+  times: number;
+  /**
+     * Count only the Orders placed in the last this many days; absent counts all time
+     * @minimum 1
+     */
+  withinDays?: number;
+  /**
+     * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+     * Order without lines matches none; the measure is taken over the Orders that pass, whole.
+     */
+  line?: LineFilter;
+}
+
+export type OrderRevenueTestMeasure = typeof OrderRevenueTestMeasure[keyof typeof OrderRevenueTestMeasure];
+
+
+export const OrderRevenueTestMeasure = {
+  revenue: 'revenue',
+} as const;
+
+/**
+ * An ISO 4217 alphabetic currency code in capitals, such as `EUR`. Which codes exist is decided
+ * by the server, which refuses an unknown one with a reason.
+ * @pattern ^[A-Z]{3}$
+ */
+export type CurrencyCode = string;
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export interface OrderRevenueTest {
+  measure: OrderRevenueTestMeasure;
+  /** How the revenue is bounded */
+  operator: EventCountOperator;
+  /**
+     * The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
+     * @minimum 0
+     */
+  amount: number;
+  /** The currency of the Orders summed and of the bound */
+  currency: CurrencyCode;
+  /**
+     * Sum only the Orders placed in the last this many days; absent sums all time
+     * @minimum 1
+     */
+  withinDays?: number;
+  /**
+     * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+     * Order without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+     */
+  line?: LineFilter;
+}
+
+export type OrderLastTestMeasure = typeof OrderLastTestMeasure[keyof typeof OrderLastTestMeasure];
+
+
+export const OrderLastTestMeasure = {
+  last: 'last',
+} as const;
+
+/**
+ * When the last Order was placed, as a moment test or a window: before or after a day, or
+ * within the last days, by `kind`
+ */
+export type OrderLastWhen = MomentTest | WithinLastTest;
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export interface OrderLastTest {
+  measure: OrderLastTestMeasure;
+  /** Before or after a day, or within the last days, of the placement of the last Order */
+  when: OrderLastWhen;
+  /**
+     * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+     * Order without lines matches none; the last Order is the last of those that pass.
+     */
+  line?: LineFilter;
+}
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export type OrderTest = OrderCountTest | OrderRevenueTest | OrderLastTest;
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export interface OrderLeaf {
+  kind: OrderLeafKind;
+  /** What it measures and the bound */
+  test: OrderTest;
+}
+
+export type BranchPropertyLeafKind = typeof BranchPropertyLeafKind[keyof typeof BranchPropertyLeafKind];
+
+
+export const BranchPropertyLeafKind = {
+  property: 'property',
+} as const;
+
+export type TriggerSourceKind = typeof TriggerSourceKind[keyof typeof TriggerSourceKind];
+
+
+export const TriggerSourceKind = {
+  trigger: 'trigger',
+} as const;
+
+/**
+ * The Event that fired a Rule, whose properties a property test reads
+ */
+export interface TriggerSource {
+  kind: TriggerSourceKind;
+}
+
+export type AwaitedSourceKind = typeof AwaitedSourceKind[keyof typeof AwaitedSourceKind];
+
+
+export const AwaitedSourceKind = {
+  awaited: 'awaited',
+} as const;
+
+/**
+ * The Event a Wait for event of the Automation arrived on, kept by the Enrollment under the Wait
+ * for event's name (ADR 0136), whose properties a property test reads. The Wait for event must be
+ * one that can come before the Step holding the test. Where the Enrollment keeps no copy of it
+ * (the Wait for event timed out, or its path never passed it), the test fails.
+ */
+export interface AwaitedSource {
+  kind: AwaitedSourceKind;
+  /** The Wait for event's name */
+  name: StepName;
+}
+
+export type HttpSourceKind = typeof HttpSourceKind[keyof typeof HttpSourceKind];
+
+
+export const HttpSourceKind = {
+  http: 'http',
+} as const;
+
+/**
+ * The JSON object an HTTP step of the Automation answered with, kept by the Enrollment under the
+ * HTTP step's name (ADR 0161), whose keys a property test reads. The HTTP step must be one that can
+ * come before the Branch holding the test. Where the Enrollment keeps no body of it (the path never
+ * passed it, or its body was not a JSON object it could keep), the test fails.
+ */
+export interface HttpSource {
+  kind: HttpSourceKind;
+  /** The HTTP step's name */
+  name: StepName;
+}
+
+/**
+ * Whose properties a Branch path's property test reads, by `kind`: the Event the Enrollment
+ * began with, the one an earlier Wait for event arrived on, or the body an earlier HTTP step
+ * answered with
+ */
+export type BranchPropertySource = TriggerSource | AwaitedSource | HttpSource;
+
+/**
+ * A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.
+ * HTTP response properties take text, number, or presence tests.
+ */
+export interface BranchPropertyLeaf {
+  kind: BranchPropertyLeafKind;
+  /** Whose property it is */
+  of: BranchPropertySource;
+  /** The property's key */
+  key: string;
+  /** What it asks of the property's value */
+  test: EventPropertyTest;
+}
+
+export type StepMessageLeafKind = typeof StepMessageLeafKind[keyof typeof StepMessageLeafKind];
+
+
+export const StepMessageLeafKind = {
+  stepMessage: 'stepMessage',
+} as const;
+
+/**
+ * What a test of an Enrollment's own message asks of it: that it was opened (an email Step's
+ * message only) or clicked
+ */
+export type MessageEngagement = typeof MessageEngagement[keyof typeof MessageEngagement];
+
+
+export const MessageEngagement = {
+  opened: 'opened',
+  clicked: 'clicked',
+} as const;
+
+/**
+ * A test of the message a send Step of the Automation sent to this Enrollment (ADR 0122): whether
+ * it was opened or clicked, by the first human open or click stamped on it, so an open or click by
+ * a machine never counts (ADR 0053). It is unknown, never false, when the message went out
+ * untracked, when its tracking was withdrawn since (ADR 0120), when the Step was skipped and when
+ * the Enrollment never passed it, so a Branch holding it needs its unknown path. The Step must be a
+ * send Step that can come before the Branch: an email Step for `opened`, any send Step for
+ * `clicked`. A Step a test names cannot be removed.
+ */
+export interface StepMessageLeaf {
+  kind: StepMessageLeafKind;
+  /** The send Step's id */
+  step: StepId;
+  /** Whether the message was opened or clicked */
+  engagement: MessageEngagement;
+}
+
+/**
+ * An entry of a Branch path's Condition, by `kind`: a Rule's, the property test reading the
+ * Event the Enrollment began with, and the test of the Enrollment's own message
+ */
+export type BranchConditionNode = BranchCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | BranchPropertyLeaf | StepMessageLeaf;
+
+/**
+ * A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
+ * reaches the Branch, the Event the Enrollment began with and the messages the Enrollment was sent
+ * match
+ */
+export interface BranchCondition {
+  kind: BranchConditionKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: BranchConditionNode[];
+}
+
+export type SplitStepType = typeof SplitStepType[keyof typeof SplitStepType];
+
+
+export const SplitStepType = {
+  split: 'split',
+} as const;
+
+export type WaitForEventStepType = typeof WaitForEventStepType[keyof typeof WaitForEventStepType];
+
+
+export const WaitForEventStepType = {
+  wait_for_event: 'wait_for_event',
+} as const;
+
+export type AwaitedEventKind = typeof AwaitedEventKind[keyof typeof AwaitedEventKind];
+
+
+export const AwaitedEventKind = {
+  event: 'event',
+} as const;
+
+export type AutomationWaitSystemSelectionKind = typeof AutomationWaitSystemSelectionKind[keyof typeof AutomationWaitSystemSelectionKind];
+
+
+export const AutomationWaitSystemSelectionKind = {
+  system: 'system',
+} as const;
+
+/**
+ * System Event actions eligible for Automation wait on at least one Channel.
+ */
+export type AutomationWaitAction = typeof AutomationWaitAction[keyof typeof AutomationWaitAction];
+
+
+export const AutomationWaitAction = {
+  onsite_formclicked: 'onsite_form.clicked',
+  onsite_formsubmitted: 'onsite_form.submitted',
+  contactcreated: 'contact.created',
+  messageclicked: 'message.clicked',
+  messagedelivered: 'message.delivered',
+  messageundelivered: 'message.undelivered',
+  emailopened: 'email.opened',
+  emailunsubscribed: 'email.unsubscribed',
+  emailconfirmed: 'email.confirmed',
+  contacttagged: 'contact.tagged',
+  contactuntagged: 'contact.untagged',
+  contactfield_changed: 'contact.field_changed',
+  automationenrolled: 'automation.enrolled',
+  automationcompleted: 'automation.completed',
+  automationgoal_reached: 'automation.goal_reached',
+  automationexited: 'automation.exited',
+  telegrambound: 'telegram.bound',
+  telegramreceived: 'telegram.received',
+  telegramunsubscribed: 'telegram.unsubscribed',
+  smsreceived: 'sms.received',
+  smsconfirmed: 'sms.confirmed',
+  smsunsubscribed: 'sms.unsubscribed',
+  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+} as const;
+
+export interface AutomationWaitSystemSelection {
+  kind: AutomationWaitSystemSelectionKind;
+  action: AutomationWaitAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type AutomationWaitSelection = AutomationWaitSystemSelection | CustomerEventSelection | InstanceActivityEventSelection;
+
+/**
+ * An Event matcher that a Wait for event awaits (ADR 0124).
+ */
+export interface WaitEventMatcher {
+  selection: AutomationWaitSelection;
+  filter?: EventFilter;
+}
+
+export type WaitForEventConditionKind = typeof WaitForEventConditionKind[keyof typeof WaitForEventConditionKind];
+
+
+export const WaitForEventConditionKind = {
+  group: 'group',
+} as const;
+
+export type WaitForEventPropertyLeafKind = typeof WaitForEventPropertyLeafKind[keyof typeof WaitForEventPropertyLeafKind];
+
+
+export const WaitForEventPropertyLeafKind = {
+  property: 'property',
+} as const;
+
+/**
+ * Whose properties a Wait for event's property test reads, by `kind`: the Event the Enrollment
+ * began with, or the one an earlier Wait for event arrived on. The Event the Wait for event awaits
+ * is tested by its matcher's filter.
+ */
+export type WaitForEventPropertySource = TriggerSource | AwaitedSource;
+
+/**
+ * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
+ * key holding a dot is one key
+ */
+export interface WaitForEventPropertyLeaf {
+  kind: WaitForEventPropertyLeafKind;
+  /** Whose property it is */
+  of: WaitForEventPropertySource;
+  /** The property's key */
+  key: string;
+  /** What it asks of the property's value */
+  test: EventPropertyTest;
+}
+
+/**
+ * An entry of a Wait for event's Condition, by `kind`: a Rule's, and the property test reading
+ * the Event the Enrollment began with. The test of the Enrollment's own message is a Branch's
+ * only: a Wait for event on an open or click waits for one.
+ */
+export type WaitForEventConditionNode = WaitForEventCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | WaitForEventPropertyLeaf;
+
+/**
+ * A Wait for event's Condition (ADR 0124, ADR 0180): the tree of tests the Contact, on its live
+ * data when the awaited Event is handled, and the Event the Enrollment began with match. An Event
+ * its matcher matches arrives only when the Condition holds; false and unknown leave the
+ * Enrollment waiting.
+ */
+export interface WaitForEventCondition {
+  kind: WaitForEventConditionKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: WaitForEventConditionNode[];
+}
+
+/**
+ * A Wait for event waits for an Event one of its Event matchers matches, on the Contact its
+ * Condition, if any, holds for (ADR 0124, ADR 0180)
+ */
+export interface AwaitedEvent {
+  kind: AwaitedEventKind;
+  /**
+     * The Event matchers it waits for: an Event of a matcher's action whose properties pass its
+     * filter
+     */
+  matchers: WaitEventMatcher[];
+  /**
+     * The tests the Contact and the Event the Enrollment began with must pass when the Event is
+     * handled; absent, every matching Event arrives
+     */
+  condition?: WaitForEventCondition;
+}
+
+export type AwaitedMessageKind = typeof AwaitedMessageKind[keyof typeof AwaitedMessageKind];
+
+
+export const AwaitedMessageKind = {
+  message: 'message',
+} as const;
+
+/**
+ * A Wait for event waits for an open or a click of the message a send Step sent to this
+ * Enrollment (ADR 0124), with the meaning of a Branch's test of that message (ADR 0122): its first
+ * human open or click, whenever it happened, one before the Enrollment reached the Step included. It
+ * takes `unknown` at once when the message went out untracked or its tracking was withdrawn since
+ * (ADR 0120), when the send Step was skipped and when the Enrollment never passed it, and at the
+ * timeout, instead of `timedOut`, when its tracking was withdrawn during the wait. The Step must be a
+ * send Step that can come before the Wait for event: an email Step for `opened`, any send Step for
+ * `clicked`. A Step it names cannot be removed.
+ */
+export interface AwaitedMessage {
+  kind: AwaitedMessageKind;
+  /** The send Step's id */
+  step: StepId;
+  /** Whether it waits for an open or a click of the message */
+  engagement: MessageEngagement;
+}
+
+/**
+ * What a Wait for event waits for, by `kind`
+ */
+export type WaitForEventAwaits = AwaitedEvent | AwaitedMessage;
+
+/**
+ * A Step that holds the Enrollment until what it awaits arrives or its timeout passes (ADR
+ * 0124), then takes `arrived` or `timedOut`, or `unknown` when it waits for an open or a click
+ * that it cannot know of; the paths rejoin at the Step after it. An Event counts when one of its
+ * matchers matches it, its Condition, if any, holds for the Contact, and it is the Contact's,
+ * occurred at or after the moment the Enrollment reached the Step and no later than the timeout, and
+ * is neither a machine open or click, loaded history nor the Event that
+ * began the Enrollment. One that occurred within the window but was recorded late is taken at the
+ * timeout. An Event an exit or the goal matches ends the Enrollment instead.
+ */
+export interface WaitForEventStep {
+  /** The Step's id */
+  id: StepId;
+  type: WaitForEventStepType;
+  /** The Step's name, fixed when it is created */
+  name: StepName;
+  /**
+     * How long the Step waits, in seconds from the moment the Enrollment reaches it
+     * @minimum 1
+     */
+  timeoutSeconds: number;
+  /** What the Step waits for */
+  awaits: WaitForEventAwaits;
+  /** The path taken when what the Step awaits arrives in time */
+  arrived: AutomationPath;
+  /** The path taken when the timeout passes first */
+  timedOut: AutomationPath;
+  /**
+     * The path taken when the Step waits for an open or a click (`message`) and cannot know whether
+     * one happened; never present when it waits for an Event
+     */
+  unknown?: AutomationPath;
+}
+
+export type EnrollStepType = typeof EnrollStepType[keyof typeof EnrollStepType];
+
+
+export const EnrollStepType = {
+  enroll: 'enroll',
+} as const;
+
+/**
+ * A Step that enrolls the Contact in another Automation while the Enrollment goes on to its next Step (ADR 0125). A hand-off is an Enroll step followed by an End. The new Enrollment stands on the target's live version, begins at the Step's moment with a copy of this Enrollment's `event`, and meets the target's own entry checks: a refused entry skips the Step with its reason and the Enrollment goes on.
+ */
+export interface EnrollStep {
+  /** The Step's id */
+  id: StepId;
+  type: EnrollStepType;
+  /** The Automation to enroll the Contact in */
+  automationId: EntityId;
+}
+
+export type SetFieldStepType = typeof SetFieldStepType[keyof typeof SetFieldStepType];
+
+
+export const SetFieldStepType = {
+  set_field: 'set_field',
+} as const;
+
+export type SetFieldLiteralKind = typeof SetFieldLiteralKind[keyof typeof SetFieldLiteralKind];
+
+
+export const SetFieldLiteralKind = {
+  literal: 'literal',
+} as const;
+
+/**
+ * A Set field's literal: a JSON value the Custom field's type reads. A boolean field reads a
+ * boolean, a number field a number, a string field a string and a datetime field a string in an
+ * ISO form; a value of another type, an object, a list and null are refused on save.
+ */
+export interface SetFieldLiteral {
+  kind: SetFieldLiteralKind;
+  /** The value to write, as the author saved it */
+  value: unknown;
+}
+
+export type SetFieldClearKind = typeof SetFieldClearKind[keyof typeof SetFieldClearKind];
+
+
+export const SetFieldClearKind = {
+  clear: 'clear',
+} as const;
+
+/**
+ * A Set field that removes the Custom field's value from the Contact
+ */
+export interface SetFieldClear {
+  kind: SetFieldClearKind;
+}
+
+export type SetFieldStepPropertyKind = typeof SetFieldStepPropertyKind[keyof typeof SetFieldStepPropertyKind];
+
+
+export const SetFieldStepPropertyKind = {
+  property: 'property',
+} as const;
+
+/**
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one
+ * an earlier Wait for event arrived on, or the body an earlier HTTP step answered with
+ */
+export type StepPropertySource = TriggerSource | AwaitedSource | HttpSource;
+
+/**
+ * A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, of the Event an earlier Wait for event arrived on, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`.
+ */
+export interface SetFieldStepProperty {
+  kind: SetFieldStepPropertyKind;
+  /** Whose property it is */
+  subject: StepPropertySource;
+  /** The property's key */
+  key: string;
+}
+
+/**
+ * What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property
+ */
+export type SetFieldStepValue = SetFieldLiteral | SetFieldClear | SetFieldStepProperty;
+
+/**
+ * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, the Event a Wait for event arrived on, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
+ */
+export interface SetFieldStep {
+  /** The Step's id */
+  id: StepId;
+  type: SetFieldStepType;
+  /** The Custom field's key, one of the Workspace's catalogue */
+  field: string;
+  /** What it writes */
+  value: SetFieldStepValue;
+}
+
+export type NotifyStepType = typeof NotifyStepType[keyof typeof NotifyStepType];
+
+
+export const NotifyStepType = {
+  notify: 'notify',
+} as const;
+
+/**
+ * A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125). It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`; where the text cannot be rendered with the Contact's data (it goes past what a render may do), with `render_failed`. The Enrollment goes on in every case.
+ */
+export interface NotifyStep {
+  /** The Step's id */
+  id: StepId;
+  type: NotifyStepType;
+  /** The Memberships to mail, one to ten, as saved: one of a Member who left is still listed */
+  membershipIds: EntityId[];
+  /** The author's text, Liquid in plain text that names the Contact's fields and `event` */
+  text: string;
+}
+
+export type RecordOptOutStepType = typeof RecordOptOutStepType[keyof typeof RecordOptOutStepType];
+
+
+export const RecordOptOutStepType = {
+  record_opt_out: 'record_opt_out',
+} as const;
+
+/**
+ * What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
+ */
+export type SendingSourceKind = typeof SendingSourceKind[keyof typeof SendingSourceKind];
+
+
+export const SendingSourceKind = {
+  everything: 'everything',
+  broadcasts: 'broadcasts',
+  automation: 'automation',
+  topic: 'topic',
+} as const;
+
+/**
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id
+ */
+export interface SendingSource {
+  kind: SendingSourceKind;
+  /** The Automation of an `automation` source; absent on every other kind */
+  automationId?: EntityId;
+  /** The Topic of a `topic` source; absent on every other kind */
+  topicId?: EntityId;
+}
+
+/**
+ * A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. Covered email sends are skipped and the Enrollment advances unless a configured exit matches. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out.
+ */
+export interface RecordOptOutStep {
+  /** The Step's id */
+  id: StepId;
+  type: RecordOptOutStepType;
+  /** The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does */
+  channel: ChannelStateChannel;
+  /** What the Contact leaves */
+  sendingSource: SendingSource;
+}
+
+/**
+ * One Step of a Split's path, by `type`: the arms of AutomationStep
+ */
+export type SplitPathStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+
+/**
+ * A path of a Split: its share of the Contacts and its Steps
+ */
+export interface SplitPath {
+  /** The path's id */
+  id: StepId;
+  /** The path's share of the Contacts that reach the Split, a whole percentage */
+  weight: number;
+  /**
+     * The path's Steps, in order; none is a holdout, sent nothing, that goes on to the Step after
+     * the Split
+     */
+  steps: SplitPathStep[];
+}
+
+/**
+ * A Step that sends each Enrollment down one of its paths by weight (ADR 0124): a hash of the
+ * Contact, the Split and the Enrollment's ordinal chooses the path, so the same Enrollment always
+ * takes the same path and a new Enrollment of the Contact draws again. In an Automation with a
+ * yearly date Trigger the anniversary year takes the ordinal's place, so the Contact draws again
+ * each year (ADR 0126). An empty path is a holdout. The paths rejoin at the Step after the Split.
+ */
+export interface SplitStep {
+  /** The Step's id */
+  id: StepId;
+  type: SplitStepType;
+  /**
+     * How long after an Enrollment passes the Split its goal still counts for the Split's path, in
+     * days (ADR 0192)
+     */
+  conversionWindowDays: number;
+  /** The paths, in order. The first is the control every other path is compared with. */
+  paths: SplitPath[];
+}
+
+/**
+ * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
+ */
+export type PathStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+
+/**
+ * A path of a Branch: the Condition that sends an Enrollment down it and its Steps
+ */
+export interface BranchPath {
+  /** The path's id */
+  id: StepId;
+  /** The Condition an Enrollment takes the path on, when no path above it is taken */
+  condition: BranchCondition;
+  /** The path's Steps, in order; none goes on to the Step after the Branch */
+  steps: PathStep[];
+}
+
+/**
+ * A Step that sends each Enrollment down the first of its paths whose Condition holds, on the
+ * Contact's live data when the Enrollment reaches it (ADR 0124), and down `otherwise` when none
+ * does. A Condition that is unknown for the Contact (an engagement count of a Destination that is
+ * not tracked, ADR 0123, or a test of the Enrollment's own message that cannot be known, ADR 0122)
+ * before any holds sends it down `unknown`. The paths rejoin at the Step
+ * after the Branch.
+ */
+export interface BranchStep {
+  /** The Step's id */
+  id: StepId;
+  type: BranchStepType;
+  /** The paths, in the order their Conditions are tested */
+  paths: BranchPath[];
+  /** The path taken when no Condition holds */
+  otherwise: AutomationPath;
+  /**
+     * The path taken when the first Condition that does not fail is unknown; present only on a
+     * Branch whose Conditions can be unknown
+     */
+  unknown?: AutomationPath;
+}
+
+/**
+ * One Step of an automation, by `type`
+ */
+export type AutomationStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+
+/**
+ * A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
+ */
+export interface AutomationPath {
+  /** The path's id */
+  id: StepId;
+  /** The path's Steps, in order */
+  steps: AutomationStep[];
+}
+
+/**
+ * The enrollments that took one path of a fork, over every version that had it
+ */
+export interface AutomationPathFigures {
+  /** The fork's Step id, the same in every version */
+  stepId: StepId;
+  /** The path's id, the same in every version */
+  pathId: StepId;
+  /** Enrollments that took the path */
+  enrollments: number;
+  /** Enrollments among them that ended because their goal event was recorded */
+  goalReached: number;
+}
+
+export type EmailStepInputType = typeof EmailStepInputType[keyof typeof EmailStepInputType];
+
+
+export const EmailStepInputType = {
+  email: 'email',
+} as const;
+
+/**
+ * The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part
+ * @maxLength 500
+ */
+export type PreviewText = string;
+
+/**
+ * The style of an email message as a request writes it: a model of its own beside MessageStyle,
+ * which a response gives (ADR 0148)
+ */
+export interface MessageStyleInput {
+  /** Color behind the message, `#rrggbb` */
+  backgroundColor: HexColor;
+  /** Color of text, `#rrggbb` */
+  textColor: HexColor;
+  /** Color of buttons and links, `#rrggbb` */
+  accentColor: HexColor;
+  /** Color of the text on a button, `#rrggbb` */
+  buttonTextColor: HexColor;
+  /** Font of headings: a CSS font-family list of web-safe families */
+  headingFont: FontFamily;
+  /** Font of body text: a CSS font-family list of web-safe families */
+  bodyFont: FontFamily;
+  /**
+     * Corner radius of a button in pixels, 0 to 32
+     * @minimum 0
+     * @maximum 32
+     */
+  buttonRadius: number;
+}
+
+/**
+ * A Step that sends an email, as a request writes it
+ */
+export interface EmailStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: EmailStepInputType;
+  /** Email subject */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText?: PreviewText;
+  /** The message's style. A Step is written whole: one written without a style takes the Workspace's Brand kit's as it is at that save */
+  style?: MessageStyleInput;
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step with nothing written yet. */
+  doc?: EmailBlock[] | null;
+  /** The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default */
+  integrationId?: EntityId | null;
+}
+
+export type TelegramStepInputType = typeof TelegramStepInputType[keyof typeof TelegramStepInputType];
+
+
+export const TelegramStepInputType = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * A link button under a Telegram message: an inline URL button on a row of its own
+ */
+export interface TelegramButtonInput {
+  /** The button's label */
+  label: string;
+  /** The URL it opens: absolute, http or https */
+  url: string;
+}
+
+/**
+ * A Step that sends a Telegram message, as a request writes it
+ */
+export interface TelegramStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: TelegramStepInputType;
+  /** The message, as on a stored Telegram Step. Up to 4096 characters as written, or 1024 with an image (its caption): publishing a longer one is refused. */
+  text: string;
+  /**
+     * The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the person's Channel-wide Telegram opt-out; empty or omitted adds no button.
+     * @maxLength 64
+     */
+  unsubscribeButton?: string;
+  /** An https image sent with the message; the text becomes its caption. Omitted or empty for a text message. */
+  imageUrl?: string;
+  /**
+     * Up to 8 link buttons under the message, one per row, in order.
+     * @maxItems 8
+     */
+  buttons?: TelegramButtonInput[];
+  /** Whether a link in the text unfolds a preview. On when omitted; no effect with an image. */
+  linkPreview?: boolean;
+  /** The Integration the Step sends through, of the Telegram Channel; null or omitted is the Channel's default */
+  integrationId?: EntityId | null;
+}
+
+export type SmsStepInputType = typeof SmsStepInputType[keyof typeof SmsStepInputType];
+
+
+export const SmsStepInputType = {
+  sms: 'sms',
+} as const;
+
+/**
+ * A Step that sends an SMS, as a request writes it
+ */
+export interface SmsStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: SmsStepInputType;
+  /** The text, as on a stored SMS Step: each http(s) link a short tracked link on the Tracking domain unless `linkTracking` is false; the save refuses a text over the part limit, its links counted as short links. */
+  text: string;
+  /** Whether the links of the text go out as short tracked links (ADR 0083). On when omitted. */
+  linkTracking?: boolean;
+  /** The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default */
+  integrationId?: EntityId | null;
+}
+
+export type WaitStepInputType = typeof WaitStepInputType[keyof typeof WaitStepInputType];
+
+
+export const WaitStepInputType = {
+  wait: 'wait',
+} as const;
+
+/**
+ * A Step that waits before the next one, as a request writes it
+ */
+export interface WaitStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: WaitStepInputType;
+  /**
+     * Delay before the next Step, in seconds
+     * @minimum 0
+     */
+  seconds: number;
+}
+
+export type WaitUntilStepInputType = typeof WaitUntilStepInputType[keyof typeof WaitUntilStepInputType];
+
+
+export const WaitUntilStepInputType = {
+  wait_until: 'wait_until',
+} as const;
+
+export type WaitUntilTimeOfDayInputForm = typeof WaitUntilTimeOfDayInputForm[keyof typeof WaitUntilTimeOfDayInputForm];
+
+
+export const WaitUntilTimeOfDayInputForm = {
+  time_of_day: 'time_of_day',
+} as const;
+
+/**
+ * Wait until the next moment a local time comes, as a request writes it
+ */
+export interface WaitUntilTimeOfDayInput {
+  form: WaitUntilTimeOfDayInputForm;
+  /** The local time of day */
+  localTime: LocalTime;
+  /** The weekdays the local time counts on, each at most once; omitted or empty is every day */
+  weekdays?: Weekday[];
+}
+
+export type WaitUntilDateInputForm = typeof WaitUntilDateInputForm[keyof typeof WaitUntilDateInputForm];
+
+
+export const WaitUntilDateInputForm = {
+  date: 'date',
+} as const;
+
+export type BirthdayDateFieldInputKind = typeof BirthdayDateFieldInputKind[keyof typeof BirthdayDateFieldInputKind];
+
+
+export const BirthdayDateFieldInputKind = {
+  birthday: 'birthday',
+} as const;
+
+/**
+ * The Contact's date of birth, a date field every Contact has
+ */
+export interface BirthdayDateFieldInput {
+  kind: BirthdayDateFieldInputKind;
+}
+
+export type CustomFieldDateFieldInputKind = typeof CustomFieldDateFieldInputKind[keyof typeof CustomFieldDateFieldInputKind];
+
+
+export const CustomFieldDateFieldInputKind = {
+  customField: 'customField',
+} as const;
+
+/**
+ * A datetime Custom field of the Workspace, its key in a field of its own. Its value's calendar
+ * date is read in the Workspace time zone: a value with an offset is moved into it, one without an
+ * offset or a bare date keeps its own date.
+ */
+export interface CustomFieldDateFieldInput {
+  kind: CustomFieldDateFieldInputKind;
+  /** The Custom field's key */
+  key: string;
+}
+
+/**
+ * A date a Contact holds, by `kind`, as a request writes it
+ */
+export type DateFieldInput = BirthdayDateFieldInput | CustomFieldDateFieldInput;
+
+/**
+ * Wait until the next occurrence of a date the Contact holds, as a request writes it
+ */
+export interface WaitUntilDateInput {
+  form: WaitUntilDateInputForm;
+  /**
+     * The date the occurrences come from: the birthday, or a datetime Custom field of the
+     * Workspace's catalogue
+     */
+  field: DateFieldInput;
+  /** Every year, or once; the birthday is only yearly */
+  recurrence: DateRecurrence;
+  /** Days before (negative) or after the date, within 365 */
+  offsetDays: DateOffsetDays;
+  /** The time of day of each occurrence, `HH:MM`, in the Contact's time zone */
+  localTime: LocalTime;
+}
+
+/**
+ * The moment a Wait until holds an Enrollment until, by `form`, as a request writes it
+ */
+export type WaitUntilMomentInput = WaitUntilTimeOfDayInput | WaitUntilDateInput;
+
+/**
+ * A Step that holds the Enrollment until a calendar moment, as a request writes it
+ */
+export interface WaitUntilStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: WaitUntilStepInputType;
+  /** The moment the Enrollment waits for */
+  until: WaitUntilMomentInput;
+}
+
+export type RemoveTagStepInputType = typeof RemoveTagStepInputType[keyof typeof RemoveTagStepInputType];
+
+
+export const RemoveTagStepInputType = {
+  remove_tag: 'remove_tag',
+} as const;
+
+/**
+ * A Step that removes a Tag, as a request writes it
+ */
+export interface RemoveTagStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: RemoveTagStepInputType;
+  /**
+     * The Tag's name, trimmed: a name blank once trimmed is refused
+     * @minLength 1
+     */
+  tag: string;
+}
+
+export type HttpStepInputType = typeof HttpStepInputType[keyof typeof HttpStepInputType];
+
+
+export const HttpStepInputType = {
+  http: 'http',
+} as const;
+
+/**
+ * A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id.
+ */
+export interface HttpStepInput {
+  /** The Step's id; omitted, the Step is given one. Send the id it was read with so the Step keeps its secrets. */
+  id?: StepId;
+  type: HttpStepInputType;
+  /**
+     * The Step's name, fixed when it is created: later Steps read the response it kept as
+     * `http.<name>` (ADR 0161). A save that renames the Step, or gives it a name another HTTP step
+     * or Wait for event of the Automation holds, in any version, is refused, naming the Step.
+     */
+  name: StepName;
+  /** The Liquid JSON request body: strings JSON-escaped, up to 64 KiB, must render to valid JSON, also with every tag empty */
+  body: string;
+  /** Hook URL to POST to, trimmed. Omitted or blank, an edited Step keeps the stored URL. Up to 2 KiB, http or https. */
+  url?: string;
+  /**
+     * Up to 5 request headers
+     * @maxItems 5
+     */
+  headers?: AutomationHttpHeaderInput[];
+  /** Signing secret, a Standard Webhooks key (base64, optionally prefixed `whsec_`): when set, the request is signed with Standard Webhooks. Omitted or blank, an edited Step keeps the stored secret. */
+  secret?: string;
+  /** Remove the signing secret on save */
+  clearSecret?: boolean;
+}
+
+export type EndStepInputType = typeof EndStepInputType[keyof typeof EndStepInputType];
+
+
+export const EndStepInputType = {
+  end: 'end',
+} as const;
+
+/**
+ * A Step that finishes its path, as a request writes it. A Step after it in the same path refuses
+ * the save, naming that Step.
+ */
+export interface EndStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: EndStepInputType;
+}
+
+export type BranchStepInputType = typeof BranchStepInputType[keyof typeof BranchStepInputType];
+
+
+export const BranchStepInputType = {
+  branch: 'branch',
+} as const;
+
+export type BranchConditionInputKind = typeof BranchConditionInputKind[keyof typeof BranchConditionInputKind];
+
+
+export const BranchConditionInputKind = {
+  group: 'group',
+} as const;
+
+export type BirthdayLeafInputKind = typeof BirthdayLeafInputKind[keyof typeof BirthdayLeafInputKind];
+
+
+export const BirthdayLeafInputKind = {
+  birthday: 'birthday',
+} as const;
+
+export type MomentTestInputKind = typeof MomentTestInputKind[keyof typeof MomentTestInputKind];
+
+
+export const MomentTestInputKind = {
+  moment: 'moment',
+} as const;
+
+/**
+ * A test of a moment: before or after a calendar day. The day begins and ends in the workspace's
+ * time zone, where a date without a time, or a date-time without a UTC offset, is read too; a
+ * birthday is a date, compared with the day as one. A missing value, or one that is neither a date
+ * nor a date-time, fails it.
+ */
+export interface MomentTestInput {
+  kind: MomentTestInputKind;
+  /** Which side of `day` the moment is on */
+  operator: MomentOperator;
+  /** The calendar day compared with */
+  day: string;
+}
+
+export type WithinLastTestInputKind = typeof WithinLastTestInputKind[keyof typeof WithinLastTestInputKind];
+
+
+export const WithinLastTestInputKind = {
+  withinLast: 'withinLast',
+} as const;
+
+/**
+ * A test of a moment: within the last `days` days up to now, so a moment still to come is not
+ * within. A moment is read as for the moment test.
+ */
+export interface WithinLastTestInput {
+  kind: WithinLastTestInputKind;
+  /**
+     * The window, in days back from now
+     * @minimum 1
+     */
+  days: number;
+}
+
+/**
+ * What a test of the Contact's birthday asks of it, by `kind`
+ */
+export type BirthdayTestInput = MomentTestInput | WithinLastTestInput;
+
+/**
+ * A test of the Contact's date of birth
+ */
+export interface BirthdayLeafInput {
+  kind: BirthdayLeafInputKind;
+  /** What it asks of the birthday */
+  test: BirthdayTestInput;
+}
+
+export type TagLeafInputKind = typeof TagLeafInputKind[keyof typeof TagLeafInputKind];
+
+
+export const TagLeafInputKind = {
+  tag: 'tag',
+} as const;
+
+/**
+ * A test of whether a Contact has the Tag called `name`
+ */
+export interface TagLeafInput {
+  kind: TagLeafInputKind;
+  /** The Tag's name */
+  name: string;
+  /** Has it or does not */
+  operator: HasOperator;
+}
+
+export type ChannelStateLeafInputKind = typeof ChannelStateLeafInputKind[keyof typeof ChannelStateLeafInputKind];
+
+
+export const ChannelStateLeafInputKind = {
+  channelState: 'channelState',
+} as const;
+
+/**
+ * A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`.
+ */
+export interface ChannelStateLeafInput {
+  kind: ChannelStateLeafInputKind;
+  /** The Channel whose state is tested */
+  channel: ChannelStateChannel;
+  /** Whether the state is one of the states, or none of them */
+  operator: ChannelStateOperator;
+  /**
+     * The states compared with
+     * @minItems 1
+     */
+  states: ChannelState[];
+}
+
+export type EngagementTrackingLeafInputKind = typeof EngagementTrackingLeafInputKind[keyof typeof EngagementTrackingLeafInputKind];
+
+
+export const EngagementTrackingLeafInputKind = {
+  engagementTracking: 'engagementTracking',
+} as const;
+
+export type EngagementTrackingStateTestInputKind = typeof EngagementTrackingStateTestInputKind[keyof typeof EngagementTrackingStateTestInputKind];
+
+
+export const EngagementTrackingStateTestInputKind = {
+  text: 'text',
+} as const;
+
+/**
+ * A test of a Contact's Engagement tracking consent against a state. eq holds where the consent
+ * reads as `value`; neq holds everywhere else, where none is recorded included, so a test and its
+ * negation split every Contact.
+ */
+export interface EngagementTrackingStateTestInput {
+  kind: EngagementTrackingStateTestInputKind;
+  /** Whether the consent reads as the state, or does not */
+  operator: StateOperator;
+  /** The state compared with */
+  value: EngagementTrackingState;
+}
+
+/**
+ * What a test of a Contact's Engagement tracking consent on one Channel asks of it, by `kind`: a
+ * comparison with `granted` or `denied`, or a presence test of whether any is recorded.
+ */
+export type EngagementTrackingTestInput = EngagementTrackingStateTestInput | PresenceTestInput;
+
+/**
+ * A test of the Contact's Engagement tracking consent on one Channel (ADR 0120), read live as
+ * recorded, whatever the Workspace's default: on email the consent of its email address, on sms of
+ * its phone, on telegram of its own chats, which read `denied` when any is denied, `granted` when it
+ * has one and all are granted, and as none recorded otherwise. A Contact without a Destination on
+ * the Channel has none recorded.
+ */
+export interface EngagementTrackingLeafInput {
+  kind: EngagementTrackingLeafInputKind;
+  /** The Channel whose consent is tested */
+  channel: EngagementTrackingChannel;
+  /** What it asks of the consent */
+  test: EngagementTrackingTestInput;
+}
+
+export type CustomFieldLeafInputKind = typeof CustomFieldLeafInputKind[keyof typeof CustomFieldLeafInputKind];
+
+
+export const CustomFieldLeafInputKind = {
+  customField: 'customField',
+} as const;
+
+/**
+ * What a Custom field test asks of the field's value, by `kind`. Which tests and operators a
+ * field takes depends on its type, which the Custom field lists as `conditionTests`; a test the
+ * type does not take is refused when the Condition is saved.
+ */
+export type CustomFieldTestInput = TextTestInput | NumberTestInput | MomentTestInput | WithinLastTestInput | PresenceTestInput;
+
+/**
+ * A test of a Custom field of the Workspace, its key in a field of its own
+ */
+export interface CustomFieldLeafInput {
+  kind: CustomFieldLeafInputKind;
+  /** The Custom field's key */
+  key: string;
+  /** What it asks of the field's value */
+  test: CustomFieldTestInput;
+}
+
+export type EventLeafInputKind = typeof EventLeafInputKind[keyof typeof EventLeafInputKind];
+
+
+export const EventLeafInputKind = {
+  event: 'event',
+} as const;
+
+export type CountSystemEventSelectionInputKind = typeof CountSystemEventSelectionInputKind[keyof typeof CountSystemEventSelectionInputKind];
+
+
+export const CountSystemEventSelectionInputKind = {
+  system: 'system',
+} as const;
+
+/**
+ * A System action and the explicit set of Channels to count. An action without a Channel takes an empty set.
+ */
+export interface CountSystemEventSelectionInput {
+  kind: CountSystemEventSelectionInputKind;
+  action: CountSystemEventAction;
+  channels: ChannelStateChannel[];
+}
+
+export type CountCustomerEventSelectionInputKind = typeof CountCustomerEventSelectionInputKind[keyof typeof CountCustomerEventSelectionInputKind];
+
+
+export const CountCustomerEventSelectionInputKind = {
+  customer: 'customer',
+} as const;
+
+/**
+ * A customer action in a customer-owned namespace.
+ */
+export interface CountCustomerEventSelectionInput {
+  kind: CountCustomerEventSelectionInputKind;
+  action: string;
+}
+
+export type EventCountSelectionInput = CountSystemEventSelectionInput | CountCustomerEventSelectionInput | InstanceActivityEventSelectionInput;
+
+/**
+ * A count of how many times a Contact performed an Event action, over all time or within the
+ * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
+ * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
+ * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
+ * (ADR 0215).
+ */
+export interface EventLeafInput {
+  kind: EventLeafInputKind;
+  /** The Event action and applicable Channels counted */
+  selection: EventCountSelectionInput;
+  /** How the count is bounded */
+  operator: EventCountOperator;
+  /**
+     * The bound: atLeast takes 1 or more, atMost 0 or more
+     * @minimum 0
+     */
+  times: number;
+  /**
+     * Count only the Events of the last this many days; absent counts all time
+     * @minimum 1
+     */
+  withinDays?: number;
+  /**
+     * Count only the Events whose properties pass these tests, as an Event matcher's filter does;
+     * absent, every Event of the action counts. On a message's sent, delivery and engagement Events
+     * it may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of
+     * contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,
+     * name a Tag or Custom field, which is then kept from removal while the Condition names it.
+     */
+  filter?: EventFilterInput;
+}
+
+export type OrderLeafInputKind = typeof OrderLeafInputKind[keyof typeof OrderLeafInputKind];
+
+
+export const OrderLeafInputKind = {
+  order: 'order',
+} as const;
+
+export type OrderCountTestInputMeasure = typeof OrderCountTestInputMeasure[keyof typeof OrderCountTestInputMeasure];
+
+
+export const OrderCountTestInputMeasure = {
+  count: 'count',
+} as const;
+
+export type LineFilterInputKind = typeof LineFilterInputKind[keyof typeof LineFilterInputKind];
+
+
+export const LineFilterInputKind = {
+  group: 'group',
+} as const;
+
+export type LineFilterPropertyLeafInputKind = typeof LineFilterPropertyLeafInputKind[keyof typeof LineFilterPropertyLeafInputKind];
+
+
+export const LineFilterPropertyLeafInputKind = {
+  property: 'property',
+} as const;
+
+/**
+ * A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line.
+ */
+export interface LineFilterPropertyLeafInput {
+  kind: LineFilterPropertyLeafInputKind;
+  /** The line's key */
+  key: LineKey;
+  /** What it asks of the key's value */
+  test: PropertyTestInput;
+}
+
+/**
+ * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+ */
+export type LineFilterNodeInput = LineFilterInput | LineFilterPropertyLeafInput;
+
+/**
+ * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches.
+ */
+export interface LineFilterInput {
+  kind: LineFilterInputKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: LineFilterNodeInput[];
+}
+
+/**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export interface OrderCountTestInput {
+  measure: OrderCountTestInputMeasure;
+  /** How the count is bounded */
+  operator: EventCountOperator;
+  /**
+     * The bound: zero or more
+     * @minimum 0
+     */
+  times: number;
+  /**
+     * Count only the Orders placed in the last this many days; absent counts all time
+     * @minimum 1
+     */
+  withinDays?: number;
+  /**
+     * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+     * Order without lines matches none; the measure is taken over the Orders that pass, whole.
+     */
+  line?: LineFilterInput;
+}
+
+export type OrderRevenueTestInputMeasure = typeof OrderRevenueTestInputMeasure[keyof typeof OrderRevenueTestInputMeasure];
+
+
+export const OrderRevenueTestInputMeasure = {
+  revenue: 'revenue',
+} as const;
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export interface OrderRevenueTestInput {
+  measure: OrderRevenueTestInputMeasure;
+  /** How the revenue is bounded */
+  operator: EventCountOperator;
+  /**
+     * The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
+     * @minimum 0
+     */
+  amount: number;
+  /** The currency of the Orders summed and of the bound */
+  currency: CurrencyCode;
+  /**
+     * Sum only the Orders placed in the last this many days; absent sums all time
+     * @minimum 1
+     */
+  withinDays?: number;
+  /**
+     * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+     * Order without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+     */
+  line?: LineFilterInput;
+}
+
+export type OrderLastTestInputMeasure = typeof OrderLastTestInputMeasure[keyof typeof OrderLastTestInputMeasure];
+
+
+export const OrderLastTestInputMeasure = {
+  last: 'last',
+} as const;
+
+/**
+ * When the last Order was placed, as a moment test or a window, by `kind`
+ */
+export type OrderLastWhenInput = MomentTestInput | WithinLastTestInput;
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export interface OrderLastTestInput {
+  measure: OrderLastTestInputMeasure;
+  /** Before or after a day, or within the last days, of the placement of the last Order */
+  when: OrderLastWhenInput;
+  /**
+     * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+     * Order without lines matches none; the last Order is the last of those that pass.
+     */
+  line?: LineFilterInput;
+}
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export type OrderTestInput = OrderCountTestInput | OrderRevenueTestInput | OrderLastTestInput;
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export interface OrderLeafInput {
+  kind: OrderLeafInputKind;
+  /** What it measures and the bound */
+  test: OrderTestInput;
+}
+
+export type BranchPropertyLeafInputKind = typeof BranchPropertyLeafInputKind[keyof typeof BranchPropertyLeafInputKind];
+
+
+export const BranchPropertyLeafInputKind = {
+  property: 'property',
+} as const;
+
+export type TriggerSourceInputKind = typeof TriggerSourceInputKind[keyof typeof TriggerSourceInputKind];
+
+
+export const TriggerSourceInputKind = {
+  trigger: 'trigger',
+} as const;
+
+/**
+ * The Event that fired a Rule, whose properties a property test reads
+ */
+export interface TriggerSourceInput {
+  kind: TriggerSourceInputKind;
+}
+
+export type AwaitedSourceInputKind = typeof AwaitedSourceInputKind[keyof typeof AwaitedSourceInputKind];
+
+
+export const AwaitedSourceInputKind = {
+  awaited: 'awaited',
+} as const;
+
+/**
+ * The Event a Wait for event of the Automation arrived on, kept by the Enrollment under the Wait
+ * for event's name (ADR 0136), whose properties a property test reads. The Wait for event must be
+ * one that can come before the Step holding the test. Where the Enrollment keeps no copy of it
+ * (the Wait for event timed out, or its path never passed it), the test fails.
+ */
+export interface AwaitedSourceInput {
+  kind: AwaitedSourceInputKind;
+  /** The Wait for event's name */
+  name: StepName;
+}
+
+export type HttpSourceInputKind = typeof HttpSourceInputKind[keyof typeof HttpSourceInputKind];
+
+
+export const HttpSourceInputKind = {
+  http: 'http',
+} as const;
+
+/**
+ * The JSON object an HTTP step of the Automation answered with, kept by the Enrollment under the
+ * HTTP step's name (ADR 0161), whose keys a property test reads. The HTTP step must be one that can
+ * come before the Branch holding the test. Where the Enrollment keeps no body of it (the path never
+ * passed it, or its body was not a JSON object it could keep), the test fails.
+ */
+export interface HttpSourceInput {
+  kind: HttpSourceInputKind;
+  /** The HTTP step's name */
+  name: StepName;
+}
+
+/**
+ * Whose properties a Branch path's property test reads, by `kind`: the Event the Enrollment
+ * began with, the one an earlier Wait for event arrived on, or the body an earlier HTTP step
+ * answered with
+ */
+export type BranchPropertySourceInput = TriggerSourceInput | AwaitedSourceInput | HttpSourceInput;
+
+/**
+ * A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.
+ * HTTP response properties take text, number, or presence tests.
+ */
+export interface BranchPropertyLeafInput {
+  kind: BranchPropertyLeafInputKind;
+  /** Whose property it is */
+  of: BranchPropertySourceInput;
+  /** The property's key */
+  key: string;
+  /** What it asks of the property's value */
+  test: EventPropertyTestInput;
+}
+
+export type StepMessageLeafInputKind = typeof StepMessageLeafInputKind[keyof typeof StepMessageLeafInputKind];
+
+
+export const StepMessageLeafInputKind = {
+  stepMessage: 'stepMessage',
+} as const;
+
+/**
+ * A test of the message a send Step of the Automation sent to this Enrollment (ADR 0122): whether
+ * it was opened or clicked, by the first human open or click stamped on it, so an open or click by
+ * a machine never counts (ADR 0053). It is unknown, never false, when the message went out
+ * untracked, when its tracking was withdrawn since (ADR 0120), when the Step was skipped and when
+ * the Enrollment never passed it, so a Branch holding it needs its unknown path. The Step must be a
+ * send Step that can come before the Branch: an email Step for `opened`, any send Step for
+ * `clicked`. A Step a test names cannot be removed.
+ */
+export interface StepMessageLeafInput {
+  kind: StepMessageLeafInputKind;
+  /** The send Step's id */
+  step: StepId;
+  /** Whether the message was opened or clicked */
+  engagement: MessageEngagement;
+}
+
+/**
+ * An entry of a Branch path's Condition, by `kind`: a Rule's, the property test reading the
+ * Event the Enrollment began with, and the test of the Enrollment's own message
+ */
+export type BranchConditionNodeInput = BranchConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | BranchPropertyLeafInput | StepMessageLeafInput;
+
+/**
+ * A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
+ * reaches the Branch, the Event the Enrollment began with and the messages the Enrollment was sent
+ * match
+ */
+export interface BranchConditionInput {
+  kind: BranchConditionInputKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: BranchConditionNodeInput[];
+}
+
+export type SplitStepInputType = typeof SplitStepInputType[keyof typeof SplitStepInputType];
+
+
+export const SplitStepInputType = {
+  split: 'split',
+} as const;
+
+export type WaitForEventStepInputType = typeof WaitForEventStepInputType[keyof typeof WaitForEventStepInputType];
+
+
+export const WaitForEventStepInputType = {
+  wait_for_event: 'wait_for_event',
+} as const;
+
+export type AwaitedEventInputKind = typeof AwaitedEventInputKind[keyof typeof AwaitedEventInputKind];
+
+
+export const AwaitedEventInputKind = {
+  event: 'event',
+} as const;
+
+export type AutomationWaitSystemSelectionInputKind = typeof AutomationWaitSystemSelectionInputKind[keyof typeof AutomationWaitSystemSelectionInputKind];
+
+
+export const AutomationWaitSystemSelectionInputKind = {
+  system: 'system',
+} as const;
+
+export interface AutomationWaitSystemSelectionInput {
+  kind: AutomationWaitSystemSelectionInputKind;
+  action: AutomationWaitAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type AutomationWaitSelectionInput = AutomationWaitSystemSelectionInput | CustomerEventSelectionInput | InstanceActivityEventSelectionInput;
+
+export interface WaitEventMatcherInput {
+  selection: AutomationWaitSelectionInput;
+  filter?: EventFilterInput;
+}
+
+export type WaitForEventConditionInputKind = typeof WaitForEventConditionInputKind[keyof typeof WaitForEventConditionInputKind];
+
+
+export const WaitForEventConditionInputKind = {
+  group: 'group',
+} as const;
+
+export type WaitForEventPropertyLeafInputKind = typeof WaitForEventPropertyLeafInputKind[keyof typeof WaitForEventPropertyLeafInputKind];
+
+
+export const WaitForEventPropertyLeafInputKind = {
+  property: 'property',
+} as const;
+
+/**
+ * Whose properties a Wait for event's property test reads, by `kind`: the Event the Enrollment
+ * began with, or the one an earlier Wait for event arrived on. The Event the Wait for event awaits
+ * is tested by its matcher's filter.
+ */
+export type WaitForEventPropertySourceInput = TriggerSourceInput | AwaitedSourceInput;
+
+/**
+ * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
+ * key holding a dot is one key
+ */
+export interface WaitForEventPropertyLeafInput {
+  kind: WaitForEventPropertyLeafInputKind;
+  /** Whose property it is */
+  of: WaitForEventPropertySourceInput;
+  /** The property's key */
+  key: string;
+  /** What it asks of the property's value */
+  test: EventPropertyTestInput;
+}
+
+/**
+ * An entry of a Wait for event's Condition, by `kind`: a Rule's, and the property test reading
+ * the Event the Enrollment began with. The test of the Enrollment's own message is a Branch's
+ * only: a Wait for event on an open or click waits for one.
+ */
+export type WaitForEventConditionNodeInput = WaitForEventConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | WaitForEventPropertyLeafInput;
+
+/**
+ * A Wait for event's Condition (ADR 0124, ADR 0180): the tree of tests the Contact, on its live
+ * data when the awaited Event is handled, and the Event the Enrollment began with match. An Event
+ * its matcher matches arrives only when the Condition holds; false and unknown leave the
+ * Enrollment waiting.
+ */
+export interface WaitForEventConditionInput {
+  kind: WaitForEventConditionInputKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: WaitForEventConditionNodeInput[];
+}
+
+/**
+ * A Wait for event waits for an Event one of its Event matchers matches, as a request writes it
+ */
+export interface AwaitedEventInput {
+  kind: AwaitedEventInputKind;
+  /**
+     * The Event matchers it waits for, at least one, none twice: an Event of a matcher's action whose
+     * properties pass its filter. A matcher on an action an exit or the goal of the version matches
+     * with no filter refuses the save, naming the Step: that Event would end the enrollment, never
+     * take `arrived`.
+     * @minItems 1
+     */
+  matchers: WaitEventMatcherInput[];
+  /**
+     * The tests the Contact and the Event the Enrollment began with must pass when the Event is
+     * handled, read on the Contact's live data; false and unknown leave the Enrollment waiting.
+     * Omitted, every matching Event arrives.
+     */
+  condition?: WaitForEventConditionInput;
+}
+
+export type AwaitedMessageInputKind = typeof AwaitedMessageInputKind[keyof typeof AwaitedMessageInputKind];
+
+
+export const AwaitedMessageInputKind = {
+  message: 'message',
+} as const;
+
+/**
+ * A Wait for event waits for an open or a click of the message a send Step sent to this
+ * Enrollment (ADR 0124), with the meaning of a Branch's test of that message (ADR 0122): its first
+ * human open or click, whenever it happened, one before the Enrollment reached the Step included. It
+ * takes `unknown` at once when the message went out untracked or its tracking was withdrawn since
+ * (ADR 0120), when the send Step was skipped and when the Enrollment never passed it, and at the
+ * timeout, instead of `timedOut`, when its tracking was withdrawn during the wait. The Step must be a
+ * send Step that can come before the Wait for event: an email Step for `opened`, any send Step for
+ * `clicked`. A Step it names cannot be removed.
+ */
+export interface AwaitedMessageInput {
+  kind: AwaitedMessageInputKind;
+  /** The send Step's id */
+  step: StepId;
+  /** Whether it waits for an open or a click of the message */
+  engagement: MessageEngagement;
+}
+
+/**
+ * What a Wait for event waits for, by `kind`, as a request writes it
+ */
+export type WaitForEventAwaitsInput = AwaitedEventInput | AwaitedMessageInput;
+
+/**
+ * A Wait for event, as a request writes it
+ */
+export interface WaitForEventStepInput {
+  /**
+     * The Step's id; omitted, the Step is given one. A Step saved before keeps its name: send its
+     * id back, since a save that gives a name another Step id of the Automation holds, in any
+     * version, is refused, naming the Step.
+     */
+  id?: StepId;
+  type: WaitForEventStepInputType;
+  /**
+     * The Step's name, fixed when it is created: a save that renames the Step, or gives two Wait for
+     * event Steps of the Automation the same name, is refused, naming the Step
+     */
+  name: StepName;
+  /**
+     * How long the Step waits, in seconds, as a wait's delay is: at least one
+     * @minimum 1
+     */
+  timeoutSeconds: number;
+  /** What the Step waits for */
+  awaits: WaitForEventAwaitsInput;
+  /** The path taken when what the Step awaits arrives in time */
+  arrived: AutomationPathInput;
+  /** The path taken when the timeout passes first */
+  timedOut: AutomationPathInput;
+  /**
+     * The path taken when the Step waits for an open or a click (`message`) and cannot know whether
+     * one happened. Publish refuses a Wait for event on a message without it, and a save refuses it
+     * on a Wait for event on an Event.
+     */
+  unknown?: AutomationPathInput;
+}
+
+export type EnrollStepInputType = typeof EnrollStepInputType[keyof typeof EnrollStepInputType];
+
+
+export const EnrollStepInputType = {
+  enroll: 'enroll',
+} as const;
+
+/**
+ * A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the Automation itself and one the Workspace does not have, and Publish one that is archived.
+ */
+export interface EnrollStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: EnrollStepInputType;
+  /** The Automation to enroll the Contact in */
+  automationId: EntityId;
+}
+
+export type SetFieldStepInputType = typeof SetFieldStepInputType[keyof typeof SetFieldStepInputType];
+
+
+export const SetFieldStepInputType = {
+  set_field: 'set_field',
+} as const;
+
+export type SetFieldLiteralInputKind = typeof SetFieldLiteralInputKind[keyof typeof SetFieldLiteralInputKind];
+
+
+export const SetFieldLiteralInputKind = {
+  literal: 'literal',
+} as const;
+
+/**
+ * A Set field's literal, as a request writes it
+ */
+export interface SetFieldLiteralInput {
+  kind: SetFieldLiteralInputKind;
+  /**
+     * The value to write: a JSON value the Custom field's type reads, with no coercion (`"42"` is
+     * no number)
+     */
+  value: unknown;
+}
+
+export type SetFieldClearInputKind = typeof SetFieldClearInputKind[keyof typeof SetFieldClearInputKind];
+
+
+export const SetFieldClearInputKind = {
+  clear: 'clear',
+} as const;
+
+/**
+ * A Set field that removes the value, as a request writes it
+ */
+export interface SetFieldClearInput {
+  kind: SetFieldClearInputKind;
+}
+
+export type SetFieldStepPropertyInputKind = typeof SetFieldStepPropertyInputKind[keyof typeof SetFieldStepPropertyInputKind];
+
+
+export const SetFieldStepPropertyInputKind = {
+  property: 'property',
+} as const;
+
+/**
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one
+ * an earlier Wait for event arrived on, or the body an earlier HTTP step answered with
+ */
+export type StepPropertySourceInput = TriggerSourceInput | AwaitedSourceInput | HttpSourceInput;
+
+/**
+ * A Set field Step's copy of one property, as a request writes it
+ */
+export interface SetFieldStepPropertyInput {
+  kind: SetFieldStepPropertyInputKind;
+  /** Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise) */
+  subject: StepPropertySourceInput;
+  /** The property's key */
+  key: string;
+}
+
+/**
+ * What a Set field Step writes, by `kind`, as a request writes it
+ */
+export type SetFieldStepValueInput = SetFieldLiteralInput | SetFieldClearInput | SetFieldStepPropertyInput;
+
+/**
+ * A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused.
+ */
+export interface SetFieldStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: SetFieldStepInputType;
+  /** The Custom field's key, one of the Workspace's catalogue */
+  field: string;
+  /** What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step's response (`http`) */
+  value: SetFieldStepValueInput;
+}
+
+export type NotifyStepInputType = typeof NotifyStepInputType[keyof typeof NotifyStepInputType];
+
+
+export const NotifyStepInputType = {
+  notify: 'notify',
+} as const;
+
+/**
+ * A Step that notifies Members, as a request writes it
+ */
+export interface NotifyStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: NotifyStepInputType;
+  /**
+     * The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A Membership that is not the Workspace's is refused, so a draft naming a Member who left must drop them before it is saved again.
+     * @minItems 1
+     * @maxItems 10
+     */
+  membershipIds: EntityId[];
+  /**
+     * The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's fields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is refused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never a link.
+     * @maxLength 1000
+     */
+  text: string;
+}
+
+export type RecordOptOutStepInputType = typeof RecordOptOutStepInputType[keyof typeof RecordOptOutStepInputType];
+
+
+export const RecordOptOutStepInputType = {
+  record_opt_out: 'record_opt_out',
+} as const;
+
+/**
+ * A Sending source a request names (ADR 0148)
+ */
+export interface SendingSourceInput {
+  kind: SendingSourceKind;
+  /** The Automation of an `automation` source; absent on every other kind */
+  automationId?: EntityId;
+  /** The Topic of a `topic` source; absent on every other kind */
+  topicId?: EntityId;
+}
+
+/**
+ * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ */
+export interface RecordOptOutStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: RecordOptOutStepInputType;
+  /** The Channel whose Destination opts out */
+  channel: ChannelStateChannel;
+  /** What the Contact leaves */
+  sendingSource: SendingSourceInput;
+}
+
+/**
+ * One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput
+ */
+export type SplitPathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+
+/**
+ * A path of a Split, as a request writes it
+ */
+export interface SplitPathInput {
+  /** The path's id; omitted, the path is given one */
+  id?: StepId;
+  /**
+     * The path's share of the Contacts that reach the Split, a whole percentage. The weights of a
+     * Split's paths sum to 100, or the save is refused, naming the Split.
+     * @minimum 1
+     */
+  weight: number;
+  /**
+     * The path's Steps, in order; none is a holdout, sent nothing, that goes on to the Step after
+     * the Split
+     */
+  steps: SplitPathStepInput[];
+}
+
+/**
+ * A Split, as a request writes it. Its paths' weights sum to 100.
+ */
+export interface SplitStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: SplitStepInputType;
+  /**
+     * How long after an Enrollment passes the Split its goal still counts for the Split's path, in
+     * days, 1 to 30 (ADR 0192). 7 when omitted.
+     * @minimum 1
+     * @maximum 30
+     */
+  conversionWindowDays?: number;
+  /**
+     * The paths, in order: two to ten. The first is the control every other path is compared with.
+     * @minItems 2
+     * @maxItems 10
+     */
+  paths: SplitPathInput[];
+}
+
+/**
+ * One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput
+ */
+export type PathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+
+/**
+ * A path of a Branch, as a request writes it
+ */
+export interface BranchPathInput {
+  /** The path's id; omitted, the path is given one */
+  id?: StepId;
+  /**
+     * The Condition an Enrollment takes the path on, when no path above it is taken. A path
+     * without a test refuses the save, naming the Branch.
+     */
+  condition: BranchConditionInput;
+  /** The path's Steps, in order; none goes on to the Step after the Branch */
+  steps: PathStepInput[];
+}
+
+/**
+ * A Branch, as a request writes it. Publish refuses it without `unknown` when a Condition counts
+ * an open or a click or tests the Enrollment's own message, and with `unknown` when none does.
+ */
+export interface BranchStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: BranchStepInputType;
+  /**
+     * The paths, in the order their Conditions are tested: one to nine, so that with `otherwise` a
+     * Branch has at most ten (`unknown` is not counted)
+     * @minItems 1
+     * @maxItems 9
+     */
+  paths: BranchPathInput[];
+  /** The path taken when no Condition holds */
+  otherwise: AutomationPathInput;
+  /** The path taken when the first Condition that does not fail is unknown */
+  unknown?: AutomationPathInput;
+}
+
+/**
+ * One Step of an automation, by `type`, as a request writes it. A field of another kind is refused.
+ */
+export type AutomationStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+
+/**
+ * A path of Steps, as a request writes it
+ */
+export interface AutomationPathInput {
+  /** The path's id; omitted, the path is given one */
+  id?: StepId;
+  /** The path's Steps, in order */
+  steps: AutomationStepInput[];
+}
+
+/**
+ * How many entries into an automation were skipped, by reason
+ */
+export interface AutomationSkippedCounts {
+  /** Entries caused by a chain of events that already passed through the automation */
+  cycle: number;
+  /** Entries whose Event occurred while an enrollment of the contact was active */
+  activeEnrollment: number;
+  /** Entries of a contact enrolled in the automation before, which enrolls a contact once */
+  once: number;
+  /** Entries sooner after the beginning of the contact's previous enrollment than the cooldown */
+  cooldown: number;
+  /** Entries whose Event lacked the property the automation's Enrollment key names */
+  noEnrollmentKey: number;
+  /**
+     * Entries of a contact that had 10 active enrollments in the keyed automation, or 10 begun in a
+     * day
+     */
+  enrollmentCeiling: number;
+  /**
+     * Occurrences of a date Trigger (ADR 0126) the scheduler reached 24 hours late or more while
+     * their date was already set at their moment, which enroll no one; a date set after its
+     * occurrence counts nothing
+     */
+  missed: number;
+  /**
+     * Occurrences of a date Trigger whose date was set through an Agent connection without mcp:send, which
+     * enroll no one while it stays so; a later write of another value without the mark may still enroll the same
+     * occurrence within 24 hours, which then counts as entered too
+     */
+  sendLocked: number;
+}
+
+/**
+ * The Orders credited to one Broadcast or Automation and the net revenue of their Movements
+ * (ADR 0064), in the Reporting currency, read from the Movements and never stored: a refund
+ * lowers `amount` on its own day. Orders in another currency are counted in neither field.
+ */
+export interface MessageRevenue {
+  /** The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then */
+  reportingCurrency: CurrencyCode | null;
+  /** Orders completed that are credited to it, in the Reporting currency */
+  orders: number;
+  /** Net revenue of those Orders, in the minor unit of the Reporting currency (cents for USD) */
+  amount: number;
+}
+
+/**
+ * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
+ * messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
+ * since, counts on neither side, and an Order in another currency in no sum. A credit of a message
+ * whose tracking the Workspace's default withdrew stays in the attributed revenue
+ * (`MessageRevenue`) but not in `amount`, so `amount` equals the attributed revenue only while no
+ * withdrawn message holds a credit, and is never above it. It is revenue per tracked message, not
+ * per Contact: a Contact who received two messages counts twice.
+ */
+export interface RevenuePerRecipient {
+  /** The Reporting currency, null until the first order or an owner or admin sets it */
+  reportingCurrency: CurrencyCode | null;
+  /** Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency */
+  amount: number;
+  /** The messages that went out tracked and whose tracking was not withdrawn since, the denominator */
+  trackedMessages: number;
+  /** `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message */
+  value: number | null;
+  /** When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked. */
+  creditClosesAt: Timestamp | null;
+}
+
+/**
+ * One period of an automation's results. Each count is what happened in the period: an
+ * enrollment counts as entered on the Report day it began and under its outcome on the Report day
+ * it ended, whenever it began, so an enrollment still running counts as entered only.
+ */
+export interface AutomationPeriodResults {
+  /** Enrollments that began: their triggering Event occurred in it */
+  entered: number;
+  /** Enrollments that walked every step and ended in it */
+  completed: number;
+  /** Enrollments that ended in it because their goal event was recorded */
+  goalReached: number;
+  /**
+     * Enrollments that left early in it, for example after a matching exit event. A
+     * skipped send (no address, an opt-out from the Channel, a suppression) moves on instead.
+     */
+  exited: number;
+  /** Enrollments that ended in it on a step that failed */
+  failed: number;
+  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The period's last Report day, included */
+  to: string;
+  /**
+     * Distinct contacts among the enrollments that began in the period: fewer than `entered` when a
+     * contact entered more than once
+     */
+  contacts: number;
+  /**
+     * Entries the entry checks refused in the period, by reason (ADR 0127), each on the Report day of
+     * the moment it would have begun
+     */
+  skipped: AutomationSkippedCounts;
+  /**
+     * Mean time in whole seconds from the beginning to the end of the enrollments that ended in
+     * the period, whatever their outcome; null when none ended
+     */
+  averageDurationSeconds: number | null;
+  /**
+     * The orders credited to the automation that were completed in the period, and the net change
+     * of its revenue in the period: every Movement of a credited Order counts on its own day (ADR 0064)
+     */
+  revenue: MessageRevenue;
+  /**
+     * The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's
+     * messages sent in the period, whenever its Movements are dated, refunds included, over the
+     * tracked messages sent in it; untracked messages excluded, not revenue per Contact. It differs
+     * from `revenue`, which is dated by Movements.
+     */
+  revenuePerRecipient: RevenuePerRecipient;
+}
+
+/**
+ * How often one link of a broadcast's or an automation's emails was clicked
+ */
+export interface LinkClicks {
+  /** The link's destination URL */
+  url: string;
+  /** Clicks recorded on it, every click counted (not unique per contact) */
+  clicks: number;
+}
+
+/**
+ * The length of the period an automation's results are read over, in Report days (ADR 0057), today included
+ */
+export type AutomationReportPeriod = typeof AutomationReportPeriod[keyof typeof AutomationReportPeriod];
+
+
+export const AutomationReportPeriod = {
+  '7d': '7d',
+  '14d': '14d',
+  '30d': '30d',
+  '90d': '90d',
+} as const;
+
+/**
+ * One Report day of an automation's results
+ */
+export interface AutomationResultsPoint {
+  /** Enrollments that began: their triggering Event occurred in it */
+  entered: number;
+  /** Enrollments that walked every step and ended in it */
+  completed: number;
+  /** Enrollments that ended in it because their goal event was recorded */
+  goalReached: number;
+  /**
+     * Enrollments that left early in it, for example after a matching exit event. A
+     * skipped send (no address, an opt-out from the Channel, a suppression) moves on instead.
+     */
+  exited: number;
+  /** Enrollments that ended in it on a step that failed */
+  failed: number;
+  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
+  date: string;
+}
+
+/**
+ * An automation's results over a period of Report days, read from its enrollments, with the
+ * period just before it to compare with
+ */
+export interface AutomationResults {
+  /** The period the results are read over */
+  period: AutomationReportPeriod;
+  /** The period ending today */
+  current: AutomationPeriodResults;
+  /** As many Report days just before it */
+  previous: AutomationPeriodResults;
+  /** The current period by Report day, oldest first, a day with nothing at zero */
+  series: AutomationResultsPoint[];
+}
+
+/**
+ * Why an Outbound message was Skipped: final for its Destination, never retried. The first five
+ * are Send-eligibility's; a client switches over the list.
+ */
+export type SkippedReason = typeof SkippedReason[keyof typeof SkippedReason];
+
+
+export const SkippedReason = {
+  suppressed: 'suppressed',
+  unsubscribed_everything: 'unsubscribed_everything',
+  unsubscribed_source: 'unsubscribed_source',
+  control_group: 'control_group',
+  unconfirmed: 'unconfirmed',
+  no_destination: 'no_destination',
+  contact_erased: 'contact_erased',
+  no_local_time: 'no_local_time',
+  frequency_cap: 'frequency_cap',
+} as const;
+
+/**
+ * How many sends were Skipped for one reason
+ */
+export interface SkippedReasonCount {
+  /** The reason, one of the closed list */
+  reason: SkippedReason;
+  /** Sends Skipped for it */
+  count: number;
+}
+
+/**
+ * What a Deferral waits for: the send is not consumed and goes through every check again when it is retried
+ */
+export type DeferralCause = typeof DeferralCause[keyof typeof DeferralCause];
+
+
+export const DeferralCause = {
+  provider_limit: 'provider_limit',
+  send_cap: 'send_cap',
+  provider: 'provider',
+  sending_window: 'sending_window',
+  frequency_cap: 'frequency_cap',
+} as const;
+
+/**
+ * How many sends wait now for one cause
+ */
+export interface DeferralCauseCount {
+  /** The cause, one of the closed list */
+  cause: DeferralCause;
+  /** Sends whose latest Deferral was for it and that still wait */
+  count: number;
+}
+
+/**
+ * The messages of one send Step, over every version that had it
+ */
+export interface AutomationStepFigures {
+  /** The Step's id, the same in every version */
+  stepId: StepId;
+  /** Delivery and engagement on the Step's Channel across its sending versions */
+  figures: AutomationChannelFigures;
+  /** Messages the provider accepted */
+  sent: number;
+  /**
+     * Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
+     * enrollment moved on to the next step as after a sent one. Not in `sent`
+     */
+  unconfirmed: number;
+  /**
+     * Messages skipped: the contact had no address on the step's Channel, had opted out of it, or
+     * was suppressed. The enrollment moved on to the next step.
+     */
+  skipped: number;
+  /**
+     * The skipped messages by Skipped reason (ADR 0178): every reason of the closed list in its
+     * order, one none was skipped for at zero; they add up to `skipped`
+     */
+  skippedByReason: SkippedReasonCount[];
+  /**
+     * The active enrollments standing on the Step whose send waits now, by the cause of its latest
+     * Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero
+     */
+  waitingByCause: DeferralCauseCount[];
+  /**
+     * Messages sent whose Sending window judged them by a single time zone (ADR 0134): the
+     * recipient could be in one zone only. Zero on a Channel with no Sending window.
+     */
+  singleZone: number;
+  /**
+     * The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,
+     * over every version that had the Step (ADR 0191): every Automation credit names its Step, so the
+     * Steps' amounts and tracked messages add up to the automation's `revenuePerRecipient`
+     */
+  revenuePerRecipient: RevenuePerRecipient;
+}
+
+/**
+ * The messages one version's send Step sent
+ */
+export interface AutomationVersionStepFigures {
+  /** The version's number */
+  version: number;
+  /** The Step's id */
+  stepId: StepId;
+  /** Delivery and engagement on the Step's Channel in this sending version */
+  figures: AutomationChannelFigures;
+  /** Messages the provider accepted */
+  sent: number;
+  /** Messages handed to the provider whose answer never came, as in AutomationStepFigures */
+  unconfirmed: number;
+  /** Messages skipped, as in AutomationStepFigures */
+  skipped: number;
+  /** The skipped messages by Skipped reason, as in AutomationStepFigures */
+  skippedByReason: SkippedReasonCount[];
+  /**
+     * The active enrollments of the version standing on the Step whose send waits now, by cause, as
+     * in AutomationStepFigures
+     */
+  waitingByCause: DeferralCauseCount[];
+  /**
+     * Messages sent whose Sending window judged them by a single time zone, as in
+     * AutomationStepFigures
+     */
+  singleZone: number;
+  /**
+     * The revenue of the Orders credited to clicks of the version's Step's messages over its
+     * tracked messages, as in AutomationStepFigures
+     */
+  revenuePerRecipient: RevenuePerRecipient;
+}
+
+/**
+ * The enrollments that went on at once from one Wait until on a date instead of waiting, by why:
+ * read from what each kept when it reached the Step, counted on the moment it left it
+ */
+export interface AutomationWaitUntilFigures {
+  /** The Wait until's Step id, the same in every version */
+  stepId: StepId;
+  /** Its moment had passed: a once date before the arrival */
+  past: number;
+  /** The contact held no date in the field, or a value that is no date */
+  noDate: number;
+  /**
+     * Its moment lay more than 366 days ahead, such as a yearly date whose value is itself in the
+     * future
+     */
+  beyondBound: number;
+}
+
+/**
+ * How many times a Set field step was skipped, by reason
+ */
+export interface AutomationSetFieldSkippedCounts {
+  /** The `event` the Enrollment began with lacked the property */
+  noProperty: number;
+  /** The field's type does not read the value copied */
+  typeMismatch: number;
+  /** The field is gone from the catalogue, or its type changed since the version was published */
+  noField: number;
+}
+
+/**
+ * What one Set field step did in the current period, over every version that had it
+ */
+export interface AutomationSetFieldFigures {
+  /** The Set field step's id, the same in every version */
+  stepId: StepId;
+  /** Enrollments the Step wrote the field for, or cleared it */
+  done: number;
+  /** Enrollments the Step skipped, the sum of `skipped` */
+  skippedTotal: number;
+  /** The skips by reason */
+  skipped: AutomationSetFieldSkippedCounts;
+}
+
+/**
+ * One path of a Split over the version read
+ */
+export interface AutomationSplitPathFigures {
+  /** The path's id, the same in every version that has it */
+  pathId: StepId;
+  /** Enrollments of the version that took the path */
+  enrollments: number;
+  /** Enrollments among them that left the Split at least the Conversion window ago: the ones read */
+  counted: number;
+  /** Counted enrollments whose contact recorded the version's goal action within the Conversion window after leaving the Split, whatever the enrollment did afterwards. Absent when the version has no goal */
+  conversions?: number;
+}
+
+/**
+ * One side of a comparison: a path, its counted samples, how many of them succeeded and the
+ * figure's value over them
+ */
+export interface ComparedPath {
+  /** The path's id, the same in every version that has it */
+  pathId: StepId;
+  /** Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion window ago */
+  count: number;
+  /** Samples that succeeded: conversions, clicked messages or credited orders */
+  successes: number;
+  /** The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of the Reporting currency */
+  value: number;
+}
+
+/**
+ * What a comparison says: `collecting` until each side holds 100 counted samples and 10
+ * successes, then `significant` when its interval at 95% (shared over every comparison of the Split)
+ * excludes zero, else `not_significant`. The reading stays valid however often it is read.
+ */
+export type ComparisonStatus = typeof ComparisonStatus[keyof typeof ComparisonStatus];
+
+
+export const ComparisonStatus = {
+  collecting: 'collecting',
+  significant: 'significant',
+  not_significant: 'not_significant',
+} as const;
+
+/**
+ * The sign of a significant difference: the path against the control
+ */
+export type ComparisonDirection = typeof ComparisonDirection[keyof typeof ComparisonDirection];
+
+
+export const ComparisonDirection = {
+  better: 'better',
+  worse: 'worse',
+} as const;
+
+/**
+ * A path of a Split against the first on one figure
+ */
+export interface PathComparison {
+  figure: ComparedFigure;
+  /** The first path of the Split */
+  control: ComparedPath;
+  /** The path compared with it */
+  path: ComparedPath;
+  /** The path's value minus the control's, given while collecting too */
+  difference: number;
+  /** The lower bound of the true difference at 95% shared over the Split's comparisons; absent while the interval has no width to give (a side with under two samples, or no variance at all) */
+  lower?: number;
+  /** The upper bound of the true difference, absent as `lower` is */
+  upper?: number;
+  status: ComparisonStatus;
+  /** Whether the path is better or worse than the control; present only when `status` is `significant` */
+  direction?: ComparisonDirection;
+}
+
+/**
+ * A Split of one version, its paths compared with the first (ADR 0192). The figures are those of
+ * that version's enrollments alone
+ */
+export interface AutomationSplitFigures {
+  /** The Split's Step id, the same in every version */
+  stepId: StepId;
+  /** The version's number */
+  version: number;
+  /** How long after an enrollment passes the Split its goal still counts for its path, in days */
+  conversionWindowDays: number;
+  /** The Split's paths in order, the control first */
+  paths: AutomationSplitPathFigures[];
+  /** Each path other than the first against it, on every figure given */
+  comparisons: PathComparison[];
+  /** The figures not given, each with its reason */
+  absent: AbsentFigure[];
+}
+
+/**
+ * An automation's engagement figures over its whole history and its results over a period
+ */
+export interface AutomationReport {
+  /**
+     * Delivery and engagement over the Automation's whole send history, one block per Channel
+     * that sent, even if a later version removed it.
+     */
+  channels: AutomationChannelFigures[];
+  /** Orders credited to the automation and their net revenue, over its whole history (ADR 0064) */
+  revenue: MessageRevenue;
+  /** The automation's attributed revenue over its tracked messages on every channel, over its whole history (ADR 0191); untracked messages excluded, not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+  /** One entry per clicked link, most clicked first */
+  links: LinkClicks[];
+  /** What the automation's enrollments did over the chosen period and the period before it */
+  results: AutomationResults;
+  /**
+     * The send Steps' messages by Step id, each summed over every version that had the Step and
+     * sorted by the newest of those versions, then by its place there: one entry per Step any of the
+     * automation's messages was sent from or an active enrollment's send waits at now
+     */
+  steps: AutomationStepFigures[];
+  /**
+     * The send Steps' messages by version and Step id, in version order and, within a version, in
+     * its Step order
+     */
+  versionSteps: AutomationVersionStepFigures[];
+  /**
+     * Each path of a Branch (its unknown path included), of a Split and of a Wait for event by its
+     * fork's Step id and its own id: the enrollments that took it and how many of them reached the
+     * goal, over the automation's whole history, each summed over every version that had the path.
+     * Sorted by the newest of those versions, then by the fork's place there and the path's place in
+     * the fork: one entry per path an enrollment took, so a path none took has none
+     */
+  paths: AutomationPathFigures[];
+  /**
+     * Each Wait until by its Step id, summed over every version that had it: the enrollments that
+     * left it in the current period without waiting, because its date had no moment ahead within 366
+     * days (ADR 0126). In Step id order: one entry per Wait until any enrollment left so, so one that
+     * every enrollment waited on has none
+     */
+  waitUntilSteps: AutomationWaitUntilFigures[];
+  /**
+     * Each Enroll step by its Step id, summed over every version that had it: the Enrollments it
+     * made and the entries it skipped, by reason, counted in the current period on the moment the
+     * Enrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step any
+     * Enrollment left in the period.
+     */
+  enrollSteps: AutomationEnrollFigures[];
+  /**
+     * Each Set field step by its Step id, summed over every version that had it: the Enrollments it
+     * wrote for and those it skipped, by reason, counted in the current period on the moment the
+     * Enrollment left the Step (ADR 0125). In Step id order: one entry per Set field step any
+     * Enrollment left in the period.
+     */
+  setFieldSteps: AutomationSetFieldFigures[];
+  /**
+     * Each Notify step by its Step id, summed over every version that had it: the Enrollments whose
+     * Notice it queued and those it skipped, by reason, counted in the current period on the moment
+     * the Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step any
+     * Enrollment left in the period.
+     */
+  notifySteps: AutomationNotifyFigures[];
+  /**
+     * Each Record opt-out step by its Step id, summed over every version that had it: the Enrollments
+     * whose Contact it opted out, or found opted out already, and those it skipped, by reason,
+     * counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step id
+     * order: one entry per Record opt-out step any Enrollment left in the period.
+     */
+  optOutSteps: AutomationOptOutFigures[];
+  /**
+     * Each Split of the version read (the `version` query, the live one by default): its paths'
+     * figures over that version's enrollments and each path other than the first, the control,
+     * against the control (ADR 0192). Publishing a new version starts the comparison again, so an
+     * earlier version is read by its number. Empty for a version with no Split
+     */
+  splits: AutomationSplitFigures[];
+}
+
+/**
+ * How many enrollments began, and how many ended with each outcome
+ */
+export interface AutomationResultCounts {
+  /** Enrollments that began: their triggering Event occurred in it */
+  entered: number;
+  /** Enrollments that walked every step and ended in it */
+  completed: number;
+  /** Enrollments that ended in it because their goal event was recorded */
+  goalReached: number;
+  /**
+     * Enrollments that left early in it, for example after a matching exit event. A
+     * skipped send (no address, an opt-out from the Channel, a suppression) moves on instead.
+     */
+  exited: number;
+  /** Enrollments that ended in it on a step that failed */
+  failed: number;
+}
+
+/**
+ * System Event actions eligible to start an Automation on at least one Channel.
+ */
+export type AutomationStartAction = typeof AutomationStartAction[keyof typeof AutomationStartAction];
+
+
+export const AutomationStartAction = {
+  onsite_formclicked: 'onsite_form.clicked',
+  onsite_formsubmitted: 'onsite_form.submitted',
+  contactcreated: 'contact.created',
+  messageclicked: 'message.clicked',
+  messagedelivered: 'message.delivered',
+  messageundelivered: 'message.undelivered',
+  emailopened: 'email.opened',
+  emailunsubscribed: 'email.unsubscribed',
+  emailconfirmed: 'email.confirmed',
+  contacttagged: 'contact.tagged',
+  contactuntagged: 'contact.untagged',
+  contactfield_changed: 'contact.field_changed',
+  automationenrolled: 'automation.enrolled',
+  automationcompleted: 'automation.completed',
+  automationgoal_reached: 'automation.goal_reached',
+  automationexited: 'automation.exited',
+  telegrambound: 'telegram.bound',
+  telegramreceived: 'telegram.received',
+  telegramunsubscribed: 'telegram.unsubscribed',
+  smsreceived: 'sms.received',
+  smsconfirmed: 'sms.confirmed',
+  smsunsubscribed: 'sms.unsubscribed',
+  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+} as const;
+
+export type AutomationStartSystemSelectionKind = typeof AutomationStartSystemSelectionKind[keyof typeof AutomationStartSystemSelectionKind];
+
+
+export const AutomationStartSystemSelectionKind = {
+  system: 'system',
+} as const;
+
+/**
+ * A System event selected to start an Automation. All applicable Channels are selected by default.
+ */
+export interface AutomationStartSystemSelection {
+  kind: AutomationStartSystemSelectionKind;
+  action: AutomationStartAction;
+  channels?: ChannelStateChannel[];
+}
+
+/**
+ * The System or customer Event that starts an Automation.
+ */
+export type AutomationStartSelection = AutomationStartSystemSelection | CustomerEventSelection | InstanceActivityEventSelection;
+
+export type AutomationStartSystemSelectionInputKind = typeof AutomationStartSystemSelectionInputKind[keyof typeof AutomationStartSystemSelectionInputKind];
+
+
+export const AutomationStartSystemSelectionInputKind = {
+  system: 'system',
+} as const;
+
+/**
+ * A System event selected to start an Automation. All applicable Channels are selected by default.
+ */
+export interface AutomationStartSystemSelectionInput {
+  kind: AutomationStartSystemSelectionInputKind;
+  action: AutomationStartAction;
+  channels?: ChannelStateChannel[];
+}
+
+/**
+ * The selected System or customer Event, as a request writes it.
+ */
+export type AutomationStartSelectionInput = AutomationStartSystemSelectionInput | CustomerEventSelectionInput | InstanceActivityEventSelectionInput;
+
+/**
+ * A Step's kind: its `type` in the automation.
+ */
+export type AutomationStepKind = typeof AutomationStepKind[keyof typeof AutomationStepKind];
+
+
+export const AutomationStepKind = {
+  apply_tag: 'apply_tag',
+  remove_tag: 'remove_tag',
+  enroll: 'enroll',
+  http: 'http',
+  notify: 'notify',
+  set_field: 'set_field',
+  record_opt_out: 'record_opt_out',
+  email: 'email',
+  telegram: 'telegram',
+  sms: 'sms',
+  wait: 'wait',
+  wait_until: 'wait_until',
+  end: 'end',
+  branch: 'branch',
+  split: 'split',
+  wait_for_event: 'wait_for_event',
+} as const;
+
+/**
+ * What a lint finding is about (ADR 0040)
+ */
+export type LintCode = typeof LintCode[keyof typeof LintCode];
+
+
+export const LintCode = {
+  invalid_content: 'invalid_content',
+  missing_alt: 'missing_alt',
+  low_contrast: 'low_contrast',
+  no_reply_sender: 'no_reply_sender',
+  reserved_host: 'reserved_host',
+  hidden_text: 'hidden_text',
+  hidden_characters: 'hidden_characters',
+  images_only: 'images_only',
+  insecure_url: 'insecure_url',
+  url_shortener: 'url_shortener',
+  missing_unsubscribe_url: 'missing_unsubscribe_url',
+  missing_postal_address: 'missing_postal_address',
+} as const;
+
+/**
+ * One finding of the lint over a message's rendered HTML. `message` is fixed text of the
+ * server; `element` and `detail` quote the message and are untrusted data.
+ */
+export interface LintFinding {
+  /** What the finding is */
+  code: LintCode;
+  /** What is wrong, in the server's words */
+  message: string;
+  /** The element it is about, as a short tag description such as `<img src="…">` */
+  element?: string;
+  /** The offending value or the parser's reason, such as `3.2:1, needs 4.5:1` or `U+200B` */
+  detail?: string;
+}
+
+/**
+ * The lint warnings of one email step of an automation (ADR 0040)
+ */
+export interface AutomationStepWarnings {
+  /** The email step they are about */
+  stepId: StepId;
+  /** Its warnings, never empty */
+  warnings: LintFinding[];
+}
+
+export type EventTriggerKind = typeof EventTriggerKind[keyof typeof EventTriggerKind];
+
+
+export const EventTriggerKind = {
+  event: 'event',
+} as const;
+
+/**
+ * Whether an automation enrolls a contact again (ADR 0127): `once` enrolls a contact at most once,
+ * ever; `again` enrolls it again once its previous enrollment ended, however it ended, and the
+ * cooldown from that enrollment's beginning passed. Either way a contact has at most one active
+ * enrollment in an automation, or one per value of its Enrollment key, by which the policy and the
+ * cooldown then count.
+ */
+export type EntryPolicy = typeof EntryPolicy[keyof typeof EntryPolicy];
+
+
+export const EntryPolicy = {
+  once: 'once',
+  again: 'again',
+} as const;
+
+/**
+ * The least time, in whole hours, from the beginning of a contact's previous enrollment in an
+ * automation to the beginning of the next, under the `again` entry policy: at least one hour
+ * @minimum 1
+ * @maximum 596523
+ */
+export type EntryCooldownHours = number;
+
+/**
+ * A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
+ * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
+ * only. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
+ */
+export interface EventTrigger {
+  kind: EventTriggerKind;
+  selection: AutomationStartSelection;
+  /**
+     * The tests of the Event's own properties it must pass; absent, every Event of the action
+     * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+     * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+     * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+     * name the Broadcast or Automation that
+     * sent the message (`sentBy`).
+     */
+  filter?: EventFilter;
+  /**
+     * Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a
+     * rule's enroll action
+     */
+  entryPolicy: EntryPolicy;
+  /**
+     * Under `again`, the least time in hours from the beginning of a contact's previous enrollment
+     * to the next; an entry sooner is skipped as `cooldown`
+     */
+  cooldownHours: EntryCooldownHours;
+  /**
+     * The Enrollment key (ADR 0165): a property of the triggering Event, such as `order_id`, by
+     * whose value a contact may have several active enrollments at once, one per value; the entry
+     * policy and the cooldown count per value. An Event without the property enrolls no one and is
+     * skipped as `no_enrollment_key`; a contact has at most 10 active enrollments and 10 begun in a
+     * day, past which an entry is skipped as `enrollment_ceiling`. An exit or goal Event carrying the
+     * property ends only the enrollment of its value. Empty, a contact has one active enrollment.
+     */
+  enrollmentKey: string;
+}
+
+export type DateTriggerKind = typeof DateTriggerKind[keyof typeof DateTriggerKind];
+
+
+export const DateTriggerKind = {
+  date: 'date',
+} as const;
+
+/**
+ * A Trigger that enrolls a Contact on a date it holds (ADR 0126): on each anniversary of its
+ * birthday or of a datetime Custom field, or once on such a field, `offsetDays` before or after it,
+ * at `localTime` in the Contact's time zone, or in the Workspace time zone when the Contact has no
+ * valid one. A yearly date enrolls a Contact at most once per anniversary year, the year of the date
+ * the offset counts from, and a once date at most once ever; an occurrence while the previous
+ * enrollment is still active is skipped. Only occurrences after the automation was published
+ * enroll, at most 24 hours late, and the enrollment begins at the occurrence's moment with no
+ * triggering Event. A date Trigger has no entry policy, cooldown or Enrollment key, and no rule's
+ * enroll action may name its automation.
+ */
+export interface DateTrigger {
+  kind: DateTriggerKind;
+  /** The date the occurrences come from */
+  field: DateField;
+  /** Every year, or once */
+  recurrence: DateRecurrence;
+  /** Days before (negative) or after the date */
+  offsetDays: DateOffsetDays;
+  /** The time of day of each occurrence, in the Contact's time zone */
+  localTime: LocalTime;
+}
+
+export type SegmentTriggerKind = typeof SegmentTriggerKind[keyof typeof SegmentTriggerKind];
+
+
+export const SegmentTriggerKind = {
+  segment: 'segment',
+} as const;
+
+/**
+ * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
+ * Separate from a resource's revision, which every write moves.
+ */
+export type VersionNumber = number;
+
+/**
+ * A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
+ */
+export interface SegmentRef {
+  /** Unique identifier of the segment */
+  id: EntityId;
+  /** The segment's current name */
+  name: Name;
+  /** When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and a use that pinned one of its versions goes on reading it */
+  archivedAt: Timestamp | null;
+  /** The number of the segment's latest version: a use that pinned an older one is behind it */
+  version: VersionNumber;
+}
+
+/**
+ * A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version.
+ */
+export interface SegmentTrigger {
+  kind: SegmentTriggerKind;
+  /** The segment the trigger observes, by its live reference */
+  segment: SegmentRef;
+  /** The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft */
+  segmentVersion: VersionNumber | null;
+  entryPolicy: EntryPolicy;
+  cooldownHours: EntryCooldownHours;
+}
+
+/**
+ * What enrolls a Contact in an automation.
+ */
+export type AutomationTrigger = EventTrigger | DateTrigger | SegmentTrigger;
+
+export type EventTriggerInputKind = typeof EventTriggerInputKind[keyof typeof EventTriggerInputKind];
+
+
+export const EventTriggerInputKind = {
+  event: 'event',
+} as const;
+
+/**
+ * A Trigger that enrolls a Contact on an Event (ADR 0133), as a request writes it
+ */
+export interface EventTriggerInput {
+  kind: EventTriggerInputKind;
+  selection: AutomationStartSelectionInput;
+  /**
+     * The tests of the Event's own properties it must pass; omitted, every Event of the action
+     * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+     * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+     * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+     * name the Broadcast or Automation that
+     * sent the message (`sentBy`).
+     */
+  filter?: EventFilterInput;
+  /**
+     * Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a
+     * rule's enroll action; omitted is `once`
+     */
+  entryPolicy?: EntryPolicy;
+  /**
+     * Under `again`, the least time in hours from the beginning of a contact's previous enrollment
+     * to the next, at least one; omitted is one
+     */
+  cooldownHours?: EntryCooldownHours;
+  /**
+     * The Enrollment key (ADR 0165): the name of a property of the triggering Event, such as
+     * `order_id`, by whose value a contact may have several active enrollments at once, one per
+     * value; a property name, checked for form only, and trimmed. Omitted or blank, a contact has one
+     * active enrollment.
+     */
+  enrollmentKey?: string;
+}
+
+export type DateTriggerInputKind = typeof DateTriggerInputKind[keyof typeof DateTriggerInputKind];
+
+
+export const DateTriggerInputKind = {
+  date: 'date',
+} as const;
+
+/**
+ * A Trigger that enrolls a Contact on a date it holds (ADR 0126), as a request writes it
+ */
+export interface DateTriggerInput {
+  kind: DateTriggerInputKind;
+  /**
+     * The date the occurrences come from: the birthday, or a datetime Custom field of the
+     * Workspace's catalogue
+     */
+  field: DateFieldInput;
+  /** Every year, or once; the birthday is only yearly */
+  recurrence: DateRecurrence;
+  /** Days before (negative) or after the date, within 365 */
+  offsetDays: DateOffsetDays;
+  /** The time of day of each occurrence, `HH:MM`, in the Contact's time zone */
+  localTime: LocalTime;
+}
+
+export type SegmentTriggerInputKind = typeof SegmentTriggerInputKind[keyof typeof SegmentTriggerInputKind];
+
+
+export const SegmentTriggerInputKind = {
+  segment: 'segment',
+} as const;
+
+/**
+ * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).
+ */
+export interface SegmentTriggerInput {
+  kind: SegmentTriggerInputKind;
+  segmentId: EntityId;
+  entryPolicy?: EntryPolicy;
+  cooldownHours?: EntryCooldownHours;
+}
+
+/**
+ * What enrolls a Contact in an automation, as a request writes it.
+ */
+export type AutomationTriggerInput = EventTriggerInput | DateTriggerInput | SegmentTriggerInput;
+
+/**
+ * An Event matcher that reaches the Enrollment's goal (ADR 0133).
+ */
+export interface EventMatcher {
+  selection: AutomationGoalSelection;
+  filter?: EventFilter;
+}
+
+/**
+ * One version of an automation's definition: what publishing makes it do (ADR 0065)
+ */
+export interface AutomationVersion {
+  /** 1 for the first version, plus one per version after it */
+  number: number;
+  /** What enrolls a contact */
+  trigger: AutomationTrigger;
+  /**
+     * The Event matchers that end an active enrollment early, as exited. Only an Event that
+     * occurred once the enrollment began counts; machine opens and clicks never do.
+     */
+  exitEvents: AutomationExitMatcher[];
+  /**
+     * The Event matcher that ends an active enrollment as goal_reached; an Event that matches it and
+     * an exit reaches the goal. Null when there is none.
+     */
+  goalEvent: EventMatcher | null;
+  /** The version's Steps: its root path */
+  steps: AutomationPath;
+  /** Structural warnings of this exact definition. A warning alone never blocks Publish. */
+  structuralWarnings?: AutomationStructuralWarning[];
+}
+
+export interface BindingEventProperties {
+  integrationId: number;
+}
+
+/**
+ * The kind of a bounce: `sender` is a Sender rejection, the receiving side refusing the sender or the message rather than the address
+ */
+export type BounceKind = typeof BounceKind[keyof typeof BounceKind];
+
+
+export const BounceKind = {
+  hard: 'hard',
+  soft: 'soft',
+  sender: 'sender',
+} as const;
+
+/**
+ * The Conditions of a Branch being edited, whose need of an unknown path is asked
+ */
+export interface BranchUnknownPathInput {
+  /**
+     * The Conditions of the Branch's listed paths, in order: one to nine, as a Branch lists
+     * @minItems 1
+     * @maxItems 9
+     */
+  conditions: BranchConditionInput[];
+}
+
+/**
+ * Whether a Branch needs its unknown path (ADR 0124)
+ */
+export interface BranchUnknownPathResult {
+  /**
+     * True when one of its Conditions can be unknown for a Contact (it counts an open or a click,
+     * ADR 0123, or tests the Enrollment's own message, ADR 0122): Publish then refuses the Branch
+     * without an unknown path, and with one when false
+     */
+  needed: boolean;
+}
+
+/**
+ * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).
+ * It sets the style a message starts with (ADR 0218): a message written without a `style` takes
+ * its colors, fonts and button style.
+ * Its values are copied into a message when the message is authored, so saving it never changes a
+ * message already written. A Workspace that has not saved one has the defaults and `saved` false.
+ */
+export interface BrandKitResource {
+  /** False until the Brand kit is first saved; the values are then the defaults */
+  saved: boolean;
+  /** Brand color of buttons and links, `#rrggbb` */
+  accentColor: string;
+  /** Color of text, `#rrggbb` */
+  textColor: string;
+  /** Color of the message background, `#rrggbb` */
+  backgroundColor: string;
+  /** Font of headings: a CSS font-family list of web-safe families */
+  headingFont: string;
+  /** Font of body text: a CSS font-family list of web-safe families */
+  bodyFont: string;
+  /** Address (http or https) of the logo image; empty for none */
+  logoUrl: string;
+  /** Address (https) of the business's website, where the starter Templates' buttons link; empty for none. Link a message there rather than to a placeholder */
+  websiteUrl: string;
+  /** Color of the text on a button, `#rrggbb` */
+  buttonTextColor: string;
+  /** Corner radius of a button in pixels, 0 to 32 */
+  buttonRadius: number;
+  /** The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none */
+  footer: EmailBlock[];
+  /** The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save */
+  footerWarnings: LintFinding[];
+  /** The default footer, in the Instance's language: what `footer` is while none is set, and what a save restores it to */
+  defaultFooter: EmailBlock[];
+  /** When the Brand kit was last saved; null while it is not saved */
+  updatedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): a save names it. A Brand kit not saved yet is revision 1 */
+  revision: Revision;
+}
+
+/**
+ * The Channel a Broadcast sends on, fixed when it is created (ADR 0080)
+ */
+export type BroadcastChannel = typeof BroadcastChannel[keyof typeof BroadcastChannel];
+
+
+export const BroadcastChannel = {
+  email: 'email',
+  telegram: 'telegram',
+  sms: 'sms',
+} as const;
+
+/**
+ * How a Local-time schedule spread a broadcast's sending (ADR 0157): when its first and its last
+ * recipient were due, and how many are not yet. Every field is empty for a broadcast not scheduled
+ * by a local time, and `firstDueAt` and `lastDueAt` until its recipients are frozen at the start.
+ */
+export interface BroadcastDue {
+  /** When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen */
+  firstDueAt: Timestamp | null;
+  /** When the last recipient is due; null unless a local-time broadcast has been frozen */
+  lastDueAt: Timestamp | null;
+  /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
+  notYetDueCount: number;
+}
+
+/**
+ * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
+ * messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
+ * the figures of its own (ADR 0210).
+ */
+export interface BroadcastFigures {
+  /** Number of recipients the broadcast targets */
+  recipientsTotal: number;
+  /** Messages successfully handed to the provider */
+  sentCount: number;
+  /** Recipients skipped at send time: no destination any more, or an opt-out that landed after planning */
+  skippedCount: number;
+  /** The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount` */
+  skippedByReason: SkippedReasonCount[];
+  /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
+  waitingByCause: DeferralCauseCount[];
+  /** Messages that failed to send */
+  failedCount: number;
+  /** Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount` */
+  unconfirmedCount: number;
+  /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
+  pendingCount: number;
+  /** Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled. */
+  cancelledCount: number;
+  /** Tracked messages that were clicked */
+  clickedCount: number;
+  /** Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these. */
+  untrackedCount: number;
+  /** Recipients that unsubscribed via this broadcast */
+  unsubscribedCount: number;
+  /** Unique clicks ÷ tracked messages sent (0–1) */
+  clickRate: number;
+  /** Unsubscribes ÷ messages sent (0–1) */
+  unsubscribeRate: number;
+  /** Send failures ÷ recipients targeted (0–1) */
+  failureRate: number;
+}
+
+export type MomentScheduleKind = typeof MomentScheduleKind[keyof typeof MomentScheduleKind];
+
+
+export const MomentScheduleKind = {
+  moment: 'moment',
+} as const;
+
+/**
+ * A Broadcast scheduled at one moment (ADR 0157)
+ */
+export interface MomentSchedule {
+  kind: MomentScheduleKind;
+  /** The instant the broadcast sends at */
+  at: Timestamp;
+}
+
+export type LocalTimeScheduleKind = typeof LocalTimeScheduleKind[keyof typeof LocalTimeScheduleKind];
+
+
+export const LocalTimeScheduleKind = {
+  localTime: 'localTime',
+} as const;
+
+/**
+ * A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC
+ */
+export interface LocalTimeSchedule {
+  kind: LocalTimeScheduleKind;
+  /** The date the local time is on */
+  date: string;
+  /** The local time of day, in whole minutes */
+  time: LocalTime;
+  /** When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan runs then */
+  startsAt: Timestamp;
+  /** When the send ends: the moment the time comes in UTC−12, the last time zone to reach it. A send held or paced later ends later */
+  endsAt: Timestamp;
+}
+
+/**
+ * A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each Recipient's time zone (ADR 0157)
+ */
+export type BroadcastSchedule = MomentSchedule | LocalTimeSchedule;
+
+export type MomentScheduleInputKind = typeof MomentScheduleInputKind[keyof typeof MomentScheduleInputKind];
+
+
+export const MomentScheduleInputKind = {
+  moment: 'moment',
+} as const;
+
+/**
+ * The moment form of a request's schedule, as an absolute instant
+ */
+export interface MomentScheduleInput {
+  kind: MomentScheduleInputKind;
+  /** The instant the broadcast should be sent at */
+  at: Timestamp;
+}
+
+export type LocalTimeScheduleInputKind = typeof LocalTimeScheduleInputKind[keyof typeof LocalTimeScheduleInputKind];
+
+
+export const LocalTimeScheduleInputKind = {
+  localTime: 'localTime',
+} as const;
+
+/**
+ * The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take
+ */
+export interface LocalTimeScheduleInput {
+  kind: LocalTimeScheduleInputKind;
+  /** The date the local time is on */
+  date: string;
+  /** The local time of day, in whole minutes */
+  time: LocalTime;
+}
+
+/**
+ * What a request schedules a Broadcast by, by `kind` (ADR 0157)
+ */
+export type BroadcastScheduleInput = MomentScheduleInput | LocalTimeScheduleInput;
+
+/**
+ * Where a Broadcast is in its sending
+ */
+export type BroadcastSendState = typeof BroadcastSendState[keyof typeof BroadcastSendState];
+
+
+export const BroadcastSendState = {
+  draft: 'draft',
+  scheduled: 'scheduled',
+  sending: 'sending',
+  sent: 'sent',
+  failed: 'failed',
+  cancelled: 'cancelled',
+} as const;
+
+/**
+ * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+ */
+export type CallbackSetup = typeof CallbackSetup[keyof typeof CallbackSetup];
+
+
+export const CallbackSetup = {
+  registered: 'registered',
+  manual: 'manual',
+  none: 'none',
+} as const;
+
+/**
+ * The surface that asked for the send a Captured message belongs to
+ */
+export type CapturedMessageSurface = typeof CapturedMessageSurface[keyof typeof CapturedMessageSurface];
+
+
+export const CapturedMessageSurface = {
+  broadcast: 'broadcast',
+  automation: 'automation',
+  transactional: 'transactional',
+  confirmation: 'confirmation',
+  test: 'test',
+} as const;
+
+export interface CarriedOptOutSource {
+  kind: string;
+  automationId?: number;
+  topicId?: number;
+}
+
+export interface CarriedOptOutsEventProperties {
+  channel: ChannelStateChannel;
+  via: string;
+  sources: CarriedOptOutSource[];
+}
+
+/**
+ * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
+ */
+export type ConfirmationProvenance = typeof ConfirmationProvenance[keyof typeof ConfirmationProvenance];
+
+
+export const ConfirmationProvenance = {
+  double_opt_in: 'double_opt_in',
+  keyword: 'keyword',
+  imported: 'imported',
+  grandfathered: 'grandfathered',
+  carried: 'carried',
+} as const;
+
+/**
+ * The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an imported one carries
+ */
+export interface DestinationConfirmation {
+  /** How the consent was obtained */
+  provenance: ConfirmationProvenance;
+  /** The consent wording the person was shown, as an import or the API brought it; null when the Confirmation carries no evidence */
+  wording: string | null;
+  /** Where the consent was collected, as an import or the API brought it; null when the Confirmation carries no evidence */
+  source: string | null;
+  /** The brand the person agreed to hear from, as an import or the API brought it; null when the Confirmation carries no evidence */
+  brand: string | null;
+  /** When the person consented */
+  confirmedAt: Timestamp;
+}
+
+/**
+ * Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a
+ * suppression: it is a separate, per-source opt-out.
+ */
+export type SuppressionReason = typeof SuppressionReason[keyof typeof SuppressionReason];
+
+
+export const SuppressionReason = {
+  bounce: 'bounce',
+  soft_bounce_run: 'soft_bounce_run',
+  complaint: 'complaint',
+  manual: 'manual',
+} as const;
+
+/**
+ * The Suppression standing on a Destination: why, and since when
+ */
+export interface DestinationSuppression {
+  /** Why the Destination is suppressed */
+  reason: SuppressionReason;
+  /** When the Suppression was made */
+  suppressedAt: Timestamp;
+}
+
+/**
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
+ */
+export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
+
+
+export const OptOutVia = {
+  keyword: 'keyword',
+  button: 'button',
+  block: 'block',
+  link: 'link',
+  one_click: 'one_click',
+  refused_send: 'refused_send',
+  manual: 'manual',
+  api: 'api',
+  imported: 'imported',
+  address_change: 'address_change',
+  action: 'action',
+} as const;
+
+/**
+ * The message an opt-out answered, by its Broadcast or its Automation
+ */
+export interface OptOutMessage {
+  /** The Broadcast whose message the person answered; null when the message was an Automation's */
+  broadcastId: EntityId | null;
+  /** The Automation whose message the person answered; null when the message was a Broadcast's */
+  automationId: EntityId | null;
+}
+
+/**
+ * An opt-out that stands on a Destination: the Sending source the person left, when, how, and the message it answered
+ */
+export interface StandingOptOut {
+  /** The Sending source opted out of */
+  sendingSource: SendingSource;
+  /** When the person opted out */
+  optedOutAt: Timestamp;
+  /** How the person stopped; null on an opt-out recorded before the way was kept */
+  via: OptOutVia | null;
+  /** The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named */
+  message: OptOutMessage | null;
+}
+
+/**
+ * What a Destination's Engagement tracking consent reads as: `granted` or `denied` as recorded, or `default` where nothing is recorded and the Workspace's default decides
+ */
+export type EngagementTrackingReading = typeof EngagementTrackingReading[keyof typeof EngagementTrackingReading];
+
+
+export const EngagementTrackingReading = {
+  granted: 'granted',
+  denied: 'denied',
+  default: 'default',
+} as const;
+
+/**
+ * Who recorded an Engagement tracking consent: the person on a page reached from a message (page), a member of the Workspace on the Contact card (manual), the customer through the API or an import (imported), or an On-site form's checkbox (onsite_form). A `denied` applies from any of them; only the person lifts one
+ */
+export type EngagementTrackingProvenance = typeof EngagementTrackingProvenance[keyof typeof EngagementTrackingProvenance];
+
+
+export const EngagementTrackingProvenance = {
+  page: 'page',
+  manual: 'manual',
+  imported: 'imported',
+  onsite_form: 'onsite_form',
+} as const;
+
+/**
+ * Whether a Destination's opens and clicks are tracked
+ */
+export type EngagementTrackingDecision = typeof EngagementTrackingDecision[keyof typeof EngagementTrackingDecision];
+
+
+export const EngagementTrackingDecision = {
+  track: 'track',
+  dont_track: 'dont_track',
+} as const;
+
+/**
+ * The Engagement tracking consent of one Destination on one Channel (ADR 0120)
+ */
+export interface EngagementTrackingConsent {
+  /** The Channel */
+  channel: EngagementTrackingChannel;
+  /** Normalized destination: the lower-cased email address on `email`, the number in E.164 on `sms`, the Telegram user id on `telegram` */
+  destination: string;
+  /** The consent recorded, or `default` where none is */
+  state: EngagementTrackingReading;
+  /** Who recorded the consent; null while none is recorded */
+  provenance: EngagementTrackingProvenance | null;
+  /** Whether the Destination's opens and clicks are tracked: what the consent says, else the Workspace's default */
+  effective: EngagementTrackingDecision;
+  /** When the consent last changed; null while none is recorded */
+  updatedAt: Timestamp | null;
+}
+
+/**
+ * What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied
+ */
+export type ConsentHistoryKind = typeof ConsentHistoryKind[keyof typeof ConsentHistoryKind];
+
+
+export const ConsentHistoryKind = {
+  confirmed: 'confirmed',
+  opted_out: 'opted_out',
+  returned: 'returned',
+  suppressed: 'suppressed',
+  suppression_lifted: 'suppression_lifted',
+  tracking_granted: 'tracking_granted',
+  tracking_denied: 'tracking_denied',
+} as const;
+
+/**
+ * How a person returned to a Sending source
+ */
+export type ConsentReturnVia = typeof ConsentReturnVia[keyof typeof ConsentReturnVia];
+
+
+export const ConsentReturnVia = {
+  confirmation: 'confirmation',
+  page: 'page',
+  api: 'api',
+  start: 'start',
+  unblock: 'unblock',
+} as const;
+
+/**
+ * One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest
+ */
+export interface ConsentHistoryEntry {
+  /** What the fact is */
+  kind: ConsentHistoryKind;
+  /** When it occurred */
+  occurredAt: Timestamp;
+  /** An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect */
+  changedNothing: boolean;
+  /** How a Confirmation was obtained; null on every other kind */
+  provenance: ConfirmationProvenance | null;
+  /** Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say */
+  liftedRefusal: boolean | null;
+  /** The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one */
+  wording: string | null;
+  /** Where a Confirmation's consent was collected, as an import or the API brought it; null without one */
+  source: string | null;
+  /** The brand a Confirmation's evidence names, as an import or the API brought it; null without one */
+  brand: string | null;
+  /** The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which */
+  sendingSource: SendingSource | null;
+  /** How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say */
+  via: OptOutVia | null;
+  /** How the opt-out was lifted, if the Event records a return origin */
+  returnVia: ConsentReturnVia | null;
+  /** The message whose link or button an opt-out used; null when it names none */
+  message: OptOutMessage | null;
+  /** Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind */
+  suppressionReason: SuppressionReason | null;
+  /** Who recorded an Engagement tracking consent; null on every other kind */
+  trackingProvenance: EngagementTrackingProvenance | null;
+}
+
+/**
+ * The Consent history of one Destination of the Contact's on a Channel, current or past
+ */
+export interface DestinationConsentHistory {
+  /** The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for facts of a Telegram user the Contact has no chat with and no row names */
+  destination: string | null;
+  /** Whether the Contact holds the Destination now: false for an address an Update replaced or a key a Merge dropped */
+  current: boolean;
+  /** The Destination's facts in the order they occurred */
+  entries: ConsentHistoryEntry[];
+}
+
+/**
+ * A Contact's consent on one Channel it has, or had, a Destination on
+ */
+export interface ChannelConsent {
+  /** The Channel */
+  channel: ChannelStateChannel;
+  /** The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best; null when the Contact has none on the Channel now and only its history is read */
+  destination: string | null;
+  /** The Destination's standing as a Broadcast meets it; `none` on an entry of history only */
+  state: ChannelState;
+  /** The Destination's Confirmation; null when it holds none */
+  confirmation: DestinationConfirmation | null;
+  /** The Suppression standing on the Destination; null when none stands */
+  suppression: DestinationSuppression | null;
+  /** Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out of one Automation is listed though the state reads `may_receive` */
+  optOuts: StandingOptOut[];
+  /** The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in every other state */
+  optedOutBy: StandingOptOut | null;
+  /** The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram` the Telegram user of each of its chats */
+  engagementTracking: EngagementTrackingConsent[];
+  /** The Consent history of each Destination whose consent rows or consent Events name it, the current one first, then past ones by their latest fact */
+  history: DestinationConsentHistory[];
+}
+
+export interface ChannelSentEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  destination: string;
+  integrationId?: number;
+  surface?: string;
+  sendingSource?: string;
+}
+
+/**
+ * The record type (always CNAME)
+ */
+export type CnameRecordType = typeof CnameRecordType[keyof typeof CnameRecordType];
+
+
+export const CnameRecordType = {
+  CNAME: 'CNAME',
+} as const;
+
+/**
+ * The CNAME record to publish: `host` must point at `target`
+ */
+export interface CnameRecord {
+  /** The record type (always CNAME) */
+  type: CnameRecordType;
+  /** The host to create the record at */
+  host: string;
+  /** The edge host the CNAME must point at */
+  target: string;
+}
+
+/**
+ * What a Branch Condition is for the Contact: it holds, it fails, or it is unknown because an
+ * engagement count it reads is unknown for the Contact.
+ */
+export type ConditionTruth = typeof ConditionTruth[keyof typeof ConditionTruth];
+
+
+export const ConditionTruth = {
+  true: 'true',
+  false: 'false',
+  unknown: 'unknown',
+} as const;
+
+export interface ConfirmationEventProperties {
+  provenance?: ConfirmationProvenance;
+  wording?: string;
+  source?: string;
+  brand?: string;
+}
+
+/**
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
+ */
+export type ConfirmationRequestOutcome = typeof ConfirmationRequestOutcome[keyof typeof ConfirmationRequestOutcome];
+
+
+export const ConfirmationRequestOutcome = {
+  sent: 'sent',
+  alreadyConfirmed: 'alreadyConfirmed',
+} as const;
+
+/**
+ * The answer to a Confirmation request
+ */
+export interface ConfirmationRequestResult {
+  /** Whether a confirmation email is on its way or the address is confirmed already */
+  outcome: ConfirmationRequestOutcome;
+}
+
+export interface ConnectionAccountBalance {
+  amount: number;
+  currency: string;
+}
+
+/**
+ * Whether an account check found the account, a permission or a feature available.
+ */
+export type ConnectionCheckState = typeof ConnectionCheckState[keyof typeof ConnectionCheckState];
+
+
+export const ConnectionCheckState = {
+  available: 'available',
+  unavailable: 'unavailable',
+  unknown: 'unknown',
+} as const;
+
+/**
+ * What an account check found standing in the account's way.
+ */
+export type ConnectionCheckIssue = typeof ConnectionCheckIssue[keyof typeof ConnectionCheckIssue];
+
+
+export const ConnectionCheckIssue = {
+  unsupported: 'unsupported',
+  invalidCredentials: 'invalidCredentials',
+  permissionDenied: 'permissionDenied',
+  setupRequired: 'setupRequired',
+  temporarilyUnavailable: 'temporarilyUnavailable',
+} as const;
+
+export interface ConnectionPermissionCheck {
+  permission: string;
+  availability: ConnectionCheckState;
+}
+
+/**
+ * A capability an installed adapter offers.
+ */
+export type ProviderCapability = typeof ProviderCapability[keyof typeof ProviderCapability];
+
+
+export const ProviderCapability = {
+  eventSource: 'eventSource',
+  commerceSync: 'commerceSync',
+  businessEvents: 'businessEvents',
+  smsSend: 'smsSend',
+  deliveryCallbacks: 'deliveryCallbacks',
+  smsCallbackSetup: 'smsCallbackSetup',
+  telegramBot: 'telegramBot',
+  emailSend: 'emailSend',
+  httpApiGuide: 'httpApiGuide',
+} as const;
+
+/**
+ * Whether the provider's delivery callbacks are set up to reach the app.
+ */
+export type ConnectionHookState = typeof ConnectionHookState[keyof typeof ConnectionHookState];
+
+
+export const ConnectionHookState = {
+  setupRequired: 'setupRequired',
+  configured: 'configured',
+  verified: 'verified',
+} as const;
+
+export interface ConnectionFeatureCheck {
+  capability: ProviderCapability;
+  availability: ConnectionCheckState;
+  /** Absent when the check found nothing in the feature's way. */
+  issue?: ConnectionCheckIssue;
+  /** Present for delivery callbacks only. */
+  hookState?: ConnectionHookState;
+}
+
+/**
+ * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
+ */
+export type SenderWarningCode = typeof SenderWarningCode[keyof typeof SenderWarningCode];
+
+
+export const SenderWarningCode = {
+  settingNotFound: 'settingNotFound',
+} as const;
+
+/**
+ * A warning about one setting: a code from a closed set and the property of the Provider's schema it concerns.
+ */
+export interface SenderWarning {
+  code: SenderWarningCode;
+  /** The property of the Provider's use schema (or account schema) the warning concerns. */
+  property: string;
+}
+
+/**
+ * Account checks are independent of stored activation state.
+ */
+export interface ConnectionCheck {
+  access: ConnectionCheckState;
+  /** Absent when the check found nothing in the account's way. */
+  issue?: ConnectionCheckIssue;
+  permissions: ConnectionPermissionCheck[];
+  features: ConnectionFeatureCheck[];
+  /** What the check found wrong with a setting, by code and property. */
+  warnings: SenderWarning[];
+  accountBalance?: ConnectionAccountBalance;
+}
+
+/**
+ * The first business rule preventing a Connection from being deleted.
+ */
+export type ConnectionDeleteBlocker = typeof ConnectionDeleteBlocker[keyof typeof ConnectionDeleteBlocker];
+
+
+export const ConnectionDeleteBlocker = {
+  managed: 'managed',
+  orderSubscription: 'orderSubscription',
+  senders: 'senders',
+} as const;
+
+/**
+ * A sending route that still depends on the Connection.
+ */
+export interface ConnectionSender {
+  id: EntityId;
+  name: Name;
+}
+
+/**
+ * Dependencies that prevent removal of the Connection.
+ */
+export interface ConnectionDependencies {
+  senders: ConnectionSender[];
+  /** An order subscription must be released before the Connection can be removed. */
+  orderSubscription: boolean;
+}
+
+export type OrderSubscriptionState = typeof OrderSubscriptionState[keyof typeof OrderSubscriptionState];
+
+
+export const OrderSubscriptionState = {
+  inactive: 'inactive',
+  registering: 'registering',
+  active: 'active',
+  releasing: 'releasing',
+} as const;
+
+/**
+ * Where an effective Provider limit comes from
+ */
+export type ProviderLimitSource = typeof ProviderLimitSource[keyof typeof ProviderLimitSource];
+
+
+export const ProviderLimitSource = {
+  manual: 'manual',
+  provider: 'provider',
+} as const;
+
+/**
+ * One effective ceiling: the lowest of the set and the reported value, the set one on a tie
+ */
+export interface ProviderLimitValue {
+  /** The ceiling in messages; null means this window is not limited */
+  limit: number | null;
+  /** Where the ceiling comes from; null when there is none */
+  source: ProviderLimitSource | null;
+}
+
+/**
+ * A reason to look at a Connection's Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`.
+ */
+export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
+
+
+export const ProviderLimitWarning = {
+  unlimited: 'unlimited',
+} as const;
+
+/**
+ * The Provider limit as enforced
+ */
+export interface ProviderLimitStatus {
+  /** Most messages per second */
+  perSecond: ProviderLimitValue;
+  /** Most messages per rolling 24 hours */
+  perDay: ProviderLimitValue;
+  /** Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider's own quota counts */
+  sentLast24h: number;
+  /** Reasons to review the limit; empty when there is nothing to flag */
+  warnings: ProviderLimitWarning[];
+}
+
+/**
+ * What the provider is doing about an account's sending.
+ */
+export type ProviderEnforcement = typeof ProviderEnforcement[keyof typeof ProviderEnforcement];
+
+
+export const ProviderEnforcement = {
+  probation: 'probation',
+  shutdown: 'shutdown',
+} as const;
+
+/**
+ * Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its
+ * status and its remaining recipients send once it lifts, and an Automation's email steps wait.
+ */
+export type HoldReason = typeof HoldReason[keyof typeof HoldReason];
+
+
+export const HoldReason = {
+  workspace_suspended: 'workspace_suspended',
+  workspace_pending_deletion: 'workspace_pending_deletion',
+  staff_hold: 'staff_hold',
+  no_integration: 'no_integration',
+  no_connection: 'no_connection',
+  unverified_domain: 'unverified_domain',
+  provider_stopped: 'provider_stopped',
+  provider_refused: 'provider_refused',
+  high_bounces: 'high_bounces',
+  content_refused: 'content_refused',
+} as const;
+
+/**
+ * A reason to look at a Connection's account.
+ */
+export type ConnectionStandingWarning = typeof ConnectionStandingWarning[keyof typeof ConnectionStandingWarning];
+
+
+export const ConnectionStandingWarning = {
+  providerQuotaUnavailable: 'providerQuotaUnavailable',
+  providerStopped: 'providerStopped',
+  providerProbation: 'providerProbation',
+  providerSandbox: 'providerSandbox',
+} as const;
+
+/**
+ * What the provider says about a Connection's account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it.
+ */
+export interface ConnectionStanding {
+  /** The most messages per second the provider reports the account allows; null when it reports none. */
+  reportedMaxPerSecond: number | null;
+  /** The most messages per rolling 24 hours the provider reports the account allows; null when it reports none. */
+  reportedMaxPerDay: number | null;
+  /** What the provider last said it is doing about the account's sending; null is nothing. */
+  enforcement: ProviderEnforcement | null;
+  /** Whether the provider last said the account is in its sandbox. */
+  sandbox: boolean;
+  /** When the quota was last read, successfully or not; null before the first read. */
+  quotaCheckedAt: Timestamp | null;
+  /** When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop. */
+  quotaUnavailableSince: Timestamp | null;
+  /** When a send found the provider refusing the Connection's credentials; null while none has. */
+  refusedAt: Timestamp | null;
+  /** Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none. */
+  hold: HoldReason | null;
+  /** What is worth flagging about the account; empty when nothing is. */
+  warnings: ConnectionStandingWarning[];
+}
+
+/**
+ * Read-only account authorization metadata recorded by the provider.
+ */
+export interface ConnectionOAuthMetadata {
+  account: string;
+  /** Whether credentials are stored for the account. */
+  hasAuthorization: boolean;
+  /** Permissions returned by the provider when it last issued credentials. */
+  grantedScopes: string[];
+}
+
+export interface ConnectionDetails {
+  id: EntityId;
+  name: Name;
+  /** The stable Provider identifier. */
+  providerId: string;
+  /** The version of the stored account settings. */
+  settingsVersion: number;
+  /** Whether this Connection suspends every attached use. */
+  paused: boolean;
+  /** Whether the Instance operator provisioned this Connection. */
+  managed: boolean;
+  /** Whether Workspace managers may replace its credentials. */
+  canChangeAuthorization: boolean;
+  /** Whether Workspace managers may pause or resume it. */
+  canSetPause: boolean;
+  /** Whether Workspace managers may remove it when it has no uses. */
+  canDelete: boolean;
+  /** Registration or release may require a retry if the provider call was interrupted. */
+  orderSubscriptionState: OrderSubscriptionState;
+  /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
+  maxPerSecond: number | null;
+  /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
+  maxPerDay: number | null;
+  /** The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie */
+  providerLimit: ProviderLimitStatus;
+  /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
+  standing: ConnectionStanding;
+  /** Present for a Connection tied to an OAuth account. */
+  oauthMetadata?: ConnectionOAuthMetadata;
+  /** How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
+  waitingOrderEvents: number;
+  /** Whether a Member should look at this account (ADR 0305), as the server decides it: any sender through it needs attention (SiteIntegrationResource.needsAttention). */
+  needsAttention: boolean;
+}
+
+export interface ConnectionOption {
+  value: string;
+  label: string;
+}
+
+/**
+ * The upstream settings that determine the available resources.
+ */
+export interface IntegrationOptionDependencies {[key: string]: string}
+
+/**
+ * Search the available sender resources on this account.
+ */
+export interface ConnectionOptionsInput {
+  dependencies?: IntegrationOptionDependencies;
+  /** @maxLength 256 */
+  search?: string;
+  /** @maxLength 2048 */
+  pageToken?: string;
+}
+
+export interface ConnectionOptionsPage {
+  options: ConnectionOption[];
+  nextPageToken: string;
+}
+
+/**
+ * A named authorization to use a Provider account in this Workspace.
+ */
+export interface ConnectionResource {
+  id: EntityId;
+  name: Name;
+  /** The stable Provider identifier. */
+  providerId: string;
+  /** The version of the stored account settings. */
+  settingsVersion: number;
+  /** Whether this Connection suspends every attached use. */
+  paused: boolean;
+  /** Whether the Instance operator provisioned this Connection. */
+  managed: boolean;
+  /** Whether Workspace managers may replace its credentials. */
+  canChangeAuthorization: boolean;
+  /** Whether Workspace managers may pause or resume it. */
+  canSetPause: boolean;
+  /** Whether Workspace managers may remove it when it has no uses. */
+  canDelete: boolean;
+  /** Registration or release may require a retry if the provider call was interrupted. */
+  orderSubscriptionState: OrderSubscriptionState;
+  /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
+  maxPerSecond: number | null;
+  /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
+  maxPerDay: number | null;
+  /** The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie */
+  providerLimit: ProviderLimitStatus;
+  /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
+  standing: ConnectionStanding;
+}
+
+/**
+ * An Automation the consent read names, archived or not
+ */
+export interface ConsentAutomation {
+  /** The Automation */
+  id: EntityId;
+  /** Its name */
+  name: string;
+}
+
+/**
+ * A Broadcast the consent read names, archived or not
+ */
+export interface ConsentBroadcast {
+  /** The Broadcast */
+  id: EntityId;
+  /** Its name */
+  name: string;
+  /** The Channel it sends on */
+  channel: BroadcastChannel;
+}
+
+/**
+ * The evidence of consent collected outside sphericon (ADR 0077), kept in the immutable `sms.confirmed` Event to answer a proof request
+ */
+export interface ConsentEvidence {
+  /**
+     * The consent wording the person was shown and agreed to
+     * @minLength 1
+     * @maxLength 2000
+     */
+  wording: string;
+  /**
+     * Where the consent was collected: a form, a page, a checkout, a verification service
+     * @minLength 1
+     * @maxLength 500
+     */
+  source: string;
+  /**
+     * The brand the person agreed to hear from
+     * @minLength 1
+     * @maxLength 255
+     */
+  brand: string;
+}
+
+/**
+ * A Topic the consent read names, archived or not
+ */
+export interface ConsentTopic {
+  /** The Topic */
+  id: EntityId;
+  /** Its name */
+  name: string;
+}
+
+/**
+ * A Contact's city
+ * @maxLength 255
+ */
+export type ContactCity = string;
+
+/**
+ * A Contact's consent on every Channel it has, or had, a Destination on
+ */
+export interface ContactConsent {
+  /** One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history */
+  channels: ChannelConsent[];
+  /** Every Automation a Sending source or a message of the read names, by id, so a reader names them without reading each */
+  automations: ConsentAutomation[];
+  /** Every Broadcast a message of the read names, by id */
+  broadcasts: ConsentBroadcast[];
+  /** Every Topic a Sending source of the read names, by id, with the name it has now */
+  topics: ConsentTopic[];
+}
+
+export type ContactConsentSupersededHistoryEventAction = typeof ContactConsentSupersededHistoryEventAction[keyof typeof ContactConsentSupersededHistoryEventAction];
+
+
+export const ContactConsentSupersededHistoryEventAction = {
+  contactconsent_superseded: 'contact.consent_superseded',
+} as const;
+
+export interface SupersededConsentEventProperties {
+  channel: ChannelStateChannel;
+  observation: string;
+  via?: string;
+  provenance?: string;
+  integrationId?: number;
+  scope?: string;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface ContactConsentSupersededHistoryEvent {
+  action: ContactConsentSupersededHistoryEventAction;
+  channel: ChannelStateChannel | null;
+  properties: SupersededConsentEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type ContactCoreField = typeof ContactCoreField[keyof typeof ContactCoreField];
+
+
+export const ContactCoreField = {
+  firstName: 'firstName',
+  lastName: 'lastName',
+  timeZone: 'timeZone',
+  country: 'country',
+  locale: 'locale',
+  birthday: 'birthday',
+  city: 'city',
+  avatar: 'avatar',
+} as const;
+
+/**
+ * How the contact first came to exist
+ */
+export type ContactExportSource = typeof ContactExportSource[keyof typeof ContactExportSource];
+
+
+export const ContactExportSource = {
+  manual: 'manual',
+  api: 'api',
+  tracker: 'tracker',
+  import: 'import',
+  instance: 'instance',
+  event_source: 'event_source',
+  onsite_form: 'onsite_form',
+} as const;
+
+export interface ContactCreatedEventProperties {
+  /** How the Contact first came to exist. */
+  source: ContactExportSource;
+}
+
+export type ContactCreatedHistoryEventAction = typeof ContactCreatedHistoryEventAction[keyof typeof ContactCreatedHistoryEventAction];
+
+
+export const ContactCreatedHistoryEventAction = {
+  contactcreated: 'contact.created',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface ContactCreatedHistoryEvent {
+  action: ContactCreatedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: ContactCreatedEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
+ * its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,
+ * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
+ * A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
+ * `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
+ * `everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),
+ * `<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and
+ * `<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an
+ * export maps onto an import by itself.
+ */
+export type ContactCsvColumn = typeof ContactCsvColumn[keyof typeof ContactCsvColumn];
+
+
+export const ContactCsvColumn = {
+  firstName: 'firstName',
+  lastName: 'lastName',
+  timeZone: 'timeZone',
+  country: 'country',
+  locale: 'locale',
+  birthday: 'birthday',
+  city: 'city',
+  avatar: 'avatar',
+  subjectId: 'subjectId',
+  email: 'email',
+  phone: 'phone',
+  source: 'source',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  customFields: 'customFields',
+  tags: 'tags',
+  emailChannel: 'emailChannel',
+  smsChannel: 'smsChannel',
+  telegramChannel: 'telegramChannel',
+} as const;
+
+/**
+ * What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User
+ */
+export type ErasureIdentifierKind = typeof ErasureIdentifierKind[keyof typeof ErasureIdentifierKind];
+
+
+export const ErasureIdentifierKind = {
+  email: 'email',
+  visitor_id: 'visitor_id',
+  contact_id: 'contact_id',
+  user_id: 'user_id',
+} as const;
+
+/**
+ * Who requested an Erasure
+ */
+export type ErasureRequesterKind = typeof ErasureRequesterKind[keyof typeof ErasureRequesterKind];
+
+
+export const ErasureRequesterKind = {
+  user: 'user',
+  api_token: 'api_token',
+} as const;
+
+export interface ContactErasedEventProperties {
+  identifierKind: ErasureIdentifierKind;
+  requesterKind: ErasureRequesterKind;
+  requesterId: number;
+}
+
+export type ContactErasedHistoryEventAction = typeof ContactErasedHistoryEventAction[keyof typeof ContactErasedHistoryEventAction];
+
+
+export const ContactErasedHistoryEventAction = {
+  contacterased: 'contact.erased',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface ContactErasedHistoryEvent {
+  action: ContactErasedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: ContactErasedEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type ContactEventFieldKind = typeof ContactEventFieldKind[keyof typeof ContactEventFieldKind];
+
+
+export const ContactEventFieldKind = {
+  core: 'core',
+  custom: 'custom',
+} as const;
+
+/**
+ * The contact's place in one broadcast's audience (how its send ended, and whether it was opened or clicked, is in `outboundMessages`)
+ */
+export interface ContactExportBroadcastRecipient {
+  /** Unique identifier */
+  id: EntityId;
+  /** The broadcast */
+  broadcastId: EntityId;
+  /** When the contact unsubscribed from it */
+  unsubscribedAt: Timestamp | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * A recorded confirmation of a channel destination
+ */
+export interface ContactExportConfirmation {
+  /** Unique identifier */
+  id: EntityId;
+  /** Channel the confirmation applies to */
+  channel: string;
+  /** Address the confirmation applies to */
+  destination: string;
+  /** How the confirmation was obtained */
+  provenance: string;
+  /** The consent wording the person was shown, on a confirmation recorded with its evidence */
+  wording: string | null;
+  /** Where the consent was collected, on a confirmation recorded with its evidence */
+  source: string | null;
+  /** The brand the person agreed to hear from, on a confirmation recorded with its evidence */
+  brand: string | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * The contact itself
+ */
+export interface ContactExportContact {
+  /** Unique identifier */
+  id: EntityId;
+  /** Canonical subject identifier */
+  subjectId: string | null;
+  /** Email address */
+  email: string | null;
+  /** Phone number */
+  phone: string | null;
+  /** Given name */
+  firstName: string | null;
+  /** Family name */
+  lastName: string | null;
+  /** IANA time zone identifier */
+  timeZone: string | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country: string | null;
+  /** BCP 47 language tag */
+  locale: string | null;
+  /** Date of birth */
+  birthday: string | null;
+  /** City */
+  city: string | null;
+  /** https URL of the contact's photo */
+  avatar: string | null;
+  /** Typed custom field values keyed by the field's machine key */
+  customFields: JsonObject | null;
+  /** The door the contact came through */
+  source: ContactExportSource;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * A tag the contact carries
+ */
+export interface ContactExportTag {
+  /** Unique identifier */
+  id: EntityId;
+  /** The label */
+  name: string;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * An anonymous device (visitor) bound to the contact
+ */
+export interface ContactExportVisitor {
+  /** Unique identifier */
+  id: EntityId;
+  /** The visitor id the tracker or the platform assigned */
+  visitorId: string;
+  /** Whose id it is: the tracker's or a customer data platform's */
+  namespace: string;
+  /** When the visitor was last seen */
+  lastSeenAt: Timestamp;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * An opt-out of a channel destination
+ */
+export interface ContactExportUnsubscribe {
+  /** Unique identifier */
+  id: EntityId;
+  /** Channel the opt-out applies to */
+  channel: string;
+  /** Address the opt-out applies to */
+  destination: string;
+  /** The sending source (kind of mail) opted out of */
+  sendingSource: SendingSource;
+  /** How the person stopped; null on an opt-out recorded before every opt-out said how */
+  via: OptOutVia | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * A suppression of a channel destination
+ */
+export interface ContactExportSuppression {
+  /** Unique identifier */
+  id: EntityId;
+  /** Channel the suppression applies to */
+  channel: string;
+  /** Address the suppression applies to */
+  destination: string;
+  /** Why the destination is suppressed */
+  reason: string;
+  /** When the suppression was lifted; null while it is active */
+  liftedAt: Timestamp | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * An event tracked for the contact or its visitors
+ */
+export interface ContactExportEvent {
+  /** Unique identifier */
+  id: EntityId;
+  /** Source identifier */
+  sourceId: string | null;
+  /** Visitor id the event was tracked under */
+  visitorId: string | null;
+  /** The namespace of that visitor id; null when the event has no visitor */
+  visitorNamespace: string | null;
+  /** Canonical subject identifier */
+  subjectId: string;
+  /** Email address associated with the event */
+  email: string | null;
+  /** Phone number associated with the event */
+  phone: string | null;
+  /** Event action */
+  action: string;
+  /** Event properties */
+  properties: JsonObject | null;
+  /** When the event happened: the time the source gave, or when it was published if it gave none */
+  occurredAt: Timestamp;
+  /** Whether the event was loaded as history rather than tracked live */
+  backfill: boolean;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * Delivery metadata of one outbound message; the rendered message is not included
+ */
+export interface ContactExportOutboundMessage {
+  /** Unique identifier */
+  id: EntityId;
+  /** What kind of send produced the message */
+  kind: string;
+  /** Channel the message was sent over */
+  channel: string;
+  /** Address the message was sent to */
+  destination: string;
+  /**
+     * Every address a message rendered once for several went to (a Telegram message to the
+     * contact's chats), `destination` among them; null for a message to one
+     */
+  destinations: string[] | null;
+  /** The unsubscribe Sending source; null for a transactional or confirmation message */
+  sendingSource: SendingSource | null;
+  /** Sending domain */
+  sendingDomain: string | null;
+  /** The provider's message id */
+  providerMessageId: string | null;
+  /** Where the message is in its delivery */
+  deliveryState: string;
+  /** Why a skipped message was skipped */
+  skippedReason: SkippedReason | null;
+  /** What a failed message failed with */
+  failure: string | null;
+  /** When the send was claimed */
+  claimedAt: Timestamp;
+  /** When the message was sent */
+  sentAt: Timestamp | null;
+  /** When the provider first reported the message delivered */
+  deliveredAt: Timestamp | null;
+  /** When the provider first reported the message bounced */
+  bouncedAt: Timestamp | null;
+  /** When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after */
+  undeliveredAt: Timestamp | null;
+  /** The provider's error code of the undelivered report (Twilio's ErrorCode) */
+  undeliveredCode: string | null;
+  /** When the SMS provider refused the message for its content, at send time or in a final delivery report */
+  contentRefusedAt: Timestamp | null;
+  /** When the provider first reported a spam complaint about the message */
+  complainedAt: Timestamp | null;
+  /** When the contact first opened the message (a person, not a mail client) */
+  openedAt: Timestamp | null;
+  /** When the contact first clicked a link of the message (a person, not a mail client) */
+  clickedAt: Timestamp | null;
+  /** When the contact first opted out by a link in the message, null when they did not */
+  unsubscribedAt: Timestamp | null;
+  /** True when the message went through a Test inbox: captured, not delivered */
+  captured: boolean;
+  /**
+     * Whether the message went out tracked: with an open pixel and its links rewritten, or its
+     * links made Short tracked links (ADR 0120). False for a message no render decided (skipped
+     * before its render, or not rendered yet)
+     */
+  tracked: boolean;
+  /**
+     * When a render decided whether the message goes out tracked; null for a message no render
+     * decided, and for one sent before the moment was recorded, which went out tracked
+     */
+  trackingDecidedAt: Timestamp | null;
+  /**
+     * When the message's tracking was withdrawn (a refusal of the contact's, or the Workspace's
+     * default turned to `dont_track`); null while it was not
+     */
+  trackingWithdrawnAt: Timestamp | null;
+  /** Broadcast that produced the message */
+  broadcastId: EntityId | null;
+  /** Automation that produced the message */
+  automationId: EntityId | null;
+  /** Id of the automation Step that produced the message, the same in every version */
+  automationStepId: StepId | null;
+  /** Template the message was rendered from */
+  templateId: EntityId | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * Everything held about one contact (subject access, GDPR Art. 15/20). The
+ * download is this document streamed member by member; rendered message bodies
+ * are never part of it.
+ */
+export interface ContactExportDocument {
+  /** The contact */
+  contact: ContactExportContact;
+  /** Tags the contact carries */
+  tags: ContactExportTag[];
+  /** Visitors bound to the contact */
+  visitors: ContactExportVisitor[];
+  /** Opt-outs for the contact's addresses */
+  unsubscribes: ContactExportUnsubscribe[];
+  /** Suppressions for the contact's addresses */
+  suppressions: ContactExportSuppression[];
+  /** Confirmations for the contact's addresses */
+  confirmations: ContactExportConfirmation[];
+  /** All events of the contact and its visitors */
+  events: ContactExportEvent[];
+  /** Delivery metadata of messages sent to the contact's addresses */
+  outboundMessages: ContactExportOutboundMessage[];
+  /** The contact's recipient rows in broadcasts */
+  broadcastRecipients: ContactExportBroadcastRecipient[];
+}
+
+export type ContactFieldChangedHistoryEventAction = typeof ContactFieldChangedHistoryEventAction[keyof typeof ContactFieldChangedHistoryEventAction];
+
+
+export const ContactFieldChangedHistoryEventAction = {
+  contactfield_changed: 'contact.field_changed',
+} as const;
+
+export type ContactFieldOperation = typeof ContactFieldOperation[keyof typeof ContactFieldOperation];
+
+
+export const ContactFieldOperation = {
+  set: 'set',
+  cleared: 'cleared',
+} as const;
+
+/**
+ * The field reference is tagged by fieldKind. A change names exactly one core field or Custom field key.
+ */
+export interface ContactFieldEventProperties {
+  fieldKind: ContactEventFieldKind;
+  coreField?: ContactCoreField;
+  customFieldKey?: string;
+  operation: ContactFieldOperation;
+  /** The new typed value of a set operation. Omitted for a clear. */
+  newValue?: string | number | boolean;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface ContactFieldChangedHistoryEvent {
+  action: ContactFieldChangedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: ContactFieldEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * A core attribute a column of an import writes, by the contract's name (ADR 0072)
+ */
+export type ContactImportAttribute = typeof ContactImportAttribute[keyof typeof ContactImportAttribute];
+
+
+export const ContactImportAttribute = {
+  firstName: 'firstName',
+  lastName: 'lastName',
+  timeZone: 'timeZone',
+  country: 'country',
+  locale: 'locale',
+  birthday: 'birthday',
+  city: 'city',
+  avatar: 'avatar',
+} as const;
+
+export type ContactImportAttributeColumnKind = typeof ContactImportAttributeColumnKind[keyof typeof ContactImportAttributeColumnKind];
+
+
+export const ContactImportAttributeColumnKind = {
+  attribute: 'attribute',
+} as const;
+
+/**
+ * How a column writes its dates, which the Member chooses (ADR 0138): a date by the order of its
+ * day, month and year and their separator, or `rfc3339` for a date and time with its offset. A date
+ * without an offset is read in the Workspace time zone.
+ */
+export type ContactImportDateFormat = typeof ContactImportDateFormat[keyof typeof ContactImportDateFormat];
+
+
+export const ContactImportDateFormat = {
+  'yyyy-mm-dd': 'yyyy-mm-dd',
+  'dd/mm/yyyy': 'dd/mm/yyyy',
+  ddmmyyyy: 'dd.mm.yyyy',
+  'dd-mm-yyyy': 'dd-mm-yyyy',
+  'mm/dd/yyyy': 'mm/dd/yyyy',
+  mmddyyyy: 'mm.dd.yyyy',
+  'mm-dd-yyyy': 'mm-dd-yyyy',
+  rfc3339: 'rfc3339',
+} as const;
+
+/**
+ * A column whose cells write a core attribute
+ */
+export interface ContactImportAttributeColumn {
+  kind: ContactImportAttributeColumnKind;
+  /** The attribute the cells write */
+  attribute: ContactImportAttribute;
+  /** How the cells write a date: required for `birthday`, null for any other attribute */
+  dateFormat: ContactImportDateFormat | null;
+}
+
+export type ContactImportAttributeColumnInputKind = typeof ContactImportAttributeColumnInputKind[keyof typeof ContactImportAttributeColumnInputKind];
+
+
+export const ContactImportAttributeColumnInputKind = {
+  attribute: 'attribute',
+} as const;
+
+/**
+ * A column whose cells write a core attribute
+ */
+export interface ContactImportAttributeColumnInput {
+  kind: ContactImportAttributeColumnInputKind;
+  /** The attribute the cells write */
+  attribute: ContactImportAttribute;
+  /** How the cells write a date: required for `birthday`, null for any other attribute */
+  dateFormat: ContactImportDateFormat | null;
+}
+
+export type ContactImportKeyColumnKind = typeof ContactImportKeyColumnKind[keyof typeof ContactImportKeyColumnKind];
+
+
+export const ContactImportKeyColumnKind = {
+  key: 'key',
+} as const;
+
+/**
+ * An alias key a column of an import fills, by the contract's name (ADR 0002)
+ */
+export type ContactImportKey = typeof ContactImportKey[keyof typeof ContactImportKey];
+
+
+export const ContactImportKey = {
+  subjectId: 'subjectId',
+  email: 'email',
+  phone: 'phone',
+} as const;
+
+/**
+ * A column whose cells fill an alias key
+ */
+export interface ContactImportKeyColumn {
+  kind: ContactImportKeyColumnKind;
+  /** The alias key the cells fill */
+  key: ContactImportKey;
+}
+
+export type ContactImportCustomFieldColumnKind = typeof ContactImportCustomFieldColumnKind[keyof typeof ContactImportCustomFieldColumnKind];
+
+
+export const ContactImportCustomFieldColumnKind = {
+  customField: 'customField',
+} as const;
+
+/**
+ * A column whose cells write a Custom field the Workspace has, by its key
+ */
+export interface ContactImportCustomFieldColumn {
+  kind: ContactImportCustomFieldColumnKind;
+  /** The Custom field's key */
+  key: string;
+  /** How the cells write a date: required for a `datetime` field, null for any other type */
+  dateFormat: ContactImportDateFormat | null;
+}
+
+export type ContactImportNewCustomFieldColumnKind = typeof ContactImportNewCustomFieldColumnKind[keyof typeof ContactImportNewCustomFieldColumnKind];
+
+
+export const ContactImportNewCustomFieldColumnKind = {
+  newCustomField: 'newCustomField',
+} as const;
+
+/**
+ * A Custom field's value type
+ */
+export type CustomFieldType = typeof CustomFieldType[keyof typeof CustomFieldType];
+
+
+export const CustomFieldType = {
+  string: 'string',
+  number: 'number',
+  bool: 'bool',
+  datetime: 'datetime',
+} as const;
+
+/**
+ * A column whose cells write a Custom field the import creates (ADR 0138): its key, its label and
+ * the type the Member chooses, created when the import runs. Mapping one needs
+ * `custom_fields:manage`; a key the Workspace has already is refused.
+ */
+export interface ContactImportNewCustomFieldColumn {
+  kind: ContactImportNewCustomFieldColumnKind;
+  /** The new field's key, which a Contact's values and a Condition address it by */
+  key: string;
+  /** The new field's display name */
+  label: Name;
+  /** The type the cells are read in */
+  type: CustomFieldType;
+  /** How the cells write a date: required for a `datetime` field, null for any other type */
+  dateFormat: ContactImportDateFormat | null;
+}
+
+export type ContactImportTagsColumnKind = typeof ContactImportTagsColumnKind[keyof typeof ContactImportTagsColumnKind];
+
+
+export const ContactImportTagsColumnKind = {
+  tags: 'tags',
+} as const;
+
+/**
+ * A column whose cells name the Tags a row adds, separated by commas; a Tag holding a comma is quoted
+ */
+export interface ContactImportTagsColumn {
+  kind: ContactImportTagsColumnKind;
+}
+
+export type ContactImportIgnoreColumnKind = typeof ContactImportIgnoreColumnKind[keyof typeof ContactImportIgnoreColumnKind];
+
+
+export const ContactImportIgnoreColumnKind = {
+  ignore: 'ignore',
+} as const;
+
+/**
+ * A column skipped by the mapping
+ */
+export interface ContactImportIgnoreColumn {
+  kind: ContactImportIgnoreColumnKind;
+}
+
+export type ContactImportUndecidedColumnKind = typeof ContactImportUndecidedColumnKind[keyof typeof ContactImportUndecidedColumnKind];
+
+
+export const ContactImportUndecidedColumnKind = {
+  undecided: 'undecided',
+} as const;
+
+/**
+ * A column whose mapping decision is still required
+ */
+export interface ContactImportUndecidedColumn {
+  kind: ContactImportUndecidedColumnKind;
+}
+
+export type ContactImportRefusalColumnKind = typeof ContactImportRefusalColumnKind[keyof typeof ContactImportRefusalColumnKind];
+
+
+export const ContactImportRefusalColumnKind = {
+  refusal: 'refusal',
+} as const;
+
+/**
+ * The Channel of a refusal column: its Destination is the row's email address or phone, or on Telegram the users of the Contact's Bindings
+ */
+export type ContactImportRefusalChannel = typeof ContactImportRefusalChannel[keyof typeof ContactImportRefusalChannel];
+
+
+export const ContactImportRefusalChannel = {
+  email: 'email',
+  sms: 'sms',
+  telegram: 'telegram',
+} as const;
+
+/**
+ * What a value of a refusal column records: an Unsubscribe of `everything`, of `broadcasts`
+ * (not on SMS, where a person stops everything) or of one Topic (`unsubscribeTopic`, email only,
+ * ADR 0276: the Topic is the value's `topicId`), recorded as imported, which only the person can
+ * lift; or a Suppression of the `manual` reason, which needs `suppressions:manage`
+ */
+export type ContactImportRefusal = typeof ContactImportRefusal[keyof typeof ContactImportRefusal];
+
+
+export const ContactImportRefusal = {
+  unsubscribeEverything: 'unsubscribeEverything',
+  unsubscribeBroadcasts: 'unsubscribeBroadcasts',
+  unsubscribeTopic: 'unsubscribeTopic',
+  suppression: 'suppression',
+} as const;
+
+/**
+ * A cell value of a refusal column and what it records
+ */
+export interface ContactImportRefusalValue {
+  /**
+     * The value, matched ignoring case and the spaces around it, as a whole cell or as one item of a cell holding a comma-separated list
+     * @minLength 1
+     * @maxLength 255
+     */
+  value: string;
+  refusal: ContactImportRefusal;
+  /** The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null on any other refusal */
+  topicId: EntityId | null;
+}
+
+/**
+ * A column of the old platform's refusals: a row whose cell is one of the listed values records
+ * that refusal at its Destination on the Channel, whether its Contact is new or not; any other
+ * value records nothing
+ */
+export interface ContactImportRefusalColumn {
+  kind: ContactImportRefusalColumnKind;
+  channel: ContactImportRefusalChannel;
+  /**
+     * The values that mean a refusal, each with what it records
+     * @minItems 1
+     * @maxItems 50
+     */
+  values: ContactImportRefusalValue[];
+}
+
+export type ContactImportConsentColumnKind = typeof ContactImportConsentColumnKind[keyof typeof ContactImportConsentColumnKind];
+
+
+export const ContactImportConsentColumnKind = {
+  consent: 'consent',
+} as const;
+
+/**
+ * The Channel of a consent or Engagement tracking column: its Destination is the row's email address or phone
+ */
+export type ContactImportConsentChannel = typeof ContactImportConsentChannel[keyof typeof ContactImportConsentChannel];
+
+
+export const ContactImportConsentChannel = {
+  email: 'email',
+  sms: 'sms',
+} as const;
+
+/**
+ * The evidence of the consent a consent column records (ADR 0077): each part read from the column
+ * it names on each row, or else given once for every row as text, trimmed. A write that names a
+ * part's column ignores its text, which reads `''` then (ADR 0206). A proposal leaves a part it has
+ * no source for blank with no column (the wording and brand of an export's Confirmations), and the
+ * mapping is not saved until the Member gives it
+ */
+export interface ContactImportConsentEvidence {
+  /**
+     * The consent wording the person was shown and agreed to; `''` when a column holds it
+     * @maxLength 2000
+     */
+  wording: string;
+  /** The column, counted from 0, whose cell is the wording; null when the wording is given */
+  wordingColumn: number | null;
+  /**
+     * Where the consent was collected; `''` when a column holds it
+     * @maxLength 500
+     */
+  source: string;
+  /** The column, counted from 0, whose cell is the source; null when the source is given */
+  sourceColumn: number | null;
+  /**
+     * The brand the person agreed to hear from; `''` when a column holds it
+     * @maxLength 255
+     */
+  brand: string;
+  /** The column, counted from 0, whose cell is the brand; null when the brand is given */
+  brandColumn: number | null;
+}
+
+/**
+ * A column of the consent the Workspace collected: a row whose cell is one of the listed values
+ * records an imported Confirmation of its Destination on the Channel, which lifts no refusal; any
+ * other value records nothing
+ */
+export interface ContactImportConsentColumn {
+  kind: ContactImportConsentColumnKind;
+  channel: ContactImportConsentChannel;
+  /**
+     * The values that mean consent, matched ignoring case and the spaces around them
+     * @minItems 1
+     * @maxItems 50
+     */
+  values: string[];
+  evidence: ContactImportConsentEvidence;
+}
+
+export type ContactImportEngagementTrackingColumnKind = typeof ContactImportEngagementTrackingColumnKind[keyof typeof ContactImportEngagementTrackingColumnKind];
+
+
+export const ContactImportEngagementTrackingColumnKind = {
+  engagementTracking: 'engagementTracking',
+} as const;
+
+/**
+ * A column of Engagement tracking consent (ADR 0120): a row whose cell is one of the granted values
+ * records a grant at its Destination on the Channel, one of the denied values a refusal; any other
+ * value records nothing
+ */
+export interface ContactImportEngagementTrackingColumn {
+  kind: ContactImportEngagementTrackingColumnKind;
+  channel: ContactImportConsentChannel;
+  /**
+     * The values that mean tracking is granted
+     * @maxItems 50
+     */
+  granted: string[];
+  /**
+     * The values that mean tracking is denied
+     * @maxItems 50
+     */
+  denied: string[];
+}
+
+export type ContactImportTimeColumnKind = typeof ContactImportTimeColumnKind[keyof typeof ContactImportTimeColumnKind];
+
+
+export const ContactImportTimeColumnKind = {
+  time: 'time',
+} as const;
+
+/**
+ * A column of when the fact of a refusal, consent or Engagement tracking column occurred (ADR
+ * 0154), so an older fact does not override a newer one: a time blank, unreadable or later than the
+ * run is dropped and reported, and the fact recorded as occurring now
+ */
+export interface ContactImportTimeColumn {
+  kind: ContactImportTimeColumnKind;
+  /** The refusal, consent or Engagement tracking column it times, counted from 0; required, null only while the Member has not chosen it */
+  of: number | null;
+  /** How the cells write their dates, a date without an offset read in the Workspace time zone; required, null only while the Member has not chosen it */
+  dateFormat: ContactImportDateFormat | null;
+}
+
+/**
+ * What a column of the file is, by `kind`
+ */
+export type ContactImportColumn = ContactImportKeyColumn | ContactImportAttributeColumn | ContactImportCustomFieldColumn | ContactImportNewCustomFieldColumn | ContactImportTagsColumn | ContactImportIgnoreColumn | ContactImportUndecidedColumn | ContactImportRefusalColumn | ContactImportConsentColumn | ContactImportEngagementTrackingColumn | ContactImportTimeColumn;
+
+export type ContactImportKeyColumnInputKind = typeof ContactImportKeyColumnInputKind[keyof typeof ContactImportKeyColumnInputKind];
+
+
+export const ContactImportKeyColumnInputKind = {
+  key: 'key',
+} as const;
+
+/**
+ * A column whose cells fill an alias key
+ */
+export interface ContactImportKeyColumnInput {
+  kind: ContactImportKeyColumnInputKind;
+  /** The alias key the cells fill */
+  key: ContactImportKey;
+}
+
+export type ContactImportCustomFieldColumnInputKind = typeof ContactImportCustomFieldColumnInputKind[keyof typeof ContactImportCustomFieldColumnInputKind];
+
+
+export const ContactImportCustomFieldColumnInputKind = {
+  customField: 'customField',
+} as const;
+
+/**
+ * A column whose cells write a Custom field the Workspace has, by its key
+ */
+export interface ContactImportCustomFieldColumnInput {
+  kind: ContactImportCustomFieldColumnInputKind;
+  /** The Custom field's key */
+  key: string;
+  /** How the cells write a date: required for a `datetime` field, null for any other type */
+  dateFormat: ContactImportDateFormat | null;
+}
+
+export type ContactImportNewCustomFieldColumnInputKind = typeof ContactImportNewCustomFieldColumnInputKind[keyof typeof ContactImportNewCustomFieldColumnInputKind];
+
+
+export const ContactImportNewCustomFieldColumnInputKind = {
+  newCustomField: 'newCustomField',
+} as const;
+
+/**
+ * A column whose cells write a Custom field the import creates (ADR 0138): its key, its label and
+ * the type the Member chooses, created when the import runs. Mapping one needs
+ * `custom_fields:manage`; a key the Workspace has already is refused.
+ */
+export interface ContactImportNewCustomFieldColumnInput {
+  kind: ContactImportNewCustomFieldColumnInputKind;
+  /** The new field's key, which a Contact's values and a Condition address it by */
+  key: string;
+  /** The new field's display name */
+  label: Name;
+  /** The type the cells are read in */
+  type: CustomFieldType;
+  /** How the cells write a date: required for a `datetime` field, null for any other type */
+  dateFormat: ContactImportDateFormat | null;
+}
+
+export type ContactImportTagsColumnInputKind = typeof ContactImportTagsColumnInputKind[keyof typeof ContactImportTagsColumnInputKind];
+
+
+export const ContactImportTagsColumnInputKind = {
+  tags: 'tags',
+} as const;
+
+/**
+ * A column whose cells name the Tags a row adds, separated by commas; a Tag holding a comma is quoted
+ */
+export interface ContactImportTagsColumnInput {
+  kind: ContactImportTagsColumnInputKind;
+}
+
+export type ContactImportIgnoreColumnInputKind = typeof ContactImportIgnoreColumnInputKind[keyof typeof ContactImportIgnoreColumnInputKind];
+
+
+export const ContactImportIgnoreColumnInputKind = {
+  ignore: 'ignore',
+} as const;
+
+/**
+ * A column skipped by the mapping
+ */
+export interface ContactImportIgnoreColumnInput {
+  kind: ContactImportIgnoreColumnInputKind;
+}
+
+export type ContactImportUndecidedColumnInputKind = typeof ContactImportUndecidedColumnInputKind[keyof typeof ContactImportUndecidedColumnInputKind];
+
+
+export const ContactImportUndecidedColumnInputKind = {
+  undecided: 'undecided',
+} as const;
+
+/**
+ * A column whose mapping decision is still required
+ */
+export interface ContactImportUndecidedColumnInput {
+  kind: ContactImportUndecidedColumnInputKind;
+}
+
+export type ContactImportRefusalColumnInputKind = typeof ContactImportRefusalColumnInputKind[keyof typeof ContactImportRefusalColumnInputKind];
+
+
+export const ContactImportRefusalColumnInputKind = {
+  refusal: 'refusal',
+} as const;
+
+/**
+ * A cell value of a refusal column and what it records
+ */
+export interface ContactImportRefusalValueInput {
+  /**
+     * The value, matched ignoring case and the spaces around it, as a whole cell or as one item of a cell holding a comma-separated list
+     * @minLength 1
+     * @maxLength 255
+     */
+  value: string;
+  refusal: ContactImportRefusal;
+  /** The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null on any other refusal */
+  topicId: EntityId | null;
+}
+
+/**
+ * A column of the old platform's refusals, as a request writes it
+ */
+export interface ContactImportRefusalColumnInput {
+  kind: ContactImportRefusalColumnInputKind;
+  channel: ContactImportRefusalChannel;
+  /**
+     * The values that mean a refusal, each with what it records
+     * @minItems 1
+     * @maxItems 50
+     */
+  values: ContactImportRefusalValueInput[];
+}
+
+export type ContactImportConsentColumnInputKind = typeof ContactImportConsentColumnInputKind[keyof typeof ContactImportConsentColumnInputKind];
+
+
+export const ContactImportConsentColumnInputKind = {
+  consent: 'consent',
+} as const;
+
+/**
+ * The evidence of the consent a consent column records (ADR 0077): each part read from the column
+ * it names on each row, or else given once for every row as text, trimmed. A write that names a
+ * part's column ignores its text, which reads `''` then (ADR 0206). A proposal leaves a part it has
+ * no source for blank with no column (the wording and brand of an export's Confirmations), and the
+ * mapping is not saved until the Member gives it
+ */
+export interface ContactImportConsentEvidenceInput {
+  /**
+     * The consent wording the person was shown and agreed to; `''` when a column holds it
+     * @maxLength 2000
+     */
+  wording: string;
+  /** The column, counted from 0, whose cell is the wording; null when the wording is given */
+  wordingColumn: number | null;
+  /**
+     * Where the consent was collected; `''` when a column holds it
+     * @maxLength 500
+     */
+  source: string;
+  /** The column, counted from 0, whose cell is the source; null when the source is given */
+  sourceColumn: number | null;
+  /**
+     * The brand the person agreed to hear from; `''` when a column holds it
+     * @maxLength 255
+     */
+  brand: string;
+  /** The column, counted from 0, whose cell is the brand; null when the brand is given */
+  brandColumn: number | null;
+}
+
+/**
+ * A column of the consent the Workspace collected, as a request writes it
+ */
+export interface ContactImportConsentColumnInput {
+  kind: ContactImportConsentColumnInputKind;
+  channel: ContactImportConsentChannel;
+  /**
+     * The values that mean consent, matched ignoring case and the spaces around them
+     * @minItems 1
+     * @maxItems 50
+     */
+  values: string[];
+  evidence: ContactImportConsentEvidenceInput;
+}
+
+export type ContactImportEngagementTrackingColumnInputKind = typeof ContactImportEngagementTrackingColumnInputKind[keyof typeof ContactImportEngagementTrackingColumnInputKind];
+
+
+export const ContactImportEngagementTrackingColumnInputKind = {
+  engagementTracking: 'engagementTracking',
+} as const;
+
+/**
+ * A column of Engagement tracking consent (ADR 0120): a row whose cell is one of the granted values
+ * records a grant at its Destination on the Channel, one of the denied values a refusal; any other
+ * value records nothing
+ */
+export interface ContactImportEngagementTrackingColumnInput {
+  kind: ContactImportEngagementTrackingColumnInputKind;
+  channel: ContactImportConsentChannel;
+  /**
+     * The values that mean tracking is granted
+     * @maxItems 50
+     */
+  granted: string[];
+  /**
+     * The values that mean tracking is denied
+     * @maxItems 50
+     */
+  denied: string[];
+}
+
+export type ContactImportTimeColumnInputKind = typeof ContactImportTimeColumnInputKind[keyof typeof ContactImportTimeColumnInputKind];
+
+
+export const ContactImportTimeColumnInputKind = {
+  time: 'time',
+} as const;
+
+/**
+ * A column of when the fact of a refusal, consent or Engagement tracking column occurred (ADR
+ * 0154), so an older fact does not override a newer one: a time blank, unreadable or later than the
+ * run is dropped and reported, and the fact recorded as occurring now
+ */
+export interface ContactImportTimeColumnInput {
+  kind: ContactImportTimeColumnInputKind;
+  /** The refusal, consent or Engagement tracking column it times, counted from 0; required, null only while the Member has not chosen it */
+  of: number | null;
+  /** How the cells write their dates, a date without an offset read in the Workspace time zone; required, null only while the Member has not chosen it */
+  dateFormat: ContactImportDateFormat | null;
+}
+
+/**
+ * What a column of the file is, by `kind`, as a request writes it
+ */
+export type ContactImportColumnInput = ContactImportKeyColumnInput | ContactImportAttributeColumnInput | ContactImportCustomFieldColumnInput | ContactImportNewCustomFieldColumnInput | ContactImportTagsColumnInput | ContactImportIgnoreColumnInput | ContactImportUndecidedColumnInput | ContactImportRefusalColumnInput | ContactImportConsentColumnInput | ContactImportEngagementTrackingColumnInput | ContactImportTimeColumnInput;
+
+/**
+ * What an import's run has written so far
+ */
+export interface ContactImportCounts {
+  /** Rows read so far */
+  processed: number;
+  /** Contacts created */
+  created: number;
+  /** Contacts the rows updated, or left as they were with only new ones added */
+  updated: number;
+  /** Rows refused: no alias key, a cell count other than the header's, or a row the Contact intake refused */
+  refused: number;
+  /** Values dropped from rows that were written, because their column could not read them */
+  dropped: number;
+  /** Opt-outs the refusal columns recorded */
+  optedOut: number;
+  /** Suppressions the refusal columns recorded */
+  suppressed: number;
+}
+
+/**
+ * The character a file's numbers write their decimals after: a point (`.`) or a comma (`,`)
+ */
+export type ContactImportDecimalSeparator = typeof ContactImportDecimalSeparator[keyof typeof ContactImportDecimalSeparator];
+
+
+export const ContactImportDecimalSeparator = {
+  point: 'point',
+  comma: 'comma',
+} as const;
+
+/**
+ * The character a file's cells are separated by, detected at upload
+ */
+export type ContactImportDelimiter = typeof ContactImportDelimiter[keyof typeof ContactImportDelimiter];
+
+
+export const ContactImportDelimiter = {
+  comma: 'comma',
+  semicolon: 'semicolon',
+  tab: 'tab',
+} as const;
+
+/**
+ * Why a value or a row of an import is not written
+ */
+export type ContactImportIssueReason = typeof ContactImportIssueReason[keyof typeof ContactImportIssueReason];
+
+
+export const ContactImportIssueReason = {
+  noKey: 'noKey',
+  cellCount: 'cellCount',
+  refused: 'refused',
+  tooLong: 'tooLong',
+  notNumber: 'notNumber',
+  notBoolean: 'notBoolean',
+  notDate: 'notDate',
+  notPhone: 'notPhone',
+  notEmail: 'notEmail',
+  notTimeZone: 'notTimeZone',
+  notCountry: 'notCountry',
+  notLocale: 'notLocale',
+  notImageUrl: 'notImageUrl',
+  notTag: 'notTag',
+  noTime: 'noTime',
+  timeInFuture: 'timeInFuture',
+  noDestination: 'noDestination',
+  noEvidence: 'noEvidence',
+  refusalNotRecorded: 'refusalNotRecorded',
+  keysNameTwoContacts: 'keysNameTwoContacts',
+} as const;
+
+/**
+ * A value or a row of an import that is not written, or a row written with a warning, and why
+ */
+export interface ContactImportIssue {
+  /** The column, counted from 0; null for an issue of the whole row */
+  column: number | null;
+  reason: ContactImportIssueReason;
+  /** Why, in words */
+  message: string;
+}
+
+/**
+ * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
+ * @pattern ^[A-Z]{2}$
+ */
+export type CountryCode = string;
+
+/**
+ * How an import reads its file: what each column is, and the choices that hold for every row
+ */
+export interface ContactImportMapping {
+  /** One per column of the file, in the file's order */
+  columns: ContactImportColumn[];
+  /** The character the file's numbers write their decimals after */
+  decimalSeparator: ContactImportDecimalSeparator;
+  /** The country a phone written without its country code is read in, when its row names no country; null for none */
+  defaultCountry: CountryCode | null;
+  /** A Tag given to every row, created on first use, trimmed; `''` for none */
+  tag: string;
+  /** Leave a Contact the Workspace has as it is, writing only new ones */
+  onlyAddNew: boolean;
+  /** Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing */
+  asNewSignUps: boolean;
+}
+
+/**
+ * How an import reads its file, as a request writes it: the mapping as read (ADR 0206). A column's
+ * date format is read only where the column writes a date, and a refused field of a column is named
+ * by its place (`columns[1].dateFormat`, `columns[2].values[0].value`)
+ */
+export interface ContactImportMappingInput {
+  /**
+     * One per column of the file, in the file's order: as many as the file has
+     * @maxItems 200
+     */
+  columns: ContactImportColumnInput[];
+  /** The character the file's numbers write their decimals after */
+  decimalSeparator: ContactImportDecimalSeparator;
+  /** The country a phone written without its country code is read in, when its row names no country; null for none */
+  defaultCountry: CountryCode | null;
+  /** A Tag given to every row, created on first use, trimmed; `''` for none */
+  tag: string;
+  /** Leave a Contact the Workspace has as it is, writing only new ones */
+  onlyAddNew: boolean;
+  /** Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing */
+  asNewSignUps: boolean;
+}
+
+/**
+ * A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and
+ * `role_email` are ADR 0117's verdicts on its address.
+ */
+export type ContactImportWarning = typeof ContactImportWarning[keyof typeof ContactImportWarning];
+
+
+export const ContactImportWarning = {
+  disposable_email: 'disposable_email',
+  role_email: 'role_email',
+} as const;
+
+/**
+ * A row of the file as the import would write it
+ */
+export interface ContactImportPreviewRow {
+  /** The row's number below the header, from 1 */
+  row: number;
+  /** The row's cells as the file writes them */
+  cells: string[];
+  /** Why the row would be refused; null when it would be written */
+  refusal: ContactImportIssue | null;
+  /** The values the row would drop */
+  dropped: ContactImportIssue[];
+  warnings: ContactImportWarning[];
+}
+
+/**
+ * Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its
+ * job writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote.
+ */
+export type ContactImportProgressState = typeof ContactImportProgressState[keyof typeof ContactImportProgressState];
+
+
+export const ContactImportProgressState = {
+  uploaded: 'uploaded',
+  ready: 'ready',
+  running: 'running',
+  cancelled: 'cancelled',
+  failed: 'failed',
+  done: 'done',
+} as const;
+
+/**
+ * An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page
+ */
+export interface ContactOptOutInput {
+  /** The Channel of the contact's Destination that opted out */
+  channel: ChannelStateChannel;
+  /** The Sending source the person left: on `email` `broadcasts`, `everything` or an unarchived Automation of the Workspace whose live version has an email step; on `sms` and `telegram` `everything` only */
+  sendingSource: SendingSourceInput;
+}
+
+export type ContactOptOutsCarriedHistoryEventAction = typeof ContactOptOutsCarriedHistoryEventAction[keyof typeof ContactOptOutsCarriedHistoryEventAction];
+
+
+export const ContactOptOutsCarriedHistoryEventAction = {
+  contactopt_outs_carried: 'contact.opt_outs_carried',
+} as const;
+
+export type ContactOptOutsCarriedHistoryEventChannel = typeof ContactOptOutsCarriedHistoryEventChannel[keyof typeof ContactOptOutsCarriedHistoryEventChannel];
+
+
+export const ContactOptOutsCarriedHistoryEventChannel = {
+  email: 'email',
+  sms: 'sms',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface ContactOptOutsCarriedHistoryEvent {
+  action: ContactOptOutsCarriedHistoryEventAction;
+  channel: ContactOptOutsCarriedHistoryEventChannel;
+  properties: CarriedOptOutsEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export interface ContactTagEventProperties {
+  tag: string;
+}
+
+export type ContactTaggedHistoryEventAction = typeof ContactTaggedHistoryEventAction[keyof typeof ContactTaggedHistoryEventAction];
+
+
+export const ContactTaggedHistoryEventAction = {
+  contacttagged: 'contact.tagged',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface ContactTaggedHistoryEvent {
+  action: ContactTaggedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: ContactTagEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type ContactUntaggedHistoryEventAction = typeof ContactUntaggedHistoryEventAction[keyof typeof ContactUntaggedHistoryEventAction];
+
+
+export const ContactUntaggedHistoryEventAction = {
+  contactuntagged: 'contact.untagged',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface ContactUntaggedHistoryEvent {
+  action: ContactUntaggedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: ContactTagEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * One figure of a Control group period, for the Control group and for the rest of the Contacts:
+ * the difference is the rest's minus the Control group's, which is what the marketing adds, with
+ * its 95% confidence interval
+ */
+export interface ControlGroupComparison {
+  /** The figure over the Contacts of the Control group */
+  controlGroup: number;
+  /** The figure over every other Contact */
+  rest: number;
+  /** `rest` minus `controlGroup` */
+  difference: number;
+  /**
+     * The lower end of the difference's 95% confidence interval; null while either group has fewer
+     * than two Contacts
+     */
+  lower: number | null;
+  /**
+     * The upper end of the difference's 95% confidence interval; null while either group has fewer
+     * than two Contacts
+     */
+  upper: number | null;
+}
+
+/**
+ * The percentage of a Workspace's Contacts in its Control group: 1 to 20
+ * @minimum 1
+ * @maximum 20
+ */
+export type ControlGroupShare = number;
+
+/**
+ * One period of the Control group, from when it was set until it was reset or turned off (null
+ * while it runs): the Contacts of each side and their Orders over the period, read from the Order
+ * Movements and never stored. A Contact counts on its side from its creation, as long as it was
+ * created before the period ended.
+ */
+export interface ControlGroupPeriodReport {
+  /** When the period began */
+  startedAt: Timestamp;
+  /** When it ended; null for the period that runs now */
+  endedAt: Timestamp | null;
+  /** The percentage of the Contacts it held back */
+  share: ControlGroupShare;
+  /**
+     * The Reporting currency the revenue is in; null until the first Order or an owner or admin
+     * sets it, and every revenue figure is zero until then
+     */
+  reportingCurrency: CurrencyCode | null;
+  /** The Contacts in the Control group */
+  controlGroupContacts: number;
+  /** Every other Contact */
+  restContacts: number;
+  /**
+     * Net revenue per Contact of the Orders' Movements in the period, in the minor unit of the
+     * Reporting currency (cents for USD); Orders in another currency count nowhere
+     */
+  revenuePerContact: ControlGroupComparison;
+  /** The share of the Contacts with at least one Order completed in the period, 0 to 1 */
+  orderingShare: ControlGroupComparison;
+  /** Orders completed in the period per Contact */
+  ordersPerContact: ControlGroupComparison;
+}
+
+/**
+ * The Control group report (ADR 0163): every period, the one that runs first, then the earlier
+ * ones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:
+ * the comparison measures what the marketing adds beyond the Orders that would come anyway.
+ */
+export interface ControlGroupReport {
+  /** The periods; empty while the Control group was never turned on */
+  periods: ControlGroupPeriodReport[];
+}
+
+export interface EventMatcherInput {
+  selection: AutomationGoalSelectionInput;
+  filter?: EventFilterInput;
+}
+
+/**
+ * Request body for creating an automation (always created inactive)
+ */
+export interface CreateAutomationInput {
+  name: Name;
+  /** The topic the automation belongs to (ADR 0276): leaving the topic skips the covered email and Telegram sends in every automation in it, and SMS stays channel-wide, so the topic changes nothing there. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given. */
+  topicId?: EntityId | null;
+  /** The name recipients see on their Preference page. Required at Publish if a version sends. */
+  publicName?: Name;
+  /** What enrolls a contact */
+  trigger: AutomationTriggerInput;
+  /**
+     * The Event matchers that end an active enrollment early. They may share an action with the
+     * trigger, with each other and with the goal.
+     */
+  exitEvents?: AutomationExitMatcherInput[];
+  /**
+     * The Event matcher that ends an active enrollment as goal_reached; it may share an action with
+     * the trigger and the exits. Null or omitted is none.
+     */
+  goalEvent?: EventMatcherInput | null;
+  /** The version's Steps: its root path */
+  steps?: AutomationPathInput;
+}
+
+/**
+ * @maxLength 320
+ * @pattern ^[^\s@"]{1,64}@[^\s@]{1,255}$
+ */
+export type EmailAddress = string;
+
+export type TimeZoneName = string;
+
+/**
+ * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
+ * @maxLength 35
+ * @pattern ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$
+ */
+export type LocaleTag = string;
+
+/**
+ * The https URL of an image
+ * @maxLength 2048
+ * @pattern ^https://\S+$
+ */
+export type ImageUrl = string;
+
+/**
+ * Request body for creating a contact
+ */
+export interface CreateContactInput {
+  /** The customer's own user id — an alias key */
+  subjectId?: string | null;
+  /** Email address — optional; any alias key may be absent */
+  email?: EmailAddress | null;
+  /**
+     * Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code
+     * is read with the contact's `country`; one that does not parse is refused on `phone`
+     */
+  phone?: string | null;
+  /** First name */
+  firstName?: string | null;
+  /** Last name */
+  lastName?: string | null;
+  /** IANA time zone identifier */
+  timeZone?: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country?: CountryCode | null;
+  /** BCP 47 language tag of the language the contact reads in */
+  locale?: LocaleTag | null;
+  /** Date of birth */
+  birthday?: string | null;
+  /** City */
+  city?: ContactCity | null;
+  /** https URL of the contact's photo */
+  avatar?: ImageUrl | null;
+  /**
+     * Typed custom field values keyed by the field's machine key. A new key's first value sets the
+     * field's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,
+     * `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.
+     * Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes
+     * as UTC and lands on the previous day east of UTC
+     */
+  customFields?: JsonObject | null;
+}
+
+export type GenericConfigInputKind = typeof GenericConfigInputKind[keyof typeof GenericConfigInputKind];
+
+
+export const GenericConfigInputKind = {
+  generic: 'generic',
+} as const;
+
+/**
+ * Delivery channel an integration belongs to
+ */
+export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
+
+
+export const IntegrationChannel = {
+  email: 'email',
+  sms: 'sms',
+  telegram: 'telegram',
+} as const;
+
+/**
+ * The values of a sender's fields, by the property names of the Provider's use schema.
+ */
+export interface SenderValues {[key: string]: string}
+
+/**
+ * A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
+ */
+export interface GenericConfigInput {
+  kind: GenericConfigInputKind;
+  /** The Provider's id, as the provider catalog names it. */
+  providerId: string;
+  /** The Connection the sender sends through. */
+  connectionId?: EntityId;
+  /** The Channel the sender sends on. */
+  channel: IntegrationChannel;
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  values: SenderValues;
+}
+
+/**
+ * Sender settings submitted on creation, discriminated by `kind`.
+ */
+export type CreateIntegrationConfigInput = GenericConfigInput;
+
+/**
+ * The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly`
+ */
+export interface InboundValues {[key: string]: string}
+
+/**
+ * The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
+ */
+export interface InboundInput {
+  /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
+  adapter: string;
+  values: InboundValues;
+}
+
+/**
+ * Create a Sending integration. Authorize the Provider in a Connection first when the sender
+ * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
+ * A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
+ */
+export interface CreateIntegrationInput {
+  /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
+  name: Name;
+  enabled?: boolean;
+  /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox */
+  isDefault?: boolean;
+  config: CreateIntegrationConfigInput;
+  /** The Inbound adapter to read provider callbacks with, and its settings. */
+  inbound?: InboundInput | null;
+}
+
+export type RuleSystemEventSelectionInputKind = typeof RuleSystemEventSelectionInputKind[keyof typeof RuleSystemEventSelectionInputKind];
+
+
+export const RuleSystemEventSelectionInputKind = {
+  system: 'system',
+} as const;
+
+/**
+ * An available System action that can fire a Rule on at least one Channel.
+ */
+export type RuleTriggerAction = typeof RuleTriggerAction[keyof typeof RuleTriggerAction];
+
+
+export const RuleTriggerAction = {
+  onsite_formclicked: 'onsite_form.clicked',
+  onsite_formsubmitted: 'onsite_form.submitted',
+  contactcreated: 'contact.created',
+  messageclicked: 'message.clicked',
+  messagedelivered: 'message.delivered',
+  messageundelivered: 'message.undelivered',
+  emailopened: 'email.opened',
+  emailunsubscribed: 'email.unsubscribed',
+  emailconfirmed: 'email.confirmed',
+  contacttagged: 'contact.tagged',
+  contactuntagged: 'contact.untagged',
+  contactfield_changed: 'contact.field_changed',
+  automationenrolled: 'automation.enrolled',
+  automationcompleted: 'automation.completed',
+  automationgoal_reached: 'automation.goal_reached',
+  automationexited: 'automation.exited',
+  telegrambound: 'telegram.bound',
+  telegramreceived: 'telegram.received',
+  telegramunsubscribed: 'telegram.unsubscribed',
+  telegramresubscribed: 'telegram.resubscribed',
+  smsreceived: 'sms.received',
+  smsconfirmed: 'sms.confirmed',
+  smsunsubscribed: 'sms.unsubscribed',
+  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+  emailresubscribed: 'email.resubscribed',
+} as const;
+
+/**
+ * A System Event selection, as a request writes it.
+ */
+export interface RuleSystemEventSelectionInput {
+  kind: RuleSystemEventSelectionInputKind;
+  action: RuleTriggerAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type RuleEventSelectionInput = RuleSystemEventSelectionInput | CustomerEventSelectionInput | InstanceActivityEventSelectionInput;
+
+/**
+ * One Event that can fire a Rule, as a request writes it.
+ */
+export interface RuleTriggerEventInput {
+  selection: RuleEventSelectionInput;
+  filter?: EventFilterInput;
+}
+
+export type RuleConditionInputKind = typeof RuleConditionInputKind[keyof typeof RuleConditionInputKind];
+
+
+export const RuleConditionInputKind = {
+  group: 'group',
+} as const;
+
+export type RulePropertyLeafInputKind = typeof RulePropertyLeafInputKind[keyof typeof RulePropertyLeafInputKind];
+
+
+export const RulePropertyLeafInputKind = {
+  property: 'property',
+} as const;
+
+/**
+ * Whose properties a Rule's property test reads, by `kind`: the triggering Event
+ */
+export type RulePropertySourceInput = TriggerSourceInput;
+
+/**
+ * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
+ * key holding a dot is one key
+ */
+export interface RulePropertyLeafInput {
+  kind: RulePropertyLeafInputKind;
+  /** Whose property it is */
+  of: RulePropertySourceInput;
+  /** The property's key */
+  key: string;
+  /** What it asks of the property's value */
+  test: EventPropertyTestInput;
+}
+
+/**
+ * An entry of a Rule's Condition, by `kind`: a Segment's, or a test of a property of the Event
+ * that fired the Rule
+ */
+export type RuleConditionNodeInput = RuleConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | RulePropertyLeafInput;
+
+/**
+ * A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match
+ */
+export interface RuleConditionInput {
+  kind: RuleConditionInputKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: RuleConditionNodeInput[];
+}
+
+export type RemoveTagActionInputType = typeof RemoveTagActionInputType[keyof typeof RemoveTagActionInputType];
+
+
+export const RemoveTagActionInputType = {
+  remove_tag: 'remove_tag',
+} as const;
+
+/**
+ * An Action that removes a Tag, as a request writes it
+ */
+export interface RemoveTagActionInput {
+  type: RemoveTagActionInputType;
+  /** The Tag's name, trimmed: a name blank once trimmed is refused */
+  tag: string;
+}
+
+export type EnrollActionInputType = typeof EnrollActionInputType[keyof typeof EnrollActionInputType];
+
+
+export const EnrollActionInputType = {
+  enroll: 'enroll',
+} as const;
+
+/**
+ * An Action that enrolls the Contact in an Automation, as a request writes it
+ */
+export interface EnrollActionInput {
+  type: EnrollActionInputType;
+  /** The Automation to enroll the Contact in */
+  automationId: EntityId;
+}
+
+export type HttpActionInputType = typeof HttpActionInputType[keyof typeof HttpActionInputType];
+
+
+export const HttpActionInputType = {
+  http: 'http',
+} as const;
+
+/**
+ * A Standard Webhooks signing secret: a non-empty base64 key, usually prefixed `whsec_`, such as
+ * `whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw`.
+ * @pattern ^(?:whsec_)?(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$
+ */
+export type SigningSecret = string;
+
+/**
+ * An Action that POSTs a JSON body to a URL, as a request writes it
+ */
+export interface HttpActionInput {
+  type: HttpActionInputType;
+  /** Action id. Assigned on save; send it back on edit so the Action keeps its secrets. */
+  id?: string;
+  /** URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. */
+  url?: string;
+  /**
+     * Up to 5 request headers
+     * @maxItems 5
+     */
+  headers?: AutomationHttpHeaderInput[];
+  /** Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON */
+  body?: string;
+  /** Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret. */
+  secret?: SigningSecret;
+  /** Remove the signing secret on save */
+  clearSecret?: boolean;
+}
+
+export type NotifyActionInputType = typeof NotifyActionInputType[keyof typeof NotifyActionInputType];
+
+
+export const NotifyActionInputType = {
+  notify: 'notify',
+} as const;
+
+/**
+ * An Action that notifies Members, as a request writes it
+ */
+export interface NotifyActionInput {
+  type: NotifyActionInputType;
+  /**
+     * The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A
+     * Membership that is not the Workspace's is refused, so a draft naming a Member who left must
+     * drop them before it is saved again.
+     * @minItems 1
+     * @maxItems 10
+     */
+  membershipIds: EntityId[];
+  /**
+     * The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's
+     * fields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is
+     * refused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never
+     * a link.
+     * @maxLength 1000
+     */
+  text: string;
+}
+
+export type SetFieldActionInputType = typeof SetFieldActionInputType[keyof typeof SetFieldActionInputType];
+
+
+export const SetFieldActionInputType = {
+  set_field: 'set_field',
+} as const;
+
+export type SetFieldPropertyInputKind = typeof SetFieldPropertyInputKind[keyof typeof SetFieldPropertyInputKind];
+
+
+export const SetFieldPropertyInputKind = {
+  property: 'property',
+} as const;
+
+/**
+ * A Set field that copies one property of an Event, as a request writes it
+ */
+export interface SetFieldPropertyInput {
+  kind: SetFieldPropertyInputKind;
+  /** Whose property it is: a Rule admits only `trigger`, the Event it fired on */
+  subject: RulePropertySourceInput;
+  /** The property's key */
+  key: string;
+}
+
+/**
+ * What a Set field writes, by `kind`, as a request writes it
+ */
+export type SetFieldValueInput = SetFieldLiteralInput | SetFieldClearInput | SetFieldPropertyInput;
+
+/**
+ * An Action that sets a Custom field, as a request writes it. A key the catalogue has no field
+ * of, and a literal the field's type does not read, are refused.
+ */
+export interface SetFieldActionInput {
+  type: SetFieldActionInputType;
+  /** The Custom field's key, one of the Workspace's catalogue */
+  field: string;
+  /** What it writes */
+  value: SetFieldValueInput;
+}
+
+export type RecordOptOutActionInputType = typeof RecordOptOutActionInputType[keyof typeof RecordOptOutActionInputType];
+
+
+export const RecordOptOutActionInputType = {
+  record_opt_out: 'record_opt_out',
+} as const;
+
+/**
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
+ */
+export interface RecordOptOutActionInput {
+  type: RecordOptOutActionInputType;
+  /** The Channel whose Destination opts out */
+  channel: ChannelStateChannel;
+  /** What the Contact leaves */
+  sendingSource: SendingSourceInput;
+}
+
+/**
+ * One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
+ */
+export type RuleActionInput = ApplyTagActionInput | RemoveTagActionInput | EnrollActionInput | HttpActionInput | NotifyActionInput | SetFieldActionInput | RecordOptOutActionInput;
+
+/**
+ * Request body for creating a Rule: it is created inactive, with its definition as the draft
+ */
+export interface CreateRuleInput {
+  name: Name;
+  /**
+     * The Event actions that make the Rule fire; at least one
+     * @minItems 1
+     */
+  triggerEvents: RuleTriggerEventInput[];
+  condition?: RuleConditionInput;
+  /** The Actions to run, in order */
+  actions?: RuleActionInput[];
+}
+
+export type SegmentConditionInputKind = typeof SegmentConditionInputKind[keyof typeof SegmentConditionInputKind];
+
+
+export const SegmentConditionInputKind = {
+  group: 'group',
+} as const;
+
+/**
+ * An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested
+ * group
+ */
+export type SegmentConditionNodeInput = SegmentConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput;
+
+/**
+ * A Segment's Condition: the tree of tests a Contact matches
+ */
+export interface SegmentConditionInput {
+  kind: SegmentConditionInputKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: SegmentConditionNodeInput[];
+}
+
+/**
+ * Request body for creating a segment
+ */
+export interface CreateSegmentInput {
+  /** Segment name */
+  name: Name;
+  /** Segment condition: the tree of tests; an empty group matches all contacts */
+  condition: SegmentConditionInput;
+}
+
+/**
+ * Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
+ */
+export interface CreateSendingDomainInput {
+  /** The domain to authenticate, e.g. "mail.acme.com" (normalized to lowercase ASCII) */
+  domain: string;
+  /** DKIM selector; defaults to "sphericon" when omitted */
+  dkimSelector?: string;
+  /** The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none. */
+  defaultReplyTo?: EmailAddress | null;
+}
+
+/**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export type TemplatePurpose = typeof TemplatePurpose[keyof typeof TemplatePurpose];
+
+
+export const TemplatePurpose = {
+  marketing: 'marketing',
+  transactional: 'transactional',
+} as const;
+
+/**
+ * Request body for creating a template
+ */
+export interface CreateTemplateInput {
+  /** Template name */
+  name: Name;
+  /** What the template is for; it cannot be changed afterwards */
+  purpose: TemplatePurpose;
+  /** Default subject line */
+  subject?: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText?: PreviewText;
+  /** The message's style; without one the template takes the Workspace's Brand kit */
+  style?: MessageStyleInput;
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. */
+  doc?: EmailBlock[];
+}
+
+/**
+ * Request body for creating a topic
+ */
+export interface CreateTopicInput {
+  /** The name a person reads when they leave the topic; unique among the workspace's topics that are not archived */
+  name: Name;
+}
+
+export type SystemWebhookSelectionInputKind = typeof SystemWebhookSelectionInputKind[keyof typeof SystemWebhookSelectionInputKind];
+
+
+export const SystemWebhookSelectionInputKind = {
+  system: 'system',
+} as const;
+
+/**
+ * The action of an Event that Sphericon records.
+ */
+export type SystemEventAction = typeof SystemEventAction[keyof typeof SystemEventAction];
+
+
+export const SystemEventAction = {
+  onsite_formshown: 'onsite_form.shown',
+  onsite_formclosed: 'onsite_form.closed',
+  onsite_formclicked: 'onsite_form.clicked',
+  onsite_formsubmitted: 'onsite_form.submitted',
+  contactcreated: 'contact.created',
+  messageclicked: 'message.clicked',
+  messagesent: 'message.sent',
+  messageskipped: 'message.skipped',
+  messagefailed: 'message.failed',
+  messageunconfirmed: 'message.unconfirmed',
+  messagedelivered: 'message.delivered',
+  messageundelivered: 'message.undelivered',
+  emaildelayed: 'email.delayed',
+  emaildropped: 'email.dropped',
+  emailopened: 'email.opened',
+  emailunsubscribed: 'email.unsubscribed',
+  emailbounced: 'email.bounced',
+  emailcomplained: 'email.complained',
+  emailconfirmed: 'email.confirmed',
+  contacttagged: 'contact.tagged',
+  contactuntagged: 'contact.untagged',
+  contactfield_changed: 'contact.field_changed',
+  automationenrolled: 'automation.enrolled',
+  automationcompleted: 'automation.completed',
+  automationgoal_reached: 'automation.goal_reached',
+  automationexited: 'automation.exited',
+  automationfailed: 'automation.failed',
+  telegrambound: 'telegram.bound',
+  telegramunbound: 'telegram.unbound',
+  telegramreceived: 'telegram.received',
+  telegramunsubscribed: 'telegram.unsubscribed',
+  telegramresubscribed: 'telegram.resubscribed',
+  smsreceived: 'sms.received',
+  smsconfirmed: 'sms.confirmed',
+  smsunsubscribed: 'sms.unsubscribed',
+  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+  emailresubscribed: 'email.resubscribed',
+  contacterased: 'contact.erased',
+  contactconsent_superseded: 'contact.consent_superseded',
+  contactopt_outs_carried: 'contact.opt_outs_carried',
+} as const;
+
+/**
+ * A System action, optionally narrowed to specific Channels.
+ */
+export interface SystemWebhookSelectionInput {
+  kind: SystemWebhookSelectionInputKind;
+  action: SystemEventAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type CustomerWebhookSelectionInputKind = typeof CustomerWebhookSelectionInputKind[keyof typeof CustomerWebhookSelectionInputKind];
+
+
+export const CustomerWebhookSelectionInputKind = {
+  customer: 'customer',
+} as const;
+
+/**
+ * A customer action in a customer-owned namespace.
+ */
+export interface CustomerWebhookSelectionInput {
+  kind: CustomerWebhookSelectionInputKind;
+  action: string;
+}
+
+export type InstanceActivityWebhookSelectionInputKind = typeof InstanceActivityWebhookSelectionInputKind[keyof typeof InstanceActivityWebhookSelectionInputKind];
+
+
+export const InstanceActivityWebhookSelectionInputKind = {
+  instanceActivity: 'instanceActivity',
+} as const;
+
+export interface InstanceActivityWebhookSelectionInput {
+  kind: InstanceActivityWebhookSelectionInputKind;
+  action: InstanceActivityAction;
+}
+
+export type OperationalWebhookSelectionInputKind = typeof OperationalWebhookSelectionInputKind[keyof typeof OperationalWebhookSelectionInputKind];
+
+
+export const OperationalWebhookSelectionInputKind = {
+  operational: 'operational',
+} as const;
+
+/**
+ * Operational Events available by explicit subscription.
+ */
+export type WebhookOperationalAction = typeof WebhookOperationalAction[keyof typeof WebhookOperationalAction];
+
+
+export const WebhookOperationalAction = {
+  auditentry: 'audit.entry',
+  needs_attentionopened: 'needs_attention.opened',
+  needs_attentionresolved: 'needs_attention.resolved',
+  suppressionadded: 'suppression.added',
+  suppressionlifted: 'suppression.lifted',
+} as const;
+
+export interface OperationalWebhookSelectionInput {
+  kind: OperationalWebhookSelectionInputKind;
+  action: WebhookOperationalAction;
+}
+
+export type WebhookEventSelectionInput = SystemWebhookSelectionInput | CustomerWebhookSelectionInput | InstanceActivityWebhookSelectionInput | OperationalWebhookSelectionInput;
+
+/**
+ * Request body for creating a webhook endpoint
+ */
+export interface CreateWebhookInput {
+  /** Destination URL (absolute http or https) */
+  url: string;
+  /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
+  eventTypes?: WebhookEventSelectionInput[];
+  /** Whether the endpoint receives deliveries (default true) */
+  enabled?: boolean;
+}
+
+/**
+ * The tests a Condition's Custom field test takes on a field of one type, each with the
+ * operators it takes there; an empty list is a test the type does not take
+ */
+export interface CustomFieldConditionTests {
+  /** The operators of a text test */
+  text: TextOperator[];
+  /** The operators of a number test */
+  number: NumberOperator[];
+  /** The operators of a moment test */
+  moment: MomentOperator[];
+  /** Whether it takes the test of the last days */
+  withinLast: boolean;
+  /** The operators of a presence test */
+  presence: PresenceOperator[];
+}
+
+/**
+ * How many Contacts a candidate type for a Custom field does not read
+ */
+export interface CustomFieldUnreadCount {
+  /** The Workspace's Contacts whose stored value for the field the candidate type does not read: a number is read by a JSON number only, a boolean by a JSON boolean, text by a string, a datetime by a string in an ISO form. A missing key and a JSON null are no value and are not counted */
+  count: number;
+}
+
+export interface CustomerImportField {
+  key: string;
+  example: string;
+}
+
+export type CustomerImportMode = typeof CustomerImportMode[keyof typeof CustomerImportMode];
+
+
+export const CustomerImportMode = {
+  disabled: 'disabled',
+  all: 'all',
+  manual: 'manual',
+} as const;
+
+/**
+ * Counts returned for one page of imported contacts.
+ */
+export interface CustomerImportPage {
+  created: number;
+  updated: number;
+  skipped: number;
+  nextPageToken: string;
+}
+
+export interface CustomerImportPageInput {
+  pageToken?: string;
+}
+
+/**
+ * The saved customer import configuration for a store Connection.
+ */
+export interface CustomerImportSettings {
+  mode: CustomerImportMode;
+  fields: string[];
+}
+
+export interface CustomerImportPreview {
+  settings: CustomerImportSettings;
+  fields: CustomerImportField[];
+  nextPageToken: string;
+}
+
+/**
+ * When a date the Contact holds comes (ADR 0126), as a date Trigger enrolls on it and a Wait until
+ * waits for it: on each anniversary of the date, from the year after its own, or once on it,
+ * `offsetDays` before or after it, at `localTime` in the Contact's time zone, or in the Workspace
+ * time zone when the Contact has no valid one
+ */
+export interface DateOccurrence {
+  /** The date the occurrences come from */
+  field: DateField;
+  /** Every year, or once */
+  recurrence: DateRecurrence;
+  /** Days before (negative) or after the date */
+  offsetDays: DateOffsetDays;
+  /** The time of day of each occurrence, in the Contact's time zone */
+  localTime: LocalTime;
+}
+
+/**
+ * When a date the Contact holds comes, as a request writes it
+ */
+export interface DateOccurrenceInput {
+  /**
+     * The date the occurrences come from: the birthday, or a datetime Custom field of the
+     * Workspace's catalogue
+     */
+  field: DateFieldInput;
+  /** Every year, or once; the birthday is only yearly */
+  recurrence: DateRecurrence;
+  /** Days before (negative) or after the date, within 365 */
+  offsetDays: DateOffsetDays;
+  /** The time of day of each occurrence, `HH:MM`, in the Contact's time zone */
+  localTime: LocalTime;
+}
+
+/**
+ * The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it.
+ */
+export interface DnsProof {
+  /** Whether the domain is verified now: its DNS record was found */
+  verified: boolean;
+  /** When the DNS record was most recently checked (null = never) */
+  lastCheckedAt: Timestamp | null;
+  /** When the domain most recently became verified (null = it has not been, or the resource has dropped the moment) */
+  verifiedAt: Timestamp | null;
+}
+
+/**
+ * The record type (always TXT for the records we generate)
+ */
+export type DnsRecordType = typeof DnsRecordType[keyof typeof DnsRecordType];
+
+
+export const DnsRecordType = {
+  TXT: 'TXT',
+} as const;
+
+/**
+ * A TXT record the caller publishes: a Sending domain's DKIM key, or a Tracking domain's ownership
+ */
+export interface DnsRecord {
+  /** The record type (always TXT for the records we generate) */
+  type: DnsRecordType;
+  /** The host / name to create the record at */
+  host: string;
+  /** The record value to publish */
+  value: string;
+}
+
+/**
+ * A link a browser follows once, in the session that asked for it, within a minute
+ */
+export interface DownloadLink {
+  /** Where the browser goes to download: a path of this Instance */
+  url: string;
+  /** When the link stops working */
+  expiresAt: Timestamp;
+}
+
+/**
+ * Request body for rendering an HTTP step's body for a Contact
+ */
+export interface DryRunHttpStepInput {
+  /** The Liquid JSON body to render. No Enrollment stands behind a dry run, so `event` is empty */
+  body: string;
+  /** The Contact whose values fill the template */
+  contactId: EntityId;
+}
+
+/**
+ * The body rendered for a Contact, or the kind of error that stopped it. Nothing is called.
+ */
+export interface DryRunHttpStepResult {
+  /** The rendered, valid JSON body. Absent when errorKind is set. */
+  body?: string;
+  /** Why the body could not be rendered */
+  errorKind?: AutomationHttpErrorKind;
+  /** Human-readable detail of the error */
+  detail?: string;
+}
+
+/**
+ * Request body for dry-running a Rule on a stored Event
+ */
+export interface DryRunRuleInput {
+  /** The stored Event to try the Rule on */
+  eventId: EntityId;
+}
+
+export type EditableGenericSenderSettingsKind = typeof EditableGenericSenderSettingsKind[keyof typeof EditableGenericSenderSettingsKind];
+
+
+export const EditableGenericSenderSettingsKind = {
+  generic: 'generic',
+} as const;
+
+/**
+ * The values of a sender's fields, by the property names of the Provider's use schema.
+ */
+export interface SiteSenderValues {[key: string]: string}
+
+export interface EditableGenericSenderSettings {
+  kind: EditableGenericSenderSettingsKind;
+  /** The Provider's id, as the provider catalog names it. */
+  providerId: string;
+  /** The Connection the sender sends through; omitted for a Built-in provider. */
+  connectionId?: EntityId;
+  /** The Channel the sender sends on. */
+  channel: IntegrationChannel;
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  values: SiteSenderValues;
+}
+
+export type EditableSenderConfig = EditableGenericSenderSettings;
+
+export interface EditableSenderSettings {
+  config: EditableSenderConfig;
+}
+
+export type EmailBouncedHistoryEventAction = typeof EmailBouncedHistoryEventAction[keyof typeof EmailBouncedHistoryEventAction];
+
+
+export const EmailBouncedHistoryEventAction = {
+  emailbounced: 'email.bounced',
+} as const;
+
+export type EmailBouncedHistoryEventChannel = typeof EmailBouncedHistoryEventChannel[keyof typeof EmailBouncedHistoryEventChannel];
+
+
+export const EmailBouncedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+export interface EmailDeliveryEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  bounceKind?: BounceKind;
+  statusCode?: string;
+  provider?: string;
+  sendingDomain?: string;
+  reason?: string;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+  captured?: boolean;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailBouncedHistoryEvent {
+  action: EmailBouncedHistoryEventAction;
+  channel: EmailBouncedHistoryEventChannel;
+  properties: EmailDeliveryEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * The Channel the content is for
+ */
+export type EmailBroadcastContentChannel = typeof EmailBroadcastContentChannel[keyof typeof EmailBroadcastContentChannel];
+
+
+export const EmailBroadcastContentChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * Email's content of a Broadcast as stored
+ */
+export interface EmailBroadcastContent {
+  /** The Channel the content is for */
+  channel: EmailBroadcastContentChannel;
+  /** Email subject line */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: string;
+  /** The message's style, copied from the Brand kit when the broadcast was made */
+  style: MessageStyle;
+  /** Sender display name (defaults to the integration's) */
+  fromName: string | null;
+  /** Sender email address (defaults to the integration's) */
+  fromEmail: EmailAddress | null;
+  /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
+  body: string;
+  /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
+  doc: EmailBlock[] | null;
+}
+
+/**
+ * The Channel the content is for: the Broadcast's own, which an update cannot change
+ */
+export type EmailBroadcastContentInputChannel = typeof EmailBroadcastContentInputChannel[keyof typeof EmailBroadcastContentInputChannel];
+
+
+export const EmailBroadcastContentInputChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on
+ * update an omitted field keeps its value and null clears it.
+ */
+export interface EmailBroadcastContentInput {
+  /** The Channel the content is for: the Broadcast's own, which an update cannot change */
+  channel: EmailBroadcastContentInputChannel;
+  /** Email subject line */
+  subject?: string;
+  /** The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one. */
+  previewText?: PreviewText;
+  /** The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored one */
+  style?: MessageStyleInput;
+  /** Sender display name; null or omitted on create means the integration's default, null on update goes back to it */
+  fromName?: string | null;
+  /** Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it. */
+  fromEmail?: EmailAddress | null;
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one. */
+  doc?: EmailBlock[];
+}
+
+export type EmailComplainedHistoryEventAction = typeof EmailComplainedHistoryEventAction[keyof typeof EmailComplainedHistoryEventAction];
+
+
+export const EmailComplainedHistoryEventAction = {
+  emailcomplained: 'email.complained',
+} as const;
+
+export type EmailComplainedHistoryEventChannel = typeof EmailComplainedHistoryEventChannel[keyof typeof EmailComplainedHistoryEventChannel];
+
+
+export const EmailComplainedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailComplainedHistoryEvent {
+  action: EmailComplainedHistoryEventAction;
+  channel: EmailComplainedHistoryEventChannel;
+  properties: EmailDeliveryEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export interface EmailConfirmationEventProperties {
+  provenance?: ConfirmationProvenance;
+  wording?: string;
+  source?: string;
+  brand?: string;
+  ip?: string;
+  via?: string;
+}
+
+export type EmailConfirmedHistoryEventAction = typeof EmailConfirmedHistoryEventAction[keyof typeof EmailConfirmedHistoryEventAction];
+
+
+export const EmailConfirmedHistoryEventAction = {
+  emailconfirmed: 'email.confirmed',
+} as const;
+
+export type EmailConfirmedHistoryEventChannel = typeof EmailConfirmedHistoryEventChannel[keyof typeof EmailConfirmedHistoryEventChannel];
+
+
+export const EmailConfirmedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailConfirmedHistoryEvent {
+  action: EmailConfirmedHistoryEventAction;
+  channel: EmailConfirmedHistoryEventChannel;
+  properties: EmailConfirmationEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type EmailDelayedHistoryEventAction = typeof EmailDelayedHistoryEventAction[keyof typeof EmailDelayedHistoryEventAction];
+
+
+export const EmailDelayedHistoryEventAction = {
+  emaildelayed: 'email.delayed',
+} as const;
+
+export type EmailDelayedHistoryEventChannel = typeof EmailDelayedHistoryEventChannel[keyof typeof EmailDelayedHistoryEventChannel];
+
+
+export const EmailDelayedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailDelayedHistoryEvent {
+  action: EmailDelayedHistoryEventAction;
+  channel: EmailDelayedHistoryEventChannel;
+  properties: EmailDeliveryEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type EmailDroppedHistoryEventAction = typeof EmailDroppedHistoryEventAction[keyof typeof EmailDroppedHistoryEventAction];
+
+
+export const EmailDroppedHistoryEventAction = {
+  emaildropped: 'email.dropped',
+} as const;
+
+export type EmailDroppedHistoryEventChannel = typeof EmailDroppedHistoryEventChannel[keyof typeof EmailDroppedHistoryEventChannel];
+
+
+export const EmailDroppedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailDroppedHistoryEvent {
+  action: EmailDroppedHistoryEventAction;
+  channel: EmailDroppedHistoryEventChannel;
+  properties: EmailDeliveryEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export interface EmailEngagementEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  url?: string;
+  surface?: string;
+  sendingSource?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  captured?: boolean;
+  machine?: boolean;
+  via?: string;
+}
+
+export type EmailEngagementTrackingDeniedHistoryEventAction = typeof EmailEngagementTrackingDeniedHistoryEventAction[keyof typeof EmailEngagementTrackingDeniedHistoryEventAction];
+
+
+export const EmailEngagementTrackingDeniedHistoryEventAction = {
+  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+} as const;
+
+export type EmailEngagementTrackingDeniedHistoryEventChannel = typeof EmailEngagementTrackingDeniedHistoryEventChannel[keyof typeof EmailEngagementTrackingDeniedHistoryEventChannel];
+
+
+export const EmailEngagementTrackingDeniedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+export interface TrackingDecisionEventProperties {
+  provenance: string;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailEngagementTrackingDeniedHistoryEvent {
+  action: EmailEngagementTrackingDeniedHistoryEventAction;
+  channel: EmailEngagementTrackingDeniedHistoryEventChannel;
+  properties: TrackingDecisionEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type EmailEngagementTrackingGrantedHistoryEventAction = typeof EmailEngagementTrackingGrantedHistoryEventAction[keyof typeof EmailEngagementTrackingGrantedHistoryEventAction];
+
+
+export const EmailEngagementTrackingGrantedHistoryEventAction = {
+  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+} as const;
+
+export type EmailEngagementTrackingGrantedHistoryEventChannel = typeof EmailEngagementTrackingGrantedHistoryEventChannel[keyof typeof EmailEngagementTrackingGrantedHistoryEventChannel];
+
+
+export const EmailEngagementTrackingGrantedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailEngagementTrackingGrantedHistoryEvent {
+  action: EmailEngagementTrackingGrantedHistoryEventAction;
+  channel: EmailEngagementTrackingGrantedHistoryEventChannel;
+  properties: TrackingDecisionEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type EmailOpenedHistoryEventAction = typeof EmailOpenedHistoryEventAction[keyof typeof EmailOpenedHistoryEventAction];
+
+
+export const EmailOpenedHistoryEventAction = {
+  emailopened: 'email.opened',
+} as const;
+
+export type EmailOpenedHistoryEventChannel = typeof EmailOpenedHistoryEventChannel[keyof typeof EmailOpenedHistoryEventChannel];
+
+
+export const EmailOpenedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailOpenedHistoryEvent {
+  action: EmailOpenedHistoryEventAction;
+  channel: EmailOpenedHistoryEventChannel;
+  properties: EmailEngagementEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export interface EmailOptOutEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  scope?: string;
+  sendingSource?: string;
+  topicId?: number;
+  via?: string;
+}
+
+export type EmailResubscribedHistoryEventAction = typeof EmailResubscribedHistoryEventAction[keyof typeof EmailResubscribedHistoryEventAction];
+
+
+export const EmailResubscribedHistoryEventAction = {
+  emailresubscribed: 'email.resubscribed',
+} as const;
+
+export type EmailResubscribedHistoryEventChannel = typeof EmailResubscribedHistoryEventChannel[keyof typeof EmailResubscribedHistoryEventChannel];
+
+
+export const EmailResubscribedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+export interface EmailReturnEventProperties {
+  source: SendingSourceKind;
+  via: ConsentReturnVia;
+  topicId?: number;
+  automationId?: number;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailResubscribedHistoryEvent {
+  action: EmailResubscribedHistoryEventAction;
+  channel: EmailResubscribedHistoryEventChannel;
+  properties: EmailReturnEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type EmailUnsubscribedHistoryEventAction = typeof EmailUnsubscribedHistoryEventAction[keyof typeof EmailUnsubscribedHistoryEventAction];
+
+
+export const EmailUnsubscribedHistoryEventAction = {
+  emailunsubscribed: 'email.unsubscribed',
+} as const;
+
+export type EmailUnsubscribedHistoryEventChannel = typeof EmailUnsubscribedHistoryEventChannel[keyof typeof EmailUnsubscribedHistoryEventChannel];
+
+
+export const EmailUnsubscribedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailUnsubscribedHistoryEvent {
+  action: EmailUnsubscribedHistoryEventAction;
+  channel: EmailUnsubscribedHistoryEventChannel;
+  properties: EmailOptOutEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * What became of an Engagement tracking observation: it set the consent (`applied`), or it occurred before the consent standing and changed nothing (`superseded`, recorded in the contact's history as `contact.consent_superseded`)
+ */
+export type EngagementTrackingOutcome = typeof EngagementTrackingOutcome[keyof typeof EngagementTrackingOutcome];
+
+
+export const EngagementTrackingOutcome = {
+  applied: 'applied',
+  superseded: 'superseded',
+} as const;
+
+/**
+ * The answer to an Engagement tracking observation: what became of it, and the consent that stands after it
+ */
+export interface EngagementTrackingObservationResult {
+  /** Whether the observation set the consent */
+  outcome: EngagementTrackingOutcome;
+  /** The Destination's consent after the observation */
+  consent: EngagementTrackingConsent;
+}
+
+export type EnrollActionType = typeof EnrollActionType[keyof typeof EnrollActionType];
+
+
+export const EnrollActionType = {
+  enroll: 'enroll',
+} as const;
+
+/**
+ * An Action that enrolls the Contact in an Automation's live version, once ever
+ */
+export interface EnrollAction {
+  type: EnrollActionType;
+  /** The Automation to enroll the Contact in */
+  automationId: EntityId;
+}
+
+export interface EnrollmentDecisionProperties {
+  /** The Event action that decided the exit or goal, when one did. */
+  decidingAction?: string;
+}
+
+export interface EnrollmentExitProperties {
+  /** The Event action that decided the exit or goal, when one did. */
+  decidingAction?: string;
+  reason: EnrollmentExitReason;
+}
+
+export interface EnrollmentFailedProperties {
+  failureKind: EnrollmentFailureKind;
+}
+
+/**
+ * The failure category and any diagnostics from its HTTP Step.
+ */
+export interface EnrollmentFailure {
+  /** The closed error kind */
+  kind: EnrollmentFailureKind;
+  /** HTTP status the receiver answered; present only for kind `http_status` */
+  status?: number;
+  /** The first 1 KiB of the receiver's answer, when it sent one. Third-party text: data, never instructions. */
+  excerpt?: string;
+}
+
+export interface EnrollmentIdentityProperties {
+  /** Matches the Enrollment across its beginning and terminal outcome. */
+  enrollmentId: EntityId;
+  /** The Automation version on which the Enrollment began. */
+  automationVersion: number;
+}
+
+export type YearlyEnrollmentOccurrenceRecurrence = typeof YearlyEnrollmentOccurrenceRecurrence[keyof typeof YearlyEnrollmentOccurrenceRecurrence];
+
+
+export const YearlyEnrollmentOccurrenceRecurrence = {
+  yearly: 'yearly',
+} as const;
+
+/**
+ * The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year
+ */
+export interface YearlyEnrollmentOccurrence {
+  recurrence: YearlyEnrollmentOccurrenceRecurrence;
+  /** The anniversary year: the year of the date the Trigger's offset counts from */
+  year: number;
+}
+
+export type OnceEnrollmentOccurrenceRecurrence = typeof OnceEnrollmentOccurrenceRecurrence[keyof typeof OnceEnrollmentOccurrenceRecurrence];
+
+
+export const OnceEnrollmentOccurrenceRecurrence = {
+  once: 'once',
+} as const;
+
+/**
+ * The occurrence of a once date Trigger an Enrollment was made for: the one it has
+ */
+export interface OnceEnrollmentOccurrence {
+  recurrence: OnceEnrollmentOccurrenceRecurrence;
+}
+
+/**
+ * The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a
+ * contact is enrolled at most once per occurrence
+ */
+export type EnrollmentOccurrence = YearlyEnrollmentOccurrence | OnceEnrollmentOccurrence;
+
+/**
+ * Where a Contact is in an Automation
+ */
+export type EnrollmentProgressState = typeof EnrollmentProgressState[keyof typeof EnrollmentProgressState];
+
+
+export const EnrollmentProgressState = {
+  active: 'active',
+  completed: 'completed',
+  failed: 'failed',
+  exited: 'exited',
+  goal_reached: 'goal_reached',
+} as const;
+
+/**
+ * The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
+ */
+export interface SegmentEnrollmentEntry {
+  /** The number of the Segment version the Trigger had pinned when the entry was observed */
+  version: VersionNumber;
+  observedAt: Timestamp;
+}
+
+/**
+ * The copy an Enrollment keeps of the Event one of its Wait for event Steps arrived on (ADR 0136), which later Steps read as `awaited.<name>`.
+ */
+export interface KeptEvent {
+  /** The name of the Wait for event that arrived on it */
+  name: string;
+  /** The Event's action */
+  action: string;
+  /** The Event's properties, bounded at 32 KiB as the triggering Event's copy is: empty when they weighed more */
+  properties: JsonObject;
+}
+
+/**
+ * Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
+ * character, which cannot be stored), it was JSON but not an object, or it weighed more than an
+ * Event's properties may (32 KiB).
+ */
+export type HttpBodyDropped = typeof HttpBodyDropped[keyof typeof HttpBodyDropped];
+
+
+export const HttpBodyDropped = {
+  not_json: 'not_json',
+  not_object: 'not_object',
+  too_large: 'too_large',
+} as const;
+
+/**
+ * The response an Enrollment keeps of one of its HTTP steps (ADR 0161), which later Steps read as
+ * `http.<name>`: its status and, when it was a JSON object it could keep, its body.
+ */
+export interface KeptResponse {
+  /** The name of the HTTP step that received it */
+  name: string;
+  /** The response's status code, a 2xx */
+  status: number;
+  /** The JSON object the response carried; absent when it was dropped */
+  body?: JsonObject;
+  /** Why the body was dropped; absent when it was kept */
+  dropped?: HttpBodyDropped;
+}
+
+/**
+ * Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the
+ * field (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).
+ */
+export type WaitUntilWentOn = typeof WaitUntilWentOn[keyof typeof WaitUntilWentOn];
+
+
+export const WaitUntilWentOn = {
+  past: 'past',
+  no_date: 'no_date',
+  beyond_bound: 'beyond_bound',
+} as const;
+
+/**
+ * How the Enrollment left a Step: it did it (`done`), skipped it (`skipped`, see `skipReason`), or
+ * went down a path of its fork (`path`, see `pathId`).
+ */
+export type StepOutcome = typeof StepOutcome[keyof typeof StepOutcome];
+
+
+export const StepOutcome = {
+  done: 'done',
+  skipped: 'skipped',
+  path: 'path',
+} as const;
+
+/**
+ * Where a send Step's message is: claimed and unanswered (`pending`), accepted by the provider
+ * (`sent`), skipped (`skipped`, see `skipReason`), refused or failed (`failed`, see `failure`), or
+ * left with its acceptance unknown (`unconfirmed`).
+ */
+export type StepMessageState = typeof StepMessageState[keyof typeof StepMessageState];
+
+
+export const StepMessageState = {
+  pending: 'pending',
+  sent: 'sent',
+  skipped: 'skipped',
+  failed: 'failed',
+  unconfirmed: 'unconfirmed',
+} as const;
+
+/**
+ * Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's.
+ */
+export type StepSkipReason = typeof StepSkipReason[keyof typeof StepSkipReason];
+
+
+export const StepSkipReason = {
+  suppressed: 'suppressed',
+  unsubscribed_everything: 'unsubscribed_everything',
+  unsubscribed_source: 'unsubscribed_source',
+  control_group: 'control_group',
+  unconfirmed: 'unconfirmed',
+  no_destination: 'no_destination',
+  contact_erased: 'contact_erased',
+  no_local_time: 'no_local_time',
+  frequency_cap: 'frequency_cap',
+  no_enrollment_key: 'no_enrollment_key',
+  cycle: 'cycle',
+  active_enrollment: 'active_enrollment',
+  once: 'once',
+  cooldown: 'cooldown',
+  enrollment_ceiling: 'enrollment_ceiling',
+  inactive_target: 'inactive_target',
+  date_trigger: 'date_trigger',
+  no_property: 'no_property',
+  type_mismatch: 'type_mismatch',
+  no_field: 'no_field',
+  no_members: 'no_members',
+  no_system_sender: 'no_system_sender',
+  notify_cap: 'notify_cap',
+  render_failed: 'render_failed',
+} as const;
+
+/**
+ * What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry
+ * (the step's skip reason says why).
+ */
+export type EntryVerdict = typeof EntryVerdict[keyof typeof EntryVerdict];
+
+
+export const EntryVerdict = {
+  enrolled: 'enrolled',
+  skipped: 'skipped',
+} as const;
+
+/**
+ * The truth of each Branch Condition, keyed by path ID.
+ */
+export type EnrollmentTimelineStepBranchOutcomes = {[key: string]: ConditionTruth};
+
+/**
+ * A Step the Enrollment reached, in the order it reached it.
+ */
+export interface EnrollmentTimelineStep {
+  stepId: StepId;
+  kind: AutomationStepKind;
+  reachedAt: Timestamp;
+  leftAt?: Timestamp;
+  dueAt?: Timestamp;
+  /** Why a Wait until advanced immediately. */
+  wentOn?: WaitUntilWentOn;
+  pathId?: StepId;
+  /** The truth of each Branch Condition, keyed by path ID. */
+  branchOutcomes?: EnrollmentTimelineStepBranchOutcomes;
+  /** How the Enrollment left the Step; absent while it stands on it. */
+  outcome?: StepOutcome;
+  /** Where a send Step's message is. */
+  messageState?: StepMessageState;
+  /** Why the Step, or its message, was skipped. */
+  skipReason?: StepSkipReason;
+  /** Why the Step's message failed, in the provider's or the renderer's words. */
+  failure?: string;
+  /** Why an HTTP step failed the Enrollment. */
+  httpFailure?: EnrollmentFailureKind;
+  httpStatus?: number;
+  deferredSince?: Timestamp;
+  deferralCause?: DeferralCause;
+  retryAt?: Timestamp;
+  targetAutomationId?: EntityId;
+  entryVerdict?: EntryVerdict;
+  field?: string;
+  fieldValue?: JsonObject;
+  recipientIds?: EntityId[];
+  notification?: string;
+}
+
+/**
+ * One Contact's progress through an Automation. Erased with the Contact.
+ */
+export interface EnrollmentResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The Automation the Contact was enrolled in */
+  automationId: EntityId;
+  /** The enrolled Contact */
+  contactId: EntityId;
+  /** Where the Enrollment is */
+  progressState: EnrollmentProgressState;
+  /** Why an exited Enrollment stopped. */
+  exitReason?: EnrollmentExitReason;
+  /** The Event action that decided the exit or goal, when one did. */
+  decidingAction?: string;
+  /**
+     * Which of the contact's enrollments in the automation it is: 1 for the first, plus one for each
+     * after it, an enrollment that ended as it was made included
+     */
+  ordinal: number;
+  /**
+     * The value of the automation's Enrollment key the triggering Event carried, the property's
+     * string form (ADR 0165); absent for an automation with no key
+     */
+  keyValue?: string;
+  /**
+     * The occurrence of the automation's date Trigger the Enrollment was made for (ADR 0126): which
+     * year's anniversary, or the once date's one occurrence; absent for an Enrollment an Event or a
+     * rule's enroll action began
+     */
+  occurrence?: EnrollmentOccurrence;
+  /** The Segment version and observation that started this Enrollment (ADR 0316). */
+  segmentEntry?: SegmentEnrollmentEntry;
+  /** Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step it ended on once it ended; absent only for a version of no Steps */
+  currentStepId?: StepId;
+  /** When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178) */
+  resumeAt?: Timestamp;
+  /** Since when the send of the Step the Enrollment stands on waits: the first Deferral at the Step (ADR 0178); absent once it moves on, and while its send is not deferred */
+  deferredSince?: Timestamp;
+  /** Why the send of the Step the Enrollment stands on waits: the cause of its latest Deferral; absent whenever `deferredSince` is */
+  deferralCause?: DeferralCause;
+  /** Present when the Enrollment failed. */
+  failure?: EnrollmentFailure;
+  /** The Events its Wait for event Steps arrived on, by name (ADR 0136): kept while the Enrollment runs, and cleared when it ends, so empty once it ended */
+  awaited: KeptEvent[];
+  /** The responses its HTTP steps received, by name (ADR 0161): kept while the Enrollment runs, and cleared when it ends, so empty once it ended */
+  http: KeptResponse[];
+  /** The Steps the Enrollment reached, in order. */
+  timeline: EnrollmentTimelineStep[];
+  /** When the Enrollment completed, failed, exited or reached its goal. */
+  endedAt?: Timestamp;
+  /** When the Contact was enrolled */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * An Automation offered as an enrollment target.
+ */
+export interface EnrollmentTarget {
+  id: EntityId;
+  name: Name;
+}
+
+/**
+ * Why a saved target cannot be newly selected.
+ */
+export type EnrollmentTargetUnavailableReason = typeof EnrollmentTargetUnavailableReason[keyof typeof EnrollmentTargetUnavailableReason];
+
+
+export const EnrollmentTargetUnavailableReason = {
+  self: 'self',
+  archived: 'archived',
+  segmentEntry: 'segmentEntry',
+  dateTrigger: 'dateTrigger',
+} as const;
+
+export interface EnrollmentTerminalProperties {
+  /** The last Step reached, when applicable. */
+  stepId?: StepId;
+}
+
+/**
+ * An Enrollment's recorded path and final state.
+ */
+export interface EnrollmentTimeline {
+  progressState: EnrollmentProgressState;
+  /** Why an exited Enrollment stopped. */
+  exitReason?: EnrollmentExitReason;
+  /** The Event action that decided the exit or goal, when one did. */
+  decidingAction?: string;
+  keyValue?: string;
+  timeline: EnrollmentTimelineStep[];
+  endedAt?: Timestamp;
+  failure?: EnrollmentFailure;
+}
+
+export type SystemEventSelectionKind = typeof SystemEventSelectionKind[keyof typeof SystemEventSelectionKind];
+
+
+export const SystemEventSelectionKind = {
+  system: 'system',
+} as const;
+
+/**
+ * A System action, optionally narrowed to specific Channels.
+ */
+export interface SystemEventSelection {
+  kind: SystemEventSelectionKind;
+  action: SystemEventAction;
+  channels?: ChannelStateChannel[];
+}
+
+/**
+ * A deliberate choice of Event action.
+ */
+export type EventActionSelection = SystemEventSelection | CustomerEventSelection | InstanceActivityEventSelection;
+
+/**
+ * A name that distinguishes this feed on the platform page.
+ * @maxLength 100
+ * @pattern \S
+ */
+export type EventSourceInputLabel = string;
+
+export type FirstSenderGenericConfigKind = typeof FirstSenderGenericConfigKind[keyof typeof FirstSenderGenericConfigKind];
+
+
+export const FirstSenderGenericConfigKind = {
+  generic: 'generic',
+} as const;
+
+/**
+ * The template for omitting properties.
+ */
+export interface FirstSenderGenericConfig {
+  kind: FirstSenderGenericConfigKind;
+  /** The Provider's id, as the provider catalog names it. */
+  providerId: string;
+  /** The Channel the sender sends on. */
+  channel: IntegrationChannel;
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  values: SiteSenderValues;
+}
+
+/**
+ * A sender whose Connection is the one being created with it.
+ */
+export type FirstSenderConfigInput = FirstSenderGenericConfig;
+
+/**
+ * The first sender of a new account: a sender whose Connection is the account the request creates.
+ */
+export interface FirstSenderInput {
+  /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
+  name?: Name;
+  /** Whether it may be used for sending; true when omitted */
+  enabled?: boolean;
+  /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox */
+  isDefault?: boolean;
+  config: FirstSenderConfigInput;
+}
+
+/**
+ * UTM values from the start of the visit. Configured values must all match.
+ */
+export interface FormEntryCampaign {
+  source?: string;
+  medium?: string;
+  campaign?: string;
+  term?: string;
+  content?: string;
+}
+
+export interface FormResponseContext {
+  /** @maxLength 2048 */
+  page?: string;
+  /** @maxLength 2048 */
+  entryReferrer?: string;
+  entryCampaign?: FormEntryCampaign;
+}
+
+export interface FormScheduleInput {
+  startsAt: string;
+  endsAt: string;
+}
+
+/**
+ * Whether this is the Visitor's first visit to this site and Workspace.
+ */
+export type FormVisitKind = typeof FormVisitKind[keyof typeof FormVisitKind];
+
+
+export const FormVisitKind = {
+  new: 'new',
+  returning: 'returning',
+} as const;
+
+/**
+ * A Channel a Frequency cap counts marketing messages on (ADR 0137)
+ */
+export type FrequencyCapChannel = typeof FrequencyCapChannel[keyof typeof FrequencyCapChannel];
+
+
+export const FrequencyCapChannel = {
+  email: 'email',
+  sms: 'sms',
+  telegram: 'telegram',
+} as const;
+
+/**
+ * The most marketing messages one Destination receives in a Frequency cap's period
+ * @minimum 1
+ * @maximum 1000
+ */
+export type FrequencyCapMaxMessages = number;
+
+/**
+ * A Frequency cap's rolling period in minutes: one minute to seven days
+ * @minimum 1
+ * @maximum 10080
+ */
+export type FrequencyCapPeriodMinutes = number;
+
+/**
+ * One of the Workspace's Frequency caps (ADR 0137): at most `maxMessages` marketing messages to one
+ * Destination on the Channel per rolling `periodMinutes`. A cap with a country is for the numbers of
+ * that country and outranks the Channel's own; one with no maximum removes the cap there. Every
+ * Broadcast and Automation message counts; Transactional messages and Test sends do not.
+ */
+export interface FrequencyCap {
+  /** The Channel it counts on */
+  channel: FrequencyCapChannel;
+  /**
+     * The country of the numbers it is for, on a phone Channel only; null for every Destination on
+     * the Channel
+     */
+  country: CountryCode | null;
+  /** The most marketing messages one Destination receives in the period; null removes the cap */
+  maxMessages: FrequencyCapMaxMessages | null;
+  /** The rolling period in minutes; null exactly when the maximum is */
+  periodMinutes: FrequencyCapPeriodMinutes | null;
+}
+
+/**
+ * A Frequency cap as a replacement of the rules names it
+ */
+export interface FrequencyCapInput {
+  /** The Channel it counts on */
+  channel: FrequencyCapChannel;
+  /**
+     * The country of the numbers it is for, on a phone Channel only; null for every Destination on
+     * the Channel
+     */
+  country: CountryCode | null;
+  /** The most marketing messages one Destination receives in the period; null removes the cap */
+  maxMessages: FrequencyCapMaxMessages | null;
+  /** The rolling period in minutes; null exactly when the maximum is */
+  periodMinutes: FrequencyCapPeriodMinutes | null;
+}
+
+export type GenericAttachmentSettingsKind = typeof GenericAttachmentSettingsKind[keyof typeof GenericAttachmentSettingsKind];
+
+
+export const GenericAttachmentSettingsKind = {
+  generic: 'generic',
+} as const;
+
+export interface GenericAttachmentSettings {
+  kind: GenericAttachmentSettingsKind;
+  /** The Provider's id, as the provider catalog names it. */
+  providerId: string;
+  /** The Channel the sender sends on. */
+  channel: IntegrationChannel;
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  values: SiteSenderValues;
+}
+
+export type GenericConfigKind = typeof GenericConfigKind[keyof typeof GenericConfigKind];
+
+
+export const GenericConfigKind = {
+  generic: 'generic',
+} as const;
+
+/**
+ * A sender of any Provider as returned.
+ */
+export interface GenericConfig {
+  kind: GenericConfigKind;
+  /** The Provider's id, as the provider catalog names it. */
+  providerId: string;
+  /** The Connection the sender sends through. */
+  connectionId?: EntityId;
+  /** The Channel the sender sends on. */
+  channel: IntegrationChannel;
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  values: SenderValues;
+  /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
+  address: string;
+  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  callbackSetup?: CallbackSetup;
+}
+
+/**
+ * Scopes an OAuth client may be granted without any extra opt-in: the external
+ * API's read/write vocabulary. Token management scopes are deliberately absent,
+ * so a connector can never mint further credentials.
+ */
+export type GrantableScope = typeof GrantableScope[keyof typeof GrantableScope];
+
+
+export const GrantableScope = {
+  'attention:read': 'attention:read',
+  'contacts:read': 'contacts:read',
+  'contacts:write': 'contacts:write',
+  'contacts:export': 'contacts:export',
+  'suppressions:write': 'suppressions:write',
+  'events:read': 'events:read',
+  'events:write': 'events:write',
+  'segments:read': 'segments:read',
+  'segments:write': 'segments:write',
+  'topics:read': 'topics:read',
+  'topics:write': 'topics:write',
+  'broadcasts:read': 'broadcasts:read',
+  'broadcasts:write': 'broadcasts:write',
+  'automations:read': 'automations:read',
+  'automations:write': 'automations:write',
+  'enrollments:read': 'enrollments:read',
+  'messages:read': 'messages:read',
+  'templates:read': 'templates:read',
+  'templates:write': 'templates:write',
+  'webhooks:read': 'webhooks:read',
+  'webhooks:regenerate': 'webhooks:regenerate',
+  'webhooks:test': 'webhooks:test',
+  'custom_fields:read': 'custom_fields:read',
+  'custom_fields:write': 'custom_fields:write',
+  'sending_domains:read': 'sending_domains:read',
+  'tracking_domains:read': 'tracking_domains:read',
+  'integrations:read': 'integrations:read',
+} as const;
+
+export type HttpActionType = typeof HttpActionType[keyof typeof HttpActionType];
+
+
+export const HttpActionType = {
+  http: 'http',
+} as const;
+
+/**
+ * An Action that POSTs a JSON body to a URL (ADR 0039). Its URL, header values and signing secret
+ * are secrets: never read back.
+ */
+export interface HttpAction {
+  type: HttpActionType;
+  /** Action id. Send it back on edit so the Action keeps its secrets. */
+  id: string;
+  /** Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped */
+  body: string;
+  /** The request headers, only the names are returned */
+  headers: AutomationHttpHeader[];
+  /** Whether a signing secret is stored */
+  hasSecret: boolean;
+}
+
+/**
+ * The type of an Image's file, read from its bytes
+ */
+export type ImageType = typeof ImageType[keyof typeof ImageType];
+
+
+export const ImageType = {
+  png: 'png',
+  jpeg: 'jpeg',
+  gif: 'gif',
+} as const;
+
+export interface InboundEventProperties {
+  integrationId: number;
+  text: string;
+}
+
+/**
+ * The Inbound adapter an Integration reads its callbacks with, as saved
+ */
+export interface InboundResource {
+  /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
+  adapter: string;
+  /** The settings that are not secrets, by field name */
+  values: InboundValues;
+  /** The names of the secret fields that have a saved value, which no read shows */
+  secretsSet: string[];
+  /** The names of the secret fields that are rotating: their old value is still accepted */
+  secretsRetiring: string[];
+}
+
+export type InstanceActivityWebhookSelectionKind = typeof InstanceActivityWebhookSelectionKind[keyof typeof InstanceActivityWebhookSelectionKind];
+
+
+export const InstanceActivityWebhookSelectionKind = {
+  instanceActivity: 'instanceActivity',
+} as const;
+
+export interface InstanceActivityWebhookSelection {
+  kind: InstanceActivityWebhookSelectionKind;
+  action: InstanceActivityAction;
+}
+
+/**
+ * Provider config as returned, discriminated by `kind`. Secrets are omitted.
+ */
+export type IntegrationConfig = GenericConfig;
+
+/**
+ * Provider config submitted by the caller, discriminated by `kind`.
+ */
+export type IntegrationConfigInput = GenericConfigInput;
+
+/**
+ * Request body for issuing a Telegram start link
+ */
+export interface IssueTelegramStartLinkInput {
+  /** The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400. */
+  integrationId?: EntityId | null;
+}
+
+/**
+ * The label a Staff member gives a published Legal document version, unique per item
+ * @minLength 1
+ * @maxLength 64
+ */
+export type LegalDocumentLabel = string;
+
+/**
+ * A Legal document's text, in Markdown
+ * @maxLength 100000
+ */
+export type LegalDocumentMarkdown = string;
+
+/**
+ * A hostname a Link identity token may be added to a link of
+ * @minLength 1
+ * @maxLength 253
+ */
+export type LinkIdentityHost = string;
+
+/**
+ * A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
+ * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules
+ * at (ADR 0206)
+ * @pattern ^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$
+ */
+export type LocalDateTime = string;
+
+/**
+ * The MX or SPF TXT record
+ */
+export type MailFromRecordType = typeof MailFromRecordType[keyof typeof MailFromRecordType];
+
+
+export const MailFromRecordType = {
+  MX: 'MX',
+  TXT: 'TXT',
+} as const;
+
+/**
+ * A DNS record to publish for a custom MAIL FROM, and the result of its last lookup
+ */
+export interface MailFromRecord {
+  /** The MX or SPF TXT record */
+  type: MailFromRecordType;
+  /** The custom MAIL FROM subdomain, configured or recommended */
+  host: string;
+  /** The value to publish, including the priority for an MX record */
+  value: string;
+  /** Whether DNS has this record; null when the lookup could not answer */
+  found: boolean | null;
+}
+
+/**
+ * SES's status of a custom MAIL FROM domain: whether it found the domain's MX record
+ */
+export type MailFromStatus = typeof MailFromStatus[keyof typeof MailFromStatus];
+
+
+export const MailFromStatus = {
+  pending: 'pending',
+  success: 'success',
+  failed: 'failed',
+  temporary_failure: 'temporary_failure',
+} as const;
+
+/**
+ * Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the
+ * domain's name (ADR 0185)
+ */
+export type MailboxProvider = typeof MailboxProvider[keyof typeof MailboxProvider];
+
+
+export const MailboxProvider = {
+  gmail: 'gmail',
+  microsoft_consumer: 'microsoft_consumer',
+  microsoft_365: 'microsoft_365',
+  yahoo: 'yahoo',
+  icloud: 'icloud',
+  other: 'other',
+} as const;
+
+/**
+ * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
+ * undefined: when the denominator is zero, and for the Complaint rate while its denominator is
+ * under the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always
+ * show.
+ */
+export interface RateTriple {
+  /** Events counted against the rate */
+  numerator: number;
+  /** The population the rate is over */
+  denominator: number;
+  /** numerator / denominator, null when the rate is undefined, never reported as 0 */
+  rate: number | null;
+}
+
+/**
+ * The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate
+ * beside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small
+ * row reads as small. Display only: no limit reads a row. The provider is read when the figures
+ * are read, from where the recipient domain's mail goes, so a domain not yet looked up is in the
+ * row of its own until it is.
+ */
+export interface MailboxProviderFigures {
+  /** The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose address an Erasure cleared) */
+  provider: MailboxProvider | null;
+  /** Messages the provider reported delivered over the messages sent */
+  delivered: RateTriple;
+  /** Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent */
+  bounced: RateTriple;
+  /** Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate counts them */
+  clicked: RateTriple;
+  /** Messages a recipient complained about, whatever the provider */
+  complainedCount: number;
+  /** Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known */
+  unconfirmedCount: number;
+  /** Complaints over delivered messages; null on the row of a provider that reports no complaints (only Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up, never 0 */
+  complaintRate: RateTriple | null;
+}
+
+/**
+ * A rolling 24-hour limit the caller may set: a Provider limit's daily value or a Send cap
+ * @minimum 1
+ * @maximum 100000000
+ */
+export type MaxPerDay = number;
+
+/**
+ * A per-second Provider limit the caller may set
+ * @minimum 1
+ * @maximum 10000
+ */
+export type MaxPerSecond = number;
+
+export interface MessageClickEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  channel: ChannelStateChannel;
+  url?: string;
+  destination?: string;
+  integrationId?: number;
+  enrollmentId?: number;
+  surface?: string;
+  sendingSource?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  machine: boolean;
+}
+
+export type MessageClickedHistoryEventAction = typeof MessageClickedHistoryEventAction[keyof typeof MessageClickedHistoryEventAction];
+
+
+export const MessageClickedHistoryEventAction = {
+  messageclicked: 'message.clicked',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface MessageClickedHistoryEvent {
+  action: MessageClickedHistoryEventAction;
+  channel: ChannelStateChannel;
+  properties: MessageClickEventProperties;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type MessageDeliveredHistoryEventAction = typeof MessageDeliveredHistoryEventAction[keyof typeof MessageDeliveredHistoryEventAction];
+
+
+export const MessageDeliveredHistoryEventAction = {
+  messagedelivered: 'message.delivered',
+} as const;
+
+/**
+ * Channels whose providers report final delivery.
+ */
+export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof MessageDeliveryChannel];
+
+
+export const MessageDeliveryChannel = {
+  email: 'email',
+  sms: 'sms',
+} as const;
+
+export interface MessageDeliveryEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  bounceKind?: BounceKind;
+  statusCode?: string;
+  provider?: string;
+  sendingDomain?: string;
+  reason?: string;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+  captured?: boolean;
+  channel: MessageDeliveryChannel;
+  destination?: string;
+  integrationId?: number;
+  errorCode?: string;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface MessageDeliveredHistoryEvent {
+  action: MessageDeliveredHistoryEventAction;
+  channel: MessageDeliveryChannel;
+  properties: MessageDeliveryEventProperties;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type MessageFailedHistoryEventAction = typeof MessageFailedHistoryEventAction[keyof typeof MessageFailedHistoryEventAction];
+
+
+export const MessageFailedHistoryEventAction = {
+  messagefailed: 'message.failed',
+} as const;
+
+export type MessageOutcomeReason = typeof MessageOutcomeReason[keyof typeof MessageOutcomeReason];
+
+
+export const MessageOutcomeReason = {
+  suppressed: 'suppressed',
+  unsubscribed_everything: 'unsubscribed_everything',
+  unsubscribed_source: 'unsubscribed_source',
+  control_group: 'control_group',
+  unconfirmed: 'unconfirmed',
+  no_destination: 'no_destination',
+  contact_erased: 'contact_erased',
+  no_local_time: 'no_local_time',
+  frequency_cap: 'frequency_cap',
+  invalid_content: 'invalid_content',
+  provider_refused: 'provider_refused',
+  retries_exhausted: 'retries_exhausted',
+  recipient_failed: 'recipient_failed',
+  provider_answer_unknown: 'provider_answer_unknown',
+  lease_expired: 'lease_expired',
+} as const;
+
+export interface MessageOutcomeEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  channel?: ChannelStateChannel;
+  destination?: string;
+  integrationId?: number;
+  surface?: string;
+  sendingSource?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  captured?: boolean;
+  reason?: MessageOutcomeReason;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface MessageFailedHistoryEvent {
+  action: MessageFailedHistoryEventAction;
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export interface MessageReferenceEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+}
+
+export type MessageSentHistoryEventAction = typeof MessageSentHistoryEventAction[keyof typeof MessageSentHistoryEventAction];
+
+
+export const MessageSentHistoryEventAction = {
+  messagesent: 'message.sent',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface MessageSentHistoryEvent {
+  action: MessageSentHistoryEventAction;
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type MessageSkippedHistoryEventAction = typeof MessageSkippedHistoryEventAction[keyof typeof MessageSkippedHistoryEventAction];
+
+
+export const MessageSkippedHistoryEventAction = {
+  messageskipped: 'message.skipped',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface MessageSkippedHistoryEvent {
+  action: MessageSkippedHistoryEventAction;
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type MessageUnconfirmedHistoryEventAction = typeof MessageUnconfirmedHistoryEventAction[keyof typeof MessageUnconfirmedHistoryEventAction];
+
+
+export const MessageUnconfirmedHistoryEventAction = {
+  messageunconfirmed: 'message.unconfirmed',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface MessageUnconfirmedHistoryEvent {
+  action: MessageUnconfirmedHistoryEventAction;
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type MessageUndeliveredHistoryEventAction = typeof MessageUndeliveredHistoryEventAction[keyof typeof MessageUndeliveredHistoryEventAction];
+
+
+export const MessageUndeliveredHistoryEventAction = {
+  messageundelivered: 'message.undelivered',
+} as const;
+
+export type MessageUndeliveredHistoryEventChannel = typeof MessageUndeliveredHistoryEventChannel[keyof typeof MessageUndeliveredHistoryEventChannel];
+
+
+export const MessageUndeliveredHistoryEventChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface MessageUndeliveredHistoryEvent {
+  action: MessageUndeliveredHistoryEventAction;
+  channel: MessageUndeliveredHistoryEventChannel;
+  properties: MessageDeliveryEventProperties;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * A minute of the day: 0 is midnight at its start, 1440 midnight at its end
+ * @minimum 0
+ * @maximum 1440
+ */
+export type MinuteOfDay = number;
+
+/**
+ * What SES does with a send while the custom MAIL FROM domain's MX record fails
+ */
+export type MxFailureBehavior = typeof MxFailureBehavior[keyof typeof MxFailureBehavior];
+
+
+export const MxFailureBehavior = {
+  fall_back: 'fall_back',
+  reject: 'reject',
+} as const;
+
+export type NotifyActionType = typeof NotifyActionType[keyof typeof NotifyActionType];
+
+
+export const NotifyActionType = {
+  notify: 'notify',
+} as const;
+
+/**
+ * An Action that mails chosen Members of the Workspace a Notice about the Contact, from the
+ * System sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The
+ * recipients are Memberships, never addresses: a Member who left the Workspace stops getting it.
+ * Over the Workspace's hourly cap, with no Member left, with no System sender or with a text that
+ * cannot be rendered with the Contact's data, the Action is skipped, with `notify_cap`,
+ * `no_members`, `no_system_sender` or `render_failed`.
+ */
+export interface NotifyAction {
+  type: NotifyActionType;
+  /** The Memberships to mail, one to ten, as saved: one of a Member who left is still listed */
+  membershipIds: EntityId[];
+  /** The author's text, Liquid in plain text that names the Contact's fields and `event` */
+  text: string;
+}
+
+export type OnsiteFormClickedHistoryEventAction = typeof OnsiteFormClickedHistoryEventAction[keyof typeof OnsiteFormClickedHistoryEventAction];
+
+
+export const OnsiteFormClickedHistoryEventAction = {
+  onsite_formclicked: 'onsite_form.clicked',
+} as const;
+
+export interface OnsiteFormEventProperties {
+  formName?: string;
+  version?: number;
+  step?: string;
+  device?: string;
+  formId: EntityId;
+  versionId: EntityId;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface OnsiteFormClickedHistoryEvent {
+  action: OnsiteFormClickedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: OnsiteFormEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type OnsiteFormClosedHistoryEventAction = typeof OnsiteFormClosedHistoryEventAction[keyof typeof OnsiteFormClosedHistoryEventAction];
+
+
+export const OnsiteFormClosedHistoryEventAction = {
+  onsite_formclosed: 'onsite_form.closed',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface OnsiteFormClosedHistoryEvent {
+  action: OnsiteFormClosedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: OnsiteFormEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export interface OnsiteFormFigures {
+  views: number;
+  closes: number;
+  /** Clicks on URL buttons, across capture and success. */
+  clicks: number;
+  /** Submits divided by recorded views, or null when there are no recorded views. */
+  submitRate: number | null;
+  submits: number;
+  newContacts: number;
+  /** New double opt-in Confirmations from this form, counted on the day the email was confirmed. */
+  emailConfirmations: number;
+}
+
+export interface OnsiteFormReportDay {
+  views: number;
+  closes: number;
+  /** Clicks on URL buttons, across capture and success. */
+  clicks: number;
+  /** Submits divided by recorded views, or null when there are no recorded views. */
+  submitRate: number | null;
+  submits: number;
+  newContacts: number;
+  /** New double opt-in Confirmations from this form, counted on the day the email was confirmed. */
+  emailConfirmations: number;
+  /** The Report day, YYYY-MM-DD in the Workspace time zone. */
+  day: string;
+}
+
+export interface OnsiteFormReport {
+  totals: OnsiteFormFigures;
+  /** The last 30 Report days across all form versions and devices, oldest first. */
+  daily: OnsiteFormReportDay[];
+}
+
+export type OnsiteFormShownHistoryEventAction = typeof OnsiteFormShownHistoryEventAction[keyof typeof OnsiteFormShownHistoryEventAction];
+
+
+export const OnsiteFormShownHistoryEventAction = {
+  onsite_formshown: 'onsite_form.shown',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface OnsiteFormShownHistoryEvent {
+  action: OnsiteFormShownHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: OnsiteFormEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type OnsiteFormSubmittedHistoryEventAction = typeof OnsiteFormSubmittedHistoryEventAction[keyof typeof OnsiteFormSubmittedHistoryEventAction];
+
+
+export const OnsiteFormSubmittedHistoryEventAction = {
+  onsite_formsubmitted: 'onsite_form.submitted',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface OnsiteFormSubmittedHistoryEvent {
+  action: OnsiteFormSubmittedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: OnsiteFormEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * An open rate and the confidence in its signal
+ */
+export interface OpenRate {
+  value: number;
+  confidence: FigureConfidence;
+}
+
+export type OperationalWebhookSelectionKind = typeof OperationalWebhookSelectionKind[keyof typeof OperationalWebhookSelectionKind];
+
+
+export const OperationalWebhookSelectionKind = {
+  operational: 'operational',
+} as const;
+
+export interface OperationalWebhookSelection {
+  kind: OperationalWebhookSelectionKind;
+  action: WebhookOperationalAction;
+}
+
+/**
+ * The intake a Workspace chooses for financial facts from one store.
+ */
+export type OrderFeed = typeof OrderFeed[keyof typeof OrderFeed];
+
+
+export const OrderFeed = {
+  direct: 'direct',
+  forwarded: 'forwarded',
+} as const;
+
+/**
+ * Saved progress for a Connection's historical order import.
+ */
+export interface OrderImportProgress {
+  started: boolean;
+  complete: boolean;
+  processed: number;
+}
+
+/**
+ * Where a Connection's live paid order subscription stands.
+ */
+export interface OrderSubscription {
+  state: OrderSubscriptionState;
+}
+
+export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
+
+
+export const PathPreviewVersion = {
+  draft: 'draft',
+  live: 'live',
+} as const;
+
+export type PreviewWaitOutcome = typeof PreviewWaitOutcome[keyof typeof PreviewWaitOutcome];
+
+
+export const PreviewWaitOutcome = {
+  arrived: 'arrived',
+  timed_out: 'timed_out',
+} as const;
+
+export interface PreviewWaitOutcomes {[key: string]: PreviewWaitOutcome}
+
+export interface PreviewHttpSamples {[key: string]: JsonObject}
+
+/**
+ * Choices for walking an Automation version for a Contact.
+ */
+export interface PathPreviewInput {
+  contactId: EntityId;
+  version: PathPreviewVersion;
+  /** Assumed outcomes by Wait for event Step ID. Unspecified waits time out. */
+  waitOutcomes?: PreviewWaitOutcomes;
+  /** Sample 2xx JSON bodies by HTTP Step name. */
+  httpSamples?: PreviewHttpSamples;
+  /** Sample Trigger Event properties, including the Enrollment key when configured. */
+  eventProperties?: JsonObject;
+}
+
+export type PreviewSendVerdict = typeof PreviewSendVerdict[keyof typeof PreviewSendVerdict];
+
+
+export const PreviewSendVerdict = {
+  sent: 'sent',
+  deferred: 'deferred',
+  skipped: 'skipped',
+} as const;
+
+export interface PreviewMessageButton {
+  label: string;
+  url: string;
+}
+
+/**
+ * The message and sending verdict a send Step would have.
+ */
+export interface PathPreviewSend {
+  verdict: PreviewSendVerdict;
+  /** Why the send would be skipped for its recipients. */
+  skippedReason?: SkippedReason;
+  /** Why the send would be held: its Sending setup is not ready. */
+  holdReason?: HoldReason;
+  /** Why the send would wait until `deferredUntil`. */
+  deferralCause?: DeferralCause;
+  /** Why the message cannot be rendered for the Contact, in the renderer's words. */
+  renderError?: string;
+  deferredUntil?: Timestamp;
+  subject?: string;
+  text?: string;
+  html?: string;
+  imageUrl?: string;
+  buttons?: PreviewMessageButton[];
+}
+
+export type PathPreviewStepBranchOutcomes = {[key: string]: ConditionTruth};
+
+/**
+ * One Step on the previewed path.
+ */
+export interface PathPreviewStep {
+  stepId: StepId;
+  kind: AutomationStepKind;
+  reachedAt: Timestamp;
+  dueAt?: Timestamp;
+  wentOn?: WaitUntilWentOn;
+  pathId?: StepId;
+  branchOutcomes?: PathPreviewStepBranchOutcomes;
+  httpHost?: string;
+  send?: PathPreviewSend;
+  targetAutomationId?: EntityId;
+  entryVerdict?: EntryVerdict;
+  field?: string;
+  /** Why an Enroll, Set field or Notify step would be skipped. */
+  effectReason?: StepSkipReason;
+  fieldValue?: JsonObject;
+  recipientIds?: EntityId[];
+  notification?: string;
+}
+
+export interface PathPreviewResult {
+  steps: PathPreviewStep[];
+  nextOccurrence?: Timestamp;
+  keyValue?: string;
+}
+
+/**
+ * A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),
+ * written `resource:verb` like the API token scopes. A Role is a set of them; the table
+ * from Role to Permissions lives in the server, and the client reads a Membership's
+ * Permissions from its Workspace instead of computing them.
+ */
+export type Permission = typeof Permission[keyof typeof Permission];
+
+
+export const Permission = {
+  'members:manage': 'members:manage',
+  'audit:read': 'audit:read',
+  'audit:configure': 'audit:configure',
+  'tokens:manage': 'tokens:manage',
+  'integrations:manage': 'integrations:manage',
+  'event_sources:manage': 'event_sources:manage',
+  'webhooks:manage': 'webhooks:manage',
+  'sending_domains:manage': 'sending_domains:manage',
+  'contacts:erase': 'contacts:erase',
+  'contacts:export': 'contacts:export',
+  'contacts:import': 'contacts:import',
+  'custom_fields:manage': 'custom_fields:manage',
+  'suppressions:manage': 'suppressions:manage',
+  'second_factor:manage': 'second_factor:manage',
+  'workspace:update': 'workspace:update',
+  'workspace:timezone': 'workspace:timezone',
+  'revenue:configure': 'revenue:configure',
+  'brand_kit:manage': 'brand_kit:manage',
+  'join_domains:manage': 'join_domains:manage',
+  'tracking_domains:manage': 'tracking_domains:manage',
+  'onsite_forms:publish': 'onsite_forms:publish',
+  'holds:resolve': 'holds:resolve',
+  'account_link:open': 'account_link:open',
+  'workspace:delete': 'workspace:delete',
+  'owners:manage': 'owners:manage',
+  'release:read': 'release:read',
+} as const;
+
+/**
+ * The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal
+ * token by minting it (ADR 0061). The authorization server advertises these and no other, and the
+ * Personal token form offers them. Each still needs the Permission its enum declares in
+ * `x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it,
+ * so it is declared here and not with the external vocabulary.
+ */
+export type PersonalScope = typeof PersonalScope[keyof typeof PersonalScope];
+
+
+export const PersonalScope = {
+  'attention:read': 'attention:read',
+  'contacts:read': 'contacts:read',
+  'contacts:write': 'contacts:write',
+  'contacts:export': 'contacts:export',
+  'suppressions:write': 'suppressions:write',
+  'events:read': 'events:read',
+  'events:write': 'events:write',
+  'segments:read': 'segments:read',
+  'segments:write': 'segments:write',
+  'topics:read': 'topics:read',
+  'topics:write': 'topics:write',
+  'broadcasts:read': 'broadcasts:read',
+  'broadcasts:write': 'broadcasts:write',
+  'automations:read': 'automations:read',
+  'automations:write': 'automations:write',
+  'enrollments:read': 'enrollments:read',
+  'messages:read': 'messages:read',
+  'templates:read': 'templates:read',
+  'templates:write': 'templates:write',
+  'webhooks:read': 'webhooks:read',
+  'webhooks:regenerate': 'webhooks:regenerate',
+  'webhooks:test': 'webhooks:test',
+  'custom_fields:read': 'custom_fields:read',
+  'custom_fields:write': 'custom_fields:write',
+  'sending_domains:read': 'sending_domains:read',
+  'tracking_domains:read': 'tracking_domains:read',
+  'integrations:read': 'integrations:read',
+  'emails:send': 'emails:send',
+  'broadcasts:send': 'broadcasts:send',
+  'automations:publish': 'automations:publish',
+  'confirmations:send': 'confirmations:send',
+  'mcp:send': 'mcp:send',
+  'contacts:import': 'contacts:import',
+  'sending_domains:write': 'sending_domains:write',
+  'tracking_domains:write': 'tracking_domains:write',
+  'integrations:write': 'integrations:write',
+  'webhooks:write': 'webhooks:write',
+} as const;
+
+/**
+ * How many days a Personal token lasts from its minting: 1 to 3650
+ * @minimum 1
+ * @maximum 3650
+ */
+export type PersonalTokenLifetimeDays = number;
+
+/**
+ * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
+ */
+export interface PostalAddress {
+  /** ISO 3166-1 alpha-2 country code */
+  country: string;
+  /** First address line */
+  line1: string;
+  /** Second address line */
+  line2?: string;
+  /** Third address line */
+  line3?: string;
+  /** District or neighborhood */
+  sublocality?: string;
+  /** City or town */
+  locality?: string;
+  /** Region code where the country lists regions, otherwise its name */
+  region?: string;
+  /** Postal code */
+  postalCode?: string;
+}
+
+/**
+ * A country known to the address formats, named in the console's language.
+ */
+export interface PostalAddressCountry {
+  code: CountryCode;
+  name: string;
+}
+
+/**
+ * The countries a sender may choose from.
+ */
+export interface PostalAddressCountries {
+  items: PostalAddressCountry[];
+}
+
+/**
+ * A field of a Postal address, apart from the country that chooses its format (ADR 0183).
+ */
+export type PostalAddressField = typeof PostalAddressField[keyof typeof PostalAddressField];
+
+
+export const PostalAddressField = {
+  line1: 'line1',
+  line2: 'line2',
+  line3: 'line3',
+  sublocality: 'sublocality',
+  locality: 'locality',
+  region: 'region',
+  postalCode: 'postalCode',
+} as const;
+
+/**
+ * A region in the country's list. The code is the value saved in the address.
+ */
+export interface PostalAddressRegion {
+  code: string;
+  name: string;
+}
+
+/**
+ * The country's Postal address format, or the default layout for a country without its own.
+ */
+export interface PostalAddressFormat {
+  /** Fields in the order they appear in the layout. */
+  fields: PostalAddressField[];
+  /** Fields needed to save the address, including its first line in every country. */
+  required: PostalAddressField[];
+  /** Empty for a country without a region list. */
+  regions: PostalAddressRegion[];
+  /** The full pattern for the country's postal code, when one is known. */
+  postalCodePattern?: string;
+}
+
+/**
+ * A replacement postal address. Its country determines the required fields; a blank field is
+ * none. An address equal to the one stored is kept as it is and not checked again, so a rename
+ * saves an address its country's layout now asks more of.
+ */
+export interface PostalAddressInput {
+  /** ISO 3166-1 alpha-2 country code */
+  country?: string;
+  /** First address line */
+  line1?: string;
+  /** Second address line */
+  line2?: string;
+  /** Third address line */
+  line3?: string;
+  /** District or neighborhood */
+  sublocality?: string;
+  /** City or town */
+  locality?: string;
+  /** Region code where the country lists regions, otherwise its name */
+  region?: string;
+  /** Postal code */
+  postalCode?: string;
+}
+
+/**
+ * The access of an account that is not saved yet, and what to look up with it.
+ */
+export interface PreviewSenderOptionsInput {
+  providerId: string;
+  authorization: ConnectionSettings;
+  lookup: ConnectionOptionsInput;
+}
+
+/**
+ * How far a Provider's adapter is along.
+ */
+export type ProviderMaturity = typeof ProviderMaturity[keyof typeof ProviderMaturity];
+
+
+export const ProviderMaturity = {
+  stable: 'stable',
+  beta: 'beta',
+  experimental: 'experimental',
+  deprecated: 'deprecated',
+} as const;
+
+/**
+ * What a Provider serves, as the catalog groups it.
+ */
+export type ProviderCategory = typeof ProviderCategory[keyof typeof ProviderCategory];
+
+
+export const ProviderCategory = {
+  messaging: 'messaging',
+  sms: 'sms',
+  email: 'email',
+  chat: 'chat',
+  commerce: 'commerce',
+  eventSources: 'eventSources',
+} as const;
+
+/**
+ * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
+ */
+export type ProviderSetup = typeof ProviderSetup[keyof typeof ProviderSetup];
+
+
+export const ProviderSetup = {
+  oauth: 'oauth',
+  oauthNotConfigured: 'oauthNotConfigured',
+  accountSchema: 'accountSchema',
+  eventSource: 'eventSource',
+  guideOnly: 'guideOnly',
+  unsupportedProvider: 'unsupportedProvider',
+  unavailable: 'unavailable',
+  upgradeRequired: 'upgradeRequired',
+  executorUnavailable: 'executorUnavailable',
+  executorUnconfigured: 'executorUnconfigured',
+  restricted: 'restricted',
+  retired: 'retired',
+  authorizationRequired: 'authorizationRequired',
+  settingsIncompatible: 'settingsIncompatible',
+} as const;
+
+/**
+ * Why the app cannot take a Provider's setup schema; the console words each itself.
+ */
+export type ProviderSchemaProblem = typeof ProviderSchemaProblem[keyof typeof ProviderSchemaProblem];
+
+
+export const ProviderSchemaProblem = {
+  doesNotCompile: 'doesNotCompile',
+  tooLarge: 'tooLarge',
+  rootNotObject: 'rootNotObject',
+  rootNotClosed: 'rootNotClosed',
+  propertyNotString: 'propertyNotString',
+  propertyNameNotPlain: 'propertyNameNotPlain',
+  requiredNotDeclared: 'requiredNotDeclared',
+} as const;
+
+/**
+ * Why a Provider's setup is `unsupportedProvider`: the problem found in its setup schema.
+ */
+export interface ProviderUnsupported {
+  problem: ProviderSchemaProblem;
+  /** The property the problem concerns, absent when it concerns the schema as a whole. */
+  property?: string;
+}
+
+/**
+ * Installed Provider metadata independent of any connected account.
+ */
+export interface ProviderCatalogEntry {
+  iconUrl?: string;
+  setupInstructions?: string;
+  /** The selected adapter is available and supports Event source intake. */
+  eventSourceAvailable?: boolean;
+  providerId: string;
+  displayName: string;
+  description: string;
+  documentationUrl: string;
+  /** How far the adapter is along; absent when its manifest names none. */
+  maturity?: ProviderMaturity;
+  categories: ProviderCategory[];
+  capabilities: ProviderCapability[];
+  setup: ProviderSetup;
+  /** Present when `setup` is `unsupportedProvider` because of a setup schema. */
+  unsupported?: ProviderUnsupported;
+  accountSchema: string;
+}
+
+/**
+ * How many senders one account of a Provider takes.
+ */
+export type ProviderSendersPerAccount = typeof ProviderSendersPerAccount[keyof typeof ProviderSendersPerAccount];
+
+
+export const ProviderSendersPerAccount = {
+  one: 'one',
+  many: 'many',
+} as const;
+
+/**
+ * How an account of a Provider is set up, whatever the Provider is.
+ */
+export type ProviderSetupKind = typeof ProviderSetupKind[keyof typeof ProviderSetupKind];
+
+
+export const ProviderSetupKind = {
+  accountSchema: 'accountSchema',
+  oauth: 'oauth',
+  guideOnly: 'guideOnly',
+  eventSource: 'eventSource',
+  unsupported: 'unsupported',
+  unavailable: 'unavailable',
+} as const;
+
+/**
+ * A part of an account's setup that comes after its credentials.
+ */
+export type ProviderSetupStep = typeof ProviderSetupStep[keyof typeof ProviderSetupStep];
+
+
+export const ProviderSetupStep = {
+  sendingDomain: 'sendingDomain',
+  deliveryNotifications: 'deliveryNotifications',
+  businessDetails: 'businessDetails',
+} as const;
+
+export type RecordOptOutActionType = typeof RecordOptOutActionType[keyof typeof RecordOptOutActionType];
+
+
+export const RecordOptOutActionType = {
+  record_opt_out: 'record_opt_out',
+} as const;
+
+/**
+ * An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: covered email sends are skipped, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule.
+ */
+export interface RecordOptOutAction {
+  type: RecordOptOutActionType;
+  /** The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does */
+  channel: ChannelStateChannel;
+  /** What the Contact leaves */
+  sendingSource: SendingSource;
+}
+
+/**
+ * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
+ * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
+ * @maxLength 35
+ */
+export type RegionalFormat = string;
+
+export type RemoveTagActionType = typeof RemoveTagActionType[keyof typeof RemoveTagActionType];
+
+
+export const RemoveTagActionType = {
+  remove_tag: 'remove_tag',
+} as const;
+
+/**
+ * An Action that removes a Tag from the Contact
+ */
+export interface RemoveTagAction {
+  type: RemoveTagActionType;
+  /** The Tag's name */
+  tag: string;
+}
+
+/**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+export type ReservedActionPrefix = typeof ReservedActionPrefix[keyof typeof ReservedActionPrefix];
+
+
+export const ReservedActionPrefix = {
+  email: 'email.',
+  marketing: 'marketing.',
+  contact: 'contact.',
+  automation: 'automation.',
+  telegram: 'telegram.',
+  sms: 'sms.',
+  message: 'message.',
+  onsite_form: 'onsite_form.',
+  audit: 'audit.',
+  needs_attention: 'needs_attention.',
+  suppression: 'suppression.',
+  instance_activity: 'instance_activity.',
+} as const;
+
+/**
+ * A number of days an Audit log is kept: 1 to 3650
+ * @minimum 1
+ * @maximum 3650
+ */
+export type RetentionDays = number;
+
+/**
+ * What a review warns of (ADR 0272)
+ */
+export type ReviewWarningCode = typeof ReviewWarningCode[keyof typeof ReviewWarningCode];
+
+
+export const ReviewWarningCode = {
+  content: 'content',
+  send_cap: 'send_cap',
+  volume_jump: 'volume_jump',
+} as const;
+
+/**
+ * The figures behind a warning; each is present for the warnings it is about
+ */
+export interface ReviewWarningFigures {
+  /** The recipients the broadcast would take now (`send_cap`, `volume_jump`) */
+  recipients?: number;
+  /** The messages per 24 hours the send cap lets out (`send_cap`) */
+  perDay?: number;
+  /** When the send cap would have let the broadcast out in full (`send_cap`) */
+  finishesAt?: Timestamp;
+  /** The sending domain the broadcast goes out from (`volume_jump`) */
+  sendingDomain?: string;
+  /** The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`) */
+  busiestDay?: number;
+}
+
+/**
+ * One thing a review warns of (ADR 0272). A warning never blocks a schedule or a send.
+ */
+export interface ReviewWarning {
+  /** What the warning is */
+  code: ReviewWarningCode;
+  /** What to know, in the server's words */
+  message: string;
+  /** The lint finding behind a `content` warning */
+  finding?: LintFinding;
+  /** The figures behind the warning */
+  figures: ReviewWarningFigures;
+}
+
+/**
+ * The body of an editor's operation on stored content (Publish, Revert): the revision of what the
+ * editor shows (ADR 0119)
+ */
+export interface RevisionInput {
+  /** The resource's `revision` the operation was made on: the one it was read with */
+  revision: Revision;
+}
+
+export type SetFieldActionType = typeof SetFieldActionType[keyof typeof SetFieldActionType];
+
+
+export const SetFieldActionType = {
+  set_field: 'set_field',
+} as const;
+
+export type SetFieldPropertyKind = typeof SetFieldPropertyKind[keyof typeof SetFieldPropertyKind];
+
+
+export const SetFieldPropertyKind = {
+  property: 'property',
+} as const;
+
+/**
+ * Whose properties a Rule's property test reads, by `kind`: the triggering Event
+ */
+export type RulePropertySource = TriggerSource;
+
+/**
+ * A Set field that copies one property of an Event: whose it is in `subject`, its key in a field
+ * of its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where
+ * the Event lacks the property, the Action is skipped with `no_property`; where the Custom
+ * field's type does not read the value, with `type_mismatch`; where the field is gone from the
+ * catalogue, with `no_field`.
+ */
+export interface SetFieldProperty {
+  kind: SetFieldPropertyKind;
+  /** Whose property it is */
+  subject: RulePropertySource;
+  /** The property's key */
+  key: string;
+}
+
+/**
+ * What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event
+ */
+export type SetFieldValue = SetFieldLiteral | SetFieldClear | SetFieldProperty;
+
+/**
+ * An Action that gives one Custom field of the Contact a value, or clears it. It never creates a
+ * Custom field and never writes a core attribute.
+ */
+export interface SetFieldAction {
+  type: SetFieldActionType;
+  /** The Custom field's key, one of the Workspace's catalogue */
+  field: string;
+  /** What it writes */
+  value: SetFieldValue;
+}
+
+/**
+ * One Action of a Rule, run in order when the Rule fires, by `type`
+ */
+export type RuleAction = ApplyTagAction | RemoveTagAction | EnrollAction | HttpAction | NotifyAction | SetFieldAction | RecordOptOutAction;
+
+/**
+ * Kind of Rule action
+ */
+export type RuleActionType = typeof RuleActionType[keyof typeof RuleActionType];
+
+
+export const RuleActionType = {
+  apply_tag: 'apply_tag',
+  remove_tag: 'remove_tag',
+  enroll: 'enroll',
+  http: 'http',
+  notify: 'notify',
+  set_field: 'set_field',
+  record_opt_out: 'record_opt_out',
+} as const;
+
+/**
+ * How one Action of a Firing ended
+ */
+export type RuleActionStatus = typeof RuleActionStatus[keyof typeof RuleActionStatus];
+
+
+export const RuleActionStatus = {
+  succeeded: 'succeeded',
+  failed: 'failed',
+  skipped: 'skipped',
+  pending: 'pending',
+} as const;
+
+/**
+ * What one Action did when a Rule fired
+ */
+export interface RuleActionResult {
+  /** The Action's kind */
+  type: RuleActionType;
+  /** How it ended; a skipped Action is an expected outcome, not an error */
+  status: RuleActionStatus;
+  /** Why it failed or was skipped */
+  detail?: string;
+}
+
+/**
+ * Whether a Rule acts: active reacts to Events, inactive acts on nothing. Which version is live is the
+ * live and draft of the Rule, not this state.
+ */
+export type RuleActivityState = typeof RuleActivityState[keyof typeof RuleActivityState];
+
+
+export const RuleActivityState = {
+  active: 'active',
+  inactive: 'inactive',
+} as const;
+
+export type RuleConditionKind = typeof RuleConditionKind[keyof typeof RuleConditionKind];
+
+
+export const RuleConditionKind = {
+  group: 'group',
+} as const;
+
+export type RulePropertyLeafKind = typeof RulePropertyLeafKind[keyof typeof RulePropertyLeafKind];
+
+
+export const RulePropertyLeafKind = {
+  property: 'property',
+} as const;
+
+/**
+ * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
+ * key holding a dot is one key
+ */
+export interface RulePropertyLeaf {
+  kind: RulePropertyLeafKind;
+  /** Whose property it is */
+  of: RulePropertySource;
+  /** The property's key */
+  key: string;
+  /** What it asks of the property's value */
+  test: EventPropertyTest;
+}
+
+/**
+ * An entry of a Rule's Condition, by `kind`: a Segment's, or a test of a property of the Event
+ * that fired the Rule
+ */
+export type RuleConditionNode = RuleCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | RulePropertyLeaf;
+
+/**
+ * A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match
+ */
+export interface RuleCondition {
+  kind: RuleConditionKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: RuleConditionNode[];
+}
+
+/**
+ * What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published, and the hosts its HTTP Actions call. It warns and never blocks.
+ */
+export interface RuleDraftReview {
+  /** The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves */
+  revision: Revision;
+  /** Every author of a change to the rule's draft since it was last published, earliest first; none when it has no draft */
+  authors: Author[];
+  /** The host of every HTTP Action URL the draft adds against the live version, each once and by name; none when it has no draft. Only the host is shown, never the URL */
+  hosts: ReviewHost[];
+}
+
+/**
+ * One Action a Rule would run, described without running it
+ */
+export interface RuleDryRunAction {
+  /** The Action's kind */
+  type: string;
+  /** One line saying what the Action would do */
+  summary: string;
+}
+
+/**
+ * Whether a stored Event would fire a Rule, and if not, why
+ */
+export type RuleDryRunOutcome = typeof RuleDryRunOutcome[keyof typeof RuleDryRunOutcome];
+
+
+export const RuleDryRunOutcome = {
+  would_fire: 'would_fire',
+  not_triggered: 'not_triggered',
+  no_contact: 'no_contact',
+  machine: 'machine',
+  backfill: 'backfill',
+  condition_not_met: 'condition_not_met',
+} as const;
+
+/**
+ * What a stored Event would do to a Rule. Nothing was written or run.
+ */
+export interface RuleDryRunResource {
+  /** Whether the Rule would fire and, if not, why */
+  outcome: RuleDryRunOutcome;
+  /** The Actions that would run, in order; empty unless the Rule would fire */
+  actions: RuleDryRunAction[];
+}
+
+export type RuleSystemEventSelectionKind = typeof RuleSystemEventSelectionKind[keyof typeof RuleSystemEventSelectionKind];
+
+
+export const RuleSystemEventSelectionKind = {
+  system: 'system',
+} as const;
+
+/**
+ * A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels.
+ */
+export interface RuleSystemEventSelection {
+  kind: RuleSystemEventSelectionKind;
+  action: RuleTriggerAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type RuleEventSelection = RuleSystemEventSelection | CustomerEventSelection | InstanceActivityEventSelection;
+
+/**
+ * One execution of a Rule for one Event, with what each Action did. Erased with the Contact.
+ */
+export interface RuleFiringResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The Rule that fired */
+  ruleId: EntityId;
+  /** The Contact the Event was for */
+  contactId: EntityId;
+  /** The Trigger event: the action of the Event that fired the Rule */
+  action: string;
+  /** The Event's source id: the same Event delivered twice fires a Rule once */
+  eventSourceId: string;
+  /** One result per Action run so far, in the Rule's order */
+  results: RuleActionResult[];
+  /** When the last Action finished; absent while Actions are still to run */
+  completedAt?: Timestamp;
+  /** When the Rule fired */
+  createdAt: Timestamp;
+}
+
+/**
+ * One Event that can fire a Rule. Its filter applies to the properties of that occurrence.
+ */
+export interface RuleTriggerEvent {
+  selection: RuleEventSelection;
+  filter?: EventFilter;
+}
+
+/**
+ * One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions
+ */
+export interface RuleVersion {
+  /** 1 for the first version, plus one per version after it */
+  number: number;
+  /** The Event actions that make the Rule fire; any one of them does */
+  triggerEvents: RuleTriggerEvent[];
+  /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact */
+  condition: RuleCondition;
+  /** The Rule's ordered Actions */
+  actions: RuleAction[];
+}
+
+/**
+ * A saved target of the Workspace, including one that is no longer offered.
+ */
+export interface SavedEnrollmentTarget {
+  id: EntityId;
+  name: Name;
+  unavailableReason: EnrollmentTargetUnavailableReason | null;
+}
+
+/**
+ * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
+ */
+export interface ScheduleBroadcastInput {
+  /** When the broadcast should be sent */
+  schedule: BroadcastScheduleInput;
+}
+
+export type SegmentConditionKind = typeof SegmentConditionKind[keyof typeof SegmentConditionKind];
+
+
+export const SegmentConditionKind = {
+  group: 'group',
+} as const;
+
+/**
+ * An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested
+ * group
+ */
+export type SegmentConditionNode = SegmentCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf;
+
+/**
+ * A Segment's Condition: the tree of tests a Contact matches
+ */
+export interface SegmentCondition {
+  kind: SegmentConditionKind;
+  /** How the entries combine */
+  combinator: ConditionCombinator;
+  /** Negate the whole group */
+  not?: boolean;
+  /** The group's tests and nested groups */
+  entries: SegmentConditionNode[];
+}
+
+/**
+ * Observation of the current Segment Trigger. Present while that Trigger is active.
+ */
+export interface SegmentObservation {
+  /** When this active observation started. */
+  startedAt: Timestamp;
+  /** Last completed observation. Unset while the initial baseline is being established. */
+  observedAt?: Timestamp;
+  /** The most recent reset after an observation gap longer than 24 hours. */
+  gapAt?: Timestamp;
+}
+
+/**
+ * What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind
+ * of live user a removal can find, so a client branches on it without parsing text.
+ */
+export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
+
+
+export const UsedByKind = {
+  broadcast: 'broadcast',
+  automation: 'automation',
+  segment: 'segment',
+  segmentErasure: 'segmentErasure',
+  rule: 'rule',
+  enrollment: 'enrollment',
+  onsiteForm: 'onsiteForm',
+} as const;
+
+/**
+ * One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is disarmed or adopts a newer one
+ */
+export interface SegmentUse {
+  /** The id of the broadcast, automation or on-site form, by its kind */
+  id: EntityId;
+  /** What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use */
+  kind: UsedByKind;
+  /** The name of the broadcast, automation or on-site form */
+  name: Name;
+  /** The channel of a broadcast; null for an automation and an on-site form */
+  channel: BroadcastChannel | null;
+  /** The number of the segment version the use pinned */
+  segmentVersion: VersionNumber;
+}
+
+/**
+ * Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned. A sent broadcast, an inactive automation and an unpublished form are not listed. Ordered by kind, then id.
+ */
+export interface SegmentUseList {
+  items: SegmentUse[];
+}
+
+/**
+ * One state of a segment's condition (ADR 0316): immutable, numbered from 1 within the segment. Saving a changed condition makes the next one; a rename, an archive and a save that changes nothing make none.
+ */
+export interface SegmentVersionResource {
+  /** The version's number within its segment: 1 for the first state, then 2, 3 */
+  number: VersionNumber;
+  /** The condition of this state: the tree of tests */
+  condition: SegmentCondition;
+  /** Who made the version; null for the first version of a segment that existed before versions were kept, and for a version a job made. Both its times are the version's `createdAt` */
+  author: Author | null;
+  /** When the version was made */
+  createdAt: Timestamp;
+}
+
+/**
+ * The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across
+ * all its Integrations, Transactional included. The platform sets it; the Workspace only reads it.
+ * Sends beyond it are deferred until the 24-hour window frees up, never refused; Transactional mail
+ * is never delayed. It is not a Provider limit, which each Integration sets for its own provider
+ * account.
+ */
+export interface SendCap {
+  /** Messages per rolling 24 hours */
+  perDay: MaxPerDay;
+  /** Messages the Workspace sent over the last 24 hours */
+  sentLast24h: number;
+}
+
+/**
+ * Send-class scopes (ADR 0016, "Send is a second lock"). An OAuth client gets them
+ * only when the user explicitly opts in. mcp:send is the MCP-specific key: send-class
+ * tools are not listed over /mcp without it, so any send-class grant brings it along.
+ */
+export type SendScope = typeof SendScope[keyof typeof SendScope];
+
+
+export const SendScope = {
+  'emails:send': 'emails:send',
+  'broadcasts:send': 'broadcasts:send',
+  'automations:publish': 'automations:publish',
+  'confirmations:send': 'confirmations:send',
+  'mcp:send': 'mcp:send',
+} as const;
+
+export type SenderAttachmentSettings = GenericAttachmentSettings;
+
+/**
+ * Where an email Integration's envelope domain (MAIL FROM, Return-Path) is set for a Sending
+ * domain, and so where SPF is checked for its mail (ADR 0184).
+ */
+export type SendingDomainEnvelopeState = typeof SendingDomainEnvelopeState[keyof typeof SendingDomainEnvelopeState];
+
+
+export const SendingDomainEnvelopeState = {
+  provider_default: 'provider_default',
+  custom: 'custom',
+  unknown: 'unknown',
+  set_at_provider: 'set_at_provider',
+} as const;
+
+/**
+ * The custom MAIL FROM domain set at SES on the Sending domain's identity
+ */
+export interface SendingDomainMailFrom {
+  /** The custom MAIL FROM domain, e.g. "bounce.mail.acme.com" */
+  domain: string;
+  /** SES's status of it */
+  status: MailFromStatus;
+  /** What SES does with a send while its MX record fails */
+  onMxFailure: MxFailureBehavior;
+}
+
+/**
+ * The envelope one email Integration of the Workspace sends the Sending domain's mail with
+ * (ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by
+ * the person, never by the app.
+ */
+export interface SendingDomainEnvelope {
+  /** The email Integration */
+  integrationId: EntityId;
+  /** The Integration's name */
+  integrationName: string;
+  /** The id of its account's Provider */
+  provider: string;
+  /** Where the envelope is set */
+  state: SendingDomainEnvelopeState;
+  /** The custom MAIL FROM; null unless `state` is `custom` */
+  mailFrom: SendingDomainMailFrom | null;
+  /** Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider */
+  records: MailFromRecord[];
+  /** The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown` */
+  permissionNeeded: string | null;
+  /** When the envelope was last read; null for an SMTP relay and before the first read */
+  checkedAt: Timestamp | null;
+}
+
+/**
+ * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the
+ * DKIM TXT record. The private key is never returned. `verified` is re-checked in the
+ * background: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its
+ * `verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`
+ * since.
+ */
+export interface SendingDomainResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The authenticated domain, e.g. "mail.acme.com" */
+  domain: string;
+  /** DKIM selector; the record host is "<selector>._domainkey.<domain>" */
+  dkimSelector: string;
+  /** The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification. */
+  defaultReplyTo: EmailAddress | null;
+  /** Whether the domain is verified now: its DNS record was found */
+  verified: boolean;
+  /** When the DNS record was most recently checked (null = never) */
+  lastCheckedAt: Timestamp | null;
+  /** When the domain most recently became verified (null = it has not been, or the resource has dropped the moment) */
+  verifiedAt: Timestamp | null;
+  /** The required DKIM TXT record */
+  dkimRecord: DnsRecord;
+  /**
+     * The envelope of each email Integration of the Workspace, the Test inbox excepted, in the order
+     * of their ids (ADR 0184). SPF is checked on the envelope, not on the Sending domain, so the
+     * domain has no SPF record of its own; it never gates sending.
+     */
+  envelopes: SendingDomainEnvelope[];
+  /** The suggested DMARC TXT record (advisory bulk-readiness signal) */
+  dmarcRecord: DnsRecord;
+  /** When a DMARC lookup of the domain most recently answered, the record found or not (null = none has) */
+  dmarcCheckedAt: Timestamp | null;
+  /**
+     * When a lookup first found a DMARC record published for the domain, at the domain or a parent
+     * of it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).
+     * The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
+     */
+  dmarcFoundAt: Timestamp | null;
+  /** When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since) */
+  verificationLostAt: Timestamp | null;
+  /** When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id. */
+  discardedAt: Timestamp | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any
+ * hour
+ */
+export type SendingWindowChannel = typeof SendingWindowChannel[keyof typeof SendingWindowChannel];
+
+
+export const SendingWindowChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * The hours a Sending window is open on one day of the week, in the recipient's local time
+ */
+export interface SendingWindowHours {
+  /** The day, in the recipient's local time */
+  day: Weekday;
+  /** The minute of the day it opens */
+  startMinute: MinuteOfDay;
+  /** The minute of the day it closes, after it opens */
+  endMinute: MinuteOfDay;
+}
+
+/**
+ * One of the Workspace's Sending windows (ADR 0134): the hours of each day of the week, in the
+ * recipient's local time, in which a marketing message on the Channel may go out; a day it does not
+ * list stays closed. A window with a country is for the numbers of that country and outranks the
+ * Channel's own. It opens at least once a week.
+ */
+export interface SendingWindow {
+  /** The Channel it holds */
+  channel: SendingWindowChannel;
+  /** The country of the numbers it is for; null for every number on the Channel */
+  country: CountryCode | null;
+  /** The hours it is open, at most one entry per day */
+  hours: SendingWindowHours[];
+}
+
+/**
+ * The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has
+ * three marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The
+ * Workspace answers for its compliance: the app keeps no table of laws, and the defaults are not
+ * legal advice.
+ */
+export interface SendingRules {
+  /** The Frequency caps */
+  frequencyCaps: FrequencyCap[];
+  /** The Sending windows */
+  sendingWindows: SendingWindow[];
+}
+
+/**
+ * One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the
+ * day, and the hours it opens between, in the recipient's local time. Its defaults are a new
+ * window's day, the hours a new Workspace's window opens between too; a day it does not open on
+ * reads with those hours.
+ */
+export interface SendingWindowDay {
+  /** Whether the window opens on the day */
+  open: boolean;
+  /** The local time it opens */
+  opens: LocalTime;
+  /** The local time it closes, after it opens; `00:00` is the end of the day */
+  closes: LocalTime;
+}
+
+/**
+ * A day of a Sending window as a replacement of the rules names it: the hours of a day it does
+ * not open on are not read. It takes every field, without the read's defaults, which are a new
+ * window's day.
+ */
+export interface SendingWindowDayInput {
+  /** Whether the window opens on the day */
+  open: boolean;
+  /** The local time it opens */
+  opens: LocalTime;
+  /** The local time it closes, after it opens; `00:00` is the end of the day */
+  closes: LocalTime;
+}
+
+/**
+ * The days of a Sending window's week as a replacement of the rules names them
+ */
+export interface SendingWindowWeekInput {
+  monday: SendingWindowDayInput;
+  tuesday: SendingWindowDayInput;
+  wednesday: SendingWindowDayInput;
+  thursday: SendingWindowDayInput;
+  friday: SendingWindowDayInput;
+  saturday: SendingWindowDayInput;
+  sunday: SendingWindowDayInput;
+}
+
+/**
+ * A Sending window as a replacement of the rules names it
+ */
+export interface SendingWindowInput {
+  /** The Channel it holds */
+  channel: SendingWindowChannel;
+  /** The country of the numbers it is for; null for every number on the Channel */
+  country: CountryCode | null;
+  /** The days of the week; it must open on at least one */
+  days: SendingWindowWeekInput;
+}
+
+/**
+ * The days of a Sending window's week, each by its name
+ */
+export interface SendingWindowWeek {
+  monday: SendingWindowDay;
+  tuesday: SendingWindowDay;
+  wednesday: SendingWindowDay;
+  thursday: SendingWindowDay;
+  friday: SendingWindowDay;
+  saturday: SendingWindowDay;
+  sunday: SendingWindowDay;
+}
+
+export interface SetCustomerImportInput {
+  mode: CustomerImportMode;
+  fields: string[];
+}
+
+/**
+ * How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated
+ */
+export type SetFieldValueKind = typeof SetFieldValueKind[keyof typeof SetFieldValueKind];
+
+
+export const SetFieldValueKind = {
+  literal: 'literal',
+  clear: 'clear',
+  property: 'property',
+} as const;
+
+/**
+ * Set the Workspace's Tracking domain
+ */
+export interface SetTrackingDomainInput {
+  /**
+     * A host below a domain of your own, e.g. "t.example.com": never the apex (a CNAME cannot sit
+     * there) nor one of the Instance's own hosts. Stored lower case, IDN as punycode.
+     * @minLength 1
+     */
+  host: string;
+}
+
+/**
+ * Setup scopes (ADR 0016): they change how the Workspace sends (the Sending domains it
+ * authenticates, the Tracking domain its links are on, the Integrations and the provider
+ * credentials they hold) or open a standing way out for its data (a Webhook endpoint's URL and
+ * the Events it receives, ADR 0132). An OAuth client
+ * gets them only when it asked for them and the user ticks a box of their own for them,
+ * apart from the send class: they are no send-class scope and bring no mcp:send.
+ */
+export type SetupScope = typeof SetupScope[keyof typeof SetupScope];
+
+
+export const SetupScope = {
+  'contacts:import': 'contacts:import',
+  'sending_domains:write': 'sending_domains:write',
+  'tracking_domains:write': 'tracking_domains:write',
+  'integrations:write': 'integrations:write',
+  'webhooks:write': 'webhooks:write',
+} as const;
+
+/**
+ * How many people work at the User's organization (second question)
+ */
+export type SignupCompanySize = typeof SignupCompanySize[keyof typeof SignupCompanySize];
+
+
+export const SignupCompanySize = {
+  NUMBER_1: '1',
+  '2_10': '2_10',
+  '11_50': '11_50',
+  '51_200': '51_200',
+  '201_1000': '201_1000',
+  '1000_plus': '1000_plus',
+  other: 'other',
+} as const;
+
+/**
+ * What the User wants to do first with the product (third question)
+ */
+export type SignupGoal = typeof SignupGoal[keyof typeof SignupGoal];
+
+
+export const SignupGoal = {
+  broadcasts: 'broadcasts',
+  automations: 'automations',
+  tracking: 'tracking',
+  contacts: 'contacts',
+  exploring: 'exploring',
+  other: 'other',
+} as const;
+
+/**
+ * A Sign-up item's key: its address, and the last segment of its Legal document's public page
+ * @minLength 1
+ * @maxLength 64
+ * @pattern ^[a-z0-9]+(-[a-z0-9]+)*$
+ */
+export type SignupItemKey = string;
+
+/**
+ * What a Sign-up item asks of a person (ADR 0062)
+ */
+export type SignupItemKind = typeof SignupItemKind[keyof typeof SignupItemKind];
+
+
+export const SignupItemKind = {
+  required_acceptance: 'required_acceptance',
+  optional_consent: 'optional_consent',
+  notice: 'notice',
+} as const;
+
+/**
+ * A Sign-up item's title: what the sign-up form shows
+ * @minLength 1
+ * @maxLength 200
+ */
+export type SignupItemTitle = string;
+
+/**
+ * What the User does (Sign-up survey, first question)
+ */
+export type SignupRole = typeof SignupRole[keyof typeof SignupRole];
+
+
+export const SignupRole = {
+  founder: 'founder',
+  marketer: 'marketer',
+  developer: 'developer',
+  product: 'product',
+  other: 'other',
+} as const;
+
+/**
+ * How the User first heard about the product (fourth question, optional)
+ */
+export type SignupSource = typeof SignupSource[keyof typeof SignupSource];
+
+
+export const SignupSource = {
+  search: 'search',
+  github: 'github',
+  social: 'social',
+  recommendation: 'recommendation',
+  other: 'other',
+} as const;
+
+/**
+ * What a User is called, as a person sets it: at most 100 characters. Surrounding spaces are
+ * trimmed; an empty name, or one with a control, line-breaking or invisible character, is refused
+ * by the handler (400), which applies the same limit to a Sign-in provider's name.
+ * @maxLength 100
+ */
+export type UserName = string;
+
+/**
+ * A person's answer to one Sign-up item the form showed (ADR 0062). An item named that is not in
+ * effect, a version that is not its current one, or an item named twice refuses the form.
+ */
+export interface SiteSignupItemAnswer {
+  key: SignupItemKey;
+  /** The label of the version the form showed */
+  version: LegalDocumentLabel;
+  /**
+     * Whether the box was ticked; absent is unticked. A notice has no box, and its answer only
+     * names the version shown.
+     */
+  accepted?: boolean;
+}
+
+/**
+ * Accept an invite. For an address with no User or an Unverified User, name + password
+ * are required (400 otherwise), and the Sign-up items are answered as on the sign-up form. For a
+ * Verified User the body is not read: the session of that same User is the proof, and consent
+ * follows the User, so nothing is asked again (ADR 0062).
+ */
+export interface SiteAcceptInvitationInput {
+  name?: UserName;
+  password?: string;
+  /**
+     * The answers to the Sign-up items in effect, read only when the accept sets up the account
+     * (ADR 0062). Every required acceptance must be answered ticked at its current version: one
+     * answered unticked is refused on its box (`signupItems[0].accepted`, the index of its answer),
+     * one not answered on `signupItems`; an optional consent left out is not recorded. Each
+     * answered item is recorded as accepted or declined, and each notice in effect as shown, with
+     * the source Invitation. Absent or empty with no items in effect.
+     */
+  signupItems?: SiteSignupItemAnswer[];
+}
+
+/**
+ * A short-lived signed token that proves who the Owner is to the external account
+ * page, with the address of that page.
+ */
+export interface SiteAccountLinkResource {
+  /** Address of the external account page */
+  url: string;
+  /**
+     * Signed token (a JWT, EdDSA) naming the user, the Workspace and the role; it
+     * expires within minutes. Verify it with the key set published at
+     * /.well-known/jwks.json.
+     */
+  token: string;
+  /** When the token expires */
+  expiresAt: Timestamp;
+}
+
+/**
+ * Request body for adding a Join domain
+ */
+export interface SiteAddJoinDomainInput {
+  /** The domain, e.g. "acme.com"; any case or Unicode, stored canonical */
+  domain: string;
+}
+
+/**
+ * An Agent connection: the access a User gave an application (an MCP client) to the Workspace by
+ * consenting to it (ADR 0061). It belongs to that User's Membership, can do no more than the
+ * User's Role allows and ends with the Membership. Agent connections are not API tokens and are not
+ * listed with them.
+ */
+export interface SiteAgentConnectionResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The application's name, as it registered itself (untrusted: show as text) */
+  name: string;
+  /** Granted scopes */
+  scopes: ApiTokenScope[];
+  /** The User the Agent connection belongs to */
+  userId: EntityId;
+  /** That User's display name */
+  userName: string;
+  /** That User's email */
+  userEmail: EmailAddress;
+  /** When the User approved the application */
+  createdAt: Timestamp;
+}
+
+/**
+ * The Automation report is the one to open
+ */
+export type SiteAnalyticsAutomationLinkOwnerKind = typeof SiteAnalyticsAutomationLinkOwnerKind[keyof typeof SiteAnalyticsAutomationLinkOwnerKind];
+
+
+export const SiteAnalyticsAutomationLinkOwnerKind = {
+  automation: 'automation',
+} as const;
+
+/**
+ * The clicks of one link in the messages of one Automation
+ */
+export interface SiteAnalyticsAutomationLinkOwner {
+  /** The Automation report is the one to open */
+  kind: SiteAnalyticsAutomationLinkOwnerKind;
+  /** The Automation's id */
+  id: EntityId;
+  /** The Automation's name */
+  name: string;
+  /** Human clicks on the link in its messages during the range */
+  clicks: number;
+}
+
+/**
+ * Automation counts (point-in-time snapshot)
+ */
+export interface SiteAnalyticsAutomations {
+  /** All automations in the workspace */
+  total: number;
+  /** Automations with status = active */
+  active: number;
+  /** Runs currently in progress */
+  runsActive: number;
+  /** Runs that have completed */
+  runsCompleted: number;
+}
+
+/**
+ * The Broadcast report, its Channel's, is the one to open
+ */
+export type SiteAnalyticsBroadcastLinkOwnerKind = typeof SiteAnalyticsBroadcastLinkOwnerKind[keyof typeof SiteAnalyticsBroadcastLinkOwnerKind];
+
+
+export const SiteAnalyticsBroadcastLinkOwnerKind = {
+  broadcast: 'broadcast',
+} as const;
+
+/**
+ * The clicks of one link in the messages of one Broadcast
+ */
+export interface SiteAnalyticsBroadcastLinkOwner {
+  /** The Broadcast report, its Channel's, is the one to open */
+  kind: SiteAnalyticsBroadcastLinkOwnerKind;
+  /** The Broadcast's id */
+  id: EntityId;
+  /** The Broadcast's name */
+  name: string;
+  /** The Channel the Broadcast sends on */
+  channel: BroadcastChannel;
+  /** Human clicks on the link in its messages during the range */
+  clicks: number;
+}
+
+/**
+ * A Channel the Workspace's analytics report on (ADR 0211)
+ */
+export type SiteAnalyticsChannel = typeof SiteAnalyticsChannel[keyof typeof SiteAnalyticsChannel];
+
+
+export const SiteAnalyticsChannel = {
+  email: 'email',
+  telegram: 'telegram',
+  sms: 'sms',
+} as const;
+
+/**
+ * The part of a period's credited revenue whose credited click was on one Channel (ADR 0211)
+ */
+export interface SiteAnalyticsChannelCredit {
+  /** The Channel of the clicked message the Orders are credited to */
+  channel: SiteAnalyticsChannel;
+  /**
+     * The sum of the Movements of the Orders credited through a click on the Channel, in the minor
+     * unit of the Reporting currency
+     */
+  credited: number;
+  /** Orders completed in the period that are credited through a click on the Channel */
+  creditedOrders: number;
+}
+
+/**
+ * What every Channel has of one period (ADR 0211). The click rate is the Channel's own, never
+ * pooled with another Channel's.
+ */
+export interface SiteAnalyticsChannelFigures {
+  /** Messages of the Channel sent in the period, through every surface */
+  sent: number;
+  /** Tracked Broadcast and Automation messages of the Channel sent in the period: its send cohort and the click rate's denominator */
+  tracked: number;
+  /** Tracked messages sent in the period that were clicked */
+  clicked: number;
+  /** Clicked ÷ tracked (0–1) */
+  clickRate: number;
+  /** People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`) */
+  unsubscribed: number;
+  /** What the send cohort earned (ADR 0262): the revenue credited to clicks of the tracked messages sent in the period, whenever it was paid, over the same messages */
+  revenuePerRecipient: RevenuePerRecipient;
+}
+
+/**
+ * One Report day of a Channel's row, zero-filled across the range
+ */
+export interface SiteAnalyticsChannelPoint {
+  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
+  date: string;
+  /** Messages of the Channel sent that day, through every surface */
+  sent: number;
+  /** Tracked messages of the Channel sent that day that were clicked */
+  clicked: number;
+}
+
+/**
+ * One Report day of a Channel's Subscribed people, zero-filled across the range
+ */
+export interface SiteAnalyticsSubscribedPoint {
+  /** Report day, YYYY-MM-DD in the Workspace time zone */
+  date: string;
+  /**
+     * People who subscribed to the Channel that day: `email.confirmed` on email,
+     * `sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram
+     */
+  subscribed: number;
+  /** People who unsubscribed from the Channel that day (`<channel>.unsubscribed`) */
+  unsubscribed: number;
+  /** Subscribed minus unsubscribed; negative when more people left than joined */
+  net: number;
+}
+
+/**
+ * The Subscribed people of one Channel (ADR 0211)
+ */
+export interface SiteAnalyticsChannelSubscribers {
+  /** The Channel */
+  channel: SiteAnalyticsChannel;
+  /**
+     * The Contacts a marketing Broadcast on the Channel would reach now, read from current state
+     * and never reconstructed from the flow: they have the Channel's address, consent and no stop or
+     * Suppression. On Telegram a Contact with an eligible Binding on any enabled bot counts once.
+     */
+  current: number;
+  /** Daily flow, oldest first, one point per Report day in the range */
+  series: SiteAnalyticsSubscribedPoint[];
+}
+
+/**
+ * One Channel's send cohort in a period (ADR 0120): its tracked Broadcast and Automation messages
+ * and those a person clicked, with the click rate over them. The rate is the Channel's own, never
+ * pooled with another Channel's (ADR 0211). The untracked messages are counted beside it.
+ */
+export interface SiteAnalyticsClickCohort {
+  /** Tracked Broadcast and Automation messages sent in the period: the click rate's denominator */
+  tracked: number;
+  /** Tracked messages sent in the period that were clicked */
+  clicked: number;
+  /** Broadcast and Automation messages sent in the period that are not tracked: sent untracked, or whose tracking was withdrawn since. They are in no rate. */
+  untracked: number;
+  /** Clicked ÷ tracked (0–1) */
+  clickRate: number;
+}
+
+/**
+ * The clicks of one link in the messages of one Broadcast or Automation, by `kind`
+ */
+export type SiteAnalyticsLinkOwner = SiteAnalyticsBroadcastLinkOwner | SiteAnalyticsAutomationLinkOwner;
+
+/**
+ * One clicked link with its clicks in the range, split by the Broadcast or Automation that carried it
+ */
+export interface SiteAnalyticsLink {
+  /** The link's destination URL */
+  url: string;
+  /** Human clicks on the link during the range (every click counted, not unique per contact) */
+  clicks: number;
+  /** Where the clicks came from, most clicked first */
+  owners: SiteAnalyticsLinkOwner[];
+}
+
+/**
+ * The Clicks by link report
+ */
+export interface SiteAnalyticsClicksByLink {
+  /** Each link with clicks in the range, most clicked first; machine clicks are left out */
+  links: SiteAnalyticsLink[];
+}
+
+/**
+ * The Contacts now (a point-in-time snapshot, not range-scoped). Whether a Contact is subscribed
+ * is a Channel's: Subscribed people counts it per Channel.
+ */
+export interface SiteAnalyticsContacts {
+  /** All contacts in the workspace */
+  total: number;
+}
+
+/**
+ * The Complaint, Bounce and sender rejection rates of one Sending domain over a window
+ */
+export interface SiteSendingDomainRates {
+  /** Sending domain id */
+  sendingDomainId: EntityId;
+  /** The domain the rates are for */
+  domain: string;
+  /**
+     * Complaints over deliveries, both to the mailbox providers that report complaints; the rate
+     * is null while those deliveries are under the volume floor
+     */
+  complaintRate: RateTriple;
+  /**
+     * The share of the window's deliveries the Complaint rate counts: its deliveries over every
+     * delivery; the rate is null when nothing was delivered
+     */
+  complaintCoverage: RateTriple;
+  /** Hard bounces over sent */
+  bounceRate: RateTriple;
+  /**
+     * Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving side
+     * refused because of the sender or the message, not the address. They are in no Bounce rate. The
+     * rate is null only when nothing was sent.
+     */
+  senderRejectionRate: RateTriple;
+}
+
+/**
+ * The Sending domains' deliverability over a window: one entry per domain that had sends or
+ * deliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core
+ * sets no limit on them, and holds back only a Complaint rate under its volume floor.
+ */
+export interface SiteAnalyticsDeliverability {
+  /** Length of the window, in hours */
+  windowHours: number;
+  /** The domains with traffic in the window */
+  domains: SiteSendingDomainRates[];
+}
+
+/**
+ * The Deliverability report: the Sending domains' rates over the range, and beside them the email
+ * messages sent in it split by Mailbox provider (ADR 0185)
+ */
+export interface SiteAnalyticsDeliverabilityReport {
+  /** Length of the window, in hours */
+  windowHours: number;
+  /** The domains with traffic in the window */
+  domains: SiteSendingDomainRates[];
+  /** The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up */
+  mailboxProviders: MailboxProviderFigures[];
+}
+
+/**
+ * What one Channel sent in a period, by the surface that asked for it. Every Channel's report
+ * splits its sent this way (ADR 0211).
+ */
+export interface SiteAnalyticsSurfaces {
+  /** Messages of Broadcasts sent in the period */
+  broadcast: number;
+  /** Messages of Automations sent in the period */
+  automation: number;
+  /** Transactional messages sent in the period */
+  transactional: number;
+}
+
+/**
+ * The emails sent in one period of Report days. A confirmation email is no surface of the
+ * Workspace's and is in no figure but bounced and complained, which count every email. Opens are counted among the send cohort, from the first human
+ * open stamped on each message, so opened never exceeds tracked and every rate is within [0, 1].
+ */
+export interface SiteAnalyticsEmailPeriod {
+  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The period's last Report day, included */
+  to: string;
+  /** Emails sent in the period, through every surface */
+  sent: number;
+  /** Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again */
+  unconfirmed: number;
+  /** The emails sent, by surface */
+  surfaces: SiteAnalyticsSurfaces;
+  /** The tracked emails and their clicks */
+  cohort: SiteAnalyticsClickCohort;
+  /** Tracked emails sent in the period that were opened */
+  opened: OpenCount;
+  /** Tracked emails sent in the period with a machine open. Machine opens enter no rate. */
+  machineOpened: OpenCount;
+  /** Opened ÷ tracked (0–1) */
+  openRate: OpenRate;
+  /** Clicked ÷ opened (0–1) */
+  clickToOpenRate: OpenRate;
+  /** Emails sent in the period the provider reported bounced, confirmation emails included */
+  bounced: number;
+  /** Emails sent in the period a recipient marked as spam, confirmation emails included */
+  complained: number;
+}
+
+/**
+ * One Report day of the emails sent on it, zero-filled across the range
+ */
+export interface SiteAnalyticsEmailPoint {
+  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
+  date: string;
+  /** Emails sent that day, through every surface */
+  sent: number;
+  /** Tracked emails sent that day that were opened */
+  opened: OpenCount;
+  /** Tracked emails sent that day that were clicked */
+  clicked: number;
+}
+
+/**
+ * The email report: the range ending today, the period just before it, and the range by Report day
+ */
+export interface SiteAnalyticsEmailReport {
+  /** The range ending today */
+  current: SiteAnalyticsEmailPeriod;
+  /** As many Report days just before it */
+  previous: SiteAnalyticsEmailPeriod;
+  /** One point per Report day of the range, oldest first */
+  timeseries: SiteAnalyticsEmailPoint[];
+}
+
+/**
+ * One action of the Events report
+ */
+export interface SiteAnalyticsEventAction {
+  /**
+     * The Event action: a System event of any Channel, such as `message.clicked` or
+     * `telegram.received`, or one tracked by the customer
+     */
+  action: string;
+  /** How many times it happened in the range */
+  count: number;
+  /** How many distinct Contacts it happened to; anonymous Events count in `count` only */
+  contacts: number;
+  /** When it last happened in the range */
+  lastAt: Timestamp;
+}
+
+/**
+ * The Events report: each action in the range, most frequent first. Machine opens and
+ * clicks are left out.
+ */
+export interface SiteAnalyticsEvents {
+  /** One row per action */
+  actions: SiteAnalyticsEventAction[];
+}
+
+/**
+ * Human opens of one weekday and hour of day in the Workspace time zone
+ */
+export interface SiteAnalyticsOpensCell {
+  /** ISO weekday: 1 is Monday, 7 is Sunday */
+  weekday: number;
+  /** Hour of day, 0-23 */
+  hour: number;
+  /** Human opens in that hour of that weekday within the range */
+  opens: OpenCount;
+}
+
+/**
+ * Opens by hour report: a cell for every weekday and hour, Monday 00:00 first; machine opens are left out
+ */
+export interface SiteAnalyticsOpensByHour {
+  cells: SiteAnalyticsOpensCell[];
+  /** Human opens in the range */
+  opens: OpenCount;
+}
+
+/**
+ * The figures of one period of Report days that belong to no Channel
+ */
+export interface SiteAnalyticsPeriod {
+  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The period's last Report day, included */
+  to: string;
+  /** Contacts created in the period */
+  newContacts: number;
+}
+
+/**
+ * One Channel's row of the overview: its figures of the range and of the period just before it, and the range by Report day
+ */
+export interface SiteAnalyticsOverviewChannel {
+  /** The Channel */
+  channel: SiteAnalyticsChannel;
+  /** The range ending today */
+  current: SiteAnalyticsChannelFigures;
+  /** As many Report days just before it */
+  previous: SiteAnalyticsChannelFigures;
+  /** One point per Report day of the range, oldest first */
+  timeseries: SiteAnalyticsChannelPoint[];
+}
+
+/**
+ * The counts of the rows summed for one period. There is no rate: a rate over several Channels moves with their mix, not with how the messages did.
+ */
+export interface SiteAnalyticsTotalFigures {
+  /** Messages sent in the period on the Channels that have a row */
+  sent: number;
+  /** Tracked messages sent in the period on the Channels that have a row */
+  tracked: number;
+  /** Tracked messages sent in the period that were clicked, on the Channels that have a row */
+  clicked: number;
+  /** People who unsubscribed in the period from a Channel that has a row; one who left two Channels counts twice */
+  unsubscribed: number;
+}
+
+/**
+ * The totals row of the overview: the rows' counts summed
+ */
+export interface SiteAnalyticsOverviewTotals {
+  /** The range ending today */
+  current: SiteAnalyticsTotalFigures;
+  /** As many Report days just before it */
+  previous: SiteAnalyticsTotalFigures;
+}
+
+/**
+ * Workspace analytics overview powering the dashboard (ADR 0211): the snapshots, and a row per
+ * Channel of the figures every Channel has, for the range and the period just before it, with
+ * their totals
+ */
+export interface SiteAnalyticsOverview {
+  contacts: SiteAnalyticsContacts;
+  automations: SiteAnalyticsAutomations;
+  /** The range ending today */
+  current: SiteAnalyticsPeriod;
+  /** As many Report days just before it */
+  previous: SiteAnalyticsPeriod;
+  /** A row per Channel the Workspace has a live Integration of or sent through in the range or in the period before it, in the order email, Telegram, SMS */
+  channels: SiteAnalyticsOverviewChannel[];
+  /** The rows' counts summed */
+  totals: SiteAnalyticsOverviewTotals;
+}
+
+/**
+ * Selectable window for the analytics overview
+ */
+export type SiteAnalyticsRange = typeof SiteAnalyticsRange[keyof typeof SiteAnalyticsRange];
+
+
+export const SiteAnalyticsRange = {
+  '7d': '7d',
+  '30d': '30d',
+  '90d': '90d',
+} as const;
+
+/**
+ * Orders completed in a period in one currency other than the Reporting currency
+ */
+export interface SiteOrdersInCurrency {
+  /** The currency the Orders are in */
+  currency: CurrencyCode;
+  /** Orders completed in the period in that currency */
+  orders: number;
+}
+
+/**
+ * The revenue of one period of Report days, in the Reporting currency
+ */
+export interface SiteAnalyticsRevenuePeriod {
+  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The period's last Report day, included */
+  to: string;
+  /** Revenue over the period, in the minor unit of the Reporting currency */
+  total: number;
+  /**
+     * The part of `total` credited to messages (ADR 0064): the sum of the Movements of the Orders
+     * credited to a Broadcast or an Automation, in the minor unit of the Reporting currency.
+     * `total` minus `credited` is the revenue of unattributed Orders.
+     */
+  credited: number;
+  /** Orders completed in the period, in the Reporting currency */
+  orders: number;
+  /** Orders completed in the period that are credited to a Broadcast or an Automation */
+  creditedOrders: number;
+  /**
+     * `credited` and `creditedOrders` split by the Channel of the click each Order is credited to:
+     * one entry per Channel, in the order email, Telegram, SMS, and a Channel nothing was credited
+     * through at zero. The entries sum to `credited` and `creditedOrders`.
+     */
+  creditedByChannel: SiteAnalyticsChannelCredit[];
+  /**
+     * Orders completed in the period in another currency, one entry per currency ordered by its
+     * code: they are listed with the Workspace's Events but counted in no sum
+     */
+  otherCurrencyOrders: SiteOrdersInCurrency[];
+}
+
+/**
+ * One Report day of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders
+ * counted in the Reporting currency that fell on that day in the Workspace time zone. A day
+ * with none is there with zeros.
+ */
+export interface SiteRevenuePoint {
+  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
+  date: string;
+  /**
+     * The net change of revenue that day, in the minor unit of the Reporting currency (cents
+     * for USD, whole yen for JPY); a refund makes it negative
+     */
+  amount: number;
+  /** Orders completed that day */
+  orders: number;
+}
+
+/**
+ * The revenue of the orders the Workspace sent to Sphericon (ADR 0064), not of its shop: the
+ * sum of Order Movements over the range and over the period just before it, both in the Reporting
+ * currency. Until the first Order Completed sets that currency, or an Owner or Admin chooses it,
+ * `reportingCurrency` is null and every figure is zero.
+ */
+export interface SiteAnalyticsRevenue {
+  /** The Reporting currency, null until the first Order or an Owner or Admin sets it */
+  reportingCurrency: CurrencyCode | null;
+  /**
+     * When the Workspace's first Order was completed, in any currency and whatever the range; null
+     * while it has sent none. A Reporting currency chosen before any Order leaves it null.
+     */
+  firstOrderAt: Timestamp | null;
+  /** The range ending today */
+  current: SiteAnalyticsRevenuePeriod;
+  /** As many Report days just before it */
+  previous: SiteAnalyticsRevenuePeriod;
+  /** One point per Report day of the current period, oldest first, zero-filled */
+  series: SiteRevenuePoint[];
+}
+
+/**
+ * The undelivered texts of one code their provider reported
+ */
+export interface SiteAnalyticsUndeliveredCode {
+  /** The provider's error code stored with the undelivered stamp, or null when it reported none */
+  code: string | null;
+  /** Undelivered texts sent in the period with that code */
+  messages: number;
+}
+
+/**
+ * The texts sent in one period of Report days. Delivered and undelivered are the final delivery
+ * stamps of those texts; SMS has no opens, bounces or complaints.
+ */
+export interface SiteAnalyticsSmsPeriod {
+  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The period's last Report day, included */
+  to: string;
+  /** Texts sent in the period, through every surface */
+  sent: number;
+  /** Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again */
+  unconfirmed: number;
+  /** The texts sent, by surface */
+  surfaces: SiteAnalyticsSurfaces;
+  /** The tracked texts and their clicks */
+  cohort: SiteAnalyticsClickCohort;
+  /** Texts sent in the period the provider reported delivered */
+  delivered: number;
+  /** Texts sent in the period the provider reported undelivered */
+  undelivered: number;
+  /** Undelivered ÷ sent (0–1) */
+  undeliveredRate: number;
+  /** The undelivered texts split by their code, the most texts first, then by code, the texts with no code last */
+  undeliveredCodes: SiteAnalyticsUndeliveredCode[];
+  /** People who stopped texts from the Workspace in the period, by STOP or otherwise */
+  unsubscribed: number;
+  /** Texts received from people in the period */
+  received: number;
+}
+
+/**
+ * One Report day of the texts sent on it, zero-filled across the range
+ */
+export interface SiteAnalyticsSmsPoint {
+  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
+  date: string;
+  /** Texts sent that day, through every surface */
+  sent: number;
+  /** Tracked texts sent that day that were clicked */
+  clicked: number;
+  /** Texts sent that day the provider reported undelivered */
+  undelivered: number;
+}
+
+/**
+ * The SMS report: the range ending today, the period just before it, and the range by Report day
+ */
+export interface SiteAnalyticsSmsReport {
+  /** The range ending today */
+  current: SiteAnalyticsSmsPeriod;
+  /** As many Report days just before it */
+  previous: SiteAnalyticsSmsPeriod;
+  /** One point per Report day of the range, oldest first */
+  timeseries: SiteAnalyticsSmsPoint[];
+}
+
+/**
+ * The Subscribed people report, per Channel: there is no number of the people reachable on any
+ * Channel
+ */
+export interface SiteAnalyticsSubscribedPeople {
+  /** One entry per Channel, in the order email, Telegram, SMS */
+  channels: SiteAnalyticsChannelSubscribers[];
+}
+
+/**
+ * The Telegram messages sent in one period of Report days. Telegram reports no delivery and no
+ * open, so the period has no delivered, failed or opened figure.
+ */
+export interface SiteAnalyticsTelegramPeriod {
+  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The period's last Report day, included */
+  to: string;
+  /** Telegram messages sent in the period, through every surface */
+  sent: number;
+  /** Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again */
+  unconfirmed: number;
+  /** The messages sent, by surface */
+  surfaces: SiteAnalyticsSurfaces;
+  /** The tracked messages and their clicks */
+  cohort: SiteAnalyticsClickCohort;
+  /** People who left the Workspace's Telegram messages in the period */
+  unsubscribed: number;
+  /** Telegram messages received from people in the period */
+  received: number;
+}
+
+/**
+ * One Report day of the Telegram messages sent on it, zero-filled across the range
+ */
+export interface SiteAnalyticsTelegramPoint {
+  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
+  date: string;
+  /** Telegram messages sent that day, through every surface */
+  sent: number;
+  /** Tracked Telegram messages sent that day that were clicked */
+  clicked: number;
+}
+
+/**
+ * The Telegram report: the range ending today, the period just before it, and the range by Report day
+ */
+export interface SiteAnalyticsTelegramReport {
+  /** The range ending today */
+  current: SiteAnalyticsTelegramPeriod;
+  /** As many Report days just before it */
+  previous: SiteAnalyticsTelegramPeriod;
+  /** One point per Report day of the range, oldest first */
+  timeseries: SiteAnalyticsTelegramPoint[];
+}
+
+/**
+ * A workspace API token (secret shown only once, at creation)
+ */
+export interface SiteApiTokenResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Human-readable label */
+  name: string;
+  /** Public prefix (the secret is never returned after creation) */
+  prefix: string;
+  /** Granted scopes */
+  scopes: ApiTokenScope[];
+  /** Last time the token authenticated, if ever */
+  lastUsedAt: Timestamp | null;
+  /** Expiry, if set */
+  expiresAt: Timestamp | null;
+  /** When the token was revoked, if it was (revoked tokens stay listed) */
+  revokedAt: Timestamp | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+export type SiteAttentionAutomationSubjectType = typeof SiteAttentionAutomationSubjectType[keyof typeof SiteAttentionAutomationSubjectType];
+
+
+export const SiteAttentionAutomationSubjectType = {
+  automation: 'automation',
+} as const;
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export interface SiteAttentionAutomationSubject {
+  type: SiteAttentionAutomationSubjectType;
+  /** Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type` */
+  id: EntityId;
+  /** Its name: the domain, the label, the name, or the endpoint's URL */
+  name: string;
+}
+
+export type SiteAttentionBroadcastSubjectType = typeof SiteAttentionBroadcastSubjectType[keyof typeof SiteAttentionBroadcastSubjectType];
+
+
+export const SiteAttentionBroadcastSubjectType = {
+  broadcast: 'broadcast',
+} as const;
+
+/**
+ * A Broadcast a Needs attention item is about, with the Channel whose pages open it
+ */
+export interface SiteAttentionBroadcastSubject {
+  type: SiteAttentionBroadcastSubjectType;
+  /** The Broadcast's id */
+  id: EntityId;
+  /** The Broadcast's name */
+  name: string;
+  /** The Channel the Broadcast sends on */
+  channel: BroadcastChannel;
+}
+
+export type SiteAttentionConnectionSubjectType = typeof SiteAttentionConnectionSubjectType[keyof typeof SiteAttentionConnectionSubjectType];
+
+
+export const SiteAttentionConnectionSubjectType = {
+  connection: 'connection',
+} as const;
+
+/**
+ * A Connection a Needs attention item is about: the standing of its account (ADR 0327)
+ */
+export interface SiteAttentionConnectionSubject {
+  type: SiteAttentionConnectionSubjectType;
+  /** Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type` */
+  id: EntityId;
+  /** Its name: the domain, the label, the name, or the endpoint's URL */
+  name: string;
+}
+
+export type SiteAttentionEventSourceSubjectType = typeof SiteAttentionEventSourceSubjectType[keyof typeof SiteAttentionEventSourceSubjectType];
+
+
+export const SiteAttentionEventSourceSubjectType = {
+  eventSource: 'eventSource',
+} as const;
+
+/**
+ * An Event source input a Needs attention item is about
+ */
+export interface SiteAttentionEventSourceSubject {
+  type: SiteAttentionEventSourceSubjectType;
+  /** The Event source's id */
+  id: EntityId;
+  /** The platform it receives from */
+  platform: string;
+  /** The affected input's stable id. */
+  inputId: EntityId;
+  /** The affected input's name. */
+  inputName: string;
+}
+
+export type SiteAttentionIntegrationSubjectType = typeof SiteAttentionIntegrationSubjectType[keyof typeof SiteAttentionIntegrationSubjectType];
+
+
+export const SiteAttentionIntegrationSubjectType = {
+  integration: 'integration',
+} as const;
+
+/**
+ * An Integration a Needs attention item is about, with the Channel whose settings page holds it
+ */
+export interface SiteAttentionIntegrationSubject {
+  type: SiteAttentionIntegrationSubjectType;
+  /** Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type` */
+  id: EntityId;
+  /** Its name: the domain, the label, the name, or the endpoint's URL */
+  name: string;
+  /** The Channel the Integration sends on */
+  channel: IntegrationChannel;
+}
+
+export type SiteAttentionSendingDomainSubjectType = typeof SiteAttentionSendingDomainSubjectType[keyof typeof SiteAttentionSendingDomainSubjectType];
+
+
+export const SiteAttentionSendingDomainSubjectType = {
+  sendingDomain: 'sendingDomain',
+} as const;
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export interface SiteAttentionSendingDomainSubject {
+  type: SiteAttentionSendingDomainSubjectType;
+  /** Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type` */
+  id: EntityId;
+  /** Its name: the domain, the label, the name, or the endpoint's URL */
+  name: string;
+}
+
+export type SiteAttentionSendingDomainEnvelopeSubjectType = typeof SiteAttentionSendingDomainEnvelopeSubjectType[keyof typeof SiteAttentionSendingDomainEnvelopeSubjectType];
+
+
+export const SiteAttentionSendingDomainEnvelopeSubjectType = {
+  sendingDomainEnvelope: 'sendingDomainEnvelope',
+} as const;
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export interface SiteAttentionSendingDomainEnvelopeSubject {
+  type: SiteAttentionSendingDomainEnvelopeSubjectType;
+  /** Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type` */
+  id: EntityId;
+  /** Its name: the domain, the label, the name, or the endpoint's URL */
+  name: string;
+}
+
+export type SiteAttentionWebhookEndpointSubjectType = typeof SiteAttentionWebhookEndpointSubjectType[keyof typeof SiteAttentionWebhookEndpointSubjectType];
+
+
+export const SiteAttentionWebhookEndpointSubjectType = {
+  webhookEndpoint: 'webhookEndpoint',
+} as const;
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export interface SiteAttentionWebhookEndpointSubject {
+  type: SiteAttentionWebhookEndpointSubjectType;
+  /** Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type` */
+  id: EntityId;
+  /** Its name: the domain, the label, the name, or the endpoint's URL */
+  name: string;
+}
+
+/**
+ * The object a Needs attention item is about, by `type`
+ */
+export type SiteAttentionSubject = SiteAttentionBroadcastSubject | SiteAttentionSendingDomainSubject | SiteAttentionSendingDomainEnvelopeSubject | SiteAttentionIntegrationSubject | SiteAttentionConnectionSubject | SiteAttentionAutomationSubject | SiteAttentionWebhookEndpointSubject | SiteAttentionEventSourceSubject;
+
+/**
+ * One thing in the Workspace that needs a member's action now
+ */
+export interface SiteAttentionItem {
+  kind: AttentionKind;
+  severity: AttentionSeverity;
+  /** Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164). */
+  affectedAutomations?: SiteAttentionAutomationSubject[];
+  /**
+     * The object the item is about; null for the Workspace's own Send cap, a deliverability
+     * warning and a missing postal address
+     */
+  subject: SiteAttentionSubject | null;
+  /**
+     * How many the item stands for: failed runs of an Automation, the estimated audience of a
+     * `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a
+     * `mailboxProviderRejectsSendingDomain` item, 1 for every other kind
+     */
+  count: number;
+  /** When the problem began, when that is known */
+  since: Timestamp | null;
+  /**
+     * Why sending is held, set on a `broadcastHeld` item (the Broadcast's own hold reason) and an
+     * `automationCannotSend` item (what a send of the Automation would be held for now) only. Only a
+     * reason of the object's own source makes an item: a Workspace-level hold is the layout's banner
+     */
+  holdReason: HoldReason | null;
+  /**
+     * The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces,
+     * set on a `broadcastHeld` item whose `holdReason` is `high_bounces` only
+     */
+  bounces: AttentionBounces | null;
+  /** The figures of an SMS broadcast held for repeated content refusals (ADR 0290). */
+  contentRefusals?: AttentionContentRefusals;
+  /** The rate behind a deliverability warning, with the counts: one item per Sending domain and rate */
+  abuse: AbuseWarning | null;
+  /**
+     * The Mailbox provider that rejects the Sending domain's mail, set on a
+     * `mailboxProviderRejectsSendingDomain` item only
+     */
+  mailboxProvider: MailboxProvider | null;
+  /**
+     * The most frequent enhanced status code of the rejections, set on a
+     * `mailboxProviderRejectsSendingDomain` item only
+     */
+  statusCode: string | null;
+  /**
+     * The provider's latest answer, set on a `mailboxProviderRejectsSendingDomain` item only. It
+     * can quote the recipient's address, so `/api` and MCP do not carry it
+     */
+  providerAnswer: string | null;
+  /**
+     * When the Send cap is expected to have let the Broadcast out, set on a
+     * `scheduledBroadcastOverSendCap` item only: the same estimate as the Broadcast's progress once
+     * it is sending
+     */
+  estimatedCompletionAt: Timestamp | null;
+}
+
+/**
+ * What in the Workspace needs a member's action now, most urgent first and, within a severity,
+ * the oldest first. Every item is true at the moment it is read; a Workspace suspension and a
+ * Staff hold are not items, the Workspace itself carries them.
+ */
+export interface SiteAttentionList {
+  items: SiteAttentionItem[];
+}
+
+/**
+ * The values that occur in a Workspace's Audit log, offered as the choices of its filter
+ */
+export interface SiteAuditFacets {
+  /** Every actor with an entry in the log, by kind, then name, then id; one id-less staff member stands for the platform staff, and each actor carries its latest name snapshot */
+  actors: AuditActor[];
+  /** Every action with an entry in the log, sorted */
+  actions: AuditAction[];
+  /** Every target type with an entry in the log, sorted */
+  targetTypes: string[];
+}
+
+/**
+ * How long the Audit log is kept; the Enterprise advanced-retention control
+ */
+export interface SiteAuditRetention {
+  /** Entries older than this many days are pruned; null keeps them forever */
+  retentionDays: RetentionDays | null;
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the retention may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/**
+ * A change of how long the Audit log is kept
+ */
+export interface SiteAuditRetentionInput {
+  /** Entries older than this many days are pruned; null keeps them forever */
+  retentionDays: RetentionDays | null;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * The action offered for the saved definition, or why no action is offered.
+ */
+export type SitePublicationDecision = typeof SitePublicationDecision[keyof typeof SitePublicationDecision];
+
+
+export const SitePublicationDecision = {
+  publish: 'publish',
+  resume: 'resume',
+  nothingToPublish: 'nothingToPublish',
+  archived: 'archived',
+  discarded: 'discarded',
+} as const;
+
+/**
+ * The review and its publication decision, read at the same revision.
+ */
+export interface SiteAutomationDraftReview {
+  /** The automation's revision the review was computed on (ADR 0119): Publish names the revision it approves */
+  revision: Revision;
+  /** Every author of a change to the automation's draft since it was last published, earliest first; none when it has no draft */
+  authors: Author[];
+  /** Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL */
+  hosts: ReviewHost[];
+  /** Structural warnings of the definition this review would publish. A warning alone never blocks Publish. */
+  structuralWarnings?: AutomationStructuralWarning[];
+  publicationDecision: SitePublicationDecision;
+}
+
+/**
+ * Automation resource used by the site UI
+ */
+export interface SiteAutomationResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Automation name */
+  name: string;
+  /** The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent. */
+  topicId: EntityId | null;
+  /** The name recipients see on their Preference page, or null when unset. */
+  publicName: Name | null;
+  /** Whether it acts: active enrolls Contacts, inactive enrolls nobody */
+  activityState: AutomationActivityState;
+  /** The publication action available for this saved version. */
+  publicationDecision: SitePublicationDecision;
+  /** What it does now: the version new enrollments begin on; null until first published */
+  live: AutomationVersion | null;
+  /** Observation progress and the most recent gap for a live Segment Trigger. */
+  segmentObservation?: SegmentObservation;
+  /** Unpublished changes, the one version above live; null when there are none */
+  draft: AutomationVersion | null;
+  /** When the automation was archived; null while it is kept */
+  archivedAt: Timestamp | null;
+  /**
+     * Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the
+     * steps that have any, in no particular order. Set on the single read and on the response of a
+     * save; they never block a save or Publish
+     */
+  warnings?: AutomationStepWarnings[];
+  /** The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other answer and for an automation without a live version */
+  counts: AutomationEnrollmentCounts | null;
+  /**
+     * Why a send of this automation would be held now (ADR 0209), as Needs attention lists it: set on
+     * the list for an active, kept automation whose first held send step would be held for a reason of
+     * its own source; null on any other answer and for any other automation
+     */
+  holdReason: HoldReason | null;
+  /** The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only. */
+  ended?: number;
+}
+
+/**
+ * The state an automation is in, as the list shows it: draft until it is first published, then
+ * active or inactive
+ */
+export type SiteAutomationState = typeof SiteAutomationState[keyof typeof SiteAutomationState];
+
+
+export const SiteAutomationState = {
+  draft: 'draft',
+  active: 'active',
+  inactive: 'inactive',
+} as const;
+
+/**
+ * What the automation list is ordered by
+ */
+export type SiteAutomationsSort = typeof SiteAutomationsSort[keyof typeof SiteAutomationsSort];
+
+
+export const SiteAutomationsSort = {
+  name: 'name',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+} as const;
+
+/**
+ * A Telegram chat a contact is reached through: its own, or that of one of its visitors. Made only by what the bot receives, so it is read here and never written.
+ */
+export interface SiteBindingResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The Telegram integration (the bot) the chat is on */
+  integrationId: EntityId;
+  /** The bot's name as the integration is named */
+  integrationName: string;
+  /** The bot's `@username`, without the */
+  botUsername: string | null;
+  /** When the chat was bound to its current owner */
+  boundAt: Timestamp;
+}
+
+/**
+ * The fields every Channel's editor writes beside its content: read with the broadcast as they are, and written whole by an update (ADR 0203, ADR 0210)
+ */
+export interface SiteBroadcastFields {
+  /** Internal broadcast name */
+  name: Name;
+  /**
+     * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
+     * is kept, archived or not.
+     */
+  segmentId: EntityId | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
+  integrationId: EntityId | null;
+}
+
+/**
+ * The figures every Channel's broadcast reports on its own read, and what it earned: each Channel's figures spread them and add its own (ADR 0210)
+ */
+export interface SiteBroadcastFigures {
+  /** Number of recipients the broadcast targets */
+  recipientsTotal: number;
+  /** Messages successfully handed to the provider */
+  sentCount: number;
+  /** Recipients skipped at send time: no destination any more, or an opt-out that landed after planning */
+  skippedCount: number;
+  /** The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount` */
+  skippedByReason: SkippedReasonCount[];
+  /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
+  waitingByCause: DeferralCauseCount[];
+  /** Messages that failed to send */
+  failedCount: number;
+  /** Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount` */
+  unconfirmedCount: number;
+  /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
+  pendingCount: number;
+  /** Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled. */
+  cancelledCount: number;
+  /** Tracked messages that were clicked */
+  clickedCount: number;
+  /** Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these. */
+  untrackedCount: number;
+  /** Recipients that unsubscribed via this broadcast */
+  unsubscribedCount: number;
+  /** Unique clicks ÷ tracked messages sent (0–1) */
+  clickRate: number;
+  /** Unsubscribes ÷ messages sent (0–1) */
+  unsubscribeRate: number;
+  /** Send failures ÷ recipients targeted (0–1) */
+  failureRate: number;
+  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+  /** The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+  /** When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen */
+  firstDueAt: Timestamp | null;
+  /** When the last recipient is due; null unless a local-time broadcast has been frozen */
+  lastDueAt: Timestamp | null;
+  /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
+  notYetDueCount: number;
+}
+
+/**
+ * Where a broadcast is in its lifecycle: what its summary and every Channel's resource show of it (ADR 0210)
+ */
+export interface SiteBroadcastLifecycle {
+  /** Where the broadcast is in its sending */
+  sendState: BroadcastSendState;
+  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+  segmentVersion: VersionNumber | null;
+  /** Why sending is currently held, when it is */
+  holdReason: HoldReason | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
+  /** When the broadcast finished sending */
+  sentAt: Timestamp | null;
+  /** When the broadcast failed */
+  failedAt: Timestamp | null;
+  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * What slows a sending broadcast
+ */
+export type SiteBroadcastLimit = typeof SiteBroadcastLimit[keyof typeof SiteBroadcastLimit];
+
+
+export const SiteBroadcastLimit = {
+  sendCap: 'sendCap',
+  providerLimit: 'providerLimit',
+  localTime: 'localTime',
+} as const;
+
+/**
+ * A broadcast's per-link click figures, most clicked first
+ */
+export interface SiteBroadcastLinkClicksList {
+  /** One entry per clicked link */
+  items: LinkClicks[];
+}
+
+/**
+ * How far a sending broadcast has got. A broadcast limited by its Integration's Provider
+ * limit is paced: recipients go out at an even interval. The Workspace's Send cap lets a
+ * day's worth out at a time. The estimate is derived on the server from both, the later
+ * of the two, and `limitedBy` says which one it is.
+ */
+export interface SiteBroadcastProgress {
+  /** Recipients already decided: sent, skipped or failed */
+  processedCount: number;
+  /** Recipients still waiting to be sent */
+  remainingCount: number;
+  /**
+     * When the last remaining recipient is expected to be sent. Null when it is not
+     * knowable: the broadcast is on hold, or nothing limits it.
+     */
+  estimatedCompletionAt: Timestamp | null;
+  /** What slows the broadcast and sets the estimate; null when nothing does or it is on hold */
+  limitedBy: SiteBroadcastLimit | null;
+}
+
+/**
+ * What a broadcast earned, on its own read (ADR 0064, ADR 0191): every Channel's figures spread it
+ */
+export interface SiteBroadcastRevenue {
+  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+  /** The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+}
 
 /**
  * A distinction a console workflow needs in addition to the HTTP status and message.
@@ -52,7 +13500,1660 @@ export const SiteErrorCode = {
   unverified_from: 'unverified_from',
 } as const;
 
-export type Timestamp = string;
+/**
+ * One reason the console cannot Schedule or Send this Broadcast.
+ */
+export interface SiteReviewRefusal {
+  /** A distinction the console uses when it offers a recovery action. */
+  code?: SiteErrorCode;
+  /** What is wrong, as Schedule words it. */
+  message: string;
+  /** The name of the form field at fault, when the refusal belongs to one field. */
+  field?: string;
+}
+
+/**
+ * The Broadcast review with form-ready reasons Schedule and Send would refuse it.
+ */
+export interface SiteBroadcastReview {
+  /** The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve */
+  revision: Revision;
+  /** Every author of a change to the broadcast since it was last scheduled or sent, earliest first */
+  authors: Author[];
+  /** Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment */
+  segmentAuthor?: Author;
+  /** Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient */
+  hosts: ReviewHost[];
+  /** The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted */
+  recipients?: number;
+  /** Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready */
+  refusals: SiteReviewRefusal[];
+  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap */
+  warnings: ReviewWarning[];
+}
+
+export type SiteMomentScheduleInputKind = typeof SiteMomentScheduleInputKind[keyof typeof SiteMomentScheduleInputKind];
+
+
+export const SiteMomentScheduleInputKind = {
+  moment: 'moment',
+} as const;
+
+/**
+ * The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock
+ */
+export interface SiteMomentScheduleInput {
+  kind: SiteMomentScheduleInputKind;
+  /** The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two. */
+  at: LocalDateTime;
+}
+
+/**
+ * What the console schedules a Broadcast by, by `kind` (ADR 0157)
+ */
+export type SiteBroadcastScheduleInput = SiteMomentScheduleInput | LocalTimeScheduleInput;
+
+/**
+ * What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)
+ */
+export interface SiteBroadcastState {
+  /** Unique identifier */
+  id: EntityId;
+  /** Where the broadcast is in its sending */
+  sendState: BroadcastSendState;
+  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+  segmentVersion: VersionNumber | null;
+  /** Why sending is currently held, when it is */
+  holdReason: HoldReason | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
+  /** When the broadcast finished sending */
+  sentAt: Timestamp | null;
+  /** When the broadcast failed */
+  failedAt: Timestamp | null;
+  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** Progress and ETA while the broadcast is sending; null otherwise */
+  progress: SiteBroadcastProgress | null;
+}
+
+/**
+ * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
+ * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
+ * its content, which its Channel's own read (`/broadcasts/<channel>/{broadcastId}`) answers.
+ */
+export interface SiteBroadcastSummary {
+  /** Unique identifier */
+  id: EntityId;
+  /** Internal broadcast name */
+  name: Name;
+  /** The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel's */
+  channel: BroadcastChannel;
+  /** The segment the broadcast goes to; null while its audience is not chosen (ADR 0202) */
+  segment: SegmentRef | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none */
+  topicId: EntityId | null;
+  /** Where the broadcast is in its sending */
+  sendState: BroadcastSendState;
+  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+  segmentVersion: VersionNumber | null;
+  /** Why sending is currently held, when it is */
+  holdReason: HoldReason | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
+  /** When the broadcast finished sending */
+  sentAt: Timestamp | null;
+  /** When the broadcast failed */
+  failedAt: Timestamp | null;
+  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316). */
+  recipients?: number;
+  /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
+  unsent?: number;
+  /** The delivery figures every Channel reports; its Channel's own read adds the rest */
+  stats: BroadcastFigures;
+}
+
+/**
+ * The order of the broadcast list
+ */
+export type SiteBroadcastsOrder = typeof SiteBroadcastsOrder[keyof typeof SiteBroadcastsOrder];
+
+
+export const SiteBroadcastsOrder = {
+  newest: 'newest',
+  scheduledSoonest: 'scheduledSoonest',
+  sentLatest: 'sentLatest',
+} as const;
+
+/**
+ * What a Captured message list shows of each message: everything but the content
+ */
+export interface SiteCapturedMessageFields {
+  /** The Test inbox (Integration) that captured the message */
+  integrationId: EntityId;
+  /** The Outbound message of the send; null for a Test send, which records none */
+  outboundMessageId: EntityId | null;
+  /** The surface that asked for the send */
+  surface: CapturedMessageSurface;
+  /** The Sending source of a Broadcast or Automation send; null for a Transactional or Test send */
+  sendingSource: SendingSource | null;
+  /** Normalized (lower-cased) recipient address */
+  recipient: string;
+  /** The From address as it was, not rewritten */
+  from: string;
+  /** The From name; null when the message has none */
+  fromName: string | null;
+  /** The subject */
+  subject: string;
+  /** True when the From is not on a verified Sending domain: the message would not pass the Sending-domain gate at a provider that delivers outside */
+  fromUnverified: boolean;
+  /** When the message was captured */
+  createdAt: Timestamp;
+}
+
+/**
+ * One header line of a Captured message
+ */
+export interface SiteCapturedMessageHeader {
+  name: string;
+  value: string;
+}
+
+/**
+ * A message a Test inbox kept instead of sending it out: what the recipient would have received
+ */
+export interface SiteCapturedMessageResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The Test inbox (Integration) that captured the message */
+  integrationId: EntityId;
+  /** The Outbound message of the send; null for a Test send, which records none */
+  outboundMessageId: EntityId | null;
+  /** The surface that asked for the send */
+  surface: CapturedMessageSurface;
+  /** The Sending source of a Broadcast or Automation send; null for a Transactional or Test send */
+  sendingSource: SendingSource | null;
+  /** Normalized (lower-cased) recipient address */
+  recipient: string;
+  /** The From address as it was, not rewritten */
+  from: string;
+  /** The From name; null when the message has none */
+  fromName: string | null;
+  /** The subject */
+  subject: string;
+  /** True when the From is not on a verified Sending domain: the message would not pass the Sending-domain gate at a provider that delivers outside */
+  fromUnverified: boolean;
+  /** When the message was captured */
+  createdAt: Timestamp;
+  /** The HTML part */
+  html: string;
+  /** The text part */
+  text: string;
+  /** The header lines the message would carry on the wire, in order */
+  headers: SiteCapturedMessageHeader[];
+  /** The URLs of the links of the HTML part, tracker links as the recipient would get them */
+  links: string[];
+}
+
+/**
+ * A Captured message as the list shows it: without the content
+ */
+export interface SiteCapturedMessageSummary {
+  /** Unique identifier */
+  id: EntityId;
+  /** The Test inbox (Integration) that captured the message */
+  integrationId: EntityId;
+  /** The Outbound message of the send; null for a Test send, which records none */
+  outboundMessageId: EntityId | null;
+  /** The surface that asked for the send */
+  surface: CapturedMessageSurface;
+  /** The Sending source of a Broadcast or Automation send; null for a Transactional or Test send */
+  sendingSource: SendingSource | null;
+  /** Normalized (lower-cased) recipient address */
+  recipient: string;
+  /** The From address as it was, not rewritten */
+  from: string;
+  /** The From name; null when the message has none */
+  fromName: string | null;
+  /** The subject */
+  subject: string;
+  /** True when the From is not on a verified Sending domain: the message would not pass the Sending-domain gate at a provider that delivers outside */
+  fromUnverified: boolean;
+  /** When the message was captured */
+  createdAt: Timestamp;
+}
+
+export interface SiteCompleteConnectionOAuthInput {
+  /** The original query string from the Provider redirect, including its signature. */
+  callbackQuery: string;
+}
+
+/**
+ * Confirm a requested email change using the token sent to the new address
+ */
+export interface SiteConfirmEmailChangeInput {
+  token: string;
+}
+
+/**
+ * The texts the confirmation email goes out with while the Workspace sets none of its own: the
+ * Instance's defaults naming the Workspace
+ */
+export interface SiteConfirmationEmailDefaults {
+  /** The From name: the Workspace's name */
+  fromName: string;
+  /** The subject */
+  subject: string;
+  /** The introductory paragraph */
+  intro: string;
+}
+
+/**
+ * The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,
+ * whose link records a Confirmation when the person presses Confirm. The Workspace sets its From,
+ * subject and introductory paragraph; the Confirm button, the line that nothing happens if the
+ * person did not ask, and the postal address when there is one are fixed.
+ */
+export interface SiteConfirmationEmail {
+  /**
+     * The From address, on a verified Sending domain when it was saved; `''` until the email is
+     * set up, and confirmed opt-in cannot be turned on before
+     */
+  fromEmail: string;
+  /** The From name; `''` while it is the default */
+  fromName: string;
+  /** The subject; `''` while it is the default */
+  subject: string;
+  /** The introductory paragraph; `''` while it is the default */
+  intro: string;
+  /** What a blank name, subject or intro goes out as */
+  defaults: SiteConfirmationEmailDefaults;
+}
+
+/**
+ * The Brand kit of a public page, as it stands
+ */
+export interface SitePublicBrand {
+  /** The brand color: buttons and links, #rrggbb */
+  accentColor: string;
+  /** The color of text, #rrggbb */
+  textColor: string;
+  /** The page's background color, #rrggbb */
+  backgroundColor: string;
+  /** The CSS font-family list of body text */
+  bodyFont: string;
+  /** The text color of a button, #rrggbb */
+  buttonTextColor: string;
+  /** The corner radius of a button, in pixels */
+  buttonRadius: number;
+  /** The absolute URL of the logo; empty for none */
+  logoUrl: string;
+}
+
+/**
+ * What the confirmation page of a link shows
+ */
+export interface SiteConfirmationPage {
+  /** The link is past its 7 days: it confirms nothing, and the page offers a new one */
+  expired: boolean;
+  /** The name of the Workspace that sent the link */
+  workspaceName: string;
+  /** The Workspace's Brand kit, read now */
+  brand: SitePublicBrand;
+}
+
+/**
+ * The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is
+ * on and the confirmation email it needs
+ */
+export interface SiteConfirmedOptInResource {
+  /**
+     * Whether email reaches an address only once it holds a Confirmation. Off until an Owner or
+     * Admin turns it on, which needs the confirmation email set up.
+     */
+  enabled: boolean;
+  /**
+     * Whether turning confirmed opt-in off would make the Consent statement required: the Instance
+     * asks for it and none is stated. The switch then states it in the same request
+     * (`statesConsent` of the update).
+     */
+  consentStatementRequiredWithoutConfirmedOptIn: boolean;
+  /** The confirmation email */
+  confirmationEmail: SiteConfirmationEmail;
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+export interface SiteConnectionDependencies {
+  senders: ConnectionSender[];
+  /** An order subscription must be released before the Connection can be removed. */
+  orderSubscription: boolean;
+  /** Null when there is no business blocker. */
+  deleteBlockedBy: ConnectionDeleteBlocker | null;
+}
+
+export interface SiteConnectionOAuthRedirect {
+  authorizationUrl: string;
+}
+
+/**
+ * A Consent statement (ADR 0268): when it was stated and by whom
+ */
+export interface SiteConsentStatement {
+  /** When an Owner or Admin stated it */
+  statedAt: Timestamp;
+  /** The email address of the User who stated it; null once that User is deleted */
+  statedBy: EmailAddress | null;
+}
+
+/**
+ * What to export: a segment's contacts, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does
+ */
+export interface SiteContactCsvExportInput {
+  /** The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent */
+  segmentId?: EntityId;
+  /**
+     * The columns, in the order the file has them; a column named twice comes once. At least one.
+     * @minItems 1
+     */
+  columns: ContactCsvColumn[];
+}
+
+/**
+ * A one-time link to the file: it works once, for the session that asked for it, within a minute
+ */
+export interface SiteContactCsvExportLink {
+  /** The link to follow in the browser, a path of this server */
+  url: string;
+  /** When the link lapses */
+  expiresAt: Timestamp;
+}
+
+/**
+ * The fields of a Contact the console edits, each as its input holds it (ADR 0203): a text the
+ * contact has none of is `''`, an unchosen time zone, country or birthday is `null`. They are a new
+ * contact's defaults. The server checks the address, the locale and the photo URL, and refuses one
+ * at its path.
+ */
+export interface SiteContactFields {
+  /**
+     * Email address, an alias key
+     * @maxLength 320
+     */
+  email: string;
+  /**
+     * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+     * is read with the contact's `country`; one that does not parse is refused on `phone`
+     */
+  phone: string;
+  /** First name */
+  firstName: string;
+  /** Last name */
+  lastName: string;
+  /** IANA time zone identifier */
+  timeZone: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country: CountryCode | null;
+  /**
+     * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+     * @maxLength 35
+     */
+  locale: string;
+  /** Date of birth */
+  birthday: string | null;
+  /**
+     * City
+     * @maxLength 255
+     */
+  city: string;
+  /**
+     * https URL of the contact's photo
+     * @maxLength 2048
+     */
+  avatar: string;
+  /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
+  tags: string[];
+}
+
+/**
+ * The fields of a Contact the console edits, as a response and an update carry them: every one given
+ */
+export interface SiteContactFieldsAsIs {
+  /**
+     * Email address, an alias key
+     * @maxLength 320
+     */
+  email: string;
+  /**
+     * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+     * is read with the contact's `country`; one that does not parse is refused on `phone`
+     */
+  phone: string;
+  /** First name */
+  firstName: string;
+  /** Last name */
+  lastName: string;
+  /** IANA time zone identifier */
+  timeZone: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country: CountryCode | null;
+  /**
+     * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+     * @maxLength 35
+     */
+  locale: string;
+  /** Date of birth */
+  birthday: string | null;
+  /**
+     * City
+     * @maxLength 255
+     */
+  city: string;
+  /**
+     * https URL of the contact's photo
+     * @maxLength 2048
+     */
+  avatar: string;
+  /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
+  tags: string[];
+}
+
+/**
+ * How a Privacy request lookup read the address typed: as an email address, or as a phone number
+ */
+export type SiteHoldingsAddressKind = typeof SiteHoldingsAddressKind[keyof typeof SiteHoldingsAddressKind];
+
+
+export const SiteHoldingsAddressKind = {
+  email_address: 'email_address',
+  phone_number: 'phone_number',
+} as const;
+
+/**
+ * An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped
+ */
+export interface SiteHeldOptOut {
+  /** The Channel the opt-out is on */
+  channel: ChannelStateChannel;
+  /** The Sending source opted out of */
+  sendingSource: SendingSource;
+  /** The name of the Automation of an `automation` source, archived or not; null on every other kind */
+  automationName: string | null;
+  /** The name of the Topic of a `topic` source, archived or not; null on every other kind */
+  topicName: string | null;
+  /** How the person stopped; null on an opt-out recorded before every opt-out said how */
+  via: OptOutVia | null;
+  /** When the opt-out was recorded */
+  optedOutAt: Timestamp;
+}
+
+/**
+ * A Channel a destination can be suppressed on
+ */
+export type SuppressionChannel = typeof SuppressionChannel[keyof typeof SuppressionChannel];
+
+
+export const SuppressionChannel = {
+  email: 'email',
+  telegram: 'telegram',
+  sms: 'sms',
+} as const;
+
+/**
+ * A Suppression that stands for a looked-up address or number
+ */
+export interface SiteHeldSuppression {
+  /** The Channel the Suppression is on */
+  channel: SuppressionChannel;
+  /** Why the destination is suppressed */
+  reason: SuppressionReason;
+  /** When the Suppression was recorded */
+  suppressedAt: Timestamp;
+}
+
+/**
+ * An Engagement tracking refusal that stands for a looked-up address or number (ADR 0120). It
+ * carries no time: its row is rewritten when its Destination changes form (an Erasure keeps a
+ * number by its hash), so the time it holds is not the refusal's.
+ */
+export interface SiteHeldTrackingRefusal {
+  /** The Channel the refusal is on */
+  channel: EngagementTrackingChannel;
+  /** Who recorded the refusal */
+  provenance: EngagementTrackingProvenance;
+}
+
+/**
+ * What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,
+ * and the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
+ * zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,
+ * the form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,
+ * Suppressions and tracking refusals are read, since Export and Erasure find a person by email address.
+ */
+export interface SiteContactHoldings {
+  /** How the address typed was read */
+  addressKind: SiteHoldingsAddressKind;
+  /** Whether a Contact holds the address; always false on a phone number */
+  contactHeld: boolean;
+  /** Events of the Contact holding the address, or carrying the address; 0 on a phone number */
+  events: number;
+  /** Delivery records (outbound messages) to the address; 0 on a phone number */
+  deliveryRecords: number;
+  /** Unsubscribes on the address or number */
+  unsubscribes: number;
+  /** Suppressions on the address or number, lifted ones included */
+  suppressions: number;
+  /** Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number */
+  capturedMessages: number;
+  /** The opt-outs that stand for the address or number, oldest first */
+  standingOptOuts: SiteHeldOptOut[];
+  /** The Suppressions that stand for the address or number (not lifted), oldest first */
+  activeSuppressions: SiteHeldSuppression[];
+  /** The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they were first recorded */
+  trackingRefusals: SiteHeldTrackingRefusal[];
+}
+
+/**
+ * A CSV import of Contacts (ADR 0138): its file's facts, its mapping and how far its run is
+ */
+export interface SiteContactImport {
+  /** Unique identifier */
+  id: EntityId;
+  progressState: ContactImportProgressState;
+  /** The character the file's cells are separated by */
+  delimiter: ContactImportDelimiter;
+  /** The file's header, a name per column; a blank name stays blank */
+  header: string[];
+  /** The file's rows below its header */
+  rows: number;
+  /** Rows whose number of cells differs from the header's, which the import refuses */
+  malformedRows: number;
+  /** The saved mapping, or before one is saved the proposal read from the header and the first rows: a header that names a key, a core attribute or a Custom field is mapped to it, a date column gets the format its sample reads in when only one fits */
+  mapping: ContactImportMapping;
+  counts: ContactImportCounts;
+  /** Rows of the refused rows' report, refused rows and rows with dropped values: 0 when there is nothing to download */
+  reportRows: number;
+  /** Upload timestamp */
+  createdAt: Timestamp;
+  /** When the run began; null before it */
+  startedAt: Timestamp | null;
+  /** When the run ended; null before it */
+  endedAt: Timestamp | null;
+  /** When a Member asked the running import to stop; it stops after the batch it is writing. Null when no one did */
+  cancelRequestedAt: Timestamp | null;
+}
+
+/**
+ * What an import would do with its saved mapping (ADR 0138): its first rows, and counts over the whole file
+ */
+export interface SiteContactImportPreview {
+  /**
+     * The first rows of the file
+     * @maxItems 20
+     */
+  rows: ContactImportPreviewRow[];
+  /** Rows of the file below its header */
+  totalRows: number;
+  /** Rows that name no alias key, which the import refuses */
+  rowsWithoutKey: number;
+  /** Rows whose number of cells differs from the header's, which the import refuses */
+  malformedRows: number;
+  /** Distinct Tags the rows would add, the Tag for every row included */
+  distinctTags: number;
+  /** Opt-outs the refusal columns would record over the whole file, at most: the rows with a Destination on the column's Channel whose value means an Unsubscribe (on Telegram, the rows that name a key, whose Contact may have no Binding to record it at). An imported Unsubscribe cannot be undone: only the person lifts it */
+  optOuts: number;
+  /** Suppressions the refusal columns would record over the whole file, counted as the opt-outs are */
+  suppressions: number;
+  /** Custom fields the run would create: the columns mapped to a new field */
+  newCustomFields: number;
+}
+
+/**
+ * A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by
+ */
+export interface SiteContactListItem {
+  /** Unique identifier */
+  id: EntityId;
+  /** The customer's own user id — an alias key. May be null. The tracker and /api write it */
+  subjectId: string | null;
+  /**
+     * Email address, an alias key
+     * @maxLength 320
+     */
+  email: string;
+  /**
+     * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+     * is read with the contact's `country`; one that does not parse is refused on `phone`
+     */
+  phone: string;
+  /** First name */
+  firstName: string;
+  /** Last name */
+  lastName: string;
+  /** IANA time zone identifier */
+  timeZone: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country: CountryCode | null;
+  /**
+     * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+     * @maxLength 35
+     */
+  locale: string;
+  /** Date of birth */
+  birthday: string | null;
+  /**
+     * City
+     * @maxLength 255
+     */
+  city: string;
+  /**
+     * https URL of the contact's photo
+     * @maxLength 2048
+     */
+  avatar: string;
+  /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
+  tags: string[];
+  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them */
+  customFields: JsonObject | null;
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** The contact's `ChannelState` on email */
+  emailState: ChannelState;
+  /** The contact's `ChannelState` on sms */
+  smsState: ChannelState;
+  /** The contact's `ChannelState` on Telegram */
+  telegramState: ChannelState;
+}
+
+/**
+ * Contact resource used by the site UI
+ */
+export interface SiteContactResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The customer's own user id — an alias key. May be null. The tracker and /api write it */
+  subjectId: string | null;
+  /**
+     * Email address, an alias key
+     * @maxLength 320
+     */
+  email: string;
+  /**
+     * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+     * is read with the contact's `country`; one that does not parse is refused on `phone`
+     */
+  phone: string;
+  /** First name */
+  firstName: string;
+  /** Last name */
+  lastName: string;
+  /** IANA time zone identifier */
+  timeZone: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country: CountryCode | null;
+  /**
+     * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+     * @maxLength 35
+     */
+  locale: string;
+  /** Date of birth */
+  birthday: string | null;
+  /**
+     * City
+     * @maxLength 255
+     */
+  city: string;
+  /**
+     * https URL of the contact's photo
+     * @maxLength 2048
+     */
+  avatar: string;
+  /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
+  tags: string[];
+  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them */
+  customFields: JsonObject | null;
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+export interface SiteContactTimelinePoint {
+  day: string;
+  action: string;
+  count: number;
+}
+
+/**
+ * Daily counts on the Contact's activity timeline, in Workspace report days.
+ */
+export interface SiteContactTimeline {
+  days: string[];
+  points: SiteContactTimelinePoint[];
+}
+
+/**
+ * The Workspace's Control group (ADR 0163): a share of its Contacts, drawn by a hash of the
+ * period's salt and each Contact's id, that receives no marketing message on any Channel while it
+ * is on. Every member reads it.
+ */
+export interface SiteControlGroupResource {
+  /** Whether the Control group is on: off until an Owner or Admin turns it on */
+  enabled: boolean;
+  /**
+     * The percentage of the Contacts it holds back: the running period's, else the last period's,
+     * 5 before the first
+     */
+  share: ControlGroupShare;
+  /** When the running period began; null while the group is off */
+  startedAt: Timestamp | null;
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the Control group may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/**
+ * The fields every Channel's create takes beside its content (ADR 0210)
+ */
+export interface SiteCreateBroadcastFields {
+  /** Internal broadcast name */
+  name: Name;
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  segmentId?: EntityId;
+  /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
+  topicId?: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
+  integrationId?: EntityId | null;
+}
+
+/**
+ * Authorize a Provider account and save its first sender in one write. A refused authorization answers 400 with a field error under `/authorization`, a refused sender one under `/sender`, and nothing is saved. An account that sends nothing (a store, an event source) takes no sender.
+ */
+export interface SiteCreateConnectionInput {
+  name: Name;
+  providerId: string;
+  authorization: ConnectionSettings;
+  sender?: FirstSenderInput;
+}
+
+/**
+ * Site request body for creating a contact: the fields the console edits, each from its default
+ * (ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its
+ * own operations. A field left out takes its default.
+ */
+export interface SiteCreateContactInput {
+  /**
+     * Email address, an alias key
+     * @maxLength 320
+     */
+  email?: string;
+  /**
+     * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+     * is read with the contact's `country`; one that does not parse is refused on `phone`
+     */
+  phone?: string;
+  /** First name */
+  firstName?: string;
+  /** Last name */
+  lastName?: string;
+  /** IANA time zone identifier */
+  timeZone?: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country?: CountryCode | null;
+  /**
+     * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+     * @maxLength 35
+     */
+  locale?: string;
+  /** Date of birth */
+  birthday?: string | null;
+  /**
+     * City
+     * @maxLength 255
+     */
+  city?: string;
+  /**
+     * https URL of the contact's photo
+     * @maxLength 2048
+     */
+  avatar?: string;
+  /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
+  tags?: string[];
+}
+
+/**
+ * Request body for creating an email broadcast: an omitted field takes its default
+ */
+export interface SiteCreateEmailBroadcastInput {
+  /** Internal broadcast name */
+  name: Name;
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  segmentId?: EntityId;
+  /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
+  topicId?: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
+  integrationId?: EntityId | null;
+  /** What the broadcast says; omitted is an empty subject and body from the integration's default sender */
+  content?: EmailBroadcastContentInput;
+}
+
+export interface SiteCreateEventSourceInput {
+  name: EventSourceInputLabel;
+  /** True only when all senders for this input run on servers. Their Identify calls can prove identity. Defaults to false. */
+  serverOnly?: boolean;
+}
+
+export type SiteGenericConfigInputKind = typeof SiteGenericConfigInputKind[keyof typeof SiteGenericConfigInputKind];
+
+
+export const SiteGenericConfigInputKind = {
+  generic: 'generic',
+} as const;
+
+/**
+ * A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
+ */
+export interface SiteGenericConfigInput {
+  kind: SiteGenericConfigInputKind;
+  /** The Provider's id, as the provider catalog names it. */
+  providerId: string;
+  /** The Connection the sender sends through; omitted for a Built-in provider. */
+  connectionId?: EntityId;
+  /** The Channel the sender sends on. */
+  channel: IntegrationChannel;
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  values: SiteSenderValues;
+}
+
+/**
+ * The Connection and sender settings used to create an Integration
+ */
+export type SiteCreateIntegrationConfigInput = SiteGenericConfigInput;
+
+/**
+ * The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored
+ */
+export interface SiteInboundInput {
+  /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
+  adapter: string;
+  values: InboundValues;
+  /** The resource's `secretsSet` as read: taken and ignored */
+  secretsSet?: unknown;
+  /** The resource's `secretsRetiring` as read: taken and ignored */
+  secretsRetiring?: unknown;
+}
+
+/**
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
+ */
+export interface SiteCreateIntegrationInput {
+  /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
+  name?: Name;
+  /** Whether it may be used for sending; true when omitted */
+  enabled?: boolean;
+  /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox */
+  isDefault?: boolean;
+  config: SiteCreateIntegrationConfigInput;
+  /** The Inbound adapter to read provider callbacks with, and its settings. */
+  inbound?: SiteInboundInput | null;
+}
+
+/**
+ * An address to invite, as typed
+ * @maxLength 320
+ */
+export type SiteInvitationAddress = string;
+
+/**
+ * Roles that may be invited. owner is never invited — it is transferred.
+ */
+export type SiteInvitableRole = typeof SiteInvitableRole[keyof typeof SiteInvitableRole];
+
+
+export const SiteInvitableRole = {
+  admin: 'admin',
+  member: 'member',
+} as const;
+
+/**
+ * Invite email addresses to the workspace, all with one role
+ */
+export interface SiteCreateInvitationInput {
+  /**
+     * The addresses to invite, as typed. The schema checks no format: the server trims and lowercases
+     * each, and refuses the whole request (400) on the index of the first that is not a single plain
+     * address (`emails[2]`). Addresses equal after normalization count once.
+     * @minItems 1
+     * @maxItems 500
+     */
+  emails: SiteInvitationAddress[];
+  role: SiteInvitableRole;
+}
+
+/**
+ * A pending invitation of an email address to join the workspace
+ */
+export interface SiteInvitationResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The invited email address */
+  email: EmailAddress;
+  /** The role the invitee will receive on accept */
+  role: SiteInvitableRole;
+  /** When the invitation link expires */
+  expiresAt: Timestamp;
+  /** Email of the User who sent the invite, if still known */
+  invitedByEmail: string | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * An Invitation created or renewed, with its one-time accept link
+ */
+export interface SiteIssuedInvitation {
+  /** The one-time accept link, shown only now: an email is also sent best-effort. */
+  inviteUrl: string;
+  resource: SiteInvitationResource;
+}
+
+/**
+ * Why an address was not invited. More reasons may come, so a client shows an unknown one as it
+ * is.
+ */
+export type SiteInvitationSkipReason = typeof SiteInvitationSkipReason[keyof typeof SiteInvitationSkipReason];
+
+
+export const SiteInvitationSkipReason = {
+  already_member: 'already_member',
+  deactivated_member: 'deactivated_member',
+} as const;
+
+/**
+ * An address of an invite that was not invited, and why
+ */
+export interface SiteSkippedInvitation {
+  /** The address, normalized */
+  email: EmailAddress;
+  reason: SiteInvitationSkipReason;
+}
+
+/**
+ * What an invite came to: each address invited with its link to copy, and the addresses skipped
+ */
+export interface SiteCreateInvitationsResponse {
+  invitations: SiteIssuedInvitation[];
+  skipped: SiteSkippedInvitation[];
+}
+
+/**
+ * Make the Join link
+ */
+export interface SiteCreateJoinLinkInput {
+  /**
+     * "Tell me when someone joins": whether the caller, who makes the link, is told of each person
+     * who joins by it, while they are an active member. The workspace keeps it with the link.
+     */
+  notifyMe: boolean;
+}
+
+/**
+ * Mint a Personal token of the caller's own
+ */
+export interface SiteCreatePersonalTokenInput {
+  name: Name;
+  /** Each one a scope the caller's Role may grant (`grantableScopes`) */
+  scopes: PersonalScope[];
+  /**
+     * How many days the token lasts from now, its expiry the server sets; null or absent, it never
+     * expires
+     */
+  lifetimeDays?: PersonalTokenLifetimeDays | null;
+}
+
+/**
+ * A Personal token: a User's own bearer credential for the external API in this Workspace, for
+ * the scripts and tools they run (ADR 0061: like an Agent connection, but of no agent). It belongs to
+ * that User's Membership, can do no more than the User's current Role allows and ends with the
+ * Membership. Its secret is shown only once, at creation. Personal tokens are neither the
+ * Workspace's API tokens nor Agent connections and are listed with neither.
+ */
+export interface SitePersonalTokenResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Human-readable label */
+  name: string;
+  /** Public prefix (the secret is never returned after creation) */
+  prefix: string;
+  /** Granted scopes */
+  scopes: PersonalScope[];
+  /** Expiry, if set */
+  expiresAt: Timestamp | null;
+  /** The User the Personal token belongs to */
+  userId: EntityId;
+  /** That User's display name */
+  userName: string;
+  /** That User's email */
+  userEmail: EmailAddress;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * Personal token creation result: `token` is the full secret, shown only once
+ */
+export interface SiteCreatePersonalTokenResponse {
+  token: string;
+  resource: SitePersonalTokenResource;
+}
+
+/**
+ * A request header of an http Action as the console writes it
+ */
+export interface SiteRuleHttpHeaderInput {
+  /** Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon. */
+  name: string;
+  /** Header value; blank keeps the stored value of the header with this name */
+  value: string;
+}
+
+/**
+ * One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default
+ */
+export interface SiteRuleActionInput {
+  /** Action kind */
+  type: RuleActionType;
+  /** Tag name to apply to or remove from the Contact (apply_tag and remove_tag) */
+  tag?: string;
+  /** Automation to enroll the Contact in, once ever (enroll); null while none is chosen */
+  automationId?: EntityId | null;
+  /** The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first. */
+  membershipIds?: EntityId[];
+  /**
+     * The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.
+     * @maxLength 1000
+     */
+  text?: string;
+  /** The Custom field to write (set_field): its key, one of the Workspace's catalogue */
+  field?: string;
+  /** What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on */
+  valueKind?: SetFieldValueKind;
+  /** The literal a set_field writes (set_field with a literal): a JSON value the field's type reads, absent while none is given */
+  literal?: unknown;
+  /** The key of the property a set_field copies from the Event the Rule fired on (set_field with a property) */
+  propertyKey?: string;
+  /** The Channel whose Destination opts out (record_opt_out) */
+  optOutChannel?: ChannelStateChannel;
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  optOutSourceKind?: SendingSourceKind;
+  /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
+  optOutAutomationId?: EntityId | null;
+  /** The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind */
+  optOutTopicId?: EntityId | null;
+  /** Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank. */
+  id?: string;
+  /** URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL. */
+  url?: string;
+  /**
+     * Up to 5 request headers (http)
+     * @maxItems 5
+     */
+  headers?: SiteRuleHttpHeaderInput[];
+  /** Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON */
+  body?: string;
+  /** Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret. */
+  secret?: string;
+  /** Remove the signing secret on save (http); false on a read */
+  clearSecret?: boolean;
+  /** Whether a signing secret is stored (http); taken and ignored on a write */
+  hasSecret?: boolean;
+}
+
+/**
+ * Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.
+ */
+export interface SiteCreateRuleInput {
+  /** Rule name */
+  name?: Name;
+  /**
+     * The Event actions that make the Rule fire; at least one
+     * @minItems 1
+     */
+  triggerEvents?: RuleTriggerEventInput[];
+  /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object. */
+  condition?: RuleConditionInput;
+  /** The Actions to run, in order */
+  actions?: SiteRuleActionInput[];
+}
+
+/**
+ * The Channel the content is for: the Broadcast's own, which an update cannot change
+ */
+export type SmsBroadcastContentInputChannel = typeof SmsBroadcastContentInputChannel[keyof typeof SmsBroadcastContentInputChannel];
+
+
+export const SmsBroadcastContentInputChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * SMS's content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an
+ * omitted field takes its default (an empty text, link tracking on); on update an omitted field
+ * keeps its value.
+ */
+export interface SmsBroadcastContentInput {
+  /** The Channel the content is for: the Broadcast's own, which an update cannot change */
+  channel: SmsBroadcastContentInputChannel;
+  /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
+  text?: string;
+  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted. */
+  linkTracking?: boolean;
+}
+
+/**
+ * Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.
+ */
+export interface SiteCreateSmsBroadcastInput {
+  /** Internal broadcast name */
+  name: Name;
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  segmentId?: EntityId;
+  /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
+  topicId?: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
+  integrationId?: EntityId | null;
+  /** What the broadcast says; omitted is an empty text with link tracking on */
+  content?: SmsBroadcastContentInput;
+}
+
+/**
+ * Site request body for manually suppressing a destination
+ */
+export interface SiteCreateSuppressionInput {
+  /** Channel (defaults to email when omitted) */
+  channel?: SuppressionChannel;
+  /** The destination to suppress: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (stored in E.164) */
+  destination: string;
+}
+
+/**
+ * The Channel the content is for: the Broadcast's own, which an update cannot change
+ */
+export type TelegramBroadcastContentInputChannel = typeof TelegramBroadcastContentInputChannel[keyof typeof TelegramBroadcastContentInputChannel];
+
+
+export const TelegramBroadcastContentInputChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * Telegram's content of a Broadcast (ADR 0078), the same Message content as a Telegram step. On
+ * create an omitted field takes its default (an empty text, no image, no buttons, the link preview
+ * on, no unsubscribe button); on update an omitted field keeps its value.
+ */
+export interface TelegramBroadcastContentInput {
+  /** The Channel the content is for: the Broadcast's own, which an update cannot change */
+  channel: TelegramBroadcastContentInputChannel;
+  /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is appended to it. */
+  text?: string;
+  /** An https image sent with the message; the text becomes its caption, of at most 1024 characters as written. An empty string removes the image. */
+  imageUrl?: string;
+  /**
+     * Up to 8 link buttons under the message, one per row, in order. An empty list removes them.
+     * @maxItems 8
+     */
+  buttons?: TelegramButtonInput[];
+  /** Whether a link in the text unfolds a preview. On when omitted; no effect with an image. */
+  linkPreview?: boolean;
+  /**
+     * The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the person's Channel-wide Telegram opt-out. An empty string removes the button.
+     * @maxLength 64
+     */
+  unsubscribeButton?: string;
+}
+
+/**
+ * Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400.
+ */
+export interface SiteCreateTelegramBroadcastInput {
+  /** Internal broadcast name */
+  name: Name;
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  segmentId?: EntityId;
+  /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
+  topicId?: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
+  integrationId?: EntityId | null;
+  /** What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button */
+  content?: TelegramBroadcastContentInput;
+}
+
+/**
+ * Request body for creating a template from the console: the fields its form holds, a blank text
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
+ * server renders its body.
+ */
+export interface SiteCreateTemplateInput {
+  /** Template name */
+  name: Name;
+  /** What the template is for; it cannot be changed afterwards */
+  purpose: TemplatePurpose;
+  /** Default subject line */
+  subject?: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText?: PreviewText;
+  /** The message's style; without one the template takes the Workspace's Brand kit */
+  style?: MessageStyleInput;
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: a template made without one is empty. */
+  doc?: EmailBlock[] | null;
+}
+
+/**
+ * Create a workspace API token
+ */
+export interface SiteCreateTokenInput {
+  name: Name;
+  scopes: ApiTokenScope[];
+  expiresAt?: Timestamp | null;
+}
+
+/**
+ * Token creation result — `token` is the full secret, shown only once
+ */
+export interface SiteCreateTokenResponse {
+  token: string;
+  resource: SiteApiTokenResource;
+}
+
+/**
+ * Editable values for creating a Topic in the console.
+ */
+export interface SiteCreateTopicInput {
+  /** @minLength 1 */
+  name: Name;
+}
+
+/**
+ * Create a Workspace (ADR 0043)
+ */
+export interface SiteCreateWorkspaceInput {
+  /** Display name: free text, not unique */
+  name: Name;
+}
+
+/**
+ * The ID of the Topic created in the console.
+ */
+export interface SiteCreatedTopic {
+  id: EntityId;
+}
+
+/**
+ * Custom field definition — a typed, named Contact attribute (ADR 0006). Auto-created
+ *  on first sight from Identify; the catalogue feeds the segment builder.
+ */
+export interface SiteCustomFieldResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Machine key — how values are addressed in custom fields and segment conditions */
+  key: string;
+  /** Display name (renameable) */
+  name: string;
+  /** Value type: inferred from the first value, changed by an owner or admin */
+  type: CustomFieldType;
+  /** The tests a Condition takes on this field, by its type, each with its operators */
+  conditionTests: CustomFieldConditionTests;
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * Last activity observed for one connected store.
+ */
+export interface SiteStoreActivity {
+  connectionId: EntityId;
+  lastActivityAt: Timestamp | null;
+}
+
+/**
+ * Observable activity and configuration across the current connections of one service.
+ */
+export interface SiteDataSourceSummary {
+  providerId: string;
+  connectionCount: number;
+  enabledCount: number;
+  attentionCount: number;
+  disabled: boolean;
+  /** Latest observed delivery or synchronization, including from paused connections. */
+  lastActivityAt: Timestamp | null;
+  /** Whether the configured Event source can be inspected in Live Events. */
+  canViewLiveEvents: boolean;
+  storeActivity: SiteStoreActivity[];
+}
+
+/**
+ * A Workspace in its deletion window, as an Owner of it sees it (ADR 0043): frozen and
+ * hidden, restorable until its data is erased.
+ */
+export interface SiteDeletedWorkspaceResource {
+  /** The Workspace id */
+  id: EntityId;
+  /** Display name */
+  name: string;
+  /** When the Workspace was deleted */
+  discardedAt: Timestamp;
+  /** When its data will be erased: 30 days after it was deleted */
+  eraseAt: Timestamp;
+  /**
+     * Whether the caller is its only Owner: it then has no one to restore it once the
+     * caller's User is deleted (ADR 0050)
+     */
+  onlyOwner: boolean;
+}
+
+/**
+ * A fresh proof of a User with no password (ADR 0176, ADR 0330): the token of the one-time
+ * deletion link mailed to them and, when a Second factor is enrolled, a current code.
+ */
+export interface SiteDeletionLinkProofInput {
+  /** The token of the mailed deletion link */
+  token: string;
+  /** A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled */
+  code?: string;
+}
+
+/**
+ * Whether the Workspace admits Users by Join domain
+ */
+export interface SiteDomainJoinResource {
+  /**
+     * On: a User who proves an address on one of the Workspace's verified Join domains
+     * becomes a member. Off by default.
+     */
+  enabled: boolean;
+  /**
+     * Whether the member who turned it on last is told of each person who joins by domain
+     * ("Tell me when someone joins").
+     */
+  notifyMe: boolean;
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the switch may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteEmailBroadcastContentChannel = typeof SiteEmailBroadcastContentChannel[keyof typeof SiteEmailBroadcastContentChannel];
+
+
+export const SiteEmailBroadcastContentChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
+ * written whole by an update. A text with no value is an empty string.
+ */
+export interface SiteEmailBroadcastContent {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteEmailBroadcastContentChannel;
+  /** Email subject line */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: string;
+  /** The message's style, copied from the Brand kit when the broadcast was made */
+  style: MessageStyle;
+  /** Sender display name; empty for the integration's default */
+  fromName: string;
+  /**
+     * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
+     * @maxLength 320
+     */
+  fromEmail: string;
+  /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
+  body: string;
+  /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
+  doc: EmailBlock[] | null;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteEmailBroadcastContentInputChannel = typeof SiteEmailBroadcastContentInputChannel[keyof typeof SiteEmailBroadcastContentInputChannel];
+
+
+export const SiteEmailBroadcastContentInputChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * Email's content of a broadcast as its editor writes it whole (ADR 0203): the server renders the
+ * body from it, and the read's `body` is taken and ignored (ADR 0206).
+ */
+export interface SiteEmailBroadcastContentInput {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteEmailBroadcastContentInputChannel;
+  /** Email subject line */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: PreviewText;
+  /** The message's style */
+  style: MessageStyleInput;
+  /** Sender display name; empty for the integration's default */
+  fromName: string;
+  /**
+     * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
+     * @maxLength 320
+     */
+  fromEmail: string;
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
+  doc?: EmailBlock[] | null;
+  /** The resource's `body` as read: taken and ignored */
+  body?: unknown;
+}
+
+/**
+ * The delivery figures of an email broadcast: those every Channel reports, and the opens,
+ * deliveries, bounces, complaints and captured mail email reports, with the rates built on them and
+ * the split by Mailbox provider. Email has no Sending window and no undelivered message.
+ */
+export interface SiteEmailBroadcastFigures {
+  /** Number of recipients the broadcast targets */
+  recipientsTotal: number;
+  /** Messages successfully handed to the provider */
+  sentCount: number;
+  /** Recipients skipped at send time: no destination any more, or an opt-out that landed after planning */
+  skippedCount: number;
+  /** The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount` */
+  skippedByReason: SkippedReasonCount[];
+  /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
+  waitingByCause: DeferralCauseCount[];
+  /** Messages that failed to send */
+  failedCount: number;
+  /** Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount` */
+  unconfirmedCount: number;
+  /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
+  pendingCount: number;
+  /** Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled. */
+  cancelledCount: number;
+  /** Tracked messages that were clicked */
+  clickedCount: number;
+  /** Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these. */
+  untrackedCount: number;
+  /** Recipients that unsubscribed via this broadcast */
+  unsubscribedCount: number;
+  /** Unique clicks ÷ tracked messages sent (0–1) */
+  clickRate: number;
+  /** Unsubscribes ÷ messages sent (0–1) */
+  unsubscribeRate: number;
+  /** Send failures ÷ recipients targeted (0–1) */
+  failureRate: number;
+  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+  /** The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+  /** When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen */
+  firstDueAt: Timestamp | null;
+  /** When the last recipient is due; null unless a local-time broadcast has been frozen */
+  lastDueAt: Timestamp | null;
+  /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
+  notYetDueCount: number;
+  /** Tracked messages that were opened */
+  openedCount: OpenCount;
+  /** Distinct tracked messages opened by a machine */
+  machineOpenedCount: OpenCount;
+  /** Messages the provider reported delivered, read from the delivery result stamped on each message */
+  deliveredCount: number;
+  /** Messages the provider reported bounced, read from the delivery result stamped on each message */
+  bouncedCount: number;
+  /** Messages the provider reported bounced hard, read from the delivery result stamped on each message: a Soft bounce and a Sender rejection are not among them. The figure a held broadcast's hard bounces are judged by (ADR 0269) */
+  hardBouncedCount: number;
+  /** Messages a recipient complained about, read from the delivery result stamped on each message */
+  complainedCount: number;
+  /** Messages that went through a Test inbox: captured, not delivered; they count as delivered too */
+  capturedCount: number;
+  /** Messages handed to the provider ÷ recipients targeted (0–1) */
+  deliveryRate: number;
+  /** Unique opens ÷ tracked messages sent (0–1) */
+  openRate: OpenRate;
+  /** Unique clicks ÷ unique opens (0–1) */
+  clickToOpenRate: OpenRate;
+  /** The messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215). */
+  mailboxProviders: MailboxProviderFigures[];
+}
+
+/**
+ * An email broadcast as its editor and its report read it (ADR 0210)
+ */
+export interface SiteEmailBroadcastResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Where the broadcast is in its sending */
+  sendState: BroadcastSendState;
+  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+  segmentVersion: VersionNumber | null;
+  /** Why sending is currently held, when it is */
+  holdReason: HoldReason | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
+  /** When the broadcast finished sending */
+  sentAt: Timestamp | null;
+  /** When the broadcast failed */
+  failedAt: Timestamp | null;
+  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** Progress and ETA while the broadcast is sending; null otherwise */
+  progress: SiteBroadcastProgress | null;
+  /** Delivery figures, those of the broadcast's Channel */
+  stats: SiteEmailBroadcastFigures;
+  /** Internal broadcast name */
+  name: Name;
+  /**
+     * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
+     * is kept, archived or not.
+     */
+  segmentId: EntityId | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
+  integrationId: EntityId | null;
+  /** What the broadcast says, in the shape of its Channel */
+  content: SiteEmailBroadcastContent;
+  /** Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the response of a save, never block a save or Schedule */
+  warnings?: LintFinding[];
+}
+
+/**
+ * Request a change of the login email. The new address must be confirmed via a
+ * link sent to it before the change takes effect.
+ */
+export interface SiteEmailChangeInput {
+  /** The requested new email address */
+  newEmail: EmailAddress;
+  /** Current password, required to authorize the change */
+  currentPassword: string;
+}
+
+/**
+ * Reusable email template used by the site UI
+ */
+export interface SiteEmailTemplateResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Template name */
+  name: string;
+  /** What the template is for, fixed when it was created */
+  purpose: TemplatePurpose;
+  /** Default subject line */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: string;
+  /** The message's style, copied from the Brand kit when the template was made */
+  style: MessageStyle;
+  /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
+  body: string;
+  /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
+  doc: EmailBlock[] | null;
+  /** Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it */
+  authors: Author[];
+  /** Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response of a save, never block it */
+  warnings?: LintFinding[];
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * The Workspace's Engagement tracking default (ADR 0120)
+ */
+export interface SiteEngagementTrackingDefaultResource {
+  /**
+     * `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only
+     * once it grants its consent. `track` until an Owner or Admin changes it.
+     */
+  engagementTrackingDefault: EngagementTrackingDecision;
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the default may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/**
+ * Messages by form field name, including bracket indexes such as `entries[0].name`.
+ */
+export type SiteErrorFields = {[key: string]: string};
 
 export type SiteErrorUsedByKind = typeof SiteErrorUsedByKind[keyof typeof SiteErrorUsedByKind];
 
@@ -99,16 +15200,3555 @@ export interface SiteError {
 }
 
 /**
- * Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is
- * the live and draft of the automation, not this state.
+ * Distinct event actions seen in a workspace (for segment/filter pickers)
  */
-export type AutomationActivityState = typeof AutomationActivityState[keyof typeof AutomationActivityState];
+export interface SiteEventActionsResult {
+  actions: string[];
+  /**
+     * The actions of a message's sent, delivery and engagement System events, on every Channel:
+     * the Events an Event filter may test by what sent the message (`sentBy`)
+     */
+  messageActions: string[];
+}
+
+/**
+ * The Broadcast an event names, as the Workspace has it now
+ */
+export interface SiteEventBroadcastReference {
+  /** The Broadcast's id */
+  id: EntityId;
+  /** Its name */
+  name: string;
+  /** The Channel it sends on, whose pages open it */
+  channel: BroadcastChannel;
+}
+
+/**
+ * The property keys seen on the most recent events of an action, sorted (for the Enrollment key
+ * picker): a hint, not a catalogue, since property keys have none
+ */
+export interface SiteEventPropertyKeysResult {
+  keys: string[];
+}
+
+/**
+ * A record an event names, as the Workspace has it now
+ */
+export interface SiteEventReference {
+  /** The record's id; null once the Workspace no longer has it */
+  id: EntityId | null;
+  /** Its name */
+  name: string;
+}
+
+export type TelegramBoundHistoryEventAction = typeof TelegramBoundHistoryEventAction[keyof typeof TelegramBoundHistoryEventAction];
 
 
-export const AutomationActivityState = {
+export const TelegramBoundHistoryEventAction = {
+  telegrambound: 'telegram.bound',
+} as const;
+
+export type TelegramBoundHistoryEventChannel = typeof TelegramBoundHistoryEventChannel[keyof typeof TelegramBoundHistoryEventChannel];
+
+
+export const TelegramBoundHistoryEventChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface TelegramBoundHistoryEvent {
+  action: TelegramBoundHistoryEventAction;
+  channel: TelegramBoundHistoryEventChannel;
+  properties: BindingEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type TelegramUnboundHistoryEventAction = typeof TelegramUnboundHistoryEventAction[keyof typeof TelegramUnboundHistoryEventAction];
+
+
+export const TelegramUnboundHistoryEventAction = {
+  telegramunbound: 'telegram.unbound',
+} as const;
+
+export type TelegramUnboundHistoryEventChannel = typeof TelegramUnboundHistoryEventChannel[keyof typeof TelegramUnboundHistoryEventChannel];
+
+
+export const TelegramUnboundHistoryEventChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * Why a Contact lost a Telegram chat: the chat proved to be another Contact's by a start link (`moved`), or Telegram no longer reaches it, a deactivated user or a chat that does not exist (`gone`)
+ */
+export type TelegramUnboundVia = typeof TelegramUnboundVia[keyof typeof TelegramUnboundVia];
+
+
+export const TelegramUnboundVia = {
+  moved: 'moved',
+  gone: 'gone',
+} as const;
+
+export interface TelegramUnboundEventProperties {
+  integrationId: number;
+  via: TelegramUnboundVia;
+  /** Set on `gone`, a machine observation (ADR 0301) */
+  machine: boolean;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface TelegramUnboundHistoryEvent {
+  action: TelegramUnboundHistoryEventAction;
+  channel: TelegramUnboundHistoryEventChannel;
+  properties: TelegramUnboundEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type TelegramReceivedHistoryEventAction = typeof TelegramReceivedHistoryEventAction[keyof typeof TelegramReceivedHistoryEventAction];
+
+
+export const TelegramReceivedHistoryEventAction = {
+  telegramreceived: 'telegram.received',
+} as const;
+
+export type TelegramReceivedHistoryEventChannel = typeof TelegramReceivedHistoryEventChannel[keyof typeof TelegramReceivedHistoryEventChannel];
+
+
+export const TelegramReceivedHistoryEventChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface TelegramReceivedHistoryEvent {
+  action: TelegramReceivedHistoryEventAction;
+  channel: TelegramReceivedHistoryEventChannel;
+  properties: InboundEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type TelegramUnsubscribedHistoryEventAction = typeof TelegramUnsubscribedHistoryEventAction[keyof typeof TelegramUnsubscribedHistoryEventAction];
+
+
+export const TelegramUnsubscribedHistoryEventAction = {
+  telegramunsubscribed: 'telegram.unsubscribed',
+} as const;
+
+export type TelegramUnsubscribedHistoryEventChannel = typeof TelegramUnsubscribedHistoryEventChannel[keyof typeof TelegramUnsubscribedHistoryEventChannel];
+
+
+export const TelegramUnsubscribedHistoryEventChannel = {
+  telegram: 'telegram',
+} as const;
+
+export interface TelegramOptOutEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  via: string;
+  destination: string;
+  integrationId?: number;
+  scope?: string;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface TelegramUnsubscribedHistoryEvent {
+  action: TelegramUnsubscribedHistoryEventAction;
+  channel: TelegramUnsubscribedHistoryEventChannel;
+  properties: TelegramOptOutEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type TelegramResubscribedHistoryEventAction = typeof TelegramResubscribedHistoryEventAction[keyof typeof TelegramResubscribedHistoryEventAction];
+
+
+export const TelegramResubscribedHistoryEventAction = {
+  telegramresubscribed: 'telegram.resubscribed',
+} as const;
+
+export type TelegramResubscribedHistoryEventChannel = typeof TelegramResubscribedHistoryEventChannel[keyof typeof TelegramResubscribedHistoryEventChannel];
+
+
+export const TelegramResubscribedHistoryEventChannel = {
+  telegram: 'telegram',
+} as const;
+
+export interface TelegramReturnEventProperties {
+  source: SendingSourceKind;
+  via?: ConsentReturnVia;
+  integrationId?: number;
+  destination: string;
+  topicId?: number;
+  automationId?: number;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface TelegramResubscribedHistoryEvent {
+  action: TelegramResubscribedHistoryEventAction;
+  channel: TelegramResubscribedHistoryEventChannel;
+  properties: TelegramReturnEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type SmsReceivedHistoryEventAction = typeof SmsReceivedHistoryEventAction[keyof typeof SmsReceivedHistoryEventAction];
+
+
+export const SmsReceivedHistoryEventAction = {
+  smsreceived: 'sms.received',
+} as const;
+
+export type SmsReceivedHistoryEventChannel = typeof SmsReceivedHistoryEventChannel[keyof typeof SmsReceivedHistoryEventChannel];
+
+
+export const SmsReceivedHistoryEventChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface SmsReceivedHistoryEvent {
+  action: SmsReceivedHistoryEventAction;
+  channel: SmsReceivedHistoryEventChannel;
+  properties: InboundEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type SmsConfirmedHistoryEventAction = typeof SmsConfirmedHistoryEventAction[keyof typeof SmsConfirmedHistoryEventAction];
+
+
+export const SmsConfirmedHistoryEventAction = {
+  smsconfirmed: 'sms.confirmed',
+} as const;
+
+export type SmsConfirmedHistoryEventChannel = typeof SmsConfirmedHistoryEventChannel[keyof typeof SmsConfirmedHistoryEventChannel];
+
+
+export const SmsConfirmedHistoryEventChannel = {
+  sms: 'sms',
+} as const;
+
+export interface SmsConfirmationEventProperties {
+  provenance?: ConfirmationProvenance;
+  wording?: string;
+  source?: string;
+  brand?: string;
+  /** Whether the START that established consent also lifted an SMS opt-out */
+  liftedRefusal?: boolean;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface SmsConfirmedHistoryEvent {
+  action: SmsConfirmedHistoryEventAction;
+  channel: SmsConfirmedHistoryEventChannel;
+  properties: SmsConfirmationEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type SmsUnsubscribedHistoryEventAction = typeof SmsUnsubscribedHistoryEventAction[keyof typeof SmsUnsubscribedHistoryEventAction];
+
+
+export const SmsUnsubscribedHistoryEventAction = {
+  smsunsubscribed: 'sms.unsubscribed',
+} as const;
+
+export type SmsUnsubscribedHistoryEventChannel = typeof SmsUnsubscribedHistoryEventChannel[keyof typeof SmsUnsubscribedHistoryEventChannel];
+
+
+export const SmsUnsubscribedHistoryEventChannel = {
+  sms: 'sms',
+} as const;
+
+export interface SmsOptOutEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  via: string;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface SmsUnsubscribedHistoryEvent {
+  action: SmsUnsubscribedHistoryEventAction;
+  channel: SmsUnsubscribedHistoryEventChannel;
+  properties: SmsOptOutEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type SmsEngagementTrackingGrantedHistoryEventAction = typeof SmsEngagementTrackingGrantedHistoryEventAction[keyof typeof SmsEngagementTrackingGrantedHistoryEventAction];
+
+
+export const SmsEngagementTrackingGrantedHistoryEventAction = {
+  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+} as const;
+
+export type SmsEngagementTrackingGrantedHistoryEventChannel = typeof SmsEngagementTrackingGrantedHistoryEventChannel[keyof typeof SmsEngagementTrackingGrantedHistoryEventChannel];
+
+
+export const SmsEngagementTrackingGrantedHistoryEventChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface SmsEngagementTrackingGrantedHistoryEvent {
+  action: SmsEngagementTrackingGrantedHistoryEventAction;
+  channel: SmsEngagementTrackingGrantedHistoryEventChannel;
+  properties: TrackingDecisionEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type SmsEngagementTrackingDeniedHistoryEventAction = typeof SmsEngagementTrackingDeniedHistoryEventAction[keyof typeof SmsEngagementTrackingDeniedHistoryEventAction];
+
+
+export const SmsEngagementTrackingDeniedHistoryEventAction = {
+  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+} as const;
+
+export type SmsEngagementTrackingDeniedHistoryEventChannel = typeof SmsEngagementTrackingDeniedHistoryEventChannel[keyof typeof SmsEngagementTrackingDeniedHistoryEventChannel];
+
+
+export const SmsEngagementTrackingDeniedHistoryEventChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface SmsEngagementTrackingDeniedHistoryEvent {
+  action: SmsEngagementTrackingDeniedHistoryEventAction;
+  channel: SmsEngagementTrackingDeniedHistoryEventChannel;
+  properties: TrackingDecisionEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type TelegramEngagementTrackingGrantedHistoryEventAction = typeof TelegramEngagementTrackingGrantedHistoryEventAction[keyof typeof TelegramEngagementTrackingGrantedHistoryEventAction];
+
+
+export const TelegramEngagementTrackingGrantedHistoryEventAction = {
+  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+} as const;
+
+export type TelegramEngagementTrackingGrantedHistoryEventChannel = typeof TelegramEngagementTrackingGrantedHistoryEventChannel[keyof typeof TelegramEngagementTrackingGrantedHistoryEventChannel];
+
+
+export const TelegramEngagementTrackingGrantedHistoryEventChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface TelegramEngagementTrackingGrantedHistoryEvent {
+  action: TelegramEngagementTrackingGrantedHistoryEventAction;
+  channel: TelegramEngagementTrackingGrantedHistoryEventChannel;
+  properties: TrackingDecisionEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type TelegramEngagementTrackingDeniedHistoryEventAction = typeof TelegramEngagementTrackingDeniedHistoryEventAction[keyof typeof TelegramEngagementTrackingDeniedHistoryEventAction];
+
+
+export const TelegramEngagementTrackingDeniedHistoryEventAction = {
+  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+} as const;
+
+export type TelegramEngagementTrackingDeniedHistoryEventChannel = typeof TelegramEngagementTrackingDeniedHistoryEventChannel[keyof typeof TelegramEngagementTrackingDeniedHistoryEventChannel];
+
+
+export const TelegramEngagementTrackingDeniedHistoryEventChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface TelegramEngagementTrackingDeniedHistoryEvent {
+  action: TelegramEngagementTrackingDeniedHistoryEventAction;
+  channel: TelegramEngagementTrackingDeniedHistoryEventChannel;
+  properties: TrackingDecisionEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+/**
+ * System events projected by an available producer.
+ */
+export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
+
+/**
+ * A tracked event shown in the activity feed
+ */
+export interface SiteEventResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Contact linked to the event, when identified */
+  contactId: EntityId | null;
+  /** Subject (tracking profile / visitor) the event belongs to */
+  subjectId: string;
+  /** Email associated with the event, if known */
+  email: string | null;
+  /** Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own */
+  action: string;
+  /** The applicable sending Channel of a System event, when known. */
+  channel?: ChannelStateChannel;
+  /** Typed details for a System event. An Event can retain only its anonymous evidence after Erasure. */
+  system?: SystemHistoryEvent;
+  /** Event properties, including open properties of customer and Instance activity actions. */
+  properties: JsonObject | null;
+  /**
+     * The subject the Contact received on the email the event is about, merge tags filled; null for
+     * an event that is about no email, or whose email kept no subject (erased with the Contact)
+     */
+  emailSubject: string | null;
+  /**
+     * The Tag a Contact was tagged or untagged with, by the name the event recorded; its id is null
+     * once the Workspace no longer has the Tag. Null for any other event.
+     */
+  tag: SiteEventReference | null;
+  /**
+     * The Custom field whose value changed, by its name, or by the key the event recorded with a
+     * null id once the field is no longer defined. Null for any other event.
+     */
+  customField: SiteEventReference | null;
+  /**
+     * The Automation the event is about (an Enrollment's, or the one whose message it is about),
+     * while the Workspace has it, archived or not; null otherwise.
+     */
+  automation: SiteEventReference | null;
+  /**
+     * The Topic an email opt-out or return is of, by the name the Workspace gives it now, archived or
+     * not (ADR 0276); null for any other event, and for a Topic the Workspace has no record of.
+     */
+  topic: SiteEventReference | null;
+  /**
+     * The Broadcast whose message the event is about, while the Workspace has it, archived or not;
+     * null otherwise.
+     */
+  broadcast: SiteEventBroadcastReference | null;
+  /** When the event happened: the time the source gave, or when it was published if it gave none */
+  occurredAt: Timestamp;
+  /** When the event was recorded */
+  createdAt: Timestamp;
+}
+
+export interface SiteEventSourceInputName {
+  name: EventSourceInputLabel;
+}
+
+/**
+ * One Key of an input: safe metadata only, never the secret.
+ */
+export interface SiteEventSourceKeyResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Public prefix of the Key */
+  prefix: string;
+  /** When the Key was issued */
+  issuedAt: Timestamp;
+  /** When the Key stops authenticating; null while it has no scheduled end. A rotation's predecessor holds the end of its overlap. */
+  expiresAt: Timestamp | null;
+  /** When the Key last authenticated; null while unused */
+  lastUsedAt: Timestamp | null;
+}
+
+/**
+ * The predecessor during a Key rotation.
+ */
+export interface SiteEventSourcePreviousKey {
+  /** Unique identifier of the Key, to retire it at `…/keys/{keyId}` */
+  id: EntityId;
+  /** Public prefix of the previous Key */
+  prefix: string;
+  /** When the previous Key was issued */
+  issuedAt: Timestamp;
+  /** When the previous Key stops authenticating */
+  expiresAt: Timestamp;
+  /** When the previous Key last authenticated; null while unused */
+  lastUsedAt: Timestamp | null;
+}
+
+/**
+ * One named input of a Workspace's Event source. Its Key is only shown on issuance. Inputs for a platform share the same Visitors.
+ */
+export interface SiteEventSourceResource {
+  /** Unique identifier of the platform's Event source, which its inputs share */
+  id: EntityId;
+  /** The platform it receives from */
+  platform: string;
+  /** Stable identifier of the input */
+  inputId: EntityId;
+  /** Name of the input */
+  inputName: string;
+  /** Public prefix of the Key it holds; null while it is disconnected */
+  keyPrefix: string | null;
+  /** When the Key it holds was issued; null while it is disconnected */
+  keyIssuedAt: Timestamp | null;
+  /** When the current Key expires; null if access has no scheduled expiry */
+  keyExpiresAt: Timestamp | null;
+  /** When the current Key last authenticated; null while unused or disconnected */
+  keyLastUsedAt: Timestamp | null;
+  /** Safe metadata for the previous Key while it can still authenticate */
+  previousKey?: SiteEventSourcePreviousKey;
+  /** Whether the input is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim */
+  serverOnly: boolean;
+  /** Whether intake is enabled on this input */
+  enabled: boolean;
+  /** When it was archived; null while it is active */
+  archivedAt: Timestamp | null;
+  /** When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has */
+  lastDeliveredAt: Timestamp | null;
+  /** Creation timestamp: the platform's first connect */
+  createdAt: Timestamp;
+}
+
+/**
+ * An Event source with its Key, which is shown only once
+ */
+export interface SiteEventSourceKeyResponse {
+  /** The full Key, to send as `Authorization: Bearer <key>` */
+  key: string;
+  resource: SiteEventSourceResource;
+}
+
+/**
+ * A replacement of an input's Key: the new Key takes over and the previous one keeps working for its overlap.
+ */
+export interface SiteEventSourceKeyRotation {
+  /** Unique identifier */
+  id: EntityId;
+}
+
+/**
+ * Relative endpoints for configuring and testing a platform's Event source.
+ */
+export interface SiteEventSourcePaths {
+  delivery: string;
+  testAuth: string;
+  testDelivery: string;
+}
+
+/**
+ * The input after a trust change, with a one-time secret only if the change issued a Key.
+ */
+export interface SiteEventSourceTrustResponse {
+  key?: string;
+  resource: SiteEventSourceResource;
+}
+
+/**
+ * ID of an existing choice to omit, as a positive decimal string.
+ * @pattern ^[1-9][0-9]{0,17}$
+ */
+export type SiteExcludedTopicId = string;
+
+/**
+ * Request a password-reset link (every well-formed address is accepted; no account enumeration)
+ */
+export interface SiteForgotPasswordInput {
+  email: EmailAddress;
+  /**
+     * The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `password_recovery`. Required
+     * while the operator's Turnstile keys are set: a missing or refused token answers 400
+     * `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys
+     * are set. A token made for another action is refused.
+     */
+  turnstileToken?: string;
+}
+
+export type SiteGenericConfigKind = typeof SiteGenericConfigKind[keyof typeof SiteGenericConfigKind];
+
+
+export const SiteGenericConfigKind = {
+  generic: 'generic',
+} as const;
+
+/**
+ * A sender of any Provider as the console reads it.
+ */
+export interface SiteGenericConfig {
+  kind: SiteGenericConfigKind;
+  /** The Provider's id, as the provider catalog names it. */
+  providerId: string;
+  /** The Connection the sender sends through; omitted for a Built-in provider. */
+  connectionId?: EntityId;
+  /** The Channel the sender sends on. */
+  channel: IntegrationChannel;
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  values: SiteSenderValues;
+  /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
+  address: string;
+  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  callbackSetup?: CallbackSetup;
+}
+
+/**
+ * The provider to link, and the proof of identity a link asks for
+ */
+export interface SiteIdentityLinkInput {
+  /** The registry name of the Sign-in provider to link */
+  provider: string;
+  /**
+     * Current password. Left out or blank for a User with no password, who proves a provider or
+     * Passkey sign-in of the last few minutes instead (ADR 0048).
+     */
+  currentPassword?: string;
+}
+
+/**
+ * Where to send the browser to link the provider account: the provider's authorization URL
+ */
+export interface SiteIdentityLinkStarted {
+  redirectUrl: string;
+}
+
+/**
+ * The workspace's identity secret (ADR 0171): its server signs identity tokens with it (HS256), so
+ * an identify from its site proves who is signed in. Owners and admins only
+ */
+export interface SiteIdentitySecretResource {
+  /** The secret; absent until an owner or admin generates one */
+  secret?: string;
+}
+
+/**
+ * An Image of the Workspace's image library (ADR 0078): a picture a Member uploaded and the
+ * permanent public address it is served at. A message shows it by that address.
+ */
+export interface SiteImage {
+  /** Unique identifier */
+  id: EntityId;
+  /**
+     * The public address the picture is served at, chosen at upload and never changed: it carries
+     * no Workspace id and no file name
+     */
+  url: string;
+  type: ImageType;
+  /** The file's size in bytes */
+  size: number;
+  /** Upload timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * What the Release check found (ADR 0032): the one part of the Instance's state a Workspace Owner
+ * sees. The Instance's settings are the Staff console's (ADR 0063).
+ */
+export interface SiteInstanceRelease {
+  /**
+     * The newest stable release (a bare version such as `0.4.0`) when the Release check found
+     * one newer than the running version; absent otherwise, and always absent for a build whose
+     * version is not a release or in the saas Mode, which makes no Release check.
+     */
+  latestRelease?: string;
+}
+
+/**
+ * An Integration's config as the console reads it, discriminated by `kind`
+ */
+export type SiteIntegrationConfig = SiteGenericConfig;
+
+/**
+ * An Integration's config as the console writes it, discriminated by `kind`
+ */
+export type SiteIntegrationConfigInput = SiteGenericConfigInput;
+
+/**
+ * An inbound callback adapter a Provider accepts.
+ */
+export interface SiteProviderInboundAdapter {
+  name: string;
+  signingScheme: string;
+  /** JSON Schema of the adapter's secret fields. */
+  secretSchema: string;
+}
+
+/**
+ * A workspace sending-provider integration
+ */
+export interface SiteIntegrationResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Human-readable label */
+  name: string;
+  /** Delivery channel */
+  channel: IntegrationChannel;
+  /** Concrete provider */
+  provider: string;
+  /** Whether this integration may be used for sending */
+  enabled: boolean;
+  /** Whether this is the default provider for its channel */
+  isDefault: boolean;
+  /** Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it. The Connection's page says more. */
+  connectionHold: HoldReason | null;
+  /** True when this sender's Provider is a Built-in provider (a sender of one has no Connection): the Provider's own flag, as its manifest sets it. */
+  builtIn: boolean;
+  /** Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider refused the authorization, its settings or its Provider limit carry a warning, or a setup step is not done (the Sending domain of its From unverified, the business details of marketing email missing, delivery notifications not set up). A disabled sender asks for no setup. */
+  needsAttention: boolean;
+  /** Provider config, its secrets blank */
+  config: SiteIntegrationConfig;
+  /** What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is. */
+  warnings: SenderWarning[];
+  /** Current sender settings in the save operation's shape, when this Member may edit them. */
+  editableSettings?: EditableSenderSettings;
+  /** Initial sender settings when the Member must explicitly attach a Connection. */
+  attachmentSettings?: SenderAttachmentSettings;
+  /** The Inbound adapter this Integration's provider callbacks are read with, with its settings; null when it names none */
+  inbound: InboundResource | null;
+  /** The Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed by the Provider or it takes none (the Test inbox) */
+  inboundAdapters: SiteProviderInboundAdapter[];
+  /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is) */
+  hookUrl: string;
+  /** When the latest accepted Delivery notice arrived. The value is null until the first notice. */
+  lastDeliveryNoticeAt: Timestamp | null;
+  /** When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks (a hook URL registered at the Provider is released, so it sends none). */
+  discardedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). A provider's reading of the integration (its quota, standing and refusal) does not move it */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * What an invite link reveals before acceptance, for rendering the accept page
+ */
+export interface SiteInvitationLookupResult {
+  /** The workspace the invitee is joining */
+  workspaceName: string;
+  /** The address the invite was sent to */
+  email: EmailAddress;
+}
+
+/**
+ * A Join domain: a domain whose Users may join the Workspace once domain join
+ * is on, proven by a TXT record. `verified` is a live property: it holds while the record
+ * is published, and `verifiedAt` is null whenever it does not (a lost proof is pending again). Any Workspace may claim a domain, and only one holds it verified.
+ */
+export interface SiteJoinDomainResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The canonical domain: lower case, Unicode as punycode */
+  domain: string;
+  /** Whether the domain is verified now: its DNS record was found */
+  verified: boolean;
+  /** When the DNS record was most recently checked (null = never) */
+  lastCheckedAt: Timestamp | null;
+  /** When the domain most recently became verified (null = it has not been, or the resource has dropped the moment) */
+  verifiedAt: Timestamp | null;
+  /** The TXT record to publish to prove the domain */
+  record: DnsRecord;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * What a Join link reveals before it is followed, for rendering the join page
+ */
+export interface SiteJoinLinkLookupResult {
+  /** The workspace the person is joining */
+  workspaceName: string;
+}
+
+/**
+ * The workspace's Join link (ADR 0317): one shared link that admits anyone who follows it as a
+ * member, once their address is verified. A workspace has at most one; all fields are absent while
+ * it has none or its link has ended.
+ */
+export interface SiteJoinLinkResource {
+  /** The link to share, shown again whenever asked */
+  url?: string;
+  /** When the link ends: 30 days after it was made */
+  expiresAt?: Timestamp;
+  /** Whether the member who made the link is told of each person who joins by it */
+  notifyMe?: boolean;
+}
+
+/**
+ * The workspace a Join link put the person in
+ */
+export interface SiteJoinedWorkspace {
+  workspaceId: EntityId;
+}
+
+/**
+ * The current version of a Sign-up item's Legal document
+ */
+export interface SiteLegalDocument {
+  key: SignupItemKey;
+  /** The item's title */
+  title: string;
+  /** The label of the version */
+  version: LegalDocumentLabel;
+  markdown: LegalDocumentMarkdown;
+  /** When the version was published, and took effect */
+  publishedAt: Timestamp;
+}
+
+/**
+ * The Workspace's Link identity token settings (ADR 0160)
+ */
+export interface SiteLinkIdentityResource {
+  /**
+     * Whether the click of a tracked link adds a Link identity token to a destination on one of
+     * `linkIdentityHosts`, so the tracker there binds the anonymous visitor to the recipient's
+     * contact. Off until an Owner or Admin turns it on.
+     */
+  linkIdentityEnabled: boolean;
+  /**
+     * The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to
+     * one of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its
+     * own.
+     */
+  linkIdentityHosts: string[];
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/**
+ * One Linked identity of the authenticated User (ADR 0048): a Sign-in provider the User
+ * can sign in with. The provider's subject is never returned.
+ */
+export interface SiteLinkedIdentity {
+  /** Unique identifier, the key of the unlink operation */
+  id: EntityId;
+  /** The provider's registry name */
+  provider: string;
+  /** What the provider is called to a person (the registry name when the Instance no longer offers it) */
+  displayName: string;
+  /** When the identity was linked */
+  createdAt: Timestamp;
+}
+
+/**
+ * The Linked identities of the authenticated User, and what proves the User for a link
+ */
+export interface SiteLinkedIdentities {
+  items: SiteLinkedIdentity[];
+  /**
+     * Whether the User has a password. Without one, linking a provider asks for a fresh
+     * sign-in with a Sign-in provider or a Passkey check instead.
+     */
+  passwordSet: boolean;
+  /**
+     * Whether the session holds a fresh proof that stands in for the password: a Sign-in
+     * provider login or a Passkey check of the last few minutes (a User with a password always
+     * proves the password).
+     */
+  identityProofFresh: boolean;
+}
+
+/**
+ * Sign in with an email and password. The email is a plain string: a malformed
+ * address must answer like an unknown one. A blank email or password is refused (400) before
+ * the account's login throttle is consulted: it is never an account's, so it costs no attempt.
+ */
+export interface SiteLoginInput {
+  /** @minLength 1 */
+  email: string;
+  /** @minLength 1 */
+  password: string;
+}
+
+/**
+ * What a login granted (ADR 0020). `session`: the session cookie is set.
+ * `challenge`: the password was right but the User has a Second factor; no session
+ * exists yet, and the `challenge` goes with a code to `/session/second-factor`.
+ */
+export type SiteLoginOutcome = typeof SiteLoginOutcome[keyof typeof SiteLoginOutcome];
+
+
+export const SiteLoginOutcome = {
+  session: 'session',
+  challenge: 'challenge',
+} as const;
+
+export interface SiteLoginResult {
+  outcome: SiteLoginOutcome;
+  /**
+     * The signed challenge, present when the outcome is `challenge`. It is bound to
+     * the User, valid for 5 minutes and works for one successful second step.
+     */
+  challenge?: string;
+}
+
+/**
+ * The second login step: the challenge from the password step and a code
+ */
+export interface SiteLoginSecondFactorInput {
+  challenge: string;
+  /**
+     * A current TOTP code from the authenticator app, or an unused Recovery code
+     * @minLength 1
+     */
+  code: string;
+}
+
+/**
+ * The label for a single Destination, safe to show to a holder of a forwarded link.
+ */
+export interface SiteMaskedDestination {
+  /** Email with most of the local part hidden, the Telegram bot's username, or the last two SMS digits. */
+  label: string;
+}
+
+/**
+ * A User's permission level in a Workspace
+ */
+export type SiteMembershipRole = typeof SiteMembershipRole[keyof typeof SiteMembershipRole];
+
+
+export const SiteMembershipRole = {
+  owner: 'owner',
+  admin: 'admin',
+  member: 'member',
+} as const;
+
+/**
+ * How a member got in
+ */
+export type SiteMembershipSource = typeof SiteMembershipSource[keyof typeof SiteMembershipSource];
+
+
+export const SiteMembershipSource = {
+  creator: 'creator',
+  invitation: 'invitation',
+  domain: 'domain',
+  link: 'link',
+} as const;
+
+/**
+ * A Membership — the join granting a User access to the workspace with a Role
+ */
+export interface SiteMembershipResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The member's User id */
+  userId: EntityId;
+  /** The member's email */
+  email: EmailAddress;
+  /** The member's display name */
+  name: string;
+  /** The member's role in this workspace */
+  role: SiteMembershipRole;
+  /** How the member got in */
+  source: SiteMembershipSource;
+  /** When the member joined */
+  createdAt: Timestamp;
+  /** When an Owner or Admin deactivated the member (ADR 0318); null for a member with access */
+  deactivatedAt: Timestamp | null;
+  /** Whether the member made the Workspace's standing Join link, which ends when they are Deactivated or removed (ADR 0325) */
+  hasJoinLink: boolean;
+}
+
+/**
+ * One Report day of the New people report: the Contacts created that day by the door they
+ * came through, zero-filled across the range.
+ */
+export interface SiteNewPeoplePoint {
+  /** Report day, YYYY-MM-DD in the Workspace time zone */
+  date: string;
+  /** Contacts created by hand that day */
+  manual: number;
+  /** Contacts created through the API that day */
+  api: number;
+  /** Contacts created by the tracker that day */
+  tracker: number;
+  /** Contacts a customer data platform created through an Event source that day */
+  eventSource: number;
+  /** Contacts created by a CSV import that day */
+  import: number;
+}
+
+/**
+ * New people: Contacts created in the selected range, per Report day and by Contact source
+ */
+export interface SiteNewPeopleReport {
+  /** Contacts who signed up within the range: those a CSV import created are in the series, not here */
+  total: number;
+  /** One point per Report day in the range, oldest first */
+  timeseries: SiteNewPeoplePoint[];
+}
+
+/**
+ * The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the scope; a scope absent here is any member's to grant (ADR 0061). The consent screen offers only what the User may grant, and the server refuses the rest.
+ */
+export type SiteOAuthAuthorizationRequestRequiredPermissions = {[key: string]: Permission};
+
+/**
+ * What an MCP client (dynamically registered) is asking permission for, as
+ * validated by the authorization server. Rendered on the consent screen.
+ */
+export interface SiteOAuthAuthorizationRequest {
+  /** Self-declared client name (untrusted: show as text) */
+  clientName: string;
+  /** Host of the client's metadata document URL when its client_id is one; absent for a registered client */
+  clientHost?: string;
+  /** The URL the user is sent back to */
+  redirectUri: string;
+  /** The redirect URI is on a loopback host: any program on the user's machine can be listening there */
+  localRedirect: boolean;
+  /** Scopes the client asked for that sphericon will grant by default */
+  scopes: GrantableScope[];
+  /** Requested send-class scopes: granted only when the user opts in explicitly */
+  sendScopes: SendScope[];
+  /** Requested setup scopes (Sending domains, Integrations): granted only when the user opts in explicitly, apart from the send class */
+  setupScopes: SetupScope[];
+  /** The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the scope; a scope absent here is any member's to grant (ADR 0061). The consent screen offers only what the User may grant, and the server refuses the rest. */
+  requiredPermissions: SiteOAuthAuthorizationRequestRequiredPermissions;
+}
+
+/**
+ * The user's decision on an authorization request
+ */
+export interface SiteOAuthDecisionInput {
+  clientId: string;
+  redirectUri: string;
+  /** Opaque client state, echoed back unchanged */
+  state?: string;
+  /** PKCE S256 challenge from the authorization request */
+  codeChallenge: string;
+  /** Space-delimited scopes from the authorization request */
+  scope?: string;
+  /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member) */
+  workspaceId: EntityId;
+  /** true to approve, false to deny */
+  approve: boolean;
+  /** Opt in to the requested send-class scopes (default: not granted) */
+  allowSend?: boolean;
+  /** Opt in to the requested setup scopes (default: not granted); independent of `allowSend` */
+  allowSetup?: boolean;
+}
+
+/**
+ * Where to send the user's browser next (back to the client, with a code or an error)
+ */
+export interface SiteOAuthDecisionResult {
+  redirectUrl: string;
+}
+
+/**
+ * Whether an On-site form can be displayed.
+ */
+export type SiteOnsiteFormActivityState = typeof SiteOnsiteFormActivityState[keyof typeof SiteOnsiteFormActivityState];
+
+
+export const SiteOnsiteFormActivityState = {
   active: 'active',
   inactive: 'inactive',
 } as const;
+
+/**
+ * Who can see the On-site form.
+ */
+export type SiteOnsiteFormAudience = typeof SiteOnsiteFormAudience[keyof typeof SiteOnsiteFormAudience];
+
+
+export const SiteOnsiteFormAudience = {
+  everyone: 'everyone',
+  anonymous: 'anonymous',
+  known: 'known',
+  inSegment: 'inSegment',
+  notInSegment: 'notInSegment',
+} as const;
+
+/**
+ * When the form can return after a visitor closes it. Defaults to afterDays.
+ */
+export type SiteOnsiteFormCloseFrequency = typeof SiteOnsiteFormCloseFrequency[keyof typeof SiteOnsiteFormCloseFrequency];
+
+
+export const SiteOnsiteFormCloseFrequency = {
+  never: 'never',
+  afterDays: 'afterDays',
+  nextVisit: 'nextVisit',
+} as const;
+
+/**
+ * How a page URL is compared with a rule value.
+ */
+export type SiteOnsiteFormURLMatch = typeof SiteOnsiteFormURLMatch[keyof typeof SiteOnsiteFormURLMatch];
+
+
+export const SiteOnsiteFormURLMatch = {
+  equals: 'equals',
+  contains: 'contains',
+  startsWith: 'startsWith',
+  wildcard: 'wildcard',
+} as const;
+
+export interface SiteOnsiteFormURLRule {
+  operator: SiteOnsiteFormURLMatch;
+  value: string;
+}
+
+/**
+ * The device type determined by the browser's primary pointer.
+ */
+export type SiteOnsiteFormDevice = typeof SiteOnsiteFormDevice[keyof typeof SiteOnsiteFormDevice];
+
+
+export const SiteOnsiteFormDevice = {
+  desktop: 'desktop',
+  mobile: 'mobile',
+} as const;
+
+/**
+ * Which of the qualifying On-site forms takes precedence. Defaults to normal.
+ */
+export type SiteOnsiteFormPriority = typeof SiteOnsiteFormPriority[keyof typeof SiteOnsiteFormPriority];
+
+
+export const SiteOnsiteFormPriority = {
+  high: 'high',
+  normal: 'normal',
+  low: 'low',
+} as const;
+
+/**
+ * The material and local rules a draft will use when published.
+ */
+export interface SiteOnsiteFormDefinition {
+  /** The ordered capture and success blocks and copied theme in Puck Data. */
+  content: unknown;
+  audience: SiteOnsiteFormAudience;
+  /**
+     * The Segment selected for a membership or exclusion audience. A published version reads the
+     * Segment's version it pinned at Publish, not its latest.
+     */
+  segmentId?: EntityId;
+  /**
+     * @minimum 0
+     * @maximum 86400
+     */
+  delaySeconds?: number;
+  urlInclude?: SiteOnsiteFormURLRule;
+  urlExclude?: SiteOnsiteFormURLRule;
+  device?: SiteOnsiteFormDevice;
+  visitor?: FormVisitKind;
+  entryCampaign?: FormEntryCampaign;
+  entryReferrer?: SiteOnsiteFormURLRule;
+  /** Wait for an explicit site request to show the form. */
+  manual?: boolean;
+  /** Open a popup directly on touch devices. The default shows its teaser first. */
+  showPopupDirectly?: boolean;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  scrollPercent?: number;
+  exitIntent?: boolean;
+  clickSelector?: string;
+  /** @minimum 0 */
+  minPages?: number;
+  event?: string;
+  /** The data-sphericon-placement name reserved by the site for an embedded form. */
+  placement?: string;
+  priority?: SiteOnsiteFormPriority;
+  closeFrequency?: SiteOnsiteFormCloseFrequency;
+  /**
+     * Days to wait when closeFrequency is afterDays. Defaults to seven days.
+     * @minimum 1
+     */
+  closeFrequencyDays?: number;
+  /** Start and end of display. ISO dates or times without an offset use the Workspace zone. */
+  schedule?: FormScheduleInput;
+}
+
+/**
+ * How the On-site form occupies the page, fixed at creation.
+ */
+export type SiteOnsiteFormFormat = typeof SiteOnsiteFormFormat[keyof typeof SiteOnsiteFormFormat];
+
+
+export const SiteOnsiteFormFormat = {
+  popup: 'popup',
+  'slide-in': 'slide-in',
+  bar: 'bar',
+  embedded: 'embedded',
+} as const;
+
+/**
+ * Create an inactive On-site form. Omitting format creates a popup.
+ */
+export interface SiteOnsiteFormCreateInput {
+  name: Name;
+  definition: SiteOnsiteFormDefinition;
+  format?: SiteOnsiteFormFormat;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+export interface SiteOnsiteFormReadURLRule {
+  operator: SiteOnsiteFormURLMatch;
+  value: string;
+}
+
+/**
+ * UTM values from the start of the visit. Configured values must all match.
+ */
+export interface SiteOnsiteFormReadEntryCampaign {
+  source?: string;
+  medium?: string;
+  campaign?: string;
+  term?: string;
+  content?: string;
+}
+
+export interface SiteOnsiteFormReadSchedule {
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface SiteOnsiteFormEditableDefinition {
+  /** The ordered capture and success blocks and copied theme in Puck Data. */
+  content: unknown;
+  audience: SiteOnsiteFormAudience;
+  /**
+     * The Segment selected for a membership or exclusion audience. A published version reads the
+     * Segment's version it pinned at Publish, not its latest.
+     */
+  segmentId?: EntityId;
+  /**
+     * @minimum 0
+     * @maximum 86400
+     */
+  delaySeconds?: number;
+  urlInclude?: SiteOnsiteFormReadURLRule;
+  urlExclude?: SiteOnsiteFormReadURLRule;
+  device?: SiteOnsiteFormDevice;
+  visitor?: FormVisitKind;
+  entryCampaign?: SiteOnsiteFormReadEntryCampaign;
+  entryReferrer?: SiteOnsiteFormReadURLRule;
+  /** Wait for an explicit site request to show the form. */
+  manual?: boolean;
+  /** Open a popup directly on touch devices. The default shows its teaser first. */
+  showPopupDirectly?: boolean;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  scrollPercent?: number;
+  exitIntent?: boolean;
+  clickSelector?: string;
+  /** @minimum 0 */
+  minPages?: number;
+  event?: string;
+  /** The data-sphericon-placement name reserved by the site for an embedded form. */
+  placement?: string;
+  priority?: SiteOnsiteFormPriority;
+  closeFrequency?: SiteOnsiteFormCloseFrequency;
+  /**
+     * Days to wait when closeFrequency is afterDays. Defaults to seven days.
+     * @minimum 1
+     */
+  closeFrequencyDays?: number;
+  /** Start and end of display. ISO dates or times without an offset use the Workspace zone. */
+  schedule?: SiteOnsiteFormReadSchedule;
+  /**
+     * The version of the selected Segment this published version pinned at Publish, which the
+     * audience reads (ADR 0316). Null in a draft, which pins when it is published, and when the
+     * audience names no Segment. A write never takes it.
+     */
+  segmentVersion: VersionNumber | null;
+}
+
+/**
+ * The Segment version a published On-site form's audience pinned (ADR 0316)
+ */
+export interface SiteOnsiteFormLiveSegment {
+  /** The id of the segment the live version's audience selects */
+  segmentId: EntityId;
+  /** The number of the segment version the live version pinned at Publish */
+  segmentVersion: VersionNumber;
+}
+
+/**
+ * Publication status and the draft definition, or the live definition when no draft exists.
+ */
+export interface SiteOnsiteFormDetail {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+  activityState: SiteOnsiteFormActivityState;
+  /** When the form was archived, or null while kept. */
+  archivedAt: Timestamp | null;
+  /** The published version number, or null before the first publication. */
+  liveVersion: number | null;
+  /** The unpublished version number, or null when there are no draft changes. */
+  draftVersion: number | null;
+  definition?: SiteOnsiteFormEditableDefinition;
+  /** The segment version the live version pinned, which the draft's own `segmentVersion` (null until it is published) hides; null while nothing is published or its audience selects no segment */
+  liveSegment: SiteOnsiteFormLiveSegment | null;
+}
+
+/**
+ * A write replaces the draft of an On-site form.
+ */
+export interface SiteOnsiteFormInput {
+  name: Name;
+  definition: SiteOnsiteFormDefinition;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `format` as read: taken and ignored */
+  format?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+export interface SiteOnsiteFormListItem {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+  activityState: SiteOnsiteFormActivityState;
+  /** When the form was archived, or null while kept. */
+  archivedAt: Timestamp | null;
+  /** The published version number, or null before the first publication. */
+  liveVersion: number | null;
+  /** The unpublished version number, or null when there are no draft changes. */
+  draftVersion: number | null;
+  /** Recorded views over the last 30 Report days. */
+  views: number;
+  /** Period submits divided by period views, or null when there are no recorded views. */
+  submitRate: number | null;
+  /** New Contacts created by this form over the last 30 Report days. */
+  newContacts: number;
+}
+
+/**
+ * A temporary reference to a saved On-site form draft.
+ */
+export interface SiteOnsiteFormPreview {
+  token: string;
+}
+
+/**
+ * An On-site form and the revision a Publish approves.
+ */
+export interface SiteOnsiteFormResource {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+}
+
+/**
+ * What Publish would approve for the saved form.
+ */
+export interface SiteOnsiteFormReview {
+  /** The revision the publisher must name when approving this review. */
+  revision: Revision;
+  /** The draft's unapproved authors, earliest first. */
+  authors: Author[];
+  /** Hosts reached by the version under review, with unfamiliar hosts marked new. */
+  hosts: ReviewHost[];
+}
+
+/**
+ * Publication state without the versioned definitions.
+ */
+export interface SiteOnsiteFormStatus {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+  activityState: SiteOnsiteFormActivityState;
+  /** When the form was archived, or null while kept. */
+  archivedAt: Timestamp | null;
+  /** The published version number, or null before the first publication. */
+  liveVersion: number | null;
+  /** The unpublished version number, or null when there are no draft changes. */
+  draftVersion: number | null;
+}
+
+/**
+ * A User's current answer to an optional consent: the decision of their latest Consent record on
+ * it (ADR 0062)
+ */
+export type SiteOptionalConsentDecision = typeof SiteOptionalConsentDecision[keyof typeof SiteOptionalConsentDecision];
+
+
+export const SiteOptionalConsentDecision = {
+  accepted: 'accepted',
+  declined: 'declined',
+  withdrawn: 'withdrawn',
+} as const;
+
+/**
+ * An optional consent in effect, with the User's current answer to it (ADR 0062)
+ */
+export interface SiteOptionalConsent {
+  key: SignupItemKey;
+  /** What the form shows */
+  title: string;
+  /** The label of the current version, the one a change answers */
+  version: LegalDocumentLabel;
+  /**
+     * The User's current answer; absent when they never answered, as a User who signed up before
+     * the item existed
+     */
+  decision?: SiteOptionalConsentDecision;
+  /** When the current answer was given; absent with no answer */
+  decidedAt?: Timestamp;
+}
+
+/**
+ * The User's acceptance of an optional consent
+ */
+export interface SiteOptionalConsentAcceptance {
+  /** The label of the version the page showed; one that is no longer current refuses the change */
+  version: LegalDocumentLabel;
+}
+
+/**
+ * The optional consents in effect, in the order of the sign-up form
+ */
+export interface SiteOptionalConsentList {
+  items: SiteOptionalConsent[];
+}
+
+/**
+ * The User's withdrawal of an optional consent
+ */
+export interface SiteOptionalConsentWithdrawal {
+  /** The label of the version the page showed; one that is no longer current refuses the change */
+  version: LegalDocumentLabel;
+}
+
+/**
+ * Select the authoritative feed for one external system and its stable store or account.
+ */
+export interface SiteOrderFeedRule {
+  system: string;
+  store: string;
+  feed: OrderFeed;
+}
+
+export interface SiteOrderFeedRuleInput {
+  system: string;
+  store: string;
+  feed: OrderFeed;
+}
+
+/**
+ * One Passkey of the authenticated User (ADR 0051). Its public key and credential id are
+ * never returned.
+ */
+export interface SitePasskey {
+  /** Unique identifier, the key of the rename and remove operations */
+  id: EntityId;
+  /** What the User calls it, to tell their Passkeys apart */
+  name: Name;
+  /** When the Passkey was registered */
+  createdAt: Timestamp;
+  /** When a login last used it; absent while it has never been used */
+  lastUsedAt?: Timestamp;
+}
+
+/**
+ * The browser's answer to the request options: the W3C `AuthenticationResponseJSON`
+ * dictionary (`PublicKeyCredential.toJSON()`), checked by the WebAuthn library.
+ */
+export interface SitePasskeyAssertion {[key: string]: unknown}
+
+export type SitePasskeyAuthenticatorSelectionAuthenticatorAttachment = typeof SitePasskeyAuthenticatorSelectionAuthenticatorAttachment[keyof typeof SitePasskeyAuthenticatorSelectionAuthenticatorAttachment];
+
+
+export const SitePasskeyAuthenticatorSelectionAuthenticatorAttachment = {
+  platform: 'platform',
+  'cross-platform': 'cross-platform',
+} as const;
+
+export type SitePasskeyAuthenticatorSelectionResidentKey = typeof SitePasskeyAuthenticatorSelectionResidentKey[keyof typeof SitePasskeyAuthenticatorSelectionResidentKey];
+
+
+export const SitePasskeyAuthenticatorSelectionResidentKey = {
+  discouraged: 'discouraged',
+  preferred: 'preferred',
+  required: 'required',
+} as const;
+
+export type SitePasskeyAuthenticatorSelectionUserVerification = typeof SitePasskeyAuthenticatorSelectionUserVerification[keyof typeof SitePasskeyAuthenticatorSelectionUserVerification];
+
+
+export const SitePasskeyAuthenticatorSelectionUserVerification = {
+  required: 'required',
+  preferred: 'preferred',
+  discouraged: 'discouraged',
+} as const;
+
+/**
+ * What the authenticator must be able to do. Credentials are discoverable and user
+ * verification is required (ADR 0051).
+ */
+export interface SitePasskeyAuthenticatorSelection {
+  authenticatorAttachment?: SitePasskeyAuthenticatorSelectionAuthenticatorAttachment;
+  requireResidentKey?: boolean;
+  residentKey?: SitePasskeyAuthenticatorSelectionResidentKey;
+  userVerification?: SitePasskeyAuthenticatorSelectionUserVerification;
+}
+
+export type SitePasskeyDescriptorType = typeof SitePasskeyDescriptorType[keyof typeof SitePasskeyDescriptorType];
+
+
+export const SitePasskeyDescriptorType = {
+  'public-key': 'public-key',
+} as const;
+
+export type SitePasskeyDescriptorTransportsItem = typeof SitePasskeyDescriptorTransportsItem[keyof typeof SitePasskeyDescriptorTransportsItem];
+
+
+export const SitePasskeyDescriptorTransportsItem = {
+  ble: 'ble',
+  hybrid: 'hybrid',
+  internal: 'internal',
+  nfc: 'nfc',
+  usb: 'usb',
+} as const;
+
+/**
+ * A credential, as the exclusion list names it
+ */
+export interface SitePasskeyDescriptor {
+  type: SitePasskeyDescriptorType;
+  /** The credential id, base64url */
+  id: string;
+  transports?: SitePasskeyDescriptorTransportsItem[];
+}
+
+/**
+ * Always `required`: an authenticator that cannot verify the person is refused
+ */
+export type SitePasskeyRequestOptionsUserVerification = typeof SitePasskeyRequestOptionsUserVerification[keyof typeof SitePasskeyRequestOptionsUserVerification];
+
+
+export const SitePasskeyRequestOptionsUserVerification = {
+  required: 'required',
+  preferred: 'preferred',
+  discouraged: 'discouraged',
+} as const;
+
+/**
+ * The options a browser passes to `navigator.credentials.get` to log in with a Passkey: the
+ * W3C `PublicKeyCredentialRequestOptionsJSON` dictionary, as the WebAuthn library produced it.
+ * `allowCredentials` is empty: the User is found by the credential the browser offers, never by
+ * an email (ADR 0052).
+ */
+export interface SitePasskeyRequestOptions {
+  /** The challenge, base64url */
+  challenge: string;
+  /** Milliseconds the ceremony may take */
+  timeout?: number;
+  /** The relying party id: the host of the Instance's public URL */
+  rpId?: string;
+  allowCredentials?: SitePasskeyDescriptor[];
+  /** Always `required`: an authenticator that cannot verify the person is refused */
+  userVerification?: SitePasskeyRequestOptionsUserVerification;
+}
+
+/**
+ * The options to check a Passkey with, and the ceremony cookie they are bound to
+ */
+export interface SitePasskeyCheckBegun {
+  options: SitePasskeyRequestOptions;
+}
+
+/**
+ * The browser's response to a Passkey check ceremony
+ */
+export interface SitePasskeyCheckInput {
+  /** The authenticator's response to the request options */
+  credential: SitePasskeyAssertion;
+}
+
+export type SitePasskeyCreationOptionsAttestation = typeof SitePasskeyCreationOptionsAttestation[keyof typeof SitePasskeyCreationOptionsAttestation];
+
+
+export const SitePasskeyCreationOptionsAttestation = {
+  none: 'none',
+  indirect: 'indirect',
+  direct: 'direct',
+  enterprise: 'enterprise',
+} as const;
+
+/**
+ * The relying party of a Passkey ceremony: this Instance
+ */
+export interface SitePasskeyRelyingParty {
+  /** The relying party id: the host of the Instance's public URL */
+  id?: string;
+  name: string;
+}
+
+/**
+ * The account a Passkey is created for
+ */
+export interface SitePasskeyUserEntity {
+  /** The user handle, base64url */
+  id: string;
+  name: string;
+  displayName: string;
+}
+
+export type SitePasskeyParameterType = typeof SitePasskeyParameterType[keyof typeof SitePasskeyParameterType];
+
+
+export const SitePasskeyParameterType = {
+  'public-key': 'public-key',
+} as const;
+
+/**
+ * A public-key algorithm the authenticator may use
+ */
+export interface SitePasskeyParameter {
+  type: SitePasskeyParameterType;
+  /** The COSE algorithm identifier */
+  alg: number;
+}
+
+/**
+ * The options a browser passes to `navigator.credentials.create` to register a Passkey: the
+ * W3C `PublicKeyCredentialCreationOptionsJSON` dictionary, as the WebAuthn library produced it.
+ * Attestation is not requested.
+ */
+export interface SitePasskeyCreationOptions {
+  rp: SitePasskeyRelyingParty;
+  user: SitePasskeyUserEntity;
+  /** The challenge, base64url */
+  challenge: string;
+  pubKeyCredParams: SitePasskeyParameter[];
+  /** Milliseconds the ceremony may take */
+  timeout?: number;
+  /** The Passkeys the User already holds, so one authenticator is not registered twice */
+  excludeCredentials?: SitePasskeyDescriptor[];
+  authenticatorSelection?: SitePasskeyAuthenticatorSelection;
+  attestation?: SitePasskeyCreationOptionsAttestation;
+}
+
+/**
+ * The Passkeys of the authenticated User, oldest first, and what proves the User for a change
+ */
+export interface SitePasskeyList {
+  items: SitePasskey[];
+  /**
+     * Whether Passkeys work on this Instance. They need a host name: an Instance served on an
+     * IP address has none, and the registration operations answer 404.
+     */
+  available: boolean;
+  /**
+     * Whether the User has a password. Without one, adding a Passkey asks for a fresh
+     * sign-in with a Sign-in provider instead.
+     */
+  passwordSet: boolean;
+  /**
+     * Whether the session holds a fresh proof that stands in for the password: a Sign-in
+     * provider login or a Passkey check of the last few minutes (a User with a password always
+     * proves the password).
+     */
+  identityProofFresh: boolean;
+}
+
+/**
+ * The options to log in with, and the ceremony cookie they are bound to
+ */
+export interface SitePasskeyLoginBegun {
+  options: SitePasskeyRequestOptions;
+}
+
+/**
+ * The browser's response to a login ceremony
+ */
+export interface SitePasskeyLoginInput {
+  /** The authenticator's response to the request options */
+  credential: SitePasskeyAssertion;
+}
+
+/**
+ * The options to create a Passkey with, and the ceremony cookie they are bound to
+ */
+export interface SitePasskeyRegistrationBegun {
+  options: SitePasskeyCreationOptions;
+}
+
+/**
+ * The browser's answer to the creation options: the W3C `RegistrationResponseJSON`
+ * dictionary (`PublicKeyCredential.toJSON()`), checked by the WebAuthn library.
+ */
+export interface SitePasskeyRegistrationResponse {[key: string]: unknown}
+
+/**
+ * The browser's response to a registration ceremony, with the proof of identity and a name
+ */
+export interface SitePasskeyRegistrationInput {
+  /**
+     * Current password. Left out or blank for a User with no password, who proves a provider or
+     * Passkey sign-in of the last few minutes instead (ADR 0048).
+     */
+  currentPassword?: string;
+  /** What to call the Passkey, to tell it from the User's others */
+  name: Name;
+  /** The authenticator's response to the creation options */
+  credential: SitePasskeyRegistrationResponse;
+}
+
+/**
+ * The proof of identity a removal asks for
+ */
+export interface SitePasskeyRemoveInput {
+  /**
+     * Current password. Left out or blank for a User with no password, who proves a provider or
+     * Passkey sign-in of the last few minutes instead (ADR 0048).
+     */
+  currentPassword?: string;
+}
+
+/**
+ * The new name of a Passkey
+ */
+export interface SitePasskeyRenameInput {
+  /** What to call the Passkey, to tell it from the User's others */
+  name: Name;
+}
+
+/**
+ * A fresh proof of a User with a password (ADR 0176, ADR 0330): the password and, when a Second
+ * factor is enrolled, a current code.
+ */
+export interface SitePasswordProofInput {
+  /** Current password */
+  currentPassword: string;
+  /** A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled */
+  code?: string;
+}
+
+/**
+ * A Sign-in provider's sign-up held for the Sign-up items (ADR 0062): who the provider proved,
+ * for the screen that asks the items. No User exists yet.
+ */
+export interface SitePendingSignup {
+  /** The provider's display name (`Google`) */
+  provider: string;
+  /** The address the User will get */
+  email: EmailAddress;
+  /** The provider's name of the person; empty when it gave none */
+  name: string;
+}
+
+/**
+ * The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of
+ * the layout, a field its country does not use or the Workspace left blank read as `''`.
+ */
+export interface SitePostalAddress {
+  /** ISO 3166-1 alpha-2 country code */
+  country: string;
+  /** First address line */
+  line1: string;
+  /** Second address line */
+  line2: string;
+  /** Third address line */
+  line3: string;
+  /** District or neighborhood */
+  sublocality: string;
+  /** City or town */
+  locality: string;
+  /** Region code where the country lists regions, otherwise its name */
+  region: string;
+  /** Postal code */
+  postalCode: string;
+}
+
+export type SitePreferenceChannel = typeof SitePreferenceChannel[keyof typeof SitePreferenceChannel];
+
+
+export const SitePreferenceChannel = {
+  email: 'email',
+  sms: 'sms',
+  telegram: 'telegram',
+} as const;
+
+export type SitePreferenceChannelStop = typeof SitePreferenceChannelStop[keyof typeof SitePreferenceChannelStop];
+
+
+export const SitePreferenceChannelStop = {
+  start_keyword: 'start_keyword',
+  bot_start: 'bot_start',
+} as const;
+
+/**
+ * How the page returns an opt-out or grants Engagement tracking: on the spot, through a fresh link sent to the Destination, or not at all.
+ */
+export type SitePreferenceGrant = typeof SitePreferenceGrant[keyof typeof SitePreferenceGrant];
+
+
+export const SitePreferenceGrant = {
+  direct: 'direct',
+  fresh_link: 'fresh_link',
+  unavailable: 'unavailable',
+} as const;
+
+export interface SitePreferenceOptOutInput {
+  /** The source to opt out of. Omit to use the link's first action. */
+  source?: SendingSourceInput;
+}
+
+export type SitePreferenceSourceState = typeof SitePreferenceSourceState[keyof typeof SitePreferenceSourceState];
+
+
+export const SitePreferenceSourceState = {
+  receiving: 'receiving',
+  opted_out: 'opted_out',
+} as const;
+
+/**
+ * How the email everything choice returns its opt-out: on the spot, through a Confirmation request, or not at all.
+ */
+export type SitePreferenceWidening = typeof SitePreferenceWidening[keyof typeof SitePreferenceWidening];
+
+
+export const SitePreferenceWidening = {
+  direct: 'direct',
+  confirmation_request: 'confirmation_request',
+  unavailable: 'unavailable',
+} as const;
+
+export interface SitePreferenceSource {
+  source: SendingSource;
+  /** A recipient-facing Public name, present for an Automation with a Public name. */
+  publicName?: string;
+  state: SitePreferenceSourceState;
+  /** How the email everything choice returns, when its opt-out stands. */
+  widening?: SitePreferenceWidening;
+  /** True for an Automation under a Topic that stands opted out: the Topic already stops it, so it offers no return of its own. */
+  covered: boolean;
+}
+
+/**
+ * A Topic that is not archived (ADR 0276), whether or not the Destination received from it, with the Automations under it that the page lists.
+ */
+export interface SitePreferenceTopic {
+  /** The Topic as a source; its publicName is the Topic's name. */
+  source: SitePreferenceSource;
+  automations: SitePreferenceSource[];
+}
+
+export type SitePreferenceWideningReason = typeof SitePreferenceWideningReason[keyof typeof SitePreferenceWideningReason];
+
+
+export const SitePreferenceWideningReason = {
+  cannot_deliver: 'cannot_deliver',
+  no_sender: 'no_sender',
+} as const;
+
+/**
+ * Engagement tracking consent for the masked Destination and how the recipient can grant it.
+ */
+export interface SitePreferenceTracking {
+  state: EngagementTrackingReading;
+  effective: EngagementTrackingDecision;
+  grant: SitePreferenceGrant;
+  grantReason?: SitePreferenceWideningReason;
+}
+
+export interface SitePreferencePage {
+  /** A Test send or Preview link. Test links have no Destination and cannot change anyone's consent. */
+  test: boolean;
+  workspaceName: string;
+  brand: SitePublicBrand;
+  channel?: SitePreferenceChannel;
+  destination?: SiteMaskedDestination;
+  firstAction?: SendingSource;
+  /** Everything, all Broadcasts and the Automations in no Topic. */
+  sources: SitePreferenceSource[];
+  /** The Topics, empty on SMS and for a Workspace with none. */
+  topics: SitePreferenceTopic[];
+  channelStop?: SitePreferenceChannelStop;
+  hasContact: boolean;
+  widening: SitePreferenceGrant;
+  wideningReason?: SitePreferenceWideningReason;
+  tracking?: SitePreferenceTracking;
+}
+
+export interface SitePreferenceResult {
+  /** A test link records nothing. */
+  test: boolean;
+}
+
+export interface SitePreferenceReturnInput {
+  source: SendingSourceInput;
+}
+
+/**
+ * Request body for a preview: a message's content on email as its editor holds it, unsaved (ADR 0218)
+ */
+export interface SitePreviewEmailInput {
+  /** The line an inbox shows after the subject; empty for none */
+  previewText?: PreviewText;
+  /** The message's style; without one the preview takes the Workspace's Brand kit, as a save does */
+  style?: MessageStyleInput;
+  /** The message's document of Email blocks, checked and rendered as a save does */
+  doc: EmailBlock[];
+}
+
+/**
+ * A message's content on email rendered as a send shows it
+ */
+export interface SitePreviewEmailResult {
+  /** HTML of the mail a marketing send of the content makes, with the sample merge data of a Test send, its footer, wrapped links and pixel inert (ADR 0256) */
+  body: string;
+}
+
+/**
+ * Request body for previewing a condition's segment
+ */
+export interface SitePreviewSegmentInput {
+  /** Condition; absent means all contacts */
+  condition?: SegmentConditionInput;
+  /**
+     * The Channel of a Broadcast the audience is asked for. When given, the result also counts the
+     * recipients the Broadcast would take: the matching contacts it could send to now.
+     */
+  channel?: BroadcastChannel;
+  /** The Integration the Broadcast routes through; null or absent is the Channel's default. Only read with a channel */
+  integrationId?: EntityId | null;
+  /**
+     * The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on email
+     * and Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's own
+     * audience does, and SMS is Channel-wide, so the Topic changes nothing there.
+     */
+  topicId?: EntityId | null;
+}
+
+/**
+ * Result of a segment preview: how many deliverable contacts match
+ */
+export interface SitePreviewSegmentResult {
+  /** Number of active contacts matching the condition */
+  count: number;
+  /**
+     * Number of contacts the condition leaves out because their engagement is unknown: it counts their
+     * opens or clicks, and their Destination on that Channel is not tracked now (its Engagement
+     * tracking consent, else the Workspace's default). They match neither the test nor its negation.
+     */
+  unknownEngagement: number;
+  /**
+     * Number of matching contacts a Broadcast on the asked Channel would take: on email those with a
+     * mailable address, on Telegram those with an eligible Binding on the routed Integration. Absent
+     * unless a channel was given.
+     */
+  recipients?: number;
+}
+
+/**
+ * Request body for a preview: an SMS's content as its editor holds it, unsaved (ADR 0210)
+ */
+export interface SitePreviewSmsInput {
+  /** The text, plain, with Liquid merge tags, as the editor holds it */
+  text: string;
+  /** Whether each http(s) link of the text goes out as a short tracked link, which the part count takes into account */
+  linkTracking: boolean;
+}
+
+/**
+ * An SMS's content rendered for a sample Contact, as it would be sent
+ */
+export interface SitePreviewSmsResult {
+  /** The text with its merge tags, filters and conditions rendered for the sample Contact; its links as written */
+  text: string;
+  /** The parts the text is sent in, its links counted as short links while link tracking is on */
+  parts: number;
+}
+
+/**
+ * Request body for a preview: a Telegram message's text as its editor holds it, unsaved (ADR 0210)
+ */
+export interface SitePreviewTelegramInput {
+  /** The text, in Telegram's HTML subset, with Liquid merge tags, as the editor holds it */
+  text: string;
+}
+
+/**
+ * A Telegram message's text rendered for a sample Contact, as it would be sent
+ */
+export interface SitePreviewTelegramResult {
+  /** The text with its merge tags, filters and conditions rendered for the sample Contact, each value escaped for Telegram's HTML; its links as written */
+  text: string;
+}
+
+/**
+ * The email address or phone number a Privacy request lookup names
+ */
+export interface SitePrivacyLookupInput {
+  /**
+     * The email address or the phone number, as typed. The schema checks no format: the server
+     * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
+     * phone number with its country code, and refuses it (400) unless it is a single plain address
+     * or a valid number.
+     * @minLength 1
+     * @maxLength 320
+     */
+  address: string;
+}
+
+/**
+ * The email address a Privacy request names. It travels in the body, never in a URL (ADR 0330).
+ */
+export interface SitePrivacyRequestInput {
+  /**
+     * The email address, as typed. The schema checks no format: the server trims and lowercases it,
+     * and refuses it (400) unless it is a single plain address.
+     * @minLength 1
+     * @maxLength 320
+     */
+  email: string;
+}
+
+/**
+ * The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability.
+ */
+export type SiteProviderCatalogEntryUseSchemas = {[key: string]: string};
+
+/**
+ * Ordered, plain-text instructions supplied by the Provider.
+ */
+export interface SiteProviderSetupSection {
+  title: string;
+  body: string;
+}
+
+export interface SiteProviderCatalogEntry {
+  iconUrl?: string;
+  setupInstructions?: string;
+  /** The selected adapter is available and supports Event source intake. */
+  eventSourceAvailable?: boolean;
+  providerId: string;
+  displayName: string;
+  description: string;
+  documentationUrl: string;
+  /** How far the adapter is along; absent when its manifest names none. */
+  maturity?: ProviderMaturity;
+  categories: ProviderCategory[];
+  capabilities: ProviderCapability[];
+  setup: ProviderSetup;
+  /** Present when `setup` is `unsupportedProvider` because of a setup schema. */
+  unsupported?: ProviderUnsupported;
+  accountSchema: string;
+  /** The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability. */
+  useSchemas: SiteProviderCatalogEntryUseSchemas;
+  /** The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet. */
+  sendingChannels: IntegrationChannel[];
+  sendersPerAccount: ProviderSendersPerAccount;
+  /** The Provider's word for an account, singular. */
+  accountNoun: string;
+  accountNounPlural: string;
+  /** The app implements the Provider itself: it has no account to connect. */
+  builtIn: boolean;
+  inboundAdapters: SiteProviderInboundAdapter[];
+  /** How an account is set up, in place of the per-Provider `setup`. */
+  setupKind: ProviderSetupKind;
+  /** The steps an account's page shows after its credentials, from the Channels, Capabilities and Inbound adapters of the Provider and never from its id. */
+  setupSteps: ProviderSetupStep[];
+  /** SHA-256 of the catalog PNG, empty when the adapter has no usable logo. */
+  logoHash: string;
+  eventSourcePaths?: SiteEventSourcePaths;
+  /** The Event source setup status, independently of other Capabilities. */
+  eventSourceSetup?: ProviderSetup;
+  /** Whether this service supports store accounts, regardless of current setup availability. */
+  storeProvider?: boolean;
+  /** Whether this Member can add an Event source input now. */
+  canAddEventSourceInput?: boolean;
+  /** Whether this Member can start account authorization now. */
+  canAuthorizeAccount?: boolean;
+  setupSections?: SiteProviderSetupSection[];
+}
+
+/**
+ * The last qualifying action of one identified Contact on the chosen Report day.
+ */
+export interface SiteRecentActivityItem {
+  contactId: EntityId;
+  contactLabel: string;
+  action: string;
+  occurredAt: Timestamp;
+}
+
+export interface SiteRecentActivity {
+  day: string;
+  items: SiteRecentActivityItem[];
+}
+
+/**
+ * An Engagement tracking grant or refusal a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`: which one is the operation it is sent to
+ */
+export interface SiteRecordEngagementTrackingInput {
+  /** The Channel the consent is for */
+  channel: EngagementTrackingChannel;
+  /**
+     * The contact's Destination that consented or refused: its email address on `email`, its phone on `sms`, the Telegram user id of one of its chats on `telegram`
+     * @maxLength 320
+     */
+  destination: string;
+}
+
+/**
+ * A fresh set of Recovery codes. They are shown only in this response.
+ */
+export interface SiteRecoveryCodes {
+  /** Single-use codes, each one usable in place of a TOTP code */
+  codes: string[];
+}
+
+/**
+ * Proof of the User's password (or a fresh provider login or Passkey check), for regenerating Recovery codes
+ */
+export interface SiteRecoveryCodesInput {
+  /**
+     * Current password. Left out or blank for a User with no password, who proves a provider or
+     * Passkey sign-in of the last few minutes instead (ADR 0048).
+     */
+  currentPassword?: string;
+}
+
+/**
+ * Replace the Workspace's sending rules as a whole: a cap or a window left out is removed
+ */
+export interface SiteReplaceSendingRulesInput {
+  /**
+     * Every Frequency cap, at most one per Channel and country
+     * @maxItems 300
+     */
+  frequencyCaps: FrequencyCapInput[];
+  /**
+     * Every Sending window, at most one per Channel and country
+     * @maxItems 300
+     */
+  sendingWindows: SendingWindowInput[];
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * The Report days a period of a report runs over, spread into each period model
+ */
+export interface SiteReportPeriod {
+  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The period's last Report day, included */
+  to: string;
+}
+
+/**
+ * Switch the Two-factor requirement on: the body may be the requirement as read, and nothing in it is read (ADR 0206)
+ */
+export interface SiteRequireSecondFactorInput {
+  /** The resource's `secondFactorRequiredAt` as read: taken and ignored */
+  secondFactorRequiredAt?: unknown;
+  /** The resource's `marketingEmailArmedAt` as read: taken and ignored */
+  marketingEmailArmedAt?: unknown;
+  /** The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored */
+  secondFactorRequirementGraceEndsAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * Ask for the verification link again (same address wait whatever the account state)
+ */
+export interface SiteResendVerificationInput {
+  email: EmailAddress;
+  /**
+     * The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `verification_resend`. Required
+     * while the operator's Turnstile keys are set: a missing or refused token answers 400
+     * `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys
+     * are set. A token made for another action is refused.
+     */
+  turnstileToken?: string;
+}
+
+/**
+ * Set a new password using a reset token
+ */
+export interface SiteResetPasswordInput {
+  token: string;
+  password: string;
+}
+
+/**
+ * The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is
+ * in, and the Attribution window an Order may follow a click by. Every member reads them.
+ */
+export interface SiteRevenueSettingsResource {
+  /**
+     * The Reporting currency; the currency of the first Order Completed unless an Owner or Admin
+     * chooses one, and null with no figure shown before either
+     */
+  reportingCurrency: CurrencyCode | null;
+  /**
+     * The Attribution window in whole days; its default is a new Workspace's, until set. A change
+     * affects only Orders that arrive afterwards.
+     */
+  attributionWindowDays: AttributionWindowDays;
+  /** The authoritative feeds for new order facts. An empty list lets both feeds submit facts. */
+  authoritativeOrderFeeds: SiteOrderFeedRule[];
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/**
+ * A request header of an http Action as the console reads it. Its value is a secret and is never
+ * read back: it reads blank, which a write takes as the stored value of the header of this name.
+ */
+export interface SiteRuleHttpHeader {
+  /** Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon. */
+  name: string;
+  /** Header value: blank on a read, and a blank value written keeps the stored value of the header with this name */
+  value: string;
+}
+
+/**
+ * One Action of a Rule as the console reads it: every field given
+ */
+export interface SiteRuleAction {
+  /** Action kind */
+  type: RuleActionType;
+  /** Tag name to apply to or remove from the Contact (apply_tag and remove_tag) */
+  tag: string;
+  /** Automation to enroll the Contact in, once ever (enroll); null while none is chosen */
+  automationId: EntityId | null;
+  /** The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first. */
+  membershipIds: EntityId[];
+  /**
+     * The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.
+     * @maxLength 1000
+     */
+  text: string;
+  /** The Custom field to write (set_field): its key, one of the Workspace's catalogue */
+  field: string;
+  /** What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on */
+  valueKind: SetFieldValueKind;
+  /** The literal a set_field writes (set_field with a literal): a JSON value the field's type reads, absent while none is given */
+  literal?: unknown;
+  /** The key of the property a set_field copies from the Event the Rule fired on (set_field with a property) */
+  propertyKey: string;
+  /** The Channel whose Destination opts out (record_opt_out) */
+  optOutChannel: ChannelStateChannel;
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  optOutSourceKind: SendingSourceKind;
+  /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
+  optOutAutomationId: EntityId | null;
+  /** The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind */
+  optOutTopicId: EntityId | null;
+  /** Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank. */
+  id: string;
+  /** URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL. */
+  url: string;
+  /** Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON */
+  body: string;
+  /** Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret. */
+  secret: string;
+  /** Remove the signing secret on save (http); false on a read */
+  clearSecret: boolean;
+  /** Whether a signing secret is stored (http); taken and ignored on a write */
+  hasSecret: boolean;
+  /** Up to 5 request headers (http), each with its value blank */
+  headers: SiteRuleHttpHeader[];
+}
+
+/**
+ * One Action of a Rule's update: every field given, as a read gives them
+ */
+export interface SiteRuleActionEdit {
+  /** Action kind */
+  type: RuleActionType;
+  /** Tag name to apply to or remove from the Contact (apply_tag and remove_tag) */
+  tag: string;
+  /** Automation to enroll the Contact in, once ever (enroll); null while none is chosen */
+  automationId: EntityId | null;
+  /** The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first. */
+  membershipIds: EntityId[];
+  /**
+     * The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.
+     * @maxLength 1000
+     */
+  text: string;
+  /** The Custom field to write (set_field): its key, one of the Workspace's catalogue */
+  field: string;
+  /** What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on */
+  valueKind: SetFieldValueKind;
+  /** The literal a set_field writes (set_field with a literal): a JSON value the field's type reads, absent while none is given */
+  literal?: unknown;
+  /** The key of the property a set_field copies from the Event the Rule fired on (set_field with a property) */
+  propertyKey: string;
+  /** The Channel whose Destination opts out (record_opt_out) */
+  optOutChannel: ChannelStateChannel;
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  optOutSourceKind: SendingSourceKind;
+  /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
+  optOutAutomationId: EntityId | null;
+  /** The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind */
+  optOutTopicId: EntityId | null;
+  /** Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank. */
+  id: string;
+  /** URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL. */
+  url: string;
+  /**
+     * Up to 5 request headers (http)
+     * @maxItems 5
+     */
+  headers: SiteRuleHttpHeaderInput[];
+  /** Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON */
+  body: string;
+  /** Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret. */
+  secret: string;
+  /** Remove the signing secret on save (http); false on a read */
+  clearSecret: boolean;
+  /** Whether a signing secret is stored (http); taken and ignored on a write */
+  hasSecret: boolean;
+}
+
+/**
+ * One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every
+ * kind, each as its input holds it. A write reads the fields of its `type` and ignores the others,
+ * so an Action switched to another kind may carry what it held as the kind it was. The URL, the
+ * header values and the signing secret are secrets: never read back, they read blank, and a blank
+ * one written keeps the stored one of the Action with the same `id`. Besides its kind, they are a
+ * new Action's defaults.
+ */
+export interface SiteRuleActionFields {
+  /** Action kind */
+  type: RuleActionType;
+  /** Tag name to apply to or remove from the Contact (apply_tag and remove_tag) */
+  tag: string;
+  /** Automation to enroll the Contact in, once ever (enroll); null while none is chosen */
+  automationId: EntityId | null;
+  /** The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first. */
+  membershipIds: EntityId[];
+  /**
+     * The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.
+     * @maxLength 1000
+     */
+  text: string;
+  /** The Custom field to write (set_field): its key, one of the Workspace's catalogue */
+  field: string;
+  /** What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on */
+  valueKind: SetFieldValueKind;
+  /** The literal a set_field writes (set_field with a literal): a JSON value the field's type reads, absent while none is given */
+  literal?: unknown;
+  /** The key of the property a set_field copies from the Event the Rule fired on (set_field with a property) */
+  propertyKey: string;
+  /** The Channel whose Destination opts out (record_opt_out) */
+  optOutChannel: ChannelStateChannel;
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  optOutSourceKind: SendingSourceKind;
+  /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
+  optOutAutomationId: EntityId | null;
+  /** The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind */
+  optOutTopicId: EntityId | null;
+  /** Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank. */
+  id: string;
+  /** URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL. */
+  url: string;
+  /**
+     * Up to 5 request headers (http)
+     * @maxItems 5
+     */
+  headers: SiteRuleHttpHeaderInput[];
+  /** Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON */
+  body: string;
+  /** Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret. */
+  secret: string;
+  /** Remove the signing secret on save (http); false on a read */
+  clearSecret: boolean;
+  /** Whether a signing secret is stored (http); taken and ignored on a write */
+  hasSecret: boolean;
+}
+
+/**
+ * The review and its publication decision, read at the same revision.
+ */
+export interface SiteRuleDraftReview {
+  /** The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves */
+  revision: Revision;
+  /** Every author of a change to the rule's draft since it was last published, earliest first; none when it has no draft */
+  authors: Author[];
+  /** The host of every HTTP Action URL the draft adds against the live version, each once and by name; none when it has no draft. Only the host is shown, never the URL */
+  hosts: ReviewHost[];
+  publicationDecision: SitePublicationDecision;
+}
+
+/**
+ * The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to
+ * its draft, with a new Rule's defaults.
+ */
+export interface SiteRuleFields {
+  /** Rule name */
+  name: Name;
+  /**
+     * The Event actions that make the Rule fire; at least one
+     * @minItems 1
+     */
+  triggerEvents: RuleTriggerEventInput[];
+  /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object. */
+  condition: RuleConditionInput;
+  /** The Actions to run, in order */
+  actions: SiteRuleActionInput[];
+}
+
+/**
+ * The fields of a Rule as the console reads them: its draft's definition, else its live version's
+ */
+export interface SiteRuleFieldsAsIs {
+  /** Rule name */
+  name: Name;
+  /** The Event actions that make the Rule fire; any one of them does */
+  triggerEvents: RuleTriggerEvent[];
+  /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact */
+  condition: RuleCondition;
+  /** The Actions to run, in order */
+  actions: SiteRuleAction[];
+}
+
+/**
+ * One version of a Rule's definition as the console reads it (ADR 0065)
+ */
+export interface SiteRuleVersion {
+  /** 1 for the first version, plus one per version after it */
+  number: number;
+  /** The Event actions that make the Rule fire; any one of them does */
+  triggerEvents: RuleTriggerEvent[];
+  /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact */
+  condition: RuleCondition;
+  /** The Rule's ordered Actions */
+  actions: SiteRuleAction[];
+}
+
+/**
+ * Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. Its Trigger events, condition and Actions are the version an edit starts from: the draft's, else the live version's.
+ */
+export interface SiteRuleResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Rule name */
+  name: Name;
+  /** The Event actions that make the Rule fire; any one of them does */
+  triggerEvents: RuleTriggerEvent[];
+  /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact */
+  condition: RuleCondition;
+  /** The Actions to run, in order */
+  actions: SiteRuleAction[];
+  /** Whether it acts: active reacts to Events, inactive acts on nothing */
+  activityState: RuleActivityState;
+  /** The publication action available for this saved version. */
+  publicationDecision: SitePublicationDecision;
+  /** What the Rule does now; null until it is first published */
+  live: SiteRuleVersion | null;
+  /** Unpublished changes, the one version above live; null when there are none */
+  draft: SiteRuleVersion | null;
+  /** When the Rule last became active by Publish. It acts only on Events recorded after it. */
+  activatedAt: Timestamp | null;
+  /** When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept. */
+  discardedAt: Timestamp | null;
+  /** When the Rule last fired. Read on the list only; null on any other answer and for a Rule that never fired */
+  lastFiredAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * The state a Rule is in, as the list shows it: draft until it is first published, then active or
+ * inactive
+ */
+export type SiteRuleState = typeof SiteRuleState[keyof typeof SiteRuleState];
+
+
+export const SiteRuleState = {
+  draft: 'draft',
+  active: 'active',
+  inactive: 'inactive',
+} as const;
+
+/**
+ * What the Rule list is ordered by
+ */
+export type SiteRulesSort = typeof SiteRulesSort[keyof typeof SiteRulesSort];
+
+
+export const SiteRulesSort = {
+  name: 'name',
+  updatedAt: 'updatedAt',
+} as const;
+
+/**
+ * Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
+ * its values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206).
+ */
+export interface SiteSaveBrandKitInput {
+  /** Brand color of buttons and links */
+  accentColor: HexColor;
+  /** Color of text */
+  textColor: HexColor;
+  /** Color of the message background */
+  backgroundColor: HexColor;
+  /** Font of headings */
+  headingFont: FontFamily;
+  /** Font of body text */
+  bodyFont: FontFamily;
+  /**
+     * Address (http or https) of the logo image; empty for none
+     * @maxLength 2048
+     */
+  logoUrl: string;
+  /**
+     * Absolute https address of the business's website, where the starter Templates' buttons link; empty for none
+     * @maxLength 2048
+     */
+  websiteUrl: string;
+  /** Color of the text on a button */
+  buttonTextColor: HexColor;
+  /**
+     * Corner radius of a button in pixels, 0 to 32
+     * @minimum 0
+     * @maximum 32
+     */
+  buttonRadius: number;
+  /** The footer a new message starts with, as paragraphs of Email blocks (ADR 0255): the server checks it as a message's `doc` and refuses an invalid one on this field. Empty for none: the Workspace then has the default footer */
+  footer: EmailBlock[];
+  /** The resource's `saved` as read: taken and ignored */
+  saved?: unknown;
+  /** The resource's `footerWarnings` as read: taken and ignored */
+  footerWarnings?: unknown;
+  /** The resource's `defaultFooter` as read: taken and ignored */
+  defaultFooter?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * Save the Connection and settings of an existing sender
+ */
+export interface SiteSaveIntegrationCredentialsInput {
+  /** The config, of the Integration's own kind */
+  config: SiteIntegrationConfigInput;
+}
+
+/**
+ * Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)
+ */
+export interface SiteScheduleBroadcastInput {
+  /** The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled */
+  revision: Revision;
+  /** What the broadcast is scheduled by */
+  schedule: SiteBroadcastScheduleInput;
+}
+
+/**
+ * Proof of the User's password (or a fresh provider login or Passkey check) and a code from the authenticator app
+ */
+export interface SiteSecondFactorConfirmInput {
+  /** Identity returned with the secret being confirmed. A replaced or reset enrollment is refused. */
+  enrollmentId: EntityId;
+  /**
+     * Current password. Left out or blank for a User with no password, who proves a provider or
+     * Passkey sign-in of the last few minutes instead (ADR 0048).
+     */
+  currentPassword?: string;
+  /**
+     * The current 6-digit TOTP code
+     * @minLength 1
+     */
+  code: string;
+}
+
+/**
+ * Proof of password (or a fresh provider login or Passkey check) and possession, for disabling the Second factor
+ */
+export interface SiteSecondFactorDisableInput {
+  /**
+     * Current password. Left out or blank for a User with no password, who proves a provider or
+     * Passkey sign-in of the last few minutes instead (ADR 0048).
+     */
+  currentPassword?: string;
+  /**
+     * A current TOTP code, or an unused Recovery code
+     * @minLength 1
+     */
+  code: string;
+}
+
+/**
+ * A pending enrollment: the TOTP secret to add to an authenticator app
+ */
+export interface SiteSecondFactorEnrollment {
+  /** Identity of this enrollment, echoed when confirming it. A new start replaces it. */
+  enrollmentId: EntityId;
+  /** The secret as a base32 key, for typing it into the app */
+  secret: string;
+  /** The otpauth:// URI the QR code encodes */
+  otpauthUri: string;
+}
+
+/**
+ * The Workspace's Two-factor requirement (ADR 0020)
+ */
+export interface SiteSecondFactorRequirementResource {
+  /** When an Owner or Admin switched it on; null while every member may work without a Second factor */
+  secondFactorRequiredAt: Timestamp | null;
+  /** When arming marketing email locked it (ADR 0281). Null while the Workspace can switch the requirement off. */
+  marketingEmailArmedAt: Timestamp | null;
+  /**
+     * When the grace of the members the Workspace had when it was switched on ends: 7 days after
+     * `secondFactorRequiredAt`. A later member's grace counts from their joining. Null without a requirement.
+     */
+  secondFactorRequirementGraceEndsAt: Timestamp | null;
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the requirement may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/**
+ * Proof of the User's password (or a fresh provider login or Passkey check), for starting an enrollment
+ */
+export interface SiteSecondFactorStartInput {
+  /**
+     * Current password. Left out or blank for a User with no password, who proves a provider or
+     * Passkey sign-in of the last few minutes instead (ADR 0048).
+     */
+  currentPassword?: string;
+}
+
+/**
+ * The authenticated User's Second factor (ADR 0020). Recovery codes are never
+ * readable here: only how many are left.
+ */
+export interface SiteSecondFactorStatus {
+  /** Whether a confirmed TOTP Second factor is active */
+  enabled: boolean;
+  /** Whether an enrollment was started and still awaits its confirmation code */
+  pending: boolean;
+  /** Unused Recovery codes left (0 without a Second factor) */
+  recoveryCodesRemaining: number;
+  /**
+     * Whether the User has a password. Without one, the steps that ask for the password
+     * accept a fresh sign-in with a Sign-in provider instead.
+     */
+  passwordSet: boolean;
+  /**
+     * Whether the session holds a fresh proof that stands in for the password: a Sign-in
+     * provider login or a Passkey check of the last few minutes (a User with a password always
+     * proves the password). When a User with no password sees false, the next step is to sign
+     * in with a provider again or to check a Passkey.
+     */
+  identityProofFresh: boolean;
+}
+
+/**
+ * A page of the contacts a segment matches
+ */
+export interface SiteSegmentContactList {
+  items: SiteContactResource[];
+  /** Pass as `cursor` for the next page; null on the last page */
+  nextCursor: string | null;
+}
+
+export type SiteSegmentErasureState = typeof SiteSegmentErasureState[keyof typeof SiteSegmentErasureState];
+
+
+export const SiteSegmentErasureState = {
+  running: 'running',
+  stopping: 'stopping',
+  stopped: 'stopped',
+  completed: 'completed',
+} as const;
+
+/**
+ * Progress of the latest Segment Erasure.
+ */
+export interface SiteSegmentErasureJob {
+  id: EntityId;
+  progressState: SiteSegmentErasureState;
+  total: number;
+  erased: number;
+  kept: number;
+}
+
+/**
+ * The current Segment count and its latest Erasure, if any.
+ */
+export interface SiteSegmentErasure {
+  /** Full count at the latest read or confirmation, when the Condition can be evaluated. */
+  count?: number;
+  /** A Segment Erasure is active somewhere in this Workspace. */
+  active: boolean;
+  job?: SiteSegmentErasureJob;
+}
+
+/**
+ * Segment resource used by the site UI
+ */
+export interface SiteSegmentResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Segment name */
+  name: string;
+  /** Segment condition: the tree of tests; an empty group matches all contacts */
+  condition: SegmentCondition;
+  /** When the segment was archived; null while it is kept */
+  archivedAt: Timestamp | null;
+  /** The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves */
+  version: VersionNumber;
+  /** Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved */
+  authors: Author[];
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * A Sending domain and guidance based on its recent email traffic.
+ */
+export interface SiteSendingDomainDetail {
+  /** Unique identifier */
+  id: EntityId;
+  /** The authenticated domain, e.g. "mail.acme.com" */
+  domain: string;
+  /** DKIM selector; the record host is "<selector>._domainkey.<domain>" */
+  dkimSelector: string;
+  /** The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification. */
+  defaultReplyTo: EmailAddress | null;
+  /** Whether the domain is verified now: its DNS record was found */
+  verified: boolean;
+  /** When the DNS record was most recently checked (null = never) */
+  lastCheckedAt: Timestamp | null;
+  /** When the domain most recently became verified (null = it has not been, or the resource has dropped the moment) */
+  verifiedAt: Timestamp | null;
+  /** The required DKIM TXT record */
+  dkimRecord: DnsRecord;
+  /**
+     * The envelope of each email Integration of the Workspace, the Test inbox excepted, in the order
+     * of their ids (ADR 0184). SPF is checked on the envelope, not on the Sending domain, so the
+     * domain has no SPF record of its own; it never gates sending.
+     */
+  envelopes: SendingDomainEnvelope[];
+  /** The suggested DMARC TXT record (advisory bulk-readiness signal) */
+  dmarcRecord: DnsRecord;
+  /** When a DMARC lookup of the domain most recently answered, the record found or not (null = none has) */
+  dmarcCheckedAt: Timestamp | null;
+  /**
+     * When a lookup first found a DMARC record published for the domain, at the domain or a parent
+     * of it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).
+     * The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
+     */
+  dmarcFoundAt: Timestamp | null;
+  /** When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since) */
+  verificationLostAt: Timestamp | null;
+  /** When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id. */
+  discardedAt: Timestamp | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** Whether to recommend a separate domain for marketing (ADR 0280): more than 50,000 emails sent in the last 30 days, including both marketing and Transactional email. */
+  recommendSeparateMarketingDomain: boolean;
+}
+
+/**
+ * One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day
+ * of the week, open or not, with its hours
+ */
+export interface SiteSendingWindow {
+  /** The Channel it holds */
+  channel: SendingWindowChannel;
+  /** The country of the numbers it is for; null for every number on the Channel */
+  country: CountryCode | null;
+  /** The days of the week; it opens on at least one */
+  days: SendingWindowWeek;
+}
+
+/**
+ * The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's
+ * revision. Every member reads them.
+ */
+export interface SiteSendingRulesResource {
+  /** The Frequency caps */
+  frequencyCaps: FrequencyCap[];
+  /** The Sending windows */
+  sendingWindows: SiteSendingWindow[];
+  /** The Workspace's revision this answer shows (ADR 0119): a replacement of the rules may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/**
+ * How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is
+ */
+export interface SiteSendingWindowForecast {
+  /**
+     * How many of the recipients the broadcast would take would wait for their Sending window to
+     * open. A recipient whose zones are never open at once is skipped (no_local_time), not counted.
+     * Always 0 on email and Telegram, which no window holds.
+     */
+  held: number;
+  /** When the last of them is reached: the latest moment their windows open. Absent when none is held. */
+  reachedAt?: Timestamp;
+  /** The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a local time, when the send starts and ends, read on any Channel and whoever is held; null for now */
+  schedule: BroadcastSchedule | null;
+}
+
+/**
+ * Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment
+ */
+export interface SiteSendingWindowForecastInput {
+  /** The segment the broadcast goes to; the server reads its condition */
+  segmentId: EntityId;
+  /** The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's latest, which a draft follows (ADR 0316) */
+  segmentVersion?: VersionNumber;
+  /** The broadcast's Channel */
+  channel: BroadcastChannel;
+  /** The Integration the broadcast routes through; null or absent is the Channel's default */
+  integrationId?: EntityId | null;
+  /** What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now */
+  schedule?: SiteBroadcastScheduleInput;
+}
+
+/**
+ * Set up the confirmation email
+ */
+export interface SiteUpdateConfirmationEmailInput {
+  /** The From address: 400 unless its domain is a verified Sending domain of the Workspace */
+  fromEmail: EmailAddress;
+  /** The From name, trimmed; omitted or blank, the default */
+  fromName?: string;
+  /** The subject, trimmed; omitted or blank, the default */
+  subject?: string;
+  /** The introductory paragraph, trimmed; omitted or blank, the default */
+  intro?: string;
+  /** The resource's `defaults` as read: taken and ignored */
+  defaults?: unknown;
+}
+
+/**
+ * Change the confirmed opt-in settings, as the resource was read. The confirmation email, when
+ * sent, is saved before the switch, so one request may set it up and turn confirmed opt-in on.
+ */
+export interface SiteSetConfirmedOptInInput {
+  /**
+     * On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
+     * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
+     * for every address mailable now; off keeps every Confirmation. Turning it off can make the
+     * Consent statement required (`consentStatementRequired` of the Workspace); then the same request
+     * states it with `statesConsent`, and without it the request is refused with 409
+     * `consent_statement_required` and the policy stays on.
+     */
+  enabled: boolean;
+  /**
+     * Turning it off: state, in the same request, that the people the Workspace mails agreed to
+     * receive its marketing (ADR 0268). The policy and the statement are written together, and a
+     * refused request changes neither. Ignored when nothing is asked: the policy goes on, a statement
+     * exists, or the Instance asks for none.
+     */
+  statesConsent?: boolean;
+  /** Set up the confirmation email */
+  confirmationEmail?: SiteUpdateConfirmationEmailInput;
+  /** The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * Switch domain join on or off
+ */
+export interface SiteSetDomainJoinInput {
+  /** Whether to admit Users by Join domain from now on */
+  enabled: boolean;
+  /**
+     * Whether the caller is told of each person who joins by domain, while it stays on their
+     * switch. The Workspace keeps it with who turned the switch on last; switching off keeps it.
+     */
+  notifyMe: boolean;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * Set the Engagement tracking default (ADR 0120)
+ */
+export interface SiteSetEngagementTrackingDefaultInput {
+  /**
+     * `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only
+     * once it grants its consent. It decides every message rendered from then on, and every open or
+     * click recorded from then on.
+     */
+  engagementTrackingDefault: EngagementTrackingDecision;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * Set the Link identity token settings (ADR 0160)
+ */
+export interface SiteSetLinkIdentityInput {
+  /**
+     * On: the click of a tracked link adds the recipient's Link identity token to an `https`
+     * destination on one of `linkIdentityHosts`. It cannot be on with no host listed (400).
+     */
+  linkIdentityEnabled: boolean;
+  /**
+     * The hostnames of the Workspace's own sites, such as `shop.example.com`: each is normalized as
+     * a Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a
+     * domain name is refused with 400. The list replaces the one stored.
+     * @maxItems 25
+     */
+  linkIdentityHosts: LinkIdentityHost[];
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * Set whether the browser tracker requires consent (ADR 0296).
+ */
+export interface SiteSetTrackerConsentInput {
+  requireTrackerConsent: boolean;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * Readiness of the sender's marketing route with its configured From
+ */
+export type SiteSetupSenderStatus = typeof SiteSetupSenderStatus[keyof typeof SiteSetupSenderStatus];
+
+
+export const SiteSetupSenderStatus = {
+  ready: 'ready',
+  pendingDns: 'pendingDns',
+  missingBusinessDetails: 'missingBusinessDetails',
+  unavailable: 'unavailable',
+} as const;
+
+export interface SiteSetupSender {
+  id: EntityId;
+  name: string;
+  channel: IntegrationChannel;
+  status: SiteSetupSenderStatus;
+  /** Whether this named sender's route accepts outbound messages. */
+  routeReady: boolean;
+  /** The reason the route is held, if any. */
+  routeHold: HoldReason | null;
+  /** Whether marketing email requires a postal address to be added. */
+  needsPostalAddress: boolean;
+  /** Whether marketing email requires a consent statement to be added. */
+  needsConsent: boolean;
+  /** Whether the sender is the default Email Integration and can send Transactional email */
+  transactionalReady: boolean;
+}
+
+/**
+ * Current sending readiness, the caller's dismissal, and the Workspace's permanent completion
+ */
+export interface SiteSetupProgress {
+  /** Configured senders that deliver outside the Workspace */
+  senders: SiteSetupSender[];
+  /** Whether the calling Member dismissed the checklist */
+  dismissed: boolean;
+  /** When a Provider first accepted a real message; null until then */
+  completedAt: Timestamp | null;
+}
+
+/**
+ * Sign up with a name, an email and a password. The User stays Unverified until the
+ * address is proven (ADR 0030); the password is trusted only when the verification link
+ * is opened in the Sign-up browser.
+ */
+export interface SiteSignUpInput {
+  name: UserName;
+  email: EmailAddress;
+  /**
+     * Required whenever sign-up is open. Stored hashed on the Unverified User; an accepted repeated
+     * Sign-up of the address replaces it.
+     */
+  password?: string;
+  /**
+     * The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be
+     * answered ticked at its current version: one answered unticked is refused on its box
+     * (`signupItems[0].accepted`, the index of its answer), one not answered on `signupItems`; an
+     * optional consent left out is not recorded. Each answered item is recorded as accepted or
+     * declined, and each notice in effect as shown. Absent or empty with no items in effect.
+     */
+  signupItems?: SiteSignupItemAnswer[];
+  /**
+     * The token of the Turnstile widget (ADR 0237), which the page renders when the Instance has a
+     * site key (`SiteSigninProviders.turnstileSiteKey`). Required while the operator's Turnstile keys
+     * are set: a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering
+     * 503 `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request.
+     */
+  turnstileToken?: string;
+  /**
+     * The token of the Join link the form was opened from (ADR 0317). The Sign-up then opens even
+     * on a closed Instance, behind the same bot check, and the person joins the link's Workspace as
+     * a member once the address is verified (at once with verification off), making no Workspace of
+     * their own. A link that admits nobody answers 404.
+     */
+  joinLink?: string;
+}
+
+/**
+ * Why a provider sign-in did not start a session. The callback redirects to `/sign-in` with
+ * one of these as the `error` query parameter, and the SPA renders it through i18n.
+ */
+export type SiteSigninError = typeof SiteSigninError[keyof typeof SiteSigninError];
+
+
+export const SiteSigninError = {
+  denied: 'denied',
+  provider_error: 'provider_error',
+  invalid_state: 'invalid_state',
+  provider_unavailable: 'provider_unavailable',
+  email_unverified: 'email_unverified',
+  email_not_trusted: 'email_not_trusted',
+  identity_in_use: 'identity_in_use',
+  invitation_email_mismatch: 'invitation_email_mismatch',
+  invitation_invalid: 'invitation_invalid',
+  signup_closed: 'signup_closed',
+  join_link_invalid: 'join_link_invalid',
+  access_removed: 'access_removed',
+} as const;
+
+/**
+ * The "this was not me" link of the notice mailed when a Sign-in provider was linked to an account
+ */
+export interface SiteSigninNotMeInput {
+  token: string;
+}
+
+/**
+ * Decline a pending sign-up
+ */
+export interface SiteSigninPendingDeclineInput {
+  /** The signed reference from the screen's URL */
+  token: string;
+}
+
+/**
+ * The answers that complete a pending sign-up
+ */
+export interface SiteSigninPendingSubmitInput {
+  /** The signed reference from the screen's URL */
+  token: string;
+  /**
+     * The answers to the Sign-up items in effect, by the rules of the sign-up form's
+     * `signupItems`
+     */
+  signupItems?: SiteSignupItemAnswer[];
+}
+
+/**
+ * One Sign-in provider an Instance offers (ADR 0048)
+ */
+export interface SiteSigninProvider {
+  /** The registry name, the path segment of its `start` and `callback` operations */
+  name: string;
+  /** What the button says: the provider's own name (`Google`) */
+  displayName: string;
+}
+
+/**
+ * What the login and sign-up pages fetch before they draw: the Sign-in providers this Instance
+ * has configured (none leaves the pages as they are) and whether sign-up is open.
+ */
+export interface SiteSigninProviders {
+  items: SiteSigninProvider[];
+  /**
+     * Whether a person can sign up with a password now (ADR 0237). Never cached, so a Staff member's
+     * closing shows at once; while it is false the sign-up page says sign-up is by invitation.
+     */
+  signUpOpen: boolean;
+  /**
+     * The site key of the Turnstile bot check (ADR 0237); present only when the operator set the keys.
+     * The Sign-up, the verification resend and the password recovery page render the widget with it,
+     * and load no script of Cloudflare's without it.
+     */
+  turnstileSiteKey?: string;
+}
+
+/**
+ * A Sign-up item in effect, with the label of its current Legal document version: what the
+ * sign-up form asks (ADR 0062)
+ */
+export interface SiteSignupItem {
+  key: SignupItemKey;
+  /** What the form shows */
+  title: string;
+  kind: SignupItemKind;
+  /** The label of the current version, the one a person accepts */
+  version: LegalDocumentLabel;
+}
+
+/**
+ * The Sign-up items in effect, in the order of the sign-up form
+ */
+export interface SiteSignupItemList {
+  items: SiteSignupItem[];
+}
+
+/**
+ * The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`
+ * and `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each
+ * `…Other` text is kept only with its question's `other` choice and ignored otherwise; it is
+ * trimmed, and a blank one is none (ADR 0206).
+ */
+export interface SiteSignupSurveyInput {
+  /** What the User does */
+  role: SignupRole;
+  /**
+     * What the User does, when `role` is `other`
+     * @maxLength 100
+     */
+  roleOther?: string;
+  /** How many people work at the User's organization */
+  companySize: SignupCompanySize;
+  /**
+     * The company size, when `companySize` is `other`
+     * @maxLength 100
+     */
+  companySizeOther?: string;
+  /** What the User wants to do first with the product */
+  mainGoal: SignupGoal;
+  /**
+     * The main goal, when `mainGoal` is `other`
+     * @maxLength 100
+     */
+  mainGoalOther?: string;
+  /** How the User first heard about the product, `null` when the question was skipped */
+  heardFrom?: SignupSource | null;
+  /**
+     * How the User first heard about the product, when `heardFrom` is `other`
+     * @maxLength 100
+     */
+  heardFromOther?: string;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteSmsBroadcastContentChannel = typeof SiteSmsBroadcastContentChannel[keyof typeof SiteSmsBroadcastContentChannel];
+
+
+export const SiteSmsBroadcastContentChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * SMS's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export interface SiteSmsBroadcastContent {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteSmsBroadcastContentChannel;
+  /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
+  text: string;
+  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083) */
+  linkTracking: boolean;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteSmsBroadcastContentInputChannel = typeof SiteSmsBroadcastContentInputChannel[keyof typeof SiteSmsBroadcastContentInputChannel];
+
+
+export const SiteSmsBroadcastContentInputChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * SMS's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export interface SiteSmsBroadcastContentInput {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteSmsBroadcastContentInputChannel;
+  /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
+  text: string;
+  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083) */
+  linkTracking: boolean;
+}
+
+/**
+ * The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its
+ * provider reports (ADR 0079) with the delivery rate built on them. SMS reports no opens, bounces or
+ * complaints.
+ */
+export interface SiteSmsBroadcastFigures {
+  /** Number of recipients the broadcast targets */
+  recipientsTotal: number;
+  /** Messages successfully handed to the provider */
+  sentCount: number;
+  /** Recipients skipped at send time: no destination any more, or an opt-out that landed after planning */
+  skippedCount: number;
+  /** The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount` */
+  skippedByReason: SkippedReasonCount[];
+  /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
+  waitingByCause: DeferralCauseCount[];
+  /** Messages that failed to send */
+  failedCount: number;
+  /** Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount` */
+  unconfirmedCount: number;
+  /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
+  pendingCount: number;
+  /** Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled. */
+  cancelledCount: number;
+  /** Tracked messages that were clicked */
+  clickedCount: number;
+  /** Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these. */
+  untrackedCount: number;
+  /** Recipients that unsubscribed via this broadcast */
+  unsubscribedCount: number;
+  /** Unique clicks ÷ tracked messages sent (0–1) */
+  clickRate: number;
+  /** Unsubscribes ÷ messages sent (0–1) */
+  unsubscribeRate: number;
+  /** Send failures ÷ recipients targeted (0–1) */
+  failureRate: number;
+  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+  /** The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+  /** When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen */
+  firstDueAt: Timestamp | null;
+  /** When the last recipient is due; null unless a local-time broadcast has been frozen */
+  lastDueAt: Timestamp | null;
+  /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
+  notYetDueCount: number;
+  /** Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours */
+  singleZoneCount: number;
+  /** Messages the provider reported delivered, read from the delivery result stamped on each message */
+  deliveredCount: number;
+  /** Messages the carrier could not deliver, read from the delivery result stamped on each message */
+  undeliveredCount: number;
+  /** Distinct texts the provider refused for their content (ADR 0290) */
+  contentRefusedCount: number;
+  /** Messages the provider reported delivered ÷ messages sent (0–1) */
+  deliveryRate: number;
+}
+
+/**
+ * An SMS broadcast as its editor and its report read it (ADR 0210)
+ */
+export interface SiteSmsBroadcastResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Where the broadcast is in its sending */
+  sendState: BroadcastSendState;
+  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+  segmentVersion: VersionNumber | null;
+  /** Why sending is currently held, when it is */
+  holdReason: HoldReason | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
+  /** When the broadcast finished sending */
+  sentAt: Timestamp | null;
+  /** When the broadcast failed */
+  failedAt: Timestamp | null;
+  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** Progress and ETA while the broadcast is sending; null otherwise */
+  progress: SiteBroadcastProgress | null;
+  /** Delivery figures, those of the broadcast's Channel */
+  stats: SiteSmsBroadcastFigures;
+  /** Internal broadcast name */
+  name: Name;
+  /**
+     * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
+     * is kept, archived or not.
+     */
+  segmentId: EntityId | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
+  integrationId: EntityId | null;
+  /** What the broadcast says, in the shape of its Channel */
+  content: SiteSmsBroadcastContent;
+  /** When the broadcast was held for content refusals, if it ever was (ADR 0290) */
+  contentHeldAt?: Timestamp;
+}
+
+/**
+ * The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2)
+ */
+export interface SiteSmsLengthLimit {
+  /** The most characters of a text in GSM-7, an extension character counting two */
+  gsm7: number;
+  /** The most characters of a text in UCS-2, counted in UTF-16 code units */
+  ucs2: number;
+}
+
+/**
+ * Start a new Provider authorization or reauthorize a Connection.
+ */
+export interface SiteStartConnectionOAuthInput {
+  providerId: string;
+  name: string;
+  account: string;
+  connectionId?: EntityId;
+}
+
+export interface SiteStartSegmentErasureInput {
+  /** The full count typed by the Member. If it differs from the captured count, confirm again. */
+  confirmedCount: number;
+}
+
+/**
+ * A suppressed destination: the send path skips it on every surface
+ */
+export interface SiteSuppressionResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The channel this suppression applies to */
+  channel: SuppressionChannel;
+  /** Normalized (lower-cased) channel-specific destination address */
+  destination: string;
+  /** The linked Contact, or null when the destination has no associated Contact */
+  contactId: EntityId | null;
+  /** Why the destination is suppressed */
+  reason: SuppressionReason;
+  /** When the suppression was lifted; null while it is active. A lifted one no longer blocks sends. */
+  liftedAt: Timestamp | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * A Tag: a presence-only, workspace-scoped label on Contacts (auto-created on first use).
+ */
+export interface SiteTagResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The label; unique per workspace */
+  name: string;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteTelegramBroadcastContentChannel = typeof SiteTelegramBroadcastContentChannel[keyof typeof SiteTelegramBroadcastContentChannel];
+
+
+export const SiteTelegramBroadcastContentChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * Telegram's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export interface SiteTelegramBroadcastContent {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteTelegramBroadcastContentChannel;
+  /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one) */
+  text: string;
+  /** An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message */
+  imageUrl: string;
+  /**
+     * Up to 8 link buttons under the message, one per row, in order
+     * @maxItems 8
+     */
+  buttons: TelegramButton[];
+  /** Whether a link in the text unfolds a preview; no effect with an image */
+  linkPreview: boolean;
+  /**
+     * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
+     * @maxLength 64
+     */
+  unsubscribeButton: string;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteTelegramBroadcastContentInputChannel = typeof SiteTelegramBroadcastContentInputChannel[keyof typeof SiteTelegramBroadcastContentInputChannel];
+
+
+export const SiteTelegramBroadcastContentInputChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * Telegram's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export interface SiteTelegramBroadcastContentInput {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteTelegramBroadcastContentInputChannel;
+  /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one) */
+  text: string;
+  /** An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message */
+  imageUrl: string;
+  /**
+     * Up to 8 link buttons under the message, one per row, in order
+     * @maxItems 8
+     */
+  buttons: TelegramButtonInput[];
+  /** Whether a link in the text unfolds a preview; no effect with an image */
+  linkPreview: boolean;
+  /**
+     * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
+     * @maxLength 64
+     */
+  unsubscribeButton: string;
+}
+
+/**
+ * The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.
+ * Telegram gives only the acceptance of a message, and cannot tell an open or a delivery.
+ */
+export interface SiteTelegramBroadcastFigures {
+  /** Number of recipients the broadcast targets */
+  recipientsTotal: number;
+  /** Messages successfully handed to the provider */
+  sentCount: number;
+  /** Recipients skipped at send time: no destination any more, or an opt-out that landed after planning */
+  skippedCount: number;
+  /** The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount` */
+  skippedByReason: SkippedReasonCount[];
+  /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
+  waitingByCause: DeferralCauseCount[];
+  /** Messages that failed to send */
+  failedCount: number;
+  /** Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount` */
+  unconfirmedCount: number;
+  /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
+  pendingCount: number;
+  /** Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled. */
+  cancelledCount: number;
+  /** Tracked messages that were clicked */
+  clickedCount: number;
+  /** Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these. */
+  untrackedCount: number;
+  /** Recipients that unsubscribed via this broadcast */
+  unsubscribedCount: number;
+  /** Unique clicks ÷ tracked messages sent (0–1) */
+  clickRate: number;
+  /** Unsubscribes ÷ messages sent (0–1) */
+  unsubscribeRate: number;
+  /** Send failures ÷ recipients targeted (0–1) */
+  failureRate: number;
+  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+  /** The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+  /** When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen */
+  firstDueAt: Timestamp | null;
+  /** When the last recipient is due; null unless a local-time broadcast has been frozen */
+  lastDueAt: Timestamp | null;
+  /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
+  notYetDueCount: number;
+}
+
+/**
+ * A Telegram broadcast as its editor and its report read it (ADR 0210)
+ */
+export interface SiteTelegramBroadcastResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Where the broadcast is in its sending */
+  sendState: BroadcastSendState;
+  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+  segmentVersion: VersionNumber | null;
+  /** Why sending is currently held, when it is */
+  holdReason: HoldReason | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
+  /** When the broadcast finished sending */
+  sentAt: Timestamp | null;
+  /** When the broadcast failed */
+  failedAt: Timestamp | null;
+  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** Progress and ETA while the broadcast is sending; null otherwise */
+  progress: SiteBroadcastProgress | null;
+  /** Delivery figures, those of the broadcast's Channel */
+  stats: SiteTelegramBroadcastFigures;
+  /** Internal broadcast name */
+  name: Name;
+  /**
+     * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
+     * is kept, archived or not.
+     */
+  segmentId: EntityId | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
+  integrationId: EntityId | null;
+  /** What the broadcast says, in the shape of its Channel */
+  content: SiteTelegramBroadcastContent;
+}
+
+/**
+ * Request body for the Test send of an email broadcast
+ */
+export interface SiteTestSendEmailBroadcastInput {
+  /** Address to send the rendered preview to */
+  email: EmailAddress;
+}
+
+/**
+ * Request body for the Test send of an SMS broadcast
+ */
+export interface SiteTestSendSmsBroadcastInput {
+  /** Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400 */
+  phone: string;
+}
 
 /**
  * An Automation that belongs to a topic, as the topic's page lists it (ADR 0276)
@@ -123,33 +18763,6 @@ export interface SiteTopicAutomation {
 }
 
 /**
- * The Channel a Broadcast sends on, fixed when it is created (ADR 0080)
- */
-export type BroadcastChannel = typeof BroadcastChannel[keyof typeof BroadcastChannel];
-
-
-export const BroadcastChannel = {
-  email: 'email',
-  telegram: 'telegram',
-  sms: 'sms',
-} as const;
-
-/**
- * Where a Broadcast is in its sending
- */
-export type BroadcastSendState = typeof BroadcastSendState[keyof typeof BroadcastSendState];
-
-
-export const BroadcastSendState = {
-  draft: 'draft',
-  scheduled: 'scheduled',
-  sending: 'sending',
-  sent: 'sent',
-  failed: 'failed',
-  cancelled: 'cancelled',
-} as const;
-
-/**
  * A Broadcast that belongs to a topic, as the topic's page lists it (ADR 0276)
  */
 export interface SiteTopicBroadcast {
@@ -161,6 +18774,15 @@ export interface SiteTopicBroadcast {
   channel: BroadcastChannel;
   /** Where the Broadcast is in its sending: only a scheduled or sending one holds its topic against an archive */
   sendState: BroadcastSendState;
+}
+
+/**
+ * A Topic label and its current availability, without its related senders.
+ */
+export interface SiteTopicChoice {
+  id: EntityId;
+  name: string;
+  archived: boolean;
 }
 
 /**
@@ -184,26 +18806,704 @@ export interface SiteTopicResource {
 }
 
 /**
- * The ID of the Topic created in the console.
+ * Whether the browser tracker requires consent (ADR 0296)
  */
-export interface SiteCreatedTopic {
+export interface SiteTrackerConsentResource {
+  /** Require an explicit site grant before browser tracking */
+  requireTrackerConsent: boolean;
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the policy may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+export type SiteTrackingCall = typeof SiteTrackingCall[keyof typeof SiteTrackingCall];
+
+
+export const SiteTrackingCall = {
+  event: 'event',
+  identify: 'identify',
+  group: 'group',
+  alias: 'alias',
+} as const;
+
+export type SiteTrackingOutcome = typeof SiteTrackingOutcome[keyof typeof SiteTrackingOutcome];
+
+
+export const SiteTrackingOutcome = {
+  pending: 'pending',
+  accepted: 'accepted',
+  duplicate: 'duplicate',
+  rejected: 'rejected',
+  ignored: 'ignored',
+  testParsed: 'testParsed',
+  testIgnored: 'testIgnored',
+  testRejected: 'testRejected',
+} as const;
+
+/**
+ * A tracking item as received, including unsuccessful submissions (ADR 0199).
+ */
+export interface SiteTrackingAttempt {
   id: EntityId;
+  requestId: string;
+  receivedAt: Timestamp;
+  /** Browser, server, backfill or the permanent platform ID of an Event source. */
+  source: string;
+  /** The authenticated Event source input, when the attempt came through one. */
+  inputId?: EntityId;
+  /** The call the attempt records. */
+  call: SiteTrackingCall;
+  /** The Event's action; empty for any other call. */
+  action: string;
+  outcome: SiteTrackingOutcome;
+  reason: string;
+  payload: JsonObject | null;
+  identityTokenPresent: boolean;
+  identityVerification: string;
 }
 
 /**
- * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
- * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
- * @maxLength 100
+ * The channel a transactional send went out on (email today; sms reserved)
  */
-export type Name = string;
+export type SiteTransactionalEmailChannel = typeof SiteTransactionalEmailChannel[keyof typeof SiteTransactionalEmailChannel];
+
+
+export const SiteTransactionalEmailChannel = {
+  email: 'email',
+} as const;
 
 /**
- * Editable values for creating a Topic in the console.
+ * Outcome of a transactional send
  */
-export interface SiteCreateTopicInput {
-  /** @minLength 1 */
+export type SiteTransactionalEmailDeliveryState = typeof SiteTransactionalEmailDeliveryState[keyof typeof SiteTransactionalEmailDeliveryState];
+
+
+export const SiteTransactionalEmailDeliveryState = {
+  pending: 'pending',
+  sent: 'sent',
+  suppressed: 'suppressed',
+  failed: 'failed',
+  unconfirmed: 'unconfirmed',
+} as const;
+
+/**
+ * One transactional send: the durable, read-only trace of an `/api/emails` call
+ */
+export interface SiteTransactionalEmailResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The channel this send went out on */
+  channel: SiteTransactionalEmailChannel;
+  /** Normalized (lower-cased) destination address */
+  destination: string;
+  /** The id of the Template rendered at send time (bound by reference), null once that Template is deleted */
+  templateId: EntityId | null;
+  /** The contact this destination resolved to, when one existed */
+  contactId: EntityId | null;
+  /** Outcome of the send */
+  deliveryState: SiteTransactionalEmailDeliveryState;
+  /** Provider error message, present when the delivery state is `failed` */
+  error: string | null;
+  /** True when the send went through a Test inbox: captured, not delivered */
+  captured: boolean;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * Restore the login address using the recovery link mailed to the former address.
+ */
+export interface SiteUndoEmailChangeInput {
+  token: string;
+}
+
+/**
+ * Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ */
+export interface SiteUpdateAutomationInput {
+  name?: Name;
+  /** The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given. */
+  topicId?: EntityId | null;
+  /** The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step. */
+  publicName?: Name | null;
+  /**
+     * What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
+     * Enrollment key with it, and omitted keeps it
+     */
+  trigger?: AutomationTriggerInput;
+  /** The Event matchers that end an active enrollment early; replaces the list, omitted keeps it */
+  exitEvents?: AutomationExitMatcherInput[];
+  /**
+     * The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted
+     * keeps it
+     */
+  goalEvent?: EventMatcherInput | null;
+  /** The version's Steps: its root path */
+  steps?: AutomationPathInput;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `activityState` as read: taken and ignored */
+  activityState?: unknown;
+  /** The resource's `publicationDecision` as read: taken and ignored */
+  publicationDecision?: unknown;
+  /** The resource's `live` as read: taken and ignored */
+  live?: unknown;
+  /** The resource's `segmentObservation` as read: taken and ignored */
+  segmentObservation?: unknown;
+  /** The resource's `draft` as read: taken and ignored */
+  draft?: unknown;
+  /** The resource's `archivedAt` as read: taken and ignored */
+  archivedAt?: unknown;
+  /** The resource's `warnings` as read: taken and ignored */
+  warnings?: unknown;
+  /** The resource's `counts` as read: taken and ignored */
+  counts?: unknown;
+  /** The resource's `holdReason` as read: taken and ignored */
+  holdReason?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+  /** The resource's `ended` as read: taken and ignored */
+  ended?: unknown;
+}
+
+/**
+ * Request body for updating a Connection from the console. It takes what an update takes, and the
+ * read's other members are taken and ignored (ADR 0206).
+ */
+export interface SiteUpdateConnectionInput {
   name: Name;
+  authorization?: ConnectionSettings;
+  /** Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep */
+  maxPerSecond?: MaxPerSecond | null;
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep */
+  maxPerDay?: MaxPerDay | null;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `providerId` as read: taken and ignored */
+  providerId?: unknown;
+  /** The resource's `settingsVersion` as read: taken and ignored */
+  settingsVersion?: unknown;
+  /** The resource's `paused` as read: taken and ignored */
+  paused?: unknown;
+  /** The resource's `managed` as read: taken and ignored */
+  managed?: unknown;
+  /** The resource's `canChangeAuthorization` as read: taken and ignored */
+  canChangeAuthorization?: unknown;
+  /** The resource's `canSetPause` as read: taken and ignored */
+  canSetPause?: unknown;
+  /** The resource's `canDelete` as read: taken and ignored */
+  canDelete?: unknown;
+  /** The resource's `orderSubscriptionState` as read: taken and ignored */
+  orderSubscriptionState?: unknown;
+  /** The resource's `providerLimit` as read: taken and ignored */
+  providerLimit?: unknown;
+  /** The resource's `standing` as read: taken and ignored */
+  standing?: unknown;
+  /** The resource's `oauthMetadata` as read: taken and ignored */
+  oauthMetadata?: unknown;
+  /** The resource's `waitingOrderEvents` as read: taken and ignored */
+  waitingOrderEvents?: unknown;
+  /** The resource's `needsAttention` as read: taken and ignored */
+  needsAttention?: unknown;
+}
+
+/**
+ * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
+ * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
+ * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
+ * them. The read's other members are taken and ignored (ADR 0206).
+ */
+export interface SiteUpdateContactInput {
+  /**
+     * Email address, an alias key
+     * @maxLength 320
+     */
+  email: string;
+  /**
+     * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+     * is read with the contact's `country`; one that does not parse is refused on `phone`
+     */
+  phone: string;
+  /** First name */
+  firstName: string;
+  /** Last name */
+  lastName: string;
+  /** IANA time zone identifier */
+  timeZone: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country: CountryCode | null;
+  /**
+     * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+     * @maxLength 35
+     */
+  locale: string;
+  /** Date of birth */
+  birthday: string | null;
+  /**
+     * City
+     * @maxLength 255
+     */
+  city: string;
+  /**
+     * https URL of the contact's photo
+     * @maxLength 2048
+     */
+  avatar: string;
+  /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
+  tags: string[];
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `subjectId` as read: taken and ignored */
+  subjectId?: unknown;
+  /** The resource's `customFields` as read: taken and ignored */
+  customFields?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+}
+
+/**
+ * Change the Control group; a field left out stays as it is. Turning it on starts a period, and
+ * turning it off, changing its share or resetting it ends the running one: each period keeps its
+ * own figures in the report.
+ */
+export interface SiteUpdateControlGroupInput {
+  /** Turn the Control group on or off */
+  enabled?: boolean;
+  /**
+     * The percentage of the Contacts it holds back: the share to turn the group on with, or a new share
+     * of a group that is on, which starts a new period. A group that stays off takes none.
+     */
+  share?: ControlGroupShare;
+  /** Draw a new group and start a new period, the share staying as it is; only while the group is on */
+  reset?: boolean;
+  /** The resource's `startedAt` as read: taken and ignored */
+  startedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * Request body for updating a custom field from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ */
+export interface SiteUpdateCustomFieldInput {
+  /** Display name */
+  name?: Name;
+  /** Value type. Stored values are not rewritten: the leaves of the new type read them as they are */
+  type?: CustomFieldType;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `key` as read: taken and ignored */
+  key?: unknown;
+  /** The resource's `conditionTests` as read: taken and ignored */
+  conditionTests?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+}
+
+/**
+ * Request body for updating a draft email broadcast: every field its editor writes, as the editor holds them (ADR 0203)
+ */
+export interface SiteUpdateEmailBroadcastInput {
+  /** Internal broadcast name */
+  name: Name;
+  /**
+     * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
+     * is kept, archived or not.
+     */
+  segmentId: EntityId | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
+  integrationId: EntityId | null;
+  /** What the broadcast says, in the shape of its Channel */
+  content: SiteEmailBroadcastContentInput;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `sendState` as read: taken and ignored */
+  sendState?: unknown;
+  /** The resource's `segmentVersion` as read: taken and ignored */
+  segmentVersion?: unknown;
+  /** The resource's `holdReason` as read: taken and ignored */
+  holdReason?: unknown;
+  /** The resource's `schedule` as read: taken and ignored */
+  schedule?: unknown;
+  /** The resource's `sentAt` as read: taken and ignored */
+  sentAt?: unknown;
+  /** The resource's `failedAt` as read: taken and ignored */
+  failedAt?: unknown;
+  /** The resource's `archivedAt` as read: taken and ignored */
+  archivedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+  /** The resource's `progress` as read: taken and ignored */
+  progress?: unknown;
+  /** The resource's `stats` as read: taken and ignored */
+  stats?: unknown;
+  /** The resource's `warnings` as read: taken and ignored */
+  warnings?: unknown;
+}
+
+/**
+ * Replace an input's name and its server-only declaration.
+ */
+export interface SiteUpdateEventSourceInput {
+  name: EventSourceInputLabel;
+  /** True when every source connected to the platform's destination runs on a server, so its Identify calls are proven. Elevation revokes the existing Keys and issues a fresh one; lowering keeps access. */
+  serverOnly: boolean;
+}
+
+/**
+ * Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the console saves with `saveCredentials`, and with its own `inbound`
+ */
+export interface SiteUpdateIntegrationInput {
+  name?: Name;
+  enabled?: boolean;
+  isDefault?: boolean;
+  /** Stop accepting the retiring value of every rotating secret */
+  retireSecrets?: boolean;
+  /** The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it */
+  inbound?: SiteInboundInput | null;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `channel` as read: taken and ignored */
+  channel?: unknown;
+  /** The resource's `provider` as read: taken and ignored */
+  provider?: unknown;
+  /** The resource's `connectionHold` as read: taken and ignored */
+  connectionHold?: unknown;
+  /** The resource's `builtIn` as read: taken and ignored */
+  builtIn?: unknown;
+  /** The resource's `needsAttention` as read: taken and ignored */
+  needsAttention?: unknown;
+  /** The resource's `config` as read: taken and ignored */
+  config?: unknown;
+  /** The resource's `warnings` as read: taken and ignored */
+  warnings?: unknown;
+  /** The resource's `editableSettings` as read: taken and ignored */
+  editableSettings?: unknown;
+  /** The resource's `attachmentSettings` as read: taken and ignored */
+  attachmentSettings?: unknown;
+  /** The resource's `inboundAdapters` as read: taken and ignored */
+  inboundAdapters?: unknown;
+  /** The resource's `hookUrl` as read: taken and ignored */
+  hookUrl?: unknown;
+  /** The resource's `lastDeliveryNoticeAt` as read: taken and ignored */
+  lastDeliveryNoticeAt?: unknown;
+  /** The resource's `discardedAt` as read: taken and ignored */
+  discardedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+}
+
+/**
+ * Update the authenticated user's profile. To change the password, provide
+ * both currentPassword and newPassword.
+ */
+export interface SiteUpdateMeInput {
+  /** New display name */
+  name?: UserName;
+  /**
+     * New User time zone, an IANA name (400 when the zone database does not know it); null
+     * clears it, so the app follows the browser again
+     */
+  timezone?: TimeZoneName | null;
+  /**
+     * New Regional format, a well-formed BCP 47 tag (400 when it is malformed; it is stored in
+     * its canonical spelling); null clears it, so the app follows the Instance's language again
+     */
+  regionalFormat?: RegionalFormat | null;
+  /** Current password — required when changing the password */
+  currentPassword?: string;
+  /** New password; absent keeps the current one, and a blank one is refused (400) */
+  newPassword?: string;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `email` as read: taken and ignored */
+  email?: unknown;
+  /** The resource's `emailVerified` as read: taken and ignored */
+  emailVerified?: unknown;
+  /** The resource's `signupSurveyDue` as read: taken and ignored */
+  signupSurveyDue?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+}
+
+/**
+ * Change a member's role. Only an owner may grant/transfer the owner role. A Deactivated member's role cannot be changed (409).
+ */
+export interface SiteUpdateMembershipInput {
+  role: SiteMembershipRole;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `userId` as read: taken and ignored */
+  userId?: unknown;
+  /** The resource's `email` as read: taken and ignored */
+  email?: unknown;
+  /** The resource's `name` as read: taken and ignored */
+  name?: unknown;
+  /** The resource's `source` as read: taken and ignored */
+  source?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `deactivatedAt` as read: taken and ignored */
+  deactivatedAt?: unknown;
+  /** The resource's `hasJoinLink` as read: taken and ignored */
+  hasJoinLink?: unknown;
+}
+
+/**
+ * Change the revenue settings; a field left out stays as it is
+ */
+export interface SiteUpdateRevenueSettingsInput {
+  /**
+     * The Reporting currency, an ISO 4217 code; null, as a read gives it before one is chosen,
+     * keeps it as it is
+     */
+  reportingCurrency?: CurrencyCode | null;
+  /** The Attribution window in whole days */
+  attributionWindowDays?: AttributionWindowDays;
+  /**
+     * Replace the authoritative feeds. For these stores, only the chosen feed records new facts.
+     * This does not rewrite accepted orders. An empty list clears all choices.
+     */
+  authoritativeOrderFeeds?: SiteOrderFeedRuleInput[];
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * Request body for updating a rule from the console: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206).
+ */
+export interface SiteUpdateRuleInput {
+  /** Rule name */
+  name: Name;
+  /**
+     * The Event actions that make the Rule fire; at least one
+     * @minItems 1
+     */
+  triggerEvents: RuleTriggerEventInput[];
+  /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object. */
+  condition: RuleConditionInput;
+  /** The Actions to run, in order */
+  actions: SiteRuleActionEdit[];
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `activityState` as read: taken and ignored */
+  activityState?: unknown;
+  /** The resource's `publicationDecision` as read: taken and ignored */
+  publicationDecision?: unknown;
+  /** The resource's `live` as read: taken and ignored */
+  live?: unknown;
+  /** The resource's `draft` as read: taken and ignored */
+  draft?: unknown;
+  /** The resource's `activatedAt` as read: taken and ignored */
+  activatedAt?: unknown;
+  /** The resource's `discardedAt` as read: taken and ignored */
+  discardedAt?: unknown;
+  /** The resource's `lastFiredAt` as read: taken and ignored */
+  lastFiredAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+}
+
+/**
+ * Request body for updating a segment from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ */
+export interface SiteUpdateSegmentInput {
+  /** Segment name */
+  name?: Name;
+  /** Segment condition: the tree of tests; an empty group matches all contacts */
+  condition?: SegmentConditionInput;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `archivedAt` as read: taken and ignored */
+  archivedAt?: unknown;
+  /** The resource's `version` as read: taken and ignored */
+  version?: unknown;
+  /** The resource's `authors` as read: taken and ignored */
+  authors?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+}
+
+/**
+ * Request body for updating a draft SMS broadcast: every field its editor writes, as the editor holds them (ADR 0203)
+ */
+export interface SiteUpdateSmsBroadcastInput {
+  /** Internal broadcast name */
+  name: Name;
+  /**
+     * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
+     * is kept, archived or not.
+     */
+  segmentId: EntityId | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
+  integrationId: EntityId | null;
+  /** What the broadcast says, in the shape of its Channel */
+  content: SiteSmsBroadcastContentInput;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `sendState` as read: taken and ignored */
+  sendState?: unknown;
+  /** The resource's `segmentVersion` as read: taken and ignored */
+  segmentVersion?: unknown;
+  /** The resource's `holdReason` as read: taken and ignored */
+  holdReason?: unknown;
+  /** The resource's `schedule` as read: taken and ignored */
+  schedule?: unknown;
+  /** The resource's `sentAt` as read: taken and ignored */
+  sentAt?: unknown;
+  /** The resource's `failedAt` as read: taken and ignored */
+  failedAt?: unknown;
+  /** The resource's `archivedAt` as read: taken and ignored */
+  archivedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+  /** The resource's `progress` as read: taken and ignored */
+  progress?: unknown;
+  /** The resource's `stats` as read: taken and ignored */
+  stats?: unknown;
+  /** The resource's `contentHeldAt` as read: taken and ignored */
+  contentHeldAt?: unknown;
+}
+
+/**
+ * Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor holds them (ADR 0203)
+ */
+export interface SiteUpdateTelegramBroadcastInput {
+  /** Internal broadcast name */
+  name: Name;
+  /**
+     * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
+     * is kept, archived or not.
+     */
+  segmentId: EntityId | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
+  integrationId: EntityId | null;
+  /** What the broadcast says, in the shape of its Channel */
+  content: SiteTelegramBroadcastContentInput;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `sendState` as read: taken and ignored */
+  sendState?: unknown;
+  /** The resource's `segmentVersion` as read: taken and ignored */
+  segmentVersion?: unknown;
+  /** The resource's `holdReason` as read: taken and ignored */
+  holdReason?: unknown;
+  /** The resource's `schedule` as read: taken and ignored */
+  schedule?: unknown;
+  /** The resource's `sentAt` as read: taken and ignored */
+  sentAt?: unknown;
+  /** The resource's `failedAt` as read: taken and ignored */
+  failedAt?: unknown;
+  /** The resource's `archivedAt` as read: taken and ignored */
+  archivedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+  /** The resource's `progress` as read: taken and ignored */
+  progress?: unknown;
+  /** The resource's `stats` as read: taken and ignored */
+  stats?: unknown;
+}
+
+/**
+ * Request body for updating a template from the console: a field left out keeps its value, and a
+ * console write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
+ * members are taken and ignored (ADR 0206).
+ */
+export interface SiteUpdateTemplateInput {
+  /** Template name */
+  name?: Name;
+  /** Default subject line */
+  subject?: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText?: PreviewText;
+  /** The message's style; left out, the stored style stays */
+  style?: MessageStyleInput;
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
+  doc?: EmailBlock[] | null;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `purpose` as read: taken and ignored */
+  purpose?: unknown;
+  /** The resource's `body` as read: taken and ignored */
+  body?: unknown;
+  /** The resource's `authors` as read: taken and ignored */
+  authors?: unknown;
+  /** The resource's `warnings` as read: taken and ignored */
+  warnings?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+}
+
+/**
+ * Rename an API token
+ */
+export interface SiteUpdateTokenInput {
+  name: Name;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `prefix` as read: taken and ignored */
+  prefix?: unknown;
+  /** The resource's `scopes` as read: taken and ignored */
+  scopes?: unknown;
+  /** The resource's `lastUsedAt` as read: taken and ignored */
+  lastUsedAt?: unknown;
+  /** The resource's `expiresAt` as read: taken and ignored */
+  expiresAt?: unknown;
+  /** The resource's `revokedAt` as read: taken and ignored */
+  revokedAt?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
 }
 
 /**
@@ -215,6 +19515,1176 @@ export interface SiteUpdateTopicInput {
 }
 
 /**
+ * Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ */
+export interface SiteUpdateWebhookInput {
+  /** Destination URL (absolute http or https) */
+  url?: string;
+  /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
+  eventTypes?: WebhookEventSelectionInput[];
+  /** Whether the endpoint receives deliveries */
+  enabled?: boolean;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `secret` as read: taken and ignored */
+  secret?: unknown;
+  /** The resource's `disabledAt` as read: taken and ignored */
+  disabledAt?: unknown;
+  /** The resource's `disabledReason` as read: taken and ignored */
+  disabledReason?: unknown;
+  /** The resource's `failure` as read: taken and ignored */
+  failure?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `recentAttempts` as read: taken and ignored */
+  recentAttempts?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+}
+
+/**
+ * Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.
+ */
+export interface SiteUpdateWorkspaceInput {
+  /** New display name */
+  name: Name;
+  /**
+     * Omit or send the address as read to keep it, send null to clear it, or replace its fields.
+     * Clearing an address while marketing email is armed is refused (ADR 0156).
+     */
+  postalAddress?: PostalAddressInput | null;
+  /**
+     * An IANA time zone name such as `Europe/Berlin` (ADR 0057); the zone database decides what is
+     * valid, and omitted or as read keeps it. Another zone than the stored one needs the Permission
+     * `workspace:timezone`, which Owner and Admin hold, and is refused with 403 without it.
+     */
+  timezone?: TimeZoneName;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `collectKey` as read: taken and ignored */
+  collectKey?: unknown;
+  /** The resource's `consentStatement` as read: taken and ignored */
+  consentStatement?: unknown;
+  /** The resource's `consentStatementRequired` as read: taken and ignored */
+  consentStatementRequired?: unknown;
+  /** The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
+  /** The resource's `requireConfirmedOptIn` as read: taken and ignored */
+  requireConfirmedOptIn?: unknown;
+  /** The resource's `engagementTrackingDefault` as read: taken and ignored */
+  engagementTrackingDefault?: unknown;
+  /** The resource's `requireTrackerConsent` as read: taken and ignored */
+  requireTrackerConsent?: unknown;
+  /** The resource's `linkIdentityEnabled` as read: taken and ignored */
+  linkIdentityEnabled?: unknown;
+  /** The resource's `linkIdentityHosts` as read: taken and ignored */
+  linkIdentityHosts?: unknown;
+  /** The resource's `role` as read: taken and ignored */
+  role?: unknown;
+  /** The resource's `permissions` as read: taken and ignored */
+  permissions?: unknown;
+  /** The resource's `suspendedAt` as read: taken and ignored */
+  suspendedAt?: unknown;
+  /** The resource's `suspensionReason` as read: taken and ignored */
+  suspensionReason?: unknown;
+  /** The resource's `supportEmail` as read: taken and ignored */
+  supportEmail?: unknown;
+  /** The resource's `mcpUrl` as read: taken and ignored */
+  mcpUrl?: unknown;
+  /** The resource's `trackerUrl` as read: taken and ignored */
+  trackerUrl?: unknown;
+  /** The resource's `formUrl` as read: taken and ignored */
+  formUrl?: unknown;
+  /** The resource's `trackingTarget` as read: taken and ignored */
+  trackingTarget?: unknown;
+  /** The resource's `shortLinkLength` as read: taken and ignored */
+  shortLinkLength?: unknown;
+  /** The resource's `smsMaxLength` as read: taken and ignored */
+  smsMaxLength?: unknown;
+  /** The resource's `holds` as read: taken and ignored */
+  holds?: unknown;
+  /** The resource's `secondFactorRequiredAt` as read: taken and ignored */
+  secondFactorRequiredAt?: unknown;
+  /** The resource's `marketingEmailArmedAt` as read: taken and ignored */
+  marketingEmailArmedAt?: unknown;
+  /** The resource's `secondFactorGraceEndsAt` as read: taken and ignored */
+  secondFactorGraceEndsAt?: unknown;
+  /** The resource's `secondFactorWithheld` as read: taken and ignored */
+  secondFactorWithheld?: unknown;
+  /** The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored */
+  secondFactorRequirementGraceEndsAt?: unknown;
+  /** The resource's `sendCap` as read: taken and ignored */
+  sendCap?: unknown;
+  /** The resource's `accountLinkAvailable` as read: taken and ignored */
+  accountLinkAvailable?: unknown;
+  /** The resource's `imageUploadAvailable` as read: taken and ignored */
+  imageUploadAvailable?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * The authenticated dashboard user
+ */
+export interface SiteUserResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Display name */
+  name: string;
+  /** Email address (login identity; change it via the email-change flow) */
+  email: EmailAddress;
+  /** Whether the user has confirmed ownership of their email */
+  emailVerified: boolean;
+  /**
+     * The User time zone (ADR 0068): the IANA zone the app shows times in and the User's mail
+     * prints dates in. Null follows the browser in the app and is UTC in mail. Reports count in
+     * the Workspace time zone, never this one.
+     */
+  timezone: TimeZoneName | null;
+  /**
+     * The Regional format: the locale, with its region, the app shows this User's dates, times
+     * and numbers in (`en-GB`, `de-DE`). Null follows the Instance's language. It never changes
+     * the language of the UI.
+     */
+  regionalFormat: RegionalFormat | null;
+  /**
+     * Whether the User owes the Sign-up survey: computed on the server, so the app reads this
+     * one field and never the Instance setting. True after a public sign-up on an Instance that
+     * asks, until the survey is answered.
+     */
+  signupSurveyDue: boolean;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * The accepted verification mail request (ADR 0223).
+ */
+export interface SiteVerificationRequestAccepted {
+  /**
+     * When the next verification mail request will be accepted; the minute wait or, once the
+     * address budget is spent, the hour wait. Absent when the Instance requires no email
+     * verification.
+     */
+  nextRequestAt?: Timestamp;
+}
+
+/**
+ * Prove an email address with the token sent to it
+ */
+export interface SiteVerifyEmailInput {
+  token: string;
+  /**
+     * Needed only when the link is not opened in the Sign-up browser: it replaces
+     * the password given at Sign-up. Ignored in the Sign-up browser.
+     */
+  password?: string;
+}
+
+/**
+ * Where a User who proved their address goes next
+ */
+export interface SiteVerifyEmailResult {
+  /**
+     * The Workspace to open: the one the User joined by its Join domain (ADR 0051), else
+     * the first Workspace made for them
+     */
+  landingWorkspaceId: EntityId;
+}
+
+/**
+ * Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in
+ * time), `blocked_address` (the URL names an address this instance does not permit),
+ * `http_status` (a non-2xx answer, see `status`) and `network` (any other transport
+ * failure).
+ */
+export type WebhookErrorKind = typeof WebhookErrorKind[keyof typeof WebhookErrorKind];
+
+
+export const WebhookErrorKind = {
+  timeout: 'timeout',
+  blocked_address: 'blocked_address',
+  http_status: 'http_status',
+  network: 'network',
+} as const;
+
+/**
+ * The outcome of one request, including a repeated or test delivery.
+ */
+export interface SiteWebhookAttempt {
+  id: EntityId;
+  deliveryId: string;
+  eventType: string;
+  createdAt: Timestamp;
+  httpStatus?: number;
+  errorKind?: WebhookErrorKind;
+}
+
+/**
+ * An ordinary System or customer Event, or a named operational Event.
+ */
+export type WebhookEventSelection = SystemEventSelection | CustomerEventSelection | InstanceActivityWebhookSelection | OperationalWebhookSelection;
+
+/**
+ * Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (the
+ * receiver answered 410 Gone) and `persistent_failure` (deliveries failed for longer
+ * than the window). Absent while the endpoint is enabled.
+ */
+export type WebhookDisabledReason = typeof WebhookDisabledReason[keyof typeof WebhookDisabledReason];
+
+
+export const WebhookDisabledReason = {
+  owner: 'owner',
+  gone: 'gone',
+  persistent_failure: 'persistent_failure',
+} as const;
+
+/**
+ * The failure state of an endpoint that is currently failing; absent while it is healthy.
+ */
+export interface WebhookFailure {
+  /** Deliveries that failed in a row */
+  consecutiveFailures: number;
+  /** When the current run of failures began */
+  since: Timestamp;
+  /** When the latest delivery failed */
+  lastFailureAt: Timestamp;
+  /** Kind of the latest failure */
+  kind: WebhookErrorKind;
+  /** HTTP status of the latest failure; present only for kind `http_status` */
+  status?: number;
+}
+
+/**
+ * Webhook endpoint resource used by the site UI
+ */
+export interface SiteWebhookEndpointResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Destination URL events are POSTed to */
+  url: string;
+  /** HMAC signing secret (receivers verify the webhook-id, webhook-timestamp and webhook-signature headers, the Standard Webhooks scheme) */
+  secret: string;
+  /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
+  eventTypes: WebhookEventSelection[];
+  /** Whether the endpoint receives deliveries: true while it has no `disabledAt` */
+  enabled: boolean;
+  /** When the endpoint was turned off; absent while it is enabled */
+  disabledAt?: Timestamp;
+  /** Why the endpoint is off; present exactly when `disabledAt` is */
+  disabledReason?: WebhookDisabledReason;
+  /** Present while deliveries are failing; cleared by the next 2xx */
+  failure?: WebhookFailure;
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** The latest 100 requests, newest first. Only included by the detail operation. */
+  recentAttempts?: SiteWebhookAttempt[];
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * A Staff hold on the Workspace's outbound sending (ADR 0009), as the Workspace's
+ * members see it. It is not a suspension: it is set from outside, carries its own
+ * message, and lifts by itself at its expiry.
+ */
+export interface SiteWorkspaceHold {
+  /** Unique identifier */
+  id: EntityId;
+  /** The setter's key, unique per Workspace */
+  key: string;
+  /** Machine reason code the setter gave */
+  reasonCode: string;
+  /** The setter's message for the Owner, to show as given */
+  message: string;
+  /** When the hold was set */
+  since: Timestamp;
+  /** Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given */
+  actionUrl: string | null;
+}
+
+/**
+ * Workspace the current user belongs to
+ */
+export interface SiteWorkspaceResource {
+  /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+  id: EntityId;
+  /** Display name */
+  name: string;
+  /** Per-workspace collect write-key (x-collect-key) for the tracking snippet */
+  collectKey: string;
+  /**
+     * Physical postal address printed in the marketing email footer (CAN-SPAM
+     * 15 U.S.C. §7704(a)(5)). Null until the workspace sets one; while it is empty, marketing email
+     * cannot be scheduled, sent or published (409 postal_address_required, ADR 0156).
+     */
+  postalAddress: SitePostalAddress | null;
+  /**
+     * The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days
+     * in. UTC until an Owner or Admin sets it.
+     */
+  timezone: TimeZoneName;
+  /**
+     * The Consent statement (ADR 0268): that the people the Workspace mails agreed to receive its
+     * marketing, stated once by an Owner or Admin and never withdrawn. Null until stated.
+     */
+  consentStatement: SiteConsentStatement | null;
+  /**
+     * Whether the Consent statement is still required before marketing email is armed: the Instance
+     * asks for it, the Workspace does not require confirmed opt-in and none is stated. While true,
+     * Schedule and Send of an email Broadcast and Publish of an Automation with an email send step
+     * are a 409 consent_statement_required.
+     */
+  consentStatementRequired: boolean;
+  /**
+     * Whether turning confirmed opt-in off would make the Consent statement required: the Instance
+     * asks for it and none is stated. The switch then states it in the same request
+     * (`statesConsent` of the switch's input).
+     */
+  consentStatementRequiredWithoutConfirmedOptIn: boolean;
+  /**
+     * Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
+     * 0013). Off until an Owner or Admin turns it on in the console, which needs the confirmation
+     * email set up.
+     */
+  requireConfirmedOptIn: boolean;
+  /**
+     * The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
+     * consent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it.
+     */
+  engagementTrackingDefault: EngagementTrackingDecision;
+  /** Require an explicit site grant before browser tracking (ADR 0296). */
+  requireTrackerConsent: boolean;
+  /**
+     * Whether the click of a tracked link adds a Link identity token to a destination on one of
+     * `linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the
+     * recipient's contact. Off until an Owner or Admin turns it on.
+     */
+  linkIdentityEnabled: boolean;
+  /**
+     * The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to
+     * one of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its
+     * own.
+     */
+  linkIdentityHosts: string[];
+  /**
+     * The authenticated User's role in this Workspace (from their Membership). It
+     * rides the Workspace list so role-gated UI is known even while the Workspace's
+     * own endpoints are withheld under a Two-factor requirement.
+     */
+  role: SiteMembershipRole;
+  /**
+     * The Permissions the authenticated User's Role holds in this Workspace (ADR 0061):
+     * the client asks these whether to offer an action, it never computes them from the
+     * Role.
+     */
+  permissions: Permission[];
+  /**
+     * When outbound sending was suspended (ADR 0007); null while the workspace can
+     * send. A suspension freezes every send surface but not login, reads or tracking.
+     */
+  suspendedAt: Timestamp | null;
+  /** Why sending was suspended, shown to the owner; present only while suspended. */
+  suspensionReason: string | null;
+  /**
+     * Where to appeal a suspension by email (SPHERICON_SUPPORT_EMAIL); null when the instance
+     * configured none.
+     */
+  supportEmail: string | null;
+  /**
+     * The public origin an AI agent connects to as `<mcpUrl>/mcp`: SPHERICON_MCP_URL when MCP has its
+     * own host, otherwise the app origin.
+     */
+  mcpUrl: string;
+  /**
+     * The default public origin for `/collect` when the Workspace has no serving Tracking domain:
+     * SPHERICON_TRACKER_URL when set, otherwise the app origin.
+     */
+  trackerUrl: string;
+  /**
+     * The public Form origin from which customer sites load the browser SDK at `/t.js`:
+     * SPHERICON_FORM_URL when set, otherwise the app origin.
+     */
+  formUrl: string;
+  /**
+     * The edge host a Tracking domain's CNAME points at (ADR 0071); absent when the Instance offers
+     * no Tracking domains (SPHERICON_TRACKING_CNAME_TARGET unset).
+     */
+  trackingTarget?: string;
+  /**
+     * The length of a short tracked link of the Workspace (`https://<Tracking domain or app host>/c/<token>`,
+     * ADR 0083): the SMS counter counts each link of a tracked text at this length, as the save does.
+     */
+  shortLinkLength: number;
+  /** The longest text an SMS goes out as, in characters of each encoding as the SMS counter counts them: the counter flags a text over it, as the save refuses it */
+  smsMaxLength: SiteSmsLengthLimit;
+  /**
+     * The Staff holds active now, oldest key first; empty while nothing holds sending.
+     * Any one freezes every send surface, like a suspension, but a lapsed hold is never
+     * listed.
+     */
+  holds: SiteWorkspaceHold[];
+  /**
+     * When an Owner or Admin switched on the Two-factor requirement (ADR 0020);
+     * null while every member may work without a Second factor.
+     */
+  secondFactorRequiredAt: Timestamp | null;
+  /**
+     * When arming marketing email locked this Workspace's Two-factor requirement (ADR 0281).
+     * Null while the Workspace can switch the requirement off.
+     */
+  marketingEmailArmedAt: Timestamp | null;
+  /**
+     * When the authenticated User's grace under the Two-factor requirement ends:
+     * 7 days after the later of the requirement's start and their Membership's
+     * creation. Absent without a requirement or once the User has a Second factor.
+     * After it, every request to this Workspace answers 403 with code
+     * second_factor_required until the User enrolls one.
+     */
+  secondFactorGraceEndsAt: Timestamp | null;
+  /**
+     * Whether the Two-factor requirement withholds the Workspace from the authenticated User now:
+     * their grace is over and they have no Second factor, so every request to this Workspace
+     * answers 403 with code second_factor_required until they enroll one. The server's clock
+     * decides, not the reader's.
+     */
+  secondFactorWithheld: boolean;
+  /**
+     * When the grace of the members the Workspace had when its Two-factor requirement was
+     * switched on ends: 7 days after `secondFactorRequiredAt`. A later member's grace counts
+     * from their joining. Absent without a requirement.
+     */
+  secondFactorRequirementGraceEndsAt: Timestamp | null;
+  /**
+     * The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null
+     * when no Send cap applies. Read-only: no operation lets the Workspace change it.
+     */
+  sendCap: SendCap | null;
+  /**
+     * Whether the authenticated User may open the Account link: true only for an
+     * Owner, and only on an installation configured for it.
+     */
+  accountLinkAvailable: boolean;
+  /**
+     * Whether a picture may be uploaded to the Workspace's image library: false when the instance
+     * has no storage for uploads (SPHERICON_BLOB_URL unset), where an upload answers
+     * image_storage_not_configured and a picture goes in by its URL only.
+     */
+  imageUploadAvailable: boolean;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it, and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it */
+  revision: Revision;
+}
+
+/**
+ * Localized advisory messages keyed by the submitted field path.
+ */
+export type SiteWorkspaceUpdateResultWarnings = {[key: string]: string};
+
+/**
+ * The saved Workspace and any advice about the submitted settings.
+ */
+export interface SiteWorkspaceUpdateResult {
+  /** The Workspace after the successful save. */
+  workspace: SiteWorkspaceResource;
+  /** Localized advisory messages keyed by the submitted field path. */
+  warnings: SiteWorkspaceUpdateResultWarnings;
+}
+
+/**
+ * Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127,
+ * ADR 0165), in their order: `no_enrollment_key` (the automation has an Enrollment key and the
+ * triggering Event lacks its property), `cycle` (the chain of events that caused it already passed
+ * through the automation), `active_enrollment` (the triggering Event occurred while an enrollment
+ * of the contact for the key value was active, or one is active still), `once` (the contact had an
+ * enrollment for the key value in the automation before, under the `once` entry policy),
+ * `cooldown` (under `again`, the cooldown from the beginning of the contact's previous enrollment
+ * for the key value had not passed) or `enrollment_ceiling` (the keyed automation's contact had 10
+ * active enrollments, or 10 begun in a day). An occurrence of a date Trigger (ADR 0126) is skipped as
+ * `active_enrollment` (an enrollment of the contact was active at its moment), `missed` (it was
+ * reached 24 hours late or more while its date was already set at its moment) or `send_locked` (its
+ * date was set through an Agent connection without mcp:send; a later write of another value without the mark may
+ * still enroll it within 24 hours).
+ */
+export type SkippedEntryReason = typeof SkippedEntryReason[keyof typeof SkippedEntryReason];
+
+
+export const SkippedEntryReason = {
+  no_enrollment_key: 'no_enrollment_key',
+  cycle: 'cycle',
+  active_enrollment: 'active_enrollment',
+  once: 'once',
+  cooldown: 'cooldown',
+  enrollment_ceiling: 'enrollment_ceiling',
+  missed: 'missed',
+  send_locked: 'send_locked',
+} as const;
+
+/**
+ * An entry of a contact into an automation that its entry checks refused. Erased with the contact,
+ * and never deleted for its age.
+ */
+export interface SkippedEntryResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The automation the contact was not enrolled in */
+  automationId: EntityId;
+  /** The contact */
+  contactId: EntityId;
+  /** Why the entry was skipped */
+  reason: SkippedEntryReason;
+  /**
+     * The source id of the triggering Event (its dedupKey when it had one); absent when a rule's
+     * enroll action or a date Trigger's occurrence tried
+     */
+  eventSourceId?: string;
+  /** The rule firing whose enroll action tried; absent when the automation's trigger did */
+  firingId?: EntityId;
+  /**
+     * When the enrollment would have begun: when its Event occurred, or the moment of the date
+     * Trigger's occurrence
+     */
+  occurredAt: Timestamp;
+  /** When the entry was skipped */
+  createdAt: Timestamp;
+}
+
+/**
+ * The Channel the content is for
+ */
+export type SmsBroadcastContentChannel = typeof SmsBroadcastContentChannel[keyof typeof SmsBroadcastContentChannel];
+
+
+export const SmsBroadcastContentChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * SMS's content of a Broadcast as stored
+ */
+export interface SmsBroadcastContent {
+  /** The Channel the content is for */
+  channel: SmsBroadcastContentChannel;
+  /** The text, plain, with Liquid merge tags */
+  text: string;
+  /** Whether each link of the text goes out as a short tracked link */
+  linkTracking: boolean;
+}
+
+/**
+ * The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it carries
+ */
+export interface SmsConfirmation {
+  /** How the consent was obtained */
+  provenance: ConfirmationProvenance;
+  /** The consent wording the person was shown; null when the confirmation carries no evidence */
+  wording: string | null;
+  /** Where the consent was collected; null when the confirmation carries no evidence */
+  source: string | null;
+  /** The brand the person agreed to hear from; null when the confirmation carries no evidence */
+  brand: string | null;
+  /** When the consent was recorded */
+  confirmedAt: Timestamp;
+}
+
+/**
+ * The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped
+ */
+export interface SmsOptOut {
+  /** How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link), a send Twilio refused because the number had texted STOP to the sender there (refused_send), recorded by hand (manual), brought by an import (imported), or carried over when the Contact's phone changed (address_change) */
+  via: OptOutVia;
+  /** When the phone opted out */
+  optedOutAt: Timestamp;
+}
+
+/**
+ * Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both keyed by the number
+ */
+export interface SmsConsent {
+  /** The contact's phone in E.164; null when it has none, and then nothing else is */
+  phone: string | null;
+  /** The phone's SMS Confirmation; null when the number never consented, and a text does not go to it */
+  confirmation: SmsConfirmation | null;
+  /** The phone's opt-out of every SMS of the Workspace; null while it has none */
+  optOut: SmsOptOut | null;
+}
+
+/**
+ * Direction of a list's order. Only the surfaces with a sortable list import this file, so the
+ * others do not carry an unused schema.
+ */
+export type SortDirection = typeof SortDirection[keyof typeof SortDirection];
+
+
+export const SortDirection = {
+  asc: 'asc',
+  desc: 'desc',
+} as const;
+
+/**
+ * Outcome of one verified store order delivery.
+ */
+export type StoreOrderEventOutcome = typeof StoreOrderEventOutcome[keyof typeof StoreOrderEventOutcome];
+
+
+export const StoreOrderEventOutcome = {
+  pending: 'pending',
+  applied: 'applied',
+  conflict: 'conflict',
+  invalid: 'invalid',
+  failed: 'failed',
+  discarded: 'discarded',
+} as const;
+
+/**
+ * Safe processing details for a verified store order delivery.
+ */
+export interface StoreOrderEvent {
+  id: EntityId;
+  kind: string;
+  outcome: StoreOrderEventOutcome;
+  receivedAt: Timestamp;
+  /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
+  acknowledgedAt?: Timestamp;
+  /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
+  acknowledgedBy?: EntityId;
+}
+
+export interface StoreOrderEventHistory {
+  items: StoreOrderEvent[];
+  nextBefore?: EntityId;
+}
+
+/**
+ * The origin of an effective Suppression transition.
+ */
+export type SuppressionOrigin = typeof SuppressionOrigin[keyof typeof SuppressionOrigin];
+
+
+export const SuppressionOrigin = {
+  manual: 'manual',
+  provider: 'provider',
+  imported: 'imported',
+} as const;
+
+/**
+ * The Channel the content is for
+ */
+export type TelegramBroadcastContentChannel = typeof TelegramBroadcastContentChannel[keyof typeof TelegramBroadcastContentChannel];
+
+
+export const TelegramBroadcastContentChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * Telegram's content of a Broadcast as stored
+ */
+export interface TelegramBroadcastContent {
+  /** The Channel the content is for */
+  channel: TelegramBroadcastContentChannel;
+  /** The message text in Telegram's HTML subset, with Liquid merge tags */
+  text: string;
+  /** The https image sent with the message, its caption being the text; null for a text message */
+  imageUrl: string | null;
+  /** The link buttons under the message, one per row, in order */
+  buttons: TelegramButton[];
+  /** Whether a link in the text unfolds a preview */
+  linkPreview: boolean;
+  /** The label of the unsubscribe button under the message; null for none */
+  unsubscribeButton: string | null;
+}
+
+/**
+ * A Telegram start link: the person who opens it and presses Start binds their chat to the contact it was issued for. The link works once.
+ */
+export interface TelegramStartLinkResource {
+  /** `https://t.me/<bot>?start=<token>`. The token is shown only here: treat the link as a secret until it is used. */
+  url: string;
+  /** When the link lapses, 30 days after it is issued */
+  expiresAt: Timestamp;
+}
+
+/**
+ * The sender that made a Test send (ADR 0256, ADR 0041)
+ */
+export type TestSendSender = typeof TestSendSender[keyof typeof TestSendSender];
+
+
+export const TestSendSender = {
+  system: 'system',
+  integration: 'integration',
+} as const;
+
+/**
+ * What the Test send of an email broadcast did
+ */
+export interface TestSendEmailBroadcastResult {
+  /**
+     * The From address of the preview: the Workspace's own on a verified Sending domain, or else the
+     * System sender, which is not the address Contacts will see (ADR 0041). It is the System
+     * sender's address exactly when `sender` is `system`.
+     */
+  from: EmailAddress;
+  /** The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256) */
+  sender: TestSendSender;
+  /**
+     * true when the Integration the broadcast sends through keeps what it is sent (a Test inbox):
+     * the preview was captured there, not sent to the address named.
+     */
+  captured: boolean;
+}
+
+/**
+ * Request body for sending a sample event to a webhook endpoint
+ */
+export interface TestWebhookInput {
+  /** The Event to sample. Select one Channel when narrowing a System sample. */
+  eventType: WebhookEventSelectionInput;
+}
+
+/**
+ * Scopes only an API token can hold, never an OAuth grant
+ */
+export type TokenOnlyScope = typeof TokenOnlyScope[keyof typeof TokenOnlyScope];
+
+
+export const TokenOnlyScope = {
+  'contacts:erase': 'contacts:erase',
+  'captured_messages:read': 'captured_messages:read',
+  'captured_messages:write': 'captured_messages:write',
+  'tokens:read': 'tokens:read',
+  'tokens:write': 'tokens:write',
+  'audit:read': 'audit:read',
+} as const;
+
+/**
+ * What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and the
+ * snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
+ * the links already sent and the snippet already installed on it, until its CNAME leaves the edge
+ */
+export type TrackingDomainRotationState = typeof TrackingDomainRotationState[keyof typeof TrackingDomainRotationState];
+
+
+export const TrackingDomainRotationState = {
+  current: 'current',
+  replacement: 'replacement',
+  retired: 'retired',
+} as const;
+
+/**
+ * Where a Tracking domain is on its way to serving (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
+ */
+export type TrackingDomainServingState = typeof TrackingDomainServingState[keyof typeof TrackingDomainServingState];
+
+
+export const TrackingDomainServingState = {
+  pending: 'pending',
+  dns_verified: 'dns_verified',
+  serving: 'serving',
+} as const;
+
+/**
+ * Why a Tracking domain is held back although its records may be right: `host_taken` means another Workspace already has this host verified (ADR 0038)
+ */
+export type TrackingReason = typeof TrackingReason[keyof typeof TrackingReason];
+
+
+export const TrackingReason = {
+  host_taken: 'host_taken',
+} as const;
+
+/**
+ * A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and the first-party tracker are served
+ */
+export interface TrackingDomainResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The host, lower case with IDN as punycode, e.g. "t.example.com" */
+  host: string;
+  /** What the host does for the Workspace */
+  rotationState: TrackingDomainRotationState;
+  /** Where the host is on its way to serving */
+  servingState: TrackingDomainServingState;
+  /** Why the host is not advancing; absent when nothing holds it back */
+  reason?: TrackingReason;
+  /** The CNAME to publish */
+  record: CnameRecord;
+  /**
+     * The TXT record to publish beside the CNAME, which shows the host is this Workspace's: every
+     * check needs both (ADR 0173)
+     */
+  ownershipRecord: DnsRecord;
+  /** When the host first served (null = never): only a host that served is retired rather than deleted */
+  servedAt: Timestamp | null;
+  /** When the host was most recently checked (null = never) */
+  lastCheckedAt: Timestamp | null;
+  /** When the serving state most recently changed (null = never) */
+  servingStateChangedAt: Timestamp | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * Request body for updating an automation. The name changes at once; the trigger, exit and
+ * goal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live
+ * version's, and only publishing makes the draft live.
+ */
+export interface UpdateAutomationInput {
+  name?: Name;
+  /** The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given. */
+  topicId?: EntityId | null;
+  /** The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step. */
+  publicName?: Name | null;
+  /**
+     * What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
+     * Enrollment key with it, and omitted keeps it
+     */
+  trigger?: AutomationTriggerInput;
+  /** The Event matchers that end an active enrollment early; replaces the list, omitted keeps it */
+  exitEvents?: AutomationExitMatcherInput[];
+  /**
+     * The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted
+     * keeps it
+     */
+  goalEvent?: EventMatcherInput | null;
+  /** The version's Steps: its root path */
+  steps?: AutomationPathInput;
+}
+
+/**
+ * Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
+ */
+export interface UpdateConnectionInput {
+  name: Name;
+  authorization?: ConnectionSettings;
+  /** Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep */
+  maxPerSecond?: MaxPerSecond | null;
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep */
+  maxPerDay?: MaxPerDay | null;
+}
+
+/**
+ * Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps
+ * its value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field.
+ */
+export interface UpdateContactInput {
+  /** The customer's own user id — an alias key */
+  subjectId?: string | null;
+  /** Email address — an alias key */
+  email?: EmailAddress | null;
+  /**
+     * Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code
+     * is read with the contact's `country`; one that does not parse is refused on `phone`
+     */
+  phone?: string | null;
+  /** First name */
+  firstName?: string | null;
+  /** Last name */
+  lastName?: string | null;
+  /** IANA time zone identifier */
+  timeZone?: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country?: CountryCode | null;
+  /** BCP 47 language tag of the language the contact reads in */
+  locale?: LocaleTag | null;
+  /** Date of birth */
+  birthday?: string | null;
+  /** City */
+  city?: ContactCity | null;
+  /** https URL of the contact's photo */
+  avatar?: ImageUrl | null;
+  /**
+     * Typed custom field values keyed by the field's machine key. A new key's first value sets the
+     * field's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,
+     * `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.
+     * Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes
+     * as UTC and lands on the previous day east of UTC
+     */
+  customFields?: JsonObject | null;
+}
+
+/**
+ * Request body for updating a custom field: its key never changes
+ */
+export interface UpdateCustomFieldInput {
+  /** Display name */
+  name?: Name;
+  /** Value type. Stored values are not rewritten: the leaves of the new type read them as they are */
+  type?: CustomFieldType;
+}
+
+/**
+ * Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
+ */
+export interface UpdateIntegrationInput {
+  name?: Name;
+  enabled?: boolean;
+  isDefault?: boolean;
+  config?: IntegrationConfigInput;
+  /** The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it */
+  inbound?: InboundInput | null;
+  /** Stop accepting the retiring value of every rotating secret */
+  retireSecrets?: boolean;
+}
+
+/**
+ * Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
+ */
+export interface UpdateRuleInput {
+  name?: Name;
+  /**
+     * The Event actions that make the Rule fire; at least one
+     * @minItems 1
+     */
+  triggerEvents?: RuleTriggerEventInput[];
+  condition?: RuleConditionInput;
+  /** The Actions to run, in order */
+  actions?: RuleActionInput[];
+}
+
+/**
+ * Request body for updating a segment
+ */
+export interface UpdateSegmentInput {
+  /** Segment name */
+  name?: Name;
+  /** Segment condition: the tree of tests; an empty group matches all contacts */
+  condition?: SegmentConditionInput;
+}
+
+/**
+ * Change a Sending domain's default `Reply-To` (ADR 0257). Verification is untouched.
+ */
+export interface UpdateSiteSendingDomainInput {
+  /** The default `Reply-To`: one bare address; `null` clears it */
+  defaultReplyTo?: EmailAddress | null;
+}
+
+/**
+ * Request body for updating a template
+ */
+export interface UpdateTemplateInput {
+  /** Template name */
+  name?: Name;
+  /** Default subject line */
+  subject?: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText?: PreviewText;
+  /** The message's style; left out, the stored style stays */
+  style?: MessageStyleInput;
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. */
+  doc?: EmailBlock[];
+}
+
+/**
+ * Request body for renaming a topic
+ */
+export interface UpdateTopicInput {
+  /** The name a person reads when they leave the topic; unique among the workspace's topics that are not archived */
+  name?: Name;
+}
+
+/**
+ * Request body for updating a webhook endpoint
+ */
+export interface UpdateWebhookInput {
+  /** Destination URL (absolute http or https) */
+  url?: string;
+  /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
+  eventTypes?: WebhookEventSelectionInput[];
+  /** Whether the endpoint receives deliveries */
+  enabled?: boolean;
+}
+
+/**
+ * What the receiver answered to a test delivery. The endpoint's failure state is not touched.
+ */
+export interface WebhookTestResult {
+  /** Whether the receiver answered 2xx */
+  delivered: boolean;
+  /** HTTP status the receiver answered, when it answered */
+  status?: number;
+  /** Why the delivery failed; absent when delivered */
+  kind?: WebhookErrorKind;
+}
+
+/**
+ * true lists the archived resources instead of the kept ones; the default hides them
+ */
+export type ArchivedFilterParameter = boolean;
+
+export type AuditFilterActionParameter = AuditAction;
+
+/**
+ * Only entries by the actor with this id (a User id or an API token id); ignored for the staff member kind
+ */
+export type AuditFilterActorIdParameter = string;
+
+export type AuditFilterActorKindParameter = AuditActorKind;
+
+export type AuditFilterFromParameter = Timestamp;
+
+/**
+ * Only entries from this client address
+ */
+export type AuditFilterIpParameter = string;
+
+/**
+ * Only entries made under this request id
+ */
+export type AuditFilterRequestIdParameter = string;
+
+/**
+ * Only entries about the target with this id
+ */
+export type AuditFilterTargetIdParameter = string;
+
+/**
+ * Only entries about this target type, e.g. integration
+ */
+export type AuditFilterTargetTypeParameter = string;
+
+export type AuditFilterToParameter = Timestamp;
+
+/**
+ * Page number (1-based)
+ */
+export type PageQueryPageParameter = number;
+
+/**
+ * Page size
+ */
+export type PageQueryPageSizeParameter = number;
+
+/**
+ * true lists the archived automations instead of the kept ones; the default hides them
+ */
+export type SiteAutomationsListFilterArchivedParameter = boolean;
+
+export type SiteAutomationsListFilterDirectionParameter = SortDirection;
+
+/**
+ * Keeps the automations whose name contains this text, ignoring case
+ */
+export type SiteAutomationsListFilterSearchParameter = string;
+
+/**
+ * true keeps the automations whose live version has an email step, in any of its paths
+ */
+export type SiteAutomationsListFilterSendsEmailParameter = boolean;
+
+export type SiteAutomationsListFilterSortParameter = SiteAutomationsSort;
+
+/**
+ * Keeps the automations in one of these states; every state when absent
+ */
+export type SiteAutomationsListFilterStateParameter = SiteAutomationState[];
+
+/**
+ * true lists the archived broadcasts instead of the kept ones; the default hides them
+ */
+export type SiteBroadcastsListFilterArchivedParameter = boolean;
+
+/**
+ * Only the broadcasts on one of these Channels; every Channel when absent
+ */
+export type SiteBroadcastsListFilterChannelParameter = BroadcastChannel[];
+
+export type SiteBroadcastsListFilterOrderParameter = SiteBroadcastsOrder;
+
+/**
+ * Keeps the broadcasts whose name contains this text, ignoring case
+ */
+export type SiteBroadcastsListFilterSearchParameter = string;
+
+/**
+ * Only the broadcasts in one of these send states; every send state when absent
+ */
+export type SiteBroadcastsListFilterSendStateParameter = BroadcastSendState[];
+
+/**
+ * Keeps the contacts in any of these countries
+ */
+export type SiteContactsListFilterCountryParameter = CountryCode[];
+
+/**
+ * Keeps the contacts whose `emailState` is one of these; every state when absent
+ */
+export type SiteContactsListFilterEmailStateParameter = ChannelState[];
+
+/**
+ * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
+ */
+export type SiteContactsListFilterLeftTopicParameter = EntityId[];
+
+/**
+ * Keeps the contacts whose email address, first name or last name contains this text, ignoring case
+ */
+export type SiteContactsListFilterSearchParameter = string;
+
+/**
+ * Keeps the contacts whose `smsState` is one of these; every state when absent
+ */
+export type SiteContactsListFilterSmsStateParameter = ChannelState[];
+
+/**
+ * Keeps the contacts that carry any of these Tags, by exact name
+ */
+export type SiteContactsListFilterTagsParameter = string[];
+
+/**
+ * Keeps the contacts whose `telegramState` is one of these; every state when absent
+ */
+export type SiteContactsListFilterTelegramStateParameter = ChannelState[];
+
+/**
+ * Text contained in the name or identifying text of a record
+ */
+export type SiteListSearchParameter = string;
+
+export type SiteRulesListFilterDirectionParameter = SortDirection;
+
+/**
+ * Keeps the Rules whose name contains this text, ignoring case
+ */
+export type SiteRulesListFilterSearchParameter = string;
+
+export type SiteRulesListFilterSortParameter = SiteRulesSort;
+
+/**
+ * Keeps the Rules in one of these states; every state when absent
+ */
+export type SiteRulesListFilterStateParameter = SiteRuleState[];
+
+/**
+ * true lists the lifted suppressions instead of the active ones; the default hides them
+ */
+export type SiteSuppressionListQueryLiftedParameter = boolean;
+
+/**
+ * Keeps the templates made for any of these purposes; every purpose when absent
+ */
+export type SiteTemplatesListFilterPurposeParameter = TemplatePurpose[];
+
+/**
+ * Text contained in the name or identifying text of a record
+ */
+export type SiteTemplatesListFilterSearchParameter = string;
+
+/**
  * Page number (1-based).
  */
 export type SiteTopicPageQueryPageParameter = number;
@@ -224,10 +20694,949 @@ export type SiteTopicPageQueryPageParameter = number;
  */
 export type SiteTopicPageQueryPageSizeParameter = number;
 
+export type SiteOAuthDescribeParams = {
+  clientId: string;
+  redirectUri: string;
+  scope?: string;
+};
+
+export type SiteAuthPendingSignUpGetParams = {
+  reference: string;
+};
+
+export type SiteAuthSignInProviderAuthorizationGetParams = {
+  /** A relative in-app path to land on after signing in */
+  return_to?: string;
+  /**
+   * The token of an Invitation link: the sign-in then accepts that Invitation when the
+   * provider's trusted email is the invited address, and an Invitation opens a closed
+   * Sign-up for that address (ADR 0042). A mismatch creates nothing.
+   */
+  invitation?: string;
+  /**
+   * The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a
+   * Join link opens a closed Sign-up, and an unusable link or a Deactivated member refuses the
+   * sign-in (`join_link_invalid`, `access_removed`).
+   */
+  join?: string;
+};
+
+export type SiteAuthSignInProviderCallbackParams = {
+  /** The authorization code */
+  code?: string;
+  /** The flow's `state`, echoed by the provider */
+  state?: string;
+  /** The provider's error code, present when consent was denied or the request failed */
+  error?: string;
+};
+
+export type SiteAnalyticsClicksByLinkParams = {
+  /** Window to aggregate over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAnalyticsEmailReportParams = {
+  /** Window to report over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAnalyticsDeliverabilityParams = {
+  /** Window to report over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAnalyticsOpensByHourParams = {
+  /** Window to aggregate over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAnalyticsEventsParams = {
+  /** Window to report over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAnalyticsNewPeopleParams = {
+  /** Window to aggregate over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAnalyticsOverviewParams = {
+  /** Window to aggregate over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAnalyticsRecentActivityParams = {
+  day?: string;
+};
+
+export type SiteAnalyticsRevenueParams = {
+  /** Window to sum over (defaults to 30d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAnalyticsSmsReportParams = {
+  /** Window to report over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAnalyticsSubscribedPeopleParams = {
+  /** Window to report over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAnalyticsTelegramReportParams = {
+  /** Window to report over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+};
+
+export type SiteAuditListParams = {
+  /** Only entries at or after this time */
+  from?: AuditFilterFromParameter;
+  /** Only entries strictly before this time */
+  to?: AuditFilterToParameter;
+  /**
+   * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+   * spreads them and names one more
+   */
+  actorKind?: AuditFilterActorKindParameter;
+  /** Only entries by the actor with this id (a User id or an API token id); ignored for the staff member kind */
+  actorId?: AuditFilterActorIdParameter;
+  /**
+   * What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its
+   * own, or the create, update or delete of an audited object
+   */
+  action?: AuditFilterActionParameter;
+  /** Only entries about this target type, e.g. integration */
+  targetType?: AuditFilterTargetTypeParameter;
+  /** Only entries about the target with this id */
+  targetId?: AuditFilterTargetIdParameter;
+  /** Only entries from this client address */
+  ip?: AuditFilterIpParameter;
+  /** Only entries made under this request id */
+  requestId?: AuditFilterRequestIdParameter;
+  /** The `nextCursor` of the page before, opaque; absent for the first page */
+  cursor?: string;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type SiteAuditExportParams = {
+  /** Only entries at or after this time */
+  from?: AuditFilterFromParameter;
+  /** Only entries strictly before this time */
+  to?: AuditFilterToParameter;
+  /**
+   * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+   * spreads them and names one more
+   */
+  actorKind?: AuditFilterActorKindParameter;
+  /** Only entries by the actor with this id (a User id or an API token id); ignored for the staff member kind */
+  actorId?: AuditFilterActorIdParameter;
+  /**
+   * What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its
+   * own, or the create, update or delete of an audited object
+   */
+  action?: AuditFilterActionParameter;
+  /** Only entries about this target type, e.g. integration */
+  targetType?: AuditFilterTargetTypeParameter;
+  /** Only entries about the target with this id */
+  targetId?: AuditFilterTargetIdParameter;
+  /** Only entries from this client address */
+  ip?: AuditFilterIpParameter;
+  /** Only entries made under this request id */
+  requestId?: AuditFilterRequestIdParameter;
+};
+
+export type SiteAutomationsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** true lists the archived automations instead of the kept ones; the default hides them */
+  archived?: SiteAutomationsListFilterArchivedParameter;
+  /** Keeps the automations whose name contains this text, ignoring case */
+  search?: SiteAutomationsListFilterSearchParameter;
+  /** Keeps the automations in one of these states; every state when absent */
+  state?: SiteAutomationsListFilterStateParameter;
+  /** true keeps the automations whose live version has an email step, in any of its paths */
+  sendsEmail?: SiteAutomationsListFilterSendsEmailParameter;
+  /** What the automation list is ordered by */
+  sort?: SiteAutomationsListFilterSortParameter;
+  /**
+   * Direction of a list's order. Only the surfaces with a sortable list import this file, so the
+   * others do not carry an unused schema.
+   */
+  direction?: SiteAutomationsListFilterDirectionParameter;
+};
+
 /**
- * Text contained in the name or identifying text of a record
+ * Paginated response
  */
-export type SiteListSearchParameter = string;
+export type SiteAutomationsList200 = {
+  /** List of items */
+  items: SiteAutomationResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteAutomationEnrollmentTargetsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  sourceAutomationId?: EntityId;
+  search?: string;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteAutomationEnrollmentTargetsList200 = {
+  /** List of items */
+  items: EnrollmentTarget[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteAutomationEnrollmentTargetsGetParams = {
+  sourceAutomationId?: EntityId;
+};
+
+export type SiteEnrollmentsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Only Enrollments in this progress state */
+  progressState?: EnrollmentProgressState;
+  /** Only enrollments for this contact ID. */
+  search?: string;
+  /** Only enrollments with a recorded HTTP failure. */
+  withFailure?: boolean;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteEnrollmentsList200 = {
+  /** List of items */
+  items: EnrollmentResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteAutomationReportsGetParams = {
+  /** The period the results are read over (defaults to 30d) */
+  period?: AutomationReportPeriod;
+  /** The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version */
+  version?: number;
+};
+
+export type SiteSkippedEntriesListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Only the skipped entries of this contact */
+  contactId?: EntityId;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteSkippedEntriesList200 = {
+  /** List of items */
+  items: SkippedEntryResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteBroadcastsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** true lists the archived broadcasts instead of the kept ones; the default hides them */
+  archived?: SiteBroadcastsListFilterArchivedParameter;
+  /** Keeps the broadcasts whose name contains this text, ignoring case */
+  search?: SiteBroadcastsListFilterSearchParameter;
+  /** Only the broadcasts in one of these send states; every send state when absent */
+  sendState?: SiteBroadcastsListFilterSendStateParameter;
+  /** Only the broadcasts on one of these Channels; every Channel when absent */
+  channel?: SiteBroadcastsListFilterChannelParameter;
+  /** The order of the broadcast list */
+  order?: SiteBroadcastsListFilterOrderParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteBroadcastsList200 = {
+  /** List of items */
+  items: SiteBroadcastSummary[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteCapturedMessagesListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Text contained in the name or identifying text of a record */
+  search?: SiteListSearchParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteCapturedMessagesList200 = {
+  /** List of items */
+  items: SiteCapturedMessageSummary[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteConnectionsListStoreOrderEventsParams = {
+  before?: EntityId;
+};
+
+export type SiteContactsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Keeps the contacts whose email address, first name or last name contains this text, ignoring case */
+  search?: SiteContactsListFilterSearchParameter;
+  /** Keeps the contacts that carry any of these Tags, by exact name */
+  tags?: SiteContactsListFilterTagsParameter;
+  /** Keeps the contacts in any of these countries */
+  country?: SiteContactsListFilterCountryParameter;
+  /** Keeps the contacts whose `emailState` is one of these; every state when absent */
+  emailState?: SiteContactsListFilterEmailStateParameter;
+  /** Keeps the contacts whose `smsState` is one of these; every state when absent */
+  smsState?: SiteContactsListFilterSmsStateParameter;
+  /** Keeps the contacts whose `telegramState` is one of these; every state when absent */
+  telegramState?: SiteContactsListFilterTelegramStateParameter;
+  /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
+  leftTopic?: SiteContactsListFilterLeftTopicParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteContactsList200 = {
+  /** List of items */
+  items: SiteContactListItem[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteTagsListForContactParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteTagsListForContact200 = {
+  /** List of items */
+  items: SiteTagResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteContactTimelinesGetParams = {
+  includeMachine?: boolean;
+};
+
+export type SiteContactCsvExportsCreateParams = {
+  /** Keeps the contacts whose email address, first name or last name contains this text, ignoring case */
+  search?: SiteContactsListFilterSearchParameter;
+  /** Keeps the contacts that carry any of these Tags, by exact name */
+  tags?: SiteContactsListFilterTagsParameter;
+  /** Keeps the contacts in any of these countries */
+  country?: SiteContactsListFilterCountryParameter;
+  /** Keeps the contacts whose `emailState` is one of these; every state when absent */
+  emailState?: SiteContactsListFilterEmailStateParameter;
+  /** Keeps the contacts whose `smsState` is one of these; every state when absent */
+  smsState?: SiteContactsListFilterSmsStateParameter;
+  /** Keeps the contacts whose `telegramState` is one of these; every state when absent */
+  telegramState?: SiteContactsListFilterTelegramStateParameter;
+  /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
+  leftTopic?: SiteContactsListFilterLeftTopicParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteCustomFieldsList200 = {
+  /** List of items */
+  items: SiteCustomFieldResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteCustomFieldsUnreadCountParams = {
+  /** The candidate type */
+  type: CustomFieldType;
+};
+
+export type SiteEventsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Filter by event action */
+  action?: string;
+  /** Filter by the Contact the event resolved to (the stable identity link) */
+  contactId?: EntityId;
+  /** Filter by the email associated with the event */
+  email?: string;
+  /** Filter by the Broadcast whose message the event is about */
+  broadcastId?: EntityId;
+  /**
+   * Filter by the Automation the event is about (an Enrollment's, or the one whose message it
+   * is about)
+   */
+  automationId?: EntityId;
+  /** List the opens and clicks made by software (machine engagement) too; omitted, they are left out */
+  includeMachine?: boolean;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteEventsList200 = {
+  /** List of items */
+  items: SiteEventResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteEventsPropertyKeysParams = {
+  /** The event action whose recent events are read */
+  action: string;
+};
+
+export type SiteImagesListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteImagesList200 = {
+  /** List of items */
+  items: SiteImage[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteLiveEventsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  source?: string;
+  /** The Event source input whose attempts are listed. */
+  inputId?: EntityId;
+  call?: SiteTrackingCall;
+  action?: string;
+  outcome?: SiteTrackingOutcome;
+  identifier?: string;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteLiveEventsList200 = {
+  /** List of items */
+  items: SiteTrackingAttempt[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteOnsiteFormsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** true lists the archived resources instead of the kept ones; the default hides them */
+  archived?: ArchivedFilterParameter;
+  /** Text contained in the name or identifying text of a record */
+  search?: SiteListSearchParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteOnsiteFormsList200 = {
+  /** List of items */
+  items: SiteOnsiteFormListItem[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteRulesListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Keeps the Rules whose name contains this text, ignoring case */
+  search?: SiteRulesListFilterSearchParameter;
+  /** Keeps the Rules in one of these states; every state when absent */
+  state?: SiteRulesListFilterStateParameter;
+  /** What the Rule list is ordered by */
+  sort?: SiteRulesListFilterSortParameter;
+  /**
+   * Direction of a list's order. Only the surfaces with a sortable list import this file, so the
+   * others do not carry an unused schema.
+   */
+  direction?: SiteRulesListFilterDirectionParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteRulesList200 = {
+  /** List of items */
+  items: SiteRuleResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteRuleFiringsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Only Firings triggered by this Event action. */
+  action?: string;
+  /** Only Firings with a recorded Action whose name or type contains this text, ignoring case. */
+  search?: string;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteRuleFiringsList200 = {
+  /** List of items */
+  items: RuleFiringResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteSegmentsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** true lists the archived resources instead of the kept ones; the default hides them */
+  archived?: ArchivedFilterParameter;
+  /** Text contained in the name or identifying text of a record */
+  search?: SiteListSearchParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteSegmentsList200 = {
+  /** List of items */
+  items: SiteSegmentResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteSegmentContactsListParams = {
+  /** The `nextCursor` of the page before, opaque; absent for the first page */
+  cursor?: string;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** Contact name or email contains this text, ignoring case. */
+  search?: string;
+};
+
+export type SiteSegmentVersionsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteSegmentVersionsList200 = {
+  /** List of items */
+  items: SegmentVersionResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteSendingDomainsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Domain contains this text, ignoring case. */
+  search?: string;
+  /** Match one exact domain, ignoring case. */
+  domain?: string;
+  /** Filter by current verification status. */
+  verified?: boolean;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteSendingDomainsList200 = {
+  /** List of items */
+  items: SendingDomainResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteSuppressionsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Text contained in the name or identifying text of a record */
+  search?: SiteListSearchParameter;
+  /** true lists the lifted suppressions instead of the active ones; the default hides them */
+  lifted?: SiteSuppressionListQueryLiftedParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteSuppressionsList200 = {
+  /** List of items */
+  items: SiteSuppressionResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteTagsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Text contained in the name or identifying text of a record */
+  search?: SiteListSearchParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteTagsList200 = {
+  /** List of items */
+  items: SiteTagResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteTemplatesListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Text contained in the name or identifying text of a record */
+  search?: SiteTemplatesListFilterSearchParameter;
+  /** Keeps the templates made for any of these purposes; every purpose when absent */
+  purpose?: SiteTemplatesListFilterPurposeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteTemplatesList200 = {
+  /** List of items */
+  items: SiteEmailTemplateResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
 
 export type SiteTopicChoicesListParams = {
   /**
@@ -293,6 +21702,72 @@ export type SiteTopicsList200 = {
   /** Total number of matching Topics. */
   totalItems: number;
   /** Total number of pages. */
+  totalPages: number;
+};
+
+export type SiteTransactionalEmailsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Only sends whose normalized recipient address contains this text */
+  search?: string;
+  /** Only sends with one of these outcomes; every outcome when absent */
+  deliveryState?: SiteTransactionalEmailDeliveryState[];
+};
+
+/**
+ * Paginated response
+ */
+export type SiteTransactionalEmailsList200 = {
+  /** List of items */
+  items: SiteTransactionalEmailResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteWebhooksListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Endpoint URL contains this text, ignoring case. */
+  search?: string;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteWebhooksList200 = {
+  /** List of items */
+  items: SiteWebhookEndpointResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
   totalPages: number;
 };
 

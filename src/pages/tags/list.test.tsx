@@ -1,7 +1,11 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteTagsDelete, handleSiteTagsList } from '../../generated/site/msw.gen.ts'
+import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
+import {
+  getSiteTagsListUrl,
+  getSiteTagsDeleteUrl,
+} from '../../generated/site-orval/site-tags/site-tags.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as tagsRoute } from '../../routes/workspaces/$workspaceId/tags/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -19,7 +23,7 @@ const VIP = { id: testId(1), name: 'vip', createdAt: '2026-01-01T00:00:00Z' }
 const TRIAL = { id: testId(2), name: 'trial', createdAt: '2026-01-02T00:00:00Z' }
 
 test('lists the workspace tags', async () => {
-  worker.use(handleSiteTagsList({ body: page([VIP, TRIAL]) }))
+  worker.use(getSiteTagsListMockHandler(page([VIP, TRIAL])))
 
   const { screen } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
 
@@ -33,15 +37,18 @@ test('deleting a tag asks for confirmation, deletes it and refreshes the list', 
   const listRequests: string[] = []
   let listed = [VIP, TRIAL]
   worker.use(
-    handleSiteTagsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteTagsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page(listed, 2))
     }),
-    handleSiteTagsDelete(({ params }) => {
-      deleted.push(params.tagId)
-      listed = [TRIAL]
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; tagId: string }>(
+      getSiteTagsDeleteUrl(':workspaceId', ':tagId'),
+      ({ params }) => {
+        deleted.push(params.tagId)
+        listed = [TRIAL]
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
@@ -64,7 +71,7 @@ test('deleting a tag asks for confirmation, deletes it and refreshes the list', 
 })
 
 test('a tag opens the contacts that carry it', async () => {
-  worker.use(handleSiteTagsList({ body: page([VIP, TRIAL]) }))
+  worker.use(getSiteTagsListMockHandler(page([VIP, TRIAL])))
 
   const { screen, router } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
   await screen.getByText('vip').click()

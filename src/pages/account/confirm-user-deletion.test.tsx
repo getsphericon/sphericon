@@ -1,14 +1,18 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
+import type {
+  SiteDeletedWorkspaceResource,
+  SiteDeletionLinkProofInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteSecondFactorGetStatusUrl } from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
 import {
-  handleSiteSecondFactorGetStatus,
-  handleSiteUserDeleteMe,
-  handleSiteUserDeletionLinkProofsCreate,
-  handleSiteUserGetMe,
-  handleSiteWorkspaceDeletionsList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteDeletedWorkspaceResource } from '../../generated/site/types.gen.ts'
+  getSiteUserGetMeUrl,
+  getSiteUserDeletionLinkProofsCreateUrl,
+  getSiteUserDeleteMeUrl,
+} from '../../generated/site-orval/site-user/site-user.ts'
+import { getSiteWorkspaceDeletionsListUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as deleteRoute } from '../../routes/delete-account.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -30,7 +34,7 @@ const waiting: SiteDeletedWorkspaceResource = {
 
 function serve(bodies: unknown[], enabled: boolean, deleted: SiteDeletedWorkspaceResource[] = []) {
   worker.use(
-    handleSiteSecondFactorGetStatus(() =>
+    http.get(getSiteSecondFactorGetStatusUrl(), () =>
       HttpResponse.json({
         enabled,
         pending: false,
@@ -39,8 +43,8 @@ function serve(bodies: unknown[], enabled: boolean, deleted: SiteDeletedWorkspac
         identityProofFresh: false,
       }),
     ),
-    handleSiteWorkspaceDeletionsList(() => HttpResponse.json(deleted)),
-    handleSiteUserGetMe(() =>
+    http.get(getSiteWorkspaceDeletionsListUrl(), () => HttpResponse.json(deleted)),
+    http.get(getSiteUserGetMeUrl(), () =>
       HttpResponse.json({
         id: '1',
         name: 'John',
@@ -52,11 +56,14 @@ function serve(bodies: unknown[], enabled: boolean, deleted: SiteDeletedWorkspac
         createdAt: '2026-01-01T00:00:00Z',
       }),
     ),
-    handleSiteUserDeletionLinkProofsCreate(async ({ request }) => {
-      bodies.push(await request.clone().json())
-      return new Response(null, { status: 204 })
-    }),
-    handleSiteUserDeleteMe(() => new Response(null, { status: 204 })),
+    http.post<PathParams, SiteDeletionLinkProofInput>(
+      getSiteUserDeletionLinkProofsCreateUrl(),
+      async ({ request }) => {
+        bodies.push(await request.clone().json())
+        return new Response(null, { status: 204 })
+      },
+    ),
+    http.delete(getSiteUserDeleteMeUrl(), () => new Response(null, { status: 204 })),
   )
 }
 

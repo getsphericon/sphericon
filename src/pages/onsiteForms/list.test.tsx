@@ -1,17 +1,22 @@
-import '@mantine/charts/styles.css'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { assert, expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 
+import type { SiteOnsiteFormListItem } from '../../generated/site-orval/models.ts'
+
+import '@mantine/charts/styles.css'
+
 import {
-  handleSiteOnsiteFormsArchive,
-  handleSiteOnsiteFormsDeactivate,
-  handleSiteOnsiteFormsGet,
-  handleSiteOnsiteFormReportsGet,
-  handleSiteOnsiteFormsList,
-  handleSiteOnsiteFormsUnarchive,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteOnsiteFormListItem } from '../../generated/site/types.gen.ts'
+  getSiteOnsiteFormsGetMockHandler,
+  getSiteOnsiteFormsListMockHandler,
+  getSiteOnsiteFormReportsGetMockHandler,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.msw.ts'
+import {
+  getSiteOnsiteFormsListUrl,
+  getSiteOnsiteFormsDeactivateUrl,
+  getSiteOnsiteFormsArchiveUrl,
+  getSiteOnsiteFormsUnarchiveUrl,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/index.tsx'
 import { answerOf } from '../../test/answers.ts'
@@ -47,12 +52,12 @@ test('finds a form and distinguishes its draft from the live version', async () 
   ])
   worker.use(
     ...appShell(),
-    handleSiteOnsiteFormsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteOnsiteFormsListUrl(':workspaceId'), ({ request }) => {
       const search = new URL(request.url).searchParams.get('search')
       searches.push(search)
       return HttpResponse.json(page(answerOf(formsBySearch, search)))
     }),
-    handleSiteOnsiteFormsGet({ body: { ...FORM, liveSegment: null } }),
+    getSiteOnsiteFormsGetMockHandler({ ...FORM, liveSegment: null }),
   )
   await renderWithRouter(<OnsiteFormsListPage />, {
     ...routeMount(listRoute, { workspaceId: '101' }),
@@ -78,7 +83,7 @@ test('finds a form and distinguishes its draft from the live version', async () 
 test('a refused list read is shown as an access error', async () => {
   worker.use(
     ...appShell(),
-    handleSiteOnsiteFormsList(() =>
+    http.get<{ workspaceId: string }>(getSiteOnsiteFormsListUrl(':workspaceId'), () =>
       siteRefusal(403, { fields: {}, form: 'Access to this Workspace was refused' }),
     ),
   )
@@ -97,24 +102,33 @@ test('deactivates, archives and restores through the list', async () => {
   ])
   worker.use(
     ...appShell(),
-    handleSiteOnsiteFormsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteOnsiteFormsListUrl(':workspaceId'), ({ request }) => {
       const archived = new URL(request.url).searchParams.get('archived')
       return HttpResponse.json(page(answerOf(formsByArchive, archived)))
     }),
-    handleSiteOnsiteFormsDeactivate(() => {
-      formsByArchive.set(null, [inactive])
-      return HttpResponse.json(FORM)
-    }),
-    handleSiteOnsiteFormsArchive(() => {
-      formsByArchive.set(null, [])
-      formsByArchive.set('true', [archivedForm])
-      return HttpResponse.json(FORM)
-    }),
-    handleSiteOnsiteFormsUnarchive(() => {
-      formsByArchive.set(null, [inactive])
-      formsByArchive.set('true', [])
-      return HttpResponse.json(FORM)
-    }),
+    http.post<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsDeactivateUrl(':workspaceId', ':onsiteFormId'),
+      () => {
+        formsByArchive.set(null, [inactive])
+        return HttpResponse.json(FORM)
+      },
+    ),
+    http.post<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsArchiveUrl(':workspaceId', ':onsiteFormId'),
+      () => {
+        formsByArchive.set(null, [])
+        formsByArchive.set('true', [archivedForm])
+        return HttpResponse.json(FORM)
+      },
+    ),
+    http.post<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsUnarchiveUrl(':workspaceId', ':onsiteFormId'),
+      () => {
+        formsByArchive.set(null, [inactive])
+        formsByArchive.set('true', [])
+        return HttpResponse.json(FORM)
+      },
+    ),
   )
   await renderApp(LIST)
 
@@ -145,9 +159,10 @@ test('deactivates, archives and restores through the list', async () => {
 test('a refused archive leaves the displayed state active', async () => {
   worker.use(
     ...appShell(),
-    handleSiteOnsiteFormsList({ body: page([FORM]) }),
-    handleSiteOnsiteFormsArchive(() =>
-      siteRefusal(409, { fields: {}, form: 'This form could not be archived' }),
+    getSiteOnsiteFormsListMockHandler(page([FORM])),
+    http.post<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsArchiveUrl(':workspaceId', ':onsiteFormId'),
+      () => siteRefusal(409, { fields: {}, form: 'This form could not be archived' }),
     ),
   )
   await renderApp(LIST)
@@ -161,55 +176,53 @@ test('a refused archive leaves the displayed state active', async () => {
 })
 
 test('opens a form report from the list with its totals and empty days', async () => {
-  const reportResponse = handleSiteOnsiteFormReportsGet({
-    body: {
-      totals: {
+  const reportResponse = getSiteOnsiteFormReportsGetMockHandler({
+    totals: {
+      views: 2,
+      closes: 1,
+      clicks: 1,
+      submits: 1,
+      newContacts: 1,
+      submitRate: 0.5,
+      emailConfirmations: 1,
+    },
+    daily: [
+      {
+        day: '2026-12-16',
+        views: 0,
+        closes: 0,
+        clicks: 0,
+        submits: 0,
+        newContacts: 0,
+        submitRate: null,
+        emailConfirmations: 0,
+      },
+      {
+        day: '2026-12-17',
         views: 2,
         closes: 1,
         clicks: 1,
         submits: 1,
         newContacts: 1,
         submitRate: 0.5,
+        emailConfirmations: 0,
+      },
+      {
+        day: '2026-12-18',
+        views: 0,
+        closes: 0,
+        clicks: 0,
+        submits: 0,
+        newContacts: 0,
+        submitRate: null,
         emailConfirmations: 1,
       },
-      daily: [
-        {
-          day: '2026-12-16',
-          views: 0,
-          closes: 0,
-          clicks: 0,
-          submits: 0,
-          newContacts: 0,
-          submitRate: null,
-          emailConfirmations: 0,
-        },
-        {
-          day: '2026-12-17',
-          views: 2,
-          closes: 1,
-          clicks: 1,
-          submits: 1,
-          newContacts: 1,
-          submitRate: 0.5,
-          emailConfirmations: 0,
-        },
-        {
-          day: '2026-12-18',
-          views: 0,
-          closes: 0,
-          clicks: 0,
-          submits: 0,
-          newContacts: 0,
-          submitRate: null,
-          emailConfirmations: 1,
-        },
-      ],
-    },
+    ],
   })
   worker.use(
     ...appShell(),
-    handleSiteOnsiteFormsList({ body: page([FORM]) }),
-    handleSiteOnsiteFormsGet({ body: { ...FORM, liveSegment: null } }),
+    getSiteOnsiteFormsListMockHandler(page([FORM])),
+    getSiteOnsiteFormsGetMockHandler({ ...FORM, liveSegment: null }),
     reportResponse,
   )
   await renderApp(LIST)

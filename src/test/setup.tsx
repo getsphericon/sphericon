@@ -17,13 +17,9 @@ import { cleanup } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
 
 import { createAppRouter } from '../router.ts'
-import { configureSiteClient } from '../siteClient.ts'
 import { takeUnplanned } from './answers.ts'
 import { settled } from './queryClients.ts'
 import { worker } from './worker.ts'
-
-// The app pins the generated client's base URL in src/main.tsx; mirror it here.
-configureSiteClient()
 
 // A route object gets its `to`, `fullPath` and parent when a router is built over the generated
 // tree (the app builds one in src/main.tsx); tests read them off the routes they import.

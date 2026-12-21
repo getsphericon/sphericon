@@ -1,12 +1,14 @@
 import { omit } from 'es-toolkit'
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteAutomationsPublish } from '../../generated/site/msw.gen.ts'
 import type {
   AutomationStep,
   EmailStep,
   WaitForEventCondition,
-} from '../../generated/site/types.gen.ts'
+  RevisionInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsPublishUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
 import {
   draftAutomation,
   nodeButton,
@@ -320,7 +322,12 @@ test('a wait for an open stored without its unknown path switches to an Event', 
 test("Publish's refusal of a wait for an open without its unknown path shows in the editor", async () => {
   const refusal = `step ${stepId(20)} (wait_for_event): a wait for an open or a click needs an unknown path, taken when the app cannot know whether one happened`
   const { screen } = await editing([WELCOME, opened(null)])
-  worker.use(handleSiteAutomationsPublish(() => siteRefusal(400, { fields: {}, form: refusal })))
+  worker.use(
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      () => siteRefusal(400, { fields: {}, form: refusal }),
+    ),
+  )
 
   await screen.getByRole('button', { name: 'Publish' }).click()
   await confirmPublish(screen, 'Publish this automation?')

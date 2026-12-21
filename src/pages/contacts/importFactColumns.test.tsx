@@ -1,14 +1,15 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import type { ContactImportMappingInput } from '../../generated/site-orval/models.ts'
 import {
-  handleSiteContactImportsGet,
-  handleSiteContactImportsPreview,
-  handleSiteContactImportsSaveMapping,
-  handleSiteCustomFieldsList,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import type { ContactImportMappingInput } from '../../generated/site/types.gen.ts'
+  getSiteContactImportsGetMockHandler,
+  getSiteContactImportsPreviewMockHandler,
+} from '../../generated/site-orval/site-contact-imports/site-contact-imports.msw.ts'
+import { getSiteContactImportsSaveMappingUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
@@ -37,23 +38,24 @@ const UPLOADED = contactImport({
 // The page of the import for a Member who manages suppressions, the saves it sends in sent.
 async function renderImport(sent: ContactImportMappingInput[]) {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [workspace({ permissions: ['contacts:import', 'suppressions:manage'] })],
-    }),
-    handleSiteContactImportsGet({ body: UPLOADED }),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteContactImportsSaveMapping(recording(sent, UPLOADED)),
-    handleSiteContactImportsPreview({
-      body: {
-        rows: [],
-        totalRows: 1,
-        rowsWithoutKey: 0,
-        malformedRows: 0,
-        distinctTags: 0,
-        newCustomFields: 0,
-        optOuts: 0,
-        suppressions: 0,
-      },
+    getSiteWorkspacesListMockHandler([
+      workspace({ permissions: ['contacts:import', 'suppressions:manage'] }),
+    ]),
+    getSiteContactImportsGetMockHandler(UPLOADED),
+    getSiteCustomFieldsListMockHandler(page([])),
+    http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>(
+      getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
+      recording(sent, UPLOADED),
+    ),
+    getSiteContactImportsPreviewMockHandler({
+      rows: [],
+      totalRows: 1,
+      rowsWithoutKey: 0,
+      malformedRows: 0,
+      distinctTags: 0,
+      newCustomFields: 0,
+      optOuts: 0,
+      suppressions: 0,
     }),
   )
   return renderWithRouter(

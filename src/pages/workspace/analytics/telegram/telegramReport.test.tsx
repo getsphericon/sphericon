@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAnalyticsTelegramReport } from '../../../../generated/site/msw.gen.ts'
 import type {
   SiteAnalyticsTelegramPeriod,
   SiteAnalyticsTelegramReport,
-} from '../../../../generated/site/types.gen.ts'
+} from '../../../../generated/site-orval/models.ts'
+import { getSiteAnalyticsTelegramReportMockHandler } from '../../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { Route as telegramRoute } from '../../../../routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
 import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
@@ -33,7 +33,7 @@ const report: SiteAnalyticsTelegramReport = {
 }
 
 test("shows Telegram's figures, each with the previous period, and says it reports no delivery", async () => {
-  worker.use(handleSiteAnalyticsTelegramReport({ body: report }))
+  worker.use(getSiteAnalyticsTelegramReportMockHandler(report))
   const { screen } = await renderWithRouter(<TelegramReportPage />, mount)
 
   const sent = screen.getByRole('article', { name: 'Sent' })
@@ -73,9 +73,7 @@ test('a window that sent no Telegram message says so in place of the series', as
     received: 0,
   }
   worker.use(
-    handleSiteAnalyticsTelegramReport({
-      body: { current: none, previous: none, timeseries: [] },
-    }),
+    getSiteAnalyticsTelegramReportMockHandler({ current: none, previous: none, timeseries: [] }),
   )
   const { screen } = await renderWithRouter(<TelegramReportPage />, mount)
 

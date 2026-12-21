@@ -1,7 +1,7 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteSchemaApplyMigrations } from '../generated/site/msw.gen.ts'
+import { getSiteSchemaApplyMigrationsUrl } from '../generated/site-orval/site-schema/site-schema.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 import { AppErrorPage } from './AppErrorPage.tsx'
@@ -59,7 +59,7 @@ const migrationsPending = {
 test('a server whose migrations are pending offers to run them and says why they did not', async () => {
   const requests: string[] = []
   worker.use(
-    handleSiteSchemaApplyMigrations(({ request }) => {
+    http.post(getSiteSchemaApplyMigrationsUrl(), ({ request }) => {
       requests.push(request.method)
       return HttpResponse.json(
         {

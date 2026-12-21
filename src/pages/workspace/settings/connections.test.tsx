@@ -1,30 +1,36 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import {
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsCheck,
-  handleSiteConnectionsDelete,
-  handleSiteConnectionsDependencies,
-  handleSiteConnectionsList,
-  handleSiteConnectionsGet,
-  handleSiteConnectionsGetOrderImport,
-  handleSiteConnectionsListStoreOrderEvents,
-  handleSiteConnectionsCreateCustomerImportPreview,
-  handleSiteConnectionsRunCustomerImport,
-  handleSiteConnectionsUpdateCustomerImport,
-  handleSiteConnectionsPause,
-  handleSiteConnectionsUpdate,
-  handleSiteDataSourcesList,
-  handleSiteInstanceGetRelease,
-  handleSiteIntegrationsList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionResource,
   SiteProviderCatalogEntry,
   SiteConnectionDependencies,
-} from '../../../generated/site/types.gen.ts'
+  SiteUpdateConnectionInput,
+  SetCustomerImportInput,
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsDependenciesMockHandler,
+  getSiteConnectionsListMockHandler,
+  getSiteConnectionsCheckMockHandler,
+  getSiteConnectionsGetMockHandler,
+  getSiteConnectionsGetOrderImportMockHandler,
+  getSiteConnectionsListStoreOrderEventsMockHandler,
+  getSiteConnectionsCreateCustomerImportPreviewMockHandler,
+  getSiteConnectionsRunCustomerImportMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import {
+  getSiteConnectionsListUrl,
+  getSiteConnectionsUpdateUrl,
+  getSiteConnectionsPauseUrl,
+  getSiteConnectionsDependenciesUrl,
+  getSiteConnectionsDeleteUrl,
+  getSiteConnectionsUpdateCustomerImportUrl,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
+import { getSiteInstanceGetReleaseMockHandler } from '../../../generated/site-orval/site-instance/site-instance.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -64,10 +70,7 @@ const vonage: SiteProviderCatalogEntry = siteProvider({
 })
 
 beforeEach(() => {
-  worker.use(
-    handleSiteConnectionsCatalog({ body: [vonage] }),
-    handleSiteIntegrationsList({ body: [] }),
-  )
+  worker.use(getSiteConnectionsCatalogMockHandler([vonage]), getSiteIntegrationsListMockHandler([]))
 })
 
 test('keeps blank credentials on edit and requires new credentials on creation', async () => {
@@ -89,34 +92,37 @@ test('keeps blank credentials on edit and requires new credentials on creation',
   const records = [account]
   const updated: unknown[] = []
   worker.use(
-    handleSiteInstanceGetRelease({ body: {} }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...vonage,
-          accountSchema: JSON.stringify({
-            type: 'object',
-            required: ['apiKey'],
-            properties: {
-              apiKey: {
-                type: 'string',
-                title: 'API key',
-                writeOnly: true,
-                default: 'manifest-default',
-              },
+    getSiteInstanceGetReleaseMockHandler({}),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...vonage,
+        accountSchema: JSON.stringify({
+          type: 'object',
+          required: ['apiKey'],
+          properties: {
+            apiKey: {
+              type: 'string',
+              title: 'API key',
+              writeOnly: true,
+              default: 'manifest-default',
             },
-          }),
-        },
-      ],
-    }),
-    handleSiteConnectionsList(() => HttpResponse.json(records)),
-    handleSiteConnectionsUpdate(async ({ request }) => {
-      updated.push(await request.json())
-      const edited = { ...account, name: 'Renamed account' }
-      records.splice(0, 1, edited)
-      return HttpResponse.json(edited)
-    }),
-    handleSiteWorkspacesList({ body: [workspace] }),
+          },
+        }),
+      },
+    ]),
+    http.get<{ workspaceId: string }>(getSiteConnectionsListUrl(':workspaceId'), () =>
+      HttpResponse.json(records),
+    ),
+    http.put<{ workspaceId: string; connectionId: string }, SiteUpdateConnectionInput>(
+      getSiteConnectionsUpdateUrl(':workspaceId', ':connectionId'),
+      async ({ request }) => {
+        updated.push(await request.json())
+        const edited = { ...account, name: 'Renamed account' }
+        records.splice(0, 1, edited)
+        return HttpResponse.json(edited)
+      },
+    ),
+    getSiteWorkspacesListMockHandler([workspace]),
   )
   const { screen } = await renderApp(
     `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
@@ -158,18 +164,21 @@ test('pauses an account and shows senders that block deletion', async () => {
     canDelete: true,
   }
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList(() => HttpResponse.json([connection])),
-    handleSiteConnectionsPause(() => {
-      connection.paused = true
-      return HttpResponse.json(connection)
-    }),
-    handleSiteConnectionsDependencies({
-      body: {
-        orderSubscription: false,
-        deleteBlockedBy: 'senders',
-        senders: [{ id: testId(13), name: 'Main number' }],
+    getSiteWorkspacesListMockHandler([workspace]),
+    http.get<{ workspaceId: string }>(getSiteConnectionsListUrl(':workspaceId'), () =>
+      HttpResponse.json([connection]),
+    ),
+    http.post<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsPauseUrl(':workspaceId', ':connectionId'),
+      () => {
+        connection.paused = true
+        return HttpResponse.json(connection)
       },
+    ),
+    getSiteConnectionsDependenciesMockHandler({
+      orderSubscription: false,
+      deleteBlockedBy: 'senders',
+      senders: [{ id: testId(13), name: 'Main number' }],
     }),
   )
   const { screen } = await renderWithRouter(
@@ -217,11 +226,17 @@ test('refreshes affected uses when deletion is refused after a sender was attach
     senders: [],
   }
   worker.use(
-    handleSiteInstanceGetRelease({ body: {} }),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [reviewedAccount] }),
-    handleSiteConnectionsDependencies(() => HttpResponse.json(uses)),
-    handleSiteConnectionsDelete(() => siteRefusal(409)),
+    getSiteInstanceGetReleaseMockHandler({}),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsListMockHandler([reviewedAccount]),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsDependenciesUrl(':workspaceId', ':connectionId'),
+      () => HttpResponse.json(uses),
+    ),
+    http.delete<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsDeleteUrl(':workspaceId', ':connectionId'),
+      () => siteRefusal(409),
+    ),
   )
   const { screen } = await renderApp(
     `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
@@ -247,10 +262,13 @@ test('refreshes affected uses when deletion is refused after a sender was attach
 test('shows a failed dependency read without offering removal', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   worker.use(
-    handleSiteInstanceGetRelease({ body: {} }),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [reviewedAccount] }),
-    handleSiteConnectionsDependencies(() => siteRefusal(500)),
+    getSiteInstanceGetReleaseMockHandler({}),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsListMockHandler([reviewedAccount]),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsDependenciesUrl(':workspaceId', ':connectionId'),
+      () => siteRefusal(500),
+    ),
   )
   const { screen } = await renderApp(
     `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
@@ -267,11 +285,13 @@ test('shows a failed dependency read without offering removal', async () => {
 test('lets a read-only Member review a clear account without offering removal', async () => {
   const workspace = workspacePayload({ permissions: [] })
   worker.use(
-    handleSiteInstanceGetRelease({ body: {} }),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [reviewedAccount] }),
-    handleSiteConnectionsDependencies({
-      body: { orderSubscription: false, deleteBlockedBy: null, senders: [] },
+    getSiteInstanceGetReleaseMockHandler({}),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsListMockHandler([reviewedAccount]),
+    getSiteConnectionsDependenciesMockHandler({
+      orderSubscription: false,
+      deleteBlockedBy: null,
+      senders: [],
     }),
   )
   const { screen } = await renderApp(
@@ -289,40 +309,36 @@ test('lets a read-only Member review a clear account without offering removal', 
 test('shows account access separately from a feature that needs setup', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({
-      body: [
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsListMockHandler([
+      {
+        id: testId(12),
+        name: 'Shared account',
+        providerId: 'vonage',
+        settingsVersion: 1,
+        paused: false,
+        managed: false,
+        canChangeAuthorization: true,
+        orderSubscriptionState: 'inactive' as const,
+        ...noProviderLimit(),
+        standing: standing(),
+        canSetPause: true,
+        canDelete: true,
+      },
+    ]),
+    getSiteConnectionsCheckMockHandler({
+      access: 'available',
+      warnings: [],
+      permissions: [{ permission: 'accountBalanceRead', availability: 'available' }],
+      features: [
         {
-          id: testId(12),
-          name: 'Shared account',
-          providerId: 'vonage',
-          settingsVersion: 1,
-          paused: false,
-          managed: false,
-          canChangeAuthorization: true,
-          orderSubscriptionState: 'inactive' as const,
-          ...noProviderLimit(),
-          standing: standing(),
-          canSetPause: true,
-          canDelete: true,
+          capability: 'deliveryCallbacks',
+          availability: 'unavailable',
+          issue: 'setupRequired',
+          hookState: 'setupRequired',
         },
       ],
-    }),
-    handleSiteConnectionsCheck({
-      body: {
-        access: 'available',
-        warnings: [],
-        permissions: [{ permission: 'accountBalanceRead', availability: 'available' }],
-        features: [
-          {
-            capability: 'deliveryCallbacks',
-            availability: 'unavailable',
-            issue: 'setupRequired',
-            hookState: 'setupRequired',
-          },
-        ],
-        accountBalance: { currency: 'EUR', amount: 12.34 },
-      },
+      accountBalance: { currency: 'EUR', amount: 12.34 },
     }),
   )
   const { screen } = await renderWithRouter(
@@ -357,17 +373,15 @@ test('opens credential replacement when account access has been revoked', async 
     canDelete: true,
   }
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [connection] }),
-    handleSiteConnectionsCatalog({ body: [vonage] }),
-    handleSiteConnectionsCheck({
-      body: {
-        access: 'unavailable',
-        issue: 'invalidCredentials',
-        permissions: [],
-        features: [],
-        warnings: [],
-      },
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsListMockHandler([connection]),
+    getSiteConnectionsCatalogMockHandler([vonage]),
+    getSiteConnectionsCheckMockHandler({
+      access: 'unavailable',
+      issue: 'invalidCredentials',
+      permissions: [],
+      features: [],
+      warnings: [],
     }),
   )
   const { screen } = await renderWithRouter(
@@ -400,11 +414,13 @@ test('shows operator management and only permits the controls granted to the wor
     canDelete: false,
   }
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [connection] }),
-    handleSiteConnectionsCatalog({ body: [vonage] }),
-    handleSiteConnectionsDependencies({
-      body: { orderSubscription: false, deleteBlockedBy: 'managed', senders: [] },
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsListMockHandler([connection]),
+    getSiteConnectionsCatalogMockHandler([vonage]),
+    getSiteConnectionsDependenciesMockHandler({
+      orderSubscription: false,
+      deleteBlockedBy: 'managed',
+      senders: [],
     }),
   )
   const { screen } = await renderWithRouter(
@@ -448,32 +464,34 @@ test('previews a store field selection before activating and running the custome
     needsAttention: false,
   }
   worker.use(
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteDataSourcesList({ body: [] }),
-    handleSiteConnectionsList({ body: [store] }),
-    handleSiteConnectionsGet({ body: { ...store, waitingOrderEvents: 0 } }),
-    handleSiteConnectionsGetOrderImport({
-      body: { started: false, complete: false, processed: 0 },
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteDataSourcesListMockHandler([]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler({ ...store, waitingOrderEvents: 0 }),
+    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [] }),
+    getSiteConnectionsCreateCustomerImportPreviewMockHandler({
+      settings: { mode: 'disabled', fields: [] },
+      fields: [
+        { key: 'email', example: 'ada@example.com' },
+        { key: 'shopify.custom.loyalty', example: 'gold' },
+      ],
+      nextPageToken: '',
     }),
-    handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
-    handleSiteConnectionsCreateCustomerImportPreview({
-      body: {
-        settings: { mode: 'disabled', fields: [] },
-        fields: [
-          { key: 'email', example: 'ada@example.com' },
-          { key: 'shopify.custom.loyalty', example: 'gold' },
-        ],
-        nextPageToken: '',
+    http.put<{ workspaceId: string; connectionId: string }, SetCustomerImportInput>(
+      getSiteConnectionsUpdateCustomerImportUrl(':workspaceId', ':connectionId'),
+      async ({ request }) => {
+        const settings = await request.json()
+        saved.push(settings)
+        return HttpResponse.json(settings)
       },
-    }),
-    handleSiteConnectionsUpdateCustomerImport(async ({ request }) => {
-      const settings = await request.json()
-      saved.push(settings)
-      return HttpResponse.json(settings)
-    }),
-    handleSiteConnectionsRunCustomerImport({
-      body: { created: 1, updated: 0, skipped: 0, nextPageToken: '' },
+    ),
+    getSiteConnectionsRunCustomerImportMockHandler({
+      created: 1,
+      updated: 0,
+      skipped: 0,
+      nextPageToken: '',
     }),
   )
   const { screen } = await renderWithRouter(

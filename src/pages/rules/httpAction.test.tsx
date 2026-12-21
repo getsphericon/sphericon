@@ -1,13 +1,14 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
+import type { SiteRuleResource, SiteUpdateRuleInput } from '../../generated/site-orval/models.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import {
-  handleSiteCustomFieldsList,
-  handleSiteEventsActions,
-  handleSiteEventsList,
-  handleSiteRulesGet,
-  handleSiteRulesUpdate,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
+  getSiteEventsActionsMockHandler,
+  getSiteEventsListMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteRulesGetMockHandler } from '../../generated/site-orval/site-rules/site-rules.msw.ts'
+import { getSiteRulesUpdateUrl } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -58,13 +59,14 @@ const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: test
 test('editing an http action sends it with its id, and its URL, header value and secret blank', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(['signed_up']),
-    }),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteEventsList({ body: page([]) }),
-    handleSiteRulesGet({ body: STORED }),
-    handleSiteRulesUpdate(recording(bodies, STORED)),
+    getSiteEventsActionsMockHandler(eventActions(['signed_up'])),
+    getSiteCustomFieldsListMockHandler(page([])),
+    getSiteEventsListMockHandler(page([])),
+    getSiteRulesGetMockHandler(STORED),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)

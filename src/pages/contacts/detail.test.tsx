@@ -1,30 +1,46 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
-import {
-  handleSiteContactConsentsGet,
-  handleSiteContactsDelete,
-  handleSiteContactDataExportsCreate,
-  handleSiteContactsGet,
-  handleSiteEngagementTrackingGrantsCreate,
-  handleSiteEngagementTrackingRefusalsCreate,
-  handleSiteEventsList,
-  handleSiteContactTimelinesGet,
-  handleSiteIntegrationsList,
-  handleSiteSmsConsentsConfirm,
-  handleSiteContactOptOutsCreate,
-  handleSiteTelegramIssueStartLink,
-  handleSiteTelegramListBindings,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
 import type {
   ChannelConsent,
   EngagementTrackingConsent,
   Permission,
   SiteContactResource,
   SiteIntegrationResource,
-} from '../../generated/site/types.gen.ts'
+  IssueTelegramStartLinkInput,
+  ContactOptOutInput,
+  ConsentEvidence,
+  SiteRecordEngagementTrackingInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteContactConsentsGetMockHandler } from '../../generated/site-orval/site-consent/site-consent.msw.ts'
+import {
+  getSiteContactOptOutsCreateUrl,
+  getSiteContactConsentsGetUrl,
+} from '../../generated/site-orval/site-consent/site-consent.ts'
+import { getSiteContactsGetMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import {
+  getSiteContactsGetUrl,
+  getSiteContactsDeleteUrl,
+  getSiteContactDataExportsCreateUrl,
+} from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import {
+  getSiteEngagementTrackingRefusalsCreateUrl,
+  getSiteEngagementTrackingGrantsCreateUrl,
+} from '../../generated/site-orval/site-engagement-tracking/site-engagement-tracking.ts'
+import {
+  getSiteContactTimelinesGetMockHandler,
+  getSiteEventsListMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import {
+  getSiteContactTimelinesGetUrl,
+  getSiteEventsListUrl,
+} from '../../generated/site-orval/site-events/site-events.ts'
+import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteSmsConsentsConfirmUrl } from '../../generated/site-orval/site-sms-consent/site-sms-consent.ts'
+import { getSiteTelegramListBindingsMockHandler } from '../../generated/site-orval/site-telegram/site-telegram.msw.ts'
+import { getSiteTelegramIssueStartLinkUrl } from '../../generated/site-orval/site-telegram/site-telegram.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
@@ -80,17 +96,17 @@ const ADA: SiteContactResource = {
 beforeEach(() => {
   worker.use(
     holding([]),
-    handleSiteContactTimelinesGet({ body: { days: [], points: [] } }),
-    handleSiteTelegramListBindings({ body: [] }),
-    handleSiteContactConsentsGet({ body: NO_CONSENT }),
-    handleSiteIntegrationsList({ body: [] }),
+    getSiteContactTimelinesGetMockHandler({ days: [], points: [] }),
+    getSiteTelegramListBindingsMockHandler([]),
+    getSiteContactConsentsGetMockHandler(NO_CONSENT),
+    getSiteIntegrationsListMockHandler([]),
   )
 })
 
-const NO_EVENTS = handleSiteEventsList({ body: page([]) })
+const NO_EVENTS = getSiteEventsListMockHandler(page([]))
 
 test('shows the contact, its custom fields and its events', async () => {
-  worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS)
+  worker.use(getSiteContactsGetMockHandler(ADA), NO_EVENTS)
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
@@ -107,7 +123,7 @@ test('shows the contact, its custom fields and its events', async () => {
 })
 
 test('an event filter on the profile URL still opens the contact details', async () => {
-  worker.use(handleSiteContactsGet({ body: ADA }))
+  worker.use(getSiteContactsGetMockHandler(ADA))
   const { screen } = await renderWithRouter(
     <ContactDetailPage />,
     withSearch(DETAIL_ROUTE, { page: '2', machine: 'false' }),
@@ -120,17 +136,20 @@ test('an event filter on the profile URL still opens the contact details', async
 
 test('the timeline shows daily counts even when the selected log page is empty', async () => {
   worker.use(
-    handleSiteContactsGet({ body: ADA }),
+    getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
-    handleSiteContactTimelinesGet(({ request }) => {
-      const query = new URL(request.url).searchParams
-      expect(query.get('includeMachine')).toBe('true')
-      expect(query.has('page')).toBe(false)
-      return HttpResponse.json({
-        days: ['2026-01-01', '2026-01-02'],
-        points: [{ day: '2026-01-02', action: 'lesson_completed', count: 7 }],
-      })
-    }),
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactTimelinesGetUrl(':workspaceId', ':contactId'),
+      ({ request }) => {
+        const query = new URL(request.url).searchParams
+        expect(query.get('includeMachine')).toBe('true')
+        expect(query.has('page')).toBe(false)
+        return HttpResponse.json({
+          days: ['2026-01-01', '2026-01-02'],
+          points: [{ day: '2026-01-02', action: 'lesson_completed', count: 7 }],
+        })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <ContactEventsPage />,
@@ -144,8 +163,8 @@ test('the timeline shows daily counts even when the selected log page is empty',
 test('lists the contact events and filters them by contact id', async () => {
   let requestedContactId: string | null = null
   worker.use(
-    handleSiteContactsGet({ body: { ...ADA, customFields: null } }),
-    handleSiteEventsList(({ request }) => {
+    getSiteContactsGetMockHandler({ ...ADA, customFields: null }),
+    http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), ({ request }) => {
       requestedContactId = new URL(request.url).searchParams.get('contactId')
       return HttpResponse.json(
         page([
@@ -173,9 +192,9 @@ test('lists the contact events and filters them by contact id', async () => {
 
 test("the contact's events say what an unsubscribe left and by which email", async () => {
   worker.use(
-    handleSiteContactsGet({ body: { ...ADA, customFields: null } }),
-    handleSiteEventsList({
-      body: page([
+    getSiteContactsGetMockHandler({ ...ADA, customFields: null }),
+    getSiteEventsListMockHandler(
+      page([
         {
           id: 'e1',
           subjectId: 's1',
@@ -193,7 +212,7 @@ test("the contact's events say what an unsubscribe left and by which email", asy
           createdAt: NOW,
         },
       ]),
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ContactEventsPage />, EVENTS_ROUTE)
@@ -208,7 +227,7 @@ test("the contact's events say what an unsubscribe left and by which email", asy
 })
 
 const eventsBySwitch = (requested: (string | null)[]) =>
-  handleSiteEventsList(({ request }) => {
+  http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), ({ request }) => {
     const includeMachine = new URL(request.url).searchParams.get('includeMachine')
     requested.push(includeMachine)
     const human = { id: 'e2', subjectId: 's1', action: 'message.clicked', createdAt: NOW }
@@ -224,7 +243,7 @@ const eventsBySwitch = (requested: (string | null)[]) =>
 test('asks the API for machine events only when the URL says to show them', async () => {
   const requested: (string | null)[] = []
   worker.use(
-    handleSiteContactsGet({ body: { ...ADA, customFields: null } }),
+    getSiteContactsGetMockHandler({ ...ADA, customFields: null }),
     eventsBySwitch(requested),
   )
 
@@ -239,7 +258,7 @@ test('asks the API for machine events only when the URL says to show them', asyn
 test('machine events are shown when the URL asks for them', async () => {
   const requested: (string | null)[] = []
   worker.use(
-    handleSiteContactsGet({ body: { ...ADA, customFields: null } }),
+    getSiteContactsGetMockHandler({ ...ADA, customFields: null }),
     eventsBySwitch(requested),
   )
 
@@ -254,7 +273,7 @@ test('machine events are shown when the URL asks for them', async () => {
 })
 
 test('the machine events switch puts the choice in the URL', async () => {
-  worker.use(handleSiteContactsGet({ body: { ...ADA, customFields: null } }), eventsBySwitch([]))
+  worker.use(getSiteContactsGetMockHandler({ ...ADA, customFields: null }), eventsBySwitch([]))
 
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
   await screen.getByRole('tab', { name: 'Events' }).click()
@@ -270,8 +289,11 @@ test('the machine events switch puts the choice in the URL', async () => {
 
 test('shows the city, the locale and the birthday', async () => {
   worker.use(
-    handleSiteContactsGet({
-      body: { ...ADA, city: 'London', locale: 'en-GB', birthday: '1815-12-10' },
+    getSiteContactsGetMockHandler({
+      ...ADA,
+      city: 'London',
+      locale: 'en-GB',
+      birthday: '1815-12-10',
     }),
     NO_EVENTS,
   )
@@ -287,7 +309,7 @@ const PHOTO = 'https://pixel.test/ada.gif'
 
 test('asks for the photo only after a click, so opening the contact tells its server nothing', async () => {
   const requests = serveRemoteImage(PHOTO)
-  worker.use(handleSiteContactsGet({ body: { ...ADA, avatar: PHOTO } }), NO_EVENTS)
+  worker.use(getSiteContactsGetMockHandler({ ...ADA, avatar: PHOTO }), NO_EVENTS)
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
@@ -305,7 +327,7 @@ test('asks for the photo only after a click, so opening the contact tells its se
 })
 
 test('shows the country by name with its flag', async () => {
-  worker.use(handleSiteContactsGet({ body: { ...ADA, country: 'US' } }), NO_EVENTS)
+  worker.use(getSiteContactsGetMockHandler({ ...ADA, country: 'US' }), NO_EVENTS)
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
@@ -314,7 +336,7 @@ test('shows the country by name with its flag', async () => {
 })
 
 test('a contact with no country has no flag', async () => {
-  worker.use(handleSiteContactsGet({ body: { ...ADA, country: null } }), NO_EVENTS)
+  worker.use(getSiteContactsGetMockHandler({ ...ADA, country: null }), NO_EVENTS)
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
@@ -324,8 +346,8 @@ test('a contact with no country has no flag', async () => {
 
 test('shows an activity error when the events fail to load', async () => {
   worker.use(
-    handleSiteContactsGet({ body: ADA }),
-    handleSiteEventsList(() => siteRefusal(500)),
+    getSiteContactsGetMockHandler(ADA),
+    http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), () => siteRefusal(500)),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -341,8 +363,11 @@ test('moving to another contact resets the events page to the first', async () =
   ])
   const eventRequests: { contactId: string | null; page: string | null }[] = []
   worker.use(
-    handleSiteContactsGet(({ params }) => HttpResponse.json(contacts.get(params.contactId))),
-    handleSiteEventsList(({ request }) => {
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactsGetUrl(':workspaceId', ':contactId'),
+      ({ params }) => HttpResponse.json(contacts.get(params.contactId)),
+    ),
+    http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), ({ request }) => {
       const { searchParams } = new URL(request.url)
       eventRequests.push({
         contactId: searchParams.get('contactId'),
@@ -379,20 +404,18 @@ test('moving to another contact resets the events page to the first', async () =
 
 // The Workspace as the signed-in User sees it, holding the given Permissions.
 function holding(permissions: Permission[]) {
-  return handleSiteWorkspacesList({
-    body: [
-      workspacePayload({
-        postalAddress: null,
-        permissions,
-        role: 'member',
-        createdAt: NOW,
-      }),
-    ],
-  })
+  return getSiteWorkspacesListMockHandler([
+    workspacePayload({
+      postalAddress: null,
+      permissions,
+      role: 'member',
+      createdAt: NOW,
+    }),
+  ])
 }
 
 test('contacts:export without contacts:erase offers Export data but not Erase', async () => {
-  worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS, holding(['contacts:export']))
+  worker.use(getSiteContactsGetMockHandler(ADA), NO_EVENTS, holding(['contacts:export']))
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
@@ -404,7 +427,7 @@ test('contacts:export without contacts:erase offers Export data but not Erase', 
 })
 
 test('without contacts:export and contacts:erase the profile offers Edit and no actions menu', async () => {
-  worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS, holding([]))
+  worker.use(getSiteContactsGetMockHandler(ADA), NO_EVENTS, holding([]))
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
@@ -415,7 +438,7 @@ test('without contacts:export and contacts:erase the profile offers Edit and no 
 })
 
 test('a narrow profile keeps Edit visible and offers permitted contact actions in a menu', async () => {
-  worker.use(handleSiteContactsGet({ body: ADA }), holding(['contacts:erase']))
+  worker.use(getSiteContactsGetMockHandler(ADA), holding(['contacts:erase']))
   await browserPage.viewport(390, 800)
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
   await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeVisible()
@@ -431,13 +454,16 @@ test('a narrow profile keeps Edit visible and offers permitted contact actions i
 test('contacts:erase erases a contact only after confirming the irreversible action', async () => {
   const erased: string[] = []
   worker.use(
-    handleSiteContactsGet({ body: ADA }),
+    getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
     holding(['contacts:erase']),
-    handleSiteContactsDelete(({ params }) => {
-      erased.push(params.contactId)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; contactId: string }>(
+      getSiteContactsDeleteUrl(':workspaceId', ':contactId'),
+      ({ params }) => {
+        erased.push(params.contactId)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -459,19 +485,21 @@ test('contacts:erase erases a contact only after confirming the irreversible act
 test('exporting a contact saves the document under the filename the server suggested', async () => {
   const saved = recordDownloads()
   worker.use(
-    handleSiteContactsGet({ body: ADA }),
+    getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
     holding(['contacts:export']),
-    handleSiteContactDataExportsCreate(() =>
-      HttpResponse.json(
-        { id: testId(9) },
-        {
-          headers: {
-            'Content-Disposition':
-              'attachment; filename="export.json"; filename*=UTF-8\'\'%D0%90%D0%B4%D0%B0.json',
+    http.post<{ workspaceId: string; contactId: string }>(
+      getSiteContactDataExportsCreateUrl(':workspaceId', ':contactId'),
+      () =>
+        HttpResponse.json(
+          { id: testId(9) },
+          {
+            headers: {
+              'Content-Disposition':
+                'attachment; filename="export.json"; filename*=UTF-8\'\'%D0%90%D0%B4%D0%B0.json',
+            },
           },
-        },
-      ),
+        ),
     ),
   )
 
@@ -483,7 +511,7 @@ test('exporting a contact saves the document under the filename the server sugge
 })
 
 async function heading(contact: SiteContactResource) {
-  worker.use(handleSiteContactsGet({ body: contact }), NO_EVENTS)
+  worker.use(getSiteContactsGetMockHandler(contact), NO_EVENTS)
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
   return screen
 }
@@ -505,7 +533,7 @@ test('falls back from the email to the subject id, the phone and a dash in the h
 
 test('lists the tags of the contact', async () => {
   worker.use(
-    handleSiteContactsGet({ body: { ...ADA, customFields: null, tags: ['vip', 'beta'] } }),
+    getSiteContactsGetMockHandler({ ...ADA, customFields: null, tags: ['vip', 'beta'] }),
     NO_EVENTS,
   )
 
@@ -546,21 +574,20 @@ const BOT: SiteIntegrationResource = {
 test('lists the Telegram chats of the contact and copies a start link', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteContactsGet({ body: ADA }),
+    getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
-    handleSiteIntegrationsList({ body: [BOT] }),
-    handleSiteTelegramListBindings({
-      body: [
-        {
-          id: testId(1),
-          integrationId: testId(9),
-          integrationName: 'Acme bot',
-          botUsername: 'acme_bot',
-          boundAt: NOW,
-        },
-      ],
-    }),
-    handleSiteTelegramIssueStartLink(
+    getSiteIntegrationsListMockHandler([BOT]),
+    getSiteTelegramListBindingsMockHandler([
+      {
+        id: testId(1),
+        integrationId: testId(9),
+        integrationName: 'Acme bot',
+        botUsername: 'acme_bot',
+        boundAt: NOW,
+      },
+    ]),
+    http.post<{ workspaceId: string; contactId: string }, IssueTelegramStartLinkInput>(
+      getSiteTelegramIssueStartLinkUrl(':workspaceId', ':contactId'),
       recording(bodies, { url: 'https://t.me/acme_bot?start=tok', expiresAt: NOW }),
     ),
   )
@@ -577,23 +604,24 @@ test('lists the Telegram chats of the contact and copies a start link', async ()
 test("records an opt-out of the contact's Telegram from its section, after confirming", async () => {
   const optOuts: unknown[] = []
   worker.use(
-    handleSiteContactsGet({ body: ADA }),
+    getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
-    handleSiteTelegramListBindings({
-      body: [
-        {
-          id: testId(1),
-          integrationId: testId(9),
-          integrationName: 'Acme bot',
-          botUsername: 'acme_bot',
-          boundAt: NOW,
-        },
-      ],
-    }),
-    handleSiteContactConsentsGet({
-      body: contactConsent([channelConsent({ channel: 'telegram', destination: '70001' })]),
-    }),
-    handleSiteContactOptOutsCreate(recording(optOuts)),
+    getSiteTelegramListBindingsMockHandler([
+      {
+        id: testId(1),
+        integrationId: testId(9),
+        integrationName: 'Acme bot',
+        botUsername: 'acme_bot',
+        boundAt: NOW,
+      },
+    ]),
+    getSiteContactConsentsGetMockHandler(
+      contactConsent([channelConsent({ channel: 'telegram', destination: '70001' })]),
+    ),
+    http.post<{ workspaceId: string; contactId: string }, ContactOptOutInput>(
+      getSiteContactOptOutsCreateUrl(':workspaceId', ':contactId'),
+      recording(optOuts),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -612,16 +640,14 @@ const TEXTER: SiteContactResource = { ...ADA, phone: '+14155550810' }
 
 // The consent read of the texter: its phone's SMS entry, with the fields given.
 function texterConsent(fields: Partial<ChannelConsent>) {
-  return handleSiteContactConsentsGet({
-    body: contactConsent([
-      channelConsent({ channel: 'sms', destination: '+14155550810', ...fields }),
-    ]),
-  })
+  return getSiteContactConsentsGetMockHandler(
+    contactConsent([channelConsent({ channel: 'sms', destination: '+14155550810', ...fields })]),
+  )
 }
 
 test('shows the SMS consent of the contact phone with its evidence, and its opt-out', async () => {
   worker.use(
-    handleSiteContactsGet({ body: TEXTER }),
+    getSiteContactsGetMockHandler(TEXTER),
     NO_EVENTS,
     texterConsent({
       state: 'opted_out',
@@ -650,7 +676,7 @@ test('shows the SMS consent of the contact phone with its evidence, and its opt-
 
 test('an SMS opt-out recorded before the way was kept says nothing of how', async () => {
   worker.use(
-    handleSiteContactsGet({ body: TEXTER }),
+    getSiteContactsGetMockHandler(TEXTER),
     NO_EVENTS,
     texterConsent({
       state: 'opted_out',
@@ -669,11 +695,17 @@ test('records SMS consent with its evidence and an SMS opt-out of everything', a
   const consents: unknown[] = []
   const optOuts: unknown[] = []
   worker.use(
-    handleSiteContactsGet({ body: TEXTER }),
+    getSiteContactsGetMockHandler(TEXTER),
     NO_EVENTS,
     texterConsent({ state: 'needs_confirmation' }),
-    handleSiteSmsConsentsConfirm(recording(consents, { phone: '+14155550810' })),
-    handleSiteContactOptOutsCreate(recording(optOuts)),
+    http.post<{ workspaceId: string; contactId: string }, ConsentEvidence>(
+      getSiteSmsConsentsConfirmUrl(':workspaceId', ':contactId'),
+      recording(consents, { phone: '+14155550810' }),
+    ),
+    http.post<{ workspaceId: string; contactId: string }, ContactOptOutInput>(
+      getSiteContactOptOutsCreateUrl(':workspaceId', ':contactId'),
+      recording(optOuts),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -700,7 +732,7 @@ test('records SMS consent with its evidence and an SMS opt-out of everything', a
 
 test('a consent texted with START carries no evidence, so it shows no evidence rows', async () => {
   worker.use(
-    handleSiteContactsGet({ body: TEXTER }),
+    getSiteContactsGetMockHandler(TEXTER),
     NO_EVENTS,
     texterConsent({
       confirmation: {
@@ -733,15 +765,13 @@ const ADA_TRACKING: EngagementTrackingConsent = {
 }
 
 function tracking(consent: Partial<EngagementTrackingConsent>) {
-  return handleSiteContactConsentsGet({
-    body: contactConsent([
-      channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...consent }] }),
-    ]),
-  })
+  return getSiteContactConsentsGetMockHandler(
+    contactConsent([channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...consent }] })]),
+  )
 }
 
 test('an address with no tracking consent shows the default and what it means now', async () => {
-  worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS, tracking({ effective: 'dont_track' }))
+  worker.use(getSiteContactsGetMockHandler(ADA), NO_EVENTS, tracking({ effective: 'dont_track' }))
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
   await screen.getByRole('tab', { name: 'Channels' }).click()
@@ -756,7 +786,7 @@ test('an address with no tracking consent shows the default and what it means no
 
 test('a granted address offers only the refusal', async () => {
   worker.use(
-    handleSiteContactsGet({ body: ADA }),
+    getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
     tracking({ state: 'granted', provenance: 'imported', effective: 'track', updatedAt: NOW }),
   )
@@ -771,7 +801,7 @@ test('a granted address offers only the refusal', async () => {
 
 test('a refused address says who refused it and disables Grant with the reason', async () => {
   worker.use(
-    handleSiteContactsGet({ body: ADA }),
+    getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
     tracking({ state: 'denied', provenance: 'manual', effective: 'dont_track', updatedAt: NOW }),
   )
@@ -791,10 +821,11 @@ test('a refused address says who refused it and disables Grant with the reason',
 test('records a refusal of tracking once the address is typed, saying what it deletes', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteContactsGet({ body: ADA }),
+    getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
     tracking({}),
-    handleSiteEngagementTrackingRefusalsCreate(
+    http.post<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>(
+      getSiteEngagementTrackingRefusalsCreateUrl(':workspaceId', ':contactId'),
       recording(bodies, {
         outcome: 'applied',
         consent: {
@@ -827,22 +858,27 @@ test('a grant the server refuses over a refusal recorded meanwhile says why and 
   // The refusal is recorded between the page's read and its grant, which the server refuses.
   let standing: Partial<EngagementTrackingConsent> = {}
   worker.use(
-    handleSiteContactsGet({ body: ADA }),
+    getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
-    handleSiteContactConsentsGet(() =>
-      HttpResponse.json(
-        contactConsent([
-          channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...standing }] }),
-        ]),
-      ),
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactConsentsGetUrl(':workspaceId', ':contactId'),
+      () =>
+        HttpResponse.json(
+          contactConsent([
+            channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...standing }] }),
+          ]),
+        ),
     ),
-    handleSiteEngagementTrackingGrantsCreate(() => {
-      standing = { state: 'denied', provenance: 'imported', effective: 'dont_track' }
-      return siteRefusal(409, {
-        fields: {},
-        form: 'the destination refused tracking, and only the person can lift a refusal',
-      })
-    }),
+    http.post<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>(
+      getSiteEngagementTrackingGrantsCreateUrl(':workspaceId', ':contactId'),
+      () => {
+        standing = { state: 'denied', provenance: 'imported', effective: 'dont_track' }
+        return siteRefusal(409, {
+          fields: {},
+          form: 'the destination refused tracking, and only the person can lift a refusal',
+        })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)

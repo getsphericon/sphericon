@@ -1,26 +1,32 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAutomationReportsGet,
-  handleSiteAutomationsArchive,
-  handleSiteAutomationsDeactivate,
-  handleSiteAutomationsGet,
-  handleSiteAutomationsPublish,
-  handleSiteAutomationsReview,
-  handleSiteAutomationsRevert,
-  handleSiteAutomationsUnarchive,
-  handleSiteEnrollmentsList,
-  handleSiteIntegrationsGet,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import { HostUse } from '../../generated/site/types.gen.ts'
+import { HostUse } from '../../generated/site-orval/models.ts'
 import type {
   SiteAutomationDraftReview,
   AutomationVersion,
   SiteAutomationResource,
   AutomationResults,
-} from '../../generated/site/types.gen.ts'
+  RevisionInput,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteAutomationsGetMockHandler,
+  getSiteAutomationReportsGetMockHandler,
+  getSiteEnrollmentsListMockHandler,
+  getSiteAutomationsReviewMockHandler,
+} from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import {
+  getSiteAutomationsGetUrl,
+  getSiteAutomationsPublishUrl,
+  getSiteEnrollmentsListUrl,
+  getSiteAutomationsDeactivateUrl,
+  getSiteAutomationsArchiveUrl,
+  getSiteAutomationsUnarchiveUrl,
+  getSiteAutomationsRevertUrl,
+  getSiteAutomationReportsGetUrl,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteIntegrationsGetMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { answerOf, revisionChanged } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -59,43 +65,39 @@ const WAIT_DUE = '2026-03-20T09:30:00Z'
 
 test('shows the automation and the contacts enrolled in it', async () => {
   worker.use(
-    handleSiteAutomationsGet({
-      body: {
-        archivedAt: null,
-        id: testId(1),
-        name: 'Welcome series',
-        publicName: 'Welcome messages',
-        counts: null,
-        holdReason: null,
-        activityState: 'active',
-        topicId: null,
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event' as const,
-            selection: { kind: 'system', action: 'contact.created' },
-            entryPolicy: 'once' as const,
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: { id: stepId(1), steps: [] },
+    getSiteAutomationsGetMockHandler({
+      archivedAt: null,
+      id: testId(1),
+      name: 'Welcome series',
+      publicName: 'Welcome messages',
+      counts: null,
+      holdReason: null,
+      activityState: 'active',
+      topicId: null,
+      live: {
+        number: 1,
+        trigger: {
+          kind: 'event' as const,
+          selection: { kind: 'system', action: 'contact.created' },
+          entryPolicy: 'once' as const,
+          cooldownHours: 1,
+          enrollmentKey: '',
         },
-        publicationDecision: 'nothingToPublish',
-        draft: null,
-        revision: 1,
-        ...TIMESTAMPS,
+        exitEvents: [],
+        goalEvent: null,
+        steps: { id: stepId(1), steps: [] },
       },
+      publicationDecision: 'nothingToPublish',
+      draft: null,
+      revision: 1,
+      ...TIMESTAMPS,
     }),
-    handleSiteAutomationReportsGet({
-      body: {
-        ...NO_AUTOMATION_REPORT,
-        revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
-      },
+    getSiteAutomationReportsGetMockHandler({
+      ...NO_AUTOMATION_REPORT,
+      revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
     }),
-    handleSiteEnrollmentsList({
-      body: page([
+    getSiteEnrollmentsListMockHandler(
+      page([
         {
           id: testId(5),
           automationId: testId(1),
@@ -121,7 +123,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
           ...TIMESTAMPS,
         },
       ]),
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -146,71 +148,67 @@ test('shows the automation and the contacts enrolled in it', async () => {
 
 test('shows the opens, the clicks and the clicked links of the automation', async () => {
   worker.use(
-    handleSiteAutomationsGet({
-      body: {
-        archivedAt: null,
-        id: testId(1),
-        name: 'Welcome series',
-        publicName: 'Welcome messages',
-        counts: null,
-        holdReason: null,
-        activityState: 'active',
-        topicId: null,
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event' as const,
-            selection: { kind: 'system', action: 'contact.created' },
-            entryPolicy: 'once' as const,
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: { id: stepId(1), steps: [] },
+    getSiteAutomationsGetMockHandler({
+      archivedAt: null,
+      id: testId(1),
+      name: 'Welcome series',
+      publicName: 'Welcome messages',
+      counts: null,
+      holdReason: null,
+      activityState: 'active',
+      topicId: null,
+      live: {
+        number: 1,
+        trigger: {
+          kind: 'event' as const,
+          selection: { kind: 'system', action: 'contact.created' },
+          entryPolicy: 'once' as const,
+          cooldownHours: 1,
+          enrollmentKey: '',
         },
-        publicationDecision: 'nothingToPublish',
-        draft: null,
-        revision: 1,
-        ...TIMESTAMPS,
+        exitEvents: [],
+        goalEvent: null,
+        steps: { id: stepId(1), steps: [] },
       },
+      publicationDecision: 'nothingToPublish',
+      draft: null,
+      revision: 1,
+      ...TIMESTAMPS,
     }),
-    handleSiteAutomationReportsGet({
-      body: {
-        channels: [
-          {
-            channel: 'email',
-            opens: openFigure(12),
-            machineOpens: openFigure(17),
-            clicks: 7,
-            delivered: 31,
-            bounced: 4,
-            complained: 5,
-            captured: 8,
-            unsubscribed: 2,
-          },
-          { channel: 'telegram', clicks: 2, unsubscribed: 1 },
-          { channel: 'sms', delivered: 0, undelivered: 6, clicks: 0, unsubscribed: 0 },
-        ],
-        revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
-        revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
-        links: [
-          { url: 'https://dest.test/a', clicks: 7 },
-          { url: 'https://dest.test/b', clicks: 2 },
-        ],
-        steps: [],
-        versionSteps: [],
-        paths: [],
-        waitUntilSteps: [],
-        enrollSteps: [],
-        setFieldSteps: [],
-        notifySteps: [],
-        optOutSteps: [],
-        splits: [],
-        results: NO_AUTOMATION_RESULTS,
-      },
+    getSiteAutomationReportsGetMockHandler({
+      channels: [
+        {
+          channel: 'email',
+          opens: openFigure(12),
+          machineOpens: openFigure(17),
+          clicks: 7,
+          delivered: 31,
+          bounced: 4,
+          complained: 5,
+          captured: 8,
+          unsubscribed: 2,
+        },
+        { channel: 'telegram', clicks: 2, unsubscribed: 1 },
+        { channel: 'sms', delivered: 0, undelivered: 6, clicks: 0, unsubscribed: 0 },
+      ],
+      revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
+      revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
+      links: [
+        { url: 'https://dest.test/a', clicks: 7 },
+        { url: 'https://dest.test/b', clicks: 2 },
+      ],
+      steps: [],
+      versionSteps: [],
+      paths: [],
+      waitUntilSteps: [],
+      enrollSteps: [],
+      setFieldSteps: [],
+      notifySteps: [],
+      optOutSteps: [],
+      splits: [],
+      results: NO_AUTOMATION_RESULTS,
     }),
-    handleSiteEnrollmentsList({ body: page([]) }),
+    getSiteEnrollmentsListMockHandler(page([])),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -270,49 +268,45 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
 
 test('shows the orders, the net revenue and the revenue per recipient credited to the automation', async () => {
   worker.use(
-    handleSiteAutomationsGet({
-      body: {
-        archivedAt: null,
-        id: testId(1),
-        name: 'Welcome series',
-        publicName: 'Welcome messages',
-        counts: null,
-        holdReason: null,
-        activityState: 'active',
-        topicId: null,
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event' as const,
-            selection: { kind: 'system', action: 'contact.created' },
-            entryPolicy: 'once' as const,
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: { id: stepId(1), steps: [] },
+    getSiteAutomationsGetMockHandler({
+      archivedAt: null,
+      id: testId(1),
+      name: 'Welcome series',
+      publicName: 'Welcome messages',
+      counts: null,
+      holdReason: null,
+      activityState: 'active',
+      topicId: null,
+      live: {
+        number: 1,
+        trigger: {
+          kind: 'event' as const,
+          selection: { kind: 'system', action: 'contact.created' },
+          entryPolicy: 'once' as const,
+          cooldownHours: 1,
+          enrollmentKey: '',
         },
-        publicationDecision: 'nothingToPublish',
-        draft: null,
-        revision: 1,
-        ...TIMESTAMPS,
+        exitEvents: [],
+        goalEvent: null,
+        steps: { id: stepId(1), steps: [] },
+      },
+      publicationDecision: 'nothingToPublish',
+      draft: null,
+      revision: 1,
+      ...TIMESTAMPS,
+    }),
+    getSiteAutomationReportsGetMockHandler({
+      ...NO_AUTOMATION_REPORT,
+      revenue: { reportingCurrency: 'USD', orders: 4, amount: 12000 },
+      revenuePerRecipient: {
+        reportingCurrency: 'USD',
+        amount: 12000,
+        trackedMessages: 32,
+        value: 375,
+        creditClosesAt: '2026-01-06T00:00:00Z',
       },
     }),
-    handleSiteAutomationReportsGet({
-      body: {
-        ...NO_AUTOMATION_REPORT,
-        revenue: { reportingCurrency: 'USD', orders: 4, amount: 12000 },
-        revenuePerRecipient: {
-          reportingCurrency: 'USD',
-          amount: 12000,
-          trackedMessages: 32,
-          value: 375,
-          creditClosesAt: '2026-01-06T00:00:00Z',
-        },
-      },
-    }),
-    handleSiteEnrollmentsList({ body: page([]) }),
+    getSiteEnrollmentsListMockHandler(page([])),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -332,48 +326,44 @@ const NO_CURRENCY = { reportingCurrency: null, orders: 0, amount: 0 }
 
 test('hides the revenue per recipient with the revenue until the reporting currency is set', async () => {
   worker.use(
-    handleSiteAutomationsGet({
-      body: {
-        archivedAt: null,
-        id: testId(1),
-        name: 'Welcome series',
-        publicName: 'Welcome messages',
-        counts: null,
-        holdReason: null,
-        activityState: 'active',
-        topicId: null,
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event' as const,
-            selection: { kind: 'system', action: 'contact.created' },
-            entryPolicy: 'once' as const,
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: { id: stepId(1), steps: [] },
+    getSiteAutomationsGetMockHandler({
+      archivedAt: null,
+      id: testId(1),
+      name: 'Welcome series',
+      publicName: 'Welcome messages',
+      counts: null,
+      holdReason: null,
+      activityState: 'active',
+      topicId: null,
+      live: {
+        number: 1,
+        trigger: {
+          kind: 'event' as const,
+          selection: { kind: 'system', action: 'contact.created' },
+          entryPolicy: 'once' as const,
+          cooldownHours: 1,
+          enrollmentKey: '',
         },
-        publicationDecision: 'nothingToPublish',
-        draft: null,
-        revision: 1,
-        ...TIMESTAMPS,
+        exitEvents: [],
+        goalEvent: null,
+        steps: { id: stepId(1), steps: [] },
+      },
+      publicationDecision: 'nothingToPublish',
+      draft: null,
+      revision: 1,
+      ...TIMESTAMPS,
+    }),
+    getSiteAutomationReportsGetMockHandler({
+      ...NO_AUTOMATION_REPORT,
+      channels: [{ channel: 'telegram', clicks: 1, unsubscribed: 0 }],
+      revenue: NO_CURRENCY,
+      results: {
+        ...NO_AUTOMATION_RESULTS,
+        current: { ...NO_AUTOMATION_RESULTS.current, revenue: NO_CURRENCY },
+        previous: { ...NO_AUTOMATION_RESULTS.previous, revenue: NO_CURRENCY },
       },
     }),
-    handleSiteAutomationReportsGet({
-      body: {
-        ...NO_AUTOMATION_REPORT,
-        channels: [{ channel: 'telegram', clicks: 1, unsubscribed: 0 }],
-        revenue: NO_CURRENCY,
-        results: {
-          ...NO_AUTOMATION_RESULTS,
-          current: { ...NO_AUTOMATION_RESULTS.current, revenue: NO_CURRENCY },
-          previous: { ...NO_AUTOMATION_RESULTS.previous, revenue: NO_CURRENCY },
-        },
-      },
-    }),
-    handleSiteEnrollmentsList({ body: page([]) }),
+    getSiteEnrollmentsListMockHandler(page([])),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -446,8 +436,8 @@ const REVIEW: SiteAutomationDraftReview = {
   revision: 1,
   authors: [agentConnectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
   hosts: [
-    { host: 'acme.com', new: false, uses: [HostUse.LINK] },
-    { host: 'api.shopfront.io', new: true, uses: [HostUse.HTTP] },
+    { host: 'acme.com', new: false, uses: [HostUse.link] },
+    { host: 'api.shopfront.io', new: true, uses: [HostUse.http] },
   ],
 }
 
@@ -457,15 +447,21 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   const published: string[] = []
   let current = PENDING
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: REVIEW }),
-    handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.automationId)
-      current = PUBLISHED
-      return HttpResponse.json(PUBLISHED)
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(current),
+    ),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    getSiteAutomationsReviewMockHandler(REVIEW),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        published.push(params.automationId)
+        current = PUBLISHED
+        return HttpResponse.json(PUBLISHED)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -495,81 +491,79 @@ test('Publish confirms with the draft review and publishes only once confirmed',
 
 test('shows what the live version does, its exit and goal events included, not the draft above it', async () => {
   worker.use(
-    handleSiteAutomationsGet({
-      body: {
-        ...PENDING,
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event' as const,
-            selection: { kind: 'customer' as const, action: 'signup' },
-            entryPolicy: 'once' as const,
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [{ selection: { kind: 'customer', action: 'account_closed' } }],
-          goalEvent: { selection: { kind: 'customer', action: 'course_started' } },
-          steps: {
-            id: stepId(1),
-            steps: [
-              {
-                id: stepId(11),
-                type: 'email',
-                subject: 'Welcome aboard',
-                previewText: '',
-                style: DEFAULT_STYLE,
-                body: '',
-                integrationId: null,
-                doc: null,
-              },
-              {
-                id: stepId(12),
-                type: 'email',
-                subject: 'Second look',
-                previewText: '',
-                style: DEFAULT_STYLE,
-                body: '',
-                integrationId: testId(21),
-                doc: null,
-              },
-              { id: stepId(13), type: 'apply_tag', tag: 'onboarded' },
-              { id: stepId(14), type: 'end' },
-            ],
-          },
+    getSiteAutomationsGetMockHandler({
+      ...PENDING,
+      live: {
+        number: 1,
+        trigger: {
+          kind: 'event' as const,
+          selection: { kind: 'customer' as const, action: 'signup' },
+          entryPolicy: 'once' as const,
+          cooldownHours: 1,
+          enrollmentKey: '',
         },
-        publicationDecision: 'publish',
-        draft: {
-          number: 2,
-          trigger: {
-            kind: 'event' as const,
-            selection: { kind: 'customer' as const, action: 'course_completed' },
-            entryPolicy: 'once' as const,
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: {
-            id: stepId(1),
-            steps: [
-              {
-                id: stepId(11),
-                type: 'http',
-                name: 'notify',
-                body: '{}',
-                headers: [],
-                hasSecret: false,
-                url: '',
-                secret: '',
-              },
-            ],
-          },
+        exitEvents: [{ selection: { kind: 'customer', action: 'account_closed' } }],
+        goalEvent: { selection: { kind: 'customer', action: 'course_started' } },
+        steps: {
+          id: stepId(1),
+          steps: [
+            {
+              id: stepId(11),
+              type: 'email',
+              subject: 'Welcome aboard',
+              previewText: '',
+              style: DEFAULT_STYLE,
+              body: '',
+              integrationId: null,
+              doc: null,
+            },
+            {
+              id: stepId(12),
+              type: 'email',
+              subject: 'Second look',
+              previewText: '',
+              style: DEFAULT_STYLE,
+              body: '',
+              integrationId: testId(21),
+              doc: null,
+            },
+            { id: stepId(13), type: 'apply_tag', tag: 'onboarded' },
+            { id: stepId(14), type: 'end' },
+          ],
+        },
+      },
+      publicationDecision: 'publish',
+      draft: {
+        number: 2,
+        trigger: {
+          kind: 'event' as const,
+          selection: { kind: 'customer' as const, action: 'course_completed' },
+          entryPolicy: 'once' as const,
+          cooldownHours: 1,
+          enrollmentKey: '',
+        },
+        exitEvents: [],
+        goalEvent: null,
+        steps: {
+          id: stepId(1),
+          steps: [
+            {
+              id: stepId(11),
+              type: 'http',
+              name: 'notify',
+              body: '{}',
+              headers: [],
+              hasSecret: false,
+              url: '',
+              secret: '',
+            },
+          ],
         },
       },
     }),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteIntegrationsGet({ body: emailIntegration(testId(21), 'Mailgun relay') }),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    getSiteIntegrationsGetMockHandler(emailIntegration(testId(21), 'Mailgun relay')),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -594,43 +588,41 @@ test('shows what the live version does, its exit and goal events included, not t
 
 test('a send step through a deleted Integration names it as deleted', async () => {
   worker.use(
-    handleSiteAutomationsGet({
-      body: {
-        ...PENDING,
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event' as const,
-            selection: { kind: 'customer' as const, action: 'signup' },
-            entryPolicy: 'once' as const,
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: {
-            id: stepId(1),
-            steps: [
-              {
-                id: stepId(11),
-                type: 'email',
-                subject: 'Second look',
-                previewText: '',
-                style: DEFAULT_STYLE,
-                body: '',
-                integrationId: testId(21),
-                doc: null,
-              },
-            ],
-          },
+    getSiteAutomationsGetMockHandler({
+      ...PENDING,
+      live: {
+        number: 1,
+        trigger: {
+          kind: 'event' as const,
+          selection: { kind: 'customer' as const, action: 'signup' },
+          entryPolicy: 'once' as const,
+          cooldownHours: 1,
+          enrollmentKey: '',
+        },
+        exitEvents: [],
+        goalEvent: null,
+        steps: {
+          id: stepId(1),
+          steps: [
+            {
+              id: stepId(11),
+              type: 'email',
+              subject: 'Second look',
+              previewText: '',
+              style: DEFAULT_STYLE,
+              body: '',
+              integrationId: testId(21),
+              doc: null,
+            },
+          ],
         },
       },
     }),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteIntegrationsGet({
-      body: emailIntegration(testId(21), 'Mailgun relay', { discardedAt: '2026-02-01T00:00:00Z' }),
-    }),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    getSiteIntegrationsGetMockHandler(
+      emailIntegration(testId(21), 'Mailgun relay', { discardedAt: '2026-02-01T00:00:00Z' }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -645,15 +637,21 @@ test('a draft above the live version is marked pending, and Publish makes it liv
   const published: string[] = []
   let current = PENDING
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.automationId)
-      current = PUBLISHED
-      return HttpResponse.json(PUBLISHED)
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(current),
+    ),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        published.push(params.automationId)
+        current = PUBLISHED
+        return HttpResponse.json(PUBLISHED)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -680,23 +678,34 @@ test('the automation actions menu deactivates after a confirmation and archives 
   const archived: string[] = []
   let current = PUBLISHED
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList(({ request }) =>
-      HttpResponse.json(
-        answerOf(ENROLLMENTS_BY_STATE, new URL(request.url).searchParams.get('progressState')),
-      ),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(current),
     ),
-    handleSiteAutomationsDeactivate(({ params }) => {
-      deactivated.push(params.automationId)
-      current = { ...PUBLISHED, publicationDecision: 'resume', activityState: 'inactive' }
-      return HttpResponse.json({ ...current, ended: 3 })
-    }),
-    handleSiteAutomationsArchive(({ params }) => {
-      archived.push(params.automationId)
-      current = { ...current, publicationDecision: 'archived', archivedAt: TIMESTAMPS.updatedAt }
-      return HttpResponse.json(current)
-    }),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteEnrollmentsListUrl(':workspaceId', ':automationId'),
+      ({ request }) =>
+        HttpResponse.json(
+          answerOf(ENROLLMENTS_BY_STATE, new URL(request.url).searchParams.get('progressState')),
+        ),
+    ),
+    http.post<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsDeactivateUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        deactivated.push(params.automationId)
+        current = { ...PUBLISHED, publicationDecision: 'resume', activityState: 'inactive' }
+        return HttpResponse.json({ ...current, ended: 3 })
+      },
+    ),
+    http.post<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsArchiveUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        archived.push(params.automationId)
+        current = { ...current, publicationDecision: 'archived', archivedAt: TIMESTAMPS.updatedAt }
+        return HttpResponse.json(current)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -732,14 +741,20 @@ test('an archived automation offers Restore alone, in a menu that shows its labe
     archivedAt: TIMESTAMPS.updatedAt,
   }
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteAutomationsUnarchive(({ params }) => {
-      restored.push(params.automationId)
-      current = { ...current, archivedAt: null }
-      return HttpResponse.json(current)
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(current),
+    ),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    http.post<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsUnarchiveUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        restored.push(params.automationId)
+        current = { ...current, archivedAt: null }
+        return HttpResponse.json(current)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -760,14 +775,20 @@ test('Revert drops the draft', async () => {
   }
   let current = PENDING
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteAutomationsRevert(({ params }) => {
-      reverted.push(params.automationId)
-      current = live
-      return HttpResponse.json(live)
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(current),
+    ),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    http.post<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsRevertUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        reverted.push(params.automationId)
+        current = live
+        return HttpResponse.json(live)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -784,11 +805,14 @@ test('Revert drops the draft', async () => {
 test('Publish names the revision its review was read on, and a draft changed since is refused and said so', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAutomationsGet({ body: PENDING }),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
-    handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
+    getSiteAutomationsGetMockHandler(PENDING),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    getSiteAutomationsReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      recording(bodies, revisionChanged),
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -801,12 +825,13 @@ test('Publish names the revision its review was read on, and a draft changed sin
 
 test('a refused publish shows the reason', async () => {
   worker.use(
-    handleSiteAutomationsGet({ body: PENDING }),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteAutomationsPublish(() =>
-      siteRefusal(400, { fields: {}, form: 'integration not found' }),
+    getSiteAutomationsGetMockHandler(PENDING),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      () => siteRefusal(400, { fields: {}, form: 'integration not found' }),
     ),
   )
 
@@ -901,9 +926,9 @@ const RESULTS_BY_PERIOD = new Map<string | null, AutomationResults>([
 
 test('shows what the enrollments did in the period against the period before', async () => {
   worker.use(
-    handleSiteAutomationsGet({ body: PENDING }),
-    handleSiteAutomationReportsGet({ body: { ...NO_AUTOMATION_REPORT, results: MONTH } }),
-    handleSiteEnrollmentsList({ body: page([]) }),
+    getSiteAutomationsGetMockHandler(PENDING),
+    getSiteAutomationReportsGetMockHandler({ ...NO_AUTOMATION_REPORT, results: MONTH }),
+    getSiteEnrollmentsListMockHandler(page([])),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -960,15 +985,18 @@ test('shows what the enrollments did in the period against the period before', a
 
 test('the period picked shows the results of that period', async () => {
   worker.use(
-    handleSiteAutomationsGet({ body: PENDING }),
-    handleSiteAutomationReportsGet(({ request }) => {
-      const results = RESULTS_BY_PERIOD.get(new URL(request.url).searchParams.get('period'))
-      return HttpResponse.json({
-        ...NO_AUTOMATION_REPORT,
-        results: results ?? NO_AUTOMATION_RESULTS,
-      })
-    }),
-    handleSiteEnrollmentsList({ body: page([]) }),
+    getSiteAutomationsGetMockHandler(PENDING),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationReportsGetUrl(':workspaceId', ':automationId'),
+      ({ request }) => {
+        const results = RESULTS_BY_PERIOD.get(new URL(request.url).searchParams.get('period'))
+        return HttpResponse.json({
+          ...NO_AUTOMATION_REPORT,
+          results: results ?? NO_AUTOMATION_RESULTS,
+        })
+      },
+    ),
+    getSiteEnrollmentsListMockHandler(page([])),
   )
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
   await expect.element(screen.getByRole('row', { name: 'Entered 4 3 +33.33%' })).toBeVisible()
@@ -1025,97 +1053,98 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
     unsubscribed: 0,
   }
   worker.use(
-    handleSiteAutomationsGet({
-      body: { ...PENDING, live, publicationDecision: 'nothingToPublish', draft: null },
+    getSiteAutomationsGetMockHandler({
+      ...PENDING,
+      live,
+      publicationDecision: 'nothingToPublish',
+      draft: null,
     }),
-    handleSiteAutomationReportsGet({
-      body: {
-        ...NO_AUTOMATION_REPORT,
-        steps: [
-          {
-            stepId: stepId(11),
-            figures: { ...emailFigures, clicks: 6 },
-            sent: 41,
-            unconfirmed: 5,
-            skipped: 3,
-            skippedByReason: [{ reason: 'suppressed', count: 3 }],
-            waitingByCause: [{ cause: 'provider_limit', count: 2 }],
-            singleZone: 0,
-            revenuePerRecipient: {
-              reportingCurrency: 'USD',
-              amount: 3100,
-              trackedMessages: 41,
-              value: 3100 / 41,
-              creditClosesAt: null,
-            },
+    getSiteAutomationReportsGetMockHandler({
+      ...NO_AUTOMATION_REPORT,
+      steps: [
+        {
+          stepId: stepId(11),
+          figures: { ...emailFigures, clicks: 6 },
+          sent: 41,
+          unconfirmed: 5,
+          skipped: 3,
+          skippedByReason: [{ reason: 'suppressed', count: 3 }],
+          waitingByCause: [{ cause: 'provider_limit', count: 2 }],
+          singleZone: 0,
+          revenuePerRecipient: {
+            reportingCurrency: 'USD',
+            amount: 3100,
+            trackedMessages: 41,
+            value: 3100 / 41,
+            creditClosesAt: null,
           },
-          {
-            stepId: stepId(13),
-            figures: { channel: 'telegram', clicks: 3, unsubscribed: 0 },
-            sent: 17,
-            unconfirmed: 0,
-            skipped: 29,
-            skippedByReason: [],
-            waitingByCause: [],
-            singleZone: 0,
-            revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
+        },
+        {
+          stepId: stepId(13),
+          figures: { channel: 'telegram', clicks: 3, unsubscribed: 0 },
+          sent: 17,
+          unconfirmed: 0,
+          skipped: 29,
+          skippedByReason: [],
+          waitingByCause: [],
+          singleZone: 0,
+          revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
+        },
+      ],
+      versionSteps: [
+        {
+          version: 1,
+          stepId: stepId(13),
+          figures: { channel: 'telegram', clicks: 3, unsubscribed: 0 },
+          sent: 17,
+          unconfirmed: 0,
+          skipped: 29,
+          skippedByReason: [],
+          waitingByCause: [],
+          singleZone: 0,
+          revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
+        },
+        {
+          version: 1,
+          stepId: stepId(11),
+          figures: { ...emailFigures, clicks: 4 },
+          sent: 20,
+          unconfirmed: 0,
+          skipped: 3,
+          skippedByReason: [],
+          waitingByCause: [],
+          singleZone: 0,
+          revenuePerRecipient: {
+            reportingCurrency: 'USD',
+            amount: 1000,
+            trackedMessages: 20,
+            value: 50,
+            creditClosesAt: null,
           },
-        ],
-        versionSteps: [
-          {
-            version: 1,
-            stepId: stepId(13),
-            figures: { channel: 'telegram', clicks: 3, unsubscribed: 0 },
-            sent: 17,
-            unconfirmed: 0,
-            skipped: 29,
-            skippedByReason: [],
-            waitingByCause: [],
-            singleZone: 0,
-            revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
+        },
+        {
+          version: 2,
+          stepId: stepId(11),
+          figures: { ...emailFigures, clicks: 2 },
+          sent: 21,
+          unconfirmed: 2,
+          skipped: 0,
+          skippedByReason: [],
+          waitingByCause: [],
+          singleZone: 0,
+          revenuePerRecipient: {
+            reportingCurrency: 'USD',
+            amount: 2100,
+            trackedMessages: 21,
+            value: 100,
+            creditClosesAt: null,
           },
-          {
-            version: 1,
-            stepId: stepId(11),
-            figures: { ...emailFigures, clicks: 4 },
-            sent: 20,
-            unconfirmed: 0,
-            skipped: 3,
-            skippedByReason: [],
-            waitingByCause: [],
-            singleZone: 0,
-            revenuePerRecipient: {
-              reportingCurrency: 'USD',
-              amount: 1000,
-              trackedMessages: 20,
-              value: 50,
-              creditClosesAt: null,
-            },
-          },
-          {
-            version: 2,
-            stepId: stepId(11),
-            figures: { ...emailFigures, clicks: 2 },
-            sent: 21,
-            unconfirmed: 2,
-            skipped: 0,
-            skippedByReason: [],
-            waitingByCause: [],
-            singleZone: 0,
-            revenuePerRecipient: {
-              reportingCurrency: 'USD',
-              amount: 2100,
-              trackedMessages: 21,
-              value: 100,
-              creditClosesAt: null,
-            },
-          },
-        ],
-      },
+        },
+      ],
     }),
-    handleSiteEnrollmentsList({ body: page([]) }),
+    getSiteEnrollmentsListMockHandler(page([])),
     // The live version sends email: the page reads the Workspace's postal address (ADR 0156).
-    handleSiteWorkspacesList({ body: [workspace()] }),
+    getSiteWorkspacesListMockHandler([workspace()]),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -1161,42 +1190,38 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
 
 test('an archived automation is read-only: it offers no edit and no publish', async () => {
   worker.use(
-    handleSiteAutomationsGet({
-      body: {
-        id: testId(1),
-        name: 'Old referral nudge',
-        publicName: null,
-        counts: null,
-        holdReason: null,
-        activityState: 'inactive',
-        topicId: null,
-        live: null,
-        draft: {
-          number: 1,
-          trigger: {
-            kind: 'event' as const,
-            selection: { kind: 'system', action: 'contact.created' },
-            entryPolicy: 'once' as const,
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: { id: stepId(1), steps: [] },
+    getSiteAutomationsGetMockHandler({
+      id: testId(1),
+      name: 'Old referral nudge',
+      publicName: null,
+      counts: null,
+      holdReason: null,
+      activityState: 'inactive',
+      topicId: null,
+      live: null,
+      draft: {
+        number: 1,
+        trigger: {
+          kind: 'event' as const,
+          selection: { kind: 'system', action: 'contact.created' },
+          entryPolicy: 'once' as const,
+          cooldownHours: 1,
+          enrollmentKey: '',
         },
-        publicationDecision: 'archived',
-        archivedAt: TIMESTAMPS.updatedAt,
-        revision: 1,
-        ...TIMESTAMPS,
+        exitEvents: [],
+        goalEvent: null,
+        steps: { id: stepId(1), steps: [] },
       },
+      publicationDecision: 'archived',
+      archivedAt: TIMESTAMPS.updatedAt,
+      revision: 1,
+      ...TIMESTAMPS,
     }),
-    handleSiteAutomationReportsGet({
-      body: {
-        ...NO_AUTOMATION_REPORT,
-        revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
-      },
+    getSiteAutomationReportsGetMockHandler({
+      ...NO_AUTOMATION_REPORT,
+      revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
     }),
-    handleSiteEnrollmentsList({ body: page([]) }),
+    getSiteEnrollmentsListMockHandler(page([])),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -1239,51 +1264,52 @@ test('shows what each Set field, Notify, Enroll and Record opt-out step did and 
     },
   }
   worker.use(
-    handleSiteAutomationsGet({
-      body: { ...PENDING, live, publicationDecision: 'nothingToPublish', draft: null },
+    getSiteAutomationsGetMockHandler({
+      ...PENDING,
+      live,
+      publicationDecision: 'nothingToPublish',
+      draft: null,
     }),
-    handleSiteAutomationReportsGet({
-      body: {
-        ...NO_AUTOMATION_REPORT,
-        setFieldSteps: [
-          {
-            stepId: stepId(21),
-            done: 40,
-            skippedTotal: 6,
-            skipped: { noProperty: 1, typeMismatch: 2, noField: 3 },
+    getSiteAutomationReportsGetMockHandler({
+      ...NO_AUTOMATION_REPORT,
+      setFieldSteps: [
+        {
+          stepId: stepId(21),
+          done: 40,
+          skippedTotal: 6,
+          skipped: { noProperty: 1, typeMismatch: 2, noField: 3 },
+        },
+      ],
+      notifySteps: [
+        {
+          stepId: stepId(22),
+          done: 9,
+          skippedTotal: 10,
+          skipped: { noMembers: 1, notifyCap: 2, noSystemSender: 3, renderFailed: 4 },
+        },
+      ],
+      enrollSteps: [
+        {
+          stepId: stepId(23),
+          done: 7,
+          skippedTotal: 36,
+          skipped: {
+            noEnrollmentKey: 1,
+            cycle: 2,
+            activeEnrollment: 3,
+            once: 4,
+            cooldown: 5,
+            enrollmentCeiling: 6,
+            inactiveTarget: 7,
+            dateTrigger: 8,
           },
-        ],
-        notifySteps: [
-          {
-            stepId: stepId(22),
-            done: 9,
-            skippedTotal: 10,
-            skipped: { noMembers: 1, notifyCap: 2, noSystemSender: 3, renderFailed: 4 },
-          },
-        ],
-        enrollSteps: [
-          {
-            stepId: stepId(23),
-            done: 7,
-            skippedTotal: 36,
-            skipped: {
-              noEnrollmentKey: 1,
-              cycle: 2,
-              activeEnrollment: 3,
-              once: 4,
-              cooldown: 5,
-              enrollmentCeiling: 6,
-              inactiveTarget: 7,
-              dateTrigger: 8,
-            },
-          },
-        ],
-        optOutSteps: [
-          { stepId: stepId(24), done: 3, skippedTotal: 4, skipped: { noDestination: 4 } },
-        ],
-      },
+        },
+      ],
+      optOutSteps: [
+        { stepId: stepId(24), done: 3, skippedTotal: 4, skipped: { noDestination: 4 } },
+      ],
     }),
-    handleSiteEnrollmentsList({ body: page([]) }),
+    getSiteEnrollmentsListMockHandler(page([])),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -1357,39 +1383,40 @@ const NESTED_LIVE: AutomationVersion = {
 
 test('the live version lists its Steps inside forks, and the report names them', async () => {
   worker.use(
-    handleSiteAutomationsGet({
-      body: { ...PENDING, live: NESTED_LIVE, publicationDecision: 'nothingToPublish', draft: null },
+    getSiteAutomationsGetMockHandler({
+      ...PENDING,
+      live: NESTED_LIVE,
+      publicationDecision: 'nothingToPublish',
+      draft: null,
     }),
-    handleSiteAutomationReportsGet({
-      body: {
-        ...NO_AUTOMATION_REPORT,
-        steps: [
-          {
-            stepId: stepId(13),
-            figures: {
-              channel: 'email',
-              delivered: 0,
-              bounced: 0,
-              complained: 0,
-              captured: 0,
-              clicks: 0,
-              opens: { value: 0, confidence: 'low' },
-              machineOpens: { value: 0, confidence: 'low' },
-              unsubscribed: 0,
-            },
-            sent: 4,
-            unconfirmed: 0,
-            skipped: 0,
-            skippedByReason: [],
-            waitingByCause: [],
-            singleZone: 0,
-            revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
+    getSiteAutomationReportsGetMockHandler({
+      ...NO_AUTOMATION_REPORT,
+      steps: [
+        {
+          stepId: stepId(13),
+          figures: {
+            channel: 'email',
+            delivered: 0,
+            bounced: 0,
+            complained: 0,
+            captured: 0,
+            clicks: 0,
+            opens: { value: 0, confidence: 'low' },
+            machineOpens: { value: 0, confidence: 'low' },
+            unsubscribed: 0,
           },
-        ],
-      },
+          sent: 4,
+          unconfirmed: 0,
+          skipped: 0,
+          skippedByReason: [],
+          waitingByCause: [],
+          singleZone: 0,
+          revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
+        },
+      ],
     }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteWorkspacesList({ body: [workspace()] }),
+    getSiteEnrollmentsListMockHandler(page([])),
+    getSiteWorkspacesListMockHandler([workspace()]),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -1407,12 +1434,15 @@ test('the live version lists its Steps inside forks, and the report names them',
 
 test('an email Step inside a fork shows the missing postal address', async () => {
   worker.use(
-    handleSiteAutomationsGet({
-      body: { ...PENDING, live: NESTED_LIVE, publicationDecision: 'nothingToPublish', draft: null },
+    getSiteAutomationsGetMockHandler({
+      ...PENDING,
+      live: NESTED_LIVE,
+      publicationDecision: 'nothingToPublish',
+      draft: null,
     }),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteWorkspacesList({ body: [workspace({ postalAddress: null })] }),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    getSiteWorkspacesListMockHandler([workspace({ postalAddress: null })]),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -1454,11 +1484,14 @@ test('Publish shows the Content checks of the draft saved since the page loaded'
   }
   let current = PENDING
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 2 } }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(current),
+    ),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteAutomationsReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 2 }),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)

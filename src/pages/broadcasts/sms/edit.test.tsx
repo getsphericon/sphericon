@@ -1,18 +1,24 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
+import type {
+  SiteUpdateSmsBroadcastInput,
+  SiteTestSendSmsBroadcastInput,
+  SiteScheduleBroadcastInput,
+  SiteSendingWindowForecastInput,
+} from '../../../generated/site-orval/models.ts'
+import { getSiteBroadcastsReviewMockHandler } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.msw.ts'
 import {
-  handleSiteSendingWindowForecastsCreate,
-  handleSiteBroadcastsReview,
-  handleSiteBroadcastsSchedule,
-  handleSiteConnectionsList,
-  handleSiteIntegrationsList,
-  handleSiteSmsBroadcastsGet,
-  handleSiteSmsBroadcastsTestSend,
-  handleSiteSmsBroadcastsUpdate,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+  getSiteSmsBroadcastsGetUrl,
+  getSiteSmsBroadcastsUpdateUrl,
+  getSiteSmsBroadcastsTestSendUrl,
+  getSiteBroadcastsScheduleUrl,
+  getSiteSendingWindowForecastsCreateUrl,
+} from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteConnectionsListMockHandler } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as smsEditRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
 import {
   broadcastReads,
@@ -62,13 +68,20 @@ const WORKSPACE = workspacePayload({ postalAddress: null })
 function serve(stored = smsBroadcast()) {
   const saved: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [WORKSPACE] }),
-    handleSiteSmsBroadcastsGet(() => HttpResponse.json(stored)),
-    handleSiteSmsBroadcastsUpdate(recording(saved, stored)),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteIntegrationsList({
-      body: [emailIntegration(testId(1), 'Primary SMTP'), SMS_INTEGRATION],
-    }),
+    getSiteWorkspacesListMockHandler([WORKSPACE]),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteSmsBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(stored),
+    ),
+    http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateSmsBroadcastInput>(
+      getSiteSmsBroadcastsUpdateUrl(':workspaceId', ':broadcastId'),
+      recording(saved, stored),
+    ),
+    getSiteConnectionsListMockHandler([]),
+    getSiteIntegrationsListMockHandler([
+      emailIntegration(testId(1), 'Primary SMTP'),
+      SMS_INTEGRATION,
+    ]),
     ...broadcastReads(),
   )
   return saved
@@ -124,8 +137,12 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
   const schedules: unknown[] = []
   serve()
   worker.use(
-    handleSiteSmsBroadcastsTestSend(recording(tests)),
-    handleSiteBroadcastsSchedule(
+    http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendSmsBroadcastInput>(
+      getSiteSmsBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
+      recording(tests),
+    ),
+    http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>(
+      getSiteBroadcastsScheduleUrl(':workspaceId', ':broadcastId'),
       recording(schedules, broadcastSummary({ channel: 'sms', sendState: 'scheduled' })),
     ),
   )
@@ -152,8 +169,9 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
 test("a refused test number shows at the Test send's field", async () => {
   serve()
   worker.use(
-    handleSiteSmsBroadcastsTestSend(() =>
-      siteRefusal(400, { fields: { phone: 'Enter a phone number with its country code' } }),
+    http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendSmsBroadcastInput>(
+      getSiteSmsBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
+      () => siteRefusal(400, { fields: { phone: 'Enter a phone number with its country code' } }),
     ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
@@ -171,17 +189,16 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
   const asked: unknown[] = []
   serve()
   worker.use(
-    handleSiteBroadcastsReview({
-      body: {
-        revision: REVIEWED,
-        authors: [],
-        hosts: [],
-        recipients: 10,
-        refusals: [],
-        warnings: [],
-      },
+    getSiteBroadcastsReviewMockHandler({
+      revision: REVIEWED,
+      authors: [],
+      hosts: [],
+      recipients: 10,
+      refusals: [],
+      warnings: [],
     }),
-    handleSiteSendingWindowForecastsCreate(
+    http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>(
+      getSiteSendingWindowForecastsCreateUrl(':workspaceId'),
       recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
     ),
   )
@@ -213,17 +230,18 @@ test('scheduling an SMS broadcast for a local time asks the Sending window share
   const asked: unknown[] = []
   serve()
   worker.use(
-    handleSiteBroadcastsReview({
-      body: {
-        revision: REVIEWED,
-        authors: [],
-        hosts: [],
-        recipients: 10,
-        refusals: [],
-        warnings: [],
-      },
+    getSiteBroadcastsReviewMockHandler({
+      revision: REVIEWED,
+      authors: [],
+      hosts: [],
+      recipients: 10,
+      refusals: [],
+      warnings: [],
     }),
-    handleSiteSendingWindowForecastsCreate(recording(asked, { held: 0, schedule: null })),
+    http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>(
+      getSiteSendingWindowForecastsCreateUrl(':workspaceId'),
+      recording(asked, { held: 0, schedule: null }),
+    ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
 
@@ -246,17 +264,16 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
   const asked: unknown[] = []
   serve()
   worker.use(
-    handleSiteBroadcastsReview({
-      body: {
-        revision: REVIEWED,
-        authors: [],
-        hosts: [],
-        recipients: 10,
-        refusals: [],
-        warnings: [],
-      },
+    getSiteBroadcastsReviewMockHandler({
+      revision: REVIEWED,
+      authors: [],
+      hosts: [],
+      recipients: 10,
+      refusals: [],
+      warnings: [],
     }),
-    handleSiteSendingWindowForecastsCreate(
+    http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>(
+      getSiteSendingWindowForecastsCreateUrl(':workspaceId'),
       recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
     ),
   )
@@ -278,14 +295,12 @@ test('Send now on an SMS broadcast whose review refuses its text lists it and sh
   const message = 'the text is empty: write what the message says first'
   serve()
   worker.use(
-    handleSiteBroadcastsReview({
-      body: {
-        revision: REVIEWED,
-        authors: [],
-        hosts: [],
-        warnings: [],
-        refusals: [{ message, field: 'content.text' }],
-      },
+    getSiteBroadcastsReviewMockHandler({
+      revision: REVIEWED,
+      authors: [],
+      hosts: [],
+      warnings: [],
+      refusals: [{ message, field: 'content.text' }],
     }),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
@@ -307,7 +322,10 @@ test('Send now on an SMS broadcast whose review refuses its text lists it and sh
 test('an email broadcast at the SMS edit path shows the not-found page', async () => {
   worker.use(
     ...appShell(),
-    handleSiteSmsBroadcastsGet(() => siteRefusal(404, { fields: {}, form: 'Not found' })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteSmsBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => siteRefusal(404, { fields: {}, form: 'Not found' }),
+    ),
   )
 
   await renderApp(EDIT_ROUTE.initialPath)

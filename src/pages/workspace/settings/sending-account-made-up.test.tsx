@@ -1,22 +1,34 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { HttpResponseResolver } from 'msw'
 import { expect, test } from 'vitest'
 
+import type {
+  ConnectionCheck,
+  SiteIntegrationResource,
+  SiteCreateIntegrationInput,
+  SiteSaveIntegrationCredentialsInput,
+  SiteUpdateIntegrationInput,
+} from '../../../generated/site-orval/models.ts'
+import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/site-audit.ts'
 import {
-  handleSiteAuditList,
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsCheck,
-  handleSiteConnectionsGet,
-  handleSiteConnectionsList,
-  handleSiteIntegrationsCreate,
-  handleSiteIntegrationsGet,
-  handleSiteIntegrationsList,
-  handleSiteIntegrationsSaveCredentials,
-  handleSiteIntegrationsTestSend,
-  handleSiteIntegrationsUpdate,
-  handleSiteSetupChecklistGet,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
-import type { ConnectionCheck, SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+  getSiteConnectionsGetMockHandler,
+  getSiteConnectionsCheckMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteConnectionsCheckUrl } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import {
+  getSiteIntegrationsListMockHandler,
+  getSiteIntegrationsGetMockHandler,
+} from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import {
+  getSiteIntegrationsTestSendUrl,
+  getSiteIntegrationsCreateUrl,
+  getSiteIntegrationsSaveCredentialsUrl,
+  getSiteIntegrationsUpdateUrl,
+} from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteSetupChecklistGetMockHandler } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
@@ -90,18 +102,23 @@ const ready = {
 
 function serve(
   senders: SiteIntegrationResource[],
-  check: Parameters<typeof handleSiteConnectionsCheck>[0],
+  check: HttpResponseResolver<{ workspaceId: string; connectionId: string }>,
 ) {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsCatalog({ body: [provider] }),
-    handleSiteConnectionsList({ body: [account] }),
-    handleSiteConnectionsGet({ body: account }),
-    handleSiteConnectionsCheck(check),
-    handleSiteIntegrationsList({ body: senders }),
-    handleSiteAuditList(() => siteRefusal(402)),
-    handleSiteSetupChecklistGet({
-      body: { dismissed: false, completedAt: null, senders: senders.length > 0 ? [ready] : [] },
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsCatalogMockHandler([provider]),
+    getSiteConnectionsListMockHandler([account]),
+    getSiteConnectionsGetMockHandler(account),
+    http.post<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsCheckUrl(':workspaceId', ':connectionId'),
+      check,
+    ),
+    getSiteIntegrationsListMockHandler(senders),
+    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
+    getSiteSetupChecklistGetMockHandler({
+      dismissed: false,
+      completedAt: null,
+      senders: senders.length > 0 ? [ready] : [],
     }),
   )
 }
@@ -120,12 +137,19 @@ async function renderAccount() {
 
 test('draws the account of a made-up Provider: status with its popover, findings, readiness and senders', async () => {
   const sent: string[] = []
-  serve([news], { body: refused })
+  serve([news], () => HttpResponse.json(refused))
   worker.use(
-    handleSiteIntegrationsTestSend(({ params: { integrationId } }) => {
-      sent.push(integrationId)
-      return HttpResponse.json({ from: 'news@example.com', sender: 'integration', captured: false })
-    }),
+    http.post<{ workspaceId: string; integrationId: string }>(
+      getSiteIntegrationsTestSendUrl(':workspaceId', ':integrationId'),
+      ({ params: { integrationId } }) => {
+        sent.push(integrationId)
+        return HttpResponse.json({
+          from: 'news@example.com',
+          sender: 'integration',
+          captured: false,
+        })
+      },
+    ),
   )
   const { screen } = await renderAccount()
 
@@ -194,12 +218,15 @@ test('checks again keeping the last report on screen while the button spins, and
 
 test('adds a sender in a modal at its own address and goes back to the account', async () => {
   const created: unknown[] = []
-  serve([], { body: available })
+  serve([], () => HttpResponse.json(available))
   worker.use(
-    handleSiteIntegrationsCreate(async ({ request }) => {
-      created.push(await request.json())
-      return HttpResponse.json(news, { status: 201 })
-    }),
+    http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
+      getSiteIntegrationsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        created.push(await request.json())
+        return HttpResponse.json(news, { status: 201 })
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<NewSenderModal />, {
     ...routeMount(newSenderRoute, params),
@@ -235,11 +262,17 @@ test('changes a sender in its modal at its own address, with its status, default
   const saved: unknown[] = []
   const second = { ...news, id: testId(2), name: 'Second', isDefault: false }
   const defaults: unknown[] = []
-  serve([news, second], { body: available })
+  serve([news, second], () => HttpResponse.json(available))
   worker.use(
-    handleSiteIntegrationsGet({ body: news }),
-    handleSiteIntegrationsSaveCredentials(recording(saved, news)),
-    handleSiteIntegrationsUpdate(recording(defaults, second)),
+    getSiteIntegrationsGetMockHandler(news),
+    http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
+      getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
+      recording(saved, news),
+    ),
+    http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>(
+      getSiteIntegrationsUpdateUrl(':workspaceId', ':integrationId'),
+      recording(defaults, second),
+    ),
   )
   const { screen, router } = await renderWithRouter(<SenderModal />, {
     ...routeMount(senderRoute, { ...params, senderId: news.id }),
@@ -275,10 +308,13 @@ test('changes a sender in its modal at its own address, with its status, default
 test('a sender row of the table opens its modal, and its menu sets the default', async () => {
   const second = { ...news, id: testId(2), name: 'Second', isDefault: false }
   const defaults: unknown[] = []
-  serve([news, second], { body: available })
+  serve([news, second], () => HttpResponse.json(available))
   worker.use(
-    handleSiteIntegrationsGet({ body: second }),
-    handleSiteIntegrationsUpdate(recording(defaults, second)),
+    getSiteIntegrationsGetMockHandler(second),
+    http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>(
+      getSiteIntegrationsUpdateUrl(':workspaceId', ':integrationId'),
+      recording(defaults, second),
+    ),
   )
   const { screen, router } = await renderAccount()
 
@@ -299,8 +335,8 @@ test('a sender row of the table opens its modal, and its menu sets the default',
 })
 
 test('an account the server says needs attention shows it in place of a working access', async () => {
-  serve([news], { body: available })
-  worker.use(handleSiteConnectionsGet({ body: { ...account, needsAttention: true } }))
+  serve([news], () => HttpResponse.json(available))
+  worker.use(getSiteConnectionsGetMockHandler({ ...account, needsAttention: true }))
   const { screen } = await renderAccount()
 
   await screen.getByRole('button', { name: 'Needs attention' }).click()
@@ -327,14 +363,14 @@ test('an account of a Provider that takes one sender offers no second sender onc
     { isDefault: true },
   )
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsCatalog({ body: [madeUpBotProvider] }),
-    handleSiteConnectionsList({ body: [bot] }),
-    handleSiteConnectionsGet({ body: bot }),
-    handleSiteConnectionsCheck({ body: available }),
-    handleSiteIntegrationsList({ body: [botSender] }),
-    handleSiteAuditList(() => siteRefusal(402)),
-    handleSiteSetupChecklistGet({ body: { dismissed: false, completedAt: null, senders: [] } }),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsCatalogMockHandler([madeUpBotProvider]),
+    getSiteConnectionsListMockHandler([bot]),
+    getSiteConnectionsGetMockHandler(bot),
+    getSiteConnectionsCheckMockHandler(available),
+    getSiteIntegrationsListMockHandler([botSender]),
+    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
+    getSiteSetupChecklistGetMockHandler({ dismissed: false, completedAt: null, senders: [] }),
   )
   const { screen } = await renderWithRouter(
     <SendingAccountPage />,

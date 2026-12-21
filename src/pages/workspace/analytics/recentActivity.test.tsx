@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
-import { handleSiteAnalyticsRecentActivity } from '../../../generated/site/msw.gen.ts'
+import { getSiteAnalyticsRecentActivityMockHandler } from '../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as history } from '../../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -16,18 +16,16 @@ test('the selected day shows the Contact and links to their history', async () =
   await page.viewport(390, 844)
   const contactId = testId(2)
   worker.use(
-    handleSiteAnalyticsRecentActivity({
-      body: {
-        day: '2026-01-02',
-        items: [
-          {
-            contactId,
-            contactLabel: 'shop-customer',
-            action: 'Order Completed',
-            occurredAt: '2026-01-02T11:30:00Z',
-          },
-        ],
-      },
+    getSiteAnalyticsRecentActivityMockHandler({
+      day: '2026-01-02',
+      items: [
+        {
+          contactId,
+          contactLabel: 'shop-customer',
+          action: 'Order Completed',
+          occurredAt: '2026-01-02T11:30:00Z',
+        },
+      ],
     }),
   )
   const { screen, router } = await renderWithRouter(
@@ -49,7 +47,7 @@ test('the selected day shows the Contact and links to their history', async () =
 })
 
 test('shows when no Contacts acted on the selected day', async () => {
-  worker.use(handleSiteAnalyticsRecentActivity({ body: { day: '2026-01-02', items: [] } }))
+  worker.use(getSiteAnalyticsRecentActivityMockHandler({ day: '2026-01-02', items: [] }))
   const { screen } = await renderWithRouter(
     <RecentActivityPage />,
     routeMount(Route, { workspaceId }),

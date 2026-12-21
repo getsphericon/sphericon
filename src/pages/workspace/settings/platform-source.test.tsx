@@ -1,27 +1,30 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteAttentionGet,
-  handleSiteConnectionsCatalog,
-  handleSiteEventSourcesArchive,
-  handleSiteEventSourcesDisable,
-  handleSiteEventSourcesEnable,
-  handleSiteEventSourcesAddInput,
-  handleSiteEventSourcesList,
-  handleSiteEventSourcesRetireKey,
-  handleSiteEventSourcesIssueKey,
-  handleSiteEventSourcesRevokeKeys,
-  handleSiteEventSourcesRotateKey,
-  handleSiteEventSourcesUnarchive,
-  handleSiteEventSourcesUpdate,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   SiteProviderCatalogEntry,
   SiteEventSourceResource,
-} from '../../../generated/site/types.gen.ts'
+  SiteCreateEventSourceInput,
+  SiteUpdateEventSourceInput,
+} from '../../../generated/site-orval/models.ts'
+import { getSiteAttentionGetMockHandler } from '../../../generated/site-orval/site-attention/site-attention.msw.ts'
+import { getSiteConnectionsCatalogMockHandler } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
+import {
+  getSiteEventSourcesListUrl,
+  getSiteEventSourcesAddInputUrl,
+  getSiteEventSourcesRevokeKeysUrl,
+  getSiteEventSourcesUpdateUrl,
+  getSiteEventSourcesRotateKeyUrl,
+  getSiteEventSourcesRetireKeyUrl,
+  getSiteEventSourcesDisableUrl,
+  getSiteEventSourcesEnableUrl,
+  getSiteEventSourcesArchiveUrl,
+  getSiteEventSourcesUnarchiveUrl,
+  getSiteEventSourcesIssueKeyUrl,
+} from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.inputs.$inputId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -71,14 +74,12 @@ const renderPlatform = async (platform: string, inputId?: string) => {
 
 beforeEach(() => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
-    handleSiteAttentionGet({ body: { items: [] } }),
-    handleSiteConnectionsCatalog({
-      body: [
-        sourceEntry('segment', 'Segment', docsLink('integration-segment')),
-        sourceEntry('rudderstack', 'RudderStack', docsLink('integration-rudderstack')),
-      ],
-    }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['event_sources:manage'] })]),
+    getSiteAttentionGetMockHandler({ items: [] }),
+    getSiteConnectionsCatalogMockHandler([
+      sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+      sourceEntry('rudderstack', 'RudderStack', docsLink('integration-rudderstack')),
+    ]),
   )
 })
 
@@ -104,17 +105,22 @@ test('names the first connection and sees its Key only in the creation dialog', 
   let listed: SiteEventSourceResource[] = []
   const writes: unknown[] = []
   worker.use(
-    handleSiteEventSourcesList(() => HttpResponse.json(listed)),
-    handleSiteEventSourcesAddInput(async ({ request }) => {
-      const body = await request.json()
-      writes.push(body)
-      const website = { ...segment, inputName: body.name }
-      listed = [website]
-      return HttpResponse.json(
-        { key: 'omes_abcdefghij12_secret', resource: website },
-        { status: 201 },
-      )
-    }),
+    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json(listed),
+    ),
+    http.post<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>(
+      getSiteEventSourcesAddInputUrl(':workspaceId', ':platform'),
+      async ({ request }) => {
+        const body = await request.json()
+        writes.push(body)
+        const website = { ...segment, inputName: body.name }
+        listed = [website]
+        return HttpResponse.json(
+          { key: 'omes_abcdefghij12_secret', resource: website },
+          { status: 201 },
+        )
+      },
+    ),
   )
 
   const { screen } = await renderPlatform('segment')
@@ -156,7 +162,7 @@ test('names the first connection and sees its Key only in the creation dialog', 
 })
 
 test('the Key is not shown again on a fresh load', async () => {
-  worker.use(handleSiteEventSourcesList({ body: [segment] }))
+  worker.use(getSiteEventSourcesListMockHandler([segment]))
 
   const { screen } = await renderPlatform('segment', segment.inputId)
 
@@ -178,12 +184,17 @@ test('revoking access during overlap keeps the Event source and its declaration'
   }
   let revoked = false
   worker.use(
-    handleSiteEventSourcesList(() => HttpResponse.json([listed])),
-    handleSiteEventSourcesRevokeKeys(() => {
-      revoked = true
-      listed = { ...disconnected, serverOnly: true }
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json([listed]),
+    ),
+    http.delete<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesRevokeKeysUrl(':workspaceId', ':inputId'),
+      () => {
+        revoked = true
+        listed = { ...disconnected, serverOnly: true }
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen } = await renderPlatform('segment', segment.inputId)
@@ -214,12 +225,17 @@ test('confirms elevation and shows its replacement Key once', async () => {
   let sent: unknown
   let listed = segment
   worker.use(
-    handleSiteEventSourcesList(() => HttpResponse.json([listed])),
-    handleSiteEventSourcesUpdate(async ({ request }) => {
-      sent = await request.json()
-      listed = { ...segment, serverOnly: true }
-      return HttpResponse.json({ resource: listed, key: 'omes_klmnopqrst34_fresh' })
-    }),
+    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json([listed]),
+    ),
+    http.put<{ workspaceId: string; inputId: string }, SiteUpdateEventSourceInput>(
+      getSiteEventSourcesUpdateUrl(':workspaceId', ':inputId'),
+      async ({ request }) => {
+        sent = await request.json()
+        listed = { ...segment, serverOnly: true }
+        return HttpResponse.json({ resource: listed, key: 'omes_klmnopqrst34_fresh' })
+      },
+    ),
   )
 
   const { screen } = await renderPlatform('segment', segment.inputId)
@@ -254,12 +270,10 @@ test('confirms elevation and shows its replacement Key once', async () => {
 
 test('says when the platform last delivered, and that a connected one never has', async () => {
   worker.use(
-    handleSiteEventSourcesList({
-      body: [
-        { ...disconnected, lastDeliveredAt: '2026-01-01T00:00:00Z' },
-        { ...segment, id: testId(8), platform: 'rudderstack' },
-      ],
-    }),
+    getSiteEventSourcesListMockHandler([
+      { ...disconnected, lastDeliveredAt: '2026-01-01T00:00:00Z' },
+      { ...segment, id: testId(8), platform: 'rudderstack' },
+    ]),
   )
 
   const delivered = await renderPlatform('segment', segment.inputId)
@@ -280,15 +294,13 @@ test('says when the platform last delivered, and that a connected one never has'
 
 test('names the platform once, with the instructions of a discovered Event source', async () => {
   worker.use(
-    handleSiteEventSourcesList({ body: [] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...sourceEntry('example-cdp', 'Example CDP', ''),
-          setupInstructions: 'Set the destination to the URL below.',
-        },
-      ],
-    }),
+    getSiteEventSourcesListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...sourceEntry('example-cdp', 'Example CDP', ''),
+        setupInstructions: 'Set the destination to the URL below.',
+      },
+    ]),
   )
 
   const { screen } = await renderPlatform('example-cdp')
@@ -303,16 +315,14 @@ test('names the platform once, with the instructions of a discovered Event sourc
 
 test('a Member can inspect Default and activity without access to controls', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
-          canAddEventSourceInput: false,
-        },
-      ],
-    }),
-    handleSiteEventSourcesList({ body: [segment] }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+        canAddEventSourceInput: false,
+      },
+    ]),
+    getSiteEventSourcesListMockHandler([segment]),
   )
 
   const { screen } = await renderPlatform('segment')
@@ -343,16 +353,14 @@ test('a Member can inspect Default and activity without access to controls', asy
 
 test('a Member opening a manual-only platform directly can read how to authorize a sender', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
-          canAddEventSourceInput: false,
-        },
-      ],
-    }),
-    handleSiteEventSourcesList({ body: [] }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+        canAddEventSourceInput: false,
+      },
+    ]),
+    getSiteEventSourcesListMockHandler([]),
   )
 
   const { screen } = await renderPlatform('segment')
@@ -377,21 +385,19 @@ test('a Member opening a manual-only platform directly can read how to authorize
 
 test('changing the guide keeps the open platform and activity', async () => {
   worker.use(
-    handleSiteEventSourcesList({ body: [{ ...segment, lastDeliveredAt: TIMESTAMPS.createdAt }] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...sourceEntry('segment', 'Segment', ''),
-          setupSections: [
-            { title: 'Manual webhook', body: 'Create a webhook with the URL above.' },
-            {
-              title: 'Catalog destination',
-              body: 'Select the compatible destination and provide the same URL and Key.',
-            },
-          ],
-        },
-      ],
-    }),
+    getSiteEventSourcesListMockHandler([{ ...segment, lastDeliveredAt: TIMESTAMPS.createdAt }]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...sourceEntry('segment', 'Segment', ''),
+        setupSections: [
+          { title: 'Manual webhook', body: 'Create a webhook with the URL above.' },
+          {
+            title: 'Catalog destination',
+            body: 'Select the compatible destination and provide the same URL and Key.',
+          },
+        ],
+      },
+    ]),
   )
 
   const { screen } = await renderPlatform('segment')
@@ -423,19 +429,17 @@ test('changing the guide keeps the open platform and activity', async () => {
 
 test('a platform that requires an upgrade still shows its setup guide', async () => {
   worker.use(
-    handleSiteEventSourcesList({ body: [] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...sourceEntry('new-platform', 'New Platform', ''),
-          setup: 'upgradeRequired',
-          eventSourceSetup: 'upgradeRequired',
-          eventSourceAvailable: false,
-          canAddEventSourceInput: false,
-          setupInstructions: 'Add an event forwarding destination.',
-        },
-      ],
-    }),
+    getSiteEventSourcesListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...sourceEntry('new-platform', 'New Platform', ''),
+        setup: 'upgradeRequired',
+        eventSourceSetup: 'upgradeRequired',
+        eventSourceAvailable: false,
+        canAddEventSourceInput: false,
+        setupInstructions: 'Add an event forwarding destination.',
+      },
+    ]),
   )
 
   const { screen } = await renderPlatform('new-platform')
@@ -447,20 +451,18 @@ test('a platform that requires an upgrade still shows its setup guide', async ()
 
 test('an unavailable executor preserves a connected Event source and its controls', async () => {
   worker.use(
-    handleSiteEventSourcesList({
-      body: [{ ...segment, serverOnly: true, lastDeliveredAt: TIMESTAMPS.createdAt }],
-    }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
-          setup: 'executorUnavailable',
-          eventSourceSetup: 'executorUnavailable',
-          eventSourceAvailable: false,
-          canAddEventSourceInput: false,
-        },
-      ],
-    }),
+    getSiteEventSourcesListMockHandler([
+      { ...segment, serverOnly: true, lastDeliveredAt: TIMESTAMPS.createdAt },
+    ]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+        setup: 'executorUnavailable',
+        eventSourceSetup: 'executorUnavailable',
+        eventSourceAvailable: false,
+        canAddEventSourceInput: false,
+      },
+    ]),
   )
 
   const { screen } = await renderPlatform('segment', segment.inputId)
@@ -494,22 +496,30 @@ test('adds and renames inputs on one platform page', async () => {
   }
   let listed = [segment]
   worker.use(
-    handleSiteEventSourcesList(() => HttpResponse.json(listed)),
-    handleSiteEventSourcesUpdate(async ({ request }) => {
-      const { name } = await request.json()
-      const renamed = { ...segment, inputName: name }
-      listed = [renamed]
-      return HttpResponse.json({ resource: renamed })
-    }),
-    handleSiteEventSourcesAddInput(async ({ request }) => {
-      const { name, serverOnly = false } = await request.json()
-      const created = { ...backend, inputName: name, serverOnly }
-      listed = [...listed, created]
-      return HttpResponse.json(
-        { key: 'omes_backendkey12_secret', resource: created },
-        { status: 201 },
-      )
-    }),
+    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json(listed),
+    ),
+    http.put<{ workspaceId: string; inputId: string }, SiteUpdateEventSourceInput>(
+      getSiteEventSourcesUpdateUrl(':workspaceId', ':inputId'),
+      async ({ request }) => {
+        const { name } = await request.json()
+        const renamed = { ...segment, inputName: name }
+        listed = [renamed]
+        return HttpResponse.json({ resource: renamed })
+      },
+    ),
+    http.post<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>(
+      getSiteEventSourcesAddInputUrl(':workspaceId', ':platform'),
+      async ({ request }) => {
+        const { name, serverOnly = false } = await request.json()
+        const created = { ...backend, inputName: name, serverOnly }
+        listed = [...listed, created]
+        return HttpResponse.json(
+          { key: 'omes_backendkey12_secret', resource: created },
+          { status: 201 },
+        )
+      },
+    ),
   )
   const { screen } = await renderPlatform('segment', segment.inputId)
   await screen.getByRole('button', { name: 'Rename input' }).click()
@@ -566,22 +576,33 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
   }
   let listed = segment
   worker.use(
-    handleSiteEventSourcesList(() => HttpResponse.json([archivedSibling, listed])),
-    handleSiteEventSourcesRotateKey(() => {
-      listed = { ...replacement, previousKey }
-      return HttpResponse.json(
-        { key: 'omes_klmnopqrst34_fresh', resource: listed },
-        { status: 201 },
-      )
-    }),
-    handleSiteEventSourcesRetireKey(() => {
-      listed = replacement
-      return new HttpResponse(null, { status: 204 })
-    }),
-    handleSiteEventSourcesRevokeKeys(() => {
-      listed = disconnected
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json([archivedSibling, listed]),
+    ),
+    http.post<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesRotateKeyUrl(':workspaceId', ':inputId'),
+      () => {
+        listed = { ...replacement, previousKey }
+        return HttpResponse.json(
+          { key: 'omes_klmnopqrst34_fresh', resource: listed },
+          { status: 201 },
+        )
+      },
+    ),
+    http.delete<{ workspaceId: string; inputId: string; keyId: string }>(
+      getSiteEventSourcesRetireKeyUrl(':workspaceId', ':inputId', ':keyId'),
+      () => {
+        listed = replacement
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
+    http.delete<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesRevokeKeysUrl(':workspaceId', ':inputId'),
+      () => {
+        listed = disconnected
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen, router } = await renderPlatform('segment')
@@ -667,17 +688,25 @@ test('disables and enables one connection from its row and preserves its Key', a
   let listed = backend
   let disabledInput: string | undefined
   worker.use(
-    handleSiteEventSourcesList(() => HttpResponse.json([segment, listed])),
-    handleSiteEventSourcesDisable(({ params }) => {
-      disabledInput = params.inputId
-      listed = { ...listed, enabled: false }
-      return new HttpResponse(null, { status: 204 })
-    }),
-    handleSiteEventSourcesEnable(({ params }) => {
-      expect(params.inputId).toBe(backend.inputId)
-      listed = { ...listed, enabled: true }
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json([segment, listed]),
+    ),
+    http.post<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesDisableUrl(':workspaceId', ':inputId'),
+      ({ params }) => {
+        disabledInput = params.inputId
+        listed = { ...listed, enabled: false }
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
+    http.post<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesEnableUrl(':workspaceId', ':inputId'),
+      ({ params }) => {
+        expect(params.inputId).toBe(backend.inputId)
+        listed = { ...listed, enabled: true }
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen } = await renderPlatform('segment')
@@ -717,22 +746,33 @@ test('disables and enables one connection from its row and preserves its Key', a
 test('archives and restores the same input and then issues a fresh Key', async () => {
   let listed = { ...segment, lastDeliveredAt: TIMESTAMPS.createdAt }
   worker.use(
-    handleSiteEventSourcesList(() => HttpResponse.json([listed])),
-    handleSiteEventSourcesArchive(() => {
-      listed = { ...listed, archivedAt: TIMESTAMPS.createdAt, keyPrefix: null, keyIssuedAt: null }
-      return new HttpResponse(null, { status: 204 })
-    }),
-    handleSiteEventSourcesUnarchive(() => {
-      listed = { ...listed, archivedAt: null }
-      return new HttpResponse(null, { status: 204 })
-    }),
-    handleSiteEventSourcesIssueKey(() => {
-      listed = { ...listed, keyPrefix: 'klmnopqrst34', keyIssuedAt: TIMESTAMPS.createdAt }
-      return HttpResponse.json(
-        { resource: listed, key: 'omes_klmnopqrst34_fresh' },
-        { status: 201 },
-      )
-    }),
+    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json([listed]),
+    ),
+    http.post<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesArchiveUrl(':workspaceId', ':inputId'),
+      () => {
+        listed = { ...listed, archivedAt: TIMESTAMPS.createdAt, keyPrefix: null, keyIssuedAt: null }
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
+    http.post<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesUnarchiveUrl(':workspaceId', ':inputId'),
+      () => {
+        listed = { ...listed, archivedAt: null }
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
+    http.post<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesIssueKeyUrl(':workspaceId', ':inputId'),
+      () => {
+        listed = { ...listed, keyPrefix: 'klmnopqrst34', keyIssuedAt: TIMESTAMPS.createdAt }
+        return HttpResponse.json(
+          { resource: listed, key: 'omes_klmnopqrst34_fresh' },
+          { status: 201 },
+        )
+      },
+    ),
   )
 
   const { screen } = await renderPlatform('segment')
@@ -778,7 +818,7 @@ test('archives and restores the same input and then issues a fresh Key', async (
 
 test('opens table rows with keyboard and pointer and keeps the setup guide in place', async () => {
   const backend = { ...segment, inputId: testId(71), inputName: 'Backend', enabled: false }
-  worker.use(handleSiteEventSourcesList({ body: [segment, backend] }))
+  worker.use(getSiteEventSourcesListMockHandler([segment, backend]))
   const { screen } = await renderPlatform('segment')
 
   const guide = screen.getByRole('heading', { name: 'Authentication' })
@@ -810,7 +850,7 @@ test('shows the selected connection’s authentication and sample delivery endpo
     inputName: 'Backend',
     keyPrefix: 'klmnopqrst34',
   }
-  worker.use(handleSiteEventSourcesList({ body: [segment, backend] }))
+  worker.use(getSiteEventSourcesListMockHandler([segment, backend]))
   const { screen } = await renderPlatform('segment')
   await screen.getByRole('button', { name: 'Backend' }).click()
 
@@ -839,12 +879,22 @@ test.each([testId(99), testId(71)])(
       return new HttpResponse(null, { status: 500 })
     }
     worker.use(
-      handleSiteEventSourcesList({
-        body: [segment, { ...segment, platform: 'rudderstack', inputId: testId(71) }],
-      }),
-      handleSiteEventSourcesRotateKey(({ params }) => recordWrite(params)),
-      handleSiteEventSourcesEnable(({ params }) => recordWrite(params)),
-      handleSiteEventSourcesDisable(({ params }) => recordWrite(params)),
+      getSiteEventSourcesListMockHandler([
+        segment,
+        { ...segment, platform: 'rudderstack', inputId: testId(71) },
+      ]),
+      http.post<{ workspaceId: string; inputId: string }>(
+        getSiteEventSourcesRotateKeyUrl(':workspaceId', ':inputId'),
+        ({ params }) => recordWrite(params),
+      ),
+      http.post<{ workspaceId: string; inputId: string }>(
+        getSiteEventSourcesEnableUrl(':workspaceId', ':inputId'),
+        ({ params }) => recordWrite(params),
+      ),
+      http.post<{ workspaceId: string; inputId: string }>(
+        getSiteEventSourcesDisableUrl(':workspaceId', ':inputId'),
+        ({ params }) => recordWrite(params),
+      ),
     )
     const { screen } = await renderPlatform('segment', inputId)
 

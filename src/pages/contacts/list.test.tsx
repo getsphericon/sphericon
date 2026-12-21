@@ -1,17 +1,20 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 
+import type { SiteContactCsvExportInput } from '../../generated/site-orval/models.ts'
 import {
-  handleSiteContactCsvExportsCreate,
-  handleSiteContactImportsGet,
-  handleSiteContactImportsUpload,
-  handleSiteContactsDelete,
-  handleSiteContactsList,
-  handleSiteTagsList,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteContactCsvExportInput } from '../../generated/site/types.gen.ts'
+  getSiteContactImportsUploadUrl,
+  getSiteContactImportsGetUrl,
+} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import {
+  getSiteContactsDeleteUrl,
+  getSiteContactsListUrl,
+  getSiteContactCsvExportsCreateUrl,
+} from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -35,18 +38,23 @@ const LIST_ROUTE = routeMount(contactsRoute, { workspaceId: '101' })
 // The Workspace as its Owner sees it, who may export its contacts and import them.
 beforeEach(() => {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [workspace({ permissions: ['contacts:export', 'contacts:import'] })],
-    }),
+    getSiteWorkspacesListMockHandler([
+      workspace({ permissions: ['contacts:export', 'contacts:import'] }),
+    ]),
   )
 })
 
 test('uploads a CSV and shows its result in a dialog over the filtered list', async () => {
   const imp = contactImport({ progressState: 'done' })
   worker.use(
-    handleSiteContactsList({ body: page([]) }),
-    handleSiteContactImportsUpload(() => HttpResponse.json(imp)),
-    handleSiteContactImportsGet(() => HttpResponse.json(imp)),
+    getSiteContactsListMockHandler(page([])),
+    http.post<{ workspaceId: string }, Blob>(getSiteContactImportsUploadUrl(':workspaceId'), () =>
+      HttpResponse.json(imp),
+    ),
+    http.get<{ workspaceId: string; importId: string }>(
+      getSiteContactImportsGetUrl(':workspaceId', ':importId'),
+      () => HttpResponse.json(imp),
+    ),
   )
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -92,9 +100,7 @@ const BOB = {
 
 test('lists the workspace contacts with their country flag and without inline tags', async () => {
   worker.use(
-    handleSiteContactsList({
-      body: page([{ ...ALICE, country: 'GB', tags: ['vip', 'beta'] }, BOB]),
-    }),
+    getSiteContactsListMockHandler(page([{ ...ALICE, country: 'GB', tags: ['vip', 'beta'] }, BOB])),
   )
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
@@ -116,7 +122,7 @@ const PHOTO = 'https://pixel.test/alice.gif'
 
 test('asks for a photo only after its click, which leaves the row closed', async () => {
   const requests = serveRemoteImage(PHOTO)
-  worker.use(handleSiteContactsList({ body: page([{ ...ALICE, avatar: PHOTO }, BOB]) }))
+  worker.use(getSiteContactsListMockHandler(page([{ ...ALICE, avatar: PHOTO }, BOB])))
 
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
@@ -135,10 +141,7 @@ test('asks for a photo only after its click, which leaves the row closed', async
 })
 
 test('Add contact opens the create form in a modal', async () => {
-  worker.use(
-    handleSiteContactsList({ body: page([], 0) }),
-    handleSiteTagsList({ body: page([], 0) }),
-  )
+  worker.use(getSiteContactsListMockHandler(page([], 0)), getSiteTagsListMockHandler(page([], 0)))
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   // The header's Add, first of the two: the empty list's state repeats it.
@@ -151,9 +154,9 @@ test('Add contact opens the create form in a modal', async () => {
 
 test('offers no other ways to add when the member cannot import contacts', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
-    handleSiteContactsList({ body: page([ALICE]) }),
-    handleSiteTagsList({ body: page([], 0) }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteContactsListMockHandler(page([ALICE])),
+    getSiteTagsListMockHandler(page([], 0)),
   )
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('alice@example.com')).toBeVisible()
@@ -165,7 +168,7 @@ test('offers no other ways to add when the member cannot import contacts', async
 })
 
 test('offers view, edit and export per contact, and no erase without contacts:erase', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE]) }))
+  worker.use(getSiteContactsListMockHandler(page([ALICE])))
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
@@ -180,12 +183,15 @@ test('offers view, edit and export per contact, and no erase without contacts:er
 test('a row erases its contact after a confirmation that names it, and the list stays', async () => {
   const erased: string[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:erase'] })] }),
-    handleSiteContactsList({ body: page([ALICE]) }),
-    handleSiteContactsDelete(({ params }) => {
-      erased.push(params.contactId)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
+    getSiteContactsListMockHandler(page([ALICE])),
+    http.delete<{ workspaceId: string; contactId: string }>(
+      getSiteContactsDeleteUrl(':workspaceId', ':contactId'),
+      ({ params }) => {
+        erased.push(params.contactId)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
@@ -206,7 +212,7 @@ test('a row erases its contact after a confirmation that names it, and the list 
 test('the page in the URL is the page of the contacts requested', async () => {
   const pages: (string | null)[] = []
   worker.use(
-    handleSiteContactsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
       pages.push(new URL(request.url).searchParams.get('page'))
       return HttpResponse.json(page([ALICE], 25))
     }),
@@ -218,7 +224,7 @@ test('the page in the URL is the page of the contacts requested', async () => {
 })
 
 test('choosing a page of the contacts puts it in the URL', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE], 50) }))
+  worker.use(getSiteContactsListMockHandler(page([ALICE], 50)))
 
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
@@ -228,7 +234,7 @@ test('choosing a page of the contacts puts it in the URL', async () => {
 })
 
 test('typing in the search field puts the text in the URL search', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE, BOB]) }))
+  worker.use(getSiteContactsListMockHandler(page([ALICE, BOB])))
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -249,7 +255,7 @@ test('typing in the search field puts the text in the URL search', async () => {
 test('a search typed while the list is still loading reaches the URL search', async () => {
   const { promise: answered, resolve: answer } = Promise.withResolvers<undefined>()
   worker.use(
-    handleSiteContactsList(async () => {
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), async () => {
       await answered
       return HttpResponse.json(page([ALICE, BOB]))
     }),
@@ -264,7 +270,7 @@ test('a search typed while the list is still loading reaches the URL search', as
 })
 
 test('clearing the search field takes the text out of the URL search', async () => {
-  worker.use(handleSiteContactsList({ body: page([BOB]) }))
+  worker.use(getSiteContactsListMockHandler(page([BOB])))
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -277,7 +283,7 @@ test('clearing the search field takes the text out of the URL search', async () 
 })
 
 test('the search field follows the URL search when back or forward changes it', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE, BOB]) }))
+  worker.use(getSiteContactsListMockHandler(page([ALICE, BOB])))
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -296,7 +302,7 @@ test('the search field follows the URL search when back or forward changes it', 
 test('the field keeps what was typed when the URL search is its trimmed text', async () => {
   const requested: (string | null)[] = []
   worker.use(
-    handleSiteContactsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
       requested.push(new URL(request.url).searchParams.get('search'))
       return HttpResponse.json(page([BOB]))
     }),
@@ -316,7 +322,7 @@ test('the field keeps what was typed when the URL search is its trimmed text', a
 test('the text in the URL search filters the request and fills the field', async () => {
   const requested: (string | null)[] = []
   worker.use(
-    handleSiteContactsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
       requested.push(new URL(request.url).searchParams.get('search'))
       return HttpResponse.json(page([BOB]))
     }),
@@ -337,7 +343,7 @@ test('the text in the URL search filters the request and fills the field', async
 test('the Tags and the countries in the URL search filter the request and show on their chips', async () => {
   const requested: { tags: string[]; country: string[] }[] = []
   worker.use(
-    handleSiteContactsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
       const params = new URL(request.url).searchParams
       requested.push({ tags: params.getAll('tags'), country: params.getAll('country') })
       return HttpResponse.json(page([ALICE]))
@@ -357,7 +363,7 @@ test('the Tags and the countries in the URL search filter the request and show o
 })
 
 test('removing one chip keeps the other filters and resets the page, even with no matches', async () => {
-  worker.use(handleSiteContactsList({ body: page([]) }))
+  worker.use(getSiteContactsListMockHandler(page([])))
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
     withSearch(LIST_ROUTE, {
@@ -377,7 +383,7 @@ test('removing one chip keeps the other filters and resets the page, even with n
 })
 
 test('clearing all filters on a narrow screen resets the URL search', async () => {
-  worker.use(handleSiteContactsList({ body: page([BOB]) }))
+  worker.use(getSiteContactsListMockHandler(page([BOB])))
   await browserPage.viewport(390, 800)
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -390,7 +396,7 @@ test('clearing all filters on a narrow screen resets the URL search', async () =
 })
 
 test('the country chip shows the countries of the URL search, and a country picked joins them', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE]) }))
+  worker.use(getSiteContactsListMockHandler(page([ALICE])))
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -406,10 +412,10 @@ test('the country chip shows the countries of the URL search, and a country pick
 
 test('picking a Tag puts it in the URL search and keeps the text search', async () => {
   worker.use(
-    handleSiteContactsList({ body: page([ALICE]) }),
-    handleSiteTagsList({
-      body: page([{ id: testId(1), name: 'vip', createdAt: TIMESTAMPS.createdAt }]),
-    }),
+    getSiteContactsListMockHandler(page([ALICE])),
+    getSiteTagsListMockHandler(
+      page([{ id: testId(1), name: 'vip', createdAt: TIMESTAMPS.createdAt }]),
+    ),
   )
 
   const { screen, router } = await renderWithRouter(
@@ -424,7 +430,7 @@ test('picking a Tag puts it in the URL search and keeps the text search', async 
 })
 
 test('a filter that matches nothing offers to clear it, not to create the first contact', async () => {
-  worker.use(handleSiteContactsList({ body: page([]) }))
+  worker.use(getSiteContactsListMockHandler(page([])))
 
   const { screen } = await renderWithRouter(
     <ContactsListPage />,
@@ -443,7 +449,7 @@ test('a filter that matches nothing offers to clear it, not to create the first 
 })
 
 test('Clear filter in the zero-results state takes every filter out of the URL search', async () => {
-  worker.use(handleSiteContactsList({ body: page([]) }))
+  worker.use(getSiteContactsListMockHandler(page([])))
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -461,7 +467,7 @@ test('Clear filter in the zero-results state takes every filter out of the URL s
 
 // The CSV export of every contact is offered with contacts:export, and opens the column choice.
 test('Export CSV opens the choice of columns', async () => {
-  worker.use(handleSiteContactsList({ body: page([BOB]) }))
+  worker.use(getSiteContactsListMockHandler(page([BOB])))
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'Export CSV' }).click()
@@ -476,8 +482,8 @@ test('Export CSV opens the choice of columns', async () => {
 // Without contacts:export the bulk export is not offered.
 test('Export CSV is not offered without contacts:export', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
-    handleSiteContactsList({ body: page([BOB]) }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteContactsListMockHandler(page([BOB])),
   )
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
@@ -488,7 +494,7 @@ test('Export CSV is not offered without contacts:export', async () => {
 })
 
 test('Clear filters shows while a chip is set and clears every chip, the text search kept', async () => {
-  worker.use(handleSiteContactsList({ body: page([BOB]) }))
+  worker.use(getSiteContactsListMockHandler(page([BOB])))
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
     withSearch(LIST_ROUTE, {
@@ -508,9 +514,9 @@ test('Clear filters shows while a chip is set and clears every chip, the text se
 
 test("a row shows the Contact's state on each Channel in one Channels column", async () => {
   worker.use(
-    handleSiteContactsList({
-      body: page([{ ...ALICE, emailState: 'may_receive', smsState: 'opted_out' }]),
-    }),
+    getSiteContactsListMockHandler(
+      page([{ ...ALICE, emailState: 'may_receive', smsState: 'opted_out' }]),
+    ),
   )
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
@@ -530,7 +536,7 @@ test("a row shows the Contact's state on each Channel in one Channels column", a
 test('a Channel state chip takes any of several states, the URL and the request holding them as a list', async () => {
   const requested: string[][] = []
   worker.use(
-    handleSiteContactsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
       requested.push(new URL(request.url).searchParams.getAll('smsState'))
       return HttpResponse.json(page([]))
     }),
@@ -553,12 +559,15 @@ test('a Channel state chip takes any of several states, the URL and the request 
 test('the export holds the filtered list: the query of the list as it is', async () => {
   const sent: { query: URLSearchParams; body: SiteContactCsvExportInput }[] = []
   worker.use(
-    handleSiteContactsList({ body: page([ALICE]) }),
-    handleSiteContactCsvExportsCreate(async ({ request }) => {
-      sent.push({ query: new URL(request.url).searchParams, body: await request.json() })
-      // Refused, so the page does not follow a link: the request is what the test reads.
-      return siteRefusal(403, { fields: {}, form: 'not this time' })
-    }),
+    getSiteContactsListMockHandler(page([ALICE])),
+    http.post<{ workspaceId: string }, SiteContactCsvExportInput>(
+      getSiteContactCsvExportsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        sent.push({ query: new URL(request.url).searchParams, body: await request.json() })
+        // Refused, so the page does not follow a link: the request is what the test reads.
+        return siteRefusal(403, { fields: {}, form: 'not this time' })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <ContactsListPage />,
