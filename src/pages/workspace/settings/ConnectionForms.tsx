@@ -13,6 +13,14 @@ import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 
+function hasDeniedPermission(report: ConnectionCheck | undefined) {
+  return (
+    report?.issue === 'permissionDenied' ||
+    report?.permissions.some(({ availability }) => availability === 'unavailable') ||
+    report?.features.some(({ issue }) => issue === 'permissionDenied')
+  )
+}
+
 export function ConnectionCheckModal({
   workspaceId,
   record,
@@ -36,10 +44,7 @@ export function ConnectionCheckModal({
 }) {
   const { t } = useTranslation()
   const entry = useProviderEntry(workspaceId, record.providerId)
-  const missingPermissions = report?.permissions.some(
-    ({ availability }) => availability === 'unavailable',
-  )
-  const permissionDenied = missingPermissions || report?.issue === 'permissionDenied'
+  const permissionDenied = hasDeniedPermission(report)
   const invalidCredentials = report?.issue === 'invalidCredentials'
   let repair: (() => void) | undefined
   if (onReauthorize && (permissionDenied || invalidCredentials)) {

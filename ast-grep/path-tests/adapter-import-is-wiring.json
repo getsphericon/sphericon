@@ -5,12 +5,15 @@
     "internal/domain/sending/integrations/hook.go",
     "internal/api/site/connections.go",
     "cmd/sphericon/providers.go",
-    "config/config.go"
+    "config/config.go",
+    "internal/app/provider_executor.go",
+    "internal/infra/messaging/telegram/telegram.go",
+    "internal/doctor/diagnose.go",
+    "internal/domain/sending/inbound/request.go",
+    "internal/infra/messaging/registry/registry.go"
   ],
   "passes": [
-    "internal/app/provider_executor.go",
-    "internal/infra/messaging/smtp/smtp.go",
-    "internal/infra/messaging/systemmail/systemmail.go",
+    "internal/testhelper/providerexecutor.go",
     "internal/domain/sending/integrations/hook_test.go"
   ]
 }

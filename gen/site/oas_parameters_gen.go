@@ -24108,6 +24108,157 @@ func decodeSiteImagesUploadParams(args [1]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
+// SiteIntegrationsConfigureHookParams is parameters of SiteIntegrations_configureHook operation.
+type SiteIntegrationsConfigureHookParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+	// Unique identifier.
+	IntegrationID EntityID
+}
+
+func unpackSiteIntegrationsConfigureHookParams(packed middleware.Parameters) (params SiteIntegrationsConfigureHookParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "integrationId",
+			In:   "path",
+		}
+		params.IntegrationID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteIntegrationsConfigureHookParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteIntegrationsConfigureHookParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: integrationId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "integrationId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotIntegrationIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIntegrationIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.IntegrationID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "integrationId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteIntegrationsCreateParams is parameters of SiteIntegrations_create operation.
 type SiteIntegrationsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
@@ -24369,6 +24520,157 @@ func unpackSiteIntegrationsGetParams(packed middleware.Parameters) (params SiteI
 }
 
 func decodeSiteIntegrationsGetParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteIntegrationsGetParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: integrationId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "integrationId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotIntegrationIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIntegrationIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.IntegrationID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "integrationId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteIntegrationsInspectHookParams is parameters of SiteIntegrations_inspectHook operation.
+type SiteIntegrationsInspectHookParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+	// Unique identifier.
+	IntegrationID EntityID
+}
+
+func unpackSiteIntegrationsInspectHookParams(packed middleware.Parameters) (params SiteIntegrationsInspectHookParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "integrationId",
+			In:   "path",
+		}
+		params.IntegrationID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteIntegrationsInspectHookParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteIntegrationsInspectHookParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]

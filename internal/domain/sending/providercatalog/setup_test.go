@@ -66,6 +66,21 @@ func TestVonageSenderRuleComesFromItsManifest(t *testing.T) {
 	}
 }
 
+func TestSMSSenderUsesTheSchemaIdentity(t *testing.T) {
+	manifest := proto.CloneOf(vonage.New(nil, "").Manifest())
+	manifest.UseSchemasJson[integrationv1.Capability_CAPABILITY_SMS_SEND.String()] = `{
+		"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,
+		"required":["senderAlias"],"x-identity":["senderAlias"],
+		"properties":{"senderAlias":{"type":"string","minLength":1}}
+	}`
+	catalog := providercatalog.New(executorFixture{manifest: manifest})
+	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
+	require.NoError(t, err)
+	values := map[string]string{"senderAlias": "Example"}
+	require.NoError(t, setup.SMS.Validate(values))
+	require.Equal(t, "Example", setup.SMS.Address(values))
+}
+
 func TestDiscoveryDeadlineKeepsLastCatalogVisible(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		remote := &slowCatalog{Executor: providerexec.NewRegistry()}

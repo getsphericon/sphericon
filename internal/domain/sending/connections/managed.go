@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
@@ -35,6 +36,14 @@ type PreparedAccount struct {
 
 // Provider is the account's Provider.
 func (p *PreparedAccount) Provider() providers.ID { return p.provider }
+
+// RequireCapability applies the check of the prepared credentials before saving a first sender.
+func (p *PreparedAccount) RequireCapability(capability providercatalog.Capability, field string) error {
+	if p.managed {
+		return nil // The operator vouches for these credentials.
+	}
+	return p.check.RequireCapability(capability, field)
+}
 
 // SMSAccount is the account as a sender of it is validated against, before it is saved.
 func (p *PreparedAccount) SMSAccount() SMSAccount {

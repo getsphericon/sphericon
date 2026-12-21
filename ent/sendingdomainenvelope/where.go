@@ -98,6 +98,21 @@ func MxExchanger(v string) predicate.SendingDomainEnvelope {
 	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldMxExchanger, v))
 }
 
+// MxPreference applies equality check predicate on the "mx_preference" field. It's identical to MxPreferenceEQ.
+func MxPreference(v uint32) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldMxPreference, v))
+}
+
+// SpfInclude applies equality check predicate on the "spf_include" field. It's identical to SpfIncludeEQ.
+func SpfInclude(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldSpfInclude, v))
+}
+
+// RecommendedTxt applies equality check predicate on the "recommended_txt" field. It's identical to RecommendedTxtEQ.
+func RecommendedTxt(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldRecommendedTxt, v))
+}
+
 // CheckedAt applies equality check predicate on the "checked_at" field. It's identical to CheckedAtEQ.
 func CheckedAt(v time.Time) predicate.SendingDomainEnvelope {
 	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldCheckedAt, v))
@@ -576,6 +591,206 @@ func MxExchangerEqualFold(v string) predicate.SendingDomainEnvelope {
 // MxExchangerContainsFold applies the ContainsFold predicate on the "mx_exchanger" field.
 func MxExchangerContainsFold(v string) predicate.SendingDomainEnvelope {
 	return predicate.SendingDomainEnvelope(sql.FieldContainsFold(FieldMxExchanger, v))
+}
+
+// MxPreferenceEQ applies the EQ predicate on the "mx_preference" field.
+func MxPreferenceEQ(v uint32) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldMxPreference, v))
+}
+
+// MxPreferenceNEQ applies the NEQ predicate on the "mx_preference" field.
+func MxPreferenceNEQ(v uint32) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNEQ(FieldMxPreference, v))
+}
+
+// MxPreferenceIn applies the In predicate on the "mx_preference" field.
+func MxPreferenceIn(vs ...uint32) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldIn(FieldMxPreference, vs...))
+}
+
+// MxPreferenceNotIn applies the NotIn predicate on the "mx_preference" field.
+func MxPreferenceNotIn(vs ...uint32) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNotIn(FieldMxPreference, vs...))
+}
+
+// MxPreferenceGT applies the GT predicate on the "mx_preference" field.
+func MxPreferenceGT(v uint32) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldGT(FieldMxPreference, v))
+}
+
+// MxPreferenceGTE applies the GTE predicate on the "mx_preference" field.
+func MxPreferenceGTE(v uint32) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldGTE(FieldMxPreference, v))
+}
+
+// MxPreferenceLT applies the LT predicate on the "mx_preference" field.
+func MxPreferenceLT(v uint32) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldLT(FieldMxPreference, v))
+}
+
+// MxPreferenceLTE applies the LTE predicate on the "mx_preference" field.
+func MxPreferenceLTE(v uint32) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldLTE(FieldMxPreference, v))
+}
+
+// MxPreferenceIsNil applies the IsNil predicate on the "mx_preference" field.
+func MxPreferenceIsNil() predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldIsNull(FieldMxPreference))
+}
+
+// MxPreferenceNotNil applies the NotNil predicate on the "mx_preference" field.
+func MxPreferenceNotNil() predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNotNull(FieldMxPreference))
+}
+
+// SpfIncludeEQ applies the EQ predicate on the "spf_include" field.
+func SpfIncludeEQ(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldSpfInclude, v))
+}
+
+// SpfIncludeNEQ applies the NEQ predicate on the "spf_include" field.
+func SpfIncludeNEQ(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNEQ(FieldSpfInclude, v))
+}
+
+// SpfIncludeIn applies the In predicate on the "spf_include" field.
+func SpfIncludeIn(vs ...string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldIn(FieldSpfInclude, vs...))
+}
+
+// SpfIncludeNotIn applies the NotIn predicate on the "spf_include" field.
+func SpfIncludeNotIn(vs ...string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNotIn(FieldSpfInclude, vs...))
+}
+
+// SpfIncludeGT applies the GT predicate on the "spf_include" field.
+func SpfIncludeGT(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldGT(FieldSpfInclude, v))
+}
+
+// SpfIncludeGTE applies the GTE predicate on the "spf_include" field.
+func SpfIncludeGTE(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldGTE(FieldSpfInclude, v))
+}
+
+// SpfIncludeLT applies the LT predicate on the "spf_include" field.
+func SpfIncludeLT(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldLT(FieldSpfInclude, v))
+}
+
+// SpfIncludeLTE applies the LTE predicate on the "spf_include" field.
+func SpfIncludeLTE(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldLTE(FieldSpfInclude, v))
+}
+
+// SpfIncludeContains applies the Contains predicate on the "spf_include" field.
+func SpfIncludeContains(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldContains(FieldSpfInclude, v))
+}
+
+// SpfIncludeHasPrefix applies the HasPrefix predicate on the "spf_include" field.
+func SpfIncludeHasPrefix(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldHasPrefix(FieldSpfInclude, v))
+}
+
+// SpfIncludeHasSuffix applies the HasSuffix predicate on the "spf_include" field.
+func SpfIncludeHasSuffix(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldHasSuffix(FieldSpfInclude, v))
+}
+
+// SpfIncludeIsNil applies the IsNil predicate on the "spf_include" field.
+func SpfIncludeIsNil() predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldIsNull(FieldSpfInclude))
+}
+
+// SpfIncludeNotNil applies the NotNil predicate on the "spf_include" field.
+func SpfIncludeNotNil() predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNotNull(FieldSpfInclude))
+}
+
+// SpfIncludeEqualFold applies the EqualFold predicate on the "spf_include" field.
+func SpfIncludeEqualFold(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEqualFold(FieldSpfInclude, v))
+}
+
+// SpfIncludeContainsFold applies the ContainsFold predicate on the "spf_include" field.
+func SpfIncludeContainsFold(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldContainsFold(FieldSpfInclude, v))
+}
+
+// RecommendedTxtEQ applies the EQ predicate on the "recommended_txt" field.
+func RecommendedTxtEQ(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldRecommendedTxt, v))
+}
+
+// RecommendedTxtNEQ applies the NEQ predicate on the "recommended_txt" field.
+func RecommendedTxtNEQ(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNEQ(FieldRecommendedTxt, v))
+}
+
+// RecommendedTxtIn applies the In predicate on the "recommended_txt" field.
+func RecommendedTxtIn(vs ...string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldIn(FieldRecommendedTxt, vs...))
+}
+
+// RecommendedTxtNotIn applies the NotIn predicate on the "recommended_txt" field.
+func RecommendedTxtNotIn(vs ...string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNotIn(FieldRecommendedTxt, vs...))
+}
+
+// RecommendedTxtGT applies the GT predicate on the "recommended_txt" field.
+func RecommendedTxtGT(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldGT(FieldRecommendedTxt, v))
+}
+
+// RecommendedTxtGTE applies the GTE predicate on the "recommended_txt" field.
+func RecommendedTxtGTE(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldGTE(FieldRecommendedTxt, v))
+}
+
+// RecommendedTxtLT applies the LT predicate on the "recommended_txt" field.
+func RecommendedTxtLT(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldLT(FieldRecommendedTxt, v))
+}
+
+// RecommendedTxtLTE applies the LTE predicate on the "recommended_txt" field.
+func RecommendedTxtLTE(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldLTE(FieldRecommendedTxt, v))
+}
+
+// RecommendedTxtContains applies the Contains predicate on the "recommended_txt" field.
+func RecommendedTxtContains(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldContains(FieldRecommendedTxt, v))
+}
+
+// RecommendedTxtHasPrefix applies the HasPrefix predicate on the "recommended_txt" field.
+func RecommendedTxtHasPrefix(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldHasPrefix(FieldRecommendedTxt, v))
+}
+
+// RecommendedTxtHasSuffix applies the HasSuffix predicate on the "recommended_txt" field.
+func RecommendedTxtHasSuffix(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldHasSuffix(FieldRecommendedTxt, v))
+}
+
+// RecommendedTxtIsNil applies the IsNil predicate on the "recommended_txt" field.
+func RecommendedTxtIsNil() predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldIsNull(FieldRecommendedTxt))
+}
+
+// RecommendedTxtNotNil applies the NotNil predicate on the "recommended_txt" field.
+func RecommendedTxtNotNil() predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldNotNull(FieldRecommendedTxt))
+}
+
+// RecommendedTxtEqualFold applies the EqualFold predicate on the "recommended_txt" field.
+func RecommendedTxtEqualFold(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldEqualFold(FieldRecommendedTxt, v))
+}
+
+// RecommendedTxtContainsFold applies the ContainsFold predicate on the "recommended_txt" field.
+func RecommendedTxtContainsFold(v string) predicate.SendingDomainEnvelope {
+	return predicate.SendingDomainEnvelope(sql.FieldContainsFold(FieldRecommendedTxt, v))
 }
 
 // MailFromMxStatusEQ applies the EQ predicate on the "mail_from_mx_status" field.

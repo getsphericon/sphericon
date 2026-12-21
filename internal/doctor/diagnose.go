@@ -9,12 +9,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/getsphericon/integrations/providers/smtp"
-	"github.com/wneessen/go-mail"
-
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
@@ -26,30 +24,29 @@ import (
 // says what, so the caller only exits non-zero.
 var ErrChecksFailed = errors.New("doctor: a check failed")
 
-// Timeouts of a run: the whole run, the database probe and the SMTP dial.
+// Timeouts of a run: the whole run, the database probe and the HTTP fetch.
 const (
 	runTimeout   = 2 * time.Minute
 	probeTimeout = 10 * time.Second
-	smtpTimeout  = 15 * time.Second
 	httpTimeout  = 10 * time.Second
 )
 
 // Seams are the reaches outside the process that Diagnose makes, so a test swaps them.
 type Seams struct {
-	Now       func() time.Time
-	DialSMTP  func(ctx context.Context, cfg *config.Config) error
-	HTTP      *http.Client
-	LookupTXT domainname.TXTLookup
+	Now             func() time.Time
+	ProbeSystemMail func(ctx context.Context, cfg *config.Config) error
+	HTTP            *http.Client
+	LookupTXT       domainname.TXTLookup
 }
 
-// DefaultSeams are the real ones: the clock, the system relay, the network and the host's
+// DefaultSeams are the real ones: the clock, the System sender, the network and the host's
 // resolver.
 func DefaultSeams() Seams {
 	return Seams{
-		Now:       time.Now,
-		DialSMTP:  dialSMTP,
-		HTTP:      httptelemetry.New(httptelemetry.WithTimeout(httpTimeout)),
-		LookupTXT: net.DefaultResolver.LookupTXT,
+		Now:             time.Now,
+		ProbeSystemMail: probeSystemMail,
+		HTTP:            httptelemetry.New(httptelemetry.WithTimeout(httpTimeout)),
+		LookupTXT:       net.DefaultResolver.LookupTXT,
 	}
 }
 
@@ -67,7 +64,7 @@ func Diagnose(ctx context.Context, env string, s Seams, w io.Writer, asJSON bool
 		ConfigErr:        loadErr,
 		Build:            buildinfo.Current(),
 		Now:              s.Now,
-		DialSMTP:         s.DialSMTP,
+		ProbeSystemMail:  s.ProbeSystemMail,
 		HTTP:             s.HTTP,
 		LookupTXT:        s.LookupTXT,
 		LicensePublicKey: licensekey.VerifyingKey(cfg != nil && cfg.TrustsDevLicense()),
@@ -112,26 +109,10 @@ func openProbe(ctx context.Context, url string) (*sql.DB, error) {
 	return db, nil
 }
 
-// dialSMTP connects to the system relay the way a send does (TLS as the SMTP provider decides,
-// AUTH when a user is set) and sends nothing.
-func dialSMTP(ctx context.Context, cfg *config.Config) error {
-	return DialSMTPWith(ctx, cfg, smtp.Connection{})
-}
-
-// DialSMTPWith is dialSMTP with the test parameters of the SMTP provider's Connection.
-func DialSMTPWith(ctx context.Context, cfg *config.Config, conn smtp.Connection) error {
-	opts := conn.Options(cfg.SMTPHost, cfg.SMTPPort, nil)
-	if cfg.SMTPUser != "" || cfg.SMTPPass != "" {
-		opts = append(opts, mail.WithSMTPAuth(mail.SMTPAuthPlain), mail.WithUsername(cfg.SMTPUser), mail.WithPassword(cfg.SMTPPass))
-	}
-	client, err := mail.NewClient(cfg.SMTPHost, opts...)
+func probeSystemMail(ctx context.Context, cfg *config.Config) error {
+	sender, err := app.NewSystemSender(ctx, cfg)
 	if err != nil {
 		return err
 	}
-	ctx, cancel := context.WithTimeout(ctx, smtpTimeout)
-	defer cancel()
-	if err := client.DialWithContext(ctx); err != nil {
-		return smtp.ExplainDialError(err)
-	}
-	return client.Close()
+	return errors.Join(sender.Probe(ctx), sender.Shutdown())
 }

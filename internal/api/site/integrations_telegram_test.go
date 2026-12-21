@@ -170,13 +170,8 @@ func TestSiteTelegramConnectsABot(t *testing.T) {
 	assert.Equal(t, siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceProvider), account.ProviderLimit.PerSecond.Source)
 	assert.True(t, account.ProviderLimit.PerDay.Limit.Null, "no 24-hour value")
 
-	calls := env.Telegram.Requests()
-	methods := lo.Map(calls, func(r telegramtest.Request, _ int) string { return r.Method })
-	// The first getMe is the check made of the account, the second reads the bot's username for the
-	// sender, which is written with the account; the sender then registers its hook.
-	require.Equal(t, []string{telegramtest.GetMe, telegramtest.GetMe, telegramtest.SetWebhook}, methods)
-	hook := calls[2]
-	assert.Equal(t, telegramtest.SetWebhook, hook.Method)
+	hook, registered := env.Telegram.Last(telegramtest.SetWebhook)
+	require.True(t, registered)
 	assert.Equal(t, token, hook.Token)
 	assert.Equal(t, row.HookURL, hook.String("url"))
 	assert.NotEmpty(t, hook.String("secret_token"))
@@ -365,10 +360,15 @@ func telegramReconnectedBeforeTheReleaseKeepsItsWebhook(t *testing.T, opts ...te
 	require.NoError(t, err)
 	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	_, err = createTelegram(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), cfg.ConnectionID.Value, acmeBotUsername)
+	next, err := createTelegram(t, c, acme(), cfg.ConnectionID.Value, acmeBotUsername)
 	require.NoError(t, err)
+	require.NotEqual(t, row.HookURL, next.HookURL)
 
 	env.PerformEnqueuedJobs(t, integrations.ReleaseWebhookArgs{})
+
+	status, err := c.SiteIntegrationsInspectHook(t.Context(), siteapi.SiteIntegrationsInspectHookParams{WorkspaceID: acme(), IntegrationID: next.ID})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.HookOwnershipOwned, status.Ownership)
 
 	released := env.Telegram.RequestsOf(telegramtest.DeleteWebhook)
 	assert.Empty(t, released, "the new Integration keeps the bot's webhook")

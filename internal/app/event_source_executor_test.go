@@ -35,7 +35,7 @@ const segmentTrack = `{"type":"track","event":"Pricing Viewed","anonymousId":"se
 func TestSegmentIntakeSwitchesToTheSelectedRemoteExecutor(t *testing.T) {
 	var calls atomic.Int32
 	deliveries := make(chan *integrationv1.NormalizeEventSourceRequest, 4)
-	transport, stop := providerExecutorServer(t, segment.New(), grpc.UnaryInterceptor(
+	transport, stop := testhelper.ProviderExecutorServer(t, segment.New(), grpc.UnaryInterceptor(
 		func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
 			if delivery, ok := req.(*integrationv1.NormalizeEventSourceRequest); ok {
 				calls.Add(1)
@@ -110,7 +110,7 @@ func recordedSegmentDelivery(deliveries <-chan *integrationv1.NormalizeEventSour
 
 func TestSegmentIntakeWithholdsTheBodyFromAnIncompatibleExecutor(t *testing.T) {
 	var calls atomic.Int32
-	transport, _ := providerExecutorServer(t, incompatibleSegment{}, grpc.UnaryInterceptor(
+	transport, _ := testhelper.ProviderExecutorServer(t, incompatibleSegment{}, grpc.UnaryInterceptor(
 		func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
 			if _, ok := req.(*integrationv1.NormalizeEventSourceRequest); ok {
 				calls.Add(1)

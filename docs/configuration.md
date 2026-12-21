@@ -55,7 +55,7 @@ catalog entry as withdrawn. The Connection and delivery history remain available
 
 Before changing an executor or a Provider's settings version, pause traffic and stop the app's
 other replicas. Start one app replica with the selected executor and check the catalog before
-resuming traffic. Sphericon discovers the executor through the v1 RPC service and checks the
+resuming traffic. Sphericon discovers the executor through the `ExecutorV2Service` RPC service and checks the
 stored settings version separately. It checks the Connections and sending uses for each affected
 Provider before admitting calls. It saves any translated settings together only after all of them
 pass validation. Update all app and executor replicas to the same route and settings version
@@ -65,6 +65,44 @@ An authorization prompt during migration means the executor could not translate 
 authorization. Restore the previous compatible executor and repair the affected Connection before
 retrying. An unsupported settings version leaves the Provider unavailable. After settings have changed, roll back only to an executor that accepts the
 stored version. If activation is refused, restore the last compatible executor.
+
+Set `SPHERICON_PROVIDER_OPTIONS` on the app to override settings of embedded adapters. This
+development setting allows the local SMTP relay.
+
+```sh
+SPHERICON_PROVIDER_OPTIONS='{"smtp":{"allowPrivateHosts":true}}'
+```
+
+Set `-provider-options` on a remote executor to configure the adapters it runs. Both take the same
+JSON object, with the keys and defaults defined by the
+[integrations catalog](https://github.com/getsphericon/integrations#standalone-use). Store Workspace
+credentials on their Connections and configure the System sender separately.
+
+## System sender
+
+Select an email Provider with `SPHERICON_SYSTEM_EMAIL_PROVIDER` and supply its account schema
+values through `SPHERICON_SYSTEM_EMAIL_CREDENTIALS`. Set the operator's From and optional
+Reply-To. Supply any additional fields required by the Provider's email sending schema through
+`SPHERICON_SYSTEM_EMAIL_SETTINGS`. The app fills a single declared email identity and the declared
+sender display name from the operator's From settings.
+
+For example, a development instance can deliver through a local SMTP relay:
+
+```sh
+SPHERICON_SYSTEM_EMAIL_PROVIDER=smtp
+SPHERICON_SYSTEM_EMAIL_CREDENTIALS='{"host":"127.0.0.1","port":"1025"}'
+SPHERICON_PROVIDER_OPTIONS='{"smtp":{"allowPrivateHosts":true}}'
+SPHERICON_SYSTEM_EMAIL_FROM=notices@example.com
+SPHERICON_SYSTEM_EMAIL_REPLY_TO=support@example.com
+```
+
+Supply credentials through the deployment's secret store. An empty Provider setting disables
+system mail. The embedded catalog is the default and follows the catalog allowlist and experimental
+opt-in. Set `SPHERICON_SYSTEM_EMAIL_EXECUTOR` to a named service only when you want system mail to
+depend on that service. Even when Workspace routes share the same Provider, the System sender uses
+its own configured executor and account. Remote discovery must succeed at startup. An outage
+interrupts system mail, including invitations and password resets, and sends stay bound to the
+chosen executor. The Test inbox continues to capture mail locally.
 
 ## Provider authorization
 
@@ -154,14 +192,6 @@ cookie's, with no refresh (ADR 0020).
  - `SPHERICON_LICENSE_KEY` - The Enterprise Edition license key (ADR 0014), a JWT signed with Ed25519. Empty runs the free
 core. An expired key also runs the free core and logs a warning (ADR 0035); a malformed key or
 one whose signature does not verify stops the start.
- - `SPHERICON_SMTP_HOST` - The host of the SMTP relay the Instance's own mail goes through when
-`SPHERICON_SYSTEM_EMAIL_PROVIDER` is `smtp`. Empty leaves the Instance without outbound mail.
-Mail to a relay on a public address is always sent over TLS: a relay that does not offer
-STARTTLS (or, on port 465, TLS from the first byte) fails the send and the doctor's check, and
-nothing turns that off. A relay on a loopback or private address may go without TLS.
- - `SPHERICON_SMTP_PORT` (default: `1025`) - The port of the SMTP relay.
- - `SPHERICON_SMTP_USER` - The user the SMTP relay is authenticated as; empty sends without authentication.
- - `SPHERICON_SMTP_PASS` - The password of `SPHERICON_SMTP_USER`.
  - `SPHERICON_ACCOUNT_LINK_URL` - The address of an external account page. With `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`, a
 Workspace Owner sees an Account link that opens it with a signed token. The app never calls
 this address.
@@ -243,9 +273,6 @@ It is declared after MaxOpenConns: the expansion reads that field's parsed value
    - `SPHERICON_RIVER_DB_MAX_CONNS` (default: `25`) - The most connections of the job queue's own pool (fetch, completion, leader election), plus
 one LISTEN connection outside it. Job workers use the `database/sql` pool, so it need not
 match their number.
- - `SPHERICON_SMTP_ALLOW_PRIVATE_HOSTS` - Lets a Workspace's SMTP Integration reach a loopback or private host on any port. Off, it may
-only reach a public host on port 25, 465, 587 or 2525. The Instance's own
-`SPHERICON_SMTP_HOST` is exempt.
  - `SPHERICON_OUTBOUND_ALLOW` - Comma-separated `host:port` pairs (a name or an IP address, one port each, no wildcards) that
 an outbound call to a third-party URL, such as a Webhook endpoint delivery, may reach although
 the address is private or loopback, such as `n8n:5678` (ADR 0039). Redirects are still never
@@ -290,15 +317,8 @@ production.
  - `SPHERICON_INTERNAL_ADDR` - The `host:port` of the opt-in internal listener: the edge's on-demand TLS `ask` and, with the
 `staff` license, the service endpoints of the Staff surface (ADR 0026, ADR 0038). Empty runs
 none. Give it a port other than `PORT` and `SPHERICON_METRICS_ADDR`'s.
- - `SPHERICON_TELEGRAM_BOT_API_URL` (default: `https://api.telegram.org`) - The base URL, without a trailing slash, of the Telegram Bot API every Workspace's Telegram bot
-is reached at: Telegram's own server by default, or a local `telegram-bot-api` server
-(https://github.com/tdlib/telegram-bot-api) that runs the Bot API on your own infrastructure,
-such as `http://telegram-bot-api:8081`. For a remote executor, set its `-telegram-api` flag instead.
- - `SPHERICON_TWILIO_API_URL` (default: `https://api.twilio.com`) - The base URL, without a trailing slash, of Twilio's REST API every Workspace's SMS Integration
-is reached at: Twilio's own API by default, or a regional edge such as
-`https://api.dublin.ie1.twilio.com`. The Messaging Services API is reached at the same host
-with its first label `messaging` instead of `api`; a base whose host does not start with
-`api.` (a proxy, a test's fake) takes both APIs' calls.
+ - `SPHERICON_PROVIDER_OPTIONS` - JSON object of deployment options by Provider ID for the embedded catalog. The installed
+adapters define the available options and validate them at startup.
  - `SPHERICON_PROVIDER_EXECUTION` - JSON object for Provider execution. The "services" map gives each named remote its
 "address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
 or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
@@ -322,15 +342,16 @@ outside them is the client's, the one the rate limits key on and consent records
 default trusts loopback and the private networks, where a proxy on the same host, in a
 container network or in a cluster connects from; list a proxy on a public address. Empty trusts
 none: the connection's own address is the client's.
- - `SPHERICON_SYSTEM_EMAIL_PROVIDER` (default: `smtp`) - The provider of the Instance's own mail (verification, password reset, invitations): `smtp`,
-through `SPHERICON_SMTP_HOST`, or `ses`, through the `SPHERICON_SES_*` credentials.
+ - `SPHERICON_SYSTEM_EMAIL_PROVIDER` - Catalog Provider ID for the Instance's own mail (verification, password reset, invitations).
+Leave empty to disable outbound system mail.
+ - `SPHERICON_SYSTEM_EMAIL_EXECUTOR` - Executor for system mail. Empty or "embedded" uses the app's own catalog. A service name from
+SPHERICON_PROVIDER_EXECUTION requires that service to be available for system mail.
+ - `SPHERICON_SYSTEM_EMAIL_CREDENTIALS` - JSON object of string values for the Provider's account schema. Supply operator credentials.
+ - `SPHERICON_SYSTEM_EMAIL_SETTINGS` - JSON object of additional string values for the Provider's email sending schema.
  - `SPHERICON_SYSTEM_EMAIL_FROM` (default: `noreply@sphericon.localhost`) - The bare From address of the Instance's own mail, such as `noreply@example.com`.
- - `SPHERICON_SYSTEM_EMAIL_FROM_NAME` - The display name of the From of the Instance's own mail; empty sends the bare address.
+ - `SPHERICON_SYSTEM_EMAIL_FROM_NAME` - The display name of the From of the Instance's own mail; empty uses "sphericon".
  - `SPHERICON_SYSTEM_EMAIL_REPLY_TO` - The System sender's own `Reply-To`: one bare address, such as `replies@example.com`, set on the
 Instance's own mail (verification, reset, invitations, notices). Empty sets no header. Not an
 Integration setting and never taken from a Workspace's Sending domain.
- - `SPHERICON_SES_REGION` - The region of the SES-compatible service of the `ses` provider.
- - `SPHERICON_SES_ACCESS_KEY_ID` - The access key id of the SES-compatible service of the `ses` provider.
- - `SPHERICON_SES_SECRET_ACCESS_KEY` - The secret access key of the SES-compatible service of the `ses` provider.
 
 <!--envdoc:end-->

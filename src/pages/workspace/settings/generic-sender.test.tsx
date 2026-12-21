@@ -12,6 +12,7 @@ import {
   getSiteConnectionsCatalogMockHandler,
   getSiteConnectionsListMockHandler,
   getSiteConnectionsGetMockHandler,
+  getSiteConnectionsCheckMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteIntegrationsCreateUrl } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
@@ -82,6 +83,12 @@ async function mount(extra: Parameters<typeof worker.use> = []) {
     getSiteConnectionsCatalogMockHandler([madeUp]),
     getSiteConnectionsListMockHandler([account]),
     getSiteConnectionsGetMockHandler(account),
+    getSiteConnectionsCheckMockHandler({
+      access: 'available',
+      permissions: [],
+      features: [],
+      warnings: [],
+    }),
     getSiteIntegrationsListMockHandler([]),
     http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
   )

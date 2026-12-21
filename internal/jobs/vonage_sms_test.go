@@ -454,7 +454,7 @@ func startVonageReplica(t *testing.T, executor providerexec.Executor, dropRespon
 		ClientAuth:   tls.RequireAndVerifyClientCert,
 		MinVersion:   tls.VersionTLS12,
 	})), grpc.UnaryInterceptor(func(ctx context.Context, request any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
-		if info.FullMethod == integrationv1.ExecutorService_SendSMS_FullMethodName {
+		if info.FullMethod == integrationv1.ExecutorV2Service_SendSMS_FullMethodName {
 			deadline, ok := ctx.Deadline()
 			assert.True(t, ok)
 			assert.LessOrEqual(t, time.Until(deadline), 16*time.Second)

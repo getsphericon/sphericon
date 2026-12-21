@@ -3,6 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
+import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -12,7 +13,6 @@ import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
 import { ApiEventSample } from './ApiEventSample.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
-import { ProviderGuide } from './ProviderGuide.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 export function WorkflowGuidePage() {

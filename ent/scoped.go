@@ -91758,6 +91758,60 @@ func (x *SendingDomainEnvelopeScopedCreate) SetNillableMxExchanger(v *string) *S
 
 const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableMxExchanger = RoleStep
 
+// SetMxPreference sets the "mx_preference" field.
+func (x *SendingDomainEnvelopeScopedCreate) SetMxPreference(v uint32) *SendingDomainEnvelopeScopedCreate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetMxPreference(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetMxPreference = RoleStep
+
+// SetNillableMxPreference sets the "mx_preference" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedCreate) SetNillableMxPreference(v *uint32) *SendingDomainEnvelopeScopedCreate {
+	if v != nil {
+		x.SetMxPreference(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableMxPreference = RoleStep
+
+// SetSpfInclude sets the "spf_include" field.
+func (x *SendingDomainEnvelopeScopedCreate) SetSpfInclude(v string) *SendingDomainEnvelopeScopedCreate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetSpfInclude(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetSpfInclude = RoleStep
+
+// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedCreate) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeScopedCreate {
+	if v != nil {
+		x.SetSpfInclude(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableSpfInclude = RoleStep
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (x *SendingDomainEnvelopeScopedCreate) SetRecommendedTxt(v string) *SendingDomainEnvelopeScopedCreate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetRecommendedTxt(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetRecommendedTxt = RoleStep
+
+// SetNillableRecommendedTxt sets the "recommended_txt" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedCreate) SetNillableRecommendedTxt(v *string) *SendingDomainEnvelopeScopedCreate {
+	if v != nil {
+		x.SetRecommendedTxt(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableRecommendedTxt = RoleStep
+
 // SetMailFromMxStatus sets the "mail_from_mx_status" field.
 func (x *SendingDomainEnvelopeScopedCreate) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedCreate {
 	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetMailFromMxStatus(v) })
@@ -92074,6 +92128,86 @@ func (u *SendingDomainEnvelopeScopedUpsert) ClearMxExchanger() *SendingDomainEnv
 }
 
 const RoleOf_SendingDomainEnvelopeScopedUpsert_ClearMxExchanger = RoleStep
+
+// SetMxPreference sets the "mx_preference" field.
+func (u *SendingDomainEnvelopeScopedUpsert) SetMxPreference(v uint32) *SendingDomainEnvelopeScopedUpsert {
+	u.u.Set(sendingdomainenvelope.FieldMxPreference, v)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_SetMxPreference = RoleStep
+
+// AddMxPreference adds v to the "mx_preference" field.
+func (u *SendingDomainEnvelopeScopedUpsert) AddMxPreference(v uint32) *SendingDomainEnvelopeScopedUpsert {
+	u.u.Add(sendingdomainenvelope.FieldMxPreference, v)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_AddMxPreference = RoleStep
+
+// UpdateMxPreference sets the "mx_preference" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeScopedUpsert) UpdateMxPreference() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetExcluded(sendingdomainenvelope.FieldMxPreference)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_UpdateMxPreference = RoleStep
+
+// ClearMxPreference clears the value of the "mx_preference" field.
+func (u *SendingDomainEnvelopeScopedUpsert) ClearMxPreference() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetNull(sendingdomainenvelope.FieldMxPreference)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_ClearMxPreference = RoleStep
+
+// SetSpfInclude sets the "spf_include" field.
+func (u *SendingDomainEnvelopeScopedUpsert) SetSpfInclude(v string) *SendingDomainEnvelopeScopedUpsert {
+	u.u.Set(sendingdomainenvelope.FieldSpfInclude, v)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_SetSpfInclude = RoleStep
+
+// UpdateSpfInclude sets the "spf_include" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeScopedUpsert) UpdateSpfInclude() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetExcluded(sendingdomainenvelope.FieldSpfInclude)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_UpdateSpfInclude = RoleStep
+
+// ClearSpfInclude clears the value of the "spf_include" field.
+func (u *SendingDomainEnvelopeScopedUpsert) ClearSpfInclude() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetNull(sendingdomainenvelope.FieldSpfInclude)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_ClearSpfInclude = RoleStep
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (u *SendingDomainEnvelopeScopedUpsert) SetRecommendedTxt(v string) *SendingDomainEnvelopeScopedUpsert {
+	u.u.Set(sendingdomainenvelope.FieldRecommendedTxt, v)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_SetRecommendedTxt = RoleStep
+
+// UpdateRecommendedTxt sets the "recommended_txt" field to the value that was provided on create.
+func (u *SendingDomainEnvelopeScopedUpsert) UpdateRecommendedTxt() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetExcluded(sendingdomainenvelope.FieldRecommendedTxt)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_UpdateRecommendedTxt = RoleStep
+
+// ClearRecommendedTxt clears the value of the "recommended_txt" field.
+func (u *SendingDomainEnvelopeScopedUpsert) ClearRecommendedTxt() *SendingDomainEnvelopeScopedUpsert {
+	u.u.SetNull(sendingdomainenvelope.FieldRecommendedTxt)
+	return u
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpsert_ClearRecommendedTxt = RoleStep
 
 // SetMailFromMxStatus sets the "mail_from_mx_status" field.
 func (u *SendingDomainEnvelopeScopedUpsert) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedUpsert {
@@ -92454,6 +92588,92 @@ func (x *SendingDomainEnvelopeScopedUpdateOne) ClearMxExchanger() *SendingDomain
 
 const RoleOf_SendingDomainEnvelopeScopedUpdateOne_ClearMxExchanger = RoleStep
 
+// SetMxPreference sets the "mx_preference" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetMxPreference(v uint32) *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetMxPreference(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetMxPreference = RoleStep
+
+// SetNillableMxPreference sets the "mx_preference" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetNillableMxPreference(v *uint32) *SendingDomainEnvelopeScopedUpdateOne {
+	if v != nil {
+		x.SetMxPreference(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetNillableMxPreference = RoleStep
+
+// AddMxPreference adds value to the "mx_preference" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) AddMxPreference(v int32) *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.AddMxPreference(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_AddMxPreference = RoleStep
+
+// ClearMxPreference clears the value of the "mx_preference" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) ClearMxPreference() *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.ClearMxPreference() })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_ClearMxPreference = RoleStep
+
+// SetSpfInclude sets the "spf_include" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetSpfInclude(v string) *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetSpfInclude(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetSpfInclude = RoleStep
+
+// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeScopedUpdateOne {
+	if v != nil {
+		x.SetSpfInclude(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetNillableSpfInclude = RoleStep
+
+// ClearSpfInclude clears the value of the "spf_include" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) ClearSpfInclude() *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.ClearSpfInclude() })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_ClearSpfInclude = RoleStep
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetRecommendedTxt(v string) *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetRecommendedTxt(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetRecommendedTxt = RoleStep
+
+// SetNillableRecommendedTxt sets the "recommended_txt" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetNillableRecommendedTxt(v *string) *SendingDomainEnvelopeScopedUpdateOne {
+	if v != nil {
+		x.SetRecommendedTxt(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetNillableRecommendedTxt = RoleStep
+
+// ClearRecommendedTxt clears the value of the "recommended_txt" field.
+func (x *SendingDomainEnvelopeScopedUpdateOne) ClearRecommendedTxt() *SendingDomainEnvelopeScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.ClearRecommendedTxt() })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdateOne_ClearRecommendedTxt = RoleStep
+
 // SetMailFromMxStatus sets the "mail_from_mx_status" field.
 func (x *SendingDomainEnvelopeScopedUpdateOne) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedUpdateOne {
 	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetMailFromMxStatus(v) })
@@ -92745,6 +92965,92 @@ func (x *SendingDomainEnvelopeScopedUpdate) ClearMxExchanger() *SendingDomainEnv
 }
 
 const RoleOf_SendingDomainEnvelopeScopedUpdate_ClearMxExchanger = RoleStep
+
+// SetMxPreference sets the "mx_preference" field.
+func (x *SendingDomainEnvelopeScopedUpdate) SetMxPreference(v uint32) *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.SetMxPreference(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetMxPreference = RoleStep
+
+// SetNillableMxPreference sets the "mx_preference" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdate) SetNillableMxPreference(v *uint32) *SendingDomainEnvelopeScopedUpdate {
+	if v != nil {
+		x.SetMxPreference(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetNillableMxPreference = RoleStep
+
+// AddMxPreference adds value to the "mx_preference" field.
+func (x *SendingDomainEnvelopeScopedUpdate) AddMxPreference(v int32) *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.AddMxPreference(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_AddMxPreference = RoleStep
+
+// ClearMxPreference clears the value of the "mx_preference" field.
+func (x *SendingDomainEnvelopeScopedUpdate) ClearMxPreference() *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.ClearMxPreference() })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_ClearMxPreference = RoleStep
+
+// SetSpfInclude sets the "spf_include" field.
+func (x *SendingDomainEnvelopeScopedUpdate) SetSpfInclude(v string) *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.SetSpfInclude(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetSpfInclude = RoleStep
+
+// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdate) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeScopedUpdate {
+	if v != nil {
+		x.SetSpfInclude(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetNillableSpfInclude = RoleStep
+
+// ClearSpfInclude clears the value of the "spf_include" field.
+func (x *SendingDomainEnvelopeScopedUpdate) ClearSpfInclude() *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.ClearSpfInclude() })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_ClearSpfInclude = RoleStep
+
+// SetRecommendedTxt sets the "recommended_txt" field.
+func (x *SendingDomainEnvelopeScopedUpdate) SetRecommendedTxt(v string) *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.SetRecommendedTxt(v) })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetRecommendedTxt = RoleStep
+
+// SetNillableRecommendedTxt sets the "recommended_txt" field if the given value is not nil.
+func (x *SendingDomainEnvelopeScopedUpdate) SetNillableRecommendedTxt(v *string) *SendingDomainEnvelopeScopedUpdate {
+	if v != nil {
+		x.SetRecommendedTxt(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_SetNillableRecommendedTxt = RoleStep
+
+// ClearRecommendedTxt clears the value of the "recommended_txt" field.
+func (x *SendingDomainEnvelopeScopedUpdate) ClearRecommendedTxt() *SendingDomainEnvelopeScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.ClearRecommendedTxt() })
+	return x
+}
+
+const RoleOf_SendingDomainEnvelopeScopedUpdate_ClearRecommendedTxt = RoleStep
 
 // SetMailFromMxStatus sets the "mail_from_mx_status" field.
 func (x *SendingDomainEnvelopeScopedUpdate) SetMailFromMxStatus(v domainname.RecordStatus) *SendingDomainEnvelopeScopedUpdate {

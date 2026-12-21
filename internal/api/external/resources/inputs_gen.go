@@ -274,6 +274,8 @@ func (c *InputsImpl) ConnectionCreate(source *external.CreateConnectionInput) co
 func (c *InputsImpl) ConnectionOptions(source *external.ConnectionOptionsInput) connections.SenderOptionsInput {
 	var connectionsSenderOptionsInput connections.SenderOptionsInput
 	if source != nil {
+		connectionsSenderOptionsInput.Channel = c.IntegrationChannelIn((*source).Channel)
+		connectionsSenderOptionsInput.Field = (*source).Field
 		connectionsSenderOptionsInput.Dependencies = c.externalapiIntegrationOptionDependenciesToMapStringString((*source).Dependencies.Value)
 		connectionsSenderOptionsInput.Search = stringIn((*source).Search)
 		connectionsSenderOptionsInput.PageToken = stringIn((*source).PageToken)

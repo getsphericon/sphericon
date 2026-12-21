@@ -9,6 +9,7 @@ package config
 
 import (
 	"cmp"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net"
@@ -48,7 +49,7 @@ type Config struct {
 	// no environment variable: tests point it at a server of their own.
 	GitHubAPIURL string
 	// RequireEmailVerification is the email verification gate (ADR 0030): on in saas, not
-	// required in selfhosted (ADR 0060). It is never inferred from the SMTP settings.
+	// required in selfhosted (ADR 0060).
 	RequireEmailVerification bool
 	// SignupSurvey asks a User who signed up the Sign-up survey once: on in saas, off in
 	// selfhosted (ADR 0055, 0060).
@@ -137,19 +138,6 @@ type Environment struct {
 	// one whose signature does not verify stops the start.
 	LicenseKey string `env:"SPHERICON_LICENSE_KEY"`
 
-	// The host of the SMTP relay the Instance's own mail goes through when
-	// `SPHERICON_SYSTEM_EMAIL_PROVIDER` is `smtp`. Empty leaves the Instance without outbound mail.
-	// Mail to a relay on a public address is always sent over TLS: a relay that does not offer
-	// STARTTLS (or, on port 465, TLS from the first byte) fails the send and the doctor's check, and
-	// nothing turns that off. A relay on a loopback or private address may go without TLS.
-	SMTPHost string `env:"SPHERICON_SMTP_HOST"`
-	// The port of the SMTP relay.
-	SMTPPort int `env:"SPHERICON_SMTP_PORT" envDefault:"1025"`
-	// The user the SMTP relay is authenticated as; empty sends without authentication.
-	SMTPUser string `env:"SPHERICON_SMTP_USER"`
-	// The password of `SPHERICON_SMTP_USER`.
-	SMTPPass string `env:"SPHERICON_SMTP_PASS"`
-
 	// The address of an external account page. With `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`, a
 	// Workspace Owner sees an Account link that opens it with a signed token. The app never calls
 	// this address.
@@ -219,10 +207,6 @@ type Environment struct {
 	// The Postgres connection pools of one replica.
 	DBPool DBPool
 
-	// Lets a Workspace's SMTP Integration reach a loopback or private host on any port. Off, it may
-	// only reach a public host on port 25, 465, 587 or 2525. The Instance's own
-	// `SPHERICON_SMTP_HOST` is exempt.
-	SMTPAllowPrivateHosts bool `env:"SPHERICON_SMTP_ALLOW_PRIVATE_HOSTS"`
 	// Comma-separated `host:port` pairs (a name or an IP address, one port each, no wildcards) that
 	// an outbound call to a third-party URL, such as a Webhook endpoint delivery, may reach although
 	// the address is private or loopback, such as `n8n:5678` (ADR 0039). Redirects are still never
@@ -269,17 +253,9 @@ type Environment struct {
 	// `staff` license, the service endpoints of the Staff surface (ADR 0026, ADR 0038). Empty runs
 	// none. Give it a port other than `PORT` and `SPHERICON_METRICS_ADDR`'s.
 	InternalAddr string `env:"SPHERICON_INTERNAL_ADDR"`
-	// The base URL, without a trailing slash, of the Telegram Bot API every Workspace's Telegram bot
-	// is reached at: Telegram's own server by default, or a local `telegram-bot-api` server
-	// (https://github.com/tdlib/telegram-bot-api) that runs the Bot API on your own infrastructure,
-	// such as `http://telegram-bot-api:8081`. For a remote executor, set its `-telegram-api` flag instead.
-	TelegramBotAPIURL string `env:"SPHERICON_TELEGRAM_BOT_API_URL" envDefault:"https://api.telegram.org"`
-	// The base URL, without a trailing slash, of Twilio's REST API every Workspace's SMS Integration
-	// is reached at: Twilio's own API by default, or a regional edge such as
-	// `https://api.dublin.ie1.twilio.com`. The Messaging Services API is reached at the same host
-	// with its first label `messaging` instead of `api`; a base whose host does not start with
-	// `api.` (a proxy, a test's fake) takes both APIs' calls.
-	TwilioAPIURL string `env:"SPHERICON_TWILIO_API_URL" envDefault:"https://api.twilio.com"`
+	// JSON object of deployment options by Provider ID for the embedded catalog. The installed
+	// adapters define the available options and validate them at startup.
+	ProviderOptions string `env:"SPHERICON_PROVIDER_OPTIONS"`
 	// JSON object for Provider execution. The "services" map gives each named remote its
 	// "address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
 	// or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
@@ -314,23 +290,24 @@ type Environment struct {
 	// none: the connection's own address is the client's.
 	TrustedProxyCIDRs []netip.Prefix `env:"SPHERICON_TRUSTED_PROXY_CIDRS" envSeparator:"," envDefault:"127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"`
 
-	// The provider of the Instance's own mail (verification, password reset, invitations): `smtp`,
-	// through `SPHERICON_SMTP_HOST`, or `ses`, through the `SPHERICON_SES_*` credentials.
-	SystemEmailProvider providers.ID `env:"SPHERICON_SYSTEM_EMAIL_PROVIDER" envDefault:"smtp"`
+	// Catalog Provider ID for the Instance's own mail (verification, password reset, invitations).
+	// Leave empty to disable outbound system mail.
+	SystemEmailProvider providers.ID `env:"SPHERICON_SYSTEM_EMAIL_PROVIDER"`
+	// Executor for system mail. Empty or "embedded" uses the app's own catalog. A service name from
+	// SPHERICON_PROVIDER_EXECUTION requires that service to be available for system mail.
+	SystemEmailExecutor string `env:"SPHERICON_SYSTEM_EMAIL_EXECUTOR"`
+	// JSON object of string values for the Provider's account schema. Supply operator credentials.
+	SystemEmailCredentials string `env:"SPHERICON_SYSTEM_EMAIL_CREDENTIALS"`
+	// JSON object of additional string values for the Provider's email sending schema.
+	SystemEmailSettings string `env:"SPHERICON_SYSTEM_EMAIL_SETTINGS"`
 	// The bare From address of the Instance's own mail, such as `noreply@example.com`.
 	SystemEmailFrom string `env:"SPHERICON_SYSTEM_EMAIL_FROM" envDefault:"noreply@sphericon.localhost"`
-	// The display name of the From of the Instance's own mail; empty sends the bare address.
+	// The display name of the From of the Instance's own mail; empty uses "sphericon".
 	SystemEmailFromName string `env:"SPHERICON_SYSTEM_EMAIL_FROM_NAME"`
 	// The System sender's own `Reply-To`: one bare address, such as `replies@example.com`, set on the
 	// Instance's own mail (verification, reset, invitations, notices). Empty sets no header. Not an
 	// Integration setting and never taken from a Workspace's Sending domain.
 	SystemEmailReplyTo string `env:"SPHERICON_SYSTEM_EMAIL_REPLY_TO"`
-	// The region of the SES-compatible service of the `ses` provider.
-	SESRegion string `env:"SPHERICON_SES_REGION"`
-	// The access key id of the SES-compatible service of the `ses` provider.
-	SESAccessKeyID string `env:"SPHERICON_SES_ACCESS_KEY_ID"`
-	// The secret access key of the SES-compatible service of the `ses` provider.
-	SESSecretAccessKey string `env:"SPHERICON_SES_SECRET_ACCESS_KEY"`
 }
 
 // RemoteExecutor is one named remote of SPHERICON_PROVIDER_EXECUTION: the app's private, mutually
@@ -512,15 +489,8 @@ func (c *Config) JWTVerifySecrets() []string {
 // SecureCookies reports whether the session cookie is Secure: the public origin is https.
 func (c *Config) SecureCookies() bool { return c.AppURL.Secure() }
 
-// SystemMailConfigured reports whether the Instance has outbound mail, that is, a System
-// sender: the SES provider, or SMTP with a host. Without it there is none (ADR 0041).
-func (c *Config) SystemMailConfigured() bool {
-	return c.SystemMailViaSES() || c.SMTPHost != ""
-}
-
-// SystemMailViaSES reports whether the System sender sends through SES, and not through the SMTP
-// relay the other values of SPHERICON_SYSTEM_EMAIL_PROVIDER name.
-func (c *Config) SystemMailViaSES() bool { return c.SystemEmailProvider == "ses" }
+// SystemMailConfigured reports whether the operator selected a System sender (ADR 0041).
+func (c *Config) SystemMailConfigured() bool { return c.SystemEmailProvider != "" }
 
 // MCPOrigin is the public origin the MCP resource is served from: SPHERICON_MCP_URL when the
 // deployment gives MCP its own host, otherwise AppURL.
@@ -560,7 +530,7 @@ const (
 
 // secretVariable matches the names of the variables that hold a secret, whose values `sphericon
 // doctor` redacts. A new secret variable is named to match it.
-var secretVariable = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_DATABASE_URL$`)
+var secretVariable = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_(DATABASE_URL|SYSTEM_EMAIL_CREDENTIALS|SYSTEM_EMAIL_SETTINGS)$`)
 
 // SecretValues lists every secret value of the process environment, including OAuth client secrets and the password inside
 // SPHERICON_DATABASE_URL, raw and as the URL spells it. `sphericon doctor` redacts them from
@@ -578,6 +548,15 @@ func SecretValues() []string {
 			if err := apps.UnmarshalText([]byte(v)); err == nil {
 				for _, app := range apps {
 					values = append(values, app.ClientSecret)
+				}
+			}
+			continue
+		}
+		if name == "SPHERICON_SYSTEM_EMAIL_CREDENTIALS" || name == "SPHERICON_SYSTEM_EMAIL_SETTINGS" {
+			var fields map[string]string
+			if err := json.Unmarshal([]byte(v), &fields); err == nil {
+				for _, value := range fields {
+					values = append(values, value)
 				}
 			}
 			continue

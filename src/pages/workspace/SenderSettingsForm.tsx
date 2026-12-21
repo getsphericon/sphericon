@@ -112,7 +112,11 @@ export function SenderSettingsForm({
                   parts={schemaParts.parts}
                   connection={
                     generic.connectionId
-                      ? { workspaceId, connectionId: generic.connectionId }
+                      ? {
+                          workspaceId,
+                          channel: generic.channel,
+                          connectionId: generic.connectionId,
+                        }
                       : undefined
                   }
                 />

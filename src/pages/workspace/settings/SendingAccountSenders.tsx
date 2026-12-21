@@ -9,6 +9,7 @@ import { AddButtonLink } from '../../../components/PageHeader.tsx'
 import { ButtonLink } from '../../../components/RouterLink.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
+import { senderCapability } from '../../../components/sending-setup/providerSetup.ts'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
@@ -19,6 +20,8 @@ import { accountSenders, addableChannels } from './accountSenders.ts'
 import { SenderRowActions } from './SenderRowActions.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
+import { capabilityUnavailable } from './useAccountAccess.ts'
+import type { AccountAccess } from './useAccountAccess.ts'
 import { useChannelLabels } from './useChannelLabels.ts'
 
 // The account's senders with their status, Channel and default. A row opens the sender's modal over
@@ -28,7 +31,8 @@ export function SendingAccountSenders({
   connection,
   provider,
   canManage,
-}: SendingAccountSectionProps) {
+  access,
+}: SendingAccountSectionProps & { access: AccountAccess }) {
   const { t } = useTranslation()
   const channelLabels = useChannelLabels()
   const listOptions = getSiteIntegrationsListSuspenseQueryOptions(workspace.id)
@@ -45,7 +49,8 @@ export function SendingAccountSenders({
     canManage &&
     !connection.paused &&
     provider !== undefined &&
-    addableChannels(provider, rows).length > 0
+    (!access.checking || access.report !== undefined) &&
+    addableChannels(provider, rows, access.report).length > 0
   return (
     <SendingAccountSection
       title={t(($) => $.settings.sendingProviders.account.sendersHeading)}
@@ -128,6 +133,10 @@ export function SendingAccountSenders({
                 sender={record}
                 canManage={canManage}
                 historyOffered={historyOffered}
+                activationUnavailable={capabilityUnavailable(
+                  access.report,
+                  senderCapability(record.channel),
+                )}
               />
             ),
           },

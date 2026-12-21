@@ -84,7 +84,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 		telegram, err := create(siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{"chat": "@acme"})
 		require.NoError(t, err)
 		assert.Equal(t, siteapi.IntegrationChannelTelegram, telegram.Channel)
-		assert.Equal(t, "@acme", telegram.Config.OneOf.SiteGenericConfig.Address)
+		assert.Equal(t, "shop_bulletin", telegram.Config.OneOf.SiteGenericConfig.Address, "the account supplies its read-only chat identity")
 	})
 
 	t.Run("a refused value comes back at its field path", func(t *testing.T) {

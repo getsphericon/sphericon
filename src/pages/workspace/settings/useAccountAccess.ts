@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type {
   ConnectionCheck,
   ConnectionResource,
+  ProviderCapability,
   SiteIntegrationResource,
 } from '../../../generated/site-orval/models.ts'
 import {
@@ -11,6 +12,26 @@ import {
   getSiteConnectionsCheckQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useNotify } from '../../../hooks/useNotify.ts'
+
+export function capabilityUnavailable(
+  report: ConnectionCheck | undefined,
+  capability: ProviderCapability,
+) {
+  return (
+    report?.access === 'unavailable' ||
+    report?.features.some(
+      (feature) => feature.capability === capability && feature.availability === 'unavailable',
+    ) === true
+  )
+}
+
+export function useConnectionCheck(workspaceId: string, connectionId: string) {
+  return useQuery(
+    getSiteConnectionsCheckQueryOptions(workspaceId, connectionId, {
+      query: { enabled: false, retry: false },
+    }),
+  )
+}
 
 function stateOf(value: ConnectionCheck | undefined) {
   const answered =

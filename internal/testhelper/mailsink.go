@@ -19,7 +19,7 @@ import (
 
 // MailSink is an SMTP relay on a loopback port that accepts every message and keeps it, standing
 // in for the relay the system mail goes through (mailpit in development). It offers no STARTTLS
-// and no AUTH, like a local relay. Point SPHERICON_SMTP_HOST and SPHERICON_SMTP_PORT at it.
+// and no AUTH, like a local relay. Set the System sender credentials to point at it.
 type MailSink struct {
 	// Host and Port are where the relay listens.
 	Host string

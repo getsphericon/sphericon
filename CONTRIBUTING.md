@@ -137,7 +137,7 @@ TOTP Second factor, as does `sam@globex.test` / `password`: all three share the 
 `milo1-brght` and `milo2-brght`. Maya signs in with the password alone.
 
 Brightpath's Mailpit Connection uses `127.0.0.1` and the checkout's SMTP port
-(`SPHERICON_SMTP_PORT`). Seeding picks up the linked worktree's port automatically.
+(`SPHERICON_MAILPIT_SMTP_PORT`). Seeding picks up the linked worktree's port automatically.
 Brightpath's Tracking domain is `dns_verified` in the fixtures, not `serving`, so links in dev mail
 use the app URL.
 
@@ -291,15 +291,16 @@ Nothing leaves your machine. There are two ways to send:
 - **SMTP through Mailpit.** Brightpath's default Integration already points at the dev Mailpit.
   To add the same Integration to any other Workspace, use these SMTP settings:
 
-  | Setting        | Value                                                                    |
-  | -------------- | ------------------------------------------------------------------------ |
-  | Host           | `127.0.0.1`                                                              |
-  | Port           | `1025` (`SPHERICON_SMTP_PORT`; a linked worktree's is offset, see below) |
-  | Username, pass | empty: Mailpit takes any message without authentication                  |
-  | Encryption     | none (no TLS, no STARTTLS)                                               |
+  | Setting        | Value                                                                            |
+  | -------------- | -------------------------------------------------------------------------------- |
+  | Host           | `127.0.0.1`                                                                      |
+  | Port           | `1025` (`SPHERICON_MAILPIT_SMTP_PORT`; a linked worktree's is offset, see below) |
+  | Username, pass | empty: Mailpit takes any message without authentication                          |
+  | Encryption     | none (no TLS, no STARTTLS)                                                       |
 
   Every message shows up in the Mailpit UI at https://mailpit.localhost. A private host and any
-  port are allowed in development (`SPHERICON_SMTP_ALLOW_PRIVATE_HOSTS`).
+  port are allowed in development because `SPHERICON_PROVIDER_OPTIONS` includes
+  `{"smtp":{"allowPrivateHosts":true}}`.
 
 The send gate needs a verified Sending domain for the From address; the next section says how
 one gets verified.

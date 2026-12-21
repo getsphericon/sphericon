@@ -130,15 +130,15 @@ type Item struct {
 	ProviderAnswer  *string
 }
 
-// severityOnMXFailure is the severity of a broken envelope, by what SES does with mail while its
-// MAIL FROM domain fails: falling back to SES's own domain slows it, rejecting it stops it.
+// severityOnMXFailure is the severity of a broken envelope, by what the Provider does with mail while its
+// MAIL FROM domain fails: falling back to the Provider's own domain slows it, rejecting it stops it.
 var severityOnMXFailure = map[providers.MXFailureBehavior]Severity{
 	providers.MXFailureFallBack: SeverityDegraded,
 	providers.MXFailureReject:   SeverityBlocked,
 }
 
 // severitiesOf is the severities an item of the kind may have: one for every kind but a broken
-// envelope, whose urgency comes from SES's MX failure policy (severityOnMXFailure).
+// envelope, whose urgency comes from the Provider's MX failure policy (severityOnMXFailure).
 func severitiesOf(kind Kind) []Severity {
 	switch kind {
 	case KindSendingDomainEnvelopeBroken:
@@ -324,8 +324,7 @@ func (m *UseCase) domainsLost(ctx context.Context, s *ent.Scoped, _ at) ([]Item,
 	}), nil
 }
 
-// brokenEnvelopes reads the kept SES envelopes whose MAIL FROM is broken, each as urgent as what
-// SES does with the mail meanwhile.
+// brokenEnvelopes reads the custom envelopes with a reported failure or missing record.
 func (m *UseCase) brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
 	envelopes, err := m.domains.BrokenEnvelopes(ctx, s)
 	if err != nil {

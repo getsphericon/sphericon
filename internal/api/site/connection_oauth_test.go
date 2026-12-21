@@ -17,7 +17,6 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
-	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -35,15 +34,17 @@ const (
 )
 
 func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
-	for _, provider := range []string{shopify.ID, "example-commerce"} {
-		t.Run(provider, func(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			const provider = "example-commerce"
 			clock := testhelper.NewClock(time.Now())
 			fixture := &storeOAuthFixture{}
 			registry := providerexec.NewRegistry()
 			require.NoError(t, registry.Register(remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 				return fixture.reply(t, req)
 			})})}))
-			env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithProviderExecutor(integrationstest.Remote(t, registry)),
+			env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now),
+				testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)),
 				testhelper.WithConfig(func(cfg *config.Config) {
 					cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 				}))
@@ -97,6 +98,15 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 			require.EqualValues(t, 1, fixture.exchanges.Load())
 
+			catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme})
+			require.NoError(t, err)
+			require.Contains(t, providerCatalogIDs(catalog), provider)
+			catalogJSON, err := json.Marshal(catalog)
+			require.NoError(t, err)
+			for _, secret := range []string{authorization.Query().Get("state"), "fixture-code", "fixture-access", "fixture-refresh", shopifyFixtureSecret} {
+				assert.NotContains(t, string(catalogJSON), secret)
+			}
+
 			readParams := siteapi.SiteConnectionsGetParams{WorkspaceID: acme, ConnectionID: row.ID}
 			assertShopifyOAuthMetadata(t, env, readParams)
 
@@ -111,6 +121,14 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_orders", Availability: "unavailable"})
 
 			clock.Advance(time.Hour)
+			fixture.refreshStatus.Store(http.StatusServiceUnavailable)
+			report, err = owner.SiteConnectionsCheck(ctx, params)
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.ConnectionCheckStateUnknown, report.Access)
+			assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueTemporarilyUnavailable), report.Issue)
+			assertShopifyOAuthMetadata(t, env, readParams)
+
+			fixture.refreshStatus.Store(0)
 			var workers sync.WaitGroup
 			for range 2 {
 				workers.Go(func() {
@@ -151,12 +169,20 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, row.ID, reauthorized.ID)
 			require.EqualValues(t, 2, fixture.exchanges.Load())
+
+			clock.Advance(time.Hour)
+			fixture.refreshStatus.Store(http.StatusUnauthorized)
+			report, err = owner.SiteConnectionsCheck(ctx, params)
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.ConnectionCheckStateUnavailable, report.Access)
+			assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
 		})
 	}
 }
 
 type storeOAuthFixture struct {
 	exchanges, refreshes, revocations atomic.Int32
+	refreshStatus                     atomic.Int32
 }
 
 func (f *storeOAuthFixture) reply(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -171,8 +197,12 @@ func (f *storeOAuthFixture) reply(t *testing.T, req *http.Request) (*http.Respon
 		assert.Equal(t, shopifyFixtureSecret, req.PostForm.Get("client_secret"))
 		token := "fixture-access"
 		if req.PostForm.Get("grant_type") == "refresh_token" {
-			f.refreshes.Add(1)
 			assert.Equal(t, "fixture-refresh", req.PostForm.Get("refresh_token"))
+			if status := f.refreshStatus.Load(); status != 0 {
+				response.WriteHeader(int(status))
+				break
+			}
+			f.refreshes.Add(1)
 			token = "fixture-renewed-access"
 		} else {
 			f.exchanges.Add(1)

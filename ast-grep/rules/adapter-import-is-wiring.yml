@@ -1,13 +1,11 @@
 id: adapter-import-is-wiring
 language: Go
 severity: error
-message: 'rule 6: a Provider adapter package of the integrations module is imported outside the files that wire the adapters in; fix: take what the Provider is from its manifest through providercatalog or the executor, never from its package (ADR 0319)'
+message: 'rule 6: production code imports a concrete Provider adapter; fix: read its manifest from the catalog and call it through the executor (ADR 0335)'
 note: >-
-  The app has no code for a particular Provider (ADR 0319): what a Provider is, takes and limits is its
-  manifest, and the app reads it at run time. Importing a package under integrations/providers is how
-  such code would start (`sharedses.ID`, `smtp.MailgunID`), so only the files that build the
-  adapters into the app may. The Provider ids themselves are guarded by TestNoProviderIdInTheApp,
-  which reads them from the manifests.
+  The integrations module assembles the external Provider catalog. The app reads the manifests
+  and uses the shared executor for operations. Concrete adapter imports belong to the integrations
+  module and test harness. Run check:providers for Provider ids and vendor text in app sources.
 rule:
   kind: import_spec
   regex: '"github\.com/getsphericon/integrations/providers/'
@@ -19,17 +17,5 @@ files:
 ignores:
   - '**/*_test.go'
   - '**/*_gen.go'
-  # The wiring: the adapters the process embeds and the senders built over them.
-  - internal/app/provider_executor.go
-  - internal/infra/messaging/registry/*.go
-  - internal/infra/messaging/smtp/*.go
-  - internal/infra/messaging/ses/*.go
-  - internal/infra/messaging/telegram/*.go
-  # The System sender is the operator's own deployment (ADR 0041): SES or SMTP chosen by its settings.
-  - internal/infra/messaging/systemmail/*.go
-  # The Inbound adapters' own readers of a callback body.
-  - internal/domain/sending/inbound/*.go
-  # The doctor dials the operator's own SMTP relay.
-  - internal/doctor/diagnose.go
   # The harness's fake Providers.
   - internal/testhelper/*.go

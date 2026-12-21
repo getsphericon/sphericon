@@ -14,8 +14,10 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -204,20 +206,35 @@ type hookAction = integrationv1.HookAction
 
 // call asks the Provider to register or release the hook URL of key for a sender with these values
 // on the account of these credentials. A refusal of a registration is a refusal of the write.
-func (h hooked) call(ctx context.Context, m *Module, creds, values map[string]string, action hookAction, key, secret string, discard bool) error {
+func (h hooked) call(ctx context.Context, m *Module, creds, values map[string]string, action hookAction, key, previousKey, secret string, discard bool) error {
 	ctx, cancel := context.WithTimeout(ctx, hookTimeout)
 	defer cancel()
-	reply, err := m.hooks.ConfigureHook(ctx, &integrationv1.ConfigureHookRequest{
+	req := &integrationv1.ConfigureHookRequest{
 		ProviderId: string(h.provider), SettingsVersion: h.use.Setup.Version, Credentials: creds, Settings: values,
 		Capability: h.capability, Action: action, Url: m.hookURL(key), Secret: secret, DiscardPending: discard,
-	})
-	if err != nil {
+	}
+	if previousKey != "" {
+		req.PreviousUrl = m.hookURL(previousKey)
+	}
+	reply, err := m.hooks.ConfigureHook(ctx, req)
+	if err != nil || reply == nil || reply.GetIssue() == integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE {
+		status := m.inspectHook(ctx, req)
+		if action == integrationv1.HookAction_HOOK_ACTION_REGISTER && (status == HookOwned || previousKey == "") {
+			// Keep the sender and its hook URL so the Member can check or repair uncertain setup.
+			return nil
+		}
+		if action == integrationv1.HookAction_HOOK_ACTION_RELEASE && (status == HookFree || status == HookHeld) {
+			return nil
+		}
 		return h.refusal(integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, 0)
 	}
-	if issue := reply.GetIssue(); issue != integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED && issue != integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED {
+	issue := reply.GetIssue()
+	if issue != integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED && issue != integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED {
 		return h.refusal(issue, reply.GetErrorCode())
 	}
-	// An adapter with nothing to register for this sender leaves its URL to be pasted.
+	if previousKey != "" && !reply.GetRegistered() {
+		return h.refusal(integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, reply.GetErrorCode())
+	}
 	return nil
 }
 
@@ -243,7 +260,7 @@ func (m *Module) valuesOf(sealed string) (map[string]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	var stored genericStored
+	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return nil, err
 	}
@@ -257,26 +274,48 @@ func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, c connect
 	if !c.enabled || c.connectionID == nil {
 		return c.plaintext, nil, nil
 	}
-	account, err := m.connections.Authorization(ctx, s, *c.connectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *c.connectionID, false)
 	if err != nil {
 		return nil, nil, err
 	}
-	var stored genericStored
+	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(c.plaintext, &stored); err != nil {
 		return nil, nil, err
 	}
-	secret := c.settings.Values[h.secret]
-	if err := h.call(ctx, m, account.Settings, stored.Values, integrationv1.HookAction_HOOK_ACTION_REGISTER, *c.key, secret, true); err != nil {
+	previousKey, err := h.previousHookKey(ctx, s, *c.connectionID)
+	if err != nil {
 		return nil, nil, err
 	}
-	return c.plaintext, func() { h.releaseKey(ctx, m, account.Settings, stored.Values, *c.key) }, nil
+	secret := c.settings.Values[h.secret]
+	if err := h.call(ctx, m, account.SendCredentials(), stored.Values, integrationv1.HookAction_HOOK_ACTION_REGISTER, *c.key, previousKey, secret, previousKey == ""); err != nil {
+		return nil, nil, err
+	}
+	return c.plaintext, func() { h.releaseKey(ctx, m, account.SendCredentials(), stored.Values, *c.key) }, nil
+}
+
+// previousHookKey allows an account with one sender to replace its own archived
+// hook before the release job runs. The adapter must still match the exact URL.
+func (h hooked) previousHookKey(ctx context.Context, s *ent.Scoped, accountID int64) (string, error) {
+	if h.use.Setup.SendersPerAccount != providercatalog.SendersOne {
+		return "", nil
+	}
+	row, err := s.Integration().QueryWithDiscarded().Where(
+		integration.ConnectionID(accountID), integration.ChannelEQ(h.channel), integration.DiscardedAtNotNil(), integration.Enabled(true),
+	).Order(ent.Desc(integration.FieldDiscardedAt), ent.Desc(integration.FieldID)).Select(integration.FieldIngestKey).First(ctx)
+	if ent.IsNotFound(err) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	return row.IngestKey, nil
 }
 
 // releaseKey lets the Provider go of the hook of key, best effort: a failure is logged and never
 // blocks the write that let the sender go.
 func (h hooked) releaseKey(ctx context.Context, m *Module, creds, values map[string]string, key string) {
 	ctx = context.WithoutCancel(ctx)
-	if err := h.call(ctx, m, creds, values, integrationv1.HookAction_HOOK_ACTION_RELEASE, key, "", false); err != nil {
+	if err := h.call(ctx, m, creds, values, integrationv1.HookAction_HOOK_ACTION_RELEASE, key, "", "", false); err != nil {
 		slog.WarnContext(ctx, "release the sender's hook failed", "provider", h.provider, "err", err)
 	}
 }
@@ -304,7 +343,7 @@ func (h hooked) edit(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Int
 		}
 		out.connected = true
 	}
-	if was && !will {
+	if was && (!will || moved) {
 		out.afterCommit = func(ctx context.Context, s *ent.Scoped, _ *ent.Integration) {
 			if err := h.release(ctx, m, s, row); err != nil {
 				slog.WarnContext(ctx, "release the sender's hook failed", "integration_id", row.ID, "err", err)
@@ -316,7 +355,7 @@ func (h hooked) edit(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Int
 
 // reconnect registers the sender's hook at the Provider with the values it holds after the edit.
 func (h hooked) reconnect(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, connectionID *int64, sealed *string) error {
-	account, err := m.connections.Authorization(ctx, s, *connectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *connectionID, false)
 	if err != nil {
 		return err
 	}
@@ -328,7 +367,7 @@ func (h hooked) reconnect(ctx context.Context, m *Module, s *ent.Scoped, row *en
 	if err != nil {
 		return err
 	}
-	return h.call(ctx, m, account.Settings, values, integrationv1.HookAction_HOOK_ACTION_REGISTER, row.IngestKey, secret, false)
+	return h.call(ctx, m, account.SendCredentials(), values, integrationv1.HookAction_HOOK_ACTION_REGISTER, row.IngestKey, "", secret, false)
 }
 
 func cmpSealed(sealed *string, stored string) string {
@@ -356,7 +395,7 @@ func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 	if !holdsHook(row) {
 		return nil, nil
 	}
-	account, err := m.connections.Authorization(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
 	if err != nil {
 		return nil, err
 	}
@@ -368,7 +407,7 @@ func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 	if err != nil {
 		return nil, err
 	}
-	return nil, h.call(ctx, m, account.Settings, values, integrationv1.HookAction_HOOK_ACTION_REGISTER, key, secret, false)
+	return nil, h.call(ctx, m, account.SendCredentials(), values, integrationv1.HookAction_HOOK_ACTION_REGISTER, key, row.IngestKey, secret, false)
 }
 
 // release lets the Provider go of the hook of a sender that is no longer kept or enabled.
@@ -377,7 +416,7 @@ func (h hooked) release(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 		return nil
 	}
 	ctx = context.WithoutCancel(ctx)
-	account, err := m.connections.Authorization(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
 	if err != nil {
 		slog.WarnContext(ctx, "open the account to release the sender's hook failed", "integration_id", row.ID, "err", err)
 		return nil
@@ -386,6 +425,6 @@ func (h hooked) release(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 	if err != nil {
 		return fmt.Errorf("open the config of integration %d: %w", row.ID, err)
 	}
-	h.releaseKey(ctx, m, account.Settings, values, row.IngestKey)
+	h.releaseKey(ctx, m, account.SendCredentials(), values, row.IngestKey)
 	return nil
 }

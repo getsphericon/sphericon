@@ -98,6 +98,7 @@ type preparedCreate struct {
 	provider        providers.ID
 	settingsVersion int32
 	setup           providercatalog.Setup
+	check           CheckReport
 	// identity is what names the account across the Instance when its Provider takes one sender per
 	// account: blank for any other.
 	identity string
@@ -129,10 +130,11 @@ func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (prepared
 		return preparedCreate{}, err
 	}
 	// Outside any transaction: the Provider is asked before the account is written.
-	if err := m.refuseRejected(ctx, setup, authorization); err != nil {
-		return preparedCreate{}, err
+	report := m.CheckAuthorization(ctx, SMSAccount{Setup: setup, Authorization: authorization})
+	if report.Issue == IssueInvalidCredentials {
+		return preparedCreate{}, errAuthorizationRejected
 	}
-	prepared := preparedCreate{name: name, provider: provider, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version)), setup: setup}
+	prepared := preparedCreate{name: name, provider: provider, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version)), setup: setup, check: report}
 	if exclusive(setup) {
 		prepared.identity = setup.Account.IdentityValue(authorization)
 	}
@@ -149,18 +151,6 @@ func saveAccount(ctx context.Context, s *ent.Scoped, p preparedCreate) (*ent.Con
 		return nil, err
 	}
 	return row, createState(ctx, s, row.ID)
-}
-
-// refuseRejected asks the Provider about candidate settings that are not stored yet and refuses only
-// credentials it rejects. A check that is unsupported, unknown or unreachable, and a permission or a
-// feature that still needs setup, let the save through: the account's page shows them.
-func (m *Module) refuseRejected(ctx context.Context, setup providercatalog.Setup, authorization map[string]string) error {
-	account := SMSAccount{Setup: setup, Authorization: authorization}
-	report := m.catalog.CheckAccount(ctx, setup, providercatalog.CheckAccountInput{Credentials: account.SendCredentials()})
-	if report.GetIssue() == integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS {
-		return errAuthorizationRejected
-	}
-	return nil
 }
 
 func (m *Module) sealSettings(setup providercatalog.Setup, authorization map[string]string) (string, error) {
@@ -267,31 +257,6 @@ func readAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, wher
 	return row, err
 }
 
-// accountSettingsVersion is the one settings version Authorization reads. Authorize reads the version
-// of the catalog.
-const accountSettingsVersion = 1
-
-// Authorization opens the settings of a Connection of any Provider and says which one it is: what
-// an adapter is called with when a sender of the account is registered at its Provider or sends
-// through it. With active set, a paused one is ErrNotFound.
-func (m *Module) Authorization(ctx context.Context, s *ent.Scoped, id int64, active bool) (Authorized, error) {
-	row, err := readAccount(ctx, s, id, active)
-	if err != nil {
-		return Authorized{}, err
-	}
-	if row.SettingsVersion != accountSettingsVersion {
-		return Authorized{}, errSettingsChanged
-	}
-	settings, err := secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
-	return Authorized{Provider: row.ProviderID, Settings: settings}, err
-}
-
-// Authorized is an account's Provider and its opened settings.
-type Authorized struct {
-	Provider providers.ID
-	Settings map[string]string
-}
-
 // UpdateInput is an edit of a Connection: its name, a new authorization and its Provider limit
 // (ADR 0327). A Provider limit that keeps leaves the stored one and clears to no limit.
 type UpdateInput struct {
@@ -361,11 +326,11 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err != nil {
 		return nil, err
 	}
-	if err := m.refuseRejected(ctx, setup, authorization); err != nil {
+	if report := m.CheckAuthorization(ctx, SMSAccount{Setup: setup, Authorization: authorization}); report.Issue == IssueInvalidCredentials {
 		if err := m.recordSetupFailure(ctx, s, id, "rotateAuthorization", integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS); err != nil {
 			return nil, err
 		}
-		return nil, err
+		return nil, errAuthorizationRejected
 	}
 
 	return &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed}, nil

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { AddButton, AddButtonLink } from '../../../components/PageHeader.tsx'
+import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { ButtonLink } from '../../../components/RouterLink.tsx'
@@ -22,7 +23,6 @@ import type {
 } from '../../../components/sending-setup/providerGroups.ts'
 import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { senderUseSchema } from '../../../components/sending-setup/providerSetup.ts'
-import { SetupGuideLink } from '../../../components/sending-setup/SetupGuideLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { schemaDefaults } from '../../../forms/schemaForm.ts'
 import { IntegrationChannel as zIntegrationChannel } from '../../../generated/site-orval/forms.ts'
@@ -125,7 +125,7 @@ function ProviderPage() {
               canManage={can(workspace, 'integrations:manage')}
             />
           )}
-          <HowToConnect workspaceId={workspaceId} provider={provider} />
+          <HowToConnect provider={provider} />
         </Stack>
       )}
     </SettingsFrame>
@@ -430,13 +430,7 @@ function BuiltInSenders({
   )
 }
 
-function HowToConnect({
-  workspaceId,
-  provider,
-}: {
-  workspaceId: string
-  provider: SiteProviderCatalogEntry
-}) {
+function HowToConnect({ provider }: { provider: SiteProviderCatalogEntry }) {
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
@@ -444,10 +438,7 @@ function HowToConnect({
         {t(($) => $.settings.sendingProviders.howToConnect, { provider: provider.displayName })}
       </Title>
       {provider.description && <Text variant="description">{provider.description}</Text>}
-      {provider.setupInstructions && (
-        <Text variant="description">{provider.setupInstructions}</Text>
-      )}
-      <SetupGuideLink workspaceId={workspaceId} providerId={provider.providerId} />
+      <ProviderGuide entry={provider} />
     </Stack>
   )
 }

@@ -14644,9 +14644,23 @@ func (s *ConnectionOption) SetLabel(val string) {
 // Search the available sender resources on this account.
 // Ref: #/components/schemas/ConnectionOptionsInput
 type ConnectionOptionsInput struct {
+	// The Channel whose sender settings declare this option.
+	Channel IntegrationChannel `json:"channel"`
+	// The property in the Channel's sender schema that declares the source.
+	Field        string                           `json:"field"`
 	Dependencies OptIntegrationOptionDependencies `json:"dependencies"`
 	Search       OptString                        `json:"search"`
 	PageToken    OptString                        `json:"pageToken"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *ConnectionOptionsInput) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetField returns the value of Field.
+func (s *ConnectionOptionsInput) GetField() string {
+	return s.Field
 }
 
 // GetDependencies returns the value of Dependencies.
@@ -14662,6 +14676,16 @@ func (s *ConnectionOptionsInput) GetSearch() OptString {
 // GetPageToken returns the value of PageToken.
 func (s *ConnectionOptionsInput) GetPageToken() OptString {
 	return s.PageToken
+}
+
+// SetChannel sets the value of Channel.
+func (s *ConnectionOptionsInput) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetField sets the value of Field.
+func (s *ConnectionOptionsInput) SetField(val string) {
+	s.Field = val
 }
 
 // SetDependencies sets the value of Dependencies.
@@ -33348,6 +33372,148 @@ func (s *HoldReason) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/HookActionInput
+type HookActionInput struct {
+	Action HookActionInputAction `json:"action"`
+}
+
+// GetAction returns the value of Action.
+func (s *HookActionInput) GetAction() HookActionInputAction {
+	return s.Action
+}
+
+// SetAction sets the value of Action.
+func (s *HookActionInput) SetAction(val HookActionInputAction) {
+	s.Action = val
+}
+
+type HookActionInputAction string
+
+const (
+	HookActionInputActionRegister HookActionInputAction = "register"
+	HookActionInputActionRelease  HookActionInputAction = "release"
+)
+
+// AllValues returns all HookActionInputAction values.
+func (HookActionInputAction) AllValues() []HookActionInputAction {
+	return []HookActionInputAction{
+		HookActionInputActionRegister,
+		HookActionInputActionRelease,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HookActionInputAction) MarshalText() ([]byte, error) {
+	switch s {
+	case HookActionInputActionRegister:
+		return []byte(s), nil
+	case HookActionInputActionRelease:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HookActionInputAction) UnmarshalText(data []byte) error {
+	switch HookActionInputAction(data) {
+	case HookActionInputActionRegister:
+		*s = HookActionInputActionRegister
+		return nil
+	case HookActionInputActionRelease:
+		*s = HookActionInputActionRelease
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ownership of this integration's callback endpoint.
+// Ref: #/components/schemas/HookOwnership
+type HookOwnership string
+
+const (
+	HookOwnershipFree        HookOwnership = "free"
+	HookOwnershipOwned       HookOwnership = "owned"
+	HookOwnershipHeld        HookOwnership = "held"
+	HookOwnershipUnknown     HookOwnership = "unknown"
+	HookOwnershipManual      HookOwnership = "manual"
+	HookOwnershipUnavailable HookOwnership = "unavailable"
+)
+
+// AllValues returns all HookOwnership values.
+func (HookOwnership) AllValues() []HookOwnership {
+	return []HookOwnership{
+		HookOwnershipFree,
+		HookOwnershipOwned,
+		HookOwnershipHeld,
+		HookOwnershipUnknown,
+		HookOwnershipManual,
+		HookOwnershipUnavailable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HookOwnership) MarshalText() ([]byte, error) {
+	switch s {
+	case HookOwnershipFree:
+		return []byte(s), nil
+	case HookOwnershipOwned:
+		return []byte(s), nil
+	case HookOwnershipHeld:
+		return []byte(s), nil
+	case HookOwnershipUnknown:
+		return []byte(s), nil
+	case HookOwnershipManual:
+		return []byte(s), nil
+	case HookOwnershipUnavailable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HookOwnership) UnmarshalText(data []byte) error {
+	switch HookOwnership(data) {
+	case HookOwnershipFree:
+		*s = HookOwnershipFree
+		return nil
+	case HookOwnershipOwned:
+		*s = HookOwnershipOwned
+		return nil
+	case HookOwnershipHeld:
+		*s = HookOwnershipHeld
+		return nil
+	case HookOwnershipUnknown:
+		*s = HookOwnershipUnknown
+		return nil
+	case HookOwnershipManual:
+		*s = HookOwnershipManual
+		return nil
+	case HookOwnershipUnavailable:
+		*s = HookOwnershipUnavailable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/HookStatus
+type HookStatus struct {
+	Ownership HookOwnership `json:"ownership"`
+}
+
+// GetOwnership returns the value of Ownership.
+func (s *HookStatus) GetOwnership() HookOwnership {
+	return s.Ownership
+}
+
+// SetOwnership sets the value of Ownership.
+func (s *HookStatus) SetOwnership(val HookOwnership) {
+	s.Ownership = val
+}
+
 // What uses a host: a message's link or image, or an HTTP call.
 // Ref: #/components/schemas/HostUse
 type HostUse string
@@ -35246,7 +35412,7 @@ func (s *MailFromRecordType) UnmarshalText(data []byte) error {
 	}
 }
 
-// SES's status of a custom MAIL FROM domain: whether it found the domain's MX record.
+// The Provider's status of a custom MAIL FROM domain, independent of the app's DNS check.
 // Ref: #/components/schemas/MailFromStatus
 type MailFromStatus string
 
@@ -37398,7 +37564,7 @@ func (s *MomentTestKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// What SES does with a send while the custom MAIL FROM domain's MX record fails.
+// What the Provider does with a send while the custom MAIL FROM domain's MX record fails.
 // Ref: #/components/schemas/MxFailureBehavior
 type MxFailureBehavior string
 
@@ -59420,7 +59586,7 @@ const (
 	ProviderCapabilityBusinessEvents    ProviderCapability = "businessEvents"
 	ProviderCapabilitySMSSend           ProviderCapability = "smsSend"
 	ProviderCapabilityDeliveryCallbacks ProviderCapability = "deliveryCallbacks"
-	ProviderCapabilitySMSCallbackSetup  ProviderCapability = "smsCallbackSetup"
+	ProviderCapabilityHookSetup         ProviderCapability = "hookSetup"
 	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
 	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
 	ProviderCapabilityHTTPAPIGuide      ProviderCapability = "httpApiGuide"
@@ -59434,7 +59600,7 @@ func (ProviderCapability) AllValues() []ProviderCapability {
 		ProviderCapabilityBusinessEvents,
 		ProviderCapabilitySMSSend,
 		ProviderCapabilityDeliveryCallbacks,
-		ProviderCapabilitySMSCallbackSetup,
+		ProviderCapabilityHookSetup,
 		ProviderCapabilityTelegramBot,
 		ProviderCapabilityEmailSend,
 		ProviderCapabilityHTTPAPIGuide,
@@ -59454,7 +59620,7 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProviderCapabilityDeliveryCallbacks:
 		return []byte(s), nil
-	case ProviderCapabilitySMSCallbackSetup:
+	case ProviderCapabilityHookSetup:
 		return []byte(s), nil
 	case ProviderCapabilityTelegramBot:
 		return []byte(s), nil
@@ -59485,8 +59651,8 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 	case ProviderCapabilityDeliveryCallbacks:
 		*s = ProviderCapabilityDeliveryCallbacks
 		return nil
-	case ProviderCapabilitySMSCallbackSetup:
-		*s = ProviderCapabilitySMSCallbackSetup
+	case ProviderCapabilityHookSetup:
+		*s = ProviderCapabilityHookSetup
 		return nil
 	case ProviderCapabilityTelegramBot:
 		*s = ProviderCapabilityTelegramBot
@@ -65668,8 +65834,7 @@ func (s *SenderWarningCode) UnmarshalText(data []byte) error {
 }
 
 // The envelope one email Integration of the Workspace sends the Sending domain's mail with (ADR 0184),
-// read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by the person,
-// never by the app.
+// read with the domain's checks. Set a custom MAIL FROM at the Provider.
 // Ref: #/components/schemas/SendingDomainEnvelope
 type SendingDomainEnvelope struct {
 	// The email Integration.
@@ -65683,12 +65848,12 @@ type SendingDomainEnvelope struct {
 	// The custom MAIL FROM; null unless `state` is `custom`.
 	MailFrom NilSendingDomainMailFrom `json:"mailFrom"`
 	// Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when
-	// the envelope is unknown or set at an SMTP provider.
+	// the envelope is unknown or managed externally.
 	Records []MailFromRecord `json:"records"`
-	// The permission the Integration's credentials need to read the identity at SES; null unless `state`
-	// is `unknown`.
+	// The permission the Integration's credentials need to read the Provider's configuration; null unless
+	// `state` is `unknown`.
 	PermissionNeeded NilString `json:"permissionNeeded"`
-	// When the envelope was last read; null for an SMTP relay and before the first read.
+	// When the envelope was last read; null for an externally managed envelope and before the first read.
 	CheckedAt NilTimestamp `json:"checkedAt"`
 }
 
@@ -65830,14 +65995,14 @@ func (s *SendingDomainEnvelopeState) UnmarshalText(data []byte) error {
 	}
 }
 
-// The custom MAIL FROM domain set at SES on the Sending domain's identity.
+// The custom MAIL FROM reported by the Provider.
 // Ref: #/components/schemas/SendingDomainMailFrom
 type SendingDomainMailFrom struct {
 	// The custom MAIL FROM domain, e.g. "bounce.mail.acme.com".
 	Domain string `json:"domain"`
-	// SES's status of it.
+	// The Provider's status of it.
 	Status MailFromStatus `json:"status"`
-	// What SES does with a send while its MX record fails.
+	// What the Provider does with a send while its MX record fails.
 	OnMxFailure MxFailureBehavior `json:"onMxFailure"`
 }
 

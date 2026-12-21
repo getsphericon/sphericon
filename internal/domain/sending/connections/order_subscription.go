@@ -39,6 +39,18 @@ func (m *Module) setOrderSubscription(ctx context.Context, s *ent.Scoped, id int
 	pending, complete := ordersubscription.Releasing, ordersubscription.Inactive
 	if input.Active {
 		pending, complete = ordersubscription.Registering, ordersubscription.Active
+		current, err := readOAuthAccount(ctx, s, id)
+		if err != nil {
+			return nil, err
+		}
+		if err := checkOrderSubscription(current, true); err != nil {
+			return nil, err
+		}
+		if current.OrderSubscriptionState != complete {
+			if err := m.requireStoreCapability(ctx, s, id, v1.Capability_CAPABILITY_BUSINESS_EVENTS, ""); err != nil {
+				return nil, err
+			}
+		}
 	}
 	row, err := m.prepareSubscription(ctx, s, id, input, pending, complete)
 	if err != nil {

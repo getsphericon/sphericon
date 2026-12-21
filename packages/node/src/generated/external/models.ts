@@ -7659,7 +7659,7 @@ export const ProviderCapability = {
   businessEvents: 'businessEvents',
   smsSend: 'smsSend',
   deliveryCallbacks: 'deliveryCallbacks',
-  smsCallbackSetup: 'smsCallbackSetup',
+  hookSetup: 'hookSetup',
   telegramBot: 'telegramBot',
   emailSend: 'emailSend',
   httpApiGuide: 'httpApiGuide',
@@ -7888,6 +7888,18 @@ export interface ConnectionOption {
 }
 
 /**
+ * Delivery channel an integration belongs to
+ */
+export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
+
+
+export const IntegrationChannel = {
+  email: 'email',
+  sms: 'sms',
+  telegram: 'telegram',
+} as const;
+
+/**
  * The upstream settings that determine the available resources.
  */
 export interface IntegrationOptionDependencies {[key: string]: string}
@@ -7896,6 +7908,10 @@ export interface IntegrationOptionDependencies {[key: string]: string}
  * Search the available sender resources on this account.
  */
 export interface ConnectionOptionsInput {
+  /** The Channel whose sender settings declare this option. */
+  channel: IntegrationChannel;
+  /** The property in the Channel's sender schema that declares the source. */
+  field: string;
   dependencies?: IntegrationOptionDependencies;
   /** @maxLength 256 */
   search?: string;
@@ -9268,18 +9284,6 @@ export type FirstSenderGenericConfigKind = typeof FirstSenderGenericConfigKind[k
 
 export const FirstSenderGenericConfigKind = {
   generic: 'generic',
-} as const;
-
-/**
- * Delivery channel an integration belongs to
- */
-export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
-
-
-export const IntegrationChannel = {
-  email: 'email',
-  sms: 'sms',
-  telegram: 'telegram',
 } as const;
 
 /**
@@ -12193,7 +12197,7 @@ export interface MailFromRecord {
 }
 
 /**
- * SES's status of a custom MAIL FROM domain: whether it found the domain's MX record
+ * The Provider's status of a custom MAIL FROM domain, independent of the app's DNS check
  */
 export type MailFromStatus = typeof MailFromStatus[keyof typeof MailFromStatus];
 
@@ -12806,7 +12810,7 @@ export interface MessageUndeliveredWebhookEvent {
 export type MinuteOfDay = number;
 
 /**
- * What SES does with a send while the custom MAIL FROM domain's MX record fails
+ * What the Provider does with a send while the custom MAIL FROM domain's MX record fails
  */
 export type MxFailureBehavior = typeof MxFailureBehavior[keyof typeof MxFailureBehavior];
 
@@ -14034,21 +14038,20 @@ export const SendingDomainEnvelopeState = {
 } as const;
 
 /**
- * The custom MAIL FROM domain set at SES on the Sending domain's identity
+ * The custom MAIL FROM reported by the Provider
  */
 export interface SendingDomainMailFrom {
   /** The custom MAIL FROM domain, e.g. "bounce.mail.acme.com" */
   domain: string;
-  /** SES's status of it */
+  /** The Provider's status of it */
   status: MailFromStatus;
-  /** What SES does with a send while its MX record fails */
+  /** What the Provider does with a send while its MX record fails */
   onMxFailure: MxFailureBehavior;
 }
 
 /**
  * The envelope one email Integration of the Workspace sends the Sending domain's mail with
- * (ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by
- * the person, never by the app.
+ * (ADR 0184), read with the domain's checks. Set a custom MAIL FROM at the Provider.
  */
 export interface SendingDomainEnvelope {
   /** The email Integration */
@@ -14061,11 +14064,11 @@ export interface SendingDomainEnvelope {
   state: SendingDomainEnvelopeState;
   /** The custom MAIL FROM; null unless `state` is `custom` */
   mailFrom: SendingDomainMailFrom | null;
-  /** Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider */
+  /** Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally */
   records: MailFromRecord[];
-  /** The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown` */
+  /** The permission the Integration's credentials need to read the Provider's configuration; null unless `state` is `unknown` */
   permissionNeeded: string | null;
-  /** When the envelope was last read; null for an SMTP relay and before the first read */
+  /** When the envelope was last read; null for an externally managed envelope and before the first read */
   checkedAt: Timestamp | null;
 }
 

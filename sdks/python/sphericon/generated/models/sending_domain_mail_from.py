@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 @dataclass
 class SendingDomainMailFrom(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The custom MAIL FROM domain set at SES on the Sending domain's identity
+    The custom MAIL FROM reported by the Provider
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -21,9 +21,9 @@ class SendingDomainMailFrom(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The custom MAIL FROM domain, e.g. "bounce.mail.acme.com"
     domain: Optional[str] = None
-    # What SES does with a send while its MX record fails
+    # What the Provider does with a send while its MX record fails
     on_mx_failure: Optional[MxFailureBehavior] = None
-    # SES's status of it
+    # The Provider's status of it
     status: Optional[MailFromStatus] = None
     
     @staticmethod

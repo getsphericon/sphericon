@@ -130,10 +130,9 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 	return sendNotice(ctx, w.sender, job.JobRow, job.Args.To, job.Args.Subject, job.Args.Text, !job.Args.RetryUntil.IsZero())
 }
 
-// sendNotice sends one Notice through the System sender and judges a failure as Notice delivery
-// does (noticedelivery.Judge): a temporary one is retried, one the provider refuses for good ends the
-// job and is logged as an error, and a verification Notice (verification true) alerts the operator
-// when the sender is misconfigured.
+// sendNotice retries temporary failures. A permanent refusal or an unconfirmed
+// send ends the job. If the sender is misconfigured, a verification Notice
+// alerts the operator.
 func sendNotice(ctx context.Context, sender messaging.EmailSender, job *rivertype.JobRow, to, subject, text string, verification bool) error {
 	var err error
 	if sender == nil {
@@ -151,7 +150,11 @@ func sendNotice(ctx context.Context, sender messaging.EmailSender, job *rivertyp
 	}
 	if failure.Cancel {
 		// River logs a cancel only at debug level.
-		slog.ErrorContext(ctx, "notice refused by the system sender's provider, cancelled",
+		message := "notice refused by the system sender's provider, cancelled"
+		if errors.Is(err, messaging.ErrAmbiguous) {
+			message = "system sender could not confirm notice delivery, cancelled"
+		}
+		slog.ErrorContext(ctx, message,
 			slog.Int64("job_id", job.ID),
 			slog.Int("attempt", job.Attempt),
 			slog.Any("error", err),

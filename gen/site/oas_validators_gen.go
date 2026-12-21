@@ -6873,6 +6873,17 @@ func (s *ConnectionOptionsInput) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.Search.Get(); ok {
 			if err := func() error {
 				if err := (validate.String{
@@ -17595,6 +17606,82 @@ func (s HoldReason) Validate() error {
 	}
 }
 
+func (s *HookActionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s HookActionInputAction) Validate() error {
+	switch s {
+	case "register":
+		return nil
+	case "release":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s HookOwnership) Validate() error {
+	switch s {
+	case "free":
+		return nil
+	case "owned":
+		return nil
+	case "held":
+		return nil
+	case "unknown":
+		return nil
+	case "manual":
+		return nil
+	case "unavailable":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *HookStatus) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Ownership.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "ownership",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s HostUse) Validate() error {
 	switch s {
 	case "link":
@@ -22840,7 +22927,7 @@ func (s ProviderCapability) Validate() error {
 		return nil
 	case "deliveryCallbacks":
 		return nil
-	case "smsCallbackSetup":
+	case "hookSetup":
 		return nil
 	case "telegramBot":
 		return nil

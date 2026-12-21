@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/catalog"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	sharedses "github.com/getsphericon/integrations/providers/ses"
 	"github.com/getsphericon/integrations/providers/smtp"
@@ -19,10 +20,8 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
@@ -31,17 +30,20 @@ import (
 // a test saves, by a real refusal) answer that they offer no check, as an unsupported one does.
 // Telegram and Twilio are checked against their fakes.
 type offlineChecks struct {
-	*providerexec.Registry
-
-	// certs are where the `ses` adapter gets an SNS signing certificate: the offline fixtures'.
-	certs inbound.Certificates
+	offlineCallbacks
 
 	ses *FakeSES
 }
 
+type offlineCallbacks struct {
+	*providerexec.Registry
+
+	certs sharedses.Certificates
+}
+
 // VerifyCallback reads SES's notifications against the test certificates, so a test posts one
 // signed offline; every other callback goes to the registry.
-func (o offlineChecks) VerifyCallback(ctx context.Context, req *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
+func (o offlineCallbacks) VerifyCallback(ctx context.Context, req *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
 	if req.GetProviderId() == sharedses.ID {
 		return sharedses.New(nil).WithCertificates(o.certs).VerifyCallback(ctx, req)
 	}
@@ -58,20 +60,34 @@ func (o offlineChecks) CheckConnection(ctx context.Context, req *integrationv1.C
 	return o.Registry.CheckConnection(ctx, req)
 }
 
+// WorkspaceMailThroughExecutor uses the production workspace dispatch path. The
+// test supplies offline Provider adapters for the accounts it sends through.
+func WorkspaceMailThroughExecutor() Option {
+	return func(s *setup) { s.workspaceMailThroughExecutor = true }
+}
+
 // RemoteProviderExecution runs the provider registry behind an in-memory gRPC connection.
 func RemoteProviderExecution() Option {
 	return func(s *setup) { s.remoteProviderExecution = true }
 }
 
-func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *config.Config, fakeSES *FakeSES, certs inbound.Certificates) {
+// WithEmbeddedProvider simulates an adapter registered by the pinned catalog.
+func WithEmbeddedProvider(provider providerexec.Provider) Option {
+	return func(s *setup) { s.embeddedProvider = provider }
+}
+
+func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *config.Config, fakeSES *FakeSES, certs sharedses.Certificates) {
 	t.Helper()
 	switch {
 	case s.remoteProviderExecution:
-		do.OverrideValue(injector, remoteProviderFixture(t, cfg.TelegramBotAPIURL, cfg.TwilioAPIURL, certs))
+		do.OverrideValue(injector, remoteProviderFixture(t, cfg.ProviderOptions, certs))
 	case s.providerExecutor != nil:
 		do.OverrideValue(injector, s.providerExecutor)
 	default:
 		do.OverrideValue(injector, app.EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor {
+			if s.embeddedProvider != nil {
+				require.NoError(t, r.Register(s.embeddedProvider))
+			}
 			return offlineChecks{Registry: r, certs: certs, ses: fakeSES}
 		}))
 	}
@@ -95,20 +111,14 @@ func (f *FakeSES) providerCatalog(i do.Injector) (*messaging.Catalog, error) {
 
 const fixtureService = "fixture"
 
-func remoteProviderFixture(t *testing.T, telegramURL, twilioURL string, certs inbound.Certificates) providerexec.Executor {
+func remoteProviderFixture(t *testing.T, options string, certs sharedses.Certificates) providerexec.Executor {
 	t.Helper()
-	executors := providerexec.NewRegistry()
-	require.NoError(t, executors.Register(telegram.Embedded(telegramURL, nil)))
-	require.NoError(t, executors.Register(vonage.New(nil, "")))
-	require.NoError(t, executors.Register(twilio.New(nil, twilioURL)))
-	require.NoError(t, executors.Register(sharedses.New(nil).WithCertificates(certs)))
-	require.NoError(t, executors.Register(smtp.New(smtp.Connection{}, true)))
-	require.NoError(t, executors.Register(smtp.NewMailgun(smtp.Connection{}, true)))
-	require.NoError(t, executors.Register(smtp.NewPostmark(smtp.Connection{}, true)))
+	executors, err := catalog.New(catalog.Options{ProviderOptions: options})
+	require.NoError(t, err)
 
 	listener := bufconn.Listen(64 << 10)
 	server := grpc.NewServer()
-	providerexec.RegisterServer(server, executors)
+	providerexec.RegisterServer(server, offlineCallbacks{Registry: executors, certs: certs})
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
 	t.Cleanup(func() {

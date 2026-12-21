@@ -28213,6 +28213,14 @@ func (s *ConnectionOptionsInput) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *ConnectionOptionsInput) encodeFields(e *jx.Encoder) {
 	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("field")
+		e.Str(s.Field)
+	}
+	{
 		if s.Dependencies.Set {
 			e.FieldStart("dependencies")
 			s.Dependencies.Encode(e)
@@ -28232,10 +28240,12 @@ func (s *ConnectionOptionsInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionOptionsInput = [3]string{
-	0: "dependencies",
-	1: "search",
-	2: "pageToken",
+var jsonFieldsNameOfConnectionOptionsInput = [5]string{
+	0: "channel",
+	1: "field",
+	2: "dependencies",
+	3: "search",
+	4: "pageToken",
 }
 
 // Decode decodes ConnectionOptionsInput from json.
@@ -28243,9 +28253,32 @@ func (s *ConnectionOptionsInput) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ConnectionOptionsInput to nil")
 	}
+	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
+		case "channel":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "field":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Field = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"field\"")
+			}
 		case "dependencies":
 			if err := func() error {
 				s.Dependencies.Reset()
@@ -28282,6 +28315,38 @@ func (s *ConnectionOptionsInput) Decode(d *jx.Decoder) error {
 		return nil
 	}); err != nil {
 		return errors.Wrap(err, "decode ConnectionOptionsInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfConnectionOptionsInput) {
+					name = jsonFieldsNameOfConnectionOptionsInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
 	}
 
 	return nil
@@ -79566,8 +79631,8 @@ func (s *ProviderCapability) Decode(d *jx.Decoder) error {
 		*s = ProviderCapabilitySMSSend
 	case ProviderCapabilityDeliveryCallbacks:
 		*s = ProviderCapabilityDeliveryCallbacks
-	case ProviderCapabilitySMSCallbackSetup:
-		*s = ProviderCapabilitySMSCallbackSetup
+	case ProviderCapabilityHookSetup:
+		*s = ProviderCapabilityHookSetup
 	case ProviderCapabilityTelegramBot:
 		*s = ProviderCapabilityTelegramBot
 	case ProviderCapabilityEmailSend:

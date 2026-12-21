@@ -56,10 +56,11 @@ import (
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	sendingrules "github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	accountcheck "github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
+	hookownership "github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
-	smsroute "github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -1631,14 +1632,14 @@ func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroad
 	siteapiSiteBroadcastsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteBroadcastsListOK
 }
-func (c *ConverterImpl) CallbackSetupToResource(source smsroute.CallbackSetup) site.CallbackSetup {
+func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) site.CallbackSetup {
 	var siteapiCallbackSetup site.CallbackSetup
 	switch source {
-	case smsroute.CallbacksManual:
+	case messaging.CallbacksManual:
 		siteapiCallbackSetup = site.CallbackSetupManual
-	case smsroute.CallbacksNone:
+	case messaging.CallbacksNone:
 		siteapiCallbackSetup = site.CallbackSetupNone
-	case smsroute.CallbacksRegistered:
+	case messaging.CallbacksRegistered:
 		siteapiCallbackSetup = site.CallbackSetupRegistered
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1941,18 +1942,18 @@ func (c *ConverterImpl) ConfirmedOptInToResource(source workspaceview.Summary) s
 	}
 	return siteapiSiteConfirmedOptInResource
 }
-func (c *ConverterImpl) ConnectionCheckIssueToResource(source connections.CheckIssue) site.ConnectionCheckIssue {
+func (c *ConverterImpl) ConnectionCheckIssueToResource(source accountcheck.CheckIssue) site.ConnectionCheckIssue {
 	var siteapiConnectionCheckIssue site.ConnectionCheckIssue
 	switch source {
-	case connections.IssueInvalidCredentials:
+	case accountcheck.IssueInvalidCredentials:
 		siteapiConnectionCheckIssue = site.ConnectionCheckIssueInvalidCredentials
-	case connections.IssuePermissionDenied:
+	case accountcheck.IssuePermissionDenied:
 		siteapiConnectionCheckIssue = site.ConnectionCheckIssuePermissionDenied
-	case connections.IssueSetupRequired:
+	case accountcheck.IssueSetupRequired:
 		siteapiConnectionCheckIssue = site.ConnectionCheckIssueSetupRequired
-	case connections.IssueTemporarilyUnavailable:
+	case accountcheck.IssueTemporarilyUnavailable:
 		siteapiConnectionCheckIssue = site.ConnectionCheckIssueTemporarilyUnavailable
-	case connections.IssueUnsupported:
+	case accountcheck.IssueUnsupported:
 		siteapiConnectionCheckIssue = site.ConnectionCheckIssueUnsupported
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1978,14 +1979,14 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *s
 	siteapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
 	return &siteapiConnectionCheck
 }
-func (c *ConverterImpl) ConnectionCheckStateToResource(source connections.CheckState) site.ConnectionCheckState {
+func (c *ConverterImpl) ConnectionCheckStateToResource(source accountcheck.CheckState) site.ConnectionCheckState {
 	var siteapiConnectionCheckState site.ConnectionCheckState
 	switch source {
-	case connections.CheckAvailable:
+	case accountcheck.CheckAvailable:
 		siteapiConnectionCheckState = site.ConnectionCheckStateAvailable
-	case connections.CheckUnavailable:
+	case accountcheck.CheckUnavailable:
 		siteapiConnectionCheckState = site.ConnectionCheckStateUnavailable
-	case connections.CheckUnknown:
+	case accountcheck.CheckUnknown:
 		siteapiConnectionCheckState = site.ConnectionCheckStateUnknown
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2105,7 +2106,7 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details, 
 	siteapiConnectionDetails.NeedsAttention = source.NeedsAttention
 	return siteapiConnectionDetails
 }
-func (c *ConverterImpl) ConnectionFeatureCheckToResource(source connections.FeatureCheck) site.ConnectionFeatureCheck {
+func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Feature[providercatalog.Capability]) site.ConnectionFeatureCheck {
 	var siteapiConnectionFeatureCheck site.ConnectionFeatureCheck
 	siteapiConnectionFeatureCheck.Capability = c.ProviderCapabilityToResource(source.Capability)
 	siteapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
@@ -2113,14 +2114,14 @@ func (c *ConverterImpl) ConnectionFeatureCheckToResource(source connections.Feat
 	siteapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
 	return siteapiConnectionFeatureCheck
 }
-func (c *ConverterImpl) ConnectionHookStateToResource(source connections.HookState) site.ConnectionHookState {
+func (c *ConverterImpl) ConnectionHookStateToResource(source accountcheck.HookState) site.ConnectionHookState {
 	var siteapiConnectionHookState site.ConnectionHookState
 	switch source {
-	case connections.HookConfigured:
+	case accountcheck.HookConfigured:
 		siteapiConnectionHookState = site.ConnectionHookStateConfigured
-	case connections.HookSetupRequired:
+	case accountcheck.HookSetupRequired:
 		siteapiConnectionHookState = site.ConnectionHookStateSetupRequired
-	case connections.HookVerified:
+	case accountcheck.HookVerified:
 		siteapiConnectionHookState = site.ConnectionHookStateVerified
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4025,6 +4026,43 @@ func (c *ConverterImpl) HoldsToResources(source []*ent.Hold) []site.SiteWorkspac
 	}
 	return siteapiSiteWorkspaceHoldList
 }
+func (c *ConverterImpl) HookActionToChange(source site.HookActionInputAction) hookownership.HookChange {
+	var hookownershipHookChange hookownership.HookChange
+	switch source {
+	case site.HookActionInputActionRegister:
+		hookownershipHookChange = hookownership.HookRegister
+	case site.HookActionInputActionRelease:
+		hookownershipHookChange = hookownership.HookRelease
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return hookownershipHookChange
+}
+func (c *ConverterImpl) HookOwnershipToResource(source hookownership.HookOwnership) site.HookOwnership {
+	var siteapiHookOwnership site.HookOwnership
+	switch source {
+	case hookownership.HookFree:
+		siteapiHookOwnership = site.HookOwnershipFree
+	case hookownership.HookHeld:
+		siteapiHookOwnership = site.HookOwnershipHeld
+	case hookownership.HookManual:
+		siteapiHookOwnership = site.HookOwnershipManual
+	case hookownership.HookOwned:
+		siteapiHookOwnership = site.HookOwnershipOwned
+	case hookownership.HookUnavailable:
+		siteapiHookOwnership = site.HookOwnershipUnavailable
+	case hookownership.HookUnknown:
+		siteapiHookOwnership = site.HookOwnershipUnknown
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiHookOwnership
+}
+func (c *ConverterImpl) HookStatusToResource(source integrations.HookStatus) site.HookStatus {
+	var siteapiHookStatus site.HookStatus
+	siteapiHookStatus.Ownership = c.HookOwnershipToResource(source.Ownership)
+	return siteapiHookStatus
+}
 func (c *ConverterImpl) HostUseToResource(source contenthosts.Use) site.HostUse {
 	var siteapiHostUse site.HostUse
 	switch source {
@@ -5718,8 +5756,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		siteapiProviderCapability = site.ProviderCapabilityEventSource
 	case providercatalog.CapabilityHTTPAPIGuide:
 		siteapiProviderCapability = site.ProviderCapabilityHTTPAPIGuide
-	case providercatalog.CapabilitySMSCallbackSetup:
-		siteapiProviderCapability = site.ProviderCapabilitySMSCallbackSetup
+	case providercatalog.CapabilityHookSetup:
+		siteapiProviderCapability = site.ProviderCapabilityHookSetup
 	case providercatalog.CapabilitySMSSend:
 		siteapiProviderCapability = site.ProviderCapabilitySMSSend
 	case providercatalog.CapabilityTelegramBot:

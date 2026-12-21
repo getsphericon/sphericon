@@ -21,6 +21,7 @@ import type {
 import {
   CallbackSetup,
   HoldReason,
+  HookOwnership,
   IntegrationChannel,
   SenderWarningCode,
   TestSendSender
@@ -28,6 +29,8 @@ import {
 import type {
   EditableGenericSenderSettings,
   GenericAttachmentSettings,
+  HookActionInput,
+  HookStatus,
   SiteCreateIntegrationInput,
   SiteGenericConfig,
   SiteIntegrationResource,
@@ -116,6 +119,10 @@ export const getSiteIntegrationsSaveCredentialsResponseGenericAttachmentSettings
 export const getSiteIntegrationsSaveCredentialsResponseMock = (overrideResponse: Partial<Extract<SiteIntegrationResource, object>> = {}): SiteIntegrationResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), provider: faker.string.alpha({length: {min: 10, max: 20}}), enabled: faker.datatype.boolean(), isDefault: faker.datatype.boolean(), connectionHold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), builtIn: faker.datatype.boolean(), needsAttention: faker.datatype.boolean(), config: faker.helpers.arrayElement([{...getSiteIntegrationsSaveCredentialsResponseSiteGenericConfigMock()},]), warnings: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.helpers.arrayElement(Object.values(SenderWarningCode)), property: faker.string.alpha({length: {min: 10, max: 20}})})), ...(faker.datatype.boolean() ? {editableSettings: {config: faker.helpers.arrayElement([{...getSiteIntegrationsSaveCredentialsResponseEditableGenericSenderSettingsMock()},])}} : {}), ...(faker.datatype.boolean() ? {attachmentSettings: faker.helpers.arrayElement([{...getSiteIntegrationsSaveCredentialsResponseGenericAttachmentSettingsMock()},])} : {}), inbound: faker.helpers.arrayElement([{adapter: faker.string.alpha({length: {min: 10, max: 20}}), values: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       }, secretsSet: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), secretsRetiring: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}})))},null,]), inboundAdapters: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), signingScheme: faker.string.alpha({length: {min: 10, max: 20}}), secretSchema: faker.string.alpha({length: {min: 10, max: 20}})})), hookUrl: faker.string.alpha({length: {min: 10, max: 20}}), lastDeliveryNoticeAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), discardedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+
+export const getSiteIntegrationsInspectHookResponseMock = (overrideResponse: Partial<Extract<HookStatus, object>> = {}): HookStatus => ({ownership: faker.helpers.arrayElement(Object.values(HookOwnership)), ...overrideResponse})
+
+export const getSiteIntegrationsConfigureHookResponseMock = (overrideResponse: Partial<Extract<HookStatus, object>> = {}): HookStatus => ({ownership: faker.helpers.arrayElement(Object.values(HookOwnership)), ...overrideResponse})
 
 export const getSiteIntegrationsRegenerateKeyResponseSiteGenericConfigMock = (overrideResponse: Partial<SiteGenericConfig> = {}): SiteGenericConfig => ({...{kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), values: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
@@ -206,6 +213,30 @@ export const getSiteIntegrationsSaveCredentialsMockHandler = (overrideResponse?:
   }, options)
 }
 
+export const getSiteIntegrationsInspectHookMockHandler = (overrideResponse?: HookStatus | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => Promise<HookStatus> | HookStatus), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; integrationId: string }>('*/site/workspaces/:workspaceId/integrations/:integrationId/hook', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteIntegrationsInspectHookResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteIntegrationsConfigureHookMockHandler = (overrideResponse?: HookStatus | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, HookActionInput>>[0]) => Promise<HookStatus> | HookStatus), options?: RequestHandlerOptions) => {
+  return http.put<{ workspaceId: string; integrationId: string }, HookActionInput>('*/site/workspaces/:workspaceId/integrations/:integrationId/hook', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, HookActionInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteIntegrationsConfigureHookResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
 export const getSiteIntegrationsRegenerateKeyMockHandler = (overrideResponse?: SiteIntegrationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => Promise<SiteIntegrationResource> | SiteIntegrationResource), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string; integrationId: string }>('*/site/workspaces/:workspaceId/integrations/:integrationId/regenerate-key', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
 
@@ -236,6 +267,8 @@ export const getSiteIntegrationsMock = () => [
   getSiteIntegrationsUpdateMockHandler(),
   getSiteIntegrationsDeleteMockHandler(),
   getSiteIntegrationsSaveCredentialsMockHandler(),
+  getSiteIntegrationsInspectHookMockHandler(),
+  getSiteIntegrationsConfigureHookMockHandler(),
   getSiteIntegrationsRegenerateKeyMockHandler(),
   getSiteIntegrationsTestSendMockHandler()
 ]

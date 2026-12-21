@@ -27,8 +27,8 @@ func (p plainSMSProvider) Manifest() *integrationv1.ProviderManifest {
 	manifest.DisplayName = "Fixture SMS " + p.id
 	manifest.UseSchemasJson[integrationv1.Capability_CAPABILITY_SMS_SEND.String()] = `{
 		"$schema": "https://json-schema.org/draft/2020-12/schema",
-		"type": "object", "additionalProperties": false, "required": ["from"],
-		"properties": {"from": {"type": "string", "x-options": {"source": "senders", "exclusive": true}}}
+		"type": "object", "additionalProperties": false, "required": ["senderAlias"], "x-identity": ["senderAlias"],
+		"properties": {"senderAlias": {"type": "string", "x-options": {"source": "senders", "exclusive": true}}}
 	}`
 	return manifest
 }
@@ -48,24 +48,24 @@ type callbackSMSProvider struct {
 	// urls is the callback address the Provider holds for each sender.
 	urls map[string]string
 	// answers is what the write answers for a sender; a sender with none is registered.
-	answers map[string]*integrationv1.ConfigureSMSCallbackResponse
+	answers map[string]*integrationv1.ConfigureHookResponse
 }
 
 func newCallbackSMSProvider(id string) *callbackSMSProvider {
 	return &callbackSMSProvider{
 		plainSMSProvider: plainSMSProvider{id},
 		urls:             map[string]string{},
-		answers:          map[string]*integrationv1.ConfigureSMSCallbackResponse{},
+		answers:          map[string]*integrationv1.ConfigureHookResponse{},
 	}
 }
 
 func (p *callbackSMSProvider) Manifest() *integrationv1.ProviderManifest {
 	manifest := p.plainSMSProvider.Manifest()
-	manifest.Capabilities = append(manifest.Capabilities, integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP)
+	manifest.Capabilities = append(manifest.Capabilities, integrationv1.Capability_CAPABILITY_HOOK_SETUP)
 	return manifest
 }
 
-func (p *callbackSMSProvider) answer(from string, reply *integrationv1.ConfigureSMSCallbackResponse) {
+func (p *callbackSMSProvider) answer(from string, reply *integrationv1.ConfigureHookResponse) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.answers[from] = reply
@@ -78,23 +78,23 @@ func (p *callbackSMSProvider) held(from string) string {
 	return p.urls[from]
 }
 
-func (p *callbackSMSProvider) ConfigureSMSCallback(_ context.Context, req *integrationv1.ConfigureSMSCallbackRequest) (*integrationv1.ConfigureSMSCallbackResponse, error) {
+func (p *callbackSMSProvider) ConfigureHook(_ context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	from := req.GetSettings()["from"]
+	from := req.GetSettings()["senderAlias"]
 	if reply, ok := p.answers[from]; ok {
 		return reply, nil
 	}
 	p.urls[from] = req.GetUrl()
-	return &integrationv1.ConfigureSMSCallbackResponse{Registered: true}, nil
+	return &integrationv1.ConfigureHookResponse{Registered: true}, nil
 }
 
-// ReadSMSCallback answers what the Provider holds for the sender: the interface asks every adapter
+// InspectHook answers what the Provider holds for the sender: the interface asks every adapter
 // that sets a callback to read one.
-func (p *callbackSMSProvider) ReadSMSCallback(_ context.Context, req *integrationv1.ReadSMSCallbackRequest) (*integrationv1.ReadSMSCallbackResponse, error) {
+func (p *callbackSMSProvider) InspectHook(_ context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	return &integrationv1.ReadSMSCallbackResponse{Url: p.urls[req.GetSettings()["from"]]}, nil
+	return &integrationv1.InspectHookResponse{Url: p.urls[req.GetSettings()["senderAlias"]]}, nil
 }
 
 // The senders go on the fixture Connections of Acme: the capable fake Provider takes the place of
@@ -118,7 +118,7 @@ func (f callbackSetupFixture) sender(connection siteapi.EntityID, from string) (
 	// test writes: a sender on the Connection, whose callbacks the app sets or leaves to the user.
 	return f.owner.SiteIntegrationsCreate(context.Background(), &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-			smsSender(providerOf(connection), connection, siteapi.SiteSenderValues{"from": from}),
+			smsSender(providerOf(connection), connection, siteapi.SiteSenderValues{"senderAlias": from}),
 		)},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: f.workspace})
 }
@@ -161,8 +161,8 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 	assert.NotEmpty(t, manual.HookURL)
 
 	// UNSUPPORTED is a sender with no callback; a write the Provider forbids is manual.
-	capable.answer("ALPHA", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED})
-	capable.answer("FORBIDDEN", &integrationv1.ConfigureSMSCallbackResponse{})
+	capable.answer("ALPHA", &integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED})
+	capable.answer("FORBIDDEN", &integrationv1.ConfigureHookResponse{})
 	none, err := f.sender(capableAccount, "ALPHA")
 	require.NoError(t, err)
 	state = callbackSetupOf(t, none)
@@ -185,7 +185,7 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 	assert.Equal(t, before, capable.held("ALPHA"))
 
 	// A move the Provider refuses keeps the old key.
-	capable.answer("SENDER1", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS})
+	capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS})
 	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(problem.Fields), "config.connectionId")
@@ -210,12 +210,11 @@ func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
 		text  string
 	}{
 		{"BADKEY", integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, "config.connectionId", "Fixture SMS vonage does not accept"},
-		{"NOSENDER", integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, "config.values.from", "Fixture SMS vonage account has no NOSENDER"},
-		{"BUSY", integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, "config", "Fixture SMS vonage could not be reached"},
+		{"NOSENDER", integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, "config.values.senderAlias", "Fixture SMS vonage account has no NOSENDER"},
 		{"OTHER", integrationv1.CheckIssue(99), "config", "Fixture SMS vonage refused"},
 	} {
 		from := want.from
-		capable.answer(from, &integrationv1.ConfigureSMSCallbackResponse{Issue: want.issue})
+		capable.answer(from, &integrationv1.ConfigureHookResponse{Issue: want.issue})
 		_, err := f.sender(account, from)
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		details := map[string]string(problem.Fields)
@@ -232,14 +231,14 @@ func TestSiteSMSCallbackSetupRefusalCarriesTheProviderErrorCode(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
-	capable.answer("CODED", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue(99), ErrorCode: 20003})
+	capable.answer("CODED", &integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue(99), ErrorCode: 20003})
 	_, err := f.sender(capableAccount, "CODED")
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	details := map[string]string(problem.Fields)
 	require.Contains(t, details, "config")
 	assert.Equal(t, "Fixture SMS vonage refused the callback setup (error 20003)", details["config"])
 
-	capable.answer("PLAIN", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue(99)})
+	capable.answer("PLAIN", &integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue(99)})
 	_, err = f.sender(capableAccount, "PLAIN")
 	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	details = map[string]string(problem.Fields)

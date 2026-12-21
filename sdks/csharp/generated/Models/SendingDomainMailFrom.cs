@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The custom MAIL FROM domain set at SES on the Sending domain&apos;s identity
+    /// The custom MAIL FROM reported by the Provider
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SendingDomainMailFrom : IAdditionalDataHolder, IBackedModel, IParsable
@@ -38,13 +38,13 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("domain", value); }
         }
 #endif
-        /// <summary>What SES does with a send while its MX record fails</summary>
+        /// <summary>What the Provider does with a send while its MX record fails</summary>
         public global::Sphericon.Generated.Models.MxFailureBehavior? OnMxFailure
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.MxFailureBehavior?>("onMxFailure"); }
             set { BackingStore?.Set("onMxFailure", value); }
         }
-        /// <summary>SES&apos;s status of it</summary>
+        /// <summary>The Provider&apos;s status of it</summary>
         public global::Sphericon.Generated.Models.MailFromStatus? Status
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.MailFromStatus?>("status"); }

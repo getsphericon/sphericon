@@ -3796,7 +3796,7 @@ export const ConnectionPermissionCheck = zod.object({
 export type ConnectionPermissionCheck = zod.input<typeof ConnectionPermissionCheck>;
 export type ConnectionPermissionCheckOutput = zod.output<typeof ConnectionPermissionCheck>;
 
-export const ProviderCapability = zod.enum(['eventSource', 'commerceSync', 'businessEvents', 'smsSend', 'deliveryCallbacks', 'smsCallbackSetup', 'telegramBot', 'emailSend', 'httpApiGuide']).describe('A capability an installed adapter offers.');
+export const ProviderCapability = zod.enum(['eventSource', 'commerceSync', 'businessEvents', 'smsSend', 'deliveryCallbacks', 'hookSetup', 'telegramBot', 'emailSend', 'httpApiGuide']).describe('A capability an installed adapter offers.');
 
 export type ProviderCapability = zod.input<typeof ProviderCapability>;
 export type ProviderCapabilityOutput = zod.output<typeof ProviderCapability>;
@@ -3973,6 +3973,11 @@ export const ConnectionOption = zod.object({
 export type ConnectionOption = zod.input<typeof ConnectionOption>;
 export type ConnectionOptionOutput = zod.output<typeof ConnectionOption>;
 
+export const IntegrationChannel = zod.enum(['email', 'sms', 'telegram']).describe('Delivery channel an integration belongs to');
+
+export type IntegrationChannel = zod.input<typeof IntegrationChannel>;
+export type IntegrationChannelOutput = zod.output<typeof IntegrationChannel>;
+
 export const IntegrationOptionDependencies = zod.record(zod.string(), zod.string()).describe('The upstream settings that determine the available resources.');
 
 export type IntegrationOptionDependencies = zod.input<typeof IntegrationOptionDependencies>;
@@ -3985,6 +3990,8 @@ export const connectionOptionsInputPageTokenMax = 2048;
 
 
 export const ConnectionOptionsInput = zod.object({
+  "channel": IntegrationChannel.describe('The Channel whose sender settings declare this option.'),
+  "field": zod.string().describe('The property in the Channel\'s sender schema that declares the source.'),
   "dependencies": IntegrationOptionDependencies.exactOptional(),
   "search": zod.string().max(connectionOptionsInputSearchMax).exactOptional(),
   "pageToken": zod.string().max(connectionOptionsInputPageTokenMax).exactOptional()
@@ -4958,11 +4965,6 @@ export const CreateContactInput = zod.object({
 
 export type CreateContactInput = zod.input<typeof CreateContactInput>;
 export type CreateContactInputOutput = zod.output<typeof CreateContactInput>;
-
-export const IntegrationChannel = zod.enum(['email', 'sms', 'telegram']).describe('Delivery channel an integration belongs to');
-
-export type IntegrationChannel = zod.input<typeof IntegrationChannel>;
-export type IntegrationChannelOutput = zod.output<typeof IntegrationChannel>;
 
 export const SenderValues = zod.record(zod.string(), zod.string()).describe('The values of a sender\'s fields, by the property names of the Provider\'s use schema.');
 
@@ -6086,6 +6088,25 @@ export const GrantableScope = zod.enum(['attention:read', 'contacts:read', 'cont
 export type GrantableScope = zod.input<typeof GrantableScope>;
 export type GrantableScopeOutput = zod.output<typeof GrantableScope>;
 
+export const HookActionInput = zod.object({
+  "action": zod.enum(['register', 'release'])
+});
+
+export type HookActionInput = zod.input<typeof HookActionInput>;
+export type HookActionInputOutput = zod.output<typeof HookActionInput>;
+
+export const HookOwnership = zod.enum(['free', 'owned', 'held', 'unknown', 'manual', 'unavailable']).describe('Ownership of this integration\'s callback endpoint.');
+
+export type HookOwnership = zod.input<typeof HookOwnership>;
+export type HookOwnershipOutput = zod.output<typeof HookOwnership>;
+
+export const HookStatus = zod.object({
+  "ownership": HookOwnership
+});
+
+export type HookStatus = zod.input<typeof HookStatus>;
+export type HookStatusOutput = zod.output<typeof HookStatus>;
+
 export const HttpAction = zod.object({
   "type": zod.enum(['http']),
   "id": zod.string().describe('Action id. Send it back on edit so the Action keeps its secrets.'),
@@ -6192,7 +6213,7 @@ export const MailFromRecord = zod.object({
 export type MailFromRecord = zod.input<typeof MailFromRecord>;
 export type MailFromRecordOutput = zod.output<typeof MailFromRecord>;
 
-export const MailFromStatus = zod.enum(['pending', 'success', 'failed', 'temporary_failure']).describe('SES\'s status of a custom MAIL FROM domain: whether it found the domain\'s MX record');
+export const MailFromStatus = zod.enum(['pending', 'success', 'failed', 'temporary_failure']).describe('The Provider\'s status of a custom MAIL FROM domain, independent of the app\'s DNS check');
 
 export type MailFromStatus = zod.input<typeof MailFromStatus>;
 export type MailFromStatusOutput = zod.output<typeof MailFromStatus>;
@@ -6410,7 +6431,7 @@ export const MinuteOfDay = zod.int().min(MinuteOfDayMin).max(MinuteOfDayMax).des
 export type MinuteOfDay = zod.input<typeof MinuteOfDay>;
 export type MinuteOfDayOutput = zod.output<typeof MinuteOfDay>;
 
-export const MxFailureBehavior = zod.enum(['fall_back', 'reject']).describe('What SES does with a send while the custom MAIL FROM domain\'s MX record fails');
+export const MxFailureBehavior = zod.enum(['fall_back', 'reject']).describe('What the Provider does with a send while the custom MAIL FROM domain\'s MX record fails');
 
 export type MxFailureBehavior = zod.input<typeof MxFailureBehavior>;
 export type MxFailureBehaviorOutput = zod.output<typeof MxFailureBehavior>;
@@ -7161,9 +7182,9 @@ export type SendingDomainEnvelopeStateOutput = zod.output<typeof SendingDomainEn
 
 export const SendingDomainMailFrom = zod.object({
   "domain": zod.string().describe('The custom MAIL FROM domain, e.g. "bounce.mail.acme.com"'),
-  "status": MailFromStatus.describe('SES\'s status of it'),
-  "onMxFailure": MxFailureBehavior.describe('What SES does with a send while its MX record fails')
-}).describe('The custom MAIL FROM domain set at SES on the Sending domain\'s identity');
+  "status": MailFromStatus.describe('The Provider\'s status of it'),
+  "onMxFailure": MxFailureBehavior.describe('What the Provider does with a send while its MX record fails')
+}).describe('The custom MAIL FROM reported by the Provider');
 
 export type SendingDomainMailFrom = zod.input<typeof SendingDomainMailFrom>;
 export type SendingDomainMailFromOutput = zod.output<typeof SendingDomainMailFrom>;
@@ -7174,10 +7195,10 @@ export const SendingDomainEnvelope = zod.object({
   "provider": zod.string().describe('The id of its account\'s Provider'),
   "state": SendingDomainEnvelopeState.describe('Where the envelope is set'),
   "mailFrom": zod.union([SendingDomainMailFrom,zod.null()]).describe('The custom MAIL FROM; null unless `state` is `custom`'),
-  "records": zod.array(MailFromRecord).describe('Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider'),
-  "permissionNeeded": zod.union([zod.string(),zod.null()]).describe('The permission the Integration\'s credentials need to read the identity at SES; null unless `state` is `unknown`'),
-  "checkedAt": zod.union([Timestamp,zod.null()]).describe('When the envelope was last read; null for an SMTP relay and before the first read')
-}).describe('The envelope one email Integration of the Workspace sends the Sending domain\'s mail with\n(ADR 0184), read with the domain\'s checks. The app reads it; a custom MAIL FROM is set at SES by\nthe person, never by the app.');
+  "records": zod.array(MailFromRecord).describe('Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally'),
+  "permissionNeeded": zod.union([zod.string(),zod.null()]).describe('The permission the Integration\'s credentials need to read the Provider\'s configuration; null unless `state` is `unknown`'),
+  "checkedAt": zod.union([Timestamp,zod.null()]).describe('When the envelope was last read; null for an externally managed envelope and before the first read')
+}).describe('The envelope one email Integration of the Workspace sends the Sending domain\'s mail with\n(ADR 0184), read with the domain\'s checks. Set a custom MAIL FROM at the Provider.');
 
 export type SendingDomainEnvelope = zod.input<typeof SendingDomainEnvelope>;
 export type SendingDomainEnvelopeOutput = zod.output<typeof SendingDomainEnvelope>;
@@ -15587,6 +15608,30 @@ export const SiteIntegrationsSaveCredentialsParams = zod.object({
 export const SiteIntegrationsSaveCredentialsBody = SiteSaveIntegrationCredentialsInput
 
 export const SiteIntegrationsSaveCredentialsResponse = SiteIntegrationResource
+
+
+/**
+ * Check whether the integration owns its callback endpoint without changing it.
+ */
+export const SiteIntegrationsInspectHookParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "integrationId": EntityId.describe('Unique identifier')
+})
+
+export const SiteIntegrationsInspectHookResponse = HookStatus
+
+
+/**
+ * Register a free callback endpoint or release the endpoint this integration owns.
+ */
+export const SiteIntegrationsConfigureHookParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "integrationId": EntityId.describe('Unique identifier')
+})
+
+export const SiteIntegrationsConfigureHookBody = HookActionInput
+
+export const SiteIntegrationsConfigureHookResponse = HookStatus
 
 
 /**

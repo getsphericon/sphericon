@@ -84,8 +84,6 @@ func TestSiteConnectionIsSavedWhenTheCheckIsNotAnAnswerAboutTheCredentials(t *te
 		"unreachable": func() (*integrationv1.CheckConnectionResponse, error) { return nil, errors.New("provider down") },
 		"temporarily unavailable": answer(integrationv1.CheckState_CHECK_STATE_UNKNOWN,
 			integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE),
-		"permission denied": answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED),
-		"setup required":    answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED),
 	} {
 		t.Run(name, func(t *testing.T) {
 			executor := newVerdictExecutor(t)
@@ -103,6 +101,36 @@ func TestSiteConnectionIsSavedWhenTheCheckIsNotAnAnswerAboutTheCredentials(t *te
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme})
 			require.NoError(t, err)
 			assert.Equal(t, "vonage", created.ProviderID)
+		})
+	}
+}
+
+func TestSiteDeniedCapabilityCanBeSavedOnlyWithADisabledSender(t *testing.T) {
+	for name, verdict := range map[string]func() (*integrationv1.CheckConnectionResponse, error){
+		"permission denied": answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED),
+		"setup required":    answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED),
+	} {
+		t.Run(name, func(t *testing.T) {
+			executor := newVerdictExecutor(t)
+			executor.verdict = verdict
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()}
+			input := &siteapi.SiteCreateConnectionInput{
+				ProviderID: "vonage", Name: "Restricted account",
+				Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+				Sender:        smsFirstSender("vonage"),
+			}
+			_, err := owner.SiteConnectionsCreate(t.Context(), input, params)
+			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, map[string]string(problem.Fields), "sender.config.connectionId")
+
+			// test writes: the same credentials may be saved without activating a denied capability.
+			input.Sender.Value.Enabled = siteapi.NewOptBool(false)
+			created, err := owner.SiteConnectionsCreate(t.Context(), input, params)
+			require.NoError(t, err)
+			sender := senderOfAccount(t.Context(), t, owner, params.WorkspaceID, created.ID)
+			assert.False(t, sender.Enabled)
 		})
 	}
 }

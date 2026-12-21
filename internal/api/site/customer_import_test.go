@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -9,7 +10,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
-	"github.com/getsphericon/integrations/integrationstest"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -21,17 +22,35 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
+type checkedStore struct {
+	remoteStore
+
+	importAllowed atomic.Bool
+}
+
+func (s *checkedStore) CheckConnection(context.Context, *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	availability := v1.CheckState_CHECK_STATE_UNAVAILABLE
+	if s.importAllowed.Load() {
+		availability = v1.CheckState_CHECK_STATE_AVAILABLE
+	}
+	return &v1.CheckConnectionResponse{
+		Access:        v1.CheckState_CHECK_STATE_AVAILABLE,
+		Features:      []*v1.FeatureCheck{{Capability: v1.Capability_CAPABILITY_COMMERCE_SYNC, Availability: availability}},
+		GrantedScopes: []string{"read_customers", "read_orders"},
+	}, nil
+}
+
 func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) {
 	for _, provider := range []string{shopify.ID, "examplecommerce"} {
 		t.Run(provider, func(t *testing.T) {
 			var reads atomic.Int32
 			registry := providerexec.NewRegistry()
-			require.NoError(t, registry.Register(remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+			adapter := shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, shopifyFixtureShop, req.URL.Host)
 				response := httptest.NewRecorder()
 				if req.URL.Path == "/admin/oauth/access_token" {
 					_, writeErr := response.WriteString(`{"access_token":"fixture-access","refresh_token":"fixture-refresh","expires_in":3600,"refresh_token_expires_in":7200,"scope":"read_customers,read_orders"}`)
-					assert.NoError(t, writeErr)
+					require.NoError(t, writeErr)
 					return response.Result(), nil
 				}
 				assert.Equal(t, "/admin/api/2026-10/graphql.json", req.URL.Path)
@@ -49,8 +68,12 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 					`{"data":{"customers":{"nodes":[{"id":"gid://shopify/Customer/42","firstName":%q,"defaultEmailAddress":{"emailAddress":%q},"metafields":{"nodes":[{"namespace":"custom","key":"loyalty","value":%q,"type":"single_line_text_field"}%s,{"namespace":"custom","key":"refresh_token","value":"fixture-never-import","type":"single_line_text_field"}]}}]}}}`,
 					firstName, fixtures.ContactBouncedEmail, loyalty, newProperty)
 				return response.Result(), nil
-			})})}))
-			env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationstest.Remote(t, registry)), testhelper.WithConfig(func(cfg *config.Config) {
+			})})
+			delegate := remoteStore{id: provider, Adapter: adapter}
+			store := &checkedStore{remoteStore: delegate}
+			require.NoError(t, registry.Register(store))
+			executor := accountCapabilityExecutor(t, registry, provider != shopify.ID)
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithConfig(func(cfg *config.Config) {
 				cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 			}))
 			ctx := t.Context()
@@ -91,6 +114,12 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 				Mode: siteapi.CustomerImportModeManual, Fields: []string{"email", "firstName", provider + ".custom.loyalty"},
 			}
 			setParams := siteapi.SiteConnectionsUpdateCustomerImportParams{WorkspaceID: acme, ConnectionID: account.ID}
+			_, err = owner.SiteConnectionsUpdateCustomerImport(ctx, settings, setParams)
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			current, err := owner.SiteConnectionsGetCustomerImport(ctx, siteapi.SiteConnectionsGetCustomerImportParams(setParams))
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.CustomerImportModeDisabled, current.Mode)
+			store.importAllowed.Store(true)
 			saved, err := owner.SiteConnectionsUpdateCustomerImport(ctx, settings, setParams)
 			require.NoError(t, err)
 			assert.Equal(t, settings.Mode, saved.Mode)

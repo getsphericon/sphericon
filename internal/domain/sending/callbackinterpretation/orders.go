@@ -61,8 +61,9 @@ func (m *OrderHooks) Receive(ctx context.Context, rawID string, in Callback) (An
 	}
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: string(row.ProviderID), Method: in.Method, Url: in.URL, Body: in.Body,
-		Settings:    map[string]string{setup.AccountField(): *row.ExternalAccount, "url": *row.OrderSubscriptionURL},
-		Credentials: map[string]string{"clientSecret": setup.App.ClientSecret},
+		Oauth: &v1.OAuthCallback{
+			Account: *row.ExternalAccount, ClientSecret: setup.App.ClientSecret, ExpectedUrl: *row.OrderSubscriptionURL,
+		},
 	}
 	for _, name := range setup.CallbackHeaders() {
 		header := &v1.CallbackHeader{Name: name}

@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The envelope one email Integration of the Workspace sends the Sending domain&apos;s mail with(ADR 0184), read with the domain&apos;s checks. The app reads it; a custom MAIL FROM is set at SES bythe person, never by the app.
+    /// The envelope one email Integration of the Workspace sends the Sending domain&apos;s mail with(ADR 0184), read with the domain&apos;s checks. Set a custom MAIL FROM at the Provider.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SendingDomainEnvelope : IAdditionalDataHolder, IBackedModel, IParsable
@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>When the envelope was last read; null for an SMTP relay and before the first read</summary>
+        /// <summary>When the envelope was last read; null for an externally managed envelope and before the first read</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.Timestamp? CheckedAt
@@ -86,7 +86,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("mailFrom", value); }
         }
 #endif
-        /// <summary>The permission the Integration&apos;s credentials need to read the identity at SES; null unless `state` is `unknown`</summary>
+        /// <summary>The permission the Integration&apos;s credentials need to read the Provider&apos;s configuration; null unless `state` is `unknown`</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded? PermissionNeeded
@@ -118,7 +118,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("provider", value); }
         }
 #endif
-        /// <summary>Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider</summary>
+        /// <summary>Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Sphericon.Generated.Models.MailFromRecord>? Records

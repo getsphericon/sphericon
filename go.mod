@@ -15,13 +15,12 @@ require (
 	github.com/descope/virtualwebauthn v1.0.5
 	github.com/doyensec/safeurl v0.2.6
 	github.com/emersion/go-msgauth v0.7.1
-	github.com/emersion/go-sasl v0.0.0-20241020182733-b788ff22d5a6
 	github.com/emersion/go-smtp v0.26.0
 	github.com/exaring/otelpgx v0.14.0
 	github.com/foxcpp/go-mockdns v1.3.0
 	github.com/gaissmai/bart v0.31.2
 	github.com/getkin/kin-openapi v0.154.0
-	github.com/getsphericon/integrations v0.2.1-0.20261220142814-94c8a5903040
+	github.com/getsphericon/integrations v0.2.1-0.20261221040357-3848b2542ce4
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/httprate v0.16.1
 	github.com/go-crypt/crypt v0.14.15
@@ -166,6 +165,7 @@ require (
 	github.com/dave/jennifer v1.7.1 // indirect
 	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/dlclark/regexp2/v2 v2.13.3 // indirect
+	github.com/emersion/go-sasl v0.0.0-20241020182733-b788ff22d5a6 // indirect
 	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c419 // indirect
 	github.com/envoyproxy/protoc-gen-validate v1.3.3 // indirect
 	github.com/fatih/color v1.19.0 // indirect

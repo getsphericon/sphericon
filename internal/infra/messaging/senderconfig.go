@@ -1,0 +1,39 @@
+package messaging
+
+import (
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+)
+
+// GenericSenderConfig is the sealed settings of a catalog sender. Address and
+// FromName are saved from the schema so reads and sends need no catalog lookup.
+type GenericSenderConfig struct {
+	ProviderID    providers.ID           `json:"providerId"`
+	Channel       channels.Channel       `json:"channel"`
+	Values        map[string]string      `json:"values"`
+	Address       string                 `json:"address"`
+	DisplayName   string                 `json:"displayName,omitempty"`
+	Warnings      []StoredSettingWarning `json:"warnings,omitempty"`
+	FromName      string                 `json:"fromName,omitempty"`
+	CallbackSetup CallbackSetup          `json:"callbackSetup,omitempty"`
+	Claimed       bool                   `json:"claimed,omitempty"`
+}
+
+// StoredSettingWarning is a provider setting warning recorded when a sender is saved.
+type StoredSettingWarning struct {
+	Code     string `json:"code"`
+	Property string `json:"property"`
+}
+
+// CallbackSetup is how a sender's callbacks reach the Integration's hook (ADR 0308).
+type CallbackSetup string
+
+const (
+	// CallbacksRegistered: the app set the address at the Provider.
+	CallbacksRegistered CallbackSetup = "registered"
+	// CallbacksManual: the adapter cannot set the address, or the Provider would not let it, so the
+	// hook URL is shown to paste.
+	CallbacksManual CallbackSetup = "manual"
+	// CallbacksNone: the sender has no callback, as an alphanumeric sender ID has none.
+	CallbacksNone CallbackSetup = "none"
+)

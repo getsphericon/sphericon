@@ -7,27 +7,24 @@ import (
 	"errors"
 	"net"
 	"net/http"
-	"net/netip"
 	"testing"
 	"time"
 
-	"code.dny.dev/ssrf"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/doctor"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// stubbed are the seams with every reach outside the process stubbed: the relay answers smtpErr,
+// stubbed are the seams with every reach outside the process stubbed: the Provider probe reports probeErr,
 // the Instance answers /healthz, and no DKIM record is published.
-func stubbed(smtpErr error) doctor.Seams {
+func stubbed(probeErr error) doctor.Seams {
 	return doctor.Seams{
-		Now:      func() time.Time { return now },
-		DialSMTP: func(context.Context, *config.Config) error { return smtpErr },
+		Now:             func() time.Time { return now },
+		ProbeSystemMail: func(context.Context, *config.Config) error { return probeErr },
 		HTTP: &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
 			return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
 		})},
@@ -44,7 +41,7 @@ func TestDiagnoseFailsAndPrintsTheReportInEitherFormat(t *testing.T) {
 	t.Setenv("SPHERICON_ENCRYPTION_KEY", key)
 	t.Setenv("SPHERICON_JWT_SECRET", "0123456789abcdef0123456789abcdef-not-a-placeholder")
 	t.Setenv("SPHERICON_APP_URL", "https://sphericon.example.com")
-	t.Setenv("SPHERICON_SMTP_HOST", "smtp.example.test")
+	t.Setenv("SPHERICON_SYSTEM_EMAIL_PROVIDER", "smtp")
 
 	var text bytes.Buffer
 	err = doctor.Diagnose(t.Context(), "test", stubbed(nil), &text, false)
@@ -70,17 +67,16 @@ func TestDiagnoseFailsAndPrintsTheReportInEitherFormat(t *testing.T) {
 
 func TestDiagnoseNeverPrintsASecret(t *testing.T) {
 	secretValues := map[string]string{
-		"SPHERICON_DATABASE_URL":   "postgres://doctor:DbPasswordSentinel9@127.0.0.1:1/nowhere?sslmode=disable",
-		"SPHERICON_JWT_SECRET":     "JwtSecretSentinel-change-me-0123456789",
-		"SPHERICON_ENCRYPTION_KEY": "EncryptionKeySentinel!!",
-		"SPHERICON_SMTP_PASS":      "SmtpPasswordSentinel7",
-		"SPHERICON_LICENSE_KEY":    "LicenseKeySentinel.not.valid",
+		"SPHERICON_DATABASE_URL":             "postgres://doctor:DbPasswordSentinel9@127.0.0.1:1/nowhere?sslmode=disable",
+		"SPHERICON_JWT_SECRET":               "JwtSecretSentinel-change-me-0123456789",
+		"SPHERICON_ENCRYPTION_KEY":           "EncryptionKeySentinel!!",
+		"SPHERICON_SYSTEM_EMAIL_CREDENTIALS": `{"password":"SmtpPasswordSentinel7"}`,
+		"SPHERICON_LICENSE_KEY":              "LicenseKeySentinel.not.valid",
 	}
 	for name, value := range secretValues {
 		t.Setenv(name, value)
 	}
-	t.Setenv("SPHERICON_SMTP_HOST", "smtp.example.test")
-	t.Setenv("SPHERICON_SMTP_USER", "mailer")
+	t.Setenv("SPHERICON_SYSTEM_EMAIL_PROVIDER", "smtp")
 	// A relay error that echoes the credentials, the way a careless server or library might.
 	echo := errors.New("535 rejected user mailer password SmtpPasswordSentinel7 via " + secretValues["SPHERICON_DATABASE_URL"])
 
@@ -96,39 +92,4 @@ func TestDiagnoseNeverPrintsASecret(t *testing.T) {
 		assert.NotContains(t, out.String(), "DbPasswordSentinel9")
 		assert.NotContains(t, out.String(), "SmtpPasswordSentinel7")
 	}
-}
-
-// The check connects to a relay on the implicit TLS port, port 465's terms, as a send does. The
-// sink listens on a port of its own, which the connection is told to treat as 465.
-func TestDialSMTPReachesAnImplicitTLSRelay(t *testing.T) {
-	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
-	sink := testhelper.NewMailSinkTLS(t, cert, true)
-	cfg := &config.Config{SMTPHost: sink.Host, SMTPPort: sink.Port}
-
-	err := doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{ImplicitTLSPort: sink.Port, RootCAs: roots})
-	require.NoError(t, err)
-}
-
-func TestDialSMTPRefusesAPlainRelayOnTheImplicitTLSPort(t *testing.T) {
-	sink := testhelper.NewMailSink(t)
-	cfg := &config.Config{SMTPHost: sink.Host, SMTPPort: sink.Port}
-
-	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
-	defer cancel()
-	err := doctor.DialSMTPWith(ctx, cfg, smtp.Connection{ImplicitTLSPort: sink.Port})
-	require.Error(t, err)
-}
-
-// The check fails where a send would: a public relay that offers no STARTTLS is a failed check that
-// names TLS, and a private one passes. The sink listens on loopback, which the connection is told
-// to take for public.
-func TestDialSMTPFailsAgainstAPublicRelayWithoutSTARTTLS(t *testing.T) {
-	sink := testhelper.NewMailSink(t)
-	cfg := &config.Config{SMTPHost: sink.Host, SMTPPort: sink.Port}
-
-	err := doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{Public: ssrf.New(ssrf.WithAnyPort(), ssrf.WithAllowedV4Prefixes(netip.MustParsePrefix("127.0.0.0/8")))})
-	require.ErrorContains(t, err, "does not offer TLS")
-
-	err = doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{})
-	require.NoError(t, err, "loopback is private by the real ranges")
 }

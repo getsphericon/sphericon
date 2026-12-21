@@ -136,7 +136,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
@@ -274,13 +273,6 @@ type Database struct {
 // Shutdown closes the pool, after everything built on it.
 func (d Database) Shutdown() error {
 	return d.Close()
-}
-
-// SystemSender is sphericon's own (platform) transactional email sender, built from config
-// via the messaging catalog; its EmailSender is nil on an Instance with no outbound mail. Distinct
-// from a Workspace's customer sender.
-type SystemSender struct {
-	messaging.EmailSender
 }
 
 // SigninEndpoints replace where the Sign-in providers (ADR 0048) are reached, by name: a test's
@@ -475,13 +467,7 @@ var infraPackage = do.Package(
 			messaging.WithCapturers(captured.Capturer)), nil
 	}),
 	do.Lazy(func(i do.Injector) (SystemSender, error) {
-		// The platform's own SMTP relay is self-hoster-configured, not tenant input, so it may
-		// be a private host even where Workspace Integrations may not.
-		sender, err := systemmail.Sender(do.MustInvoke[*config.Config](i), registry.Default())
-		if err != nil {
-			return SystemSender{}, err
-		}
-		return SystemSender{EmailSender: sender}, nil
+		return newSystemSender(context.Background(), do.MustInvoke[*config.Config](i), do.MustInvoke[EmbeddedProviders](i))
 	}),
 	// The DKIM DNS resolver of Sending domain and Join domain verification (ADR 0010): published
 	// DNS records on every Instance; a development stack points the resolver at its own DNS

@@ -6,10 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
-	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
-	"github.com/getsphericon/integrations/providers/segment"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -21,22 +18,13 @@ import (
 
 const remoteFeedID = "fixture-event-feed"
 
-// The test service uses a compatible webhook payload format and publishes its own identity and guide.
-type remoteFeed struct{ segment.Provider }
-
-func (remoteFeed) Manifest() *integrationv1.ProviderManifest {
-	return &integrationv1.ProviderManifest{
-		ProviderId: remoteFeedID, DisplayName: "Example Event Feed", SettingsVersion: 1,
-		Capabilities:     []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EVENT_SOURCE},
-		DocumentationUrl: "https://example.com/event-feed",
-		SetupSections:    []*integrationv1.SetupSection{{Title: "Forward events", Body: "Use the connection's Key."}},
-	}
+func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
+	env := testhelper.Setup(t, configuredProviderExecution(t, integrationstest.EventFeed{}))
+	eventSourceJourney(t, env)
 }
 
-func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
-	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(remoteFeed{}))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationstest.Remote(t, registry)))
+func eventSourceJourney(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
@@ -52,13 +40,15 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	paths, ok := feed.EventSourcePaths.Get()
 	require.True(t, ok)
 
-	// test writes: create two feeds and observe samples, live delivery, replay and disabled status.
 	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: feed.ProviderID}
 	input := &siteapi.SiteCreateEventSourceInput{Name: "Website"}
+	// test writes: verify that a Member cannot add a feed.
 	_, err = member.SiteEventSourcesAddInput(ctx, input, create)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	// test writes: verify delivery through the first input of the remote feed.
 	website, err := owner.SiteEventSourcesAddInput(ctx, input, create)
 	require.NoError(t, err)
+	// test writes: verify a separate key and replay history for the second input.
 	backend, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{
 		Name: "Backend", ServerOnly: siteapi.NewOptBool(true),
 	}, create)
@@ -101,6 +91,7 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	assert.Equal(t, []string{accepted}, attempts(website.Resource.InputID))
 	assert.ElementsMatch(t, []string{sample, accepted, string(siteapi.SiteTrackingOutcomeDuplicate), accepted}, attempts(backend.Resource.InputID))
 
+	// test writes: inspect the visitor namespace of accepted events in the export.
 	exported, err := owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{WorkspaceID: acme(), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)})
 	require.NoError(t, err)
 	history := readSiteExport(t, exported)
@@ -110,7 +101,9 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	}))
 
 	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceID: acme(), InputID: website.Resource.InputID}
+	// test writes: verify that a Member cannot disable the input.
 	testhelper.SiteRefusal(t, member.SiteEventSourcesDisable(ctx, disable), http.StatusForbidden)
+	// test writes: verify the disabled input refuses delivery and its sibling still works.
 	require.NoError(t, owner.SiteEventSourcesDisable(ctx, disable))
 	deliver(paths.Delivery, website.Key, track, http.StatusForbidden)
 	deliver(paths.TestAuth, backend.Key, "", http.StatusOK)

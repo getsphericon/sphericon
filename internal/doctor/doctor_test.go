@@ -55,18 +55,15 @@ func healthy(t *testing.T) doctor.Input {
 			AppURL:                   origin.Origin(app.URL),
 			EncryptionKey:            key,
 			JWTSecret:                strings.Repeat("k3", 20),
-			SMTPHost:                 "smtp.example.test",
-			SMTPPort:                 587,
-			SMTPUser:                 "mailer",
 			SystemEmailProvider:      providers.ID("smtp"),
 			RequireEmailVerification: true,
 		},
-		DB:       sqlDB,
-		Ent:      testhelper.UnscopedOf(entClient),
-		Build:    buildinfo.Info{Version: "v1.0.0"},
-		Now:      func() time.Time { return now },
-		DialSMTP: func(context.Context, *config.Config) error { return nil },
-		HTTP:     app.Client(),
+		DB:              sqlDB,
+		Ent:             testhelper.UnscopedOf(entClient),
+		Build:           buildinfo.Info{Version: "v1.0.0"},
+		Now:             func() time.Time { return now },
+		ProbeSystemMail: func(context.Context, *config.Config) error { return nil },
+		HTTP:            app.Client(),
 		LookupTXT: func(_ context.Context, name string) ([]string, error) {
 			if k, ok := keys[name]; ok {
 				return k, nil
@@ -146,19 +143,19 @@ func TestSchemaNewerThanTheBinaryFailsWithTheRemedy(t *testing.T) {
 	assert.Contains(t, c.Detail, "older than the database allows")
 }
 
-func TestSMTPFailureFailsWithAFix(t *testing.T) {
+func TestSystemMailFailureFailsWithAFix(t *testing.T) {
 	in := healthy(t)
-	in.DialSMTP = func(context.Context, *config.Config) error { return errors.New("535 authentication failed") }
+	in.ProbeSystemMail = func(context.Context, *config.Config) error { return errors.New("535 authentication failed") }
 	c := find(t, doctor.Run(t.Context(), in), "system mail")
 
 	assert.Equal(t, doctor.Fail, c.Status)
 	assert.Contains(t, c.Detail, "535 authentication failed")
-	assert.Contains(t, c.Fix, "SPHERICON_SMTP_PASS")
+	assert.Contains(t, c.Fix, "SPHERICON_SYSTEM_EMAIL_CREDENTIALS")
 }
 
-func TestMissingSMTPHostFailsOnlyWhileVerificationNeedsMail(t *testing.T) {
+func TestMissingSystemSenderFailsOnlyWhileVerificationNeedsMail(t *testing.T) {
 	in := healthy(t)
-	in.Config.SMTPHost = ""
+	in.Config.SystemEmailProvider = ""
 	required := find(t, doctor.Run(t.Context(), in), "system mail")
 	assert.Equal(t, doctor.Fail, required.Status)
 

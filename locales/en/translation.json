@@ -377,8 +377,8 @@
         "title": "This workspace has sent its daily sending limit"
       },
       "sendingDomainEnvelopeBroken": {
-        "detailFallback": "SES can fall back to its own MAIL FROM domain, and SPF then does not align with yours. Fix the MX record of that MAIL FROM domain.",
-        "detailReject": "SES can reject sends while its MX record fails. Fix the MX record of that MAIL FROM domain.",
+        "detailFallback": "The provider can fall back to its own MAIL FROM domain. SPF then fails to align with yours. Check the MX and SPF records for that MAIL FROM domain.",
+        "detailReject": "The provider can reject sends while the custom MAIL FROM MX record fails. Check the MX and SPF records for that domain.",
         "title": "The custom MAIL FROM for {{name}} failed its check"
       },
       "sendingDomainNotBulkReady": {
@@ -1634,7 +1634,7 @@
       "link": "Unsubscribe link",
       "manual": "Recorded by hand",
       "one_click": "One-click unsubscribe",
-      "refused_send": "Refused by Twilio"
+      "refused_send": "Refused by the provider"
     }
   },
   "consentStatementNotice": {
@@ -4264,6 +4264,22 @@
         "secretKeep": "Leave blank to keep the stored one."
       },
       "gone": "This provider was deleted, so the change was not made. The list shows the providers that remain.",
+      "hook": {
+        "check": "Check callback endpoint",
+        "ownership": {
+          "free": "The callback endpoint is available",
+          "held": "Another route holds the callback endpoint. Free it at the provider before registering it here.",
+          "manual": "Set the callback URL in the provider's settings",
+          "owned": "The provider sends callbacks to this integration",
+          "unavailable": "This sender does not support a callback endpoint",
+          "unknown": "The callback endpoint could not be confirmed. Check again before changing it."
+        },
+        "register": "Register callback",
+        "release": "Release callback",
+        "releaseBody": "The provider will stop sending callbacks to this integration until the endpoint is registered again.",
+        "releaseTitle": "Release the callback endpoint?",
+        "updateError": "Could not update the callback endpoint"
+      },
       "inbound": {
         "adapter": "Inbound adapter",
         "change": "Change the inbound adapter",
@@ -4586,7 +4602,7 @@
       "deleteDkimRecord": "After the delete, remove the domain's DKIM TXT record at your DNS provider:",
       "deleteError": "Failed to delete the domain",
       "deleteKeepRecords": "Keep the DMARC record: it may protect other mail of the domain. Keep the tracking domain's records too: links in mail already sent depend on them.",
-      "deleteMailFromRecords": "Remove the MX and TXT records of the custom MAIL FROM only if you also remove it in Amazon SES:",
+      "deleteMailFromRecords": "Remove the MX and TXT records of the custom MAIL FROM only if you also remove it at the provider:",
       "detailLoadError": "Failed to load sending domain details",
       "dkim": "DKIM (required)",
       "dkimHint": "Authenticates your mail — required to send once enforced",
@@ -4597,13 +4613,14 @@
       "editReplyTo": "Edit reply-to",
       "empty": "No sending domains yet",
       "envelopeCustom": "Custom MAIL FROM: {{domain}}",
-      "envelopeProviderDefault": "Amazon SES sends with its own MAIL FROM domain. For SPF to align with this domain, set a custom MAIL FROM on this domain's identity in Amazon SES.",
+      "envelopeProviderDefault": "The provider sends with its own MAIL FROM domain. For SPF alignment, configure a custom MAIL FROM at the provider.",
       "envelopeRecommended": "Recommended MAIL FROM: {{domain}}",
       "envelopes": "SPF",
-      "envelopeSetAtProvider": "Set at the SMTP provider: the envelope and its SPF are configured there",
+      "envelopeSetAtProvider": "The envelope and its SPF are configured at the provider",
       "envelopesHint": "SPF is checked on the envelope (MAIL FROM) domain each email integration sends with, not on this domain, so it needs no SPF record of its own. It never holds a send.",
       "envelopesNone": "No email integration sends this domain's mail yet",
-      "envelopeUnknown": "Unknown: Amazon SES could not be asked about this domain's identity yet. Its credentials need {{permission}}, and SES needs an identity for this domain; the next check reads it again.",
+      "envelopeUnknown": "The provider’s MAIL FROM configuration is unknown.",
+      "envelopeUnknownPermission": "The provider’s MAIL FROM configuration is unknown. Check that its credentials have {{permission}} and that this domain is configured at the provider.",
       "loadError": "Failed to load sending domains",
       "lost": "Verification lost",
       "mailFromFailed": "Failed",
@@ -4613,8 +4630,8 @@
       "notBulkReady": "Not bulk-ready",
       "notVerifiedTitle": "Not verified yet",
       "notVerifiedYet": "The DKIM record was not found. DNS can take a while to update; check again later.",
-      "onMxFailureFallBack": "If its MX record fails, SES falls back to its own MAIL FROM domain",
-      "onMxFailureReject": "If its MX record fails, SES rejects the send",
+      "onMxFailureFallBack": "If its MX record fails, the provider falls back to its own MAIL FROM domain",
+      "onMxFailureReject": "If its MX record fails, the provider rejects the send",
       "pending": "Pending",
       "recordFound": "Found in DNS",
       "recordHost": "Host",

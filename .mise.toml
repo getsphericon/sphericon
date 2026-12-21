@@ -133,7 +133,7 @@ experimental = true
 SPHERICON_ENV = "development"
 # Coloured human-readable logs, and Workspaces' SMTP Integrations may reach the local Mailpit.
 SPHERICON_LOG_FORMAT = "text"
-SPHERICON_SMTP_ALLOW_PRIVATE_HOSTS = "true"
+SPHERICON_PROVIDER_OPTIONS = '{"smtp":{"allowPrivateHosts":true}}'
 # The primary checkout is https://sphericon.localhost on :443. A linked worktree gets its own
 # origin, https://<dir-name>.sphericon.localhost:<caddy port>: browser cookies are shared across
 # ports of one host, so a per-worktree host keeps the session cookies apart.
@@ -199,8 +199,9 @@ SPHERICON_DEMO_FORM_URL = "https://{{ env.SPHERICON_APP_HOST }}{% if env.CADDY_P
 # (committed dev secret: fixtures/api_tokens.yml).
 SPHERICON_DEMO_API_URL = "https://{{ env.SPHERICON_API_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
 SPHERICON_DEMO_API_TOKEN = "omtk_demosite0001_demo-token-secret-0000000000000000000000"
-SPHERICON_SMTP_HOST = "127.0.0.1"
-SPHERICON_SMTP_PORT = "{{ env.MAILPIT_PORT | int - 8025 + 1025 }}"
+SPHERICON_SYSTEM_EMAIL_PROVIDER = "smtp"
+SPHERICON_SYSTEM_EMAIL_CREDENTIALS = '{"host":"127.0.0.1","port":"{{ env.MAILPIT_PORT | int - 8025 + 1025 }}"}'
+SPHERICON_MAILPIT_SMTP_PORT = "{{ env.MAILPIT_PORT | int - 8025 + 1025 }}"
 # The pictures uploaded in the dev app, in the checkout's ignored tmp/ (each worktree its own).
 SPHERICON_BLOB_URL = "file://{{ config_root }}/tmp/uploads?create_dir=true&no_tmp_dir=true"
 # One Postgres serves every checkout: the primary checkout's `db` daemon (below), started
@@ -245,7 +246,7 @@ version = "18"
 port = 15432
 
 [daemons.mailpit]
-run = "exec mailpit --listen 0.0.0.0:$MAILPIT_PORT --smtp 0.0.0.0:$SPHERICON_SMTP_PORT"
+run = "exec mailpit --listen 0.0.0.0:$MAILPIT_PORT --smtp 0.0.0.0:$SPHERICON_MAILPIT_SMTP_PORT"
 port = { auto = true, base = 8025 }
 ready_cmd = "nc -z 127.0.0.1 $MAILPIT_PORT"
 proxy = false
@@ -311,7 +312,7 @@ proxy = false
 # bad credentials on purpose) so a 429 does not stand in for an answer.
 [daemons.contract]
 depends = ["contractsmtp"]
-run = "exec env SPHERICON_ENV=production SPHERICON_LOG_FORMAT=json SPHERICON_DATABASE_URL=$SPHERICON_E2E_DATABASE_URL SPHERICON_METRICS_ADDR= PORT=$CONTRACT_PORT SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND=0 SPHERICON_RATE_LIMIT_API_PER_MINUTE=0 SPHERICON_RATE_LIMIT_FAILED_AUTH_PER_MINUTE=0 .bin/contract-server"
+run = '''exec env SPHERICON_ENV=production SPHERICON_LOG_FORMAT=json SPHERICON_DATABASE_URL=$SPHERICON_E2E_DATABASE_URL SPHERICON_METRICS_ADDR= PORT=$CONTRACT_PORT SPHERICON_SYSTEM_EMAIL_CREDENTIALS="$(printf '{"host":"127.0.0.1","port":"%s"}' "$CONTRACTSMTP_PORT")" SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND=0 SPHERICON_RATE_LIMIT_API_PER_MINUTE=0 SPHERICON_RATE_LIMIT_FAILED_AUTH_PER_MINUTE=0 .bin/contract-server'''
 port = { auto = true, base = 3990 }
 ready_cmd = "curl -fsS http://localhost:$CONTRACT_PORT/healthz"
 proxy = false

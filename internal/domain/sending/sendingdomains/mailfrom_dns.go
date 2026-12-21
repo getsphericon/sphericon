@@ -3,14 +3,18 @@ package sendingdomains
 import (
 	"context"
 	"fmt"
+	"math"
 	"net"
 	"slices"
+	"strconv"
 	"strings"
 
+	moxdns "github.com/mjl-/mox/dns"
 	"github.com/mjl-/mox/spf"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 )
 
@@ -24,17 +28,17 @@ type MailFromRecord struct {
 }
 
 type envelopeDNS struct {
-	host, exchanger     string
+	host                string
 	mxStatus, spfStatus domainname.RecordStatus
 }
 
 func recordsOf(row *ent.SendingDomainEnvelope) []MailFromRecord {
-	if row.RecordHost == nil || row.MxExchanger == nil {
+	if row.RecordHost == nil || row.MxExchanger == nil || row.MxPreference == nil || row.RecommendedTxt == nil {
 		return nil
 	}
 	return []MailFromRecord{
-		{Type: "MX", Host: *row.RecordHost, Value: "10 " + *row.MxExchanger, Found: foundByStatus[row.MailFromMxStatus]},
-		{Type: "TXT", Host: *row.RecordHost, Value: "v=spf1 include:amazonses.com ~all", Found: foundByStatus[row.MailFromSpfStatus]},
+		{Type: "MX", Host: *row.RecordHost, Value: strconv.FormatUint(uint64(*row.MxPreference), 10) + " " + *row.MxExchanger, Found: foundByStatus[row.MailFromMxStatus]},
+		{Type: "TXT", Host: *row.RecordHost, Value: *row.RecommendedTxt, Found: foundByStatus[row.MailFromSpfStatus]},
 	}
 }
 
@@ -50,20 +54,30 @@ func recommendedHost(ctx context.Context, s *ent.Scoped, domain string) (string,
 	return host, nil
 }
 
-func (m *Module) checkMailFromDNS(ctx context.Context, host, region string) envelopeDNS {
-	exchanger := "feedback-smtp." + region + ".amazonses.com"
-	name := strings.TrimSuffix(host, ".") + "."
+func validMailFromRecords(mailFrom messaging.MailFrom) bool {
+	_, mxOK := domainname.Normalize(mailFrom.MXTarget)
+	// SPF include names can have DNS labels such as _spf.
+	include, err := moxdns.ParseDomainLax(strings.TrimSuffix(mailFrom.SPFInclude, "."))
+	return mxOK && mailFrom.MXPreference <= math.MaxUint16 && err == nil && include.ASCII != "" &&
+		spfIncludes([]string{mailFrom.RecommendedTXT}, mailFrom.SPFInclude)
+}
+
+func (m *Module) checkMailFromDNS(ctx context.Context, host string, expected messaging.MailFrom) envelopeDNS {
+	name := host + "."
 	mx, mxErr := m.lookupMX(ctx, name)
 	txt, txtErr := m.dns.lookup(ctx, name)
 	hasExchanger := slices.ContainsFunc(mx, func(r *net.MX) bool {
-		return strings.EqualFold(strings.TrimSuffix(r.Host, "."), exchanger)
+		return equalDNSName(r.Host, expected.MXTarget)
 	})
 	return envelopeDNS{
 		host:      host,
-		exchanger: exchanger,
 		mxStatus:  lookupStatus(mxErr, hasExchanger),
-		spfStatus: lookupStatus(txtErr, spfIncludesSES(txt)),
+		spfStatus: lookupStatus(txtErr, spfIncludes(txt, expected.SPFInclude)),
 	}
+}
+
+func equalDNSName(a, b string) bool {
+	return strings.EqualFold(strings.TrimSuffix(a, "."), strings.TrimSuffix(b, "."))
 }
 
 func lookupStatus(err error, found bool) domainname.RecordStatus {
@@ -82,9 +96,9 @@ var foundByStatus = map[domainname.RecordStatus]*bool{
 	domainname.RecordMissing: new(false),
 }
 
-// RFC 7208 selects exactly one well-formed SPF record. A positive SES include
+// RFC 7208 selects exactly one well-formed SPF record. A positive direct include
 // must precede any all mechanism, which matches every sender.
-func spfIncludesSES(records []string) bool {
+func spfIncludes(records []string, include string) bool {
 	var policy *spf.Record
 	for _, txt := range records {
 		parsed, isSPF, err := spf.ParseRecord(txt)
@@ -104,7 +118,7 @@ func spfIncludesSES(records []string) bool {
 		case "all":
 			return false
 		case "include":
-			if strings.EqualFold(strings.TrimSuffix(d.DomainSpec, "."), "amazonses.com") {
+			if equalDNSName(d.DomainSpec, include) {
 				return d.Qualifier == "" || d.Qualifier == "+"
 			}
 		}

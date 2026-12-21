@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { connectionPageLink } from '../../../components/sending-setup/senderLink.ts'
+import { useProviderCatalogEntry } from '../../../components/sending-setup/useProviderName.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import { getSiteConnectionsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useSenderActions } from '../useSenderActions.ts'
 import { ProviderLimitValue } from './ConnectionLimit.tsx'
+import { SenderHookControls } from './SenderHookControls.tsx'
 import { SettingItem } from './Setting.tsx'
 
 // The Provider limit a sender is held to is its Connection's (ADR 0327): shown here read-only, with
@@ -52,6 +54,7 @@ export function SenderModalSettings({
   canManage: boolean
 }) {
   const { t } = useTranslation()
+  const provider = useProviderCatalogEntry(workspaceId, sender.provider)
   const { makeDefault, isPending } = useSenderActions(workspaceId)
   const connectionId = sender.config.connectionId
   return (
@@ -73,6 +76,9 @@ export function SenderModalSettings({
             <ConnectionLimitSetting workspaceId={workspaceId} connectionId={connectionId} />
           </QueryBoundary>
         </DataList>
+      )}
+      {canManage && provider?.capabilities.includes('hookSetup') && (
+        <SenderHookControls workspaceId={workspaceId} sender={sender} />
       )}
     </>
   )

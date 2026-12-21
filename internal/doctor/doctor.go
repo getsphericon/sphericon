@@ -96,10 +96,8 @@ type Input struct {
 	Build buildinfo.Info
 	Now   func() time.Time
 
-	// DialSMTP connects to the system mail relay as the server would: EHLO, TLS as the SMTP
-	// provider decides (mandatory to a public address, STARTTLS when offered to a private one),
-	// and AUTH when a user is set.
-	DialSMTP func(ctx context.Context, cfg *config.Config) error
+	// ProbeSystemMail checks access to the configured account without sending a message.
+	ProbeSystemMail func(ctx context.Context, cfg *config.Config) error
 	// HTTP fetches the Instance's own public URL.
 	HTTP *http.Client
 	// LicensePublicKey verifies SPHERICON_LICENSE_KEY: licensekey.ProductionKey outside tests.
@@ -123,7 +121,7 @@ func Run(ctx context.Context, in Input) Report {
 
 	sections := []func(*Report){
 		func(s *Report) { checkDatabase(ctx, s, in) },
-		func(s *Report) { checkSMTP(ctx, s, in) },
+		func(s *Report) { checkSystemMail(ctx, s, in) },
 		func(s *Report) { checkAppURL(ctx, s, in) },
 		func(s *Report) { checkSecrets(s, in) },
 		func(s *Report) { checkLicense(s, in) },

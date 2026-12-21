@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,6 +20,13 @@ import (
 )
 
 func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) { checkCredentialAccount(t, mode) })
+	}
+}
+
+func checkCredentialAccount(t *testing.T, mode string) {
+	t.Helper()
 	var checks atomic.Int32
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(r *http.Request) (*http.Response, error) {
@@ -35,7 +43,7 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 		return w.Result(), nil
 	})}, "")))
 
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	ctx := t.Context()
@@ -50,6 +58,7 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme})
 	require.NoError(t, err)
 
+	// test writes: activate another sender and verify that the probe leaves it active.
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 			smsSender("vonage", created.ID, siteapi.SiteSenderValues{"from": "Example"}),
@@ -59,8 +68,11 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, sender.Enabled)
 
+	before := checks.Load()
+	// test writes: another Workspace cannot probe this account.
 	_, err = other.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: globex, ConnectionID: created.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	// test writes: inspect the authorized account and its callback state.
 	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: acme, ConnectionID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
@@ -75,12 +87,19 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: acme, IntegrationID: sender.ID})
 	require.NoError(t, err)
 	assert.True(t, reread.Enabled)
-	// One check when the account was saved, and the one just asked for.
-	assert.EqualValues(t, 2, checks.Load())
+	assert.Equal(t, before+1, checks.Load(), "only the authorized check reaches the provider")
 	encoded, err := json.Marshal(report)
 	require.NoError(t, err)
 	assert.NotContains(t, string(encoded), "fixture-key")
 	assert.NotContains(t, string(encoded), "fixture-secret")
+}
+
+func connectionCheckExecutor(t *testing.T, registry *providerexec.Registry, mode string) providerexec.Executor {
+	t.Helper()
+	if mode == "grpc" {
+		return integrationstest.Remote(t, registry)
+	}
+	return registry
 }
 
 type connectionCheckTransport func(*http.Request) (*http.Response, error)
@@ -117,6 +136,13 @@ func TestSiteConnectionRejectsAnotherAccountWhenReplacingCredentials(t *testing.
 
 func checkRotationRegistry(t *testing.T) *providerexec.Registry {
 	t.Helper()
+	var revoked atomic.Bool
+	revoked.Store(true)
+	return rotationRegistry(t, &revoked)
+}
+
+func rotationRegistry(t *testing.T, revoked *atomic.Bool) *providerexec.Registry {
+	t.Helper()
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(r *http.Request) (*http.Response, error) {
 		assert.Equal(t, http.MethodGet, r.Method)
@@ -125,12 +151,12 @@ func checkRotationRegistry(t *testing.T) *providerexec.Registry {
 		assert.True(t, ok)
 		assert.Equal(t, "fixture-account-acme", key)
 		w := httptest.NewRecorder()
-		switch secret {
-		case "fixture-secret-acme":
+		switch {
+		case secret == "fixture-secret-acme" && revoked.Load():
 			w.WriteHeader(http.StatusUnauthorized)
 			_, err := w.WriteString("person@example.com private-message")
 			assert.NoError(t, err)
-		case "rotated-fixture-secret":
+		case secret == "rotated-fixture-secret" || secret == "fixture-secret-acme":
 			_, err := w.WriteString(`{"value":25}`)
 			assert.NoError(t, err)
 		default:
@@ -177,7 +203,8 @@ func TestSiteConnectionAuditShowsSafeSetupFailureAndPause(t *testing.T) {
 }
 
 func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
+	var revoked atomic.Bool
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(rotationRegistry(t, &revoked)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
@@ -186,10 +213,6 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	check := siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: id}
 	account, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: id})
 	require.NoError(t, err)
-	before, err := owner.SiteConnectionsCheck(ctx, check)
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), before.Issue)
-
 	// test writes: the credential update must preserve the Connection and the sender that depends on it.
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
@@ -206,6 +229,11 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 		Enabled: siteapi.NewOptBool(false),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
+
+	revoked.Store(true)
+	before, err := owner.SiteConnectionsCheck(ctx, check)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), before.Issue)
 
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	foreign := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)

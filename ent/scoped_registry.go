@@ -6544,6 +6544,15 @@ func ScopedEntities() []*ScopedEntity {
 				if src.MxExchanger != nil {
 					b.SetMxExchanger(*src.MxExchanger)
 				}
+				if src.MxPreference != nil {
+					b.SetMxPreference(*src.MxPreference)
+				}
+				if src.SpfInclude != nil {
+					b.SetSpfInclude(*src.SpfInclude)
+				}
+				if src.RecommendedTxt != nil {
+					b.SetRecommendedTxt(*src.RecommendedTxt)
+				}
 				b.SetMailFromMxStatus(src.MailFromMxStatus)
 				b.SetMailFromSpfStatus(src.MailFromSpfStatus)
 				b.SetCheckedAt(src.CheckedAt)

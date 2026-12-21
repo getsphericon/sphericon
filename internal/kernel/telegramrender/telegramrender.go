@@ -67,7 +67,7 @@ var ErrContent = errors.New("telegram content")
 // server that fetches it must not go. Blank means no image.
 //
 // The image is fetched by the Bot API server, which a Self-hoster may run inside their own network
-// (SPHERICON_TELEGRAM_BOT_API_URL), so a URL that names an internal address would make that server
+// (an operator-supplied catalog option), so a URL that names an internal address would make that server
 // read it. Refused: userinfo, a `localhost`, `.localhost`, `.local`, `.internal` (and the like) host,
 // a single-label host, a host whose last label is numeric (a decimal or hex spelling of an address)
 // and an IP literal in a loopback, private, link-local, unspecified, CGNAT, unique-local, multicast or

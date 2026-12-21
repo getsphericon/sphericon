@@ -2,12 +2,7 @@ package app_test
 
 import (
 	"context"
-	"crypto/tls"
-	"crypto/x509"
 	"encoding/json"
-	"encoding/pem"
-	"net"
-	"os"
 	"path/filepath"
 	"testing"
 
@@ -22,16 +17,29 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+func TestInvalidEmbeddedProviderOptionsPreventExecutorStartup(t *testing.T) {
+	noDatabase(t)
+	t.Setenv("SPHERICON_PROVIDER_OPTIONS", `{"twilio":{"endpoint":"https://user:private-value@example.com"}}`)
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	injector := app.Container(cfg)
+	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
+
+	_, err = do.Invoke[providerexec.Executor](injector)
+	require.ErrorContains(t, err, "SPHERICON_PROVIDER_OPTIONS")
+	require.ErrorContains(t, err, "twilio.endpoint")
+	require.NotContains(t, err.Error(), "private-value")
+}
+
 func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	recorder := testhelper.RecordSpans(t)
-	transport, stop := providerExecutorServer(t, senderOptionFixture{}, grpc.WaitForHandlers(true),
+	transport, stop := testhelper.ProviderExecutorServer(t, senderOptionFixture{}, grpc.WaitForHandlers(true),
 		grpc.StatsHandler(otelgrpc.NewServerHandler(otelgrpc.WithPropagators(propagation.TraceContext{}))))
 
 	cfg, err := config.Load(config.EnvTest)
@@ -74,33 +82,6 @@ func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	require.Equal(t, trace.SpanKindServer, rpcServer.SpanKind())
 	rpcClient := testhelper.RequireClientSpan(t, recorder, rpcServer.Parent(), caller.SpanContext())
 	require.Equal(t, caller.SpanContext().TraceID(), rpcClient.SpanContext().TraceID())
-}
-
-func providerExecutorServer(t *testing.T, provider providerexec.Provider, options ...grpc.ServerOption) (clientConfig config.RemoteExecutor, stop func()) {
-	t.Helper()
-	listener := listen(t)
-	host, _, err := net.SplitHostPort(listener.Addr().String())
-	require.NoError(t, err)
-	cert, _ := testhelper.SelfSignedCert(t, host)
-	dir := t.TempDir()
-	certFile, keyFile := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "key.pem")
-	key, err := x509.MarshalPKCS8PrivateKey(cert.PrivateKey)
-	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(certFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Certificate[0]}), 0o600))
-	require.NoError(t, os.WriteFile(keyFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: key}), 0o600))
-
-	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(provider))
-	server := grpc.NewServer(append(options, grpc.Creds(credentials.NewTLS(&tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12})))...)
-	providerexec.RegisterServer(server, registry)
-	done := make(chan error, 1)
-	go func() { done <- server.Serve(listener) }()
-	t.Cleanup(func() {
-		server.Stop()
-		require.NoError(t, <-done)
-	})
-
-	return config.RemoteExecutor{Address: listener.Addr().String(), CAFile: certFile, CertFile: certFile, KeyFile: keyFile}, server.Stop
 }
 
 type senderOptionFixture struct{}

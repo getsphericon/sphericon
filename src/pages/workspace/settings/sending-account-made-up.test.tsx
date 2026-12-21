@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 
 import type {
   ConnectionCheck,
+  ConnectionOptionsInput,
   SiteIntegrationResource,
   SiteCreateIntegrationInput,
   SiteSaveIntegrationCredentialsInput,
@@ -16,7 +17,10 @@ import {
   getSiteConnectionsGetMockHandler,
   getSiteConnectionsCheckMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
-import { getSiteConnectionsCheckUrl } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import {
+  getSiteConnectionsCheckUrl,
+  getSiteConnectionsSenderOptionsUrl,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
   getSiteIntegrationsListMockHandler,
   getSiteIntegrationsGetMockHandler,
@@ -305,6 +309,73 @@ test('changes a sender in its modal at its own address, with its status, default
     )
 })
 
+const schemaWithTitle = (title: string) =>
+  JSON.stringify({
+    type: 'object',
+    required: ['mailbox'],
+    'x-identity': ['mailbox'],
+    properties: {
+      mailbox: { type: 'string', title, 'x-options': { source: 'directory' } },
+    },
+  })
+
+test('shows the saved identity and the warning with its Channel field title', async () => {
+  const lookups: unknown[] = []
+  const config = {
+    kind: 'generic' as const,
+    providerId: provider.providerId,
+    connectionId: account.id,
+    channel: 'email' as const,
+    values: { mailbox: 'news@example.com' },
+    address: 'news@example.com',
+  }
+  const sender: SiteIntegrationResource = {
+    ...news,
+    provider: provider.providerId,
+    config,
+    editableSettings: { config },
+    warnings: [{ code: 'settingNotFound', property: 'mailbox' }],
+  }
+  serve([sender], () => HttpResponse.json(available))
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...provider,
+        useSchemas: {
+          smsSend: schemaWithTitle('Delivery number'),
+          emailSend: schemaWithTitle('Directory mailbox'),
+        },
+      },
+    ]),
+    getSiteIntegrationsGetMockHandler(sender),
+    http.post<{ workspaceId: string; connectionId: string }, ConnectionOptionsInput>(
+      getSiteConnectionsSenderOptionsUrl(':workspaceId', ':connectionId'),
+      async ({ request, params: { connectionId } }) => {
+        lookups.push({ connectionId, lookup: await request.json() })
+        return HttpResponse.json({
+          options: [{ value: 'news@example.com', label: 'News' }],
+          nextPageToken: '',
+        })
+      },
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <SenderModal />,
+    routeMount(senderRoute, { ...params, senderId: sender.id }),
+  )
+  const dialog = screen.getByRole('dialog', { name: sender.name })
+  await expect
+    .element(dialog.getByRole('button', { name: 'Directory mailbox not found' }))
+    .toBeVisible()
+  await expect
+    .element(dialog.getByRole('combobox', { name: /^Directory mailbox/ }))
+    .toHaveValue('News')
+  expect(lookups).toContainEqual({
+    connectionId: account.id,
+    lookup: { channel: 'email', field: 'mailbox', dependencies: {}, pageToken: '', search: '' },
+  })
+})
+
 test('a sender row of the table opens its modal, and its menu sets the default', async () => {
   const second = { ...news, id: testId(2), name: 'Second', isDefault: false }
   const defaults: unknown[] = []
@@ -384,4 +455,34 @@ test('an account of a Provider that takes one sender offers no second sender onc
   const senders = screen.getByRole('region', { name: 'Senders' })
   await expect.element(senders.getByRole('row', { name: /@news_bot/ })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Add sender' })).not.toBeInTheDocument()
+})
+
+test('the checked account permissions control which senders can be added after rechecking', async () => {
+  const denied: ConnectionCheck = {
+    ...available,
+    features: [
+      { capability: 'emailSend', availability: 'unavailable', issue: 'permissionDenied' },
+      { capability: 'smsSend', availability: 'unavailable', issue: 'permissionDenied' },
+    ],
+  }
+  const restored: ConnectionCheck = {
+    ...available,
+    features: [
+      { capability: 'emailSend', availability: 'available' },
+      { capability: 'smsSend', availability: 'unknown' },
+    ],
+  }
+  serve(
+    [],
+    inTurn(
+      () => HttpResponse.json(denied),
+      () => HttpResponse.json(restored),
+    ),
+  )
+  const { screen } = await renderAccount()
+  await expect.element(screen.getByText('Send email')).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Add sender' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Check again' }).click()
+  await expect.element(screen.getByText('Unverified')).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Add sender' })).toBeVisible()
 })

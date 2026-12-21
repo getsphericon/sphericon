@@ -45,7 +45,7 @@ func TestBuildSignedMessageSignsVerified(t *testing.T) {
 	wire, err := messaging.BuildSignedMessage(messaging.EmailMessage{
 		DKIMKey: key,
 		From:    "hello@mail.acme.com",
-		To:      "rcpt@example.com",
+		To:      "Recipient <rcpt@example.com>",
 		Subject: "signed",
 		HTML:    "<p>hi</p>",
 		Text:    "hi",
@@ -59,8 +59,8 @@ func TestBuildSignedMessageSignsVerified(t *testing.T) {
 	assert.Contains(t, raw, "d=mail.acme.com")
 	assert.Contains(t, raw, "s=sphericon")
 	assert.Contains(t, raw, messageIDHeader)
-	assert.Equal(t, "<hello@mail.acme.com>", wire.Sender)
-	assert.Equal(t, []string{"<rcpt@example.com>"}, wire.Recipients)
+	assert.Equal(t, "hello@mail.acme.com", wire.Sender)
+	assert.Equal(t, []string{"rcpt@example.com"}, wire.Recipients)
 }
 
 // The gate (slice 3): a workspace send from an unverified domain is rejected,

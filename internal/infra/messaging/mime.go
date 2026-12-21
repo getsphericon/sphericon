@@ -13,7 +13,7 @@ import (
 )
 
 // BuildMIME turns an EmailMessage into an unsigned go-mail *mail.Msg. It is the single
-// MIME builder shared by every email provider (smtp and ses send it through
+// MIME builder shared by every email provider (external senders use
 // BuildSignedMessage; the Test inbox keeps it unsigned), so message structure —
 // multipart/alternative, headers, encoding — is identical across providers.
 //
@@ -94,8 +94,8 @@ type Wire struct {
 	Bytes []byte
 	// MessageID is the value of its Message-ID header.
 	MessageID string
-	// Sender and Recipients are its SMTP envelope, the From and To addresses in angle
-	// brackets as MAIL FROM and RCPT TO take them.
+	// Sender and Recipients are the parsed envelope mailboxes. The adapter formats
+	// them for its transport.
 	Sender     string
 	Recipients []string
 }
@@ -115,15 +115,14 @@ func BuildSignedMessage(msg EmailMessage) (Wire, error) {
 	if err != nil {
 		return Wire{}, err
 	}
-	sender, err := m.GetSender(false)
-	if err != nil {
-		return Wire{}, fmt.Errorf("messaging: envelope sender: %w", err)
+	from, to := m.GetFrom(), m.GetTo()
+	if len(from) != 1 || len(to) == 0 {
+		return Wire{}, fmt.Errorf("messaging: missing envelope address: %w", ErrSenderConfiguration)
 	}
-	recipients, err := m.GetRecipients()
-	if err != nil {
-		return Wire{}, fmt.Errorf("messaging: envelope recipients: %w", err)
+	wire := Wire{MessageID: m.GetMessageID(), Sender: from[0].Address}
+	for _, recipient := range to {
+		wire.Recipients = append(wire.Recipients, recipient.Address)
 	}
-	wire := Wire{MessageID: m.GetMessageID(), Sender: sender, Recipients: recipients}
 
 	var unsigned bytes.Buffer
 	if _, err := m.WriteTo(&unsigned); err != nil {

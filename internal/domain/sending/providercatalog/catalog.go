@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -166,7 +167,7 @@ func setupSteps(manifest *integrationv1.ProviderManifest) []SetupStep {
 	if email {
 		steps = append(steps, StepSendingDomain)
 	}
-	if len(manifest.GetInboundAdapters()) > 0 || slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP) {
+	if len(manifest.GetInboundAdapters()) > 0 || slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_HOOK_SETUP) {
 		steps = append(steps, StepDeliveryNotifications)
 	}
 	if email {
@@ -212,6 +213,9 @@ var sendingCapabilities = []integrationv1.Capability{
 func useSchemas(manifest *integrationv1.ProviderManifest) map[Capability]string {
 	schemas := make(map[Capability]string)
 	for _, capability := range sendingCapabilities {
+		if !slices.Contains(manifest.GetCapabilities(), capability) {
+			continue
+		}
 		if schema := manifest.GetUseSchemasJson()[capability.String()]; schema != "" {
 			schemas[capabilityNames[capability]] = schema
 		}
@@ -378,10 +382,10 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		ProviderID:           id,
 		DisplayName:          manifest.GetDisplayName(),
 		Description:          manifest.GetDescription(),
-		DocumentationURL:     documentationURL(manifest.GetDocumentationUrl()),
+		DocumentationURL:     docslinks.RegisteredURL(manifest.GetDocumentationUrl()),
 		Maturity:             maturityOf(manifest.GetMaturity()),
 		Categories:           categories,
-		IconURL:              documentationURL(manifest.GetIconUrl()),
+		IconURL:              httpsURL(manifest.GetIconUrl()),
 		SetupInstructions:    manifest.GetSetupInstructions(),
 		EventSourceAvailable: eventSetup != nil && *eventSetup == SetupEventSource,
 		EventSourceSetup:     eventSetup,
@@ -568,22 +572,27 @@ const (
 	CapabilityBusinessEvents    Capability = "businessEvents"
 	CapabilitySMSSend           Capability = "smsSend"
 	CapabilityDeliveryCallbacks Capability = "deliveryCallbacks"
-	CapabilitySMSCallbackSetup  Capability = "smsCallbackSetup"
+	CapabilityHookSetup         Capability = "hookSetup"
 	CapabilityTelegramBot       Capability = "telegramBot"
 	CapabilityEmailSend         Capability = "emailSend"
 	CapabilityHTTPAPIGuide      Capability = "httpApiGuide"
 )
 
 var capabilityNames = map[integrationv1.Capability]Capability{
-	integrationv1.Capability_CAPABILITY_EVENT_SOURCE:       CapabilityEventSource,
-	integrationv1.Capability_CAPABILITY_COMMERCE_SYNC:      CapabilityCommerceSync,
-	integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS:    CapabilityBusinessEvents,
-	integrationv1.Capability_CAPABILITY_SMS_SEND:           CapabilitySMSSend,
-	integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK:  CapabilityDeliveryCallbacks,
-	integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP: CapabilitySMSCallbackSetup,
-	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:       CapabilityTelegramBot,
-	integrationv1.Capability_CAPABILITY_EMAIL_SEND:         CapabilityEmailSend,
-	integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE:     CapabilityHTTPAPIGuide,
+	integrationv1.Capability_CAPABILITY_EVENT_SOURCE:      CapabilityEventSource,
+	integrationv1.Capability_CAPABILITY_COMMERCE_SYNC:     CapabilityCommerceSync,
+	integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS:   CapabilityBusinessEvents,
+	integrationv1.Capability_CAPABILITY_SMS_SEND:          CapabilitySMSSend,
+	integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK: CapabilityDeliveryCallbacks,
+	integrationv1.Capability_CAPABILITY_HOOK_SETUP:        CapabilityHookSetup,
+	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:      CapabilityTelegramBot,
+	integrationv1.Capability_CAPABILITY_EMAIL_SEND:        CapabilityEmailSend,
+	integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE:    CapabilityHTTPAPIGuide,
+}
+
+// CapabilityName is the public name of a Capability the app understands.
+func CapabilityName(capability integrationv1.Capability) Capability {
+	return capabilityNames[capability]
 }
 
 func knownNames[T comparable, N ~string](values []T, names map[T]N) []N {
@@ -624,16 +633,15 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 	}
 	smsErr = errors.Join(append(useErrs, smsErr)...)
 	settings := Setup{
+		Capabilities:      slices.Clone(manifest.GetCapabilities()),
 		ProviderID:        ManifestID(manifest),
 		Account:           account,
 		SMS:               sms,
 		Version:           manifest.GetSettingsVersion(),
 		DeliveryCallbacks: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 		DisplayName:       manifest.GetDisplayName(),
-		CallbackSetup:     slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP),
 		SendersPerAccount: sendersPerAccountOf(manifest),
-		HookSetup: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_HOOK_SETUP) ||
-			slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP),
+		HookSetup:         slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_HOOK_SETUP),
 	}
 	status := setupStatus(manifest)
 	// A schema the app cannot compile or take is no setup flow: the Provider is shown as one that
@@ -727,12 +735,12 @@ func sends(manifest *integrationv1.ProviderManifest) bool {
 	})
 }
 
-func documentationURL(raw string) string {
-	doc, err := url.Parse(raw)
-	if err != nil || doc.Scheme != "https" || doc.Hostname() == "" || doc.User != nil {
+func httpsURL(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Scheme != "https" || parsed.Hostname() == "" || parsed.User != nil {
 		return ""
 	}
-	return doc.String()
+	return parsed.String()
 }
 
 type CheckAccountInput struct {
@@ -755,14 +763,6 @@ func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccou
 	})
 	if err != nil || report == nil {
 		report = &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}
-	}
-	// Delivery callbacks can be inspected locally even when the balance read fails.
-	if setup.DeliveryCallbacks && !slices.ContainsFunc(report.GetFeatures(), func(feature *integrationv1.FeatureCheck) bool {
-		return feature.GetCapability() == integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK
-	}) {
-		report.Features = append(report.Features, &integrationv1.FeatureCheck{
-			Capability: integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK,
-		})
 	}
 	return report
 }

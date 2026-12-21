@@ -2,10 +2,10 @@ package testhelper
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -38,6 +38,10 @@ func (fixtureSendingProvider) CheckConnection(_ context.Context, req *integratio
 		Features: []*integrationv1.FeatureCheck{
 			{Capability: integrationv1.Capability_CAPABILITY_EMAIL_SEND, Availability: integrationv1.CheckState_CHECK_STATE_AVAILABLE},
 			{Capability: integrationv1.Capability_CAPABILITY_SMS_SEND, Availability: integrationv1.CheckState_CHECK_STATE_AVAILABLE},
+			{
+				Capability: integrationv1.Capability_CAPABILITY_TELEGRAM_BOT, Availability: integrationv1.CheckState_CHECK_STATE_AVAILABLE,
+				UseSettings: map[string]string{"chat": "shop_bulletin"},
+			},
 		},
 	}
 	if req.GetCredentials()["apiKey"] == FixtureWarningAPIKey {
@@ -103,7 +107,7 @@ func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
 		UseSchemasJson: map[string]string{
 			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String():   `{` + draft + `,"required":["from"],"x-identity":["from"],"x-checked":["from"],"properties":{"from":{"type":"string","title":"From address"}}}`,
 			integrationv1.Capability_CAPABILITY_SMS_SEND.String():     `{` + draft + `,"required":["from"],"x-identity":["from"],"properties":{"from":{"type":"string","title":"From number"}}}`,
-			integrationv1.Capability_CAPABILITY_TELEGRAM_BOT.String(): `{` + draft + `,"required":["chat"],"x-identity":["chat"],"properties":{"chat":{"type":"string","title":"Chat"}}}`,
+			integrationv1.Capability_CAPABILITY_TELEGRAM_BOT.String(): `{` + draft + `,"required":["chat"],"x-identity":["chat"],"properties":{"chat":{"type":"string","title":"Chat","readOnly":true}}}`,
 		},
 		InboundAdapters: []*integrationv1.InboundAdapter{{
 			Name: "fixture-hook", SigningScheme: "hmac-sha256",
@@ -188,8 +192,11 @@ type FixtureHookCall struct {
 
 // FixtureHookRecorder is the calls the made-up hooked Provider received, in order.
 type FixtureHookRecorder struct {
-	mu    sync.Mutex
-	calls []FixtureHookCall
+	urls      map[string]string
+	mu        sync.Mutex
+	calls     []FixtureHookCall
+	loseReply bool
+	failRead  bool
 }
 
 // Received is a copy of what the Provider was asked so far.
@@ -197,6 +204,56 @@ func (r *FixtureHookRecorder) Received() []FixtureHookCall {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return slices.Clone(r.calls)
+}
+
+// HoldURL simulates another route taking over the provider's endpoint.
+func (r *FixtureHookRecorder) HoldURL(account, sender, address string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	key := account
+	if sender != "" {
+		key += "/" + sender
+	}
+	r.urls[key] = address
+}
+
+// LoseNextReply interrupts the next write response and the first ownership read after it.
+func (r *FixtureHookRecorder) LoseNextReply() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.loseReply = true
+}
+
+func (r *FixtureHookRecorder) inspect(key string) *integrationv1.InspectHookResponse {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.failRead {
+		r.failRead = false
+		return &integrationv1.InspectHookResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}
+	}
+	return &integrationv1.InspectHookResponse{Url: r.urls[key]}
+}
+
+func (r *FixtureHookRecorder) configure(key string, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
+	if r.urls == nil {
+		r.urls = make(map[string]string)
+	}
+	current := r.urls[key]
+	if req.GetAction() == integrationv1.HookAction_HOOK_ACTION_RELEASE {
+		if current == req.GetUrl() {
+			delete(r.urls, key)
+		}
+		return &integrationv1.ConfigureHookResponse{HeldElsewhere: current != "" && current != req.GetUrl()}, nil
+	}
+	if current != "" && current != req.GetUrl() && current != req.GetPreviousUrl() {
+		return &integrationv1.ConfigureHookResponse{HeldElsewhere: true}, nil
+	}
+	r.urls[key] = req.GetUrl()
+	if r.loseReply {
+		r.loseReply, r.failRead = false, true
+		return nil, errors.New("fixture lost the reply after writing the hook")
+	}
+	return &integrationv1.ConfigureHookResponse{Registered: true}, nil
 }
 
 type fixtureHookedProvider struct{ recorder *FixtureHookRecorder }
@@ -208,7 +265,11 @@ func (p fixtureHookedProvider) ConfigureHook(_ context.Context, req *integration
 		Action: req.GetAction(), Capability: req.GetCapability(), URL: req.GetUrl(), Secret: req.GetSecret(), APIKey: req.GetCredentials()["apiKey"],
 		Discard: req.GetDiscardPending(), Username: req.GetSettings()["username"],
 	})
-	return &integrationv1.ConfigureHookResponse{Registered: req.GetAction() == integrationv1.HookAction_HOOK_ACTION_REGISTER}, nil
+	return p.recorder.configure(req.GetCredentials()["apiKey"], req)
+}
+
+func (p fixtureHookedProvider) InspectHook(_ context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
+	return p.recorder.inspect(req.GetCredentials()["apiKey"]), nil
 }
 
 func (fixtureHookedProvider) Manifest() *integrationv1.ProviderManifest {
@@ -234,24 +295,26 @@ func (fixtureHookedProvider) Manifest() *integrationv1.ProviderManifest {
 // FixtureHookedExecutor registers the made-up hooked Provider in a fresh registry, the only one the
 // Instance then knows, and returns the recorder of its ConfigureHook calls. Pass the executor to
 // WithProviderExecutor.
-func FixtureHookedExecutor(t *testing.T) (providerexec.Executor, *FixtureHookRecorder) {
+func FixtureHookedExecutor(t *testing.T, remote bool) (providerexec.Executor, *FixtureHookRecorder) {
 	t.Helper()
-	recorder := &FixtureHookRecorder{}
+	recorder := &FixtureHookRecorder{urls: make(map[string]string)}
 	registry := providerexec.NewRegistry()
 	if err := registry.Register(fixtureHookedProvider{recorder: recorder}); err != nil {
 		t.Fatal(err)
 	}
-	return integrationstest.Remote(t, registry), recorder
+	if remote {
+		return integrationstest.Remote(t, registry), recorder
+	}
+	return registry, recorder
 }
 
 // FixtureSMSHookProviderID is the id of the made-up SMS Provider that points its senders' callbacks
-// at the app's hook URL: its sender is an exclusive resource of its account, and it declares both
-// the hook operation and callback setup.
+// at the app's hook URL: its sender is an exclusive resource of its account, and it declares
+// hook setup.
 const FixtureSMSHookProviderID = "fixture-sms-hook"
 
 type fixtureSMSHookProvider struct {
 	recorder *FixtureHookRecorder
-	legacy   *atomic.Int32
 }
 
 func (fixtureSMSHookProvider) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
@@ -278,18 +341,11 @@ func (p fixtureSMSHookProvider) ConfigureHook(_ context.Context, req *integratio
 		Action: req.GetAction(), Capability: req.GetCapability(), URL: req.GetUrl(), Secret: req.GetSecret(),
 		APIKey: req.GetCredentials()["apiKey"], Discard: req.GetDiscardPending(), Username: req.GetSettings()["from"],
 	})
-	return &integrationv1.ConfigureHookResponse{Registered: req.GetAction() == integrationv1.HookAction_HOOK_ACTION_REGISTER}, nil
+	return p.recorder.configure(req.GetCredentials()["apiKey"]+"/"+req.GetSettings()["from"], req)
 }
 
-// ConfigureSMSCallback is the operation the hook operation replaced: it counts a call so that a test
-// sees the app never asks for it.
-func (p fixtureSMSHookProvider) ConfigureSMSCallback(context.Context, *integrationv1.ConfigureSMSCallbackRequest) (*integrationv1.ConfigureSMSCallbackResponse, error) {
-	p.legacy.Add(1)
-	return &integrationv1.ConfigureSMSCallbackResponse{Registered: true}, nil
-}
-
-func (fixtureSMSHookProvider) ReadSMSCallback(context.Context, *integrationv1.ReadSMSCallbackRequest) (*integrationv1.ReadSMSCallbackResponse, error) {
-	return &integrationv1.ReadSMSCallbackResponse{}, nil
+func (p fixtureSMSHookProvider) InspectHook(_ context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
+	return p.recorder.inspect(req.GetCredentials()["apiKey"] + "/" + req.GetSettings()["from"]), nil
 }
 
 func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {
@@ -302,7 +358,6 @@ func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {
 		AccountNoun:       "workspace", AccountNounPlural: "workspaces",
 		Capabilities: []integrationv1.Capability{
 			integrationv1.Capability_CAPABILITY_SMS_SEND,
-			integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP,
 			integrationv1.Capability_CAPABILITY_HOOK_SETUP,
 		},
 		AccountSchemaJson: `{` + draft + `,"required":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true}}}`,
@@ -313,14 +368,16 @@ func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {
 }
 
 // FixtureSMSHookExecutor registers the made-up SMS hook Provider in a fresh registry, the only one the
-// Instance then knows. It returns the recorder of its ConfigureHook calls and the count of
-// ConfigureSMSCallback calls it received. Pass the executor to WithProviderExecutor.
-func FixtureSMSHookExecutor(t *testing.T) (providerexec.Executor, *FixtureHookRecorder, *atomic.Int32) {
+// Instance then knows. It returns the recorder of its ConfigureHook calls.
+func FixtureSMSHookExecutor(t *testing.T, remote bool) (providerexec.Executor, *FixtureHookRecorder) {
 	t.Helper()
-	recorder, legacy := &FixtureHookRecorder{}, &atomic.Int32{}
+	recorder := &FixtureHookRecorder{urls: make(map[string]string)}
 	registry := providerexec.NewRegistry()
-	if err := registry.Register(fixtureSMSHookProvider{recorder: recorder, legacy: legacy}); err != nil {
+	if err := registry.Register(fixtureSMSHookProvider{recorder: recorder}); err != nil {
 		t.Fatal(err)
 	}
-	return integrationstest.Remote(t, registry), recorder, legacy
+	if remote {
+		return integrationstest.Remote(t, registry), recorder
+	}
+	return registry, recorder
 }

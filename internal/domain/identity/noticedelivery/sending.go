@@ -24,8 +24,8 @@ func Expired(retryUntil, now time.Time) bool {
 	return !retryUntil.IsZero() && !now.Before(retryUntil)
 }
 
-// Failure is what the send of a Notice that failed with err calls for: whether the send ends for
-// good (a retry is the same refusal) and whether the Instance's operator is alerted to the System
+// Failure is what the send of a Notice that failed with err calls for: whether the send ends because a retry cannot
+// succeed or could deliver a duplicate and whether the Instance's operator is alerted to the System
 // sender's configuration. Verification says the Notice is a verification link, which ends on a
 // configuration or a recipient refusal too.
 type Failure struct {
@@ -37,7 +37,7 @@ func Judge(err error, verification bool) Failure {
 	configuration := errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrSenderConfiguration)
 	return Failure{
 		AlertOperator: verification && configuration,
-		Cancel: errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrMessageRefused) ||
+		Cancel: errors.Is(err, messaging.ErrAmbiguous) || errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrMessageRefused) ||
 			verification && (configuration || errors.Is(err, messaging.ErrRecipientRejected)),
 	}
 }

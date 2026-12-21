@@ -22,7 +22,7 @@ func (senderOptionProvider) Manifest() *integrationv1.ProviderManifest {
 	manifest := vonage.New(nil, "").Manifest()
 	manifest.UseSchemasJson[integrationv1.Capability_CAPABILITY_SMS_SEND.String()] = `{
 		"$schema": "https://json-schema.org/draft/2020-12/schema",
-		"type": "object", "additionalProperties": false, "required": ["region", "from"],
+		"type": "object", "additionalProperties": false, "required": ["region", "from"], "x-identity": ["from"],
 		"properties": {
 			"region": {"type": "string", "oneOf": [{"const": "east", "title": "East"}, {"const": "west", "title": "West"}]},
 			"from": {"type": "string", "x-options": {"source": "senders", "dependsOn": ["region"]}}
@@ -62,10 +62,10 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: workspace, ConnectionID: account.ID}
 	east := siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"region": "east"})
 	west := siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"region": "west"})
-	page, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{Dependencies: east}, params)
+	page, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{Channel: siteapi.IntegrationChannelSMS, Field: "from", Dependencies: east}, params)
 	require.NoError(t, err)
 	require.Equal(t, []siteapi.ConnectionOption{{Value: "EastShop", Label: "East shop"}}, page.Options)
-	page, err = actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{Dependencies: west}, params)
+	page, err = actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{Channel: siteapi.IntegrationChannelSMS, Field: "from", Dependencies: west}, params)
 	require.NoError(t, err)
 	require.Empty(t, page.Options)
 
@@ -101,6 +101,7 @@ func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
 	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: workspace, ConnectionID: account.ID}
 	lookup := func(dependencies siteapi.IntegrationOptionDependencies) error {
 		_, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{
+			Channel: siteapi.IntegrationChannelSMS, Field: "from",
 			Dependencies: siteapi.NewOptIntegrationOptionDependencies(dependencies),
 		}, params)
 		return err
@@ -142,4 +143,131 @@ func TestSiteSenderIsRefusedByItsUseSchemaNamingTheField(t *testing.T) {
 	sender, err := create(siteapi.SiteSenderValues{"from": "Globex"})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteSenderValues{"from": "Globex"}, sender.Config.OneOf.SiteGenericConfig.Values)
+}
+
+const directoryProviderID = "fixture-directory"
+
+type directoryProvider struct{}
+
+func (directoryProvider) Manifest() *integrationv1.ProviderManifest {
+	return &integrationv1.ProviderManifest{
+		ProviderId: directoryProviderID, DisplayName: "Directory Mail", SettingsVersion: 1,
+		Maturity:     integrationv1.Maturity_MATURITY_STABLE,
+		Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND},
+		AccountSchemaJson: `{
+			"type":"object","additionalProperties":false,"required":["passphrase"],
+			"properties":{"passphrase":{"type":"string","title":"Directory key","writeOnly":true}}
+		}`,
+		UseSchemasJson: map[string]string{integrationv1.Capability_CAPABILITY_EMAIL_SEND.String(): `{
+			"type":"object","additionalProperties":false,"required":["territory","mailbox"],"x-identity":["mailbox"],"x-checked":["desk"],
+			"properties":{
+				"territory":{"type":"string","title":"Territory","enum":["north","south","offline"]},
+				"mailbox":{"type":"string","title":"Directory mailbox","x-options":{"source":"directory","dependsOn":["territory"]}},
+				"desk":{"type":"string","title":"Desk label"}
+			},
+			"if":{"required":["territory"],"properties":{"territory":{"const":"north"}}},
+			"then":{"required":["desk"]}
+		}`},
+	}
+}
+
+func (directoryProvider) ListOptions(_ context.Context, req *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
+	if req.GetSource() != "directory" || req.GetCredentials()["passphrase"] != "directory-key" || len(req.GetDependencies()) != 1 {
+		return &integrationv1.ListOptionsResponse{}, nil
+	}
+	if req.GetSelectedValue() != "" && (req.GetSearch() != "" || req.GetPageToken() != "") {
+		return &integrationv1.ListOptionsResponse{}, nil
+	}
+	switch req.GetDependencies()["territory"] {
+	case "south":
+		if req.GetSelectedValue() != "" {
+			return &integrationv1.ListOptionsResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED}, nil
+		}
+	case "offline":
+		return &integrationv1.ListOptionsResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
+	case "north":
+		const first, second = "news@example.com", "updates@example.com"
+		switch {
+		case req.GetSelectedValue() == first:
+			return &integrationv1.ListOptionsResponse{Options: []*integrationv1.ResourceOption{{Value: first, Label: "News"}}}, nil
+		case req.GetSelectedValue() == second || req.GetSelectedValue() == "" && req.GetPageToken() == "next" && req.GetSearch() == "letters":
+			return &integrationv1.ListOptionsResponse{Options: []*integrationv1.ResourceOption{{Value: second, Label: "Updates"}}}, nil
+		case req.GetSelectedValue() == "" && req.GetPageToken() == "" && req.GetSearch() == "letters":
+			return &integrationv1.ListOptionsResponse{Options: []*integrationv1.ResourceOption{{Value: first, Label: "News"}}, NextPageToken: "next"}, nil
+		}
+	}
+	return &integrationv1.ListOptionsResponse{}, nil
+}
+
+func (directoryProvider) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	report := &integrationv1.CheckConnectionResponse{
+		Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE,
+		Features: []*integrationv1.FeatureCheck{{
+			Capability:   integrationv1.Capability_CAPABILITY_EMAIL_SEND,
+			Availability: integrationv1.CheckState_CHECK_STATE_AVAILABLE,
+		}},
+	}
+	if req.GetUseSettings()["desk"] == "Visitor desk" {
+		report.Warnings = []*integrationv1.CheckWarning{{
+			Code: integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND, Property: "desk",
+		}}
+	}
+	return report, nil
+}
+
+func TestSiteDirectorySenderUsesSchemaAndExactAccountOptions(t *testing.T) {
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(directoryProvider{}))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+	actor := env.SiteActor(t, fixtures.AdminAliceEmail)
+	ctx := t.Context()
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	create := func(values siteapi.SiteSenderValues) (*siteapi.ConnectionResource, error) {
+		return actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+			ProviderID: directoryProviderID, Name: "Directory account",
+			Authorization: siteapi.ConnectionSettings{"passphrase": "directory-key"},
+			Sender:        firstSenderOf(directoryProviderID, siteapi.IntegrationChannelEmail, values),
+		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+	}
+	// test writes: try a stale mailbox and configure a Connection with an offered identity.
+	_, err := create(siteapi.SiteSenderValues{"territory": "south", "mailbox": "news@example.com"})
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, map[string]string(problem.Fields), "sender.config.values.mailbox")
+
+	_, err = create(siteapi.SiteSenderValues{"territory": "north", "mailbox": "news@example.com"})
+	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, map[string]string(problem.Fields), "sender.config.values.desk")
+
+	account, err := create(siteapi.SiteSenderValues{"territory": "north", "mailbox": "updates@example.com", "desk": "Visitor desk"})
+	require.NoError(t, err)
+	sender := senderOfAccount(ctx, t, actor, workspace, account.ID)
+	assert.Equal(t, "updates@example.com", sender.Config.OneOf.SiteGenericConfig.Address)
+	assert.Equal(t, []siteapi.SenderWarning{{Code: siteapi.SenderWarningCodeSettingNotFound, Property: "desk"}}, sender.Warnings)
+
+	lookup := func(territory, search, cursor string) (*siteapi.ConnectionOptionsPage, error) {
+		return actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{
+			Channel: siteapi.IntegrationChannelEmail, Field: "mailbox",
+			Dependencies: siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"territory": territory}),
+			Search:       siteapi.NewOptString(search), PageToken: siteapi.NewOptString(cursor),
+		}, siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: workspace, ConnectionID: account.ID})
+	}
+	page, err := lookup("north", "letters", "")
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.ConnectionOption{{Value: "news@example.com", Label: "News"}}, page.Options)
+	require.Equal(t, "next", page.NextPageToken)
+	page, err = lookup("north", "letters", page.NextPageToken)
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.ConnectionOption{{Value: "updates@example.com", Label: "Updates"}}, page.Options)
+	assert.Empty(t, page.NextPageToken)
+
+	page, err = lookup("south", "", "")
+	require.NoError(t, err)
+	assert.Empty(t, page.Options)
+	_, err = lookup("offline", "", "")
+	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+
+	_, err = create(siteapi.SiteSenderValues{"territory": "offline", "mailbox": "news@example.com"})
+	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+	saved := senderOfAccount(ctx, t, actor, workspace, account.ID)
+	assert.Equal(t, "updates@example.com", saved.Config.OneOf.SiteGenericConfig.Address)
 }

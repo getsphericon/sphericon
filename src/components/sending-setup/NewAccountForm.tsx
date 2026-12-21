@@ -173,7 +173,6 @@ export function NewAccountForm({
 
   const lookup = useSelector(form.store, (state) => state.values.authorization)
   const accessOf = { providerId: provider.providerId, authorization: lookup }
-  const senderConnection = { workspaceId, access: accessOf }
   const channelLabels: Record<IntegrationChannel, string> = {
     email: t(($) => $.settings.integrations.channels.email),
     sms: t(($) => $.settings.integrations.channels.sms),
@@ -252,7 +251,9 @@ export function NewAccountForm({
                       key={channel}
                       schema={senderUseSchema(provider, channel)}
                       parts={sender.parts}
-                      connection={senderConnection}
+                      connection={
+                        step === 1 ? { workspaceId, channel, access: accessOf } : undefined
+                      }
                     />
                   )}
                 </form.AppField>

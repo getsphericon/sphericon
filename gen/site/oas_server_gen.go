@@ -1201,6 +1201,12 @@ type Handler interface {
 	//
 	// GET /instance/release
 	SiteInstanceGetRelease(ctx context.Context) (*SiteInstanceRelease, error)
+	// SiteIntegrationsConfigureHook implements SiteIntegrations_configureHook operation.
+	//
+	// Register a free callback endpoint or release the endpoint this integration owns.
+	//
+	// PUT /workspaces/{workspaceId}/integrations/{integrationId}/hook
+	SiteIntegrationsConfigureHook(ctx context.Context, req *HookActionInput, params SiteIntegrationsConfigureHookParams) (*HookStatus, error)
 	// SiteIntegrationsCreate implements SiteIntegrations_create operation.
 	//
 	// Create an integration. Owners and admins only.
@@ -1222,6 +1228,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/integrations/{integrationId}
 	SiteIntegrationsGet(ctx context.Context, params SiteIntegrationsGetParams) (*SiteIntegrationResource, error)
+	// SiteIntegrationsInspectHook implements SiteIntegrations_inspectHook operation.
+	//
+	// Check whether the integration owns its callback endpoint without changing it.
+	//
+	// GET /workspaces/{workspaceId}/integrations/{integrationId}/hook
+	SiteIntegrationsInspectHook(ctx context.Context, params SiteIntegrationsInspectHookParams) (*HookStatus, error)
 	// SiteIntegrationsList implements SiteIntegrations_list operation.
 	//
 	// List the workspace's sending-provider integrations; a deleted one is not listed.

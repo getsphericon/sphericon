@@ -357,6 +357,11 @@ func IntegrationsGet(workspaceId, integrationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/integrations/{integrationId}").Link(workspaceId, integrationId)
 }
 
+// IntegrationsInspectHook is the link of GET /site/workspaces/{workspaceId}/integrations/{integrationId}/hook (SiteIntegrations_inspectHook).
+func IntegrationsInspectHook(workspaceId, integrationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/integrations/{integrationId}/hook").Link(workspaceId, integrationId)
+}
+
 // IntegrationsList is the link of GET /site/workspaces/{workspaceId}/integrations (SiteIntegrations_list).
 func IntegrationsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/integrations").Link(workspaceId)

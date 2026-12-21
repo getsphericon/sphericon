@@ -21,6 +21,8 @@ import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { accountSenders, addableChannels } from './accountSenders.ts'
+import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
+import { useAccountAccess } from './useAccountAccess.ts'
 
 // Add sender: a modal over the account's page, at an address of its own (ADR 0319). Saving or
 // closing goes back to the account.
@@ -72,7 +74,16 @@ function NewSender({
       ],
     })
   const provider = catalogEntry(catalog, connection.providerId)
-  const channels = provider ? addableChannels(provider, accountSenders(senders, accountId)) : []
+  const canManage = can(workspace, 'integrations:manage')
+  const rows = accountSenders(senders, accountId)
+  const { report, checking } = useAccountAccess({
+    connection,
+    workspaceId,
+    canCheck: canManage,
+    bot: rows.find((sender) => sender.channel === 'telegram' && sender.enabled),
+  })
+  const advertised = provider ? addableChannels(provider, rows) : []
+  const channels = provider ? addableChannels(provider, rows, report) : []
   const [picked, setPicked] = useState<IntegrationChannel | undefined>(undefined)
   const channel = channels.find((item) => item === picked) ?? channels[0]
   const channelLabels: Record<IntegrationChannel, string> = {
@@ -80,15 +91,21 @@ function NewSender({
     sms: t(($) => $.settings.integrations.channels.sms),
     telegram: t(($) => $.settings.sendingProviders.messengers),
   }
-  const canManage = can(workspace, 'integrations:manage')
+  if (checking && !report) {
+    return <BlockSkeleton />
+  }
   if (!canManage || channel === undefined || provider === undefined || connection.paused) {
     return (
       <Stack align="start">
-        <Alert>
-          {canManage
-            ? t(($) => $.settings.providerCatalog.setupUnavailable)
-            : t(($) => $.settings.sendingProviders.connect.forbidden)}
-        </Alert>
+        {advertised.length > 0 && channels.length === 0 && report ? (
+          <ConnectionCheckReport report={report} />
+        ) : (
+          <Alert>
+            {canManage
+              ? t(($) => $.settings.providerCatalog.setupUnavailable)
+              : t(($) => $.settings.sendingProviders.connect.forbidden)}
+          </Alert>
+        )}
         <ButtonLink
           to={accountRoute.to}
           params={{ workspaceId, providerId: connection.providerId, accountId }}

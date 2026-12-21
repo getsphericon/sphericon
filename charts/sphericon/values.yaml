@@ -12,7 +12,7 @@ imagePullSecrets: []
 replicaCount: 1
 
 # Required. Name of an existing Secret with the keys SPHERICON_DATABASE_URL, SPHERICON_JWT_SECRET and
-# SPHERICON_ENCRYPTION_KEY (and any other secret variable, such as SPHERICON_SMTP_PASS), exported as
+# SPHERICON_ENCRYPTION_KEY (and any other secret variable, such as SPHERICON_SYSTEM_EMAIL_CREDENTIALS), exported as
 # environment variables. The chart never creates it: the migrate hook Job runs before regular
 # resources, so the Secret must already exist.
 existingSecret: ''
@@ -45,7 +45,7 @@ blobUrl: ''
 mediaUrl: ''
 
 # Extra plain environment variables for the Deployment and the migrate Job
-# (name/value or valueFrom entries, e.g. SPHERICON_SMTP_HOST, SPHERICON_APP_LOCALE).
+# (name/value or valueFrom entries, e.g. SPHERICON_SYSTEM_EMAIL_PROVIDER, SPHERICON_APP_LOCALE).
 extraEnv: []
 
 service:

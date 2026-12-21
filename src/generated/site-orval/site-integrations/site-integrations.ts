@@ -29,6 +29,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  HookActionInput,
+  HookStatus,
   SiteCreateIntegrationInput,
   SiteError,
   SiteIntegrationResource,
@@ -795,6 +797,283 @@ export const useSiteIntegrationsSaveCredentials = <TError = globalThis.Error & {
         TContext
       > => {
       return useMutation(getSiteIntegrationsSaveCredentialsMutationOptions(options), queryClient);
+    }
+    export const getSiteIntegrationsInspectHookUrl = (workspaceId: string,
+    integrationId: string,) => {
+
+
+
+
+  return `/site/workspaces/${workspaceId}/integrations/${integrationId}/hook`
+}
+
+/**
+ * Check whether the integration owns its callback endpoint without changing it.
+ */
+export const siteIntegrationsInspectHook = async (workspaceId: string,
+    integrationId: string, options?: RequestInit): Promise<HookStatus> => {
+
+  const res = await fetch(getSiteIntegrationsInspectHookUrl(workspaceId,integrationId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: HookStatus, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: HookStatus = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteIntegrationsInspectHookQueryKey = (workspaceId: string,
+    integrationId: string,) => {
+    const queryKey = [
+    `/site/workspaces/${workspaceId}/integrations/${integrationId}/hook`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteIntegrationsInspectHookQueryOptions = <TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteIntegrationsInspectHookQueryKey(workspaceId,integrationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>> = ({ signal }) => siteIntegrationsInspectHook(workspaceId,integrationId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && integrationId !== null && integrationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
+}
+
+export type SiteIntegrationsInspectHookQueryResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>>
+export type SiteIntegrationsInspectHookQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Check whether the integration owns its callback endpoint without changing it. */
+export function useSiteIntegrationsInspectHook<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteIntegrationsInspectHook>>,
+          TError,
+          Awaited<ReturnType<typeof siteIntegrationsInspectHook>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
+/** Check whether the integration owns its callback endpoint without changing it. */
+export function useSiteIntegrationsInspectHook<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteIntegrationsInspectHook>>,
+          TError,
+          Awaited<ReturnType<typeof siteIntegrationsInspectHook>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
+/** Check whether the integration owns its callback endpoint without changing it. */
+export function useSiteIntegrationsInspectHook<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
+/** Check whether the integration owns its callback endpoint without changing it. */
+export function useSiteIntegrationsInspectHook<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> } {
+
+  const queryOptions = getSiteIntegrationsInspectHookQueryOptions(workspaceId,integrationId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteIntegrationsInspectHookSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteIntegrationsInspectHookQueryKey(workspaceId,integrationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>> = ({ signal }) => siteIntegrationsInspectHook(workspaceId,integrationId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteIntegrationsInspectHookSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>>
+export type SiteIntegrationsInspectHookSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Check whether the integration owns its callback endpoint without changing it. */
+export function useSiteIntegrationsInspectHookSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
+/** Check whether the integration owns its callback endpoint without changing it. */
+export function useSiteIntegrationsInspectHookSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
+/** Check whether the integration owns its callback endpoint without changing it. */
+export function useSiteIntegrationsInspectHookSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
+/** Check whether the integration owns its callback endpoint without changing it. */
+export function useSiteIntegrationsInspectHookSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> } {
+
+  const queryOptions = getSiteIntegrationsInspectHookSuspenseQueryOptions(workspaceId,integrationId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteIntegrationsConfigureHookUrl = (workspaceId: string,
+    integrationId: string,) => {
+
+
+
+
+  return `/site/workspaces/${workspaceId}/integrations/${integrationId}/hook`
+}
+
+/**
+ * Register a free callback endpoint or release the endpoint this integration owns.
+ */
+export const siteIntegrationsConfigureHook = async (workspaceId: string,
+    integrationId: string,
+    hookActionInput: HookActionInput, options?: RequestInit): Promise<HookStatus> => {
+
+  const res = await fetch(getSiteIntegrationsConfigureHookUrl(workspaceId,integrationId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(hookActionInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: HookStatus, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: HookStatus = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteIntegrationsConfigureHookMutationKey = () => ['siteIntegrationsConfigureHook'] as const;
+
+export const getSiteIntegrationsConfigureHookMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsConfigureHook>>, TError,SiteIntegrationsConfigureHookMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsConfigureHook>>, TError,SiteIntegrationsConfigureHookMutationVariables, TContext> => {
+
+const mutationKey = getSiteIntegrationsConfigureHookMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteIntegrationsConfigureHook>>, SiteIntegrationsConfigureHookMutationVariables> = (props) => {
+          const {workspaceId,integrationId,data} = props ?? {};
+
+          return  siteIntegrationsConfigureHook(workspaceId,integrationId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteIntegrationsConfigureHookMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsConfigureHook>>>
+    export type SiteIntegrationsConfigureHookMutationBody = HookActionInput
+    export type SiteIntegrationsConfigureHookMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteIntegrationsConfigureHookMutationVariables = {workspaceId: string;integrationId: string;data: HookActionInput}
+
+    /** Register a free callback endpoint or release the endpoint this integration owns. */
+export const useSiteIntegrationsConfigureHook = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsConfigureHook>>, TError,SiteIntegrationsConfigureHookMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteIntegrationsConfigureHook>>,
+        TError,
+        SiteIntegrationsConfigureHookMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteIntegrationsConfigureHookMutationOptions(options), queryClient);
     }
     export const getSiteIntegrationsRegenerateKeyUrl = (workspaceId: string,
     integrationId: string,) => {

@@ -19,6 +19,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
   getSiteConnectionsListUrl,
+  getSiteConnectionsCheckUrl,
   getSiteConnectionsGetUrl,
   getSiteConnectionsPutOrderSubscriptionUrl,
   getSiteConnectionsGetOrderImportUrl,
@@ -31,6 +32,7 @@ import {
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
+import { inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   SHOPIFY_SETUP_PROVIDER,
@@ -127,6 +129,31 @@ test('starts live order delivery independently and resumes a failed historical i
       getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
       () => HttpResponse.json(record),
     ),
+    http.post(
+      getSiteConnectionsCheckUrl(':workspaceId', ':connectionId'),
+      inTurn(
+        () =>
+          HttpResponse.json({
+            access: 'available',
+            permissions: [],
+            warnings: [],
+            features: [
+              {
+                capability: 'businessEvents',
+                availability: 'unavailable',
+                issue: 'permissionDenied',
+              },
+            ],
+          }),
+        () =>
+          HttpResponse.json({
+            access: 'available',
+            permissions: [],
+            warnings: [],
+            features: [{ capability: 'businessEvents', availability: 'available' }],
+          }),
+      ),
+    ),
     http.put<{ workspaceId: string; connectionId: string }>(
       getSiteConnectionsPutOrderSubscriptionUrl(':workspaceId', ':connectionId'),
       () => {
@@ -159,6 +186,19 @@ test('starts live order delivery independently and resumes a failed historical i
   await expect.element(screen.getByText('read_orders', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).toBeVisible()
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
+  await screen
+    .getByRole('dialog', { name: 'Test store' })
+    .getByRole('button', { name: 'More actions' })
+    .click()
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  const check = screen.getByRole('dialog', { name: 'Test connection' })
+  await expect.element(check.getByText('Unavailable')).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Start live orders', includeHidden: true }))
+    .not.toBeInTheDocument()
+  await check.getByRole('button', { name: 'Test again' }).click()
+  await expect.element(check.getByText('Unavailable')).not.toBeInTheDocument()
+  await userEvent.keyboard('{Escape}')
   await screen.getByRole('button', { name: 'Start live orders' }).click()
   await expect
     .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Live orders are on'))

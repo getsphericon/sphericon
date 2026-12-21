@@ -13,7 +13,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 type State string
 
 const (
-	// ProviderDefault: SES sends the domain's mail with its own MAIL FROM domain.
+	// ProviderDefault: The Provider sends the domain's mail with its own MAIL FROM domain.
 	ProviderDefault State = "provider_default"
 	// Custom: SES sends it with the custom MAIL FROM set on the domain's identity.
 	Custom State = "custom"

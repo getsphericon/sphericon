@@ -722,7 +722,7 @@ components:
     in: 'tools/*'
     isolated: true
   # The packages behind the repository's own commands under tools/: the generators (scopegen,
-  # boundgen, pagegen, entgen, the fixture catalog, goverter's enum transformer) and the CI checks (contractcopy, ticketcheck, upgradecheck). No tier, no driver and no wiring imports one.
+  # boundgen, pagegen, entgen, the fixture catalog, goverter's enum transformer) and the CI checks (contractcopy, providerguard, ticketcheck, upgradecheck). No tier, no driver and no wiring imports one.
   tools:
     in:
       [
@@ -732,6 +732,7 @@ components:
         internal/fixtures/fixturegen,
         internal/goverterenum,
         internal/pagegen,
+        internal/providerguard,
         internal/scopegen,
         internal/surfacecheck,
         internal/ticketcheck,

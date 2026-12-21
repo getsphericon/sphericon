@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
@@ -19,14 +21,13 @@ import (
 type EnvelopeState string
 
 const (
-	// EnvelopeProviderDefault: SES sends the domain's mail with its own MAIL FROM domain.
+	// EnvelopeProviderDefault: The Provider sends the domain's mail with its own MAIL FROM domain.
 	EnvelopeProviderDefault EnvelopeState = "provider_default"
-	// EnvelopeCustom: SES sends it with the custom MAIL FROM set on the domain's identity.
+	// EnvelopeCustom: the Provider uses its configured custom MAIL FROM.
 	EnvelopeCustom EnvelopeState = "custom"
 	// EnvelopeUnknown: the identity could not be read, or has not been read yet.
 	EnvelopeUnknown EnvelopeState = "unknown"
-	// EnvelopeSetAtProvider: an SMTP relay, whose envelope is set at a provider the app does not
-	// know.
+	// EnvelopeSetAtProvider: its envelope is managed outside the app.
 	EnvelopeSetAtProvider EnvelopeState = "set_at_provider"
 )
 
@@ -42,7 +43,7 @@ type Envelope struct {
 	MailFrom *messaging.MailFrom
 	// PermissionNeeded is the permission its Provider names (the manifest) when State is EnvelopeUnknown, empty otherwise.
 	PermissionNeeded string
-	// CheckedAt is when the envelope was read; nil for an SMTP relay and before the first read.
+	// CheckedAt is when the envelope was read; nil for an externally managed envelope and before the first read.
 	CheckedAt *time.Time
 }
 
@@ -82,9 +83,7 @@ func (m *Module) viewOf(ctx context.Context, s *ent.Scoped, dom *ent.SendingDoma
 }
 
 // envelopes returns the envelopes of each of doms, keyed by Sending domain id: one per email
-// Integration of the Workspace, the Test inbox excepted, in the order of their ids. An SMTP relay
-// is set at its provider and kept nowhere; an SES one is what the domain's last check read, and
-// unknown before the first read.
+// Integration of the Workspace, the Test inbox excepted, in the order of their ids.
 func (m *Module) envelopes(ctx context.Context, s *ent.Scoped, doms []*ent.SendingDomain) (map[int64][]Envelope, error) {
 	out := make(map[int64][]Envelope, len(doms))
 	if len(doms) == 0 {
@@ -137,7 +136,7 @@ func envelopeStateOf(s sendingenvelope.State) EnvelopeState {
 func envelopeOf(integ integrations.EnvelopeIntegration, row *ent.SendingDomainEnvelope) Envelope {
 	env := Envelope{IntegrationID: integ.Row.ID, IntegrationName: integ.Row.Name, Provider: integ.ProviderID}
 	switch {
-	case !integ.KeepsEnvelope:
+	case row == nil && !integ.KeepsEnvelope:
 		env.State = EnvelopeSetAtProvider
 	case row == nil:
 		env.State, env.PermissionNeeded = EnvelopeUnknown, integ.PermissionNeeded
@@ -158,7 +157,7 @@ func envelopeOf(integ integrations.EnvelopeIntegration, row *ent.SendingDomainEn
 }
 
 // checkEnvelopes reads the envelope of the kept domain at each email Integration whose provider
-// keeps one (SES's custom MAIL FROM, ADR 0184) and stores what it found per Integration. Like the
+// keeps one (ADR 0184) and stores what it found per Integration. Like the
 // DMARC lookup it never fails the check nor changes its DKIM result: a read without an answer is
 // stored as unknown, and a failure to list or store is logged.
 func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain) {
@@ -183,7 +182,15 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 					"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.Row.ID, "err", err)
 			}
 			state, mailFrom = sendingenvelope.Unknown, messaging.MailFrom{}
+		case !validMailFromRecords(mailFrom):
+			state = sendingenvelope.Unknown
 		case mailFrom.Domain != "":
+			owner, ok := domainname.Normalize(mailFrom.Domain)
+			if !ok || !strings.HasSuffix(owner, "."+dom.Domain) {
+				state = sendingenvelope.Unknown
+				break
+			}
+			mailFrom.Domain = owner
 			state = sendingenvelope.Custom
 		}
 		var records envelopeDNS
@@ -196,7 +203,9 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 					continue
 				}
 			}
-			records = m.checkMailFromDNS(ctx, host, mailFrom.Region)
+			if _, ok := domainname.Normalize(host); ok {
+				records = m.checkMailFromDNS(ctx, host, mailFrom)
+			}
 		}
 		if err := recordEnvelope(ctx, s, dom.ID, integ.Row.ID, state, mailFrom, records, m.now()); err != nil {
 			slog.WarnContext(ctx, "sending domain envelope not stored",
@@ -214,8 +223,13 @@ func recordEnvelope(ctx context.Context, s *ent.Scoped, domainID, integrationID 
 		SetState(state).
 		SetCheckedAt(now)
 	if records.host != "" {
-		create.SetRecordHost(records.host).SetMxExchanger(records.exchanger).
-			SetMailFromMxStatus(records.mxStatus).SetMailFromSpfStatus(records.spfStatus)
+		create.SetRecordHost(records.host).
+			SetMxExchanger(mailFrom.MXTarget).
+			SetMxPreference(mailFrom.MXPreference).
+			SetSpfInclude(mailFrom.SPFInclude).
+			SetRecommendedTxt(mailFrom.RecommendedTXT).
+			SetMailFromMxStatus(records.mxStatus).
+			SetMailFromSpfStatus(records.spfStatus)
 	}
 	if state == sendingenvelope.Custom {
 		create.SetMailFromDomain(mailFrom.Domain).
@@ -226,7 +240,13 @@ func recordEnvelope(ctx context.Context, s *ent.Scoped, domainID, integrationID 
 		OnConflictColumns(sendingdomainenvelope.FieldWorkspaceID, sendingdomainenvelope.FieldSendingDomainID, sendingdomainenvelope.FieldIntegrationID).
 		Update(func(u *ent.SendingDomainEnvelopeScopedUpsert) {
 			u.UpdateState().
-				UpdateRecordHost().UpdateMxExchanger().UpdateMailFromMxStatus().UpdateMailFromSpfStatus().
+				UpdateRecordHost().
+				UpdateMxExchanger().
+				UpdateMxPreference().
+				UpdateSpfInclude().
+				UpdateRecommendedTxt().
+				UpdateMailFromMxStatus().
+				UpdateMailFromSpfStatus().
 				UpdateMailFromDomain().
 				UpdateMailFromStatus().
 				UpdateMailFromOnMxFailure().

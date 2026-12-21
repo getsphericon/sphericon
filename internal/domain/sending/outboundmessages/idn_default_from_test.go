@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/net/idna"
@@ -14,13 +15,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// wireSender is an SMTP sender whose connection is the bytes messaging.BuildSignedMessage makes: the
-// message as the SMTP provider puts it on the wire, kept for the test to read.
+// wireSender retains the MIME the sender hands to the Provider.
 type wireSender struct {
 	messaging.EmailSender
 
@@ -42,10 +42,10 @@ func (s wireSender) Send(_ context.Context, msg messaging.EmailMessage) (messagi
 	return messaging.Receipt{MessageID: wire.MessageID}, nil
 }
 
-// An SMTP Integration whose default From is on the Unicode form of a verified Sending domain sends a
+// An Email Integration whose default From is on the Unicode form of a verified Sending domain sends a
 // message with no From of its own. The message carries the ASCII From and is signed by the ASCII
 // domain (ADR 0244, #2587).
-func TestAnSMTPIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *testing.T) {
+func TestAnEmailIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *testing.T) {
 	const unicode = "café.fr"
 	ascii, err := idna.ToASCII(unicode)
 	require.NoError(t, err)
@@ -55,13 +55,14 @@ func TestAnSMTPIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *test
 	stored, err := s.SendingDomain().Get(ctx, fixtures.SendingDomainUmbrellaIDNID)
 	require.NoError(t, err)
 	require.Equal(t, ascii, stored.Domain, "the Sending domain is stored in its ASCII form")
-	raw := fmt.Sprintf(`{"host":"smtp.acme.test","port":587,"from":%q,"fromName":"Acme"}`, "Info@"+unicode)
-	built, err := smtp.NewDescriptor(true).Build([]byte(raw), messaging.Deps{})
+	raw := fmt.Sprintf(`{"address":%q,"fromName":"Acme"}`, "Info@"+unicode)
+	descriptor := messaging.GenericEmailDescriptor(providerexec.NewRegistry())
+	built, err := descriptor.Build([]byte(raw), messaging.Deps{AccountAuthorization: messaging.AccountAuthorization{Provider: providers.ID("example-relay")}})
 	require.NoError(t, err)
-	smtpSender, ok := built.(messaging.EmailSender)
+	sender, ok := built.(messaging.EmailSender)
 	require.True(t, ok)
 	var wires []messaging.Wire
-	m := withSenders(env, senders{sender: wireSender{EmailSender: smtpSender, wires: &wires}})
+	m := withSenders(env, senders{sender: wireSender{EmailSender: sender, wires: &wires}})
 
 	res, err := m.Send(ctx, s, transactional("tx:idn-default-from", "someone@example.com"))
 
@@ -74,6 +75,6 @@ func TestAnSMTPIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *test
 	from, err := mail.ParseAddress(msg.Header.Get("From"))
 	require.NoError(t, err)
 	assert.Equal(t, "info@"+ascii, from.Address, "the From header is on the ASCII domain")
-	assert.Equal(t, "<info@"+ascii+">", wire.Sender, "and so is the envelope sender")
+	assert.Equal(t, "info@"+ascii, wire.Sender, "and so is the envelope sender")
 	assert.Regexp(t, `(?s)\bd=`+ascii+`;`, msg.Header.Get("DKIM-Signature"), "signed by the ASCII domain")
 }

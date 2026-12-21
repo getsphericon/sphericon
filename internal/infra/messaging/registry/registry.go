@@ -1,44 +1,21 @@
-// Package registry assembles the default provider catalog. It is the single
-// place that imports every provider impl, so the core messaging package stays
-// free of provider dependencies (avoiding an import cycle). Register a new
-// provider by adding its Descriptor() here.
+// Package registry assembles the app's generic senders and its local Test inbox.
 package registry
 
 import (
 	providerexec "github.com/getsphericon/integrations"
-	sharedses "github.com/getsphericon/integrations/providers/ses"
-	transport "github.com/getsphericon/integrations/providers/smtp"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 )
 
-// New returns a catalog with all built-in providers registered. Whether an SMTP config may name
-// a private host is the executor's (SMTPAllowPrivateHosts), not the catalog's.
+// New builds the sender catalog over the selected executors.
 func New(telegramExecutor providerexec.TelegramExecutor, emailExecutor providerexec.EmailExecutor) *messaging.Catalog {
 	return messaging.NewCatalog(
-		smtp.RoutedDescriptor(emailExecutor),
-		ses.RoutedDescriptor(emailExecutor),
 		messaging.GenericEmailDescriptor(emailExecutor),
 		inbox.Descriptor(),
 		telegram.Descriptor(telegramExecutor),
 		smsroute.Descriptor(),
 	)
-}
-
-// Default is the catalog for destinations the self-hoster configured (the platform's own
-// mail) and for tests: SMTP may reach private hosts, and Telegram is its own server.
-func Default() *messaging.Catalog {
-	embedded := providerexec.NewRegistry()
-	if err := embedded.Register(transport.New(transport.Connection{}, true)); err != nil {
-		panic(err)
-	}
-	if err := embedded.Register(sharedses.New(nil)); err != nil {
-		panic(err)
-	}
-	return New(telegram.Embedded("", nil), embedded)
 }

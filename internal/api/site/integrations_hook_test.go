@@ -7,6 +7,7 @@ import (
 
 	"github.com/samber/lo"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -32,7 +33,7 @@ func senderOfAccount(ctx context.Context, t *testing.T, c *siteapi.Client, works
 // A Provider that takes one sender per account and identifies its account by a field is one account
 // for the whole Instance: a second Workspace cannot authorize the same one (ADR 0319).
 func TestSiteAccountOfAOneSenderProviderIsClaimedOnce(t *testing.T) {
-	executor, _ := testhelper.FixtureHookedExecutor(t)
+	executor, _ := testhelper.FixtureHookedExecutor(t, true)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
@@ -40,7 +41,7 @@ func TestSiteAccountOfAOneSenderProviderIsClaimedOnce(t *testing.T) {
 		// test writes: authorizing the account is the operation under test.
 		_, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 			Name: "Hooked", ProviderID: testhelper.FixtureHookedProviderID, Authorization: siteapi.ConnectionSettings{"apiKey": key},
-			Sender: firstSenderOf(testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"username": "claimed_" + key}),
+			Sender: firstSenderOf(testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"username": "claimed_" + key + "@example.com"}),
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace)})
 		return err
 	}
@@ -56,7 +57,7 @@ func TestSiteAccountOfAOneSenderProviderIsClaimedOnce(t *testing.T) {
 // Enabling, disabling and regenerating the key of a sender register and release its hook URL at the
 // Provider through the one hook operation, and the app keeps the secret it generated.
 func TestSiteSenderHookFollowsTheSender(t *testing.T) {
-	executor, hooks := testhelper.FixtureHookedExecutor(t)
+	executor, hooks := testhelper.FixtureHookedExecutor(t, true)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -67,7 +68,7 @@ func TestSiteSenderHookFollowsTheSender(t *testing.T) {
 	// test writes: creating the account with its first, enabled sender registers its hook at the Provider.
 	created, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		Name: "Hooked", ProviderID: testhelper.FixtureHookedProviderID, Authorization: siteapi.ConnectionSettings{"apiKey": "hooked-key"},
-		Sender: firstSenderOf(testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"username": "acme_sms"}),
+		Sender: firstSenderOf(testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"username": "acme_sms@example.com"}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	row := senderOfAccount(t.Context(), t, c, workspace, created.ID)
@@ -76,12 +77,16 @@ func TestSiteSenderHookFollowsTheSender(t *testing.T) {
 	secret := received[0].Secret
 	assert.NotEmpty(t, secret, "the app generates the secret the Provider sends back")
 	call := func(action integrationv1.HookAction, url string, discard bool) testhelper.FixtureHookCall {
-		return testhelper.FixtureHookCall{Action: action, Capability: integrationv1.Capability_CAPABILITY_EMAIL_SEND, URL: url, Secret: secret, APIKey: "hooked-key", Username: "acme_sms", Discard: discard}
+		return testhelper.FixtureHookCall{Action: action, Capability: integrationv1.Capability_CAPABILITY_EMAIL_SEND, URL: url, Secret: secret, APIKey: "hooked-key", Username: "acme_sms@example.com", Discard: discard}
 	}
 	// the first connect clears what was pending
 	expected := make([]testhelper.FixtureHookCall, 0, 4)
 	expected = append(expected, call(register, row.HookURL, true))
 	assert.Equal(t, expected, received)
+
+	status, err := c.SiteIntegrationsInspectHook(ctx, siteapi.SiteIntegrationsInspectHookParams{WorkspaceID: workspace, IntegrationID: row.ID})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.HookOwnershipOwned, status.Ownership)
 
 	// test writes: regenerating the key moves the hook and keeps the secret.
 	regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: workspace, IntegrationID: row.ID})
@@ -107,11 +112,11 @@ func TestSiteSenderHookFollowsTheSender(t *testing.T) {
 	// enabling again keeps what is pending
 	expected = append(expected, call(register, regenerated.HookURL, false))
 	assert.Equal(t, expected, hooks.Received())
+	status, err = c.SiteIntegrationsInspectHook(ctx, siteapi.SiteIntegrationsInspectHookParams{WorkspaceID: workspace, IntegrationID: row.ID})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.HookOwnershipOwned, status.Ownership)
 }
 
-// An SMS sender of a Provider that sets up callbacks is registered through the one hook operation, not
-// through a callback operation of its own (ADR 0319): creating it asks the Provider to register its hook
-// URL for the SMS Capability, and the Provider is asked nothing of the old operation.
 // withoutSecret blanks the secret the app generated, which a test cannot know.
 func withoutSecret(calls []testhelper.FixtureHookCall) []testhelper.FixtureHookCall {
 	for i := range calls {
@@ -121,7 +126,7 @@ func withoutSecret(calls []testhelper.FixtureHookCall) []testhelper.FixtureHookC
 }
 
 func TestSiteSMSSenderCallbackGoesThroughTheHookOperation(t *testing.T) {
-	executor, hooks, legacy := testhelper.FixtureSMSHookExecutor(t)
+	executor, hooks := testhelper.FixtureSMSHookExecutor(t, true)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -159,5 +164,66 @@ func TestSiteSMSSenderCallbackGoesThroughTheHookOperation(t *testing.T) {
 	last := hooks.Received()[len(hooks.Received())-1]
 	assert.Equal(t, integrationv1.HookAction_HOOK_ACTION_REGISTER, last.Action)
 	assert.Equal(t, moved.HookURL, last.URL)
-	assert.Zero(t, legacy.Load(), "the Provider is never asked through the callback operation of its own")
+}
+
+func TestSiteHookRepairsOnlyAFreeEndpoint(t *testing.T) {
+	for _, transport := range []string{"embedded", "remote"} {
+		t.Run(transport, func(t *testing.T) {
+			t.Run("account endpoint", func(t *testing.T) {
+				executor, hooks := testhelper.FixtureHookedExecutor(t, transport == "remote")
+				testSiteHookOwnership(t, executor, hooks, testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, "username", "sender@example.com")
+			})
+			t.Run("sender endpoint", func(t *testing.T) {
+				executor, hooks := testhelper.FixtureSMSHookExecutor(t, transport == "remote")
+				testSiteHookOwnership(t, executor, hooks, testhelper.FixtureSMSHookProviderID, siteapi.IntegrationChannelSMS, "from", "NUMBER1")
+			})
+		})
+	}
+}
+
+func testSiteHookOwnership(t *testing.T, executor providerexec.Executor, hooks *testhelper.FixtureHookRecorder, provider string, channel siteapi.IntegrationChannel, field, sender string) {
+	t.Helper()
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx, workspace := t.Context(), testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	const account = "hook-ownership"
+	// test writes: verify that provisioning claims the sender callback.
+	created, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+		Name: "Hook ownership", ProviderID: provider, Authorization: siteapi.ConnectionSettings{"apiKey": account},
+		Sender: firstSenderOf(provider, channel, siteapi.SiteSenderValues{field: sender}),
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	row := senderOfAccount(ctx, t, c, workspace, created.ID)
+	target := sender
+	if channel == siteapi.IntegrationChannelEmail {
+		target = ""
+	}
+	check := func(want siteapi.HookOwnership) {
+		t.Helper()
+		got, err := c.SiteIntegrationsInspectHook(ctx, siteapi.SiteIntegrationsInspectHookParams{WorkspaceID: workspace, IntegrationID: row.ID})
+		require.NoError(t, err)
+		assert.Equal(t, want, got.Ownership)
+	}
+	change := func(action siteapi.HookActionInputAction, want siteapi.HookOwnership) {
+		t.Helper()
+		// test writes: check ownership after explicit registration or release.
+		got, err := c.SiteIntegrationsConfigureHook(ctx, &siteapi.HookActionInput{Action: action},
+			siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: workspace, IntegrationID: row.ID})
+		require.NoError(t, err)
+		assert.Equal(t, want, got.Ownership)
+	}
+	check(siteapi.HookOwnershipOwned)
+	hooks.HoldURL(account, target, "https://foreign.example/callback")
+	check(siteapi.HookOwnershipHeld)
+	change(siteapi.HookActionInputActionRegister, siteapi.HookOwnershipHeld)
+	change(siteapi.HookActionInputActionRelease, siteapi.HookOwnershipHeld)
+	check(siteapi.HookOwnershipHeld)
+	hooks.HoldURL(account, target, "")
+	check(siteapi.HookOwnershipFree)
+	hooks.LoseNextReply()
+	change(siteapi.HookActionInputActionRegister, siteapi.HookOwnershipUnknown)
+	check(siteapi.HookOwnershipOwned)
+	change(siteapi.HookActionInputActionRegister, siteapi.HookOwnershipOwned)
+	change(siteapi.HookActionInputActionRelease, siteapi.HookOwnershipFree)
+	check(siteapi.HookOwnershipFree)
 }

@@ -12,7 +12,7 @@
   name: Mailpit (dev SMTP)
   channel: email
   connection_id: 31000000
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 1
@@ -233,7 +233,7 @@
   name: 'Amazon SES · eu-west-1'
   channel: email
   connection_id: 20001
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"},\"address\":\"hello@mail.brightpath.localhost\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"},\"address\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 20
@@ -245,7 +245,7 @@
   name: 'Postmark · transactional'
   channel: email
   connection_id: 20002
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"},\"address\":\"hello@mail.brightpath.localhost\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"},\"address\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 20
@@ -260,7 +260,7 @@
   name: 'Mailpit (dev SMTP)'
   channel: email
   connection_id: 20003
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"},\"address\":\"hello@mail.brightpath.localhost\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"},\"address\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 20
@@ -674,7 +674,7 @@
   name: Postless SMTP
   channel: email
   connection_id: 31000012
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.postless.test\",\"fromName\":\"Postless\"},\"address\":\"hello@mail.postless.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.postless.test\",\"fromName\":\"Postless\"},\"address\":\"hello@mail.postless.test\",\"fromName\":\"Postless\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 900100
@@ -698,7 +698,7 @@
   name: Lapsed SMTP
   channel: email
   connection_id: 31000013
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Lapsed\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Lapsed\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Lapsed\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 900400
@@ -738,7 +738,7 @@
   name: Quota SMTP relay
   channel: email
   connection_id: 31000015
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@quota.test\",\"fromName\":\"Quota\"},\"address\":\"hello@quota.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@quota.test\",\"fromName\":\"Quota\"},\"address\":\"hello@quota.test\",\"fromName\":\"Quota\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 975000
@@ -777,7 +777,7 @@
   name: Reach SMTP
   channel: email
   connection_id: 31000017
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.reach.test\",\"fromName\":\"Reach\"},\"address\":\"hello@mail.reach.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.reach.test\",\"fromName\":\"Reach\"},\"address\":\"hello@mail.reach.test\",\"fromName\":\"Reach\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 904000
@@ -789,7 +789,7 @@
   name: Controlled SMTP
   channel: email
   connection_id: 31000018
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.controlled.test\",\"fromName\":\"Controlled\"},\"address\":\"hello@mail.controlled.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.controlled.test\",\"fromName\":\"Controlled\"},\"address\":\"hello@mail.controlled.test\",\"fromName\":\"Controlled\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 904100
@@ -816,7 +816,7 @@
   name: Nobot SMTP
   channel: email
   connection_id: 31000019
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Nobot\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Nobot\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Nobot\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 901000
@@ -843,7 +843,7 @@
   name: Frozen SMTP
   channel: email
   connection_id: 31000020
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.frozen.test\",\"fromName\":\"Frozen\"},\"address\":\"hello@mail.frozen.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.frozen.test\",\"fromName\":\"Frozen\"},\"address\":\"hello@mail.frozen.test\",\"fromName\":\"Frozen\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 902000
@@ -855,7 +855,7 @@
   name: Doomed SMTP
   channel: email
   connection_id: 31000021
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.doomed.test\",\"fromName\":\"Doomed\"},\"address\":\"hello@mail.doomed.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.doomed.test\",\"fromName\":\"Doomed\"},\"address\":\"hello@mail.doomed.test\",\"fromName\":\"Doomed\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 902100
@@ -881,7 +881,7 @@
   name: Razed SMTP
   channel: email
   connection_id: 31000023
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.razed.test\",\"fromName\":\"Razed\"},\"address\":\"hello@mail.razed.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.razed.test\",\"fromName\":\"Razed\"},\"address\":\"hello@mail.razed.test\",\"fromName\":\"Razed\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 902200
@@ -905,7 +905,7 @@
   name: Dispatch SMTP
   channel: email
   connection_id: 31000024
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.dispatch.test\",\"fromName\":\"Dispatch\"},\"address\":\"hello@mail.dispatch.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.dispatch.test\",\"fromName\":\"Dispatch\"},\"address\":\"hello@mail.dispatch.test\",\"fromName\":\"Dispatch\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 903100
@@ -945,7 +945,7 @@
   name: Muted SMTP
   channel: email
   connection_id: 31000027
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.muted.test\",\"fromName\":\"Muted\"},\"address\":\"hello@mail.muted.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.muted.test\",\"fromName\":\"Muted\"},\"address\":\"hello@mail.muted.test\",\"fromName\":\"Muted\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 903200
@@ -957,7 +957,7 @@
   name: Patient SMTP
   channel: email
   connection_id: 31000028
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.patient.test\",\"fromName\":\"Patient\"},\"address\":\"hello@mail.patient.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.patient.test\",\"fromName\":\"Patient\"},\"address\":\"hello@mail.patient.test\",\"fromName\":\"Patient\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 903400
@@ -969,7 +969,7 @@
   name: Inflight SMTP
   channel: email
   connection_id: 31000029
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.inflight.test\",\"fromName\":\"Inflight\"},\"address\":\"hello@mail.inflight.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.inflight.test\",\"fromName\":\"Inflight\"},\"address\":\"hello@mail.inflight.test\",\"fromName\":\"Inflight\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 903300
@@ -1156,7 +1156,7 @@
   name: BcRelay SMTP
   channel: email
   connection_id: 31000039
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 920000
@@ -1182,7 +1182,7 @@
   name: Stopped bcrelay
   channel: email
   connection_id: 3372920002
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: false
   is_default: false
   workspace_id: 920000
@@ -1194,7 +1194,7 @@
   name: BcRelay 1 per second
   channel: email
   connection_id: 3372920003
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -1206,7 +1206,7 @@
   name: BcRelay 2 per second
   channel: email
   connection_id: 3372920004
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -1218,7 +1218,7 @@
   name: BcRelay 40 per second
   channel: email
   connection_id: 3372920005
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -1230,7 +1230,7 @@
   name: BcRelay 86400 per day
   channel: email
   connection_id: 3372920006
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -1242,7 +1242,7 @@
   name: BcRelay 100 per second, 4 by the provider
   channel: email
   connection_id: 3372920007
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -1254,7 +1254,7 @@
   name: BcRelay provider ceiling 4
   channel: email
   connection_id: 31000502
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -1266,7 +1266,7 @@
   name: BcRelay 10 per second, 1 by the provider
   channel: email
   connection_id: 31000503
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -1278,7 +1278,7 @@
   name: BcThrottle SMTP
   channel: email
   connection_id: 31000041
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"},\"address\":\"hello@mail.bcthrottle.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"},\"address\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 920200
@@ -1290,7 +1290,7 @@
   name: BcPacer SMTP
   channel: email
   connection_id: 31000042
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcpacer.test\",\"fromName\":\"BcPacer\"},\"address\":\"hello@mail.bcpacer.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcpacer.test\",\"fromName\":\"BcPacer\"},\"address\":\"hello@mail.bcpacer.test\",\"fromName\":\"BcPacer\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 920300
@@ -1302,7 +1302,7 @@
   name: BcCap1 SMTP
   channel: email
   connection_id: 31000043
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap1.test\",\"fromName\":\"BcCap1\"},\"address\":\"hello@mail.bccap1.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap1.test\",\"fromName\":\"BcCap1\"},\"address\":\"hello@mail.bccap1.test\",\"fromName\":\"BcCap1\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 920400
@@ -1314,7 +1314,7 @@
   name: BcCap2 SMTP
   channel: email
   connection_id: 31000044
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap2.test\",\"fromName\":\"BcCap2\"},\"address\":\"hello@mail.bccap2.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap2.test\",\"fromName\":\"BcCap2\"},\"address\":\"hello@mail.bccap2.test\",\"fromName\":\"BcCap2\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 920420
@@ -1326,7 +1326,7 @@
   name: BcCap2 1 per second
   channel: email
   connection_id: 3372920421
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap2.test\",\"fromName\":\"BcCap2\"},\"address\":\"hello@mail.bccap2.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap2.test\",\"fromName\":\"BcCap2\"},\"address\":\"hello@mail.bccap2.test\",\"fromName\":\"BcCap2\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920420
@@ -1338,7 +1338,7 @@
   name: BcCap2Spent SMTP
   channel: email
   connection_id: 31000045
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcbccap2spent.test\",\"fromName\":\"BcCap2Spent\"},\"address\":\"hello@mail.bcbccap2spent.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcbccap2spent.test\",\"fromName\":\"BcCap2Spent\"},\"address\":\"hello@mail.bcbccap2spent.test\",\"fromName\":\"BcCap2Spent\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 920440
@@ -1350,7 +1350,7 @@
   name: BcCap3 SMTP
   channel: email
   connection_id: 31000046
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap3.test\",\"fromName\":\"BcCap3\"},\"address\":\"hello@mail.bccap3.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap3.test\",\"fromName\":\"BcCap3\"},\"address\":\"hello@mail.bccap3.test\",\"fromName\":\"BcCap3\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 920460
@@ -1362,7 +1362,7 @@
   name: BcCap100 SMTP
   channel: email
   connection_id: 31000047
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap100.test\",\"fromName\":\"BcCap100\"},\"address\":\"hello@mail.bccap100.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap100.test\",\"fromName\":\"BcCap100\"},\"address\":\"hello@mail.bccap100.test\",\"fromName\":\"BcCap100\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 920480
@@ -1374,7 +1374,7 @@
   name: BcCap100 1 per second
   channel: email
   connection_id: 3372920481
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap100.test\",\"fromName\":\"BcCap100\"},\"address\":\"hello@mail.bccap100.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bccap100.test\",\"fromName\":\"BcCap100\"},\"address\":\"hello@mail.bccap100.test\",\"fromName\":\"BcCap100\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920480
@@ -1387,7 +1387,7 @@
   name: Paced SMTP Default
   channel: email
   connection_id: 31000048
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 910100
@@ -1399,7 +1399,7 @@
   name: Paced SMTP Two
   channel: email
   connection_id: 3372910101
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 910100
@@ -1411,7 +1411,7 @@
   name: Paced SMTP One
   channel: email
   connection_id: 3372910102
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 910100
@@ -1423,7 +1423,7 @@
   name: Paced SMTP Fast
   channel: email
   connection_id: 3372910103
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 910100
@@ -1461,7 +1461,7 @@
   name: Capped SMTP Default
   channel: email
   connection_id: 31000049
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Capped\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Capped\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Capped\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 910200
@@ -1487,7 +1487,7 @@
   name: Gone Default
   channel: email
   connection_id: 31000050
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 910400
@@ -1499,7 +1499,7 @@
   name: Gone RelayDisabled
   channel: email
   connection_id: 31000050
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"}" }}'
   enabled: false
   is_default: false
   workspace_id: 910400
@@ -1511,7 +1511,7 @@
   name: Gone RelayArchived
   channel: email
   connection_id: 31000050
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"}" }}'
   enabled: true
   is_default: false
   discarded_at: '2026-01-02 00:00:00'
@@ -1765,7 +1765,7 @@
   name: Limited relay S2
   channel: email
   connection_id: 3372950070
-  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   inbound_adapter: eventPublishing
   enabled: true
   is_default: false
@@ -1778,7 +1778,7 @@
   name: Limited relay S2 twin
   channel: email
   connection_id: 3372950070
-  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   inbound_adapter: eventPublishing
   enabled: true
   is_default: false
@@ -1791,7 +1791,7 @@
   name: Limited relay S1
   channel: email
   connection_id: 3372950071
-  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   inbound_adapter: eventPublishing
   enabled: true
   is_default: false
@@ -1804,7 +1804,7 @@
   name: Limited relay D2
   channel: email
   connection_id: 3372950072
-  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   inbound_adapter: eventPublishing
   enabled: true
   is_default: false
@@ -1817,7 +1817,7 @@
   name: Limited relay S1D2
   channel: email
   connection_id: 3372950073
-  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   inbound_adapter: eventPublishing
   enabled: true
   is_default: false
@@ -1830,7 +1830,7 @@
   name: Limited relay S10
   channel: email
   connection_id: 3372950074
-  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   inbound_adapter: eventPublishing
   enabled: true
   is_default: false
@@ -1947,7 +1947,7 @@
   name: Ceiling SMTP
   channel: email
   connection_id: 31000068
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.ceiling.test\",\"fromName\":\"Ceiling\"},\"address\":\"hello@mail.ceiling.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.ceiling.test\",\"fromName\":\"Ceiling\"},\"address\":\"hello@mail.ceiling.test\",\"fromName\":\"Ceiling\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 946100
@@ -1959,7 +1959,7 @@
   name: Throttled SMTP
   channel: email
   connection_id: 31000069
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.throttled.test\",\"fromName\":\"Throttled\"},\"address\":\"hello@mail.throttled.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.throttled.test\",\"fromName\":\"Throttled\"},\"address\":\"hello@mail.throttled.test\",\"fromName\":\"Throttled\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 946200
@@ -1971,7 +1971,7 @@
   name: Overcap SMTP
   channel: email
   connection_id: 31000070
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.overcap.test\",\"fromName\":\"Overcap\"},\"address\":\"hello@mail.overcap.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.overcap.test\",\"fromName\":\"Overcap\"},\"address\":\"hello@mail.overcap.test\",\"fromName\":\"Overcap\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 946300
@@ -1983,7 +1983,7 @@
   name: Allowance SMTP
   channel: email
   connection_id: 31000071
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.allowance.test\",\"fromName\":\"Allowance\"},\"address\":\"hello@mail.allowance.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.allowance.test\",\"fromName\":\"Allowance\"},\"address\":\"hello@mail.allowance.test\",\"fromName\":\"Allowance\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 946400
@@ -2009,7 +2009,7 @@
   name: Metered SMTP
   channel: email
   connection_id: 31000073
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.metered.test\",\"fromName\":\"Metered\"},\"address\":\"hello@mail.metered.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.metered.test\",\"fromName\":\"Metered\"},\"address\":\"hello@mail.metered.test\",\"fromName\":\"Metered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 946500
@@ -2079,7 +2079,7 @@
   name: Oddregion SMTP
   channel: email
   connection_id: 31000075
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.oddregion.test\",\"fromName\":\"Oddregion\"},\"address\":\"hello@mail.oddregion.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.oddregion.test\",\"fromName\":\"Oddregion\"},\"address\":\"hello@mail.oddregion.test\",\"fromName\":\"Oddregion\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 946900
@@ -2102,7 +2102,7 @@
   name: Hollow SMTP
   channel: email
   connection_id: 31000076
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.hollow.test\",\"fromName\":\"Hollow\"},\"address\":\"hello@mail.hollow.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.hollow.test\",\"fromName\":\"Hollow\"},\"address\":\"hello@mail.hollow.test\",\"fromName\":\"Hollow\"}" }}'
   discarded_at: '{{daysAgo 5}}'
   enabled: true
   is_default: false
@@ -2115,7 +2115,7 @@
   name: Cracked SMTP
   channel: email
   connection_id: 31000077
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.cracked.test\",\"fromName\":\"Cracked\"},\"address\":\"hello@mail.cracked.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.cracked.test\",\"fromName\":\"Cracked\"},\"address\":\"hello@mail.cracked.test\",\"fromName\":\"Cracked\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 947100
@@ -2127,7 +2127,7 @@
   name: Holding SMTP
   channel: email
   connection_id: 31000078
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.holding.test\",\"fromName\":\"Holding\"},\"address\":\"hello@mail.holding.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.holding.test\",\"fromName\":\"Holding\"},\"address\":\"hello@mail.holding.test\",\"fromName\":\"Holding\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 947800
@@ -2139,7 +2139,7 @@
   name: Historic SMTP
   channel: email
   connection_id: 31000079
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.historic.test\",\"fromName\":\"Historic\"},\"address\":\"hello@mail.historic.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.historic.test\",\"fromName\":\"Historic\"},\"address\":\"hello@mail.historic.test\",\"fromName\":\"Historic\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 947900
@@ -2151,7 +2151,7 @@
   name: Historic SMTP
   channel: email
   connection_id: 31000079
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.historic.test\",\"fromName\":\"Historic\"},\"address\":\"hello@mail.historic.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.historic.test\",\"fromName\":\"Historic\"},\"address\":\"hello@mail.historic.test\",\"fromName\":\"Historic\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 947900
@@ -2163,7 +2163,7 @@
   name: Archiving SMTP
   channel: email
   connection_id: 31000080
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.archiving.test\",\"fromName\":\"Archiving\"},\"address\":\"hello@mail.archiving.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.archiving.test\",\"fromName\":\"Archiving\"},\"address\":\"hello@mail.archiving.test\",\"fromName\":\"Archiving\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 947950
@@ -2319,7 +2319,7 @@
   name: Jc postless observed SMTP
   channel: email
   connection_id: 31000083
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.postless.test\",\"fromName\":\"Postless\"},\"address\":\"hello@mail.postless.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.postless.test\",\"fromName\":\"Postless\"},\"address\":\"hello@mail.postless.test\",\"fromName\":\"Postless\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928000
@@ -2332,7 +2332,7 @@
   name: Jc drained SMTP
   channel: email
   connection_id: 31000084
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jc drained\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jc drained\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Jc drained\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928010
@@ -2382,7 +2382,7 @@
   name: Jc sms SMTP
   channel: email
   connection_id: 31000085
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jc sms\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jc sms\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Jc sms\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928020
@@ -2421,7 +2421,7 @@
   name: OrRelayFrozen SMTP
   channel: email
   connection_id: 31000086
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.orrelayfrozen.test\",\"fromName\":\"OrRelayFrozen\"},\"address\":\"hello@mail.orrelayfrozen.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.orrelayfrozen.test\",\"fromName\":\"OrRelayFrozen\"},\"address\":\"hello@mail.orrelayfrozen.test\",\"fromName\":\"OrRelayFrozen\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 938060
@@ -2434,7 +2434,7 @@
   name: BcRelay 3 per second
   channel: email
   connection_id: 3372938101
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -2446,7 +2446,7 @@
   name: BcRelay 7 per second
   channel: email
   connection_id: 3372938102
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -2458,7 +2458,7 @@
   name: BcRelay 1000 per second
   channel: email
   connection_id: 3372938103
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -2484,7 +2484,7 @@
   name: JcTrack SMTP
   channel: email
   connection_id: 31000087
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcTrack\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcTrack\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"JcTrack\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928200
@@ -2497,7 +2497,7 @@
   name: JcNoTrack SMTP
   channel: email
   connection_id: 31000088
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcNoTrack\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcNoTrack\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"JcNoTrack\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928210
@@ -2510,7 +2510,7 @@
   name: JcAttention SMTP
   channel: email
   connection_id: 31000089
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcAttention\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcAttention\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"JcAttention\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928220
@@ -2536,7 +2536,7 @@
   name: OrScenarios SMTP
   channel: email
   connection_id: 31000090
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"OrScenarios\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"OrScenarios\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"OrScenarios\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 938200
@@ -2575,7 +2575,7 @@
   name: BcRelay 6 per second
   channel: email
   connection_id: 3372933560
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -2587,7 +2587,7 @@
   name: BcRelay 13 per second
   channel: email
   connection_id: 3372933561
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -2599,7 +2599,7 @@
   name: BcRelay 99 per second
   channel: email
   connection_id: 3372933562
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -2611,7 +2611,7 @@
   name: BcRelay 250 per second
   channel: email
   connection_id: 3372933563
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -2623,7 +2623,7 @@
   name: BcRelay 999 per second
   channel: email
   connection_id: 3372933564
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -2636,7 +2636,7 @@
   name: OrScenarios SMTP (disabled)
   channel: email
   connection_id: 31000090
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"OrScenarios\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"OrScenarios\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"OrScenarios\"}" }}'
   enabled: false
   is_default: false
   workspace_id: 938200
@@ -2707,7 +2707,7 @@
   name: Sq confirmer SMTP
   channel: email
   connection_id: 31000093
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Sq confirmer\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Sq confirmer\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Sq confirmer\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 974030
@@ -2732,7 +2732,7 @@
   name: Je held SMTP
   channel: email
   connection_id: 31000094
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je held\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je held\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Je held\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 913000
@@ -2756,7 +2756,7 @@
   name: Je dated SMTP
   channel: email
   connection_id: 31000095
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je dated\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je dated\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Je dated\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 913020
@@ -2769,7 +2769,7 @@
   name: Je new york SMTP
   channel: email
   connection_id: 31000096
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je new york\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je new york\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Je new york\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 913030
@@ -2782,7 +2782,7 @@
   name: Je berlin SMTP
   channel: email
   connection_id: 31000097
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je berlin\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je berlin\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Je berlin\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 913040
@@ -2795,7 +2795,7 @@
   name: Jl wait until SMTP
   channel: email
   connection_id: 31000098
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jl wait until\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jl wait until\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Jl wait until\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 922000
@@ -2951,7 +2951,7 @@
   name: BcThrottle spent SMTP
   channel: email
   connection_id: 3372995060
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"},\"address\":\"hello@mail.bcthrottle.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"},\"address\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920200
@@ -3166,7 +3166,7 @@
   name: Mailpit (dev SMTP)
   channel: email
   connection_id: 31000104
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 1020000
@@ -3274,7 +3274,7 @@
   name: Sq idn SMTP
   channel: email
   connection_id: 31000107
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Sq idn\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Sq idn\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Sq idn\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 1060000
@@ -3461,7 +3461,7 @@
   name: BcRelay lowered to 1 per second
   channel: email
   connection_id: 3373100000
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"},\"address\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -3475,7 +3475,7 @@
   name: Mailpit (dev SMTP)
   channel: email
   connection_id: 31000112
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@paygoal.test\",\"fromName\":\"PayGoal\"},\"address\":\"hello@paygoal.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@paygoal.test\",\"fromName\":\"PayGoal\"},\"address\":\"hello@paygoal.test\",\"fromName\":\"PayGoal\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 1020002
@@ -3500,7 +3500,7 @@
   name: BcZoned SMTP Default
   channel: email
   connection_id: 31000113
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"BcZoned\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"BcZoned\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"BcZoned\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 920700
@@ -3512,7 +3512,7 @@
   name: BcZoned SMTP Slow
   channel: email
   connection_id: 3372920701
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"BcZoned\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"BcZoned\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"BcZoned\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 920700
@@ -3525,7 +3525,7 @@
   name: BcZonedCap SMTP Default
   channel: email
   connection_id: 31000114
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@bczonedcap.example.com\",\"fromName\":\"BcZonedCap\"},\"address\":\"hello@bczonedcap.example.com\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@bczonedcap.example.com\",\"fromName\":\"BcZonedCap\"},\"address\":\"hello@bczonedcap.example.com\",\"fromName\":\"BcZonedCap\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 920730
@@ -3579,7 +3579,7 @@
   name: Unstated SMTP
   channel: email
   connection_id: 31000117
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Unstated\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Unstated\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Unstated\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 900500
@@ -3592,7 +3592,7 @@
   name: UnstatedConfirming SMTP
   channel: email
   connection_id: 31000118
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.unstatedconfirming.test\",\"fromName\":\"UnstatedConfirming\"},\"address\":\"hello@mail.unstatedconfirming.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.unstatedconfirming.test\",\"fromName\":\"UnstatedConfirming\"},\"address\":\"hello@mail.unstatedconfirming.test\",\"fromName\":\"UnstatedConfirming\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 900600
@@ -3605,7 +3605,7 @@
   name: Jc statement observed SMTP
   channel: email
   connection_id: 31000119
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.jcstatementobserved.test\",\"fromName\":\"Jc statement observed\"},\"address\":\"hello@mail.jcstatementobserved.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.jcstatementobserved.test\",\"fromName\":\"Jc statement observed\"},\"address\":\"hello@mail.jcstatementobserved.test\",\"fromName\":\"Jc statement observed\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928001
@@ -3618,7 +3618,7 @@
   name: BcTopic SMTP
   channel: email
   connection_id: 31000120
-  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 971000

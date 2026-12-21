@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -36,21 +37,30 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			sentCallback := make(chan string, 1)
 			numberHooks := make(chan string, 2)
 			serviceHooks := make(chan string, 1)
+			var mu sync.Mutex
+			var currentHook string
 			fixture := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				user, token, _ := r.BasicAuth()
 				if user != accountSID || token != authToken {
 					w.WriteHeader(http.StatusUnauthorized)
 					return
 				}
+				mu.Lock()
+				defer mu.Unlock()
 				accountPath := "/2010-04-01/Accounts/" + accountSID
 				switch {
 				case r.Method == http.MethodGet && r.URL.Path == accountPath+"/IncomingPhoneNumbers.json":
-					_, _ = fmt.Fprintf(w, `{"incoming_phone_numbers":[{"sid":%q,"phone_number":%q,"capabilities":{"sms":true}}]}`, numberID, sender)
+					_, _ = fmt.Fprintf(w, `{"incoming_phone_numbers":[{"sid":%q,"phone_number":%q,"sms_url":%q,"sms_method":"POST","capabilities":{"sms":true}}]}`, numberID, sender, currentHook)
+				case r.Method == http.MethodGet && r.URL.Path == "/v1/Services":
+					_, _ = fmt.Fprintf(w, `{"services":[{"sid":%q}]}`, serviceID)
+				case r.Method == http.MethodGet && r.URL.Path == "/v1/Services/"+serviceID+"/PhoneNumbers":
+					_, _ = fmt.Fprint(w, `{"phone_numbers":[]}`)
 				case r.Method == http.MethodGet && r.URL.Path == "/v1/Services/"+serviceID:
 					_, _ = fmt.Fprintf(w, `{"sid":%q,"friendly_name":"Support"}`, serviceID)
 				case r.Method == http.MethodPost && r.URL.Path == accountPath+"/IncomingPhoneNumbers/"+numberID+".json":
 					assert.Equal(t, http.MethodPost, r.PostFormValue("SmsMethod"))
-					numberHooks <- r.PostFormValue("SmsUrl")
+					currentHook = r.PostFormValue("SmsUrl")
+					numberHooks <- currentHook
 					_, _ = fmt.Fprintf(w, `{"sid":%q}`, numberID)
 				case r.Method == http.MethodPost && r.URL.Path == "/v1/Services/"+serviceID:
 					hook := r.PostFormValue("InboundRequestUrl")
@@ -91,21 +101,12 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 				}
 				return row.ID, nil
 			}
-			createSender := func(actor *siteapi.Client, scope, account siteapi.EntityID, kind string, from string) (*siteapi.SiteIntegrationResource, error) {
-				t.Helper()
-				// test writes: assert which senders can claim this Twilio address across Workspaces.
-				return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-					Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-						smsSender("twilio", account, siteapi.SiteSenderValues{"from": from, "senderKind": kind}),
-					)},
-				}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: scope})
-			}
 			actor := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 			workspace := testhelper.EID[siteapi.EntityID](fixtures.LacunaID)
 			account, err := createConnection(actor, workspace)
 			require.NoError(t, err)
 			route := senderOfAccount(t.Context(), t, actor, workspace, account)
-			serviceRoute, err := createSender(actor, workspace, account, "service", serviceID)
+			serviceRoute, err := createTwilioServiceSender(t, actor, workspace, account, serviceID)
 			require.NoError(t, err)
 
 			for _, saved := range []*siteapi.SiteIntegrationResource{route, serviceRoute} {
@@ -146,20 +147,14 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			require.Equal(t, http.StatusOK, status.Code, status.Body.String())
 			env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"integrationId": testhelper.Key(route.ID)})
 
-			canSend := func() bool {
-				t.Helper()
-				state, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.LacunaID), eligibility.CheckInput{
-					Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
-				})
-				require.NoError(t, err)
-				return state.Eligible
-			}
-			require.True(t, canSend())
+			beforeStop := canSendMarketingSMS(t, env, number)
+			require.True(t, beforeStop)
 			stop := url.Values{"AccountSid": {accountSID}, "MessageSid": {"SM" + strings.Repeat("76543210", 4)},
 				"From": {number}, "To": {sender}, "Body": {"STOP"}}
 			response := env.PostTwilioCallback(t, route.HookURL, authToken, stop)
 			require.Equal(t, http.StatusOK, response.Code, response.Body.String())
-			assert.False(t, canSend())
+			afterStop := canSendMarketingSMS(t, env, number)
+			assert.False(t, afterStop)
 			// test writes: assert that only the rotated callback URL can resume consent.
 			rotated, err := actor.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{
 				WorkspaceID: workspace, IntegrationID: route.ID,
@@ -174,10 +169,31 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 				"From": {number}, "To": {sender}, "Body": {"START"}}
 			response = env.PostTwilioCallback(t, route.HookURL, authToken, start)
 			require.Equal(t, http.StatusNotFound, response.Code)
-			assert.False(t, canSend())
+			afterOldHook := canSendMarketingSMS(t, env, number)
+			assert.False(t, afterOldHook)
 			response = env.PostTwilioCallback(t, rotated.HookURL, authToken, start)
 			require.Equal(t, http.StatusOK, response.Code, response.Body.String())
-			assert.True(t, canSend())
+			afterStart := canSendMarketingSMS(t, env, number)
+			assert.True(t, afterStart)
 		})
 	}
+}
+
+func createTwilioServiceSender(t *testing.T, actor *siteapi.Client, scope, account siteapi.EntityID, serviceID string) (*siteapi.SiteIntegrationResource, error) {
+	t.Helper()
+	// test writes: register the service callback separately from the number callback.
+	return actor.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+			smsSender(twilio.ID, account, siteapi.SiteSenderValues{"from": serviceID, "senderKind": "service"}),
+		)},
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: scope})
+}
+
+func canSendMarketingSMS(t *testing.T, env *testhelper.TestEnv, number string) bool {
+	t.Helper()
+	state, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.LacunaID), eligibility.CheckInput{
+		Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
+	})
+	require.NoError(t, err)
+	return state.Eligible
 }

@@ -148,7 +148,7 @@ export function uiSchemaOf(schema: RJSFSchema): UiSchema<Data> {
       ui[name] = { 'ui:widget': 'password' }
     } else if (optionsOf(property)) {
       // Our own widget (OptionsWidget): the options come from the Connection, not from the schema.
-      ui[name] = { 'ui:widget': OPTIONS_WIDGET }
+      ui[name] = { 'ui:widget': OPTIONS_WIDGET, 'ui:options': { optionField: name } }
     } else if (Array.isArray(property.examples) && property.examples.length > 0) {
       ui[name] = { 'ui:widget': 'examples' }
     }
@@ -197,6 +197,10 @@ export function readableErrors(schema: RJSFSchema, words: ErrorWords) {
   return (errors: RJSFValidationError[]): RJSFValidationError[] => {
     const seen = new Set<string>()
     return errors.flatMap((error) => {
+      // Ajv already reports the errors from the conditional branch at their fields.
+      if (error.name === 'if') {
+        return []
+      }
       const missing = z.string().safeParse(error.params?.['missingProperty']).data
       const key = missing ?? error.property?.replace(/^\./, '') ?? ''
       const property = schema.properties?.[key]
@@ -236,12 +240,22 @@ function kindOfFailure(keyword: string | undefined): keyof ErrorWords {
 // The data after an edit, without a field whose options depend on a field that the edit changed: a
 // choice made from another list no longer fits (the server refuses it as well).
 export function withoutStaleChoices(schema: RJSFSchema, before: Values, after: Values): Values {
-  const stale = Object.entries(schema.properties ?? {})
-    .filter(([, property]) =>
-      optionsOf(property)?.dependsOn.some((name) => before[name] !== after[name]),
-    )
-    .map(([name]) => name)
-  return omit(after, stale)
+  const values = { ...after }
+  const selectable = Object.entries(schema.properties ?? {}).flatMap(([name, property]) => {
+    const options = optionsOf(property)
+    return options ? [{ name, dependsOn: options.dependsOn }] : []
+  })
+  let cleared = true
+  while (cleared) {
+    cleared = false
+    for (const { name, dependsOn } of selectable) {
+      if (values[name] !== undefined && dependsOn.some((key) => before[key] !== values[key])) {
+        delete values[name]
+        cleared = true
+      }
+    }
+  }
+  return values
 }
 
 // The server's refusals as RJSF takes them: a field's under it, and one of the object as a whole

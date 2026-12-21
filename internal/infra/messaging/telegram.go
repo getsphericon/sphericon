@@ -2,7 +2,6 @@ package messaging
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -10,19 +9,14 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 )
 
-// TelegramBot is the Telegram Channel's sender: one Workspace's bot, reached through the Bot API at
-// the Instance's Bot API base URL. Its Provider points the bot's updates at the sender's hook (the
-// adapter's hook setup), so the sender only sends and answers.
+// TelegramBot sends chat messages and acknowledges button presses through the chosen adapter.
 type TelegramBot interface {
 	// SendMessage sends one message to a chat. A refusal of the Bot API is an error wrapping a
-	// *TelegramError; a network error or a 5xx is a plain error, which a retry may get past.
+	// *TelegramError. ErrAmbiguous indicates that the request may already have been accepted.
 	SendMessage(ctx context.Context, msg TelegramMessage) (TelegramSent, error)
 	// AnswerCallbackQuery tells Telegram a button press was received, so the person's client stops
 	// waiting. It shows the person nothing.
 	AnswerCallbackQuery(ctx context.Context, callbackID string) error
-	// GetMe says which bot the account's token is of: its @username is the address a sender of it
-	// is shown by.
-	GetMe(ctx context.Context) (TelegramBotInfo, error)
 }
 
 // TelegramUnsubscribePayload is the fixed payload of the unsubscribe button's callback (ADR 0076).
@@ -54,24 +48,6 @@ type TelegramSent struct {
 	MessageID int64
 }
 
-// TelegramBotInfo is what getMe says of a bot: its numeric id and its @username (without the @).
-type TelegramBotInfo struct {
-	ID       int64
-	Username string
-}
-
-// TelegramWebhook is a setWebhook call: where updates go, the secret Telegram sends back in the
-// X-Telegram-Bot-Api-Secret-Token header, the update kinds delivered and whether the updates
-// waiting for the bot are dropped.
-type TelegramWebhook struct {
-	URL                string
-	SecretToken        string
-	DropPendingUpdates bool
-}
-
-// ErrTelegramUnauthorized is Telegram's 401: the token is wrong or revoked.
-var ErrTelegramUnauthorized = errors.New("telegram: the bot token is not accepted")
-
 // TelegramError is a refusal of the Bot API or of the executor in front of it: its error code, the
 // executor's diagnostic and, on a 429, how long to wait before the next call.
 type TelegramError struct {
@@ -93,11 +69,6 @@ func (e *TelegramError) Reason() string {
 		diagnostic = integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_REFUSED
 	}
 	return strings.ToLower(strings.TrimPrefix(diagnostic.String(), "DIAGNOSTIC_"))
-}
-
-// Is makes a 401 match ErrTelegramUnauthorized.
-func (e *TelegramError) Is(target error) bool {
-	return target == ErrTelegramUnauthorized && e.Code == 401
 }
 
 // Blocked reports whether the Bot API refused a send because the person blocked the bot: a 403

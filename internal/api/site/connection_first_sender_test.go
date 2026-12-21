@@ -105,7 +105,7 @@ func TestSiteConnectionPreviewSenderOptionsStoresNothing(t *testing.T) {
 
 	// The made-up Provider lists no options: the refusal is the app's, not a stored account's.
 	_, err = owner.SiteConnectionsPreviewSenderOptions(ctx, &siteapi.PreviewSenderOptionsInput{
-		ProviderID: testhelper.FixtureSendingProviderID, Authorization: siteapi.ConnectionSettings{}, Lookup: siteapi.ConnectionOptionsInput{},
+		ProviderID: testhelper.FixtureSendingProviderID, Authorization: siteapi.ConnectionSettings{}, Lookup: siteapi.ConnectionOptionsInput{Channel: siteapi.IntegrationChannelEmail, Field: "from"},
 	}, siteapi.SiteConnectionsPreviewSenderOptionsParams{WorkspaceID: workspace})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(problem.Fields), "authorization.apiKey", "the access is checked as a save would")

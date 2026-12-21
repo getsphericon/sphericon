@@ -41,6 +41,11 @@ func (store remoteStore) Manifest() *v1.ProviderManifest {
 	return manifest
 }
 
+func storeAccessScopeResponse(response *httptest.ResponseRecorder) (*http.Response, error) {
+	_, err := response.WriteString(`{"data":{"currentAppInstallation":{"accessScopes":[{"handle":"read_orders"},{"handle":"read_customers"}]}}}`)
+	return response.Result(), err
+}
+
 type orderImportFixture struct {
 	importedAt  time.Time
 	target      string
@@ -64,6 +69,8 @@ func (f *orderImportFixture) reply(t *testing.T, req *http.Request) (*http.Respo
 		return nil, err
 	}
 	switch {
+	case strings.Contains(operation.Query, "currentAppInstallation"):
+		return storeAccessScopeResponse(response)
 	case strings.Contains(operation.Query, "webhookSubscriptionCreate"):
 		target, _ := operation.Variables["uri"].(string)
 		f.target = target

@@ -389,7 +389,10 @@ jobs:
       - name: Cache Go
         uses: $/.github/actions/go-cache
 
-      # Regenerates everything and fails if the committed output differs. First: it needs a clean
+      - name: Check Provider independence in handwritten sources
+        run: mise run check:providers
+
+      # Regenerates everything and fails if the committed output differs. It needs a clean
       # tree, and the tracker build below writes (ignored) files. On a warm build cache it takes a
       # minute and a half; on a cold one goverter and moq type-check every package, eight minutes.
       - name: Check generated code is up to date
@@ -548,6 +551,10 @@ jobs:
         run: |
           # shellcheck disable=SC2046 # one argument per package
           mise run test -- -vet=off $(node mise/scripts/go-test-shard.ts "$SHARD" 3)
+
+      - name: Prove embedded Provider installation with a module rebuild
+        if: matrix.shard == 1
+        run: bash mise/scripts/test-provider-installation.sh
 
       # Needs the migrated database the tests' Postgres provides, so it is not part of `check`.
       - name: Check the schema against the models

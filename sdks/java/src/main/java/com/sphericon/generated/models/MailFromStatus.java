@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * SES&apos;s status of a custom MAIL FROM domain: whether it found the domain&apos;s MX record
+ * The Provider&apos;s status of a custom MAIL FROM domain, independent of the app&apos;s DNS check
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum MailFromStatus implements ValuedEnum {

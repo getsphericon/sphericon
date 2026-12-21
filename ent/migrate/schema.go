@@ -5150,6 +5150,9 @@ var (
 		{Name: "mail_from_on_mx_failure", Type: field.TypeEnum, Nullable: true, Enums: []string{"fall_back", "reject"}},
 		{Name: "record_host", Type: field.TypeString, Nullable: true},
 		{Name: "mx_exchanger", Type: field.TypeString, Nullable: true},
+		{Name: "mx_preference", Type: field.TypeUint32, Nullable: true},
+		{Name: "spf_include", Type: field.TypeString, Nullable: true},
+		{Name: "recommended_txt", Type: field.TypeString, Nullable: true},
 		{Name: "mail_from_mx_status", Type: field.TypeEnum, Enums: []string{"unknown", "found", "missing"}, Default: "unknown"},
 		{Name: "mail_from_spf_status", Type: field.TypeEnum, Enums: []string{"unknown", "found", "missing"}, Default: "unknown"},
 		{Name: "checked_at", Type: field.TypeTime},
@@ -5165,19 +5168,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "sending_domain_envelopes_integrations_envelopes",
-				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[12]},
+				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[15]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "sending_domain_envelopes_sending_domains_envelopes",
-				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[13]},
+				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[16]},
 				RefColumns: []*schema.Column{SendingDomainsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "sending_domain_envelopes_workspaces_sending_domain_envelopes",
-				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[14]},
+				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[17]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -5186,12 +5189,12 @@ var (
 			{
 				Name:    "sending_domain_envelopes_workspace_domain_integration",
 				Unique:  true,
-				Columns: []*schema.Column{SendingDomainEnvelopesColumns[14], SendingDomainEnvelopesColumns[13], SendingDomainEnvelopesColumns[12]},
+				Columns: []*schema.Column{SendingDomainEnvelopesColumns[17], SendingDomainEnvelopesColumns[16], SendingDomainEnvelopesColumns[15]},
 			},
 			{
 				Name:    "sending_domain_envelopes_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{SendingDomainEnvelopesColumns[14], SendingDomainEnvelopesColumns[12]},
+				Columns: []*schema.Column{SendingDomainEnvelopesColumns[17], SendingDomainEnvelopesColumns[15]},
 			},
 		},
 	}

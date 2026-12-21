@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import type { SiteProviderCatalogEntry } from '../../generated/site-orval/models.ts'
 import { getSiteConnectionsCatalogQueryOptions } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { catalogEntry } from '../../utils/catalogEntry.ts'
+import { ProviderGuide } from '../ProviderGuide.tsx'
 import { ProviderLogo } from '../ProviderLogo.tsx'
 import { SetupGuideLink } from './SetupGuideLink.tsx'
 
@@ -74,13 +75,7 @@ function SetupHeader({
 
 // What follows the header of a page of an account: the Provider's name, maturity, guide and
 // description. The page's own heading names the account and carries the Provider's logo.
-export function ProviderAbout({
-  workspaceId,
-  provider,
-}: {
-  workspaceId: string
-  provider: SiteProviderCatalogEntry
-}) {
+export function ProviderAbout({ provider }: { provider: SiteProviderCatalogEntry }) {
   const { t } = useTranslation()
   return (
     <Stack gap={4}>
@@ -91,13 +86,13 @@ export function ProviderAbout({
             {t(($) => $.settings.providerCatalog.beta)}
           </Badge>
         )}
-        <SetupGuideLink workspaceId={workspaceId} providerId={provider.providerId} />
       </Group>
       {provider.description && (
         <Text variant="description" size="sm" c="dimmed">
           {provider.description}
         </Text>
       )}
+      <ProviderGuide entry={provider} />
     </Stack>
   )
 }
@@ -112,12 +107,9 @@ export function SendingProviderLogo({
   // In pixels, less in a table's row than in a header.
   size?: number
 }) {
-  // Without iconUrl: a remote icon loads through a button of its own, which a choice, itself a
-  // button, cannot hold.
-  const { displayName, logoHash } = provider
   return (
     <ProviderLogo
-      entry={{ displayName, logoHash }}
+      entry={provider}
       workspaceId={workspaceId}
       fallbackIcon={provider.capabilities.includes('emailSend') ? IconMail : IconPlug}
       {...(size !== undefined && { size })}

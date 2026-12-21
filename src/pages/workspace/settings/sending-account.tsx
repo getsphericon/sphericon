@@ -206,7 +206,7 @@ function AccountSections({
       </StatusLine>
       <AccountStanding standing={connection.standing} />
       <ConnectionLimit workspaceId={workspace.id} connection={connection} canManage={canManage} />
-      {provider && <ProviderAbout workspaceId={workspace.id} provider={provider} />}
+      {provider && <ProviderAbout provider={provider} />}
       <SendingAccountAccess {...section} access={access} />
       <QueryBoundary
         fallback={<TableSkeleton />}
@@ -218,7 +218,7 @@ function AccountSections({
           steps={provider?.setupSteps ?? []}
         />
       </QueryBoundary>
-      <SendingAccountSenders {...section} />
+      <SendingAccountSenders {...section} access={access} />
     </Stack>
   )
 }
