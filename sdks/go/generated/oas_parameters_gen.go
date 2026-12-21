@@ -296,6 +296,8 @@ type ConnectionsCreateParams struct {
 type ConnectionsCreateCustomerImportPreviewParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsDeleteParams is parameters of Connections_delete operation.
@@ -306,12 +308,6 @@ type ConnectionsDeleteParams struct {
 
 // ConnectionsDeleteAuthorizationParams is parameters of Connections_deleteAuthorization operation.
 type ConnectionsDeleteAuthorizationParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-}
-
-// ConnectionsDeleteOrderSubscriptionParams is parameters of Connections_deleteOrderSubscription operation.
-type ConnectionsDeleteOrderSubscriptionParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
 }
@@ -332,18 +328,24 @@ type ConnectionsGetParams struct {
 type ConnectionsGetCustomerImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsGetEventImportParams is parameters of Connections_getEventImport operation.
+type ConnectionsGetEventImportParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsGetOrderImportParams is parameters of Connections_getOrderImport operation.
 type ConnectionsGetOrderImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
-}
-
-// ConnectionsGetOrderSubscriptionParams is parameters of Connections_getOrderSubscription operation.
-type ConnectionsGetOrderSubscriptionParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsListParams is parameters of Connections_list operation.
@@ -364,16 +366,16 @@ type ConnectionsListStoreOrderEventsParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
-// ConnectionsPauseParams is parameters of Connections_pause operation.
-type ConnectionsPauseParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
+// ConnectionsListTopicSubscriptionsParams is parameters of Connections_listTopicSubscriptions operation.
+type ConnectionsListTopicSubscriptionsParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
 }
 
-// ConnectionsPutOrderSubscriptionParams is parameters of Connections_putOrderSubscription operation.
-type ConnectionsPutOrderSubscriptionParams struct {
+// ConnectionsPauseParams is parameters of Connections_pause operation.
+type ConnectionsPauseParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
 }
@@ -400,6 +402,18 @@ type ConnectionsRunCustomerImportParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsRunEventImportParams is parameters of Connections_runEventImport operation.
+type ConnectionsRunEventImportParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsRunOrderImportParams is parameters of Connections_runOrderImport operation.
@@ -408,6 +422,8 @@ type ConnectionsRunOrderImportParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsSenderOptionsParams is parameters of Connections_senderOptions operation.
@@ -426,6 +442,24 @@ type ConnectionsUpdateParams struct {
 type ConnectionsUpdateCustomerImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsUpdateEventImportParams is parameters of Connections_updateEventImport operation.
+type ConnectionsUpdateEventImportParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsUpdateTopicSubscriptionParams is parameters of Connections_updateTopicSubscription operation.
+type ConnectionsUpdateTopicSubscriptionParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// The topic identifier declared by the Provider.
+	TopicID string
 }
 
 // ContactConsentsGetParams is parameters of ContactConsents_get operation.

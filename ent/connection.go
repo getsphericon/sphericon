@@ -14,8 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -54,32 +53,22 @@ type Connection struct {
 	MaxPerDay *int `json:"max_per_day,omitempty"`
 	// ExternalAccount holds the value of the "external_account" field.
 	ExternalAccount *string `json:"external_account,omitempty"`
-	// OrderSubscriptionURL holds the value of the "order_subscription_url" field.
-	OrderSubscriptionURL *string `json:"-"`
-	// OrderSubscriptionState holds the value of the "order_subscription_state" field.
-	OrderSubscriptionState ordersubscription.State `json:"order_subscription_state,omitempty"`
-	// OrderSubscriptionSince holds the value of the "order_subscription_since" field.
-	OrderSubscriptionSince *time.Time `json:"order_subscription_since,omitempty"`
+	// ProviderAccountID holds the value of the "provider_account_id" field.
+	ProviderAccountID string `json:"provider_account_id,omitempty"`
+	// TopicSubscriptionsEncrypted holds the value of the "topic_subscriptions_encrypted" field.
+	TopicSubscriptionsEncrypted string `json:"-"`
+	// ReceptionKey holds the value of the "reception_key" field.
+	ReceptionKey string `json:"-"`
+	// ReceptionVerificationEncrypted holds the value of the "reception_verification_encrypted" field.
+	ReceptionVerificationEncrypted string `json:"-"`
 	// LastStoreSyncAt holds the value of the "last_store_sync_at" field.
 	LastStoreSyncAt *time.Time `json:"last_store_sync_at,omitempty"`
 	// AuthorizationEncrypted holds the value of the "authorization_encrypted" field.
 	AuthorizationEncrypted string `json:"-"`
-	// CustomerImportMode holds the value of the "customer_import_mode" field.
-	CustomerImportMode customerimportmode.Mode `json:"customer_import_mode,omitempty"`
-	// CustomerImportFields holds the value of the "customer_import_fields" field.
-	CustomerImportFields []string `json:"customer_import_fields,omitempty"`
-	// OrderImportBefore holds the value of the "order_import_before" field.
-	OrderImportBefore *time.Time `json:"order_import_before,omitempty"`
-	// OrderImportCursor holds the value of the "order_import_cursor" field.
-	OrderImportCursor string `json:"-"`
-	// OrderImportProcessed holds the value of the "order_import_processed" field.
-	OrderImportProcessed int64 `json:"order_import_processed,omitempty"`
-	// OrderReconcileFrom holds the value of the "order_reconcile_from" field.
-	OrderReconcileFrom *time.Time `json:"order_reconcile_from,omitempty"`
-	// OrderReconcileUntil holds the value of the "order_reconcile_until" field.
-	OrderReconcileUntil *time.Time `json:"order_reconcile_until,omitempty"`
-	// OrderReconcileCursor holds the value of the "order_reconcile_cursor" field.
-	OrderReconcileCursor string `json:"-"`
+	// ImportStreams holds the value of the "import_streams" field.
+	ImportStreams map[string]importstream.State `json:"-"`
+	// OrderReconciliation holds the value of the "order_reconciliation" field.
+	OrderReconciliation map[string]importstream.Reconciliation `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConnectionQuery when eager-loading is set.
 	Edges        ConnectionEdges `json:"edges"`
@@ -159,15 +148,15 @@ func (*Connection) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case connection.FieldCustomerImportFields:
+		case connection.FieldImportStreams, connection.FieldOrderReconciliation:
 			values[i] = new([]byte)
 		case connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization, connection.FieldCanSetPause, connection.FieldCanDelete:
 			values[i] = new(sql.NullBool)
-		case connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion, connection.FieldMaxPerSecond, connection.FieldMaxPerDay, connection.FieldOrderImportProcessed:
+		case connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion, connection.FieldMaxPerSecond, connection.FieldMaxPerDay:
 			values[i] = new(sql.NullInt64)
-		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldOrderSubscriptionURL, connection.FieldOrderSubscriptionState, connection.FieldAuthorizationEncrypted, connection.FieldCustomerImportMode, connection.FieldOrderImportCursor, connection.FieldOrderReconcileCursor:
+		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID, connection.FieldTopicSubscriptionsEncrypted, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldAuthorizationEncrypted:
 			values[i] = new(sql.NullString)
-		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt, connection.FieldOrderSubscriptionSince, connection.FieldLastStoreSyncAt, connection.FieldOrderImportBefore, connection.FieldOrderReconcileFrom, connection.FieldOrderReconcileUntil:
+		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt, connection.FieldLastStoreSyncAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -284,25 +273,29 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 				_m.ExternalAccount = new(string)
 				*_m.ExternalAccount = value.String
 			}
-		case connection.FieldOrderSubscriptionURL:
+		case connection.FieldProviderAccountID:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field order_subscription_url", values[i])
+				return fmt.Errorf("unexpected type %T for field provider_account_id", values[i])
 			} else if value.Valid {
-				_m.OrderSubscriptionURL = new(string)
-				*_m.OrderSubscriptionURL = value.String
+				_m.ProviderAccountID = value.String
 			}
-		case connection.FieldOrderSubscriptionState:
+		case connection.FieldTopicSubscriptionsEncrypted:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field order_subscription_state", values[i])
+				return fmt.Errorf("unexpected type %T for field topic_subscriptions_encrypted", values[i])
 			} else if value.Valid {
-				_m.OrderSubscriptionState = ordersubscription.State(value.String)
+				_m.TopicSubscriptionsEncrypted = value.String
 			}
-		case connection.FieldOrderSubscriptionSince:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field order_subscription_since", values[i])
+		case connection.FieldReceptionKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field reception_key", values[i])
 			} else if value.Valid {
-				_m.OrderSubscriptionSince = new(time.Time)
-				*_m.OrderSubscriptionSince = value.Time
+				_m.ReceptionKey = value.String
+			}
+		case connection.FieldReceptionVerificationEncrypted:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field reception_verification_encrypted", values[i])
+			} else if value.Valid {
+				_m.ReceptionVerificationEncrypted = value.String
 			}
 		case connection.FieldLastStoreSyncAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -317,58 +310,21 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.AuthorizationEncrypted = value.String
 			}
-		case connection.FieldCustomerImportMode:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field customer_import_mode", values[i])
-			} else if value.Valid {
-				_m.CustomerImportMode = customerimportmode.Mode(value.String)
-			}
-		case connection.FieldCustomerImportFields:
+		case connection.FieldImportStreams:
 			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field customer_import_fields", values[i])
+				return fmt.Errorf("unexpected type %T for field import_streams", values[i])
 			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.CustomerImportFields); err != nil {
-					return fmt.Errorf("unmarshal field customer_import_fields: %w", err)
+				if err := json.Unmarshal(*value, &_m.ImportStreams); err != nil {
+					return fmt.Errorf("unmarshal field import_streams: %w", err)
 				}
 			}
-		case connection.FieldOrderImportBefore:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field order_import_before", values[i])
-			} else if value.Valid {
-				_m.OrderImportBefore = new(time.Time)
-				*_m.OrderImportBefore = value.Time
-			}
-		case connection.FieldOrderImportCursor:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field order_import_cursor", values[i])
-			} else if value.Valid {
-				_m.OrderImportCursor = value.String
-			}
-		case connection.FieldOrderImportProcessed:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field order_import_processed", values[i])
-			} else if value.Valid {
-				_m.OrderImportProcessed = value.Int64
-			}
-		case connection.FieldOrderReconcileFrom:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field order_reconcile_from", values[i])
-			} else if value.Valid {
-				_m.OrderReconcileFrom = new(time.Time)
-				*_m.OrderReconcileFrom = value.Time
-			}
-		case connection.FieldOrderReconcileUntil:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field order_reconcile_until", values[i])
-			} else if value.Valid {
-				_m.OrderReconcileUntil = new(time.Time)
-				*_m.OrderReconcileUntil = value.Time
-			}
-		case connection.FieldOrderReconcileCursor:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field order_reconcile_cursor", values[i])
-			} else if value.Valid {
-				_m.OrderReconcileCursor = value.String
+		case connection.FieldOrderReconciliation:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field order_reconciliation", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.OrderReconciliation); err != nil {
+					return fmt.Errorf("unmarshal field order_reconciliation: %w", err)
+				}
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -484,15 +440,14 @@ func (_m *Connection) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
-	builder.WriteString("order_subscription_url=<sensitive>")
+	builder.WriteString("provider_account_id=")
+	builder.WriteString(_m.ProviderAccountID)
 	builder.WriteString(", ")
-	builder.WriteString("order_subscription_state=")
-	builder.WriteString(fmt.Sprintf("%v", _m.OrderSubscriptionState))
+	builder.WriteString("topic_subscriptions_encrypted=<sensitive>")
 	builder.WriteString(", ")
-	if v := _m.OrderSubscriptionSince; v != nil {
-		builder.WriteString("order_subscription_since=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
+	builder.WriteString("reception_key=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("reception_verification_encrypted=<sensitive>")
 	builder.WriteString(", ")
 	if v := _m.LastStoreSyncAt; v != nil {
 		builder.WriteString("last_store_sync_at=")
@@ -501,33 +456,9 @@ func (_m *Connection) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("authorization_encrypted=<sensitive>")
 	builder.WriteString(", ")
-	builder.WriteString("customer_import_mode=")
-	builder.WriteString(fmt.Sprintf("%v", _m.CustomerImportMode))
+	builder.WriteString("import_streams=<sensitive>")
 	builder.WriteString(", ")
-	builder.WriteString("customer_import_fields=")
-	builder.WriteString(fmt.Sprintf("%v", _m.CustomerImportFields))
-	builder.WriteString(", ")
-	if v := _m.OrderImportBefore; v != nil {
-		builder.WriteString("order_import_before=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	builder.WriteString("order_import_cursor=<sensitive>")
-	builder.WriteString(", ")
-	builder.WriteString("order_import_processed=")
-	builder.WriteString(fmt.Sprintf("%v", _m.OrderImportProcessed))
-	builder.WriteString(", ")
-	if v := _m.OrderReconcileFrom; v != nil {
-		builder.WriteString("order_reconcile_from=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.OrderReconcileUntil; v != nil {
-		builder.WriteString("order_reconcile_until=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	builder.WriteString("order_reconcile_cursor=<sensitive>")
+	builder.WriteString("order_reconciliation=<sensitive>")
 	builder.WriteByte(')')
 	return builder.String()
 }

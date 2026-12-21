@@ -7,13 +7,12 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 )
 
-// SetOrderSubscription calls only the executor selected for the account's Provider.
-func (m *Module) SetOrderSubscription(ctx context.Context, request *v1.OrderSubscriptionRequest) (*v1.OrderSubscriptionResponse, error) {
-	executor, ok := m.executor.(providerexec.OrderSubscriber)
+func (m *Module) SetTopicSubscription(ctx context.Context, request *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+	executor, ok := m.executor.(providerexec.TopicSubscriber)
 	if !ok {
 		return nil, ErrSetupUnsupported
 	}
-	result, err := executor.SetOrderSubscription(ctx, request)
+	result, err := executor.SetTopicSubscription(ctx, request)
 	if err != nil || result == nil {
 		return nil, errCatalogUnavailable
 	}

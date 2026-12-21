@@ -7,6 +7,10 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum StoreOrderEventOutcome
     {
+        [EnumMember(Value = "ignored")]
+        #pragma warning disable CS1591
+        Ignored,
+        #pragma warning restore CS1591
         [EnumMember(Value = "pending")]
         #pragma warning disable CS1591
         Pending,

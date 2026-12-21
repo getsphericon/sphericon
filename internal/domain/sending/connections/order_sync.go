@@ -3,20 +3,17 @@ package connections
 import (
 	"context"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
 // SyncsOrders tells whether the store Connection row takes its orders: a store whose order
 // subscription is active, that is not paused and still holds its authorization. It is the one
 // statement of the rule: the sweep lists the Connections it holds for (OrderSyncDue), and a
 // reconciliation that finds the row changed meanwhile reads nothing.
-func SyncsOrders(row *ent.Connection) bool {
-	return row.ExternalAccount != nil && row.OrderSubscriptionState == ordersubscription.Active &&
+func SyncsOrders(row *ent.Connection, active bool) bool {
+	return (row.ExternalAccount != nil || row.ProviderAccountID != "") && active &&
 		!row.Paused && row.AuthorizationEncrypted != ""
 }
 
@@ -31,15 +28,19 @@ type StoreRef struct {
 // query only narrows to the kept stores; SyncsOrders decides.
 func (m *Module) OrderSyncDue(ctx context.Context, u *ent.Unscoped) ([]StoreRef, error) {
 	stores, err := u.Connection.Query().
-		Where(connection.ExternalAccountNotNil(), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live())).
+		Where(connection.OrderReconciliationNotNil(), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live())).
 		Order(ent.Asc(connection.FieldID)).
-		Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldExternalAccount, connection.FieldOrderSubscriptionState,
-			connection.FieldPaused, connection.FieldAuthorizationEncrypted).
+		Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldExternalAccount, connection.FieldProviderAccountID,
+			connection.FieldPaused, connection.FieldAuthorizationEncrypted, connection.FieldOrderReconciliation).
 		All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return lo.FilterMap(stores, func(row *ent.Connection, _ int) (StoreRef, bool) {
-		return StoreRef{WorkspaceID: row.WorkspaceID, ConnectionID: row.ID}, SyncsOrders(row)
-	}), nil
+	result := make([]StoreRef, 0, len(stores))
+	for _, row := range stores {
+		if SyncsOrders(row, len(row.OrderReconciliation) != 0) {
+			result = append(result, StoreRef{WorkspaceID: row.WorkspaceID, ConnectionID: row.ID})
+		}
+	}
+	return result, nil
 }

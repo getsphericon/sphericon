@@ -8,8 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -55,23 +54,16 @@ func (Connection) Fields() []ent.Field {
 			Nillable().
 			Positive(),
 		field.String("external_account").Optional().Nillable().Immutable(),
-		field.String("order_subscription_url").Optional().Nillable().Sensitive().Annotations(Sensitive{}),
-		field.Enum("order_subscription_state").GoType(ordersubscription.State("")).Annotations(Machine()),
-		field.Time("order_subscription_since").Optional().Nillable().
-			Annotations(Attribute("start of the paid order subscription's current delivery window")),
+		field.String("provider_account_id").Optional().Immutable().
+			Annotations(Attribute("stable Provider identity verified for a credential-based Data source account")),
+		field.String("topic_subscriptions_encrypted").Optional().Sensitive().Annotations(Sensitive{}),
+		field.String("reception_key").Optional().Sensitive().Annotations(Sensitive{}),
+		field.String("reception_verification_encrypted").Optional().Sensitive().Annotations(Sensitive{}),
 		field.Time("last_store_sync_at").Optional().Nillable().
 			Annotations(Attribute("most recent successful store synchronization for display")),
 		field.String("authorization_encrypted").Sensitive().Annotations(Sensitive{}),
-		field.Enum("customer_import_mode").GoType(customerimportmode.Mode("")),
-		field.Strings("customer_import_fields").Optional(),
-		field.Time("order_import_before").Optional().Nillable(),
-		field.String("order_import_cursor").Optional().Sensitive().Annotations(Sensitive{}),
-		field.Int64("order_import_processed").NonNegative().Default(0),
-		field.Time("order_reconcile_from").Optional().Nillable().
-			Annotations(Attribute("lower bound of the current reconciliation window")),
-		field.Time("order_reconcile_until").Optional().Nillable().
-			Annotations(Attribute("upper bound held fixed while a reconciliation window is paged")),
-		field.String("order_reconcile_cursor").Optional().Sensitive().Annotations(Sensitive{}),
+		field.JSON("import_streams", map[string]importstream.State{}).Optional().Sensitive().Annotations(Sensitive{}),
+		field.JSON("order_reconciliation", map[string]importstream.Reconciliation{}).Optional().Sensitive().Annotations(Sensitive{}),
 	}
 }
 

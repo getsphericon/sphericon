@@ -518,3 +518,15 @@
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
   api_version: "RAW='2026-12-10'"
+
+# {{if dataset . "support-desk-journey"}}
+- id: 86290
+  revision: 1
+  url: https://example.com/ticket-closures
+  secret_encrypted: '{{ encrypt "whsec_Y2xvc3VyZS1qb3VybmV5LXRlc3Qtc2VjcmV0" }}'
+  event_types: '["Ticket Closed"]'
+  workspace_id: 1
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
+# {{end}}

@@ -27,7 +27,7 @@ type EnvelopeIntegration struct {
 
 // EnvelopeIntegrations returns the Workspace's kept email Integrations whose envelope a Sending
 // domain shows (ADR 0184), ascending by id: every one but the Test inbox, which sends nowhere.
-func (m *Module) EnvelopeIntegrations(ctx context.Context, s *ent.Scoped) ([]EnvelopeIntegration, error) {
+func (m *EmailProvider) EnvelopeIntegrations(ctx context.Context, s *ent.Scoped) ([]EnvelopeIntegration, error) {
 	rows, err := externalIntegrations(s).Where(integration.ChannelEQ(channels.Email)).All(ctx)
 	if err != nil {
 		return nil, err
@@ -39,7 +39,7 @@ func (m *Module) EnvelopeIntegrations(ctx context.Context, s *ent.Scoped) ([]Env
 	}
 	out := make([]EnvelopeIntegration, len(rows))
 	for i, row := range rows {
-		account, err := m.accountProvider(row)
+		account, err := accountProvider(m.cipher, row)
 		if err != nil {
 			return nil, err
 		}
@@ -57,7 +57,7 @@ var ErrKeepsNoEnvelope = messaging.ErrKeepsNoEnvelope
 // its credentials, bounded as a quota lookup is (ADR 0184). An Integration whose provider keeps no
 // envelope is ErrKeepsNoEnvelope; any other error is no answer: a stored config that cannot be
 // read, no permission, no identity of the domain, a timeout.
-func (m *Module) ReadMailFrom(ctx context.Context, s *ent.Scoped, integ *ent.Integration, domain string) (messaging.MailFrom, error) {
+func (m *EmailProvider) ReadMailFrom(ctx context.Context, s *ent.Scoped, integ *ent.Integration, domain string) (messaging.MailFrom, error) {
 	built, err := m.emailSender(ctx, s, integ)
 	if err != nil {
 		return messaging.MailFrom{}, err

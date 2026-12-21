@@ -16,8 +16,8 @@ const mount = withSearch(base, { range: '30d' })
 const report = {
   total: 8,
   timeseries: [
-    { date: '2026-03-07', manual: 3, api: 2, tracker: 2, eventSource: 1, import: 1 },
-    { date: '2026-03-08', manual: 0, api: 0, tracker: 0, eventSource: 0, import: 0 },
+    { date: '2026-03-07', manual: 3, api: 2, tracker: 2, eventSource: 1, dataSource: 3, import: 1 },
+    { date: '2026-03-08', manual: 0, api: 0, tracker: 0, eventSource: 0, dataSource: 0, import: 0 },
   ],
 }
 
@@ -31,6 +31,7 @@ test('shows how many people joined in the window and the legend of the sources',
   await expect.element(screen.getByText('Manual')).toBeInTheDocument()
   await expect.element(screen.getByText('Tracker')).toBeInTheDocument()
   await expect.element(screen.getByText('Event source')).toBeInTheDocument()
+  await expect.element(screen.getByText('Data source', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('CSV import')).toBeInTheDocument()
 })
 
@@ -46,7 +47,15 @@ test('a window whose only new people were imported shows the chart, not the empt
     getSiteAnalyticsNewPeopleMockHandler({
       total: 0,
       timeseries: [
-        { date: '2026-03-07', manual: 0, api: 0, tracker: 0, eventSource: 0, import: 4 },
+        {
+          date: '2026-03-07',
+          manual: 0,
+          api: 0,
+          tracker: 0,
+          eventSource: 0,
+          dataSource: 0,
+          import: 4,
+        },
       ],
     }),
   )

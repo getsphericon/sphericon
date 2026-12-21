@@ -6,11 +6,30 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
+
+// Joining admits Users to Workspaces by verified domain or by link and checks whether a
+// provider Sign-in may create a User.
+type Joining struct {
+	bus     *events.Bus
+	members *memberships.Module
+	domains *joindomains.Module
+	links   *joinlinks.Module
+	signup  *signupswitch.Module
+}
+
+// NewJoining builds the Workspace joins and the provider Sign-in admission they can enable.
+func NewJoining(bus *events.Bus, members *memberships.Module, domains *joindomains.Module, links *joinlinks.Module, signup *signupswitch.Module) *Joining {
+	return &Joining{bus: bus, members: members, domains: domains, links: links, signup: signup}
+}
 
 // ApplyDomainJoinIn is the one place a Membership is created because an address was proven
 // (ADR 0051). It runs on the transaction of the step that stamps email_proven_at from empty,
@@ -23,7 +42,7 @@ import (
 // creates a `member` Membership with source `domain` and records `membership.domain_join`
 // with the system as the actor and the joiner as target, in the bus transaction tx is bound to.
 // It returns the joined Workspace, nil when nothing was joined. Nothing is mailed.
-func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.User) (*ent.Workspace, error) {
+func (a *Joining) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.User) (*ent.Workspace, error) {
 	domain := u.Email.Domain()
 	if domain == "" {
 		return nil, nil
@@ -32,7 +51,7 @@ func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.U
 	if err != nil {
 		return nil, err
 	}
-	holder, err := a.mods.JoinDomains.HolderIn(ctx, unscoped, domain)
+	holder, err := a.domains.HolderIn(ctx, unscoped, domain)
 	if err != nil || holder == nil {
 		return nil, err
 	}
@@ -61,7 +80,7 @@ func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.U
 		return nil, nil
 	}
 
-	joined, err := a.mods.Memberships.AddByDomainIn(ctx, ts, u.ID)
+	joined, err := a.members.AddByDomainIn(ctx, ts, u.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -75,7 +94,7 @@ func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.U
 		membership.FieldRole:   events.Became(string(joined.Role)),
 	}
 	system := events.Actor{Kind: events.ActorSystem}
-	if err := a.recordActionOnUserIn(ctx, tx, ActionOnUser{Actor: system, User: u, Action: events.ActionMembershipDomainJoin, Diff: diff}, ws.ID); err != nil {
+	if err := recordActionOnUserIn(ctx, a.bus, tx, ActionOnUser{Actor: system, User: u, Action: events.ActionMembershipDomainJoin, Diff: diff}, ws.ID); err != nil {
 		return nil, err
 	}
 	return ws, nil

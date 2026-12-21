@@ -28,11 +28,16 @@ import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.inputs.$inputId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId, TIMESTAMPS, workspace, siteProvider } from '../../../test/payloads.ts'
+import {
+  FORWARDED_DATA_SOURCE,
+  testId,
+  TIMESTAMPS,
+  workspace,
+  siteProvider,
+} from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { docsLink } from '../../../utils/docs.ts'
 import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
 
 function sourceEntry(
@@ -47,11 +52,10 @@ function sourceEntry(
     documentationUrl,
     description: '',
     categories: ['eventSources'],
-    capabilities: ['eventSource'],
+    dataSource: FORWARDED_DATA_SOURCE,
     accountSchema: '',
     maturity: 'stable',
     setup: 'eventSource',
-    eventSourceAvailable: true,
     canAddEventSourceInput: true,
     eventSourceSetup: 'eventSource',
     eventSourcePaths: {
@@ -77,8 +81,12 @@ beforeEach(() => {
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['event_sources:manage'] })]),
     getSiteAttentionGetMockHandler({ items: [] }),
     getSiteConnectionsCatalogMockHandler([
-      sourceEntry('segment', 'Segment', docsLink('integration-segment')),
-      sourceEntry('rudderstack', 'RudderStack', docsLink('integration-rudderstack')),
+      sourceEntry('segment', 'Segment', 'https://getsphericon.com/docs/integrations/segment'),
+      sourceEntry(
+        'rudderstack',
+        'RudderStack',
+        'https://getsphericon.com/docs/integrations/rudderstack',
+      ),
     ]),
   )
 })
@@ -127,7 +135,7 @@ test('names the first connection and sees its Key only in the creation dialog', 
 
   await expect
     .element(screen.getByRole('link', { name: 'How to set up the webhook in Segment' }))
-    .toHaveAttribute('href', docsLink('integration-segment'))
+    .toHaveAttribute('href', 'https://getsphericon.com/docs/integrations/segment')
   await expect.element(screen.getByText('Connected', { exact: true })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Add connection' }).click()
 
@@ -318,7 +326,7 @@ test('a Member can inspect Default and activity without access to controls', asy
     getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
     getSiteConnectionsCatalogMockHandler([
       {
-        ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+        ...sourceEntry('segment', 'Segment', 'https://getsphericon.com/docs/integrations/segment'),
         canAddEventSourceInput: false,
       },
     ]),
@@ -356,7 +364,7 @@ test('a Member opening a manual-only platform directly can read how to authorize
     getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
     getSiteConnectionsCatalogMockHandler([
       {
-        ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+        ...sourceEntry('segment', 'Segment', 'https://getsphericon.com/docs/integrations/segment'),
         canAddEventSourceInput: false,
       },
     ]),
@@ -435,7 +443,6 @@ test('a platform that requires an upgrade still shows its setup guide', async ()
         ...sourceEntry('new-platform', 'New Platform', ''),
         setup: 'upgradeRequired',
         eventSourceSetup: 'upgradeRequired',
-        eventSourceAvailable: false,
         canAddEventSourceInput: false,
         setupInstructions: 'Add an event forwarding destination.',
       },
@@ -456,10 +463,9 @@ test('an unavailable executor preserves a connected Event source and its control
     ]),
     getSiteConnectionsCatalogMockHandler([
       {
-        ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+        ...sourceEntry('segment', 'Segment', 'https://getsphericon.com/docs/integrations/segment'),
         setup: 'executorUnavailable',
         eventSourceSetup: 'executorUnavailable',
-        eventSourceAvailable: false,
         canAddEventSourceInput: false,
       },
     ]),

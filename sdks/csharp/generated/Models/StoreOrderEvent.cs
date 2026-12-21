@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Safe processing details for a verified store order delivery.
+    /// Safe processing details for a verified Business event delivery.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class StoreOrderEvent : IAdditionalDataHolder, IBackedModel, IParsable
@@ -76,6 +76,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("kind", value); }
         }
 #endif
+        /// <summary>The operations property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.BusinessOperation>? Operations
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.BusinessOperation>?>("operations"); }
+            set { BackingStore?.Set("operations", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.BusinessOperation> Operations
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.BusinessOperation>>("operations"); }
+            set { BackingStore?.Set("operations", value); }
+        }
+#endif
         /// <summary>Outcome of one verified store order delivery.</summary>
         public global::Sphericon.Generated.Models.StoreOrderEventOutcome? Outcome
         {
@@ -118,6 +134,7 @@ namespace Sphericon.Generated.Models
                 { "acknowledgedBy", n => { AcknowledgedBy = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetStringValue(); } },
+                { "operations", n => { Operations = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.BusinessOperation>(global::Sphericon.Generated.Models.BusinessOperation.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "outcome", n => { Outcome = n.GetEnumValue<global::Sphericon.Generated.Models.StoreOrderEventOutcome>(); } },
                 { "receivedAt", n => { ReceivedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -133,6 +150,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("acknowledgedBy", AcknowledgedBy);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("kind", Kind);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.BusinessOperation>("operations", Operations);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.StoreOrderEventOutcome>("outcome", Outcome);
             writer.WriteDateTimeOffsetValue("receivedAt", ReceivedAt);
             writer.WriteAdditionalData(AdditionalData);

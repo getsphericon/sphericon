@@ -21,6 +21,24 @@ module Sphericon
           @backing_store.set("pageToken", value)
         end
 
+        # Named string values declared by the Import stream.
+        def parameters
+          @backing_store.get("parameters")
+        end
+
+        def parameters=(value)
+          @backing_store.set("parameters", value)
+        end
+
+        # The syncMode property
+        def sync_mode
+          @backing_store.get("syncMode")
+        end
+
+        def sync_mode=(value)
+          @backing_store.set("syncMode", value)
+        end
+
         # Instantiates a new CustomerImportPageInput and sets the default values.
         # @return a void
         def initialize
@@ -40,7 +58,9 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "pageToken" => ->(n) { @backing_store.set("pageToken", n.get_string_value) }
+            "pageToken" => ->(n) { @backing_store.set("pageToken", n.get_string_value) },
+            "parameters" => ->(n) { @backing_store.set("parameters", n.get_object_value(->(pn) { Sphericon::Generated::Models::ImportStreamParameters.create_from_discriminator_value(pn) })) },
+            "syncMode" => ->(n) { @backing_store.set("syncMode", n.get_string_value) }
           }
         end
 
@@ -51,6 +71,8 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("pageToken", @backing_store.get("pageToken"))
+          writer.write_object_value("parameters", @backing_store.get("parameters"))
+          writer.write_string_value("syncMode", @backing_store.get("syncMode"))
         end
       end
     end

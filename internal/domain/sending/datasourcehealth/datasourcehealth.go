@@ -3,15 +3,12 @@ package datasourcehealth
 
 import (
 	"time"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
-// StoreNeedsAttention reports whether this store has an authorization or subscription problem, or a delivery
+// StoreNeedsAttention reports whether this store has an authorization problem, or a delivery
 // left to settle: a failed one or a Conflict no Member acknowledged (ADR 0324).
-func StoreNeedsAttention(authorizationAvailable bool, subscription ordersubscription.State, hasUnsettledDelivery bool) bool {
-	return !authorizationAvailable || subscription == ordersubscription.Registering ||
-		subscription == ordersubscription.Releasing || hasUnsettledDelivery
+func StoreNeedsAttention(authorizationAvailable bool, hasUnsettledDelivery bool) bool {
+	return !authorizationAvailable || hasUnsettledDelivery
 }
 
 // LastActivity is the latest known sync or callback delivery.

@@ -1,8 +1,0 @@
-{
-  "channel": "server",
-  "groupId": "company-42",
-  "timestamp": "2026-12-11T11:20:00.000Z",
-  "traits": { "name": "Stark Industries", "plan": "enterprise" },
-  "type": "group",
-  "userId": "user-1"
-}

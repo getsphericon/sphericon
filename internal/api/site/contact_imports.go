@@ -65,7 +65,7 @@ func (h *Handlers) SiteContactImportsRun(ctx context.Context, params siteapi.Sit
 // caller's session (downloadlinks): the path of SiteContactImportsReport with the link's token
 // (resources.contactImportReportURL).
 func (h *Handlers) SiteContactImportsCreateReportLink(ctx context.Context, params siteapi.SiteContactImportsCreateReportLinkParams) (*siteapi.DownloadLink, error) {
-	link, err := h.ContactImports.ReportLink(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportID), auth.GetSiteAuth(ctx).Token)
+	link, err := h.ContactImportReports.ReportLink(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportID), auth.GetSiteAuth(ctx).Token)
 	if err != nil {
 		return nil, err
 	}
@@ -77,7 +77,7 @@ func (h *Handlers) SiteContactImportsCreateReportLink(ctx context.Context, param
 func (h *Handlers) SiteContactImportsReport(ctx context.Context, params siteapi.SiteContactImportsReportParams) (*siteapi.SiteContactImportsReportOKHeaders, error) {
 	in := inputs.ContactImportReport(params)
 	in.Session = auth.GetSiteAuth(ctx).Token
-	d, err := h.ContactImports.Report(ctx, workspaceScope(ctx), in)
+	d, err := h.ContactImportReports.Report(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err
 	}

@@ -22,7 +22,8 @@ func Load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 	if err != nil {
 		return err
 	}
-	return load(ctx, sqlDB, cipher, dir, now, false, nil)
+	source := fixtureSource{dir: dir, cipher: cipher}
+	return source.load(ctx, sqlDB, now, false)
 }
 
 // LoadKeepingSequences is Load that leaves every sequence where it stands, for a load inside a
@@ -33,7 +34,8 @@ func LoadKeepingSequences(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Ci
 	if err != nil {
 		return err
 	}
-	return loadRows(sqlDB, cipher, dir, now, nil, testfixtures.SkipResetSequences())
+	source := fixtureSource{dir: dir, cipher: cipher}
+	return source.loadRows(sqlDB, now, testfixtures.SkipResetSequences())
 }
 
 // LoadAt is Load with the rows dated from now: a caller that loads more than one database names
@@ -41,7 +43,8 @@ func LoadKeepingSequences(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Ci
 // the day a fixture fell on from that instant, not from a clock that may have passed midnight
 // since the load. Named datasets opt in to fixture blocks that are expensive to load.
 func LoadAt(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, datasets ...string) error {
-	return load(ctx, sqlDB, cipher, dir, now, true, datasets)
+	source := fixtureSource{dir: dir, cipher: cipher, datasets: datasets}
+	return source.load(ctx, sqlDB, now, true)
 }
 
 // DatabaseNow is the database's clock, which dates the fixtures, not Go's: the first test of a
@@ -66,15 +69,22 @@ func Seed(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 	// A linked checkout runs its own Mailpit on a port assigned by mise.
 	funcs := TemplateFuncs(cipher, now)
 	funcs["mailpitPort"] = func() int { return mailpitPort }
-	return load(ctx, sqlDB, cipher, dir, now, true, nil, testfixtures.TemplateFuncs(funcs), testfixtures.DangerousSkipTestDatabaseCheck())
+	source := fixtureSource{dir: dir, cipher: cipher}
+	return source.load(ctx, sqlDB, now, true, testfixtures.TemplateFuncs(funcs), testfixtures.DangerousSkipTestDatabaseCheck())
+}
+
+type fixtureSource struct {
+	dir      string
+	cipher   *secrets.Cipher
+	datasets []string
 }
 
 // load is LoadAt with the extra options of the fixture library opts. A load of the whole fixture
 // directory (rules true) adds the SMS rules every Workspace without its own is unlimited by
 // (unlimitedByDefault, before the sequences are moved past its ids); Load leaves them out, as it
 // also loads the partial directories of a migration test, whose schema may not have the tables.
-func load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, rules bool, datasets []string, opts ...func(*testfixtures.Loader) error) error {
-	if err := loadRows(sqlDB, cipher, dir, now, datasets, append(opts, testfixtures.ResetSequencesTo(100000))...); err != nil {
+func (f fixtureSource) load(ctx context.Context, sqlDB *sql.DB, now time.Time, rules bool, opts ...func(*testfixtures.Loader) error) error {
+	if err := f.loadRows(sqlDB, now, append(opts, testfixtures.ResetSequencesTo(100000))...); err != nil {
 		return err
 	}
 	if rules {
@@ -88,7 +98,7 @@ func load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 }
 
 // loadRows replaces the rows of the tables dir names; opts say what becomes of the sequences.
-func loadRows(sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, datasets []string, opts ...func(*testfixtures.Loader) error) error {
+func (f fixtureSource) loadRows(sqlDB *sql.DB, now time.Time, opts ...func(*testfixtures.Loader) error) error {
 	loader, err := testfixtures.New(append([]func(*testfixtures.Loader) error{
 		testfixtures.Database(sqlDB),
 		testfixtures.Dialect("postgres"),
@@ -98,9 +108,9 @@ func loadRows(sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, 
 		// Template options MUST precede Directory: Directory eagerly reads and
 		// renders the files when its option is applied.
 		testfixtures.Template(),
-		testfixtures.TemplateFuncs(TemplateFuncs(cipher, now)),
-		testfixtures.TemplateData(datasets),
-		testfixtures.Directory(dir),
+		testfixtures.TemplateFuncs(TemplateFuncs(f.cipher, now)),
+		testfixtures.TemplateData(f.datasets),
+		testfixtures.Directory(f.dir),
 	}, opts...)...)
 	if err != nil {
 		return err

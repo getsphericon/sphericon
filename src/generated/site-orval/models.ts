@@ -71,6 +71,24 @@ export interface AbuseWarning {
 }
 
 /**
+ * The upstream settings that determine the available resources.
+ */
+export interface IntegrationOptionDependencies {[key: string]: string}
+
+/**
+ * The template for omitting properties.
+ */
+export interface AccountOptionsLookup {
+  /** The property in the Channel's sender schema that declares the source. */
+  field: string;
+  dependencies?: IntegrationOptionDependencies;
+  /** @maxLength 256 */
+  search?: string;
+  /** @maxLength 2048 */
+  pageToken?: string;
+}
+
+/**
  * Every API token scope: the one vocabulary of the external API
  */
 export type ApiTokenScope = typeof ApiTokenScope[keyof typeof ApiTokenScope];
@@ -6075,6 +6093,41 @@ export const BroadcastSendState = {
   cancelled: 'cancelled',
 } as const;
 
+export type BusinessOperationKind = typeof BusinessOperationKind[keyof typeof BusinessOperationKind];
+
+
+export const BusinessOperationKind = {
+  identify: 'identify',
+  track: 'track',
+  order: 'order',
+  other: 'other',
+} as const;
+
+export type BusinessOperationOutcome = typeof BusinessOperationOutcome[keyof typeof BusinessOperationOutcome];
+
+
+export const BusinessOperationOutcome = {
+  pending: 'pending',
+  accepted: 'accepted',
+  ignored: 'ignored',
+  refused: 'refused',
+  conflict: 'conflict',
+  failed: 'failed',
+  discarded: 'discarded',
+} as const;
+
+/**
+ * Safe diagnostic for one operation, in the order received.
+ */
+export interface BusinessOperation {
+  kind: BusinessOperationKind;
+  outcome: BusinessOperationOutcome;
+  /** A safe reason code for an ignored operation. */
+  reason?: string;
+  /** When the current object properties were read. Absent for stored occurrence facts. */
+  propertiesAsOf?: Timestamp;
+}
+
 /**
  * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
  */
@@ -6479,15 +6532,11 @@ export type ProviderCapability = typeof ProviderCapability[keyof typeof Provider
 
 
 export const ProviderCapability = {
-  eventSource: 'eventSource',
-  commerceSync: 'commerceSync',
-  businessEvents: 'businessEvents',
   smsSend: 'smsSend',
   deliveryCallbacks: 'deliveryCallbacks',
   hookSetup: 'hookSetup',
   telegramBot: 'telegramBot',
   emailSend: 'emailSend',
-  httpApiGuide: 'httpApiGuide',
 } as const;
 
 /**
@@ -6509,6 +6558,12 @@ export interface ConnectionFeatureCheck {
   issue?: ConnectionCheckIssue;
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;
+}
+
+export interface ConnectionResourceAccess {
+  id: string;
+  availability: ConnectionCheckState;
+  issue?: ConnectionCheckIssue;
 }
 
 /**
@@ -6539,6 +6594,8 @@ export interface ConnectionCheck {
   issue?: ConnectionCheckIssue;
   permissions: ConnectionPermissionCheck[];
   features: ConnectionFeatureCheck[];
+  importStreams?: ConnectionResourceAccess[];
+  subscriptionTopics?: ConnectionResourceAccess[];
   /** What the check found wrong with a setting, by code and property. */
   warnings: SenderWarning[];
   accountBalance?: ConnectionAccountBalance;
@@ -6552,7 +6609,7 @@ export type ConnectionDeleteBlocker = typeof ConnectionDeleteBlocker[keyof typeo
 
 export const ConnectionDeleteBlocker = {
   managed: 'managed',
-  orderSubscription: 'orderSubscription',
+  topicSubscriptions: 'topicSubscriptions',
   senders: 'senders',
 } as const;
 
@@ -6569,19 +6626,9 @@ export interface ConnectionSender {
  */
 export interface ConnectionDependencies {
   senders: ConnectionSender[];
-  /** An order subscription must be released before the Connection can be removed. */
-  orderSubscription: boolean;
+  /** Topic subscriptions must be released before the Connection can be removed. */
+  topicSubscriptions: boolean;
 }
-
-export type OrderSubscriptionState = typeof OrderSubscriptionState[keyof typeof OrderSubscriptionState];
-
-
-export const OrderSubscriptionState = {
-  inactive: 'inactive',
-  registering: 'registering',
-  active: 'active',
-  releasing: 'releasing',
-} as const;
 
 /**
  * Where an effective Provider limit comes from
@@ -6724,8 +6771,6 @@ export interface ConnectionDetails {
   canSetPause: boolean;
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
-  /** Registration or release may require a retry if the provider call was interrupted. */
-  orderSubscriptionState: OrderSubscriptionState;
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
   maxPerSecond: number | null;
   /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
@@ -6758,11 +6803,6 @@ export const IntegrationChannel = {
   sms: 'sms',
   telegram: 'telegram',
 } as const;
-
-/**
- * The upstream settings that determine the available resources.
- */
-export interface IntegrationOptionDependencies {[key: string]: string}
 
 /**
  * Search the available sender resources on this account.
@@ -6804,8 +6844,6 @@ export interface ConnectionResource {
   canSetPause: boolean;
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
-  /** Registration or release may require a retry if the provider call was interrupted. */
-  orderSubscriptionState: OrderSubscriptionState;
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
   maxPerSecond: number | null;
   /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
@@ -6947,6 +6985,7 @@ export const ContactExportSource = {
   instance: 'instance',
   event_source: 'event_source',
   onsite_form: 'onsite_form',
+  data_source: 'data_source',
 } as const;
 
 export interface ContactCreatedEventProperties {
@@ -9029,25 +9068,37 @@ export const CustomerImportMode = {
 } as const;
 
 /**
- * Counts returned for one page of imported contacts.
+ * Counts and status of the saved run.
  */
 export interface CustomerImportPage {
+  started: boolean;
+  complete: boolean;
+  failed: boolean;
   created: number;
   updated: number;
   skipped: number;
-  nextPageToken: string;
 }
 
+/**
+ * Named string values declared by the Import stream.
+ */
+export interface ImportStreamParameters {[key: string]: string}
+
 export interface CustomerImportPageInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
   pageToken?: string;
 }
 
 /**
- * The saved customer import configuration for a store Connection.
+ * Selection and saved progress of a Connection's customer Import stream.
  */
 export interface CustomerImportSettings {
   mode: CustomerImportMode;
   fields: string[];
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  progress: CustomerImportPage;
 }
 
 export interface CustomerImportPreview {
@@ -9991,6 +10042,26 @@ export interface SystemEventSelection {
 export type EventActionSelection = SystemEventSelection | CustomerEventSelection | InstanceActivityEventSelection;
 
 /**
+ * Progress committed for a single historical Event stream.
+ */
+export interface EventImportProgress {
+  started: boolean;
+  complete: boolean;
+  failed: boolean;
+  recorded: number;
+  skipped: number;
+}
+
+/**
+ * Saved configuration and progress of a historical Event stream.
+ */
+export interface EventImportSettings {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  progress: EventImportProgress;
+}
+
+/**
  * A name that distinguishes this feed on the platform page.
  * @maxLength 100
  * @pattern \S
@@ -10888,16 +10959,13 @@ export const OrderFeed = {
  * Saved progress for a Connection's historical order import.
  */
 export interface OrderImportProgress {
+  /** The saved sync mode. Empty before a run is started. */
+  syncMode: string;
+  parameters: ImportStreamParameters;
   started: boolean;
   complete: boolean;
+  failed: boolean;
   processed: number;
-}
-
-/**
- * Where a Connection's live paid order subscription stands.
- */
-export interface OrderSubscription {
-  state: OrderSubscriptionState;
 }
 
 export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
@@ -11194,6 +11262,12 @@ export interface PostalAddressInput {
   postalCode?: string;
 }
 
+export interface PreviewAccountOptionsInput {
+  providerId: string;
+  authorization: ConnectionSettings;
+  lookup: AccountOptionsLookup;
+}
+
 /**
  * The access of an account that is not saved yet, and what to look up with it.
  */
@@ -11285,8 +11359,6 @@ export interface ProviderUnsupported {
 export interface ProviderCatalogEntry {
   iconUrl?: string;
   setupInstructions?: string;
-  /** The selected adapter is available and supports Event source intake. */
-  eventSourceAvailable?: boolean;
   providerId: string;
   displayName: string;
   description: string;
@@ -11727,6 +11799,26 @@ export interface RuleVersion {
   actions: RuleAction[];
 }
 
+export interface RunCustomerImportInput {
+  /** Start another run when the preceding run completed. */
+  restart?: boolean;
+}
+
+/**
+ * Run one page from the saved position.
+ */
+export interface RunEventImportInput {
+  /** Start a new run if the previous run completed. */
+  restart?: boolean;
+}
+
+export interface RunOrderImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  /** Start another run when the preceding run completed. */
+  restart?: boolean;
+}
+
 /**
  * A saved target of the Workspace, including one that is no longer offered.
  */
@@ -12088,6 +12180,16 @@ export interface SendingWindowWeek {
 export interface SetCustomerImportInput {
   mode: CustomerImportMode;
   fields: string[];
+  syncMode: string;
+  parameters: ImportStreamParameters;
+}
+
+/**
+ * A source-declared historical Event stream configuration.
+ */
+export interface SetEventImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
 }
 
 /**
@@ -13864,16 +13966,36 @@ export interface SiteConfirmedOptInResource {
   revision: Revision;
 }
 
+/**
+ * Last activity observed for one Connection.
+ */
+export interface SiteConnectionActivity {
+  connectionId: EntityId;
+  lastActivityAt: Timestamp | null;
+}
+
 export interface SiteConnectionDependencies {
   senders: ConnectionSender[];
-  /** An order subscription must be released before the Connection can be removed. */
-  orderSubscription: boolean;
+  /** Topic subscriptions must be released before the Connection can be removed. */
+  topicSubscriptions: boolean;
   /** Null when there is no business blocker. */
   deleteBlockedBy: ConnectionDeleteBlocker | null;
 }
 
 export interface SiteConnectionOAuthRedirect {
   authorizationUrl: string;
+}
+
+export interface SiteConsentQuestion {
+  id: string;
+  wording: string;
+  required: boolean;
+}
+
+export interface SiteConsentForm {
+  id: string;
+  displayName: string;
+  questions: SiteConsentQuestion[];
 }
 
 /**
@@ -14859,11 +14981,50 @@ export interface SiteCustomFieldResource {
 }
 
 /**
- * Last activity observed for one connected store.
+ * How the delivery reaches the Workspace.
  */
-export interface SiteStoreActivity {
-  connectionId: EntityId;
-  lastActivityAt: Timestamp | null;
+export type SiteEventReceptionMode = typeof SiteEventReceptionMode[keyof typeof SiteEventReceptionMode];
+
+
+export const SiteEventReceptionMode = {
+  forwarded: 'forwarded',
+  direct: 'direct',
+} as const;
+
+export interface SiteEventReception {
+  /** How the delivery reaches the Workspace. */
+  mode: SiteEventReceptionMode;
+  settingsSchema: string;
+  consentForms?: SiteConsentForm[];
+}
+
+export interface SiteSubscriptionTopic {
+  id: string;
+  displayName: string;
+  parametersSchema: string;
+}
+
+export type SiteImportStreamReader = typeof SiteImportStreamReader[keyof typeof SiteImportStreamReader];
+
+
+export const SiteImportStreamReader = {
+  customers: 'customers',
+  orders: 'orders',
+  events: 'events',
+} as const;
+
+export interface SiteImportStream {
+  id: string;
+  displayName: string;
+  parametersSchema: string;
+  syncModes: string[];
+  reader: SiteImportStreamReader;
+}
+
+export interface SiteDataSourceDefinition {
+  receiveEvents?: SiteEventReception;
+  subscriptionTopics: SiteSubscriptionTopic[];
+  importStreams: SiteImportStream[];
 }
 
 /**
@@ -14879,7 +15040,7 @@ export interface SiteDataSourceSummary {
   lastActivityAt: Timestamp | null;
   /** Whether the configured Event source can be inspected in Live Events. */
   canViewLiveEvents: boolean;
-  storeActivity: SiteStoreActivity[];
+  connectionActivity: SiteConnectionActivity[];
 }
 
 /**
@@ -16208,6 +16369,8 @@ export interface SiteNewPeoplePoint {
   tracker: number;
   /** Contacts a customer data platform created through an Event source that day */
   eventSource: number;
+  /** Contacts created by a connected Data source that day */
+  dataSource: number;
   /** Contacts created by a CSV import that day */
   import: number;
 }
@@ -16216,7 +16379,7 @@ export interface SiteNewPeoplePoint {
  * New people: Contacts created in the selected range, per Report day and by Contact source
  */
 export interface SiteNewPeopleReport {
-  /** Contacts who signed up within the range: those a CSV import created are in the series, not here */
+  /** Sign-ups within the range, excluding Contacts supplied by CSV imports and connected Data sources */
   total: number;
   /** One point per Report day in the range, oldest first */
   timeseries: SiteNewPeoplePoint[];
@@ -17284,8 +17447,6 @@ export interface SiteProviderSetupSection {
 export interface SiteProviderCatalogEntry {
   iconUrl?: string;
   setupInstructions?: string;
-  /** The selected adapter is available and supports Event source intake. */
-  eventSourceAvailable?: boolean;
   providerId: string;
   displayName: string;
   description: string;
@@ -17318,12 +17479,14 @@ export interface SiteProviderCatalogEntry {
   eventSourcePaths?: SiteEventSourcePaths;
   /** The Event source setup status, independently of other Capabilities. */
   eventSourceSetup?: ProviderSetup;
-  /** Whether this service supports store accounts, regardless of current setup availability. */
-  storeProvider?: boolean;
+  /** Data source actions declared by the installed Provider. */
+  dataSource?: SiteDataSourceDefinition;
   /** Whether this Member can add an Event source input now. */
   canAddEventSourceInput?: boolean;
   /** Whether this Member can start account authorization now. */
   canAuthorizeAccount?: boolean;
+  /** Whether the Member may configure a Connection that requires no account authorization. */
+  canCreateConnection?: boolean;
   setupSections?: SiteProviderSetupSection[];
 }
 
@@ -17340,6 +17503,21 @@ export interface SiteRecentActivityItem {
 export interface SiteRecentActivity {
   day: string;
   items: SiteRecentActivityItem[];
+}
+
+/**
+ * The receiving address for this Connection, or null until verification material is saved.
+ */
+export interface SiteReception {
+  address: string | null;
+  /** Selected consent question IDs keyed by form ID. */
+  consentQuestions: ConnectionSettings;
+}
+
+export interface SiteReceptionInput {
+  settings: ConnectionSettings;
+  /** Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it. */
+  consentQuestions: ConnectionSettings;
 }
 
 /**
@@ -18559,6 +18737,8 @@ export interface SiteStartConnectionOAuthInput {
   providerId: string;
   name: string;
   account: string;
+  /** Other settings declared by the Provider for its OAuth flow. */
+  settings?: ConnectionSettings;
   connectionId?: EntityId;
 }
 
@@ -18834,6 +19014,37 @@ export interface SiteTopicResource {
   updatedAt: Timestamp;
 }
 
+export type TopicSubscriptionState = typeof TopicSubscriptionState[keyof typeof TopicSubscriptionState];
+
+
+export const TopicSubscriptionState = {
+  inactive: 'inactive',
+  active: 'active',
+  pending: 'pending',
+  failed: 'failed',
+} as const;
+
+/**
+ * The desired settings and last confirmed state of a topic.
+ */
+export interface SiteTopicSubscription {
+  id: string;
+  displayName: string;
+  parametersSchema: string;
+  parameters: ConnectionSettings;
+  state: TopicSubscriptionState;
+  active: boolean;
+  desiredActive: boolean;
+  issue?: ConnectionCheckIssue;
+  canActivate: boolean;
+  canRemove: boolean;
+}
+
+export interface SiteTopicSubscriptionChange {
+  active: boolean;
+  parameters: ConnectionSettings;
+}
+
 /**
  * Whether the browser tracker requires consent (ADR 0296)
  */
@@ -19025,8 +19236,6 @@ export interface SiteUpdateConnectionInput {
   canSetPause?: unknown;
   /** The resource's `canDelete` as read: taken and ignored */
   canDelete?: unknown;
-  /** The resource's `orderSubscriptionState` as read: taken and ignored */
-  orderSubscriptionState?: unknown;
   /** The resource's `providerLimit` as read: taken and ignored */
   providerLimit?: unknown;
   /** The resource's `standing` as read: taken and ignored */
@@ -20167,6 +20376,7 @@ export type StoreOrderEventOutcome = typeof StoreOrderEventOutcome[keyof typeof 
 
 
 export const StoreOrderEventOutcome = {
+  ignored: 'ignored',
   pending: 'pending',
   applied: 'applied',
   conflict: 'conflict',
@@ -20176,12 +20386,13 @@ export const StoreOrderEventOutcome = {
 } as const;
 
 /**
- * Safe processing details for a verified store order delivery.
+ * Safe processing details for a verified Business event delivery.
  */
 export interface StoreOrderEvent {
   id: EntityId;
   kind: string;
   outcome: StoreOrderEventOutcome;
+  operations?: BusinessOperation[];
   receivedAt: Timestamp;
   /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
   acknowledgedAt?: Timestamp;
@@ -21106,6 +21317,41 @@ export type SiteCapturedMessagesList200 = {
   totalPages: number;
 };
 
+export type SiteConnectionsGetCustomerImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type SiteConnectionsUpdateCustomerImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type SiteConnectionsCreateCustomerImportPreviewParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type SiteConnectionsRunCustomerImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type SiteConnectionsGetEventImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type SiteConnectionsUpdateEventImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type SiteConnectionsRunEventImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
 export type SiteConnectionsListStoreOrderEventsParams = {
   /** The `nextCursor` of the page before, opaque; absent for the first page */
   cursor?: string;
@@ -21115,6 +21361,16 @@ export type SiteConnectionsListStoreOrderEventsParams = {
    * @maximum 100
    */
   limit?: number;
+};
+
+export type SiteConnectionsGetOrderImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type SiteConnectionsRunOrderImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
 };
 
 export type SiteContactsListParams = {

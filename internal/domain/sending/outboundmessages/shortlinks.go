@@ -46,7 +46,7 @@ type shortLinks struct {
 // shortLinksFor is the rewriter of the links of one tracked message, nil when there is no Tracker.
 // An SMS Test send (messageID 0) gets the same form as a real send: what the author tests is what
 // goes out.
-func (m *Module) shortLinksFor(ctx context.Context, s *ent.Scoped, messageID int64, keep string) (*shortLinks, error) {
+func (m *Links) shortLinksFor(ctx context.Context, s *ent.Scoped, messageID int64, keep string) (*shortLinks, error) {
 	if m.tracker == nil {
 		return nil, nil
 	}
@@ -64,7 +64,7 @@ func (m *Module) SMSLengthLimit() sms.Limit { return messaging.SMSMaxLength }
 // ShortLinkLength is the length of a short tracked link of the Workspace, on its serving Tracking
 // domain or the Instance's host: what the SMS counter counts each tracked link as. 0 when the
 // Instance tracks no links (no Tracker).
-func (m *Module) ShortLinkLength(ctx context.Context, s *ent.Scoped) (int, error) {
+func (m *Links) ShortLinkLength(ctx context.Context, s *ent.Scoped) (int, error) {
 	if m.tracker == nil {
 		return 0, nil
 	}
@@ -77,7 +77,7 @@ func (m *Module) ShortLinkLength(ctx context.Context, s *ent.Scoped) (int, error
 
 // ShortLinkLengths is ShortLinkLength of each Workspace in workspaceIDs, by Workspace id, whose
 // serving Tracking domains it reads in one query.
-func (m *Module) ShortLinkLengths(ctx context.Context, workspaceIDs []int64) (map[int64]int, error) {
+func (m *Links) ShortLinkLengths(ctx context.Context, workspaceIDs []int64) (map[int64]int, error) {
 	lengths := map[int64]int{}
 	if m.tracker == nil {
 		return lengths, nil

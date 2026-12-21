@@ -12,14 +12,29 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
+
+// Attention reads Integration conditions that need a Workspace member's attention.
+type Attention struct {
+	cipher          *secrets.Cipher
+	providerCatalog *providercatalog.Module
+	limits          *providerlimit.Module
+	now             func() time.Time
+}
+
+// NewAttention builds the Integration checks at the Instance clock.
+func NewAttention(cipher *secrets.Cipher, catalog *providercatalog.Module, limits *providerlimit.Module, now func() time.Time) *Attention {
+	return &Attention{cipher: cipher, providerCatalog: catalog, limits: limits, now: now}
+}
 
 // OverProviderLimit reads the Connections of the Workspace that a live Integration sends through and
 // that sent their Provider limit per day over the last 24 hours at the Provider limit's clock (ADR
 // 0327): one entry per Connection however many Integrations go through it.
-func (m *Module) OverProviderLimit(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, error) {
+func (m *Attention) OverProviderLimit(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, error) {
 	rows, err := s.Connection().Query().
 		Where(entconnection.Paused(false), entconnection.DiscardedAtIsNil(), entconnection.HasIntegrationsWith(Live())).
 		Order(ent.Asc(entconnection.FieldID)).
@@ -41,7 +56,7 @@ func (m *Module) OverProviderLimit(ctx context.Context, s *ent.Scoped) ([]*ent.C
 // WithoutInboundAdapter reads the enabled email Integrations of the Workspace that name no Inbound
 // adapter, though their provider takes one: no bounce or complaint of their mail comes back (ADR
 // 0232). The Test inbox has no callbacks.
-func (m *Module) WithoutInboundAdapter(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
+func (m *Attention) WithoutInboundAdapter(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
 	rows, err := s.Integration().Query().Where(
 		Live(), integration.ChannelEQ(channels.Email), integration.InboundAdapterIsNil(),
 	).Order(ent.Asc(integration.FieldID)).All(ctx)
@@ -54,7 +69,7 @@ func (m *Module) WithoutInboundAdapter(ctx context.Context, s *ent.Scoped) ([]*e
 	}
 	var out []*ent.Integration
 	for _, row := range rows {
-		provider, err := m.ProviderOf(ctx, s, row)
+		provider, err := providerOf(m.cipher, row)
 		if err != nil {
 			return nil, err
 		}
@@ -68,7 +83,7 @@ func (m *Module) WithoutInboundAdapter(ctx context.Context, s *ent.Scoped) ([]*e
 // SilentIngestHooks reads enabled email Integrations that report deliveries but received no
 // notice in the last seven days, despite having sent at least 20 emails from seven days ago
 // through 24 hours ago (ADR 0284).
-func (m *Module) SilentIngestHooks(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
+func (m *Attention) SilentIngestHooks(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
 	const minimumSends = 20
 	now := m.now()
 	start := now.Add(-7 * 24 * time.Hour)
@@ -104,7 +119,7 @@ func (m *Module) SilentIngestHooks(ctx context.Context, s *ent.Scoped) ([]*ent.I
 		if counts[row.ID] < minimumSends {
 			continue
 		}
-		reporting, err := m.InboundReporting(row)
+		reporting, err := inboundReporting(m.cipher, row)
 		if err != nil {
 			return nil, err
 		}

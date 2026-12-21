@@ -3,22 +3,35 @@ package unsubscriberecording
 import (
 	"cmp"
 	"context"
-	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop/channelstopunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
+
+// Hand records opt-outs from authenticated callers, including a member or a Rule action.
+type Hand struct {
+	stops           *channelstop.Module
+	automationStops *channelstopunchecked.Module
+	unsubs          *unsubscribes.Module
+	returns         *unsubscribes.Returns
+	consent         *contactconsent.Module
+	automations     *automations.Module
+}
+
+// NewHand builds recording for an opt-out by hand and lifting an API-recorded opt-out.
+func NewHand(stops *channelstop.Module, unsubs *unsubscribes.Module, returns *unsubscribes.Returns, consent *contactconsent.Module, enrollments *automations.Module) *Hand {
+	return &Hand{stops: stops, automationStops: channelstopunchecked.New(stops), unsubs: unsubs, returns: returns, consent: consent, automations: enrollments}
+}
 
 // Intake: opt-outs recorded by an authenticated caller (an API token, an agent over MCP) rather
 // than by a signed link. They only narrow reach, so the agent may use them (ADR 0016); the one
@@ -27,9 +40,6 @@ import (
 
 // ErrUnknownAutomation refuses an Automation's source that names no Automation of this Workspace.
 var ErrUnknownAutomation = validation.RefuseField(fieldname.SendingSource, "consent: unknown automation in sendingSource", i18n.ErrorsSendingSourceAutomationUnknown)
-
-// ErrUnknownTopic refuses a Topic's source that names no Topic of this Workspace.
-var ErrUnknownTopic = validation.RefuseField(fieldname.SendingSource, "consent: unknown topic in sendingSource", i18n.ErrorsSendingSourceTopicUnknown)
 
 // OptOutInput is an opt-out recorded by hand: the Channel, the destination that opted out and the
 // sending source it opted out of. The zero Source is `everything` on telegram and sms, the only
@@ -49,7 +59,7 @@ type OptOutInput struct {
 // the Workspace's messages. On email it has no default: `broadcasts` is too little for a caller who
 // means all marketing and `everything` too much for one who means a newsletter, so the zero source
 // is refused (validation.ErrSendingSourceInvalid) and nothing is recorded. Idempotent.
-func (u *UseCase) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.Unsubscribe, error) {
+func (u *Hand) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.Unsubscribe, error) {
 	hand := channelstop.HandStop{
 		Destination: in.Destination, Source: cmp.Or(in.Source, sendingsource.Everything()), Via: cmp.Or(in.Via, events.UnsubscribedByManual),
 	}
@@ -65,19 +75,19 @@ func (u *UseCase) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*e
 
 // Unsubscribe records by hand, now, an opt-out of an email address from a sending source (OptOut on
 // email), with the same effects as the unsubscribe link (RecordLink): the Channel stops' email
-// effects (StopEmailByHand, which attributes the event to the Contact whose address it is),
+// effects (which attribute the event to the Contact whose address it is),
 // atomically and idempotently. The address is checked first, then the source.
-func (u *UseCase) Unsubscribe(ctx context.Context, s *ent.Scoped, destination string, source sendingsource.Source) (*ent.Unsubscribe, error) {
+func (u *Hand) Unsubscribe(ctx context.Context, s *ent.Scoped, destination string, source sendingsource.Source) (*ent.Unsubscribe, error) {
 	return u.unsubscribeAs(ctx, s, destination, source, events.UnsubscribedByManual)
 }
 
 // unsubscribeAs is Unsubscribe for an opt-out that reached the Workspace the way via says.
-func (u *UseCase) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination string, source sendingsource.Source, via string) (*ent.Unsubscribe, error) {
+func (u *Hand) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination string, source sendingsource.Source, via string) (*ent.Unsubscribe, error) {
 	dest, err := unsubscribes.Destination(channels.Email, destination)
 	if err != nil {
 		return nil, err
 	}
-	if err := u.checkSource(ctx, s, source); err != nil {
+	if err := u.checkEmailHandSource(ctx, s, source); err != nil {
 		return nil, err
 	}
 	if err := u.unsubscribeChecked(ctx, s, dest, source, via); err != nil {
@@ -88,17 +98,28 @@ func (u *UseCase) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination 
 
 // unsubscribeChecked records Unsubscribe's opt-out of dest, an address in its stored form, from a
 // source its caller has checked, made the way via says.
-func (u *UseCase) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest string, source sendingsource.Source, via string) error {
-	target := linktarget.Unsubscribe{Channel: channels.Email, Source: source, Destination: dest, WorkspaceID: s.WorkspaceID()}
-	return u.record(ctx, s, target, stop{via: via, at: u.now(), byHand: true})
+func (u *Hand) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest string, source sendingsource.Source, via string) error {
+	in := channelstop.HandStop{Destination: dest, Source: source, Via: via}
+	if _, ok := source.AutomationID(); ok {
+		return u.automationStops.RecordAutomationEmail(ctx, s, in)
+	}
+	return u.stops.RecordEmailByHand(ctx, s, in)
 }
 
 // checkSource holds an Automation's source to an Automation of the Workspace, archived or not
-// (ErrUnknownAutomation), a Topic's to a Topic of the Workspace, archived or not (ErrUnknownTopic: an
+// (ErrUnknownAutomation), a Topic's to a Topic of the Workspace, archived or not (channelstop.ErrUnknownTopic: an
 // opt-out of an archived Topic goes on stopping, ADR 0276), and refuses the zero Source
 // (validation.ErrSendingSourceInvalid): the Automations are above the opt-outs' context, so the use
 // case asks them.
-func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
+func (u *Hand) checkSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
+	if err := u.checkEmailHandSource(ctx, s, source); err != nil {
+		return err
+	}
+	return u.stops.RequireHandTopic(ctx, s, source)
+}
+
+// checkEmailHandSource holds the sources Channel stops cannot check before recording an email opt-out.
+func (u *Hand) checkEmailHandSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
 	if err := validation.RequireSendingSource(source); err != nil {
 		return err
 	}
@@ -111,15 +132,6 @@ func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source sending
 			return ErrUnknownAutomation
 		}
 	}
-	if topicID, isTopic := source.TopicID(); isTopic {
-		found, err := u.topics.ByIDs(ctx, s, []int64{topicID})
-		if err != nil {
-			return err
-		}
-		if _, ok := found[topicID]; !ok {
-			return ErrUnknownTopic
-		}
-	}
 	return nil
 }
 
@@ -130,35 +142,10 @@ func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source sending
 // email.resubscribed, with the `via` `api`, are one transaction of s, with one `unsubscribe.lift` Audit entry
 // naming the opt-out lifted and never its address. It enrolls nobody, counts no unsubscribe, lifts no
 // Suppression and records no Confirmation. Idempotent.
-func (u *UseCase) LiftOptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (bool, error) {
+func (u *Hand) LiftOptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (bool, error) {
 	source := cmp.Or(in.Source, sendingsource.Broadcasts())
 	if err := u.checkSource(ctx, s, source); err != nil {
 		return false, err
 	}
-	var lifted bool
-	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		at := u.now()
-		result, err := u.unsubs.LiftRecorded(ctx, ts, unsubscribes.LiftInput{
-			Channel: in.Channel, Destination: in.Destination, Source: source, At: consentorder.At(at),
-		})
-		if err != nil || !result.Lifted {
-			return err
-		}
-		lifted = true
-		// The Contact whose address it is, else the one the opt-out named; a Contact gone by now
-		// leaves the return with nobody to name.
-		holder, err := u.locks.Reference(ctx, ts, contact.EmailEQ(emailaddress.Address(result.Destination)))
-		contactID := result.ContactID
-		switch {
-		case err == nil:
-			contactID = holder.ID
-		case !ent.IsNotFound(err):
-			return fmt.Errorf("find the address's contact: %w", err)
-		}
-		return u.unsubs.PublishEmailReturn(ctx, ts, unsubscribes.EmailReturn{
-			ContactID: contactID, Email: result.Destination, Source: source, Via: events.ResubscribedViaAPI,
-			ObservedAt: at, LiftedID: result.ID, Actor: s.Actor(),
-		})
-	})
-	return lifted, err
+	return u.returns.LiftAPI(ctx, s, unsubscribes.Key{Channel: in.Channel, Destination: in.Destination, Source: source})
 }

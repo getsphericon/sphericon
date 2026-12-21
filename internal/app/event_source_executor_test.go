@@ -16,7 +16,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/config"
@@ -110,9 +112,12 @@ func recordedSegmentDelivery(deliveries <-chan *integrationv1.NormalizeEventSour
 
 func TestSegmentIntakeWithholdsTheBodyFromAnIncompatibleExecutor(t *testing.T) {
 	var calls atomic.Int32
-	transport, _ := testhelper.ProviderExecutorServer(t, incompatibleSegment{}, grpc.UnaryInterceptor(
+	transport, _ := testhelper.ProviderExecutorServer(t, segment.New(), grpc.UnaryInterceptor(
 		func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
-			if _, ok := req.(*integrationv1.NormalizeEventSourceRequest); ok {
+			switch req.(type) {
+			case *integrationv1.ListProvidersRequest:
+				return nil, status.Error(codes.FailedPrecondition, "incompatible protocol")
+			case *integrationv1.NormalizeEventSourceRequest:
 				calls.Add(1)
 			}
 			return next(ctx, req)
@@ -122,14 +127,6 @@ func TestSegmentIntakeWithholdsTheBodyFromAnIncompatibleExecutor(t *testing.T) {
 	response := postSegment(t, handler, segmentKey, segmentTrack)
 	assert.Equal(t, http.StatusServiceUnavailable, response.Code)
 	assert.Zero(t, calls.Load())
-}
-
-type incompatibleSegment struct{ segment.Provider }
-
-func (p incompatibleSegment) Manifest() *integrationv1.ProviderManifest {
-	manifest := p.Provider.Manifest()
-	manifest.SettingsVersion = 2
-	return manifest
 }
 
 func segmentExecutorConfig(t *testing.T) *config.Config {

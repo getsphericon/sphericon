@@ -30,7 +30,7 @@ func capacity(r Route) providerlimit.Reservation {
 // costs no write). A message that never defers (sendpolicy.Kind.Defers: Transactional) is never delayed
 // by either, but it is spent from every bucket unconditionally, so they may go negative and later
 // marketing sends wait longer.
-func (m *Module) reserve(ctx context.Context, s *ent.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Shortfall, error) {
+func (m *Claims) reserve(ctx context.Context, s *ent.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Shortfall, error) {
 	res := capacity(r)
 	res.SendCap = m.sendCaps.Of(ws)
 	policy := req.policy()
@@ -53,7 +53,7 @@ func (m *Module) reserve(ctx context.Context, s *ent.Scoped, req Request, r Rout
 // first call is made), so the bucket may go negative and later sends wait longer. The Send cap
 // counts messages and is spent once, by reserve. A failed spend is logged and the call goes on:
 // retrying the message would send its first call again.
-func (m *Module) spendCall(ctx context.Context, s *ent.Scoped, r Route, messageID int64) {
+func (m *Claims) spendCall(ctx context.Context, s *ent.Scoped, r Route, messageID int64) {
 	if r.Integration == nil {
 		return
 	}
@@ -66,7 +66,7 @@ func (m *Module) spendCall(ctx context.Context, s *ent.Scoped, r Route, messageI
 // over the last 24 hours at the module's clock: what the send path enforces, as its members and
 // agents read it. Nil when none applies (the Workspace has none, or the Instance has no Send caps,
 // whatever is stored), which costs no query.
-func (m *Module) SendCapStatus(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (*providerlimit.SendCapStatus, error) {
+func (m *Claims) SendCapStatus(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (*providerlimit.SendCapStatus, error) {
 	perDay := m.sendCaps.Of(ws)
 	if perDay == nil {
 		return nil, nil
@@ -81,7 +81,7 @@ func (m *Module) SendCapStatus(ctx context.Context, s *ent.Scoped, ws *ent.Works
 // SendCapStatuses is SendCapStatus of each Workspace of wss, by Workspace id, whose sends it reads in
 // one query for all of them. A Workspace to which no Send cap applies is absent, and with none
 // applying to any, no query is run.
-func (m *Module) SendCapStatuses(ctx context.Context, wss []*ent.Workspace) (map[int64]*providerlimit.SendCapStatus, error) {
+func (m *Claims) SendCapStatuses(ctx context.Context, wss []*ent.Workspace) (map[int64]*providerlimit.SendCapStatus, error) {
 	type capped struct {
 		ws     *ent.Workspace
 		perDay int
@@ -116,8 +116,8 @@ type SendCapWait struct {
 
 // SendCapDrain is how long the Workspace's Send cap (ADR 0067) takes, from the module's clock, to
 // let n more messages out.
-func (m *Module) SendCapDrain(ctx context.Context, s *ent.Scoped, n int) (SendCapWait, error) {
-	ws, err := m.workspace(ctx, s)
+func (m *Claims) SendCapDrain(ctx context.Context, s *ent.Scoped, n int) (SendCapWait, error) {
+	ws, err := workspace(ctx, s)
 	if err != nil {
 		return SendCapWait{}, err
 	}

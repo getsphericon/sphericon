@@ -15,8 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// LiftSourceInput describes the source and the time of the return.
-type LiftSourceInput struct {
+// liftSourceInput describes the source and the time of the return.
+type liftSourceInput struct {
 	Key Key
 	At  consentorder.Occurrence
 }
@@ -29,9 +29,9 @@ func SupportsSourceReturn(channel channels.Channel) bool {
 
 var errSourceReturnUnavailable = validation.InvalidReference("unsubscribe: source return not available", i18n.ErrorsSendingSourceInvalid)
 
-// LiftSource lifts one email or Telegram source opt-out using fresh Destination proof. It joins
+// liftSource lifts one email or Telegram source opt-out using fresh Destination proof. It joins
 // the caller's transaction, which also records the return event when a row is deleted.
-func (m *Module) LiftSource(ctx context.Context, s *ent.Scoped, in LiftSourceInput, proof destinationproof.Proof) (bool, error) {
+func (m *Module) liftSource(ctx context.Context, s *ent.Scoped, in liftSourceInput, proof destinationproof.Proof) (bool, error) {
 	key := in.Key
 	if err := proof.Require(s.WorkspaceID(), key.Channel, key.Destination); err != nil {
 		return false, err

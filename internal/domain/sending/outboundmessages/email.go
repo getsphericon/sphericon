@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -96,12 +95,12 @@ func (m *Module) LintEmail(ctx context.Context, s *ent.Scoped, content EmailCont
 // Integration's EmailSender, which holds the Sending-domain gate and DKIM signing (ADR 0010, 0015).
 type emailChannel struct{ m *Module }
 
-func (c emailChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (Adapter, error) {
-	sender, err := c.m.senders.EmailSender(ctx, s, integ)
+func (emailChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
+	sender, err := routes.senders.EmailSender(ctx, s, integ)
 	if err != nil {
 		return nil, err
 	}
-	return emailAdapter{sender: sender, domains: c.m.sendingDomains}, nil
+	return emailAdapter{sender: sender, domains: routes.sendingDomains}, nil
 }
 
 // targets is the Request's Destination, the one address the message goes to; none for a Contact
@@ -120,13 +119,13 @@ func destinationTarget(dest string) []target {
 }
 
 // unreachable: an email address is no Binding, and no email adapter reports one gone.
-func (emailChannel) unreachable(context.Context, *ent.Scoped, events.Publisher, *ent.Integration, Request, target, int64) (skipreason.Reason, error) {
+func (emailChannel) unreachable(context.Context, *ent.Scoped, events.Publisher, *send, target, int64) (skipreason.Reason, error) {
 	return "", nil
 }
 
 // optedOut: no email adapter reports a person's stop at send time; a complaint or an unsubscribe
 // reaches the Workspace by its own path.
-func (emailChannel) optedOut(context.Context, *ent.Scoped, events.Publisher, *ent.Integration, *ent.OutboundMessage, target, time.Time) error {
+func (emailChannel) optedOut(context.Context, *ent.Scoped, events.Publisher, int64, stopObservation) error {
 	return nil
 }
 
@@ -134,8 +133,8 @@ func (emailChannel) optedOut(context.Context, *ent.Scoped, events.Publisher, *en
 // asks for a Transactional one.
 func (emailChannel) tracks(req Request) bool { return req.Track }
 
-func (c emailChannel) render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error) {
-	return c.m.renderEmail(ctx, s, req, messageID, dest, ws, tracked)
+func (c emailChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (any, error) {
+	return c.m.renderEmail(ctx, s, in, tracked)
 }
 
 // linkMint mints the tokens of a message's links: its unsubscribe link and, on email, the open and
@@ -163,7 +162,11 @@ type liveLinks struct {
 
 func (l liveLinks) unsubscribeURL(tr *messagetoken.Tracker) (string, error) {
 	// The link names this message, so the unsubscribe Event is about it.
-	return tr.UnsubscribeURL(linktarget.UnsubscribeOf(l.req.Channel(), l.req.source(), l.dest, l.ws.ID, l.req.contactID(), l.req.broadcastID(), l.messageID))
+	target := linktarget.Unsubscribe{
+		Channel: l.req.Channel(), Source: l.req.source(), Destination: l.dest, WorkspaceID: l.ws.ID,
+		ContactID: l.req.contactID(), BroadcastID: l.req.broadcastID(), OutboundMessageID: l.messageID,
+	}
+	return tr.UnsubscribeURL(target.ForMessage())
 }
 
 func (l liveLinks) instrument(tr *messagetoken.Tracker, html string, keep ...string) (string, error) {
@@ -196,7 +199,8 @@ func emailContentOf(content Content) (EmailContent, error) {
 // unsubscribe footer and the one-click header, and the open/click tracking when tracked. A
 // contentError is deterministic for this message, so the caller records it as Failed; any other
 // error is not the message's and is returned to be retried. From and To are the adapter's.
-func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (messaging.EmailMessage, error) {
+func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (messaging.EmailMessage, error) {
+	req, messageID, dest, ws := in.req, in.messageID, in.dest, in.ws
 	switch req.Kind() {
 	case messagekind.Preference:
 		return m.renderPreferenceEmail(ctx, s, req, dest)
@@ -278,7 +282,7 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 
 // trackerFor is the Tracker a message's links are built on: the Workspace's serving Tracking domain
 // when it has one (ADR 0038), else the Instance's own host. Without a Tracker it is ErrNoTracker.
-func (m *Module) trackerFor(ctx context.Context, s *ent.Scoped) (*messagetoken.Tracker, error) {
+func (m *Links) trackerFor(ctx context.Context, s *ent.Scoped) (*messagetoken.Tracker, error) {
 	if m.tracker == nil {
 		return nil, ErrNoTracker
 	}

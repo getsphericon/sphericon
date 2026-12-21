@@ -5,16 +5,17 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { ProviderCapability, ProviderSetup } from '../../../generated/site-orval/models.ts'
+import { parseSchema } from '../../../forms/schemaForm.ts'
+import { ProviderSetup } from '../../../generated/site-orval/models.ts'
 import type {
+  ConnectionCheck,
   ConnectionDetails,
+  SiteImportStream,
   SiteWorkspaceResource,
   SiteProviderCatalogEntry,
 } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsGetSuspenseQueryOptions,
-  useSiteConnectionsPutOrderSubscription,
-  useSiteConnectionsDeleteOrderSubscription,
   useSiteConnectionsCreateOAuthAttempt,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
@@ -22,10 +23,12 @@ import { can } from '../../../utils/permissions.ts'
 import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { CustomerImport } from './CustomerImport.tsx'
+import { DirectReception } from './DirectReception.tsx'
+import { EventImport } from './EventImport.tsx'
+import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { OrderImport } from './OrderImport.tsx'
-import { StoreOrderEvents } from './StoreOrderEvents.tsx'
-import { StoreOrderStatus } from './StoreOrderStatus.tsx'
-import { capabilityUnavailable, useConnectionCheck } from './useAccountAccess.ts'
+import { TopicSubscriptions } from './TopicSubscriptions.tsx'
+import { useConnectionCheck } from './useAccountAccess.ts'
 
 interface StoreConnectionDetailsProps {
   workspace: SiteWorkspaceResource
@@ -64,13 +67,16 @@ function StoreDetails({
   }
   const oauth = provider.setup === ProviderSetup.oauth
   const canManage = can(workspace, 'integrations:manage')
+  const hasAccount = hasConnectionAccount(store, oauth)
   return (
     <Stack gap="xl">
-      <StoreAuthentication
-        store={store}
-        provider={provider}
-        oauth={oauth || Boolean(store.oauthMetadata)}
-      />
+      {hasAccount && (
+        <StoreAuthentication
+          store={store}
+          provider={provider}
+          oauth={oauth || Boolean(store.oauthMetadata)}
+        />
+      )}
       {store.paused && (
         <Alert>
           <Stack gap="xs">
@@ -85,23 +91,18 @@ function StoreDetails({
       )}
       {canManage && (
         <>
-          {provider.capabilities.includes(ProviderCapability.commerceSync) && (
+          <ConnectionReception workspaceId={workspaceId} store={store} provider={provider} />
+          <ConnectionTopics workspaceId={workspaceId} connectionId={store.id} provider={provider} />
+          {(provider.dataSource?.importStreams.length ?? 0) > 0 && (
             <StoreSync
               workspaceId={workspaceId}
               store={store}
-              canImportCustomers={can(workspace, 'contacts:import')}
-              available={oauth && !capabilityUnavailable(report, ProviderCapability.commerceSync)}
-            />
-          )}
-          {provider.capabilities.includes(ProviderCapability.businessEvents) && (
-            <StoreEvents
-              workspaceId={workspaceId}
-              store={store}
-              available={oauth}
-              activationUnavailable={capabilityUnavailable(
-                report,
-                ProviderCapability.businessEvents,
-              )}
+              recordStreams={
+                provider.dataSource?.importStreams.filter(
+                  ({ reader }) => reader !== 'customers' || can(workspace, 'contacts:import'),
+                ) ?? []
+              }
+              report={report}
             />
           )}
         </>
@@ -111,9 +112,57 @@ function StoreDetails({
         store={store}
         canManage={canManage}
         oauth={oauth}
+        hasAccount={hasAccount}
+        accountSchema={provider.accountSchema}
         onDelete={onDelete}
       />
     </Stack>
+  )
+}
+
+function hasConnectionAccount(store: ConnectionDetails, oauth: boolean) {
+  return oauth || Boolean(store.oauthMetadata) || store.canChangeAuthorization
+}
+
+function ConnectionTopics({
+  workspaceId,
+  connectionId,
+  provider,
+}: {
+  workspaceId: string
+  connectionId: string
+  provider: SiteProviderCatalogEntry
+}) {
+  const source = provider.dataSource
+  if (!source?.subscriptionTopics.length) {
+    return null
+  }
+  return <TopicSubscriptions workspaceId={workspaceId} connectionId={connectionId} />
+}
+
+function ConnectionReception({
+  workspaceId,
+  store,
+  provider,
+}: {
+  workspaceId: string
+  store: ConnectionDetails
+  provider: SiteProviderCatalogEntry
+}) {
+  const definition = provider.dataSource
+  const reception = definition?.receiveEvents
+  if (reception?.mode !== 'direct') {
+    return null
+  }
+  return (
+    <DirectReception
+      workspaceId={workspaceId}
+      connectionId={store.id}
+      settingsSchema={reception.settingsSchema}
+      consentForms={reception.consentForms ?? []}
+      showHistory={Boolean(definition?.subscriptionTopics.length)}
+      canConfigure={!store.managed || store.canChangeAuthorization}
+    />
   )
 }
 
@@ -162,9 +211,9 @@ function StoreAuthentication({
       ) : (
         <Text>{t(($) => $.settings.store.accountCredentials)}</Text>
       )}
-      {provider.capabilities.includes(ProviderCapability.businessEvents) && (
+      {(provider.dataSource?.subscriptionTopics.length ?? 0) > 0 && (
         <Text>
-          {t(($) => $.settings.store.orderCallbackVerification, { provider: provider.displayName })}
+          {t(($) => $.settings.store.topicCallbackVerification, { provider: provider.displayName })}
         </Text>
       )}
     </Stack>
@@ -174,114 +223,55 @@ function StoreAuthentication({
 function StoreSync({
   workspaceId,
   store,
-  canImportCustomers,
-  available,
+  recordStreams,
+  report,
 }: {
   workspaceId: string
   store: ConnectionDetails
-  canImportCustomers: boolean
-  available: boolean
+  recordStreams: SiteImportStream[]
+  report: ConnectionCheck | undefined
 }) {
   const { t } = useTranslation()
-  const [mapping, { open, close }] = useDisclosure()
   return (
     <Stack>
       <Title order={2}>{t(($) => $.settings.store.dataSync)}</Title>
-      <Title order={3}>{t(($) => $.settings.orderImport.title)}</Title>
-      <OrderImport
-        workspaceId={workspaceId}
-        connectionId={store.id}
-        paused={store.paused || !available}
-      />
-      {available && !store.paused && canImportCustomers && (
-        <Group>
-          <Button variant="default" onClick={open}>
-            {t(($) => $.settings.customerImport.title)}
-          </Button>
-        </Group>
-      )}
-      <Modal opened={mapping} onClose={close} title={t(($) => $.settings.customerImport.title)}>
-        <CustomerImport workspaceId={workspaceId} connectionId={store.id} />
-      </Modal>
+      {recordStreams.map((stream) => (
+        <ImportStreamControl
+          key={stream.id}
+          connectionId={store.id}
+          workspaceId={workspaceId}
+          stream={stream}
+          unavailable={
+            store.paused ||
+            report?.access === 'unavailable' ||
+            report?.importStreams?.some(
+              ({ id, availability }) => id === stream.id && availability === 'unavailable',
+            ) === true
+          }
+        />
+      ))}
     </Stack>
   )
 }
 
-function StoreEvents({
-  workspaceId,
-  store,
-  available,
-  activationUnavailable,
-}: {
+function ImportStreamControl(props: {
+  connectionId: string
   workspaceId: string
-  store: ConnectionDetails
-  available: boolean
-  activationUnavailable: boolean
+  stream: SiteImportStream
+  unavailable: boolean
 }) {
-  const actionFeedback = useMutationFeedback()
-
-  const { t } = useTranslation()
-  const start = useSiteConnectionsPutOrderSubscription({
-    mutation: {
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.settings.connections.liveOrdersError),
-        ),
-    },
-  })
-  const stop = useSiteConnectionsDeleteOrderSubscription({
-    mutation: {
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.settings.connections.liveOrdersError),
-        ),
-    },
-  })
-  const pending = start.isPending || stop.isPending
-  const canStart =
-    !activationUnavailable &&
-    !store.paused &&
-    store.oauthMetadata?.hasAuthorization === true &&
-    store.orderSubscriptionState !== 'active'
-  const canStop = store.orderSubscriptionState !== 'inactive'
-  const path = { workspaceId, connectionId: store.id }
+  const [opened, { open, close }] = useDisclosure()
   return (
-    <Stack>
-      <Title order={2}>{t(($) => $.settings.connectionOAuth.businessEvents)}</Title>
-      <StoreOrderStatus state={store.orderSubscriptionState} />
-      {available && store.canSetPause && (canStart || canStop) && (
-        <Group>
-          {canStart && (
-            <Button
-              variant="default"
-              disabled={pending}
-              loading={start.isPending}
-              onClick={() =>
-                start.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId })
-              }
-            >
-              {t(($) => $.settings.connections.startLiveOrders)}
-            </Button>
-          )}
-          {canStop && (
-            <Button
-              variant="default"
-              disabled={pending}
-              loading={stop.isPending}
-              onClick={() =>
-                stop.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId })
-              }
-            >
-              {t(($) => $.settings.connections.stopLiveOrders)}
-            </Button>
-          )}
-        </Group>
-      )}
-      <Title order={3}>{t(($) => $.settings.orderEvents.title)}</Title>
-      <StoreOrderEvents workspaceId={workspaceId} connectionId={store.id} canRetry={available} />
-    </Stack>
+    <Group>
+      <Button variant="default" onClick={open}>
+        {props.stream.displayName}
+      </Button>
+      <Modal opened={opened} onClose={close} title={props.stream.displayName}>
+        {props.stream.reader === 'orders' && <OrderImport {...props} />}
+        {props.stream.reader === 'events' && <EventImport {...props} />}
+        {props.stream.reader === 'customers' && <CustomerImport {...props} />}
+      </Modal>
+    </Group>
   )
 }
 
@@ -290,12 +280,16 @@ function StoreSettings({
   store,
   canManage,
   oauth,
+  hasAccount,
+  accountSchema,
   onDelete,
 }: {
   workspaceId: string
   store: ConnectionDetails
   canManage: boolean
   oauth: boolean
+  hasAccount: boolean
+  accountSchema: string
   onDelete: () => void
 }) {
   const actionFeedback = useMutationFeedback()
@@ -316,7 +310,12 @@ function StoreSettings({
         ),
     },
   })
-  const reauthorize = () =>
+  const [editingOAuth, oauthEditor] = useDisclosure()
+  const reauthorize = () => {
+    if (Object.keys(parseSchema(accountSchema).properties ?? {}).length > 1) {
+      oauthEditor.open()
+      return
+    }
     start.mutate({
       workspaceId,
       data: {
@@ -326,6 +325,7 @@ function StoreSettings({
         account: '',
       },
     })
+  }
   return (
     <Stack>
       <Title order={2}>{t(($) => $.settings.store.settings)}</Title>
@@ -334,7 +334,7 @@ function StoreSettings({
           workspaceId={workspaceId}
           connection={store}
           canManage={canManage}
-          accessOnPage={!oauth}
+          canCheck={hasAccount}
           {...(oauth && { onReauthorize: reauthorize })}
           onDelete={onDelete}
         />
@@ -344,6 +344,24 @@ function StoreSettings({
           </Button>
         )}
       </Group>
+      <Modal
+        opened={editingOAuth}
+        onClose={oauthEditor.close}
+        title={t(($) => $.settings.connectionOAuth.reauthorize)}
+      >
+        <OAuthConnectionForm
+          workspaceId={workspaceId}
+          providerId={store.providerId}
+          accountSchema={accountSchema}
+          connectionId={store.id}
+          keepSettings={store.oauthMetadata?.hasAuthorization === true}
+          draft={{ name: store.name, account: store.oauthMetadata?.account ?? '' }}
+          onCancel={oauthEditor.close}
+          onRedirect={(authorizationUrl) =>
+            rememberStoreOAuth(workspaceId, authorizationUrl, { providerId: store.providerId })
+          }
+        />
+      </Modal>
     </Stack>
   )
 }

@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -41,7 +40,7 @@ func TestAClaimTakenOverKeepsTheWaitOfTheAttemptThatTookIt(t *testing.T) {
 			SetLeaseEndsAt(time.Now().Add(-time.Hour)).ClearHandedOverAt().ExecX(ctx)
 		taken, takenErr = m.Send(ctx, acme(env), retry)
 	}
-	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m = emailModule(env, senders{sender: s}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 	first := automationEmailTo(t, env, fixtures.ContactAliceID, stepID, outboundmessages.Waited{})
 
 	_, err := m.Send(t.Context(), acme(env), first)

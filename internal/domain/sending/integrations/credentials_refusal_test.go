@@ -62,7 +62,7 @@ func TestDeliveryReceiptDoesNotFenceARefusalOfCurrentCredentials(t *testing.T) {
 	id := int64(fixtures.IntegrationAcmeGenericAID)
 	sentWith := reload(t, s, id)
 
-	m := testhelper.Module[*integrations.Module](env)
+	m := testhelper.Module[*integrations.Ingest](env)
 	newer := env.FixturesNow().Truncate(time.Second)
 	// test writes: record receipts out of order before the send's refusal arrives.
 	require.NoError(t, m.RecordDeliveryNotice(ctx, s, id, newer))

@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .import_stream_parameters import ImportStreamParameters
+
 @dataclass
 class OrderImportProgress(AdditionalDataHolder, BackedModel, Parsable):
     """
@@ -17,10 +20,16 @@ class OrderImportProgress(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The complete property
     complete: Optional[bool] = None
+    # The failed property
+    failed: Optional[bool] = None
+    # Named string values declared by the Import stream.
+    parameters: Optional[ImportStreamParameters] = None
     # The processed property
     processed: Optional[int] = None
     # The started property
     started: Optional[bool] = None
+    # The saved sync mode. Empty before a run is started.
+    sync_mode: Optional[str] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> OrderImportProgress:
@@ -38,10 +47,17 @@ class OrderImportProgress(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .import_stream_parameters import ImportStreamParameters
+
+        from .import_stream_parameters import ImportStreamParameters
+
         fields: dict[str, Callable[[Any], None]] = {
             "complete": lambda n : setattr(self, 'complete', n.get_bool_value()),
+            "failed": lambda n : setattr(self, 'failed', n.get_bool_value()),
+            "parameters": lambda n : setattr(self, 'parameters', n.get_object_value(ImportStreamParameters)),
             "processed": lambda n : setattr(self, 'processed', n.get_int_value()),
             "started": lambda n : setattr(self, 'started', n.get_bool_value()),
+            "syncMode": lambda n : setattr(self, 'sync_mode', n.get_str_value()),
         }
         return fields
     
@@ -54,8 +70,11 @@ class OrderImportProgress(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_bool_value("complete", self.complete)
+        writer.write_bool_value("failed", self.failed)
+        writer.write_object_value("parameters", self.parameters)
         writer.write_int_value("processed", self.processed)
         writer.write_bool_value("started", self.started)
+        writer.write_str_value("syncMode", self.sync_mode)
         writer.write_additional_data_value(self.additional_data)
     
 

@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport.Previews
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public PreviewsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/previews", pathParameters)
+        public PreviewsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/previews?streamId={streamId}", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport.Previews
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public PreviewsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/previews", rawUrl)
+        public PreviewsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/previews?streamId={streamId}", rawUrl)
         {
         }
         /// <summary>
@@ -43,11 +43,11 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport.Previews
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.CustomerImportPreview?> PostAsync(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.CustomerImportPreview?> PostAsync(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.Previews.PreviewsRequestBuilder.PreviewsRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.CustomerImportPreview> PostAsync(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.CustomerImportPreview> PostAsync(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.Previews.PreviewsRequestBuilder.PreviewsRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -66,11 +66,11 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport.Previews
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.Previews.PreviewsRequestBuilder.PreviewsRequestBuilderPostQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.Previews.PreviewsRequestBuilder.PreviewsRequestBuilderPostQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -90,11 +90,28 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport.Previews
             return new global::Sphericon.Generated.Connections.Item.CustomerImport.Previews.PreviewsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
+        /// Preview the fields in a page from the connected store.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class PreviewsRequestBuilderPostQueryParameters 
+        {
+            /// <summary>Stable Import stream identifier declared by the Data source.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("streamId")]
+            public string? StreamId { get; set; }
+#nullable restore
+#else
+            [QueryParameter("streamId")]
+            public string StreamId { get; set; }
+#endif
+        }
+        /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class PreviewsRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class PreviewsRequestBuilderPostRequestConfiguration : RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.Previews.PreviewsRequestBuilder.PreviewsRequestBuilderPostQueryParameters>
         {
         }
     }

@@ -32,6 +32,24 @@ module Sphericon
           @backing_store.set("complete", value)
         end
 
+        # The failed property
+        def failed
+          @backing_store.get("failed")
+        end
+
+        def failed=(value)
+          @backing_store.set("failed", value)
+        end
+
+        # Named string values declared by the Import stream.
+        def parameters
+          @backing_store.get("parameters")
+        end
+
+        def parameters=(value)
+          @backing_store.set("parameters", value)
+        end
+
         # The processed property
         def processed
           @backing_store.get("processed")
@@ -48,6 +66,15 @@ module Sphericon
 
         def started=(value)
           @backing_store.set("started", value)
+        end
+
+        # The saved sync mode. Empty before a run is started.
+        def sync_mode
+          @backing_store.get("syncMode")
+        end
+
+        def sync_mode=(value)
+          @backing_store.set("syncMode", value)
         end
 
         # Instantiates a new OrderImportProgress and sets the default values.
@@ -71,8 +98,11 @@ module Sphericon
         def get_field_deserializers
           {
             "complete" => ->(n) { @backing_store.set("complete", n.get_boolean_value) },
+            "failed" => ->(n) { @backing_store.set("failed", n.get_boolean_value) },
+            "parameters" => ->(n) { @backing_store.set("parameters", n.get_object_value(->(pn) { Sphericon::Generated::Models::ImportStreamParameters.create_from_discriminator_value(pn) })) },
             "processed" => ->(n) { @backing_store.set("processed", n.get_number_value) },
-            "started" => ->(n) { @backing_store.set("started", n.get_boolean_value) }
+            "started" => ->(n) { @backing_store.set("started", n.get_boolean_value) },
+            "syncMode" => ->(n) { @backing_store.set("syncMode", n.get_string_value) }
           }
         end
 
@@ -83,8 +113,11 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_boolean_value("complete", @backing_store.get("complete"))
+          writer.write_boolean_value("failed", @backing_store.get("failed"))
+          writer.write_object_value("parameters", @backing_store.get("parameters"))
           writer.write_number_value("processed", @backing_store.get("processed"))
           writer.write_boolean_value("started", @backing_store.get("started"))
+          writer.write_string_value("syncMode", @backing_store.get("syncMode"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

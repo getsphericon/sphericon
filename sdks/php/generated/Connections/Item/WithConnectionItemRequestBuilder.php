@@ -12,12 +12,13 @@ use Sphericon\Generated\Connections\Item\Authorization\AuthorizationRequestBuild
 use Sphericon\Generated\Connections\Item\Check\CheckRequestBuilder;
 use Sphericon\Generated\Connections\Item\CustomerImport\CustomerImportRequestBuilder;
 use Sphericon\Generated\Connections\Item\Dependencies\DependenciesRequestBuilder;
+use Sphericon\Generated\Connections\Item\EventImport\EventImportRequestBuilder;
 use Sphericon\Generated\Connections\Item\OrderEvents\OrderEventsRequestBuilder;
 use Sphericon\Generated\Connections\Item\OrderImport\OrderImportRequestBuilder;
-use Sphericon\Generated\Connections\Item\OrderSubscription\OrderSubscriptionRequestBuilder;
 use Sphericon\Generated\Connections\Item\Pause\PauseRequestBuilder;
 use Sphericon\Generated\Connections\Item\Resume\ResumeRequestBuilder;
 use Sphericon\Generated\Connections\Item\SenderOptions\SenderOptionsRequestBuilder;
+use Sphericon\Generated\Connections\Item\TopicSubscriptions\TopicSubscriptionsRequestBuilder;
 use Sphericon\Generated\Models\ConnectionResource;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UpdateConnectionInput;
@@ -56,6 +57,13 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
+     * The eventImport property
+    */
+    public function eventImport(): EventImportRequestBuilder {
+        return new EventImportRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The orderEvents property
     */
     public function orderEvents(): OrderEventsRequestBuilder {
@@ -67,13 +75,6 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     */
     public function orderImport(): OrderImportRequestBuilder {
         return new OrderImportRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The orderSubscription property
-    */
-    public function orderSubscription(): OrderSubscriptionRequestBuilder {
-        return new OrderSubscriptionRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -95,6 +96,13 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     */
     public function senderOptions(): SenderOptionsRequestBuilder {
         return new SenderOptionsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The topicSubscriptions property
+    */
+    public function topicSubscriptions(): TopicSubscriptionsRequestBuilder {
+        return new TopicSubscriptionsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

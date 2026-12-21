@@ -1,0 +1,148 @@
+package site_test
+
+import (
+	"bytes"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+func TestNotificationReferenceJourney(t *testing.T) {
+	for mode, executor := range map[string]func(*testing.T, providerexec.Provider) testhelper.Option{
+		"embedded": func(t *testing.T, desk providerexec.Provider) testhelper.Option {
+			registry := providerexec.NewRegistry()
+			require.NoError(t, registry.Register(desk))
+			return testhelper.WithProviderExecutor(registry)
+		},
+		"remote": func(t *testing.T, desk providerexec.Provider) testhelper.Option {
+			return configuredProviderExecution(t, desk)
+		},
+	} {
+		t.Run(mode, func(t *testing.T) {
+			var unavailable atomic.Bool
+			unavailable.Store(true)
+			occurred := time.Now().UTC().Truncate(time.Second).Add(-time.Minute)
+			readAt := occurred.Add(31 * 24 * time.Hour)
+			clock := testhelper.NewClock(time.Now())
+			desk := integrationstest.ReferenceSupportDesk{
+				HistorySupportDesk: integrationstest.HistorySupportDesk{PersonEmail: fixtures.ContactExportSubjectEmail},
+				OccurredAt:         occurred, ReadAt: readAt, ReadUnavailable: unavailable.Load,
+			}
+			env := testhelper.Setup(t, executor(t, desk), testhelper.WithClock(clock.Now))
+			notificationReferenceJourney(t, env, clock, &unavailable, occurred, readAt)
+		})
+	}
+}
+
+func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, unavailable *atomic.Bool, occurred, readAt time.Time) {
+	t.Helper()
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: connect the account that will read the signed references after acknowledgement.
+	row, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+		Name: "Ticket notifications", ProviderID: integrationstest.SupportDeskProviderID,
+		Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+	const secret = "desk-fixture-secret"
+	reception, err := owner.SiteConnectionsPutReception(ctx, &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": secret}, ConsentQuestions: siteapi.ConnectionSettings{}},
+		siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
+	require.NoError(t, err)
+	deliver := func(id string) {
+		t.Helper()
+		input := integrationstest.SupportDeskReference(secret, "delivery-"+id, id)
+		req := httptest.NewRequestWithContext(ctx, http.MethodPost, reception.Address.Value, bytes.NewReader(input.GetBody()))
+		for _, header := range input.GetHeaders() {
+			for _, value := range header.GetValues() {
+				req.Header.Add(header.GetName(), string(value))
+			}
+		}
+		// test writes: send the original signed reference through the public endpoint.
+		reply := env.Serve(req)
+		require.Equal(t, http.StatusNoContent, reply.Code, reply.Body.String())
+	}
+	history := func() *siteapi.StoreOrderEventHistory {
+		t.Helper()
+		page, err := owner.SiteConnectionsListStoreOrderEvents(ctx, siteapi.SiteConnectionsListStoreOrderEventsParams{
+			WorkspaceID: acme(), ConnectionID: row.ID,
+		})
+		require.NoError(t, err)
+		return page
+	}
+
+	deliver("current")
+	deliver("current")
+	require.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomePending}, storeOrderOutcomes(history()))
+	for attempt := range 5 {
+		env.TryPerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+		if attempt < 4 {
+			env.RetryJobs(t, jobs.ProcessStoreOrderArgs{})
+		}
+	}
+	failed := history().Items[0]
+	require.Equal(t, siteapi.StoreOrderEventOutcomeFailed, failed.Outcome)
+	unavailable.Store(false)
+	clock.Set(readAt)
+	// test writes: recover the kept delivery after the original live window has passed.
+	retry := siteapi.SiteConnectionsRetryStoreOrderEventParams{WorkspaceID: acme(), OrderEventID: failed.ID}
+	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
+	exhaustStoreOrderProcessing(t, env)
+	partial := history().Items[0]
+	require.Equal(t, siteapi.StoreOrderEventOutcomeFailed, partial.Outcome)
+	asOf := siteapi.NewOptTimestamp(siteapi.Timestamp(readAt))
+	assert.Equal(t, []siteapi.BusinessOperation{
+		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeFailed, PropertiesAsOf: asOf},
+	}, partial.Operations)
+	unavailable.Store(true)
+	// test writes: the saved results let the worker retry the Track during another provider outage.
+	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+	processed := history().Items[0]
+	require.Equal(t, siteapi.StoreOrderEventOutcomeApplied, processed.Outcome)
+	assert.Equal(t, []siteapi.BusinessOperation{
+		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted, PropertiesAsOf: asOf},
+	}, processed.Operations)
+
+	// test writes: request the Contact's export to observe the recorded Event.
+	exported, err := owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{
+		WorkspaceID: acme(), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactExportSubjectID),
+	})
+	require.NoError(t, err)
+	var facts []string
+	for _, event := range readSiteExport(t, exported).Events {
+		if event.Action == "Ticket Closed" {
+			facts = append(facts, time.Time(event.OccurredAt).Format(time.RFC3339)+" "+strconv.FormatBool(event.GetBackfill())+" "+string(event.Properties.Value["state"]))
+		}
+	}
+	assert.Equal(t, []string{occurred.Format(time.RFC3339) + ` false "reopened"`}, facts)
+
+	// test writes: a paused Connection acknowledges a reference and waits for the Member to resume it.
+	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: acme(), ConnectionID: row.ID})
+	require.NoError(t, err)
+	deliver("missing")
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+	require.Equal(t, siteapi.StoreOrderEventOutcomePending, history().Items[0].Outcome)
+	_, err = owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: acme(), ConnectionID: row.ID})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+	ignored := history().Items[0]
+	require.Equal(t, siteapi.StoreOrderEventOutcomeIgnored, ignored.Outcome)
+	assert.Equal(t, []siteapi.BusinessOperation{{
+		Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomeIgnored, Reason: siteapi.NewOptString("not_found"),
+	}}, ignored.Operations)
+}

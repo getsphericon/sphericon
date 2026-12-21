@@ -8,6 +8,7 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum StoreOrderEventOutcome implements ValuedEnum {
+    Ignored("ignored"),
     Pending("pending"),
     Applied("applied"),
     Conflict("conflict"),
@@ -24,6 +25,7 @@ public enum StoreOrderEventOutcome implements ValuedEnum {
     public static StoreOrderEventOutcome forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
+            case "ignored": return Ignored;
             case "pending": return Pending;
             case "applied": return Applied;
             case "conflict": return Conflict;

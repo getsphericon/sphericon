@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
@@ -13,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
-type StoreActivity struct {
+type ConnectionActivity struct {
 	ConnectionID   int64
 	ProviderID     providers.ID
 	Enabled        bool
@@ -22,13 +24,20 @@ type StoreActivity struct {
 }
 
 // DataSourceActivity reads safe activity and health facts for the current store accounts.
-func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog []providercatalog.Entry) ([]StoreActivity, error) {
-	oauthAvailable := make(map[providers.ID]bool)
+func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog []providercatalog.Entry) ([]ConnectionActivity, error) {
+	authorizationAvailable := make(map[providers.ID]bool)
+	accountFree := make(map[providers.ID]bool)
+	manualReception := make(map[providers.ID]bool)
 	ids := make([]providers.ID, 0)
 	for i := range catalog {
 		entry := &catalog[i]
-		if entry.StoreProvider {
-			oauthAvailable[entry.ProviderID] = entry.Setup == providercatalog.SetupOAuth
+		if entry.DataSource != nil {
+			authorizationAvailable[entry.ProviderID] = entry.Setup == providercatalog.SetupOAuth ||
+				entry.Setup == providercatalog.SetupAccountSchema
+			accountFree[entry.ProviderID] = entry.Setup == providercatalog.SetupAccountSchema && entry.AccountSchema == ""
+			reception := entry.DataSource.GetReceiveEvents()
+			manualReception[entry.ProviderID] = reception.GetMode() == v1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT &&
+				(reception.GetSettingsSchemaJson() != "" || len(entry.DataSource.GetSubscriptionTopics()) == 0)
 			ids = append(ids, entry.ProviderID)
 		}
 	}
@@ -38,7 +47,8 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	rows, err := s.Connection().Query().Where(connection.ProviderIDIn(ids...)).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldProviderID, connection.FieldPaused, connection.FieldAuthorizationEncrypted,
-			connection.FieldOrderSubscriptionState, connection.FieldLastStoreSyncAt).All(ctx)
+			connection.FieldLastStoreSyncAt, connection.FieldReceptionKey,
+			connection.FieldTopicSubscriptionsEncrypted).All(ctx)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
@@ -67,14 +77,22 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 		unsettledIDs[id] = true
 	}
 
-	result := make([]StoreActivity, 0, len(rows))
+	result := make([]ConnectionActivity, 0, len(rows))
 	for _, row := range rows {
-		result = append(result, StoreActivity{
+		ready := authorizationAvailable[row.ProviderID] && (accountFree[row.ProviderID] || row.AuthorizationEncrypted != "")
+		if manualReception[row.ProviderID] {
+			ready = authorizationAvailable[row.ProviderID] && row.ReceptionKey != ""
+		}
+		topicNeedsAttention, err := m.topicChangesNeedAttention(row)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, ConnectionActivity{
 			ConnectionID: row.ID,
 			ProviderID:   row.ProviderID,
-			Enabled:      !row.Paused,
-			NeedsAttention: datasourcehealth.StoreNeedsAttention(oauthAvailable[row.ProviderID] && row.AuthorizationEncrypted != "",
-				row.OrderSubscriptionState, unsettledIDs[row.ID]),
+			Enabled:      !row.Paused && (!manualReception[row.ProviderID] || ready),
+			NeedsAttention: datasourcehealth.StoreNeedsAttention(ready,
+				unsettledIDs[row.ID]) || topicNeedsAttention,
 			LastActivityAt: datasourcehealth.LastActivity(row.LastStoreSyncAt, deliveries[row.ID]),
 		})
 	}
@@ -99,10 +117,15 @@ func lastStoreDeliveries(ctx context.Context, s *ent.Scoped, ids []int64) (map[i
 	return latest, nil
 }
 
-// NoteCustomerSync records that a page of a store's customers was synchronized.
-func (m *Module) NoteCustomerSync(ctx context.Context, s *ent.Scoped, id int64) error {
-	now := m.now()
-	return s.Connection().Update().
-		Where(connection.ID(id), connection.Or(connection.LastStoreSyncAtIsNil(), connection.LastStoreSyncAtLT(now))).
-		SetLastStoreSyncAt(now).Exec(ctx)
+func (m *Module) topicChangesNeedAttention(row *ent.Connection) (bool, error) {
+	topics, err := m.openTopicSubscriptions(row)
+	if err != nil {
+		return false, err
+	}
+	for _, topic := range topics {
+		if topic.Operation != "" {
+			return true, nil
+		}
+	}
+	return false, nil
 }

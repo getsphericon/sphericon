@@ -25,7 +25,7 @@ func (*capabilityProvider) Manifest() *v1.ProviderManifest {
 	manifest := testhelper.FixtureSendingManifest()
 	manifest.SendersPerAccount = v1.SendersPerAccount_SENDERS_PER_ACCOUNT_MANY
 	manifest.Capabilities = []v1.Capability{
-		v1.Capability_CAPABILITY_EMAIL_SEND, v1.Capability_CAPABILITY_SMS_SEND, v1.Capability_CAPABILITY_EVENT_SOURCE,
+		v1.Capability_CAPABILITY_EMAIL_SEND, v1.Capability_CAPABILITY_SMS_SEND,
 	}
 	return manifest
 }
@@ -40,7 +40,6 @@ func (p *capabilityProvider) CheckConnection(_ context.Context, req *v1.CheckCon
 		Features: []*v1.FeatureCheck{
 			{Capability: v1.Capability_CAPABILITY_EMAIL_SEND, Availability: v1.CheckState_CHECK_STATE_AVAILABLE},
 			{Capability: v1.Capability_CAPABILITY_SMS_SEND, Availability: sms},
-			{Capability: v1.Capability_CAPABILITY_EVENT_SOURCE, Availability: v1.CheckState_CHECK_STATE_AVAILABLE},
 			{Capability: v1.Capability_CAPABILITY_TELEGRAM_BOT, Availability: v1.CheckState_CHECK_STATE_AVAILABLE},
 		},
 	}, nil
@@ -86,7 +85,6 @@ func TestSiteConnectionCapabilityActivation(t *testing.T) {
 			full := create("Full account", "full-account", "full@example.com")
 			assert.ElementsMatch(t, []siteapi.ConnectionFeatureCheck{
 				{Capability: siteapi.ProviderCapabilityEmailSend, Availability: siteapi.ConnectionCheckStateAvailable},
-				{Capability: siteapi.ProviderCapabilityEventSource, Availability: siteapi.ConnectionCheckStateAvailable},
 				{Capability: siteapi.ProviderCapabilitySMSSend, Availability: siteapi.ConnectionCheckStateUnavailable,
 					Issue: siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssuePermissionDenied)},
 			}, check(limited))

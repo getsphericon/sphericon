@@ -7189,6 +7189,76 @@ func (s *BroadcastSummaryHeaders) Validate() error {
 	return nil
 }
 
+func (s *BusinessOperation) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Outcome.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "outcome",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s BusinessOperationKind) Validate() error {
+	switch s {
+	case "identify":
+		return nil
+	case "track":
+		return nil
+	case "order":
+		return nil
+	case "other":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s BusinessOperationOutcome) Validate() error {
+	switch s {
+	case "pending":
+		return nil
+	case "accepted":
+		return nil
+	case "ignored":
+		return nil
+	case "refused":
+		return nil
+	case "conflict":
+		return nil
+	case "failed":
+		return nil
+	case "discarded":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s CallbackSetup) Validate() error {
 	switch s {
 	case "registered":
@@ -8648,17 +8718,6 @@ func (s *ConnectionResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.OrderSubscriptionState.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "orderSubscriptionState",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if err := s.ProviderLimit.Validate(); err != nil {
 			return err
 		}
@@ -9957,6 +10016,8 @@ func (s ContactExportSource) Validate() error {
 	case "event_source":
 		return nil
 	case "onsite_form":
+		return nil
+	case "data_source":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -21479,44 +21540,6 @@ func (s OrderRevenueTestMeasure) Validate() error {
 	}
 }
 
-func (s *OrderSubscription) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s OrderSubscriptionState) Validate() error {
-	switch s {
-	case "inactive":
-		return nil
-	case "registering":
-		return nil
-	case "active":
-		return nil
-	case "releasing":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *OrderTest) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -22925,12 +22948,6 @@ func (s PropertyTestSum) Validate() error {
 
 func (s ProviderCapability) Validate() error {
 	switch s {
-	case "eventSource":
-		return nil
-	case "commerceSync":
-		return nil
-	case "businessEvents":
-		return nil
 	case "smsSend":
 		return nil
 	case "deliveryCallbacks":
@@ -22940,8 +22957,6 @@ func (s ProviderCapability) Validate() error {
 	case "telegramBot":
 		return nil
 	case "emailSend":
-		return nil
-	case "httpApiGuide":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -29594,6 +29609,31 @@ func (s *StoreOrderEvent) Validate() error {
 		})
 	}
 	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Operations {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "operations",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.AcknowledgedBy.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -29659,6 +29699,8 @@ func (s *StoreOrderEventHistory) Validate() error {
 
 func (s StoreOrderEventOutcome) Validate() error {
 	switch s {
+	case "ignored":
+		return nil
 	case "pending":
 		return nil
 	case "applied":
@@ -31162,6 +31204,102 @@ func (s *TopicResourceHeaders) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *TopicSubscription) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.State.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "state",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Issue.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "issue",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *TopicSubscriptionList) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s TopicSubscriptionState) Validate() error {
+	switch s {
+	case "inactive":
+		return nil
+	case "active":
+		return nil
+	case "pending":
+		return nil
+	case "failed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *TopicsGetOKHeaders) Validate() error {

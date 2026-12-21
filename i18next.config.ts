@@ -56,6 +56,8 @@ export default defineConfig({
       'rules.firingStatus.*',
       'settings.members.source.*',
       'settings.orderEvents.outcomes.*',
+      'settings.orderEvents.operationKinds.*',
+      'settings.orderEvents.operationOutcomes.*',
       'settings.postalAddressFields.*',
       'setupChecklist.steps.*.action',
       'signin.errors.*',

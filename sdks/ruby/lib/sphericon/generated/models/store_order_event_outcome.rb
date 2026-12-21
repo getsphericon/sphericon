@@ -5,6 +5,7 @@ module Sphericon
     module Models
       # Outcome of one verified store order delivery.
       StoreOrderEventOutcome = {
+        Ignored: "ignored",
         Pending: "pending",
         Applied: "applied",
         Conflict: "conflict",

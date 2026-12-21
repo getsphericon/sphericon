@@ -10,9 +10,10 @@ use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
 use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * Safe processing details for a verified store order delivery.
+ * Safe processing details for a verified Business event delivery.
 */
 class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -94,6 +95,7 @@ class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsable
             'acknowledgedBy' => fn(ParseNode $n) => $o->setAcknowledgedBy($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getStringValue()),
+            'operations' => fn(ParseNode $n) => $o->setOperations($n->getCollectionOfObjectValues([BusinessOperation::class, 'createFromDiscriminatorValue'])),
             'outcome' => fn(ParseNode $n) => $o->setOutcome($n->getEnumValue(StoreOrderEventOutcome::class)),
             'receivedAt' => fn(ParseNode $n) => $o->setReceivedAt($n->getDateTimeValue()),
         ];
@@ -121,6 +123,20 @@ class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
+    }
+
+    /**
+     * Gets the operations property value. The operations property
+     * @return array<BusinessOperation>|null
+    */
+    public function getOperations(): ?array {
+        $val = $this->getBackingStore()->get('operations');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, BusinessOperation::class);
+            /** @var array<BusinessOperation>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'operations'");
     }
 
     /**
@@ -156,6 +172,7 @@ class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('acknowledgedBy', $this->getAcknowledgedBy());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeStringValue('kind', $this->getKind());
+        $writer->writeCollectionOfObjectValues('operations', $this->getOperations());
         $writer->writeEnumValue('outcome', $this->getOutcome());
         $writer->writeDateTimeValue('receivedAt', $this->getReceivedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -207,6 +224,14 @@ class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setKind(?string $value): void {
         $this->getBackingStore()->set('kind', $value);
+    }
+
+    /**
+     * Sets the operations property value. The operations property
+     * @param array<BusinessOperation>|null $value Value to set for the operations property.
+    */
+    public function setOperations(?array $value): void {
+        $this->getBackingStore()->set('operations', $value);
     }
 
     /**

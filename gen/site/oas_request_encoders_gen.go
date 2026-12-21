@@ -402,6 +402,20 @@ func encodeSiteConnectionsCreateOAuthAttemptCompletionRequest(
 	return nil
 }
 
+func encodeSiteConnectionsPreviewAccountOptionsRequest(
+	req *PreviewAccountOptionsInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteConnectionsPreviewSenderOptionsRequest(
 	req *PreviewSenderOptionsInput,
 	r *http.Request,
@@ -416,8 +430,64 @@ func encodeSiteConnectionsPreviewSenderOptionsRequest(
 	return nil
 }
 
+func encodeSiteConnectionsPutReceptionRequest(
+	req *SiteReceptionInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteConnectionsPutTopicSubscriptionRequest(
+	req *SiteTopicSubscriptionChange,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteConnectionsRunCustomerImportRequest(
-	req *CustomerImportPageInput,
+	req *RunCustomerImportInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteConnectionsRunEventImportRequest(
+	req *RunEventImportInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteConnectionsRunOrderImportRequest(
+	req *RunOrderImportInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -460,6 +530,20 @@ func encodeSiteConnectionsUpdateRequest(
 
 func encodeSiteConnectionsUpdateCustomerImportRequest(
 	req *SetCustomerImportInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteConnectionsUpdateEventImportRequest(
+	req *SetEventImportInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

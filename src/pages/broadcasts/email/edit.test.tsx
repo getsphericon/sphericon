@@ -619,7 +619,7 @@ test('identical senders can be distinguished by account, including a paused acco
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
-    orderSubscriptionState: 'inactive' as const,
+
     ...noProviderLimit(),
     standing: standing(),
   }

@@ -11,8 +11,10 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -35,7 +37,7 @@ const quotaTimeout = 15 * time.Second
 // An error is returned only when the stored config cannot be read or the row cannot be written. A
 // Connection that is gone or has no kept sender (ADR 0099) since the job was queued is nothing to
 // do.
-func (m *Module) RefreshQuota(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int64) error {
 	senders, err := s.Integration().Query().Where(integration.ConnectionID(id)).Order(ent.Asc(integration.FieldID)).All(ctx)
 	if err != nil {
 		return err
@@ -82,33 +84,10 @@ func (m *Module) RefreshQuota(ctx context.Context, s *ent.Scoped, id int64) erro
 	})
 }
 
-// quotaReader is the sender of the Integration's provider when it can say what it allows (a
-// messaging.QuotaReader); ok is false for a provider that cannot. A generic sender can when its
-// account's Provider opts in to periodic checks (the manifest's periodic_send_quota); a nil s asks
-// that alone and builds nothing. An error is a stored config that cannot be read or built from.
-func (m *Module) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (reader messaging.QuotaReader, ok bool, err error) {
-	switch integ.Channel {
-	case channels.Email:
-	case channels.SMS, channels.Telegram:
-		return nil, false, nil // These Channels have no email quota reader.
-	}
-	if integ.ConnectionID == nil {
-		// A sender with no account has no standing to read (a Built-in provider's: ADR 0327).
-		return nil, false, nil
-	}
-	account, err := m.accountProvider(integ)
-	if err != nil {
-		return nil, false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
-	}
-	periodic, err := m.providerCatalog.PeriodicQuotaProviders(ctx)
-	if err != nil {
+// quotaReader builds a sender when its provider reports quota.
+func (m *EmailProvider) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (reader messaging.QuotaReader, ok bool, err error) {
+	if reports, err := reportsQuota(ctx, m.cipher, m.providerCatalog, integ); err != nil || !reports {
 		return nil, false, err
-	}
-	if !slices.Contains(periodic, account) {
-		return nil, false, nil
-	}
-	if s == nil {
-		return nil, true, nil
 	}
 	built, err := m.emailSender(ctx, s, integ)
 	if errors.Is(err, messaging.ErrNoProvider) {
@@ -119,6 +98,28 @@ func (m *Module) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Inte
 	}
 	reader, ok = messaging.AsQuotaReader(built)
 	return reader, ok, nil
+}
+
+// reportsQuota checks the manifest before building an adapter to read the account's quota.
+func reportsQuota(ctx context.Context, cipher *secrets.Cipher, catalog *providercatalog.Module, integ *ent.Integration) (bool, error) {
+	switch integ.Channel {
+	case channels.Email:
+	case channels.SMS, channels.Telegram:
+		return false, nil // These Channels have no email quota reader.
+	}
+	if integ.ConnectionID == nil {
+		// A sender with no account has no standing to read (a Built-in provider's: ADR 0327).
+		return false, nil
+	}
+	account, err := accountProvider(cipher, integ)
+	if err != nil {
+		return false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
+	}
+	periodic, err := catalog.PeriodicQuotaProviders(ctx)
+	if err != nil {
+		return false, err
+	}
+	return slices.Contains(periodic, account), nil
 }
 
 // Standing records what a send learns of the provider's standing on the account of an Integration's

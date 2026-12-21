@@ -20,20 +20,30 @@ type BroadcastHistory interface {
 	PreviouslyScheduledBroadcasts(ctx context.Context, s *ent.Scoped) ([]int64, error)
 }
 
-// UseCase applies the arming policy during startup, after migrations and before serving.
-type UseCase struct {
-	mode        config.Mode
-	unscoped    *ent.Unscoped
-	bus         *events.Bus
-	workspaces  *workspaces.Module
+// ArmingEvidence checks whether a Workspace previously armed marketing email.
+type ArmingEvidence struct {
 	automations *automations.Module
 	broadcasts  *broadcasts.Module
 	history     BroadcastHistory
 }
 
+// NewArmingEvidence builds the reader of current and retained scheduling evidence.
+func NewArmingEvidence(au *automations.Module, bc *broadcasts.Module, history BroadcastHistory) *ArmingEvidence {
+	return &ArmingEvidence{automations: au, broadcasts: bc, history: history}
+}
+
+// UseCase applies the arming policy during startup, after migrations and before serving.
+type UseCase struct {
+	mode       config.Mode
+	unscoped   *ent.Unscoped
+	bus        *events.Bus
+	workspaces *workspaces.Module
+	evidence   *ArmingEvidence
+}
+
 // New builds the upgrade pass with the Instance mode and access to scope each Workspace.
-func New(mode config.Mode, unscoped *ent.Unscoped, bus *events.Bus, ws *workspaces.Module, au *automations.Module, bc *broadcasts.Module, history BroadcastHistory) *UseCase {
-	return &UseCase{mode: mode, unscoped: unscoped, bus: bus, workspaces: ws, automations: au, broadcasts: bc, history: history}
+func New(mode config.Mode, unscoped *ent.Unscoped, bus *events.Bus, ws *workspaces.Module, evidence *ArmingEvidence) *UseCase {
+	return &UseCase{mode: mode, unscoped: unscoped, bus: bus, workspaces: ws, evidence: evidence}
 }
 
 // Apply restores the arming policy on SaaS. Each Workspace commits independently so the
@@ -53,7 +63,9 @@ func (u *UseCase) Apply(ctx context.Context) error {
 		}
 		for _, id := range ids {
 			s := u.unscoped.Scoped(id)
-			armed, err := u.hasEvidence(ctx, s)
+			// Check before taking the lock so ordinary restarts need no write transaction for
+			// Workspaces that have never armed email. The transaction checks again.
+			armed, err := u.evidence.hasPriorArming(ctx, s)
 			if err == nil && armed {
 				err = u.applyWorkspace(ctx, s)
 			}
@@ -78,7 +90,7 @@ func (u *UseCase) applyWorkspace(ctx context.Context, s *ent.Scoped) error {
 		if err != nil || ws.MarketingEmailArmedAt != nil {
 			return err
 		}
-		armed, err := u.hasEvidence(ctx, s)
+		armed, err := u.evidence.hasPriorArming(ctx, s)
 		if err != nil || !armed {
 			return err
 		}
@@ -86,9 +98,9 @@ func (u *UseCase) applyWorkspace(ctx context.Context, s *ent.Scoped) error {
 	})
 }
 
-// hasEvidence checks before taking a Workspace lock and again inside it, so ordinary restarts
-// need no write transaction for Workspaces that have never armed email.
-func (u *UseCase) hasEvidence(ctx context.Context, s *ent.Scoped) (bool, error) {
+// hasPriorArming checks live scheduling evidence before reading retained history for Broadcasts
+// that may have been returned to draft.
+func (u *ArmingEvidence) hasPriorArming(ctx context.Context, s *ent.Scoped) (bool, error) {
 	armed, err := u.broadcasts.HasPriorMarketingEmailArming(ctx, s, nil)
 	if err != nil || armed {
 		return armed, err

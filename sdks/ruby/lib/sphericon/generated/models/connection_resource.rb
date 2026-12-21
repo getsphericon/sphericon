@@ -95,15 +95,6 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # Registration or release may require a retry if the provider call was interrupted.
-        def order_subscription_state
-          @backing_store.get("orderSubscriptionState")
-        end
-
-        def order_subscription_state=(value)
-          @backing_store.set("orderSubscriptionState", value)
-        end
-
         # Whether this Connection suspends every attached use.
         def paused
           @backing_store.get("paused")
@@ -177,7 +168,6 @@ module Sphericon
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionResourceMaxPerDay.create_from_discriminator_value(pn) })) },
             "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionResourceMaxPerSecond.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "orderSubscriptionState" => ->(n) { @backing_store.set("orderSubscriptionState", n.get_enum_value(Sphericon::Generated::Models::OrderSubscriptionState)) },
             "paused" => ->(n) { @backing_store.set("paused", n.get_boolean_value) },
             "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
             "providerLimit" => ->(n) { @backing_store.set("providerLimit", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderLimitStatus.create_from_discriminator_value(pn) })) },
@@ -200,7 +190,6 @@ module Sphericon
           writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
           writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_enum_value("orderSubscriptionState", @backing_store.get("orderSubscriptionState"))
           writer.write_boolean_value("paused", @backing_store.get("paused"))
           writer.write_string_value("providerId", @backing_store.get("providerId"))
           writer.write_object_value("providerLimit", @backing_store.get("providerLimit"))

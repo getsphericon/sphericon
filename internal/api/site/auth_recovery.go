@@ -17,7 +17,7 @@ func (h *Handlers) SiteAuthPasswordResetsCreate(ctx context.Context, req *siteap
 // SiteAuthPasswordUpdate sets a new password from a reset link (users.Links, through the Sign-up
 // module signup, which completes the Sign-up of an Unverified User and then welcomes them).
 func (h *Handlers) SiteAuthPasswordUpdate(ctx context.Context, req *siteapi.SiteResetPasswordInput) error {
-	_, err := h.SignUp.ResetPasswordLink(ctx, req.Token, req.Password)
+	_, err := h.Verification.ResetPasswordLink(ctx, req.Token, req.Password)
 	return err
 }
 
@@ -30,7 +30,7 @@ func (h *Handlers) SiteAuthPasswordUpdate(ctx context.Context, req *siteapi.Site
 func (h *Handlers) SiteAuthEmailVerificationsCreate(ctx context.Context, req *siteapi.SiteVerifyEmailInput, params siteapi.SiteAuthEmailVerificationsCreateParams) (*siteapi.SiteVerifyEmailResultHeaders, error) {
 	link := inputs.VerifyEmailLink(req)
 	link.Browser = params.SIGNUPBROWSER.Or("")
-	done, err := h.SignUp.VerifyEmailLink(ctx, link)
+	done, err := h.Verification.VerifyEmailLink(ctx, link)
 	if err != nil {
 		return nil, err
 	}

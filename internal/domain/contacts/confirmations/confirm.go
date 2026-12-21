@@ -53,8 +53,22 @@ func (m *Module) recordConfirmation(ctx context.Context, s *ent.Scoped, target l
 	if err != nil {
 		return err // the link was signed with it: a string that is no address is a fault, not a no-op
 	}
-	dest := address.String()
-	if err := proof.Require(s.WorkspaceID(), channels.Email, dest); err != nil {
+	ret := emailReturn{module: m, address: address, via: via, proof: proof}
+	return ret.record(ctx, s, target)
+}
+
+// emailReturn is the confirmed return by link or through the Preference page.
+type emailReturn struct {
+	module  *Module
+	address emailaddress.Address
+	via     string
+	proof   destinationproof.Proof
+}
+
+func (r emailReturn) record(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation) error {
+	dest := r.address.String()
+	m := r.module
+	if err := r.proof.Require(s.WorkspaceID(), channels.Email, dest); err != nil {
 		return err
 	}
 
@@ -67,13 +81,13 @@ func (m *Module) recordConfirmation(ctx context.Context, s *ent.Scoped, target l
 			return err
 		}
 		contactID := target.ContactID
-		if via == events.ResubscribedViaPage {
-			contactID, err = m.preferenceReturnHolder(ctx, sc, address)
+		if r.via == events.ResubscribedViaPage {
+			contactID, err = m.preferenceReturnHolder(ctx, sc, r.address)
 			if err != nil || contactID == 0 {
 				return err
 			}
 		}
-		if err := m.liftEverything(ctx, sc, contactID, dest, at, proof, via); err != nil {
+		if err := r.liftEverything(ctx, sc, contactID, at); err != nil {
 			return err
 		}
 		_, err = m.recordIn(ctx, sc, grant{
@@ -163,16 +177,16 @@ func (m *Module) preferenceReturnHolder(ctx context.Context, s *ent.Scoped, addr
 // at, and records the return as email.resubscribed for the Contact the link was issued to (one gone
 // by now has nobody to name), ordered with the opt-out by when each occurred (ADR 0154). Nothing to
 // lift records nothing, so a repeated click is a no-op.
-func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID int64, address string, at time.Time, proof destinationproof.Proof, via string) error {
-	lifted, err := m.unsubs.LiftEmail(ctx, s, unsubscribes.LiftEmailInput{Address: address, At: consentorder.At(at)}, proof)
+func (r emailReturn) liftEverything(ctx context.Context, s *ent.Scoped, contactID int64, at time.Time) error {
+	lifted, err := r.module.unsubs.LiftEmail(ctx, s, unsubscribes.LiftEmailInput{Address: r.address.String(), At: consentorder.At(at)}, r.proof)
 	if err != nil || !lifted {
 		return err
 	}
-	holder, err := m.locks.Referenced(ctx, s, contactID)
+	holder, err := r.module.locks.Referenced(ctx, s, contactID)
 	if err != nil {
 		return fmt.Errorf("lock the returning contact: %w", err)
 	}
-	return m.unsubs.PublishEmailReturn(ctx, s, unsubscribes.EmailReturn{
-		ContactID: holder, Email: address, Source: sendingsource.Everything(), Via: via, ObservedAt: at,
+	return r.module.unsubs.PublishEmailReturn(ctx, s, unsubscribes.EmailReturn{
+		ContactID: holder, Email: r.address.String(), Source: sendingsource.Everything(), Via: r.via, ObservedAt: at,
 	})
 }

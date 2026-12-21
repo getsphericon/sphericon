@@ -402,7 +402,7 @@ func TestARecentLinkAllowsReturnUntilSevenDaysAfterTheSend(t *testing.T) {
 	assert.Equal(t, []map[string]any{{"via": events.ResubscribedViaPage, "source": string(sendingsource.KindBroadcasts)}}, changes)
 
 	clock.Set(deadline.Add(-time.Second))
-	u := testhelper.Module[*unsubscriberecording.UseCase](env)
+	u := testhelper.Module[*unsubscriberecording.Link](env)
 	scope := env.DB.Scoped(fixtures.AcmeID)
 	// test writes: apply the stop whose ordering relative to the return is under test.
 	require.NoError(t, u.RecordLink(ctx, scope, target))

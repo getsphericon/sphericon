@@ -16,8 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -174,36 +173,58 @@ func (_c *ConnectionCreate) SetNillableExternalAccount(v *string) *ConnectionCre
 	return _c
 }
 
-// SetOrderSubscriptionURL sets the "order_subscription_url" field.
-func (_c *ConnectionCreate) SetOrderSubscriptionURL(v string) *ConnectionCreate {
-	_c.mutation.SetOrderSubscriptionURL(v)
+// SetProviderAccountID sets the "provider_account_id" field.
+func (_c *ConnectionCreate) SetProviderAccountID(v string) *ConnectionCreate {
+	_c.mutation.SetProviderAccountID(v)
 	return _c
 }
 
-// SetNillableOrderSubscriptionURL sets the "order_subscription_url" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableOrderSubscriptionURL(v *string) *ConnectionCreate {
+// SetNillableProviderAccountID sets the "provider_account_id" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableProviderAccountID(v *string) *ConnectionCreate {
 	if v != nil {
-		_c.SetOrderSubscriptionURL(*v)
+		_c.SetProviderAccountID(*v)
 	}
 	return _c
 }
 
-// SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (_c *ConnectionCreate) SetOrderSubscriptionState(v ordersubscription.State) *ConnectionCreate {
-	_c.mutation.SetOrderSubscriptionState(v)
+// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
+func (_c *ConnectionCreate) SetTopicSubscriptionsEncrypted(v string) *ConnectionCreate {
+	_c.mutation.SetTopicSubscriptionsEncrypted(v)
 	return _c
 }
 
-// SetOrderSubscriptionSince sets the "order_subscription_since" field.
-func (_c *ConnectionCreate) SetOrderSubscriptionSince(v time.Time) *ConnectionCreate {
-	_c.mutation.SetOrderSubscriptionSince(v)
-	return _c
-}
-
-// SetNillableOrderSubscriptionSince sets the "order_subscription_since" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableOrderSubscriptionSince(v *time.Time) *ConnectionCreate {
+// SetNillableTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableTopicSubscriptionsEncrypted(v *string) *ConnectionCreate {
 	if v != nil {
-		_c.SetOrderSubscriptionSince(*v)
+		_c.SetTopicSubscriptionsEncrypted(*v)
+	}
+	return _c
+}
+
+// SetReceptionKey sets the "reception_key" field.
+func (_c *ConnectionCreate) SetReceptionKey(v string) *ConnectionCreate {
+	_c.mutation.SetReceptionKey(v)
+	return _c
+}
+
+// SetNillableReceptionKey sets the "reception_key" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableReceptionKey(v *string) *ConnectionCreate {
+	if v != nil {
+		_c.SetReceptionKey(*v)
+	}
+	return _c
+}
+
+// SetReceptionVerificationEncrypted sets the "reception_verification_encrypted" field.
+func (_c *ConnectionCreate) SetReceptionVerificationEncrypted(v string) *ConnectionCreate {
+	_c.mutation.SetReceptionVerificationEncrypted(v)
+	return _c
+}
+
+// SetNillableReceptionVerificationEncrypted sets the "reception_verification_encrypted" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableReceptionVerificationEncrypted(v *string) *ConnectionCreate {
+	if v != nil {
+		_c.SetReceptionVerificationEncrypted(*v)
 	}
 	return _c
 }
@@ -228,99 +249,15 @@ func (_c *ConnectionCreate) SetAuthorizationEncrypted(v string) *ConnectionCreat
 	return _c
 }
 
-// SetCustomerImportMode sets the "customer_import_mode" field.
-func (_c *ConnectionCreate) SetCustomerImportMode(v customerimportmode.Mode) *ConnectionCreate {
-	_c.mutation.SetCustomerImportMode(v)
+// SetImportStreams sets the "import_streams" field.
+func (_c *ConnectionCreate) SetImportStreams(v map[string]importstream.State) *ConnectionCreate {
+	_c.mutation.SetImportStreams(v)
 	return _c
 }
 
-// SetCustomerImportFields sets the "customer_import_fields" field.
-func (_c *ConnectionCreate) SetCustomerImportFields(v []string) *ConnectionCreate {
-	_c.mutation.SetCustomerImportFields(v)
-	return _c
-}
-
-// SetOrderImportBefore sets the "order_import_before" field.
-func (_c *ConnectionCreate) SetOrderImportBefore(v time.Time) *ConnectionCreate {
-	_c.mutation.SetOrderImportBefore(v)
-	return _c
-}
-
-// SetNillableOrderImportBefore sets the "order_import_before" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableOrderImportBefore(v *time.Time) *ConnectionCreate {
-	if v != nil {
-		_c.SetOrderImportBefore(*v)
-	}
-	return _c
-}
-
-// SetOrderImportCursor sets the "order_import_cursor" field.
-func (_c *ConnectionCreate) SetOrderImportCursor(v string) *ConnectionCreate {
-	_c.mutation.SetOrderImportCursor(v)
-	return _c
-}
-
-// SetNillableOrderImportCursor sets the "order_import_cursor" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableOrderImportCursor(v *string) *ConnectionCreate {
-	if v != nil {
-		_c.SetOrderImportCursor(*v)
-	}
-	return _c
-}
-
-// SetOrderImportProcessed sets the "order_import_processed" field.
-func (_c *ConnectionCreate) SetOrderImportProcessed(v int64) *ConnectionCreate {
-	_c.mutation.SetOrderImportProcessed(v)
-	return _c
-}
-
-// SetNillableOrderImportProcessed sets the "order_import_processed" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableOrderImportProcessed(v *int64) *ConnectionCreate {
-	if v != nil {
-		_c.SetOrderImportProcessed(*v)
-	}
-	return _c
-}
-
-// SetOrderReconcileFrom sets the "order_reconcile_from" field.
-func (_c *ConnectionCreate) SetOrderReconcileFrom(v time.Time) *ConnectionCreate {
-	_c.mutation.SetOrderReconcileFrom(v)
-	return _c
-}
-
-// SetNillableOrderReconcileFrom sets the "order_reconcile_from" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableOrderReconcileFrom(v *time.Time) *ConnectionCreate {
-	if v != nil {
-		_c.SetOrderReconcileFrom(*v)
-	}
-	return _c
-}
-
-// SetOrderReconcileUntil sets the "order_reconcile_until" field.
-func (_c *ConnectionCreate) SetOrderReconcileUntil(v time.Time) *ConnectionCreate {
-	_c.mutation.SetOrderReconcileUntil(v)
-	return _c
-}
-
-// SetNillableOrderReconcileUntil sets the "order_reconcile_until" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableOrderReconcileUntil(v *time.Time) *ConnectionCreate {
-	if v != nil {
-		_c.SetOrderReconcileUntil(*v)
-	}
-	return _c
-}
-
-// SetOrderReconcileCursor sets the "order_reconcile_cursor" field.
-func (_c *ConnectionCreate) SetOrderReconcileCursor(v string) *ConnectionCreate {
-	_c.mutation.SetOrderReconcileCursor(v)
-	return _c
-}
-
-// SetNillableOrderReconcileCursor sets the "order_reconcile_cursor" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableOrderReconcileCursor(v *string) *ConnectionCreate {
-	if v != nil {
-		_c.SetOrderReconcileCursor(*v)
-	}
+// SetOrderReconciliation sets the "order_reconciliation" field.
+func (_c *ConnectionCreate) SetOrderReconciliation(v map[string]importstream.Reconciliation) *ConnectionCreate {
+	_c.mutation.SetOrderReconciliation(v)
 	return _c
 }
 
@@ -450,10 +387,6 @@ func (_c *ConnectionCreate) defaults() {
 		v := connection.DefaultPaused
 		_c.mutation.SetPaused(v)
 	}
-	if _, ok := _c.mutation.OrderImportProcessed(); !ok {
-		v := connection.DefaultOrderImportProcessed
-		_c.mutation.SetOrderImportProcessed(v)
-	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -516,32 +449,8 @@ func (_c *ConnectionCreate) check() error {
 			return &ValidationError{Name: "max_per_day", err: fmt.Errorf(`ent: validator failed for field "Connection.max_per_day": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.OrderSubscriptionState(); !ok {
-		return &ValidationError{Name: "order_subscription_state", err: errors.New(`ent: missing required field "Connection.order_subscription_state"`)}
-	}
-	if v, ok := _c.mutation.OrderSubscriptionState(); ok {
-		if err := connection.OrderSubscriptionStateValidator(v); err != nil {
-			return &ValidationError{Name: "order_subscription_state", err: fmt.Errorf(`ent: validator failed for field "Connection.order_subscription_state": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.AuthorizationEncrypted(); !ok {
 		return &ValidationError{Name: "authorization_encrypted", err: errors.New(`ent: missing required field "Connection.authorization_encrypted"`)}
-	}
-	if _, ok := _c.mutation.CustomerImportMode(); !ok {
-		return &ValidationError{Name: "customer_import_mode", err: errors.New(`ent: missing required field "Connection.customer_import_mode"`)}
-	}
-	if v, ok := _c.mutation.CustomerImportMode(); ok {
-		if err := connection.CustomerImportModeValidator(v); err != nil {
-			return &ValidationError{Name: "customer_import_mode", err: fmt.Errorf(`ent: validator failed for field "Connection.customer_import_mode": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.OrderImportProcessed(); !ok {
-		return &ValidationError{Name: "order_import_processed", err: errors.New(`ent: missing required field "Connection.order_import_processed"`)}
-	}
-	if v, ok := _c.mutation.OrderImportProcessed(); ok {
-		if err := connection.OrderImportProcessedValidator(v); err != nil {
-			return &ValidationError{Name: "order_import_processed", err: fmt.Errorf(`ent: validator failed for field "Connection.order_import_processed": %w`, err)}
-		}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "Connection.workspace"`)}
@@ -634,17 +543,21 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 		_spec.SetField(connection.FieldExternalAccount, field.TypeString, value)
 		_node.ExternalAccount = &value
 	}
-	if value, ok := _c.mutation.OrderSubscriptionURL(); ok {
-		_spec.SetField(connection.FieldOrderSubscriptionURL, field.TypeString, value)
-		_node.OrderSubscriptionURL = &value
+	if value, ok := _c.mutation.ProviderAccountID(); ok {
+		_spec.SetField(connection.FieldProviderAccountID, field.TypeString, value)
+		_node.ProviderAccountID = value
 	}
-	if value, ok := _c.mutation.OrderSubscriptionState(); ok {
-		_spec.SetField(connection.FieldOrderSubscriptionState, field.TypeEnum, value)
-		_node.OrderSubscriptionState = value
+	if value, ok := _c.mutation.TopicSubscriptionsEncrypted(); ok {
+		_spec.SetField(connection.FieldTopicSubscriptionsEncrypted, field.TypeString, value)
+		_node.TopicSubscriptionsEncrypted = value
 	}
-	if value, ok := _c.mutation.OrderSubscriptionSince(); ok {
-		_spec.SetField(connection.FieldOrderSubscriptionSince, field.TypeTime, value)
-		_node.OrderSubscriptionSince = &value
+	if value, ok := _c.mutation.ReceptionKey(); ok {
+		_spec.SetField(connection.FieldReceptionKey, field.TypeString, value)
+		_node.ReceptionKey = value
+	}
+	if value, ok := _c.mutation.ReceptionVerificationEncrypted(); ok {
+		_spec.SetField(connection.FieldReceptionVerificationEncrypted, field.TypeString, value)
+		_node.ReceptionVerificationEncrypted = value
 	}
 	if value, ok := _c.mutation.LastStoreSyncAt(); ok {
 		_spec.SetField(connection.FieldLastStoreSyncAt, field.TypeTime, value)
@@ -654,37 +567,13 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 		_spec.SetField(connection.FieldAuthorizationEncrypted, field.TypeString, value)
 		_node.AuthorizationEncrypted = value
 	}
-	if value, ok := _c.mutation.CustomerImportMode(); ok {
-		_spec.SetField(connection.FieldCustomerImportMode, field.TypeEnum, value)
-		_node.CustomerImportMode = value
+	if value, ok := _c.mutation.ImportStreams(); ok {
+		_spec.SetField(connection.FieldImportStreams, field.TypeJSON, value)
+		_node.ImportStreams = value
 	}
-	if value, ok := _c.mutation.CustomerImportFields(); ok {
-		_spec.SetField(connection.FieldCustomerImportFields, field.TypeJSON, value)
-		_node.CustomerImportFields = value
-	}
-	if value, ok := _c.mutation.OrderImportBefore(); ok {
-		_spec.SetField(connection.FieldOrderImportBefore, field.TypeTime, value)
-		_node.OrderImportBefore = &value
-	}
-	if value, ok := _c.mutation.OrderImportCursor(); ok {
-		_spec.SetField(connection.FieldOrderImportCursor, field.TypeString, value)
-		_node.OrderImportCursor = value
-	}
-	if value, ok := _c.mutation.OrderImportProcessed(); ok {
-		_spec.SetField(connection.FieldOrderImportProcessed, field.TypeInt64, value)
-		_node.OrderImportProcessed = value
-	}
-	if value, ok := _c.mutation.OrderReconcileFrom(); ok {
-		_spec.SetField(connection.FieldOrderReconcileFrom, field.TypeTime, value)
-		_node.OrderReconcileFrom = &value
-	}
-	if value, ok := _c.mutation.OrderReconcileUntil(); ok {
-		_spec.SetField(connection.FieldOrderReconcileUntil, field.TypeTime, value)
-		_node.OrderReconcileUntil = &value
-	}
-	if value, ok := _c.mutation.OrderReconcileCursor(); ok {
-		_spec.SetField(connection.FieldOrderReconcileCursor, field.TypeString, value)
-		_node.OrderReconcileCursor = value
+	if value, ok := _c.mutation.OrderReconciliation(); ok {
+		_spec.SetField(connection.FieldOrderReconciliation, field.TypeJSON, value)
+		_node.OrderReconciliation = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

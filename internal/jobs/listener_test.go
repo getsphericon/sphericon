@@ -37,7 +37,14 @@ func TestAListeningClientWorksAJobInsertedElsewhereAtOnce(t *testing.T) {
 	bus := events.New(entclient.Core.New(pool), time.Now, registry)
 	mail := &testhelper.CapturingSender{}
 	client, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool, listener), jobs.Deps{
-		Ent: entClient, Bus: bus, Outbound: outboundmessages.New(bus, nil, nil, messagetoken.New(testhelper.Cipher(t), "test-secret", "http://local", time.Now), outboundmessages.Modules{}, outboundmessages.Deps{}, outboundmessages.Config{}, time.Now),
+		Ent: entClient, Bus: bus, Outbound: outboundmessages.New(
+			outboundmessages.NewRouting(nil, nil, nil, nil, nil, nil),
+			outboundmessages.NewLinks(messagetoken.New(testhelper.Cipher(t), "test-secret", "http://local", time.Now), nil, nil),
+			outboundmessages.NewClaims(bus, nil, nil, outboundmessages.Config{}, time.Now),
+			outboundmessages.NewRecipients(nil, nil, nil),
+			outboundmessages.NewTestDelivery(nil, nil, nil, nil, time.Now),
+			outboundmessages.NewWorkspacePolicy(nil, nil, false, false),
+		),
 		SystemSender: mail, Clock: time.Now,
 		Workspaces: workspaces.New(entClient, bus, time.Now),
 	})

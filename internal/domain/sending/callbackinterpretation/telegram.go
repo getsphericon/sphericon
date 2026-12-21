@@ -31,7 +31,7 @@ import (
 type telegram struct {
 	ignore
 
-	integ *integrations.Module
+	integ *integrations.Ingest
 	out   *outboundmessages.Module
 	chats *bindings.Chats
 }

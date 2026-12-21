@@ -96,11 +96,17 @@ var splitMinimum = statistics.Minimum{Samples: 100, Successes: 10}
 // ErrVersionNotFound is the refusal for a version the Automation has not published.
 var ErrVersionNotFound = validation.NotFound("automations: version not found", i18n.ErrorsAutomationVersionNotFound)
 
+type splitReport struct {
+	reports *Reports
+	steps   []VersionStepFigures
+	taken   map[versionPath]tookAndGoal
+}
+
 // splitsOf is the figures of each Split of the version number n of the Automation a, one of its
 // versions (the live one when n is nil), at the Instance clock's now, with the message figures read
 // from the Step figures steps of the report and the Enrollments each path took from taken
 // (pathsTaken). An Automation never published has none.
-func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation, versions []*ent.AutomationVersion, n *int, steps []VersionStepFigures, taken map[versionPath]tookAndGoal) ([]SplitFigures, error) {
+func (m splitReport) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation, versions []*ent.AutomationVersion, n *int) ([]SplitFigures, error) {
 	v := a.LiveVersion()
 	if n != nil {
 		named, ok := lo.Find(versions, func(v *ent.AutomationVersion) bool { return v.Version == *n })
@@ -119,7 +125,7 @@ func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation,
 		if !ok {
 			continue
 		}
-		f, err := m.splitFiguresOf(ctx, s, v, st.ID, split, steps, taken)
+		f, err := m.splitFiguresOf(ctx, s, v, st.ID, split)
 		if err != nil {
 			return nil, err
 		}
@@ -128,9 +134,9 @@ func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation,
 	return figures, nil
 }
 
-func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split, steps []VersionStepFigures, taken map[versionPath]tookAndGoal) (SplitFigures, error) {
+func (m splitReport) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split) (SplitFigures, error) {
 	window := time.Duration(split.ConversionWindowDays) * 24 * time.Hour
-	counted := m.now().Add(-window)
+	counted := m.reports.now().Add(-window)
 	past, err := pathCounts(ctx, s, v, stepID, counted, nil)
 	if err != nil {
 		return SplitFigures{}, err
@@ -148,7 +154,7 @@ func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.Autom
 	}
 	out := SplitFigures{StepID: stepID, Version: v.Version, ConversionWindowDays: split.ConversionWindowDays, Absent: []AbsentFigure{}, Comparisons: []PathComparison{}}
 	for _, p := range split.Paths {
-		figures := SplitPathFigures{PathID: p.ID, Enrollments: taken[versionPath{versionID: v.ID, stepID: stepID, pathID: p.ID}].took, Counted: past[p.ID]}
+		figures := SplitPathFigures{PathID: p.ID, Enrollments: m.taken[versionPath{versionID: v.ID, stepID: stepID, pathID: p.ID}].took, Counted: past[p.ID]}
 		if v.Goal != nil {
 			figures.Conversions = new(converted[p.ID])
 		}
@@ -163,7 +169,7 @@ func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.Autom
 			return statistics.Proportion(p.Counted, *p.Conversions)
 		})
 	}
-	messages, content := messageArmsOf(steps, v.Version, split)
+	messages, content := messageArmsOf(m.steps, v.Version, split)
 	if content {
 		figures[ClickRate], figures[RevenuePerRecipient] = messages[ClickRate], messages[RevenuePerRecipient]
 	} else {

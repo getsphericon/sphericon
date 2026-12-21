@@ -54,14 +54,9 @@ var Channels = closedset.Order[Channel]{ChannelSource: 0, ChannelAPI: 1, Channel
 type Platform string
 
 const (
-	PlatformNone        Platform = "none"
-	PlatformOther       Platform = "other"
-	PlatformSegment     Platform = "segment"
-	PlatformRudderstack Platform = "rudderstack"
+	PlatformNone  Platform = "none"
+	PlatformOther Platform = "other"
 )
-
-// Platforms is every platform label.
-var Platforms = closedset.Order[Platform]{PlatformNone: 0, PlatformSegment: 1, PlatformRudderstack: 2, PlatformOther: 3}
 
 // Reason is why an Event or Identify was refused.
 type Reason string
@@ -105,12 +100,13 @@ const (
 	OriginImport      Origin = "import"
 	OriginInstance    Origin = "instance"
 	OriginEventSource Origin = "event_source"
+	OriginDataSource  Origin = "data_source"
 	OriginOnsiteForm  Origin = "onsite_form"
 )
 
 // Origins is every origin.
 var Origins = closedset.Order[Origin]{
-	OriginManual: 0, OriginAPI: 1, OriginTracker: 2, OriginImport: 3, OriginInstance: 4, OriginEventSource: 5, OriginOnsiteForm: 6,
+	OriginManual: 0, OriginAPI: 1, OriginTracker: 2, OriginImport: 3, OriginInstance: 4, OriginEventSource: 5, OriginOnsiteForm: 6, OriginDataSource: 7,
 }
 
 // Entry is the channel an Event came in at and, for an Event source, the platform of the source.
@@ -119,13 +115,8 @@ type Entry struct {
 	Platform Platform
 }
 
-// SourceEntry is the entry of an Event source of the platform.
-func SourceEntry(platform Platform) Entry {
-	if platform != PlatformSegment && platform != PlatformRudderstack {
-		platform = PlatformOther
-	}
-	return Entry{Channel: ChannelSource, Platform: platform}
-}
+// SourceEntry is the shared metric entry for all external Event sources.
+var SourceEntry = Entry{Channel: ChannelSource, Platform: PlatformOther}
 
 // APIEntry is the entry of the external API.
 var APIEntry = Entry{Channel: ChannelAPI, Platform: PlatformNone}
@@ -133,16 +124,9 @@ var APIEntry = Entry{Channel: ChannelAPI, Platform: PlatformNone}
 // TrackerEntry is the entry of the first-party tracker.
 var TrackerEntry = Entry{Channel: ChannelTracker, Platform: PlatformNone}
 
-// Entries is every valid entry: each platform's Event source, the API and the tracker.
+// Entries is every valid entry.
 func Entries() []Entry {
-	entries := make([]Entry, 0, len(Platforms)+1)
-	entries = append(entries, APIEntry, TrackerEntry)
-	for _, p := range Platforms.Members() {
-		if p != PlatformNone {
-			entries = append(entries, SourceEntry(p))
-		}
-	}
-	return entries
+	return []Entry{APIEntry, TrackerEntry, SourceEntry}
 }
 
 func (e Entry) attrs() []attribute.KeyValue {

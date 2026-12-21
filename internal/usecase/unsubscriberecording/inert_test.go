@@ -24,7 +24,8 @@ func TestAnInertUnsubscribeLinkRecordsNothingAndALiveOneRecords(t *testing.T) {
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID,
 	}
 	env := testhelper.Setup(t)
-	u := testhelper.Module[*unsubscriberecording.UseCase](env)
+	u := testhelper.Module[*unsubscriberecording.Link](env)
+	page := testhelper.Module[*unsubscriberecording.PreferencePage](env)
 	s := env.DB.Scoped(fixtures.InitechID)
 	optOuts := func() int {
 		return s.Unsubscribe().Query().Where(unsubscribes.FromSource(target.Source)).CountX(t.Context())
@@ -37,7 +38,7 @@ func TestAnInertUnsubscribeLinkRecordsNothingAndALiveOneRecords(t *testing.T) {
 	require.True(t, found)
 	inert, err := env.Tracker.ReadUnsub(inertToken)
 	require.NoError(t, err)
-	result, err := u.ApplyPreference(t.Context(), s, inert, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: target.Source})
+	result, err := page.ApplyPreference(t.Context(), s, inert, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: target.Source})
 	require.NoError(t, err)
 	assert.True(t, result.Test)
 	require.NoError(t, u.RecordUnsubOneClick(t.Context(), s, inert))
@@ -49,7 +50,7 @@ func TestAnInertUnsubscribeLinkRecordsNothingAndALiveOneRecords(t *testing.T) {
 	require.True(t, found)
 	live, err := env.Tracker.ReadUnsub(liveToken)
 	require.NoError(t, err)
-	result, err = u.ApplyPreference(t.Context(), s, live, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: target.Source})
+	result, err = page.ApplyPreference(t.Context(), s, live, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: target.Source})
 	require.NoError(t, err)
 	assert.False(t, result.Test)
 	assert.Equal(t, before+1, optOuts(), "a live link opts the destination out")

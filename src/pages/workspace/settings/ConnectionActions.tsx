@@ -27,6 +27,7 @@ export function ConnectionActions({
   canManage,
   menuLabel,
   accessOnPage = false,
+  canCheck = true,
   onReauthorize,
   onDelete,
 }: {
@@ -36,6 +37,7 @@ export function ConnectionActions({
   // The label of a page header's menu button (a ResourceActionsMenu); a row's menu has none.
   menuLabel?: string
   accessOnPage?: boolean
+  canCheck?: boolean
   onReauthorize?: () => void
   onDelete?: () => void
 }) {
@@ -54,15 +56,17 @@ export function ConnectionActions({
           <Menu.Item leftSection={<IconPencil size={16} />} onClick={edit.open}>
             {t(($) => $.settings.connections.edit)}
           </Menu.Item>
-          <Menu.Item
-            leftSection={<IconPlug size={16} />}
-            onClick={() => {
-              checkDialog.open()
-              runCheck()
-            }}
-          >
-            {t(($) => $.settings.connections.test)}
-          </Menu.Item>
+          {canCheck && (
+            <Menu.Item
+              leftSection={<IconPlug size={16} />}
+              onClick={() => {
+                checkDialog.open()
+                runCheck()
+              }}
+            >
+              {t(($) => $.settings.connections.test)}
+            </Menu.Item>
+          )}
         </>
       )}
       <Menu.Item leftSection={<IconEye size={16} />} onClick={() => setAction('review')}>

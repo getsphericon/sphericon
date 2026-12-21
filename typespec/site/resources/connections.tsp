@@ -42,7 +42,7 @@ model ConnectionDetails {
 /** The first business rule preventing a Connection from being deleted. */
 enum ConnectionDeleteBlocker {
   managed,
-  orderSubscription,
+  topicSubscriptions,
   senders,
 }
 
@@ -119,33 +119,6 @@ namespace SiteConnections {
     | ConnectionResource
     | SiteErrorResponse;
 
-  /** Read where this Connection's paid order subscription stands. */
-  @segment("order-subscription")
-  @get
-  @autoRoute
-  @requiresPermissions(#[Permission.integrationsManage])
-  op getOrderSubscription(...ResourceParameters<ConnectionResource>):
-    | OrderSubscription
-    | SiteErrorResponse;
-
-  /** Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing. */
-  @segment("order-subscription")
-  @put
-  @autoRoute
-  @requiresPermissions(#[Permission.integrationsManage])
-  op putOrderSubscription(...ResourceParameters<ConnectionResource>):
-    | OrderSubscription
-    | SiteErrorResponse;
-
-  /** Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing. */
-  @segment("order-subscription")
-  @delete
-  @autoRoute
-  @requiresPermissions(#[Permission.integrationsManage])
-  op deleteOrderSubscription(...ResourceParameters<ConnectionResource>):
-    | NoContentResponse
-    | SiteErrorResponse;
-
   /** Test saved account access without sending a message or changing settings. */
   @action("check")
   @post
@@ -182,6 +155,15 @@ namespace SiteConnections {
   op previewSenderOptions(
     @path workspaceId: EntityId,
     @body body: PreviewSenderOptionsInput,
+  ): ConnectionOptionsPage | SiteErrorResponse;
+
+  /** List options for a Data source account setting using the authorization supplied so far. */
+  @route("/workspaces/{workspaceId}/connection-previews/account-options")
+  @post
+  @requiresPermissions(#[Permission.integrationsManage])
+  op previewAccountOptions(
+    @path workspaceId: EntityId,
+    @body body: PreviewAccountOptionsInput,
   ): ConnectionOptionsPage | SiteErrorResponse;
 
   /** Remove an unused Connection and its authorization. */
@@ -250,6 +232,46 @@ model SiteProviderInboundAdapter {
   secretSchema: string;
 }
 
+model SiteEventReception {
+  /** How the delivery reaches the Workspace. */
+  mode: "forwarded" | "direct";
+
+  settingsSchema: string;
+  consentForms?: SiteConsentForm[];
+}
+
+model SiteConsentForm {
+  id: string;
+  displayName: string;
+  questions: SiteConsentQuestion[];
+}
+
+model SiteConsentQuestion {
+  id: string;
+  wording: string;
+  required: boolean;
+}
+
+model SiteSubscriptionTopic {
+  id: string;
+  displayName: string;
+  parametersSchema: string;
+}
+
+model SiteImportStream {
+  id: string;
+  displayName: string;
+  parametersSchema: string;
+  syncModes: string[];
+  reader: "customers" | "orders" | "events";
+}
+
+model SiteDataSourceDefinition {
+  receiveEvents?: SiteEventReception;
+  subscriptionTopics: SiteSubscriptionTopic[];
+  importStreams: SiteImportStream[];
+}
+
 model SiteProviderCatalogEntry {
   ...ProviderCatalogEntry;
 
@@ -285,14 +307,17 @@ model SiteProviderCatalogEntry {
   /** The Event source setup status, independently of other Capabilities. */
   eventSourceSetup?: ProviderSetup;
 
-  /** Whether this service supports store accounts, regardless of current setup availability. */
-  storeProvider?: boolean;
+  /** Data source actions declared by the installed Provider. */
+  dataSource?: SiteDataSourceDefinition;
 
   /** Whether this Member can add an Event source input now. */
   canAddEventSourceInput?: boolean;
 
   /** Whether this Member can start account authorization now. */
   canAuthorizeAccount?: boolean;
+
+  /** Whether the Member may configure a Connection that requires no account authorization. */
+  canCreateConnection?: boolean;
 
   setupSections?: SiteProviderSetupSection[];
 }
@@ -340,6 +365,10 @@ model SiteStartConnectionOAuthInput {
   providerId: string;
   name: string;
   account: string;
+
+  /** Other settings declared by the Provider for its OAuth flow. */
+  settings?: ConnectionSettings;
+
   connectionId?: EntityId;
 }
 
@@ -394,6 +423,11 @@ namespace SiteConnections {
   ])
   op createCustomerImportPreview(
     ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
     @body body: CustomerImportPageInput,
   ): CustomerImportPreview | SiteErrorResponse;
 
@@ -405,9 +439,13 @@ namespace SiteConnections {
     Permission.integrationsManage,
     Permission.contactsImport
   ])
-  op getCustomerImport(...ResourceParameters<ConnectionResource>):
-    | CustomerImportSettings
-    | SiteErrorResponse;
+  op getCustomerImport(
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+  ): CustomerImportSettings | SiteErrorResponse;
 
   /** Save the import mode and the fields selected for manual import. The answer reads back what was saved. */
   @segment("customer-import")
@@ -419,6 +457,11 @@ namespace SiteConnections {
   ])
   op updateCustomerImport(
     ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
     @body body: SetCustomerImportInput,
   ): CustomerImportSettings | SiteErrorResponse;
 
@@ -432,8 +475,56 @@ namespace SiteConnections {
   ])
   op runCustomerImport(
     ...ResourceParameters<ConnectionResource>,
-    @body body: CustomerImportPageInput,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
+    @body body: RunCustomerImportInput,
   ): CustomerImportPage | SiteErrorResponse;
+
+  /** Read the saved configuration and progress of a historical Event stream. */
+  @segment("event-import")
+  @get
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op getEventImport(
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+  ): EventImportSettings | SiteErrorResponse;
+
+  /** Save the configuration of a historical Event stream. */
+  @segment("event-import")
+  @put
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op updateEventImport(
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
+    @body body: SetEventImportInput,
+  ): EventImportSettings | SiteErrorResponse;
+
+  /** Import one page of historical Events using the saved configuration. */
+  @action("event-import/run")
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op runEventImport(
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
+    @body body: RunEventImportInput,
+  ): EventImportProgress | SiteErrorResponse;
 }
 
 namespace SiteConnections {
@@ -442,18 +533,28 @@ namespace SiteConnections {
   @get
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
-  op getOrderImport(...ResourceParameters<ConnectionResource>):
-    | OrderImportProgress
-    | SiteErrorResponse;
+  op getOrderImport(
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+  ): OrderImportProgress | SiteErrorResponse;
 
   /** Import the next page of historical orders, resuming at the saved checkpoint. */
   @action("order-import/run")
   @post
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
-  op runOrderImport(...ResourceParameters<ConnectionResource>):
-    | OrderImportProgress
-    | SiteErrorResponse;
+  op runOrderImport(
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
+    @body body: RunOrderImportInput,
+  ): OrderImportProgress | SiteErrorResponse;
 }
 
 namespace SiteConnections {
@@ -505,6 +606,14 @@ model PreviewSenderOptionsInput {
   lookup: ConnectionOptionsInput;
 }
 
+model AccountOptionsLookup is OmitProperties<ConnectionOptionsInput, "channel">;
+
+model PreviewAccountOptionsInput {
+  providerId: string;
+  authorization: ConnectionSettings;
+  lookup: AccountOptionsLookup;
+}
+
 model FirstSenderGenericConfig is OmitProperties<
   SiteGenericConfigInput,
   "connectionId"
@@ -542,11 +651,11 @@ model SiteDataSourceSummary {
   /** Whether the configured Event source can be inspected in Live Events. */
   canViewLiveEvents: boolean;
 
-  storeActivity: SiteStoreActivity[];
+  connectionActivity: SiteConnectionActivity[];
 }
 
-/** Last activity observed for one connected store. */
-model SiteStoreActivity {
+/** Last activity observed for one Connection. */
+model SiteConnectionActivity {
   connectionId: EntityId;
   lastActivityAt: Timestamp | null;
 }
@@ -564,4 +673,91 @@ namespace SiteDataSources {
         @body body: SiteDataSourceSummary[];
       }
     | SiteErrorResponse;
+}
+
+/** The receiving address for this Connection, or null until verification material is saved. */
+model SiteReception {
+  address: string | null;
+
+  /** Selected consent question IDs keyed by form ID. */
+  consentQuestions: ConnectionSettings;
+}
+
+model SiteReceptionInput {
+  settings: ConnectionSettings;
+
+  /** Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it. */
+  consentQuestions: ConnectionSettings;
+}
+
+namespace SiteConnections {
+  @segment("reception")
+  @get
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op getReception(...ResourceParameters<ConnectionResource>):
+    | SiteReception
+    | SiteErrorResponse;
+
+  /** Save the write-only settings needed to verify direct callbacks. */
+  @segment("reception")
+  @put
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op putReception(
+    ...ResourceParameters<ConnectionResource>,
+    @body settings: SiteReceptionInput,
+  ): SiteReception | SiteErrorResponse;
+}
+
+enum TopicSubscriptionState {
+  inactive,
+  active,
+  pending,
+  failed,
+}
+
+/** The desired settings and last confirmed state of a topic. */
+model SiteTopicSubscription {
+  id: string;
+  displayName: string;
+  parametersSchema: string;
+  parameters: ConnectionSettings;
+  state: TopicSubscriptionState;
+  active: boolean;
+  desiredActive: boolean;
+  issue?: ConnectionCheckIssue;
+  canActivate: boolean;
+  canRemove: boolean;
+}
+
+model SiteTopicSubscriptionChange {
+  active: boolean;
+  parameters: ConnectionSettings;
+}
+
+namespace SiteConnections {
+  @segment("topic-subscriptions")
+  @autoRoute
+  @get
+  @requiresPermissions(#[Permission.integrationsManage])
+  op listTopicSubscriptions(...ResourceParameters<ConnectionResource>):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteTopicSubscription[];
+      }
+    | SiteErrorResponse;
+
+  @autoRoute
+  @put
+  @requiresPermissions(#[Permission.integrationsManage])
+  op putTopicSubscription(
+    ...ResourceParameters<ConnectionResource>,
+
+    @segment("topic-subscriptions")
+    @path
+    topicId: string,
+
+    @body change: SiteTopicSubscriptionChange,
+  ): SiteTopicSubscription | SiteErrorResponse;
 }

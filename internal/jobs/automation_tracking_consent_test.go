@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -19,7 +18,7 @@ func sendAutomationEmail(t *testing.T, env *testhelper.TestEnv, runID int64, ema
 	t.Helper()
 	queueStep(t, env, runID)
 	fs := newMailbox()
-	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs.sender), messagetoken.New(env.Cipher, "secret", "https://app.test", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	mod := emailOutbound(env, resolvingTo(fs.sender), messagetoken.New(env.Cipher, "secret", "https://app.test", time.Now), outboundmessages.Config{}, time.Now)
 	env.RunQueuedSteps(t, stepperWith(env, mod))
 	require.Equal(t, []string{email}, fs.recipients())
 	return fs

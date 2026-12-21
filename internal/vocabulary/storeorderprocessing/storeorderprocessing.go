@@ -1,7 +1,14 @@
 // Package storeorderprocessing names where a received store order event stands: the processing of what a store connection sent. It is a leaf, so the ent schema types the column with it.
 package storeorderprocessing
 
-import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+import (
+	"slices"
+	"strings"
+	"time"
+	"unicode"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+)
 
 // State is how far the processing of a store order event has come.
 //
@@ -17,13 +24,109 @@ const (
 	Conflict State = "conflict"
 	// Invalid is an event that cannot be read.
 	Invalid State = "invalid"
+	// Ignored is a verified delivery with no effects.
+	Ignored State = "ignored"
 	// Failed is an event whose processing failed.
 	Failed State = "failed"
 	// Discarded is a failed event a Member dropped without applying it.
 	Discarded State = "discarded"
 )
 
-var order = closedset.Order[State]{Pending: 0, Applied: 1, Conflict: 2, Invalid: 3, Failed: 4, Discarded: 5}
+var order = closedset.Order[State]{Pending: 0, Applied: 1, Conflict: 2, Invalid: 3, Failed: 4, Discarded: 5, Ignored: 6}
 
 // Values is every State as a string, for the ent enum column typed with it.
 func (State) Values() []string { return order.Values() }
+
+// Operation is a safe activity record. Its position in the delivery is its stable identity.
+type Operation struct {
+	Kind           OperationKind
+	Outcome        OperationOutcome
+	Reason         *string    `json:",omitempty"`
+	PropertiesAsOf *time.Time `json:",omitempty"`
+}
+
+type OperationKind string
+
+const (
+	Identify OperationKind = "identify"
+	Track    OperationKind = "track"
+	Order    OperationKind = "order"
+	Other    OperationKind = "other"
+)
+
+type OperationOutcome string
+
+const (
+	OperationPending   OperationOutcome = "pending"
+	OperationAccepted  OperationOutcome = "accepted"
+	OperationIgnored   OperationOutcome = "ignored"
+	OperationRefused   OperationOutcome = "refused"
+	OperationConflict  OperationOutcome = "conflict"
+	OperationFailed    OperationOutcome = "failed"
+	OperationDiscarded OperationOutcome = "discarded"
+)
+
+// Plan starts an operation at Pending, except for an Order outside a stable account.
+func Plan(kind OperationKind, allowOrder bool, ignoredReason string) Operation {
+	result := Operation{Kind: kind, Outcome: OperationPending}
+	if kind == Order && !allowOrder {
+		result.Outcome = OperationRefused
+	}
+	if reason := safeReason(ignoredReason); reason != "" {
+		result.Reason = &reason
+	}
+	return result
+}
+
+// safeReason keeps the adapter's diagnostic to one bounded line.
+func safeReason(raw string) string {
+	const maxReasonRunes = 120
+	var reason strings.Builder
+	count := 0
+	for _, char := range strings.TrimSpace(raw) {
+		if !unicode.IsPrint(char) {
+			char = ' '
+		}
+		reason.WriteRune(char)
+		count++
+		if count == maxReasonRunes {
+			break
+		}
+	}
+	return strings.TrimSpace(reason.String())
+}
+
+// Next finds the first operation that still needs a processing attempt.
+func Next(operations []Operation) int {
+	return slices.IndexFunc(operations, func(operation Operation) bool {
+		return operation.Outcome == OperationPending || operation.Outcome == OperationFailed
+	})
+}
+
+// IdentifyBefore returns the preceding identity operation in the supplied delivery prefix.
+func IdentifyBefore(operations []Operation) int {
+	for position, operation := range slices.Backward(operations) {
+		if operation.Kind == Identify {
+			return position
+		}
+	}
+	return -1
+}
+
+// Outcome reduces operation diagnostics to the delivery's final state.
+func Outcome(operations []Operation) State {
+	outcome := Ignored
+	for _, operation := range operations {
+		switch operation.Outcome {
+		case OperationConflict:
+			return Conflict
+		case OperationRefused:
+			outcome = Invalid
+		case OperationAccepted:
+			if outcome != Invalid {
+				outcome = Applied
+			}
+		}
+	}
+	return outcome
+}

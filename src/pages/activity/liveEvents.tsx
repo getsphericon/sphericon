@@ -28,7 +28,8 @@ export function LiveEventsPage() {
   const navigate = Route.useNavigate()
   const [live, setLive] = useState(true)
   const catalog = useQuery(getSiteConnectionsCatalogQueryOptions(workspaceId)).data
-  const eventSources = catalog?.filter((entry) => entry.capabilities.includes('eventSource')) ?? []
+  const eventSources =
+    catalog?.filter((entry) => entry.dataSource?.receiveEvents?.mode === 'forwarded') ?? []
   const { data: inputs = [] } = useQuery({
     ...getSiteEventSourcesListQueryOptions(workspaceId),
     enabled:

@@ -13,6 +13,7 @@ enum ContactExportSource {
   instance,
   event_source,
   onsite_form,
+  data_source,
 }
 
 /** The contact itself */

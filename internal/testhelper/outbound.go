@@ -37,8 +37,11 @@ func (env *TestEnv) UnsubscribeTokenOf(tb testing.TB, messageID int64) string {
 		source, err = validation.SendingSourceOf(*msg.SendingSource, outboundmessages.SourceAutomationID(msg), outboundmessages.SourceTopicID(msg))
 		require.NoError(tb, err)
 	}
-	target := linktarget.UnsubscribeOf(msg.Channel, source, msg.Destination, msg.WorkspaceID, lo.FromPtr(msg.ContactID), lo.FromPtr(msg.BroadcastID), msg.ID)
-	url, err := env.Tracker.UnsubscribeURL(target)
+	target := linktarget.Unsubscribe{
+		Channel: msg.Channel, Source: source, Destination: msg.Destination, WorkspaceID: msg.WorkspaceID,
+		ContactID: lo.FromPtr(msg.ContactID), BroadcastID: lo.FromPtr(msg.BroadcastID), OutboundMessageID: msg.ID,
+	}
+	url, err := env.Tracker.UnsubscribeURL(target.ForMessage())
 	require.NoError(tb, err)
 	_, token, ok := strings.Cut(url, "/e/u/")
 	require.True(tb, ok, "the unsubscribe link %q has no /e/u/ path", url)

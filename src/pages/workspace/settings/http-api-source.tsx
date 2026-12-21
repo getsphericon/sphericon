@@ -1,4 +1,4 @@
-import { Anchor, Stack, Text } from '@mantine/core'
+import { Anchor, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { useResourceKind } from '../../../components/resourceKind.tsx'
@@ -25,6 +25,10 @@ export function HttpApiSourcePage() {
         <Stack>
           <Text variant="description">{t(($) => $.settings.dataSources.httpApiDescription)}</Text>
           <ApiEventAuthentication workspaceId={params.workspaceId} />
+          <Stack gap="xs">
+            <Title order={2}>{t(($) => $.settings.dataSources.workflowSetup)}</Title>
+            <Text>{t(($) => $.settings.dataSources.workflowMapping)}</Text>
+          </Stack>
           <ApiEventSample format="curl" />
           <Anchor href={docsLink('guide-api')}>
             {t(($) => $.settings.dataSources.httpApiGuide)}

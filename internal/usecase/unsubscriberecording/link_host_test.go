@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -30,7 +31,7 @@ func tokenAfter(t *testing.T, url, marker string) string {
 // 0038): the preference, unsubscribe and confirm operations refuse a foreign host as not found.
 func TestALinkIsRefusedOnAnotherWorkspacesHostAndServedOnItsOwn(t *testing.T) {
 	env := testhelper.Setup(t)
-	u := testhelper.Module[*unsubscriberecording.UseCase](env)
+	u := testhelper.Module[*unsubscriberecording.Link](env)
 	const foreign = fixtures.InitechID + 1
 	target := linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Everything(), Destination: fixtures.ContactErasableEmail,
@@ -61,15 +62,16 @@ func TestALinkIsRefusedOnAnotherWorkspacesHostAndServedOnItsOwn(t *testing.T) {
 	require.ErrorIs(t, garbageConfirmation, unsubscriberecording.ErrLinkInvalid)
 
 	s := env.DB.Scoped(fixtures.InitechID)
-	foreignOneClick := u.UnsubscribeOneClick(t.Context(), unsubToken, foreign)
-	garbageOneClick := u.UnsubscribeOneClick(t.Context(), "garbage", 0)
+	scopeFor := testhelper.Module[*workspaces.Module](env).LinkScope
+	foreignOneClick := u.UnsubscribeOneClick(t.Context(), unsubscriberecording.HostedLink{Token: unsubToken, HostWorkspaceID: foreign}, scopeFor)
+	garbageOneClick := u.UnsubscribeOneClick(t.Context(), unsubscriberecording.HostedLink{Token: "garbage"}, scopeFor)
 	require.ErrorIs(t, foreignOneClick, unsubscriberecording.ErrLinkNotFound)
 	require.ErrorIs(t, garbageOneClick, unsubscriberecording.ErrLinkInvalid)
 	refused, err := s.Unsubscribe().Query().Where(unsubscribes.FromSource(target.Source), unsubscribe.Destination(fixtures.ContactErasableEmail)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, refused, "a refused one-click records nothing")
 
-	own := u.UnsubscribeOneClick(t.Context(), unsubToken, fixtures.InitechID)
+	own := u.UnsubscribeOneClick(t.Context(), unsubscriberecording.HostedLink{Token: unsubToken, HostWorkspaceID: fixtures.InitechID}, scopeFor)
 	require.NoError(t, own)
 	recorded, err := s.Unsubscribe().Query().Where(unsubscribes.FromSource(target.Source), unsubscribe.Destination(fixtures.ContactErasableEmail)).Only(t.Context())
 	require.NoError(t, err)
@@ -81,7 +83,7 @@ func TestALinkIsRefusedOnAnotherWorkspacesHostAndServedOnItsOwn(t *testing.T) {
 func TestAnExpiredPreferenceLinkOnAForeignHostIsNotFound(t *testing.T) {
 	now := time.Now()
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
-	u := testhelper.Module[*unsubscriberecording.UseCase](env)
+	u := testhelper.Module[*unsubscriberecording.Link](env)
 	url, err := env.Tracker.PreferenceURL(linktarget.Preference{WorkspaceID: fixtures.InitechID, Channel: channels.Email, Destination: fixtures.ContactErasableEmail})
 	require.NoError(t, err)
 	token := tokenAfter(t, url, "/e/u/")

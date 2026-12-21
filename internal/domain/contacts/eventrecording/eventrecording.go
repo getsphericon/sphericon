@@ -87,6 +87,8 @@ type Door struct {
 	// LateAsBackfill records a live Event older than the live window as a Backfill instead of
 	// refusing it (ADR 0044, amended by ADR 0236).
 	LateAsBackfill bool
+	// ReceivedAt fixes the live window at the receipt of a durable delivery.
+	ReceivedAt time.Time
 }
 
 // eventSourceDoor uses the input's retry namespace and records a late live Event as a Backfill.
@@ -104,10 +106,17 @@ func (d *Door) namespace() string {
 // settled is in with its door's rule for a late live Event applied: a Backfill when the door takes
 // it as one.
 func (m *Module) settled(in Input) Input {
-	if in.Door != nil && in.Door.LateAsBackfill && !in.Backfill && !in.OccurredAt.IsZero() && in.OccurredAt.Before(m.live.Now().Add(-m.live.Window)) {
+	if in.Door != nil && in.Door.LateAsBackfill && !in.Backfill && !in.OccurredAt.IsZero() && in.OccurredAt.Before(m.liveBoundary(in)) {
 		in.Backfill = true
 	}
 	return in
+}
+
+func (m *Module) liveBoundary(in Input) time.Time {
+	if in.Door != nil && !in.Door.ReceivedAt.IsZero() {
+		return in.Door.ReceivedAt.Add(-m.live.Window)
+	}
+	return m.live.Now().Add(-m.live.Window)
 }
 
 // validate refuses an Event the module must not publish: one without an identity or an
@@ -145,7 +154,7 @@ func (m *Module) validateTime(in Input) error {
 		return eventintake.Reject("a backfilled event needs occurredAt")
 	case in.Backfill && in.OccurredAt.After(now):
 		return eventintake.Reject("occurredAt of a backfilled event must not be in the future")
-	case !in.Backfill && !in.OccurredAt.IsZero() && in.OccurredAt.Before(now.Add(-m.live.Window)):
+	case !in.Backfill && !in.OccurredAt.IsZero() && in.OccurredAt.Before(m.liveBoundary(in)):
 		return eventintake.Reject(fmt.Sprintf("occurredAt is more than %d hours ago: send history with backfill", int(m.live.Window.Hours())))
 	}
 	return nil

@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Safe processing details for a verified store order delivery.
+ * Safe processing details for a verified Business event delivery.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsable {
@@ -81,11 +81,12 @@ public class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("acknowledgedAt", (n) -> { this.setAcknowledgedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("acknowledgedBy", (n) -> { this.setAcknowledgedBy(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getStringValue()); });
+        deserializerMap.put("operations", (n) -> { this.setOperations(n.getCollectionOfObjectValues(BusinessOperation::createFromDiscriminatorValue)); });
         deserializerMap.put("outcome", (n) -> { this.setOutcome(n.getEnumValue(StoreOrderEventOutcome::forValue)); });
         deserializerMap.put("receivedAt", (n) -> { this.setReceivedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
@@ -105,6 +106,14 @@ public class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nullable
     public String getKind() {
         return this.backingStore.get("kind");
+    }
+    /**
+     * Gets the operations property value. The operations property
+     * @return a {@link java.util.List<BusinessOperation>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<BusinessOperation> getOperations() {
+        return this.backingStore.get("operations");
     }
     /**
      * Gets the outcome property value. Outcome of one verified store order delivery.
@@ -132,6 +141,7 @@ public class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeStringValue("acknowledgedBy", this.getAcknowledgedBy());
         writer.writeStringValue("id", this.getId());
         writer.writeStringValue("kind", this.getKind());
+        writer.writeCollectionOfObjectValues("operations", this.getOperations());
         writer.writeEnumValue("outcome", this.getOutcome());
         writer.writeOffsetDateTimeValue("receivedAt", this.getReceivedAt());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -178,6 +188,13 @@ public class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setKind(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("kind", value);
+    }
+    /**
+     * Sets the operations property value. The operations property
+     * @param value Value to set for the operations property.
+     */
+    public void setOperations(@jakarta.annotation.Nullable final java.util.List<BusinessOperation> value) {
+        this.backingStore.set("operations", value);
     }
     /**
      * Sets the outcome property value. Outcome of one verified store order delivery.

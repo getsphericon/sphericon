@@ -102,12 +102,12 @@ import (
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	imagetype "github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
+	importstream "github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	membershipsource "github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
-	ordersubscription "github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -1632,6 +1632,52 @@ func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroad
 	siteapiSiteBroadcastsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteBroadcastsListOK
 }
+func (c *ConverterImpl) BusinessOperationKindToResource(source storeorderprocessing.OperationKind) site.BusinessOperationKind {
+	var siteapiBusinessOperationKind site.BusinessOperationKind
+	switch source {
+	case storeorderprocessing.Identify:
+		siteapiBusinessOperationKind = site.BusinessOperationKindIdentify
+	case storeorderprocessing.Order:
+		siteapiBusinessOperationKind = site.BusinessOperationKindOrder
+	case storeorderprocessing.Other:
+		siteapiBusinessOperationKind = site.BusinessOperationKindOther
+	case storeorderprocessing.Track:
+		siteapiBusinessOperationKind = site.BusinessOperationKindTrack
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiBusinessOperationKind
+}
+func (c *ConverterImpl) BusinessOperationOutcomeToResource(source storeorderprocessing.OperationOutcome) site.BusinessOperationOutcome {
+	var siteapiBusinessOperationOutcome site.BusinessOperationOutcome
+	switch source {
+	case storeorderprocessing.OperationAccepted:
+		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeAccepted
+	case storeorderprocessing.OperationConflict:
+		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeConflict
+	case storeorderprocessing.OperationDiscarded:
+		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeDiscarded
+	case storeorderprocessing.OperationFailed:
+		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeFailed
+	case storeorderprocessing.OperationIgnored:
+		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeIgnored
+	case storeorderprocessing.OperationPending:
+		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomePending
+	case storeorderprocessing.OperationRefused:
+		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeRefused
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiBusinessOperationOutcome
+}
+func (c *ConverterImpl) BusinessOperationToResource(source storeorderprocessing.Operation) site.BusinessOperation {
+	var siteapiBusinessOperation site.BusinessOperation
+	siteapiBusinessOperation.Kind = c.BusinessOperationKindToResource(source.Kind)
+	siteapiBusinessOperation.Outcome = c.BusinessOperationOutcomeToResource(source.Outcome)
+	siteapiBusinessOperation.Reason = site.NewOptStringFromPtr(source.Reason)
+	siteapiBusinessOperation.PropertiesAsOf = optTimestamp(source.PropertiesAsOf)
+	return siteapiBusinessOperation
+}
 func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) site.CallbackSetup {
 	var siteapiCallbackSetup site.CallbackSetup
 	switch source {
@@ -1942,6 +1988,12 @@ func (c *ConverterImpl) ConfirmedOptInToResource(source workspaceview.Summary) s
 	}
 	return siteapiSiteConfirmedOptInResource
 }
+func (c *ConverterImpl) ConnectionActivityToResource(source connections.ConnectionActivity) site.SiteConnectionActivity {
+	var siteapiSiteConnectionActivity site.SiteConnectionActivity
+	siteapiSiteConnectionActivity.ConnectionID = EntityID(source.ConnectionID)
+	siteapiSiteConnectionActivity.LastActivityAt = nilTimestamp(source.LastActivityAt)
+	return siteapiSiteConnectionActivity
+}
 func (c *ConverterImpl) ConnectionCheckIssueToResource(source accountcheck.CheckIssue) site.ConnectionCheckIssue {
 	var siteapiConnectionCheckIssue site.ConnectionCheckIssue
 	switch source {
@@ -1972,9 +2024,17 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *s
 	for j := 0; j < len(source.Features); j++ {
 		siteapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
 	}
+	siteapiConnectionCheck.ImportStreams = make([]site.ConnectionResourceAccess, len(source.ImportStreams))
+	for k := 0; k < len(source.ImportStreams); k++ {
+		siteapiConnectionCheck.ImportStreams[k] = c.ConnectionResourceAccessToResource(source.ImportStreams[k])
+	}
+	siteapiConnectionCheck.SubscriptionTopics = make([]site.ConnectionResourceAccess, len(source.SubscriptionTopics))
+	for l := 0; l < len(source.SubscriptionTopics); l++ {
+		siteapiConnectionCheck.SubscriptionTopics[l] = c.ConnectionResourceAccessToResource(source.SubscriptionTopics[l])
+	}
 	siteapiConnectionCheck.Warnings = make([]site.SenderWarning, len(source.Warnings))
-	for k := 0; k < len(source.Warnings); k++ {
-		siteapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
+	for m := 0; m < len(source.Warnings); m++ {
+		siteapiConnectionCheck.Warnings[m] = c.SenderWarningToResource(source.Warnings[m])
 	}
 	siteapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
 	return &siteapiConnectionCheck
@@ -1998,10 +2058,10 @@ func (c *ConverterImpl) ConnectionDeleteBlockerToResource(source connections.Del
 	switch source {
 	case connections.DeleteBlockerManaged:
 		siteapiConnectionDeleteBlocker = site.ConnectionDeleteBlockerManaged
-	case connections.DeleteBlockerOrderSubscription:
-		siteapiConnectionDeleteBlocker = site.ConnectionDeleteBlockerOrderSubscription
 	case connections.DeleteBlockerSenders:
 		siteapiConnectionDeleteBlocker = site.ConnectionDeleteBlockerSenders
+	case connections.DeleteBlockerTopicSubscriptions:
+		siteapiConnectionDeleteBlocker = site.ConnectionDeleteBlockerTopicSubscriptions
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2013,7 +2073,7 @@ func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Depe
 	for i := 0; i < len(source.Senders); i++ {
 		siteapiSiteConnectionDependencies.Senders[i] = c.ConnectionSenderToResource(source.Senders[i])
 	}
-	siteapiSiteConnectionDependencies.OrderSubscription = source.OrderSubscription
+	siteapiSiteConnectionDependencies.TopicSubscriptions = source.TopicSubscriptions
 	siteapiSiteConnectionDependencies.DeleteBlockedBy = connectionDeleteBlocker(c, source.DeleteBlockedBy)
 	return &siteapiSiteConnectionDependencies
 }
@@ -2082,13 +2142,6 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details, 
 	if pBool5 != nil {
 		siteapiConnectionDetails.CanDelete = *pBool5
 	}
-	var pOrdersubscriptionState *ordersubscription.State
-	if source.Connection != nil {
-		pOrdersubscriptionState = &source.Connection.OrderSubscriptionState
-	}
-	if pOrdersubscriptionState != nil {
-		siteapiConnectionDetails.OrderSubscriptionState = c.OrderSubscriptionStateToResource(*pOrdersubscriptionState)
-	}
 	var pInt *int
 	if source.Connection != nil {
 		pInt = source.Connection.MaxPerSecond
@@ -2140,6 +2193,13 @@ func (c *ConverterImpl) ConnectionOAuthMetadataToResource(source *connections.OA
 	}
 	return siteapiConnectionOAuthMetadata
 }
+func (c *ConverterImpl) ConnectionResourceAccessToResource(source connections.ResourceCheck) site.ConnectionResourceAccess {
+	var siteapiConnectionResourceAccess site.ConnectionResourceAccess
+	siteapiConnectionResourceAccess.ID = source.ID
+	siteapiConnectionResourceAccess.Availability = c.ConnectionCheckStateToResource(source.Availability)
+	siteapiConnectionResourceAccess.Issue = optCheckIssue(c, source.Issue)
+	return siteapiConnectionResourceAccess
+}
 func (c *ConverterImpl) ConnectionSenderToResource(source *ent.Integration) site.ConnectionSender {
 	var siteapiConnectionSender site.ConnectionSender
 	if source != nil {
@@ -2176,7 +2236,6 @@ func (c *ConverterImpl) ConnectionToResource(source *ent.Connection, context map
 		siteapiConnectionResource.CanChangeAuthorization = (*source).CanChangeAuthorization
 		siteapiConnectionResource.CanSetPause = (*source).CanSetPause
 		siteapiConnectionResource.CanDelete = (*source).CanDelete
-		siteapiConnectionResource.OrderSubscriptionState = c.OrderSubscriptionStateToResource((*source).OrderSubscriptionState)
 		siteapiConnectionResource.MaxPerSecond = nilInt32((*source).MaxPerSecond)
 		siteapiConnectionResource.MaxPerDay = nilInt32((*source).MaxPerDay)
 		siteapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source, context)
@@ -2288,6 +2347,8 @@ func (c *ConverterImpl) ContactExportSourceToResource(source contactsource.Sourc
 	switch source {
 	case contactsource.API:
 		siteapiContactExportSource = site.ContactExportSourceAPI
+	case contactsource.DataSource:
+		siteapiContactExportSource = site.ContactExportSourceDataSource
 	case contactsource.EventSource:
 		siteapiContactExportSource = site.ContactExportSourceEventSource
 	case contactsource.Import:
@@ -2932,12 +2993,14 @@ func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.M
 	}
 	return siteapiCustomerImportMode
 }
-func (c *ConverterImpl) CustomerImportPageToResource(source customerimport.Page) site.CustomerImportPage {
+func (c *ConverterImpl) CustomerImportPageToResource(source importstream.Progress) site.CustomerImportPage {
 	var siteapiCustomerImportPage site.CustomerImportPage
+	siteapiCustomerImportPage.Started = importStarted(source.Phase)
+	siteapiCustomerImportPage.Complete = importComplete(source.Phase)
+	siteapiCustomerImportPage.Failed = importFailed(source.Phase)
 	siteapiCustomerImportPage.Created = source.Created
 	siteapiCustomerImportPage.Updated = source.Updated
 	siteapiCustomerImportPage.Skipped = source.Skipped
-	siteapiCustomerImportPage.NextPageToken = source.NextPageToken
 	return siteapiCustomerImportPage
 }
 func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) site.CustomerImportPreview {
@@ -2957,6 +3020,9 @@ func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.Cust
 	for i := 0; i < len(source.Fields); i++ {
 		siteapiCustomerImportSettings.Fields[i] = source.Fields[i]
 	}
+	siteapiCustomerImportSettings.SyncMode = source.SyncMode
+	siteapiCustomerImportSettings.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
+	siteapiCustomerImportSettings.Progress = c.CustomerImportPageToResource(source.Progress)
 	return siteapiCustomerImportSettings
 }
 func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.SiteDataSourceSummary {
@@ -2968,9 +3034,9 @@ func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.Si
 	siteapiSiteDataSourceSummary.Disabled = source.Totals.Disabled
 	siteapiSiteDataSourceSummary.LastActivityAt = nilTimestamp(source.Totals.LastActivityAt)
 	siteapiSiteDataSourceSummary.CanViewLiveEvents = source.CanViewLiveEvents
-	siteapiSiteDataSourceSummary.StoreActivity = make([]site.SiteStoreActivity, len(source.StoreActivity))
-	for i := 0; i < len(source.StoreActivity); i++ {
-		siteapiSiteDataSourceSummary.StoreActivity[i] = c.StoreActivityToResource(source.StoreActivity[i])
+	siteapiSiteDataSourceSummary.ConnectionActivity = make([]site.SiteConnectionActivity, len(source.ConnectionActivity))
+	for i := 0; i < len(source.ConnectionActivity); i++ {
+		siteapiSiteDataSourceSummary.ConnectionActivity[i] = c.ConnectionActivityToResource(source.ConnectionActivity[i])
 	}
 	return siteapiSiteDataSourceSummary
 }
@@ -3718,6 +3784,22 @@ func (c *ConverterImpl) EventBroadcastReferenceToResource(source eventlog.Broadc
 	siteapiSiteEventBroadcastReference.Name = source.Name
 	siteapiSiteEventBroadcastReference.Channel = c.BroadcastChannelToResource(source.Channel)
 	return siteapiSiteEventBroadcastReference
+}
+func (c *ConverterImpl) EventImportProgressToResource(source importstream.Progress) site.EventImportProgress {
+	var siteapiEventImportProgress site.EventImportProgress
+	siteapiEventImportProgress.Started = importStarted(source.Phase)
+	siteapiEventImportProgress.Complete = importComplete(source.Phase)
+	siteapiEventImportProgress.Failed = importFailed(source.Phase)
+	siteapiEventImportProgress.Recorded = source.Created
+	siteapiEventImportProgress.Skipped = source.Skipped
+	return siteapiEventImportProgress
+}
+func (c *ConverterImpl) EventImportSettingsToResource(source connections.EventImportSettings) site.EventImportSettings {
+	var siteapiEventImportSettings site.EventImportSettings
+	siteapiEventImportSettings.SyncMode = source.SyncMode
+	siteapiEventImportSettings.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
+	siteapiEventImportSettings.Progress = c.EventImportProgressToResource(source.Progress)
+	return siteapiEventImportSettings
 }
 func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.SiteEventResource {
 	var siteapiSiteEventResource site.SiteEventResource
@@ -5104,35 +5186,13 @@ func (c *ConverterImpl) OrderFeedToResource(source orderorigin.Feed) site.OrderF
 }
 func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) site.OrderImportProgress {
 	var siteapiOrderImportProgress site.OrderImportProgress
-	siteapiOrderImportProgress.Started = source.Started
-	siteapiOrderImportProgress.Complete = source.Complete
-	siteapiOrderImportProgress.Processed = source.Processed
+	siteapiOrderImportProgress.SyncMode = source.SyncMode
+	siteapiOrderImportProgress.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
+	siteapiOrderImportProgress.Started = importStarted(source.Progress.Phase)
+	siteapiOrderImportProgress.Complete = importComplete(source.Progress.Phase)
+	siteapiOrderImportProgress.Failed = importFailed(source.Progress.Phase)
+	siteapiOrderImportProgress.Processed = source.Progress.Processed
 	return siteapiOrderImportProgress
-}
-func (c *ConverterImpl) OrderSubscriptionStateToResource(source ordersubscription.State) site.OrderSubscriptionState {
-	var siteapiOrderSubscriptionState site.OrderSubscriptionState
-	switch source {
-	case ordersubscription.Active:
-		siteapiOrderSubscriptionState = site.OrderSubscriptionStateActive
-	case ordersubscription.Inactive:
-		siteapiOrderSubscriptionState = site.OrderSubscriptionStateInactive
-	case ordersubscription.Registering:
-		siteapiOrderSubscriptionState = site.OrderSubscriptionStateRegistering
-	case ordersubscription.Releasing:
-		siteapiOrderSubscriptionState = site.OrderSubscriptionStateReleasing
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiOrderSubscriptionState
-}
-func (c *ConverterImpl) OrderSubscriptionToResource(source *ent.Connection) *site.OrderSubscription {
-	var pSiteapiOrderSubscription *site.OrderSubscription
-	if source != nil {
-		var siteapiOrderSubscription site.OrderSubscription
-		siteapiOrderSubscription.State = c.OrderSubscriptionStateToResource((*source).OrderSubscriptionState)
-		pSiteapiOrderSubscription = &siteapiOrderSubscription
-	}
-	return pSiteapiOrderSubscription
 }
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) site.ContactExportOutboundMessage {
 	var siteapiContactExportOutboundMessage site.ContactExportOutboundMessage
@@ -5754,18 +5814,10 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capability) site.ProviderCapability {
 	var siteapiProviderCapability site.ProviderCapability
 	switch source {
-	case providercatalog.CapabilityBusinessEvents:
-		siteapiProviderCapability = site.ProviderCapabilityBusinessEvents
-	case providercatalog.CapabilityCommerceSync:
-		siteapiProviderCapability = site.ProviderCapabilityCommerceSync
 	case providercatalog.CapabilityDeliveryCallbacks:
 		siteapiProviderCapability = site.ProviderCapabilityDeliveryCallbacks
 	case providercatalog.CapabilityEmailSend:
 		siteapiProviderCapability = site.ProviderCapabilityEmailSend
-	case providercatalog.CapabilityEventSource:
-		siteapiProviderCapability = site.ProviderCapabilityEventSource
-	case providercatalog.CapabilityHTTPAPIGuide:
-		siteapiProviderCapability = site.ProviderCapabilityHTTPAPIGuide
 	case providercatalog.CapabilityHookSetup:
 		siteapiProviderCapability = site.ProviderCapabilityHookSetup
 	case providercatalog.CapabilitySMSSend:
@@ -5781,7 +5833,6 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	var siteapiSiteProviderCatalogEntry site.SiteProviderCatalogEntry
 	siteapiSiteProviderCatalogEntry.IconURL = optNonZeroString(source.IconURL)
 	siteapiSiteProviderCatalogEntry.SetupInstructions = optNonZeroString(source.SetupInstructions)
-	siteapiSiteProviderCatalogEntry.EventSourceAvailable = optTrue(source.EventSourceAvailable)
 	siteapiSiteProviderCatalogEntry.ProviderID = providerIDOut(source.ProviderID)
 	siteapiSiteProviderCatalogEntry.DisplayName = source.DisplayName
 	siteapiSiteProviderCatalogEntry.Description = source.Description
@@ -5819,9 +5870,10 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
 	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
 	siteapiSiteProviderCatalogEntry.EventSourceSetup = optEventSourceSetup(c, source.EventSourceSetup)
-	siteapiSiteProviderCatalogEntry.StoreProvider = optTrue(source.StoreProvider)
+	siteapiSiteProviderCatalogEntry.DataSource = dataSourceOut(source.DataSource)
 	siteapiSiteProviderCatalogEntry.CanAddEventSourceInput = optTrue(source.CanAddEventSourceInput)
 	siteapiSiteProviderCatalogEntry.CanAuthorizeAccount = optTrue(source.CanAuthorizeAccount)
+	siteapiSiteProviderCatalogEntry.CanCreateConnection = optTrue(source.CanCreateConnection)
 	siteapiSiteProviderCatalogEntry.SetupSections = make([]site.SiteProviderSetupSection, len(source.SetupSections))
 	for n := 0; n < len(source.SetupSections); n++ {
 		siteapiSiteProviderCatalogEntry.SetupSections[n] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[n])
@@ -6066,6 +6118,12 @@ func (c *ConverterImpl) RecentActivityToResource(source *analyticsreport.RecentA
 		siteapiSiteRecentActivity.Items = c.RecentActivityItems((*source).Items)
 	}
 	return siteapiSiteRecentActivity
+}
+func (c *ConverterImpl) ReceptionToResource(source connections.Reception) site.SiteReception {
+	var siteapiSiteReception site.SiteReception
+	siteapiSiteReception.Address = site.NewNilStringFromPtr(source.Address)
+	siteapiSiteReception.ConsentQuestions = c.mapStringStringToSiteapiConnectionSettings(source.ConsentQuestions)
+	return siteapiSiteReception
 }
 func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) site.RemoveTagStep {
 	var siteapiRemoveTagStep site.RemoveTagStep
@@ -7621,12 +7679,6 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return siteapiStepSkipReason
 }
-func (c *ConverterImpl) StoreActivityToResource(source connections.StoreActivity) site.SiteStoreActivity {
-	var siteapiSiteStoreActivity site.SiteStoreActivity
-	siteapiSiteStoreActivity.ConnectionID = EntityID(source.ConnectionID)
-	siteapiSiteStoreActivity.LastActivityAt = nilTimestamp(source.LastActivityAt)
-	return siteapiSiteStoreActivity
-}
 func (c *ConverterImpl) StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) site.StoreOrderEventHistory {
 	var siteapiStoreOrderEventHistory site.StoreOrderEventHistory
 	siteapiStoreOrderEventHistory.Items = c.StoreOrderEventsToResources(source.Items)
@@ -7644,6 +7696,8 @@ func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderproces
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeDiscarded
 	case storeorderprocessing.Failed:
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeFailed
+	case storeorderprocessing.Ignored:
+		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeIgnored
 	case storeorderprocessing.Invalid:
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeInvalid
 	case storeorderprocessing.Pending:
@@ -7659,6 +7713,10 @@ func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) s
 		siteapiStoreOrderEvent.ID = EntityID((*source).ID)
 		siteapiStoreOrderEvent.Kind = storeOrderEventKind(source)
 		siteapiStoreOrderEvent.Outcome = c.StoreOrderEventOutcomeToResource((*source).ProcessingState)
+		siteapiStoreOrderEvent.Operations = make([]site.BusinessOperation, len((*source).Operations))
+		for i := 0; i < len((*source).Operations); i++ {
+			siteapiStoreOrderEvent.Operations[i] = c.BusinessOperationToResource((*source).Operations[i])
+		}
 		siteapiStoreOrderEvent.ReceivedAt = timestamp((*source).CreatedAt)
 		siteapiStoreOrderEvent.AcknowledgedAt = optTimestamp((*source).ConflictAcknowledgedAt)
 		siteapiStoreOrderEvent.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
@@ -8109,6 +8167,28 @@ func (c *ConverterImpl) TopicCreated(source *ent.Topic) site.SiteCreatedTopic {
 		siteapiSiteCreatedTopic.ID = EntityID((*source).ID)
 	}
 	return siteapiSiteCreatedTopic
+}
+func (c *ConverterImpl) TopicSubscriptionToResource(source connections.TopicSubscription) site.SiteTopicSubscription {
+	var siteapiSiteTopicSubscription site.SiteTopicSubscription
+	siteapiSiteTopicSubscription.ID = source.ID
+	siteapiSiteTopicSubscription.DisplayName = source.DisplayName
+	siteapiSiteTopicSubscription.ParametersSchema = source.ParametersSchema
+	siteapiSiteTopicSubscription.Parameters = c.mapStringStringToSiteapiConnectionSettings(source.Parameters)
+	siteapiSiteTopicSubscription.State = site.TopicSubscriptionState(source.State)
+	siteapiSiteTopicSubscription.Active = source.Active
+	siteapiSiteTopicSubscription.DesiredActive = source.DesiredActive
+	siteapiSiteTopicSubscription.Issue = optCheckIssue(c, source.Issue)
+	siteapiSiteTopicSubscription.CanActivate = source.CanActivate
+	siteapiSiteTopicSubscription.CanRemove = source.CanRemove
+	return siteapiSiteTopicSubscription
+}
+func (c *ConverterImpl) TopicSubscriptionsToResource(source []connections.TopicSubscription) []site.SiteTopicSubscription {
+	var siteapiSiteTopicSubscriptionList []site.SiteTopicSubscription
+	siteapiSiteTopicSubscriptionList = make([]site.SiteTopicSubscription, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteTopicSubscriptionList[i] = c.TopicSubscriptionToResource(source[i])
+	}
+	return siteapiSiteTopicSubscriptionList
 }
 func (c *ConverterImpl) TopicToChoice(source *ent.Topic) site.SiteTopicChoice {
 	var siteapiSiteTopicChoice site.SiteTopicChoice
@@ -8882,6 +8962,7 @@ func (c *ConverterImpl) analyticsreportNewPeoplePointToSiteapiSiteNewPeoplePoint
 	siteapiSiteNewPeoplePoint.API = count(source.API)
 	siteapiSiteNewPeoplePoint.Tracker = count(source.Tracker)
 	siteapiSiteNewPeoplePoint.EventSource = count(source.EventSource)
+	siteapiSiteNewPeoplePoint.DataSource = count(source.DataSource)
 	siteapiSiteNewPeoplePoint.Import = count(source.Import)
 	return siteapiSiteNewPeoplePoint
 }
@@ -9125,6 +9206,26 @@ func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clic
 	siteapiLinkClicks.URL = source.URL
 	siteapiLinkClicks.Clicks = count(source.Clicks)
 	return siteapiLinkClicks
+}
+func (c *ConverterImpl) mapStringStringToSiteapiConnectionSettings(source map[string]string) site.ConnectionSettings {
+	var siteapiConnectionSettings site.ConnectionSettings
+	if source != nil {
+		siteapiConnectionSettings = make(site.ConnectionSettings, len(source))
+		for key, value := range source {
+			siteapiConnectionSettings[key] = value
+		}
+	}
+	return siteapiConnectionSettings
+}
+func (c *ConverterImpl) mapStringStringToSiteapiImportStreamParameters(source map[string]string) site.ImportStreamParameters {
+	var siteapiImportStreamParameters site.ImportStreamParameters
+	if source != nil {
+		siteapiImportStreamParameters = make(site.ImportStreamParameters, len(source))
+		for key, value := range source {
+			siteapiImportStreamParameters[key] = value
+		}
+	}
+	return siteapiImportStreamParameters
 }
 func (c *ConverterImpl) mapStringStringToSiteapiSiteSenderValues(source map[string]string) site.SiteSenderValues {
 	var siteapiSiteSenderValues site.SiteSenderValues

@@ -67,16 +67,35 @@ public class OrderImportProgress implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("complete");
     }
     /**
+     * Gets the failed property value. The failed property
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getFailed() {
+        return this.backingStore.get("failed");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("complete", (n) -> { this.setComplete(n.getBooleanValue()); });
+        deserializerMap.put("failed", (n) -> { this.setFailed(n.getBooleanValue()); });
+        deserializerMap.put("parameters", (n) -> { this.setParameters(n.getObjectValue(ImportStreamParameters::createFromDiscriminatorValue)); });
         deserializerMap.put("processed", (n) -> { this.setProcessed(n.getLongValue()); });
         deserializerMap.put("started", (n) -> { this.setStarted(n.getBooleanValue()); });
+        deserializerMap.put("syncMode", (n) -> { this.setSyncMode(n.getStringValue()); });
         return deserializerMap;
+    }
+    /**
+     * Gets the parameters property value. Named string values declared by the Import stream.
+     * @return a {@link ImportStreamParameters}
+     */
+    @jakarta.annotation.Nullable
+    public ImportStreamParameters getParameters() {
+        return this.backingStore.get("parameters");
     }
     /**
      * Gets the processed property value. The processed property
@@ -95,14 +114,25 @@ public class OrderImportProgress implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("started");
     }
     /**
+     * Gets the syncMode property value. The saved sync mode. Empty before a run is started.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getSyncMode() {
+        return this.backingStore.get("syncMode");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeBooleanValue("complete", this.getComplete());
+        writer.writeBooleanValue("failed", this.getFailed());
+        writer.writeObjectValue("parameters", this.getParameters());
         writer.writeLongValue("processed", this.getProcessed());
         writer.writeBooleanValue("started", this.getStarted());
+        writer.writeStringValue("syncMode", this.getSyncMode());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -128,6 +158,20 @@ public class OrderImportProgress implements AdditionalDataHolder, BackedModel, P
         this.backingStore.set("complete", value);
     }
     /**
+     * Sets the failed property value. The failed property
+     * @param value Value to set for the failed property.
+     */
+    public void setFailed(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("failed", value);
+    }
+    /**
+     * Sets the parameters property value. Named string values declared by the Import stream.
+     * @param value Value to set for the parameters property.
+     */
+    public void setParameters(@jakarta.annotation.Nullable final ImportStreamParameters value) {
+        this.backingStore.set("parameters", value);
+    }
+    /**
      * Sets the processed property value. The processed property
      * @param value Value to set for the processed property.
      */
@@ -140,5 +184,12 @@ public class OrderImportProgress implements AdditionalDataHolder, BackedModel, P
      */
     public void setStarted(@jakarta.annotation.Nullable final Boolean value) {
         this.backingStore.set("started", value);
+    }
+    /**
+     * Sets the syncMode property value. The saved sync mode. Empty before a run is started.
+     * @param value Value to set for the syncMode property.
+     */
+    public void setSyncMode(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("syncMode", value);
     }
 }
