@@ -30,7 +30,7 @@ import type {
 } from '../models.ts';
 
 
-export const getStaffMeGetResponseMock = (): StaffMeResource => ({...{...{id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.internet.email()},}, permissions: faker.helpers.arrayElements(Object.values(StaffPermission)), ...(faker.datatype.boolean() ? {totpConfirmedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})})
+export const getStaffMeGetResponseMock = (): StaffMeResource => ({...{...{id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")},}, permissions: faker.helpers.arrayElements(Object.values(StaffPermission)), ...(faker.datatype.boolean() ? {totpConfirmedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})})
 
 export const getStaffMeStartAuthenticatorReplacementResponseMock = (overrideResponse: Partial<Extract<StaffAuthenticatorReplacement, object>> = {}): StaffAuthenticatorReplacement => ({challenge: faker.string.alpha({length: {min: 10, max: 20}}), enrolment: {secret: faker.string.alpha({length: {min: 10, max: 20}}), uri: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse})
 

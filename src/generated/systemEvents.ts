@@ -1,5 +1,5 @@
 // Code generated from the System event TypeSpec contract. DO NOT EDIT.
-import type { SystemEventAction } from './site/types.gen.ts'
+import type { SystemEventAction } from './site-orval/models.ts'
 
 export const systemEventCatalogue = {
   "onsite_form.shown": {
