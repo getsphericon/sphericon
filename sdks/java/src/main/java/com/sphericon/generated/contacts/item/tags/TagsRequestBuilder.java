@@ -11,8 +11,8 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.contacts.item.tags.item.WithTagItemRequestBuilder;
 import com.sphericon.generated.models.ApplyTagInput;
+import com.sphericon.generated.models.ContactTagPage;
 import com.sphericon.generated.models.ProblemDetails;
-import com.sphericon.generated.models.TagList;
 import com.sphericon.generated.models.TagResource;
 import java.util.Collection;
 import java.util.HashMap;
@@ -41,7 +41,7 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TagsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/contacts/{contactId}/tags{?cursor,limit}", pathParameters);
+        super(requestAdapter, "{+baseurl}/contacts/{contactId}/tags{?page,pageSize}", pathParameters);
     }
     /**
      * Instantiates a new {@link TagsRequestBuilder} and sets the default values.
@@ -49,32 +49,32 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TagsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/contacts/{contactId}/tags{?cursor,limit}", rawUrl);
+        super(requestAdapter, "{+baseurl}/contacts/{contactId}/tags{?page,pageSize}", rawUrl);
     }
     /**
      * List the tags a contact has
-     * @return a {@link TagList}
+     * @return a {@link ContactTagPage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public TagList get() {
+    public ContactTagPage get() {
         return get(null);
     }
     /**
      * List the tags a contact has
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link TagList}
+     * @return a {@link ContactTagPage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public TagList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public ContactTagPage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, TagList::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, ContactTagPage::createFromDiscriminatorValue);
     }
     /**
      * Apply a tag to a contact, creating the tag on first use. Idempotent.
@@ -164,15 +164,15 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * The `nextCursor` of the page before, opaque; absent for the first page
+         * The number of the page, from 1: 1 when absent. A page past the last one is empty
          */
         @jakarta.annotation.Nullable
-        public String cursor;
+        public Integer page;
         /**
-         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+         * Most items on the page: 25 when absent, at most 100; a larger size is refused
          */
         @jakarta.annotation.Nullable
-        public Integer limit;
+        public Integer pageSize;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -180,8 +180,8 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("cursor", cursor);
-            allQueryParams.put("limit", limit);
+            allQueryParams.put("page", page);
+            allQueryParams.put("pageSize", pageSize);
             return allQueryParams;
         }
     }

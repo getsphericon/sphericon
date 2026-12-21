@@ -40,6 +40,9 @@ public class ScheduleRequestBuilder extends BaseRequestBuilder {
      * Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks, the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
      * @param body Request body for scheduling a broadcast. The broadcast&apos;s Revision is the request&apos;s `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
      * @return a {@link BroadcastSummary}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +54,9 @@ public class ScheduleRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for scheduling a broadcast. The broadcast&apos;s Revision is the request&apos;s `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link BroadcastSummary}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +64,9 @@ public class ScheduleRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("412", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("428", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, BroadcastSummary::createFromDiscriminatorValue);
     }

@@ -14335,6 +14335,22 @@ func (s *EmailBroadcastsGetOKHeaders) Validate() error {
 	return nil
 }
 
+func (s *EmailBroadcastsSchedulePreconditionFailed) Validate() error {
+	alias := (*ProblemDetails)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *EmailBroadcastsSchedulePreconditionRequired) Validate() error {
+	alias := (*ProblemDetails)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *EmailBroadcastsUpdatePreconditionFailed) Validate() error {
 	alias := (*ProblemDetails)(s)
 	if err := alias.Validate(); err != nil {
@@ -26181,6 +26197,22 @@ func (s *SMSBroadcastsGetOKHeaders) Validate() error {
 	return nil
 }
 
+func (s *SMSBroadcastsSchedulePreconditionFailed) Validate() error {
+	alias := (*ProblemDetails)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *SMSBroadcastsSchedulePreconditionRequired) Validate() error {
+	alias := (*ProblemDetails)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *SMSBroadcastsUpdatePreconditionFailed) Validate() error {
 	alias := (*ProblemDetails)(s)
 	if err := alias.Validate(); err != nil {
@@ -30812,6 +30844,22 @@ func (s *TelegramBroadcastsGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *TelegramBroadcastsSchedulePreconditionFailed) Validate() error {
+	alias := (*ProblemDetails)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *TelegramBroadcastsSchedulePreconditionRequired) Validate() error {
+	alias := (*ProblemDetails)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }

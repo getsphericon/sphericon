@@ -141,10 +141,6 @@ type ConfirmationsListRes interface {
 	confirmationsListRes()
 }
 
-type ConnectionsCatalogRes interface {
-	connectionsCatalogRes()
-}
-
 type ConnectionsCheckRes interface {
 	connectionsCheckRes()
 }
@@ -293,6 +289,14 @@ type DestinationLookupsCreateRes interface {
 	destinationLookupsCreateRes()
 }
 
+type EmailBroadcastsArchiveRes interface {
+	emailBroadcastsArchiveRes()
+}
+
+type EmailBroadcastsCancelRes interface {
+	emailBroadcastsCancelRes()
+}
+
 type EmailBroadcastsCreateRes interface {
 	emailBroadcastsCreateRes()
 }
@@ -301,8 +305,20 @@ type EmailBroadcastsGetRes interface {
 	emailBroadcastsGetRes()
 }
 
+type EmailBroadcastsScheduleRes interface {
+	emailBroadcastsScheduleRes()
+}
+
 type EmailBroadcastsTestSendRes interface {
 	emailBroadcastsTestSendRes()
+}
+
+type EmailBroadcastsUnarchiveRes interface {
+	emailBroadcastsUnarchiveRes()
+}
+
+type EmailBroadcastsUnscheduleRes interface {
+	emailBroadcastsUnscheduleRes()
 }
 
 type EmailBroadcastsUpdateRes interface {
@@ -413,6 +429,10 @@ type PrivacyErasuresCreateRes interface {
 	privacyErasuresCreateRes()
 }
 
+type ProvidersListRes interface {
+	providersListRes()
+}
+
 type RuleFiringsListRes interface {
 	ruleFiringsListRes()
 }
@@ -453,6 +473,14 @@ type RulesUpdateRes interface {
 	rulesUpdateRes()
 }
 
+type SMSBroadcastsArchiveRes interface {
+	sMSBroadcastsArchiveRes()
+}
+
+type SMSBroadcastsCancelRes interface {
+	sMSBroadcastsCancelRes()
+}
+
 type SMSBroadcastsCreateRes interface {
 	sMSBroadcastsCreateRes()
 }
@@ -461,8 +489,20 @@ type SMSBroadcastsGetRes interface {
 	sMSBroadcastsGetRes()
 }
 
+type SMSBroadcastsScheduleRes interface {
+	sMSBroadcastsScheduleRes()
+}
+
 type SMSBroadcastsTestSendRes interface {
 	sMSBroadcastsTestSendRes()
+}
+
+type SMSBroadcastsUnarchiveRes interface {
+	sMSBroadcastsUnarchiveRes()
+}
+
+type SMSBroadcastsUnscheduleRes interface {
+	sMSBroadcastsUnscheduleRes()
 }
 
 type SMSBroadcastsUpdateRes interface {
@@ -573,12 +613,32 @@ type TagsRemoveRes interface {
 	tagsRemoveRes()
 }
 
+type TelegramBroadcastsArchiveRes interface {
+	telegramBroadcastsArchiveRes()
+}
+
+type TelegramBroadcastsCancelRes interface {
+	telegramBroadcastsCancelRes()
+}
+
 type TelegramBroadcastsCreateRes interface {
 	telegramBroadcastsCreateRes()
 }
 
 type TelegramBroadcastsGetRes interface {
 	telegramBroadcastsGetRes()
+}
+
+type TelegramBroadcastsScheduleRes interface {
+	telegramBroadcastsScheduleRes()
+}
+
+type TelegramBroadcastsUnarchiveRes interface {
+	telegramBroadcastsUnarchiveRes()
+}
+
+type TelegramBroadcastsUnscheduleRes interface {
+	telegramBroadcastsUnscheduleRes()
 }
 
 type TelegramBroadcastsUpdateRes interface {

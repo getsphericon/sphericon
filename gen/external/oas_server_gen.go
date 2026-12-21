@@ -57,7 +57,7 @@ type Handler interface {
 	AutomationsGet(ctx context.Context, params AutomationsGetParams) (AutomationsGetRes, error)
 	// AutomationsList implements Automations_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams) (AutomationsListRes, error)
@@ -302,13 +302,6 @@ type Handler interface {
 	//
 	// GET /confirmations
 	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (ConfirmationsListRes, error)
-	// ConnectionsCatalog implements Connections_catalog operation.
-	//
-	// Discover the effective Provider implementations on this Instance. Connections that require browser
-	// authorization are set up in the console.
-	//
-	// GET /provider-catalog
-	ConnectionsCatalog(ctx context.Context) (ConnectionsCatalogRes, error)
 	// ConnectionsCheck implements Connections_check operation.
 	//
 	// Test saved account access without sending a message or changing settings.
@@ -493,6 +486,10 @@ type Handler interface {
 	// does not exist, has no mail exchanger or publishes a null MX. A domain DNS does not answer for is
 	// accepted.
 	//
+	// The Contacts are written as the HTTP API Data source. A Contact this creates is a claim without
+	// consent: it is not a confirmation of a subscription. The consent a customer collected is recorded
+	// only through `POST /confirmations`.
+	//
 	// POST /contacts/batch
 	ContactsBatchUpsert(ctx context.Context, req *UpsertContactsInput, params ContactsBatchUpsertParams) (ContactsBatchUpsertRes, error)
 	// ContactsCreate implements Contacts_create operation.
@@ -516,7 +513,7 @@ type Handler interface {
 	ContactsGet(ctx context.Context, params ContactsGetParams) (ContactsGetRes, error)
 	// ContactsList implements Contacts_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /contacts
 	ContactsList(ctx context.Context, params ContactsListParams) (ContactsListRes, error)
@@ -535,7 +532,7 @@ type Handler interface {
 	CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (CustomFieldsGetRes, error)
 	// CustomFieldsList implements CustomFields_list operation.
 	//
-	// List the workspace's custom field definitions, newest first, a page at a time.
+	// List the workspace's custom field definitions, ascending by id, a page at a time.
 	//
 	// GET /custom-fields
 	CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (CustomFieldsListRes, error)
@@ -565,6 +562,22 @@ type Handler interface {
 	//
 	// POST /destination-lookups
 	DestinationLookupsCreate(ctx context.Context, req *LookupDestinationInput) (DestinationLookupsCreateRes, error)
+	// EmailBroadcastsArchive implements EmailBroadcasts_archive operation.
+	//
+	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
+	// figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
+	// archived (409). Archiving an archived broadcast changes nothing.
+	//
+	// POST /email-broadcasts/{broadcastId}/archive
+	EmailBroadcastsArchive(ctx context.Context, params EmailBroadcastsArchiveParams) (EmailBroadcastsArchiveRes, error)
+	// EmailBroadcastsCancel implements EmailBroadcasts_cancel operation.
+	//
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
+	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
+	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	//
+	// POST /email-broadcasts/{broadcastId}/cancel
+	EmailBroadcastsCancel(ctx context.Context, params EmailBroadcastsCancelParams) (EmailBroadcastsCancelRes, error)
 	// EmailBroadcastsCreate implements EmailBroadcasts_create operation.
 	//
 	// Create a draft email broadcast.
@@ -577,6 +590,15 @@ type Handler interface {
 	//
 	// GET /email-broadcasts/{broadcastId}
 	EmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams) (EmailBroadcastsGetRes, error)
+	// EmailBroadcastsSchedule implements EmailBroadcasts_schedule operation.
+	//
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks,
+	// the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the
+	// broadcasts:send scope, and mcp:send over MCP.
+	//
+	// POST /email-broadcasts/{broadcastId}/schedule
+	EmailBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params EmailBroadcastsScheduleParams) (EmailBroadcastsScheduleRes, error)
 	// EmailBroadcastsTestSend implements EmailBroadcasts_testSend operation.
 	//
 	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
@@ -589,6 +611,20 @@ type Handler interface {
 	//
 	// POST /email-broadcasts/{broadcastId}/test-send
 	EmailBroadcastsTestSend(ctx context.Context, req *TestSendEmailBroadcastInput, params EmailBroadcastsTestSendParams) (EmailBroadcastsTestSendRes, error)
+	// EmailBroadcastsUnarchive implements EmailBroadcasts_unarchive operation.
+	//
+	// Bring an archived broadcast back to the list, in the send state it had.
+	//
+	// POST /email-broadcasts/{broadcastId}/unarchive
+	EmailBroadcastsUnarchive(ctx context.Context, params EmailBroadcastsUnarchiveParams) (EmailBroadcastsUnarchiveRes, error)
+	// EmailBroadcastsUnschedule implements EmailBroadcasts_unschedule operation.
+	//
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
+	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
+	// mcp:send over MCP.
+	//
+	// POST /email-broadcasts/{broadcastId}/unschedule
+	EmailBroadcastsUnschedule(ctx context.Context, params EmailBroadcastsUnscheduleParams) (EmailBroadcastsUnscheduleRes, error)
 	// EmailBroadcastsUpdate implements EmailBroadcasts_update operation.
 	//
 	// Update a draft email broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
@@ -692,13 +728,17 @@ type Handler interface {
 	// List unique event actions.
 	//
 	// GET /events/actions
-	EventActionsList(ctx context.Context, params EventActionsListParams) (EventActionsListRes, error)
+	EventActionsList(ctx context.Context) (EventActionsListRes, error)
 	// EventsCreate implements Events_create operation.
 	//
 	// Record one Event or many, at most 1000. The answer is `200` with a result per Event, in request
 	// order: a failing Event does not affect the others, and each failed one carries its error shaped like
 	// a problem. A request that is refused as a whole (a body that is not valid, more than 1000 Events) is
 	// a `400` problem. With `backfill: true` the Events are history.
+	//
+	// The Events are written as the HTTP API Data source. A Contact an Event creates is a claim without
+	// consent: it is not a confirmation of a subscription. The consent a customer collected is recorded
+	// only through `POST /confirmations`.
 	//
 	// POST /events
 	EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (EventsCreateRes, error)
@@ -805,6 +845,14 @@ type Handler interface {
 	//
 	// POST /privacy-erasures
 	PrivacyErasuresCreate(ctx context.Context, req *PrivacyRequestInput, params PrivacyErasuresCreateParams) (PrivacyErasuresCreateRes, error)
+	// ProvidersList implements Providers_list operation.
+	//
+	// Discover the effective Provider implementations on this Instance, every one in one response: a
+	// bounded set, with no cursor and no total. Connections that require browser authorization are set up
+	// in the console.
+	//
+	// GET /providers
+	ProvidersList(ctx context.Context) (ProvidersListRes, error)
 	// RuleFiringsList implements RuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first. Needs the automations:read scope.
@@ -837,7 +885,7 @@ type Handler interface {
 	RulesGet(ctx context.Context, params RulesGetParams) (RulesGetRes, error)
 	// RulesList implements Rules_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams) (RulesListRes, error)
@@ -874,6 +922,22 @@ type Handler interface {
 	//
 	// PATCH /rules/{ruleId}
 	RulesUpdate(ctx context.Context, req *UpdateRuleInput, params RulesUpdateParams) (RulesUpdateRes, error)
+	// SMSBroadcastsArchive implements SmsBroadcasts_archive operation.
+	//
+	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
+	// figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
+	// archived (409). Archiving an archived broadcast changes nothing.
+	//
+	// POST /sms-broadcasts/{broadcastId}/archive
+	SMSBroadcastsArchive(ctx context.Context, params SMSBroadcastsArchiveParams) (SMSBroadcastsArchiveRes, error)
+	// SMSBroadcastsCancel implements SmsBroadcasts_cancel operation.
+	//
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
+	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
+	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	//
+	// POST /sms-broadcasts/{broadcastId}/cancel
+	SMSBroadcastsCancel(ctx context.Context, params SMSBroadcastsCancelParams) (SMSBroadcastsCancelRes, error)
 	// SMSBroadcastsCreate implements SmsBroadcasts_create operation.
 	//
 	// Create a draft SMS broadcast.
@@ -886,6 +950,15 @@ type Handler interface {
 	//
 	// GET /sms-broadcasts/{broadcastId}
 	SMSBroadcastsGet(ctx context.Context, params SMSBroadcastsGetParams) (SMSBroadcastsGetRes, error)
+	// SMSBroadcastsSchedule implements SmsBroadcasts_schedule operation.
+	//
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks,
+	// the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the
+	// broadcasts:send scope, and mcp:send over MCP.
+	//
+	// POST /sms-broadcasts/{broadcastId}/schedule
+	SMSBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params SMSBroadcastsScheduleParams) (SMSBroadcastsScheduleRes, error)
 	// SMSBroadcastsTestSend implements SmsBroadcasts_testSend operation.
 	//
 	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
@@ -895,6 +968,20 @@ type Handler interface {
 	//
 	// POST /sms-broadcasts/{broadcastId}/test-send
 	SMSBroadcastsTestSend(ctx context.Context, req *TestSendSMSBroadcastInput, params SMSBroadcastsTestSendParams) (SMSBroadcastsTestSendRes, error)
+	// SMSBroadcastsUnarchive implements SmsBroadcasts_unarchive operation.
+	//
+	// Bring an archived broadcast back to the list, in the send state it had.
+	//
+	// POST /sms-broadcasts/{broadcastId}/unarchive
+	SMSBroadcastsUnarchive(ctx context.Context, params SMSBroadcastsUnarchiveParams) (SMSBroadcastsUnarchiveRes, error)
+	// SMSBroadcastsUnschedule implements SmsBroadcasts_unschedule operation.
+	//
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
+	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
+	// mcp:send over MCP.
+	//
+	// POST /sms-broadcasts/{broadcastId}/unschedule
+	SMSBroadcastsUnschedule(ctx context.Context, params SMSBroadcastsUnscheduleParams) (SMSBroadcastsUnscheduleRes, error)
 	// SMSBroadcastsUpdate implements SmsBroadcasts_update operation.
 	//
 	// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
@@ -946,7 +1033,7 @@ type Handler interface {
 	SegmentsGet(ctx context.Context, params SegmentsGetParams) (SegmentsGetRes, error)
 	// SegmentsList implements Segments_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /segments
 	SegmentsList(ctx context.Context, params SegmentsListParams) (SegmentsListRes, error)
@@ -1079,6 +1166,22 @@ type Handler interface {
 	//
 	// DELETE /contacts/{contactId}/tags/{tagId}
 	TagsRemove(ctx context.Context, params TagsRemoveParams) (TagsRemoveRes, error)
+	// TelegramBroadcastsArchive implements TelegramBroadcasts_archive operation.
+	//
+	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
+	// figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
+	// archived (409). Archiving an archived broadcast changes nothing.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/archive
+	TelegramBroadcastsArchive(ctx context.Context, params TelegramBroadcastsArchiveParams) (TelegramBroadcastsArchiveRes, error)
+	// TelegramBroadcastsCancel implements TelegramBroadcasts_cancel operation.
+	//
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
+	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
+	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/cancel
+	TelegramBroadcastsCancel(ctx context.Context, params TelegramBroadcastsCancelParams) (TelegramBroadcastsCancelRes, error)
 	// TelegramBroadcastsCreate implements TelegramBroadcasts_create operation.
 	//
 	// Create a draft Telegram broadcast.
@@ -1091,6 +1194,29 @@ type Handler interface {
 	//
 	// GET /telegram-broadcasts/{broadcastId}
 	TelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams) (TelegramBroadcastsGetRes, error)
+	// TelegramBroadcastsSchedule implements TelegramBroadcasts_schedule operation.
+	//
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks,
+	// the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the
+	// broadcasts:send scope, and mcp:send over MCP.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/schedule
+	TelegramBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params TelegramBroadcastsScheduleParams) (TelegramBroadcastsScheduleRes, error)
+	// TelegramBroadcastsUnarchive implements TelegramBroadcasts_unarchive operation.
+	//
+	// Bring an archived broadcast back to the list, in the send state it had.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/unarchive
+	TelegramBroadcastsUnarchive(ctx context.Context, params TelegramBroadcastsUnarchiveParams) (TelegramBroadcastsUnarchiveRes, error)
+	// TelegramBroadcastsUnschedule implements TelegramBroadcasts_unschedule operation.
+	//
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
+	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
+	// mcp:send over MCP.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/unschedule
+	TelegramBroadcastsUnschedule(ctx context.Context, params TelegramBroadcastsUnscheduleParams) (TelegramBroadcastsUnscheduleRes, error)
 	// TelegramBroadcastsUpdate implements TelegramBroadcasts_update operation.
 	//
 	// Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps
@@ -1126,7 +1252,7 @@ type Handler interface {
 	TemplatesGet(ctx context.Context, params TemplatesGetParams) (TemplatesGetRes, error)
 	// TemplatesList implements Templates_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /templates
 	TemplatesList(ctx context.Context, params TemplatesListParams) (TemplatesListRes, error)
@@ -1183,7 +1309,7 @@ type Handler interface {
 	TopicsGet(ctx context.Context, params TopicsGetParams) (TopicsGetRes, error)
 	// TopicsList implements Topics_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /topics
 	TopicsList(ctx context.Context, params TopicsListParams) (TopicsListRes, error)
@@ -1306,7 +1432,7 @@ type Handler interface {
 	WebhooksGet(ctx context.Context, params WebhooksGetParams) (WebhooksGetRes, error)
 	// WebhooksList implements Webhooks_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /webhooks
 	WebhooksList(ctx context.Context, params WebhooksListParams) (WebhooksListRes, error)
