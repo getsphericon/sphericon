@@ -1161,7 +1161,7 @@ func decodeAutomationsGetResponse(resp *http.Response) (res *AutomationsGetOKHea
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAutomationsListResponse(resp *http.Response) (res *AutomationList, _ error) {
+func decodeAutomationsListResponse(resp *http.Response) (res *AutomationPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -1177,7 +1177,7 @@ func decodeAutomationsListResponse(resp *http.Response) (res *AutomationList, _ 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AutomationList
+			var response AutomationPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3242,7 +3242,7 @@ func decodeBroadcastsGetSegmentResponse(resp *http.Response) (res *BroadcastSumm
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastList, _ error) {
+func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -3258,7 +3258,7 @@ func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastList, _ er
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response BroadcastList
+			var response BroadcastPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -12379,7 +12379,7 @@ func decodeEnrollmentsGetResponse(resp *http.Response) (res *EnrollmentResource,
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentList, _ error) {
+func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -12395,7 +12395,7 @@ func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentList, _ 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response EnrollmentList
+			var response EnrollmentPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -15076,7 +15076,7 @@ func decodePrivacyErasuresCreateResponse(resp *http.Response) (res *PrivacyErasu
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringList, _ error) {
+func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -15092,7 +15092,7 @@ func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringList, _ 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response RuleFiringList
+			var response RuleFiringPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -15867,7 +15867,7 @@ func decodeRulesGetResponse(resp *http.Response) (res *RulesGetOKHeaders, _ erro
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRulesListResponse(resp *http.Response) (res *RuleList, _ error) {
+func decodeRulesListResponse(resp *http.Response) (res *RulePage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -15883,7 +15883,7 @@ func decodeRulesListResponse(resp *http.Response) (res *RuleList, _ error) {
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response RuleList
+			var response RulePage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -19874,7 +19874,7 @@ func decodeSendingDomainsVerifyResponse(resp *http.Response) (res *SendingDomain
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryList, _ error) {
+func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -19890,7 +19890,7 @@ func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryLis
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SkippedEntryList
+			var response SkippedEntryPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

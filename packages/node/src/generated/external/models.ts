@@ -2566,6 +2566,61 @@ export interface AutomationHttpHeaderInput {
   value?: string;
 }
 
+export interface AutomationMessageEventProperties {
+  automationVersion?: number;
+  automationStepId?: string;
+}
+
+/**
+ * How many times a Notify step was skipped, by reason
+ */
+export interface AutomationNotifySkippedCounts {
+  /** Every Member the Step names had left the Workspace */
+  noMembers: number;
+  /** The Workspace's hourly cap of Notices was reached */
+  notifyCap: number;
+  /** The Instance has no outbound mail, so no System sender */
+  noSystemSender: number;
+  /** The text could not be rendered with the Contact's data */
+  renderFailed: number;
+}
+
+/**
+ * What one Notify step did in the current period, over every version that had it
+ */
+export interface AutomationNotifyFigures {
+  /** The Notify step's id, the same in every version */
+  stepId: StepId;
+  /** Enrollments whose Notice the Step queued */
+  done: number;
+  /** Enrollments the Step skipped, the sum of `skipped` */
+  skippedTotal: number;
+  /** The skips by reason */
+  skipped: AutomationNotifySkippedCounts;
+}
+
+/**
+ * How many times a Record opt-out step was skipped, by reason
+ */
+export interface AutomationOptOutSkippedCounts {
+  /** The Contact had no Destination on the Step's Channel: no address, phone number or Telegram chat to opt out */
+  noDestination: number;
+}
+
+/**
+ * What one Record opt-out step did in the current period, over every version that had it
+ */
+export interface AutomationOptOutFigures {
+  /** The Record opt-out step's id, the same in every version */
+  stepId: StepId;
+  /** Enrollments whose Contact the Step opted out or found opted out already */
+  done: number;
+  /** Enrollments the Step skipped, the sum of `skipped` */
+  skippedTotal: number;
+  /** The skips by reason */
+  skipped: AutomationOptOutSkippedCounts;
+}
+
 export type EventTriggerKind = typeof EventTriggerKind[keyof typeof EventTriggerKind];
 
 
@@ -4438,67 +4493,15 @@ export interface AutomationResource {
 }
 
 /**
- * A page of the Workspace's Automations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Automations, with the exact totals of the list (ADR 0342)
  */
-export interface AutomationList {
+export interface AutomationPage {
+  /** The items of the page, in the order of the list */
   items: AutomationResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
-export interface AutomationMessageEventProperties {
-  automationVersion?: number;
-  automationStepId?: string;
-}
-
-/**
- * How many times a Notify step was skipped, by reason
- */
-export interface AutomationNotifySkippedCounts {
-  /** Every Member the Step names had left the Workspace */
-  noMembers: number;
-  /** The Workspace's hourly cap of Notices was reached */
-  notifyCap: number;
-  /** The Instance has no outbound mail, so no System sender */
-  noSystemSender: number;
-  /** The text could not be rendered with the Contact's data */
-  renderFailed: number;
-}
-
-/**
- * What one Notify step did in the current period, over every version that had it
- */
-export interface AutomationNotifyFigures {
-  /** The Notify step's id, the same in every version */
-  stepId: StepId;
-  /** Enrollments whose Notice the Step queued */
-  done: number;
-  /** Enrollments the Step skipped, the sum of `skipped` */
-  skippedTotal: number;
-  /** The skips by reason */
-  skipped: AutomationNotifySkippedCounts;
-}
-
-/**
- * How many times a Record opt-out step was skipped, by reason
- */
-export interface AutomationOptOutSkippedCounts {
-  /** The Contact had no Destination on the Step's Channel: no address, phone number or Telegram chat to opt out */
-  noDestination: number;
-}
-
-/**
- * What one Record opt-out step did in the current period, over every version that had it
- */
-export interface AutomationOptOutFigures {
-  /** The Record opt-out step's id, the same in every version */
-  stepId: StepId;
-  /** Enrollments whose Contact the Step opted out or found opted out already */
-  done: number;
-  /** Enrollments the Step skipped, the sum of `skipped` */
-  skippedTotal: number;
-  /** The skips by reason */
-  skipped: AutomationOptOutSkippedCounts;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -6791,12 +6794,15 @@ export interface BroadcastSummary {
 }
 
 /**
- * A page of the Workspace's Broadcasts of every Channel, each as its summary. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Broadcasts of every Channel, each as its summary, with the exact totals of the list (ADR 0342)
  */
-export interface BroadcastList {
+export interface BroadcastPage {
+  /** The items of the page, in the order of the list */
   items: BroadcastSummary[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -11438,20 +11444,6 @@ export interface EnrollmentIdentityProperties {
   automationVersion: number;
 }
 
-/**
- * Where a Contact is in an Automation
- */
-export type EnrollmentProgressState = typeof EnrollmentProgressState[keyof typeof EnrollmentProgressState];
-
-
-export const EnrollmentProgressState = {
-  active: 'active',
-  completed: 'completed',
-  failed: 'failed',
-  exited: 'exited',
-  goal_reached: 'goal_reached',
-} as const;
-
 export type YearlyEnrollmentOccurrenceRecurrence = typeof YearlyEnrollmentOccurrenceRecurrence[keyof typeof YearlyEnrollmentOccurrenceRecurrence];
 
 
@@ -11487,6 +11479,20 @@ export interface OnceEnrollmentOccurrence {
  * contact is enrolled at most once per occurrence
  */
 export type EnrollmentOccurrence = YearlyEnrollmentOccurrence | OnceEnrollmentOccurrence;
+
+/**
+ * Where a Contact is in an Automation
+ */
+export type EnrollmentProgressState = typeof EnrollmentProgressState[keyof typeof EnrollmentProgressState];
+
+
+export const EnrollmentProgressState = {
+  active: 'active',
+  completed: 'completed',
+  failed: 'failed',
+  exited: 'exited',
+  goal_reached: 'goal_reached',
+} as const;
 
 /**
  * The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
@@ -11725,12 +11731,15 @@ export interface EnrollmentResource {
 }
 
 /**
- * A page of an Automation's Enrollments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of an Automation's Enrollments, with the exact totals of the Automation's Enrollments (ADR 0342)
  */
-export interface EnrollmentList {
+export interface EnrollmentPage {
+  /** The items of the page, in the order of the list */
   items: EnrollmentResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 export interface EnrollmentTerminalProperties {
@@ -13793,12 +13802,15 @@ export interface RuleFiringResource {
 }
 
 /**
- * A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of a Rule's Firings, with the exact totals of the Rule's Firings (ADR 0342)
  */
-export interface RuleFiringList {
+export interface RuleFiringPage {
+  /** The items of the page, in the order of the list */
   items: RuleFiringResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -13853,12 +13865,15 @@ export interface RuleResource {
 }
 
 /**
- * A page of the Workspace's Rules. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Rules, with the exact totals of the list (ADR 0342)
  */
-export interface RuleList {
+export interface RulePage {
+  /** The items of the page, in the order of the list */
   items: RuleResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -14326,12 +14341,15 @@ export interface SkippedEntryResource {
 }
 
 /**
- * A page of an Automation's skipped entries. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of an Automation's skipped entries, with the exact totals of the Automation's skipped entries (ADR 0342)
  */
-export interface SkippedEntryList {
+export interface SkippedEntryPage {
+  /** The items of the page, in the order of the list */
   items: SkippedEntryResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -16309,14 +16327,17 @@ export type AuditEntriesListParams = {
 };
 
 export type AutomationsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** true lists the archived automations instead of the kept ones; the default hides them */
   archived?: AutomationsListFilterParameter;
 };
@@ -16358,14 +16379,17 @@ export type AutomationsDeactivateHeaders = {
 };
 
 export type EnrollmentsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** Only Enrollments in this progress state */
   progressState?: EnrollmentProgressState;
 };
@@ -16408,14 +16432,17 @@ export type AutomationsRevertHeaders = {
 };
 
 export type SkippedEntriesListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** Only the skipped entries of this contact */
   contactId?: EntityId;
 };
@@ -16430,14 +16457,17 @@ export type AutomationsUnarchiveHeaders = {
 };
 
 export type BroadcastsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** true lists the archived broadcasts instead of the kept ones; the default hides them */
   archived?: BroadcastsListFilterArchivedParameter;
   /** The Channel a Broadcast sends on, fixed when it is created (ADR 0080) */
@@ -16852,14 +16882,17 @@ export type PrivacyErasuresCreateHeaders = {
 };
 
 export type RulesListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type RulesCreateHeaders = {
@@ -16890,14 +16923,17 @@ export type RulesDeactivateHeaders = {
 };
 
 export type RuleFiringsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type RulesPublishHeaders = {

@@ -14,7 +14,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ..models.automation_list import AutomationList
+    from ..models.automation_page import AutomationPage
     from ..models.automation_resource import AutomationResource
     from ..models.create_automation_input import CreateAutomationInput
     from ..models.problem_details import ProblemDetails
@@ -31,7 +31,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations{?archived,cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations{?archived,page,pageSize}", path_parameters)
     
     def by_automation_id(self,automation_id: str) -> WithAutomationItemRequestBuilder:
         """
@@ -47,11 +47,11 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["automationId"] = automation_id
         return WithAutomationItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[AutomationsRequestBuilderGetQueryParameters]] = None) -> Optional[AutomationList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[AutomationsRequestBuilderGetQueryParameters]] = None) -> Optional[AutomationPage]:
         """
         List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[AutomationList]
+        Returns: Optional[AutomationPage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -63,9 +63,9 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.automation_list import AutomationList
+        from ..models.automation_page import AutomationPage
 
-        return await self.request_adapter.send_async(request_info, AutomationList, error_mapping)
+        return await self.request_adapter.send_async(request_info, AutomationPage, error_mapping)
     
     async def post(self,body: CreateAutomationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[AutomationResource]:
         """
@@ -131,14 +131,30 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
         """
         List resources, a page at a time
         """
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "page_size":
+                return "pageSize"
+            if original_name == "archived":
+                return "archived"
+            if original_name == "page":
+                return "page"
+            return original_name
+        
         # true lists the archived automations instead of the kept ones; the default hides them
         archived: Optional[bool] = None
 
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
+        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        page_size: Optional[int] = None
 
     
     @dataclass

@@ -59,9 +59,9 @@ model AutomationsListFilter {
   @query archived?: boolean;
 }
 
-/** A page of the Workspace's Automations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[automationExample], nextCursor: null })
-model AutomationList is CursorPage<AutomationResource>;
+/** A page of the Workspace's Automations, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[automationExample], totalItems: 1, totalPages: 1 })
+model AutomationPage is NumberedPage<AutomationResource>;
 
 /**
  * An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
@@ -76,7 +76,8 @@ interface Automations
       ApiTokenScope.automationsRead,
       ApiTokenScope.automationsWrite,
       AutomationsListFilter,
-      AutomationList
+      AutomationPage,
+      NumberedQuery
     > {
   /** Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope. */
   @action("publish")

@@ -25,7 +25,7 @@ import type {
   AuditEntriesListParams,
   AuditEntryList,
   AutomationDraftReview,
-  AutomationList,
+  AutomationPage,
   AutomationReport,
   AutomationResource,
   AutomationsArchiveHeaders,
@@ -38,7 +38,7 @@ import type {
   AutomationsUnarchiveHeaders,
   AutomationsUpdateHeaders,
   BrandKitResource,
-  BroadcastList,
+  BroadcastPage,
   BroadcastReport,
   BroadcastReview,
   BroadcastSummary,
@@ -126,7 +126,7 @@ import type {
   EngagementTrackingGrantsCreateHeaders,
   EngagementTrackingListParams,
   EngagementTrackingRefusalsCreateHeaders,
-  EnrollmentList,
+  EnrollmentPage,
   EnrollmentResource,
   EnrollmentTimeline,
   EnrollmentsListParams,
@@ -163,9 +163,9 @@ import type {
   RecordedEngagementTrackingConsent,
   RuleDraftReview,
   RuleDryRunResource,
-  RuleFiringList,
+  RuleFiringPage,
   RuleFiringsListParams,
-  RuleList,
+  RulePage,
   RuleResource,
   RulesCreateHeaders,
   RulesDeactivateHeaders,
@@ -198,7 +198,7 @@ import type {
   SetCustomerImportInput,
   SetTrackingDomainInput,
   SkippedEntriesListParams,
-  SkippedEntryList,
+  SkippedEntryPage,
   SmsBroadcastResource,
   SmsBroadcastsCreateHeaders,
   SmsBroadcastsTestSendHeaders,
@@ -410,7 +410,7 @@ export const auditEntriesList = async (params?: AuditEntriesListParams, options?
 
 
 export type automationsListResponse200 = {
-  data: AutomationList
+  data: AutomationPage
   status: 200
 }
 
@@ -722,7 +722,7 @@ export const automationsDeactivate = async (automationId: string,
 
 
 export type enrollmentsListResponse200 = {
-  data: EnrollmentList
+  data: EnrollmentPage
   status: 200
 }
 
@@ -1047,7 +1047,7 @@ export const automationsReview = async (automationId: string, options?: RequestI
 
 
 export type skippedEntriesListResponse200 = {
-  data: SkippedEntryList
+  data: SkippedEntryPage
   status: 200
 }
 
@@ -1211,7 +1211,7 @@ export const brandKitGet = async ( options?: RequestInit): Promise<brandKitGetRe
 
 
 export type broadcastsListResponse200 = {
-  data: BroadcastList
+  data: BroadcastPage
   status: 200
 }
 
@@ -5827,7 +5827,7 @@ export const connectionsCatalog = async ( options?: RequestInit): Promise<connec
 
 
 export type rulesListResponse200 = {
-  data: RuleList
+  data: RulePage
   status: 200
 }
 
@@ -6190,7 +6190,7 @@ export const firingPreviewsCreate = async (ruleId: string,
 
 
 export type ruleFiringsListResponse200 = {
-  data: RuleFiringList
+  data: RuleFiringPage
   status: 200
 }
 

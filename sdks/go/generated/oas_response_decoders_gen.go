@@ -3192,7 +3192,7 @@ func decodeAutomationsGetResponse(resp *http.Response) (res *AutomationsGetOKHea
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAutomationsListResponse(resp *http.Response) (res *AutomationListHeaders, _ error) {
+func decodeAutomationsListResponse(resp *http.Response) (res *AutomationPageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -3208,7 +3208,7 @@ func decodeAutomationsListResponse(resp *http.Response) (res *AutomationListHead
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AutomationList
+			var response AutomationPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3234,7 +3234,7 @@ func decodeAutomationsListResponse(resp *http.Response) (res *AutomationListHead
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper AutomationListHeaders
+			var wrapper AutomationPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -9041,7 +9041,7 @@ func decodeBroadcastsGetSegmentResponse(resp *http.Response) (res *BroadcastSumm
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastListHeaders, _ error) {
+func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastPageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -9057,7 +9057,7 @@ func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastListHeader
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response BroadcastList
+			var response BroadcastPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -9083,7 +9083,7 @@ func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastListHeader
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper BroadcastListHeaders
+			var wrapper BroadcastPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -36435,7 +36435,7 @@ func decodeEnrollmentsGetResponse(resp *http.Response) (res *EnrollmentResourceH
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentListHeaders, _ error) {
+func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentPageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -36451,7 +36451,7 @@ func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentListHead
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response EnrollmentList
+			var response EnrollmentPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -36477,7 +36477,7 @@ func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentListHead
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper EnrollmentListHeaders
+			var wrapper EnrollmentPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -44287,7 +44287,7 @@ func decodePrivacyErasuresCreateResponse(resp *http.Response) (res *PrivacyErasu
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringListHeaders, _ error) {
+func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringPageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -44303,7 +44303,7 @@ func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringListHead
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response RuleFiringList
+			var response RuleFiringPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -44329,7 +44329,7 @@ func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringListHead
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper RuleFiringListHeaders
+			var wrapper RuleFiringPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -46528,7 +46528,7 @@ func decodeRulesGetResponse(resp *http.Response) (res *RulesGetOKHeaders, _ erro
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRulesListResponse(resp *http.Response) (res *RuleListHeaders, _ error) {
+func decodeRulesListResponse(resp *http.Response) (res *RulePageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -46544,7 +46544,7 @@ func decodeRulesListResponse(resp *http.Response) (res *RuleListHeaders, _ error
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response RuleList
+			var response RulePage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -46570,7 +46570,7 @@ func decodeRulesListResponse(resp *http.Response) (res *RuleListHeaders, _ error
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper RuleListHeaders
+			var wrapper RulePageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -58089,7 +58089,7 @@ func decodeSendingDomainsVerifyResponse(resp *http.Response) (res *SendingDomain
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryListHeaders, _ error) {
+func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryPageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -58105,7 +58105,7 @@ func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryLis
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SkippedEntryList
+			var response SkippedEntryPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -58131,7 +58131,7 @@ func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryLis
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper SkippedEntryListHeaders
+			var wrapper SkippedEntryPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.

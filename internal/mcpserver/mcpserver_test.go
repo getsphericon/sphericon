@@ -489,7 +489,7 @@ func TestMCPListToolsPageByCursor(t *testing.T) {
 		apitokens.ScopeTemplatesRead, apitokens.ScopeSegmentsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeContactsRead, apitokens.ScopeCustomFieldsRead))
 	tools := listedTools(t, s)
 
-	for _, name := range []string{"automations_list", "broadcasts_list", "templates_list", "segments_list", "webhooks_list", "custom_fields_list"} {
+	for _, name := range []string{"templates_list", "segments_list", "webhooks_list", "custom_fields_list"} {
 		t.Run(name, func(t *testing.T) {
 			raw, err := json.Marshal(tools[name].InputSchema)
 			require.NoError(t, err)
@@ -528,10 +528,10 @@ func TestMCPListToolsPageByCursor(t *testing.T) {
 // tool takes no cursor or limit.
 func TestMCPListToolsPageByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeAutomationsRead, apitokens.ScopeBroadcastsRead))
 	tools := listedTools(t, s)
 
-	for _, name := range []string{"tags_list"} {
+	for _, name := range []string{"tags_list", "automations_list", "rules_list", "broadcasts_list"} {
 		t.Run(name, func(t *testing.T) {
 			raw, err := json.Marshal(tools[name].InputSchema)
 			require.NoError(t, err)
@@ -562,6 +562,46 @@ func TestMCPListToolsPageByNumber(t *testing.T) {
 			assert.Greater(t, first.TotalItems, 1, "the fixtures hold more than one")
 			assert.Equal(t, first.TotalItems, first.TotalPages, "a page of one: a page for each item")
 			assert.Equal(t, first.TotalItems, second.TotalItems)
+		})
+	}
+}
+
+// The lists of a parent (an Automation's Enrollments and skipped entries, a Rule's Firings) page by
+// number too (ADR 0342): the tool takes page and pageSize, and the totals count the parent's items.
+func TestMCPListToolsOfAParentPageByNumber(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeAutomationsRead, apitokens.ScopeEnrollmentsRead))
+	tools := listedTools(t, s)
+
+	for name, tc := range map[string]struct {
+		args  map[string]any
+		total int
+	}{
+		"enrollments_list":                 {map[string]any{"automationId": testhelper.ID(fixtures.SxCursorAutomationAID)}, 3},
+		"automations_skipped_entries_list": {map[string]any{"automationId": testhelper.ID(fixtures.SxCursorAutomationAID)}, 2},
+		"rule_firings_list":                {map[string]any{"ruleId": testhelper.ID(fixtures.SxCursorRuleAID)}, 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			raw, err := json.Marshal(tools[name].InputSchema)
+			require.NoError(t, err)
+			properties := string(raw)
+			assert.Contains(t, properties, `"page"`)
+			assert.Contains(t, properties, `"pageSize"`)
+			assert.NotContains(t, properties, `"cursor"`)
+			assert.NotContains(t, properties, `"limit"`)
+
+			res := call(t, s, name, lo.Assign(tc.args, map[string]any{"page": 1, "pageSize": 1}))
+			require.False(t, res.IsError, res.Text)
+			var page struct {
+				Items      []map[string]any `json:"items"`
+				TotalItems int              `json:"totalItems"`
+				TotalPages int              `json:"totalPages"`
+			}
+			require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
+			require.NotEmpty(t, page.Items)
+			assert.Empty(t, page.Items[1:], "a page of one")
+			assert.Equal(t, tc.total, page.TotalItems, "the totals count the parent's items")
+			assert.Equal(t, tc.total, page.TotalPages, "a page of one: a page for each item")
 		})
 	}
 }

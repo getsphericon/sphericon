@@ -60,7 +60,7 @@ type Handler interface {
 	// List resources, a page at a time.
 	//
 	// GET /automations
-	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error)
+	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationPage, error)
 	// AutomationsPublish implements Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -174,7 +174,7 @@ type Handler interface {
 	// at `/<channel>-broadcasts` (ADR 0330).
 	//
 	// GET /broadcasts
-	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastList, error)
+	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastPage, error)
 	// BroadcastsReport implements Broadcasts_report operation.
 	//
 	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
@@ -670,7 +670,7 @@ type Handler interface {
 	// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 	//
 	// GET /automations/{automationId}/enrollments
-	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentList, error)
+	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentPage, error)
 	// EnrollmentsTimeline implements Enrollments_timeline operation.
 	//
 	// Read an Enrollment's recorded path. Needs the automations:read scope.
@@ -800,7 +800,7 @@ type Handler interface {
 	// List a Rule's Firings, newest first. Needs the automations:read scope.
 	//
 	// GET /rules/{ruleId}/firings
-	RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringList, error)
+	RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringPage, error)
 	// RulesCreate implements Rules_create operation.
 	//
 	// Create a resource.
@@ -830,7 +830,7 @@ type Handler interface {
 	// List resources, a page at a time.
 	//
 	// GET /rules
-	RulesList(ctx context.Context, params RulesListParams) (*RuleList, error)
+	RulesList(ctx context.Context, params RulesListParams) (*RulePage, error)
 	// RulesPublish implements Rules_publish operation.
 	//
 	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
@@ -1015,7 +1015,7 @@ type Handler interface {
 	// its reason. Needs the automations:read scope.
 	//
 	// GET /automations/{automationId}/skipped-entries
-	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryList, error)
+	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryPage, error)
 	// SuppressionsCreate implements Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an

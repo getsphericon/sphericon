@@ -3018,7 +3018,7 @@ func (s AutomationHTTPErrorKind) Validate() error {
 	}
 }
 
-func (s *AutomationList) Validate() error {
+func (s *AutomationPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -3058,7 +3058,7 @@ func (s *AutomationList) Validate() error {
 	return nil
 }
 
-func (s *AutomationListHeaders) Validate() error {
+func (s *AutomationPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -6867,7 +6867,7 @@ func (s *BroadcastFigures) Validate() error {
 	return nil
 }
 
-func (s *BroadcastList) Validate() error {
+func (s *BroadcastPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -6907,7 +6907,7 @@ func (s *BroadcastList) Validate() error {
 	return nil
 }
 
-func (s *BroadcastListHeaders) Validate() error {
+func (s *BroadcastPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -16959,7 +16959,47 @@ func (s EnrollmentFailureKind) Validate() error {
 	}
 }
 
-func (s *EnrollmentList) Validate() error {
+func (s *EnrollmentOccurrence) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s EnrollmentOccurrenceSum) Validate() error {
+	switch s.Type {
+	case YearlyEnrollmentOccurrenceEnrollmentOccurrenceSum:
+		if err := s.YearlyEnrollmentOccurrence.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case OnceEnrollmentOccurrenceEnrollmentOccurrenceSum:
+		if err := s.OnceEnrollmentOccurrence.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s *EnrollmentPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -16999,7 +17039,7 @@ func (s *EnrollmentList) Validate() error {
 	return nil
 }
 
-func (s *EnrollmentListHeaders) Validate() error {
+func (s *EnrollmentPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -17038,46 +17078,6 @@ func (s *EnrollmentListHeaders) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *EnrollmentOccurrence) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.OneOf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "OneOf",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s EnrollmentOccurrenceSum) Validate() error {
-	switch s.Type {
-	case YearlyEnrollmentOccurrenceEnrollmentOccurrenceSum:
-		if err := s.YearlyEnrollmentOccurrence.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case OnceEnrollmentOccurrenceEnrollmentOccurrenceSum:
-		if err := s.OnceEnrollmentOccurrence.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
-	}
 }
 
 func (s EnrollmentProgressState) Validate() error {
@@ -27446,7 +27446,7 @@ func (s RuleEventSelectionSum) Validate() error {
 	}
 }
 
-func (s *RuleFiringList) Validate() error {
+func (s *RuleFiringPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -27486,7 +27486,7 @@ func (s *RuleFiringList) Validate() error {
 	return nil
 }
 
-func (s *RuleFiringListHeaders) Validate() error {
+func (s *RuleFiringPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -27600,7 +27600,7 @@ func (s *RuleFiringResource) Validate() error {
 	return nil
 }
 
-func (s *RuleList) Validate() error {
+func (s *RulePage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -27640,7 +27640,7 @@ func (s *RuleList) Validate() error {
 	return nil
 }
 
-func (s *RuleListHeaders) Validate() error {
+func (s *RulePageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -31745,7 +31745,7 @@ func (s SigningSecret) Validate() error {
 	return nil
 }
 
-func (s *SkippedEntryList) Validate() error {
+func (s *SkippedEntryPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -31785,7 +31785,7 @@ func (s *SkippedEntryList) Validate() error {
 	return nil
 }
 
-func (s *SkippedEntryListHeaders) Validate() error {
+func (s *SkippedEntryPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

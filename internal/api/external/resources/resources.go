@@ -1410,19 +1410,13 @@ type Converter interface {
 	TopicList(source pagination.NewestPage[*ent.Topic]) *externalapi.TopicList
 	// goverter:map Next NextCursor | omitEmpty
 	TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *externalapi.TemplateList
-	// goverter:map Next NextCursor | omitEmpty
 	// goverter:skipCopySameType
-	BroadcastList(source pagination.NewestPage[externalapi.BroadcastSummary]) *externalapi.BroadcastList
-	// goverter:map Next NextCursor | omitEmpty
-	AutomationList(source pagination.NewestPage[*ent.Automation]) (*externalapi.AutomationList, error)
-	// goverter:map Next NextCursor | omitEmpty
-	SkippedEntryList(source pagination.NewestPage[*ent.AutomationSkippedEntry]) *externalapi.SkippedEntryList
-	// goverter:map Next NextCursor | omitEmpty
-	EnrollmentList(source pagination.NewestPage[*ent.AutomationRun]) *externalapi.EnrollmentList
-	// goverter:map Next NextCursor | omitEmpty
-	RuleList(source pagination.NewestPage[*ent.Rule]) (*externalapi.RuleList, error)
-	// goverter:map Next NextCursor | omitEmpty
-	RuleFiringList(source pagination.NewestPage[*ent.RuleFiring]) *externalapi.RuleFiringList
+	BroadcastPage(source pagination.Page[externalapi.BroadcastSummary]) *externalapi.BroadcastPage
+	AutomationPage(source pagination.Page[*ent.Automation]) (*externalapi.AutomationPage, error)
+	SkippedEntryPage(source pagination.Page[*ent.AutomationSkippedEntry]) *externalapi.SkippedEntryPage
+	EnrollmentPage(source pagination.Page[*ent.AutomationRun]) *externalapi.EnrollmentPage
+	RulePage(source pagination.Page[*ent.Rule]) (*externalapi.RulePage, error)
+	RuleFiringPage(source pagination.Page[*ent.RuleFiring]) *externalapi.RuleFiringPage
 	// goverter:map Next NextCursor | omitEmpty
 	CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *externalapi.CapturedMessageList
 	// goverter:map Next NextCursor | omitEmpty

@@ -140,7 +140,7 @@ type Invoker interface {
 	// List resources, a page at a time.
 	//
 	// GET /automations
-	AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (*AutomationListHeaders, error)
+	AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (*AutomationPageHeaders, error)
 	// AutomationsPublish invokes Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -254,7 +254,7 @@ type Invoker interface {
 	// at `/<channel>-broadcasts` (ADR 0330).
 	//
 	// GET /broadcasts
-	BroadcastsList(ctx context.Context, params BroadcastsListParams, options ...RequestOption) (*BroadcastListHeaders, error)
+	BroadcastsList(ctx context.Context, params BroadcastsListParams, options ...RequestOption) (*BroadcastPageHeaders, error)
 	// BroadcastsReport invokes Broadcasts_report operation.
 	//
 	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
@@ -750,7 +750,7 @@ type Invoker interface {
 	// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 	//
 	// GET /automations/{automationId}/enrollments
-	EnrollmentsList(ctx context.Context, params EnrollmentsListParams, options ...RequestOption) (*EnrollmentListHeaders, error)
+	EnrollmentsList(ctx context.Context, params EnrollmentsListParams, options ...RequestOption) (*EnrollmentPageHeaders, error)
 	// EnrollmentsTimeline invokes Enrollments_timeline operation.
 	//
 	// Read an Enrollment's recorded path. Needs the automations:read scope.
@@ -880,7 +880,7 @@ type Invoker interface {
 	// List a Rule's Firings, newest first. Needs the automations:read scope.
 	//
 	// GET /rules/{ruleId}/firings
-	RuleFiringsList(ctx context.Context, params RuleFiringsListParams, options ...RequestOption) (*RuleFiringListHeaders, error)
+	RuleFiringsList(ctx context.Context, params RuleFiringsListParams, options ...RequestOption) (*RuleFiringPageHeaders, error)
 	// RulesCreate invokes Rules_create operation.
 	//
 	// Create a resource.
@@ -910,7 +910,7 @@ type Invoker interface {
 	// List resources, a page at a time.
 	//
 	// GET /rules
-	RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (*RuleListHeaders, error)
+	RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (*RulePageHeaders, error)
 	// RulesPublish invokes Rules_publish operation.
 	//
 	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
@@ -1095,7 +1095,7 @@ type Invoker interface {
 	// its reason. Needs the automations:read scope.
 	//
 	// GET /automations/{automationId}/skipped-entries
-	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams, options ...RequestOption) (*SkippedEntryListHeaders, error)
+	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams, options ...RequestOption) (*SkippedEntryPageHeaders, error)
 	// SuppressionsCreate invokes Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an
@@ -2822,12 +2822,12 @@ func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetPa
 // List resources, a page at a time.
 //
 // GET /automations
-func (c *Client) AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (*AutomationListHeaders, error) {
+func (c *Client) AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (*AutomationPageHeaders, error) {
 	res, err := c.sendAutomationsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsListParams, requestOptions ...RequestOption) (res *AutomationListHeaders, err error) {
+func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsListParams, requestOptions ...RequestOption) (res *AutomationPageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -2881,16 +2881,16 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -2898,15 +2898,15 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -5145,12 +5145,12 @@ func (c *Client) sendBroadcastsGetSegment(ctx context.Context, params Broadcasts
 // at `/<channel>-broadcasts` (ADR 0330).
 //
 // GET /broadcasts
-func (c *Client) BroadcastsList(ctx context.Context, params BroadcastsListParams, options ...RequestOption) (*BroadcastListHeaders, error) {
+func (c *Client) BroadcastsList(ctx context.Context, params BroadcastsListParams, options ...RequestOption) (*BroadcastPageHeaders, error) {
 	res, err := c.sendBroadcastsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListParams, requestOptions ...RequestOption) (res *BroadcastListHeaders, err error) {
+func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListParams, requestOptions ...RequestOption) (res *BroadcastPageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -5204,16 +5204,16 @@ func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListPa
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -5221,15 +5221,15 @@ func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListPa
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -15914,12 +15914,12 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 // List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 //
 // GET /automations/{automationId}/enrollments
-func (c *Client) EnrollmentsList(ctx context.Context, params EnrollmentsListParams, options ...RequestOption) (*EnrollmentListHeaders, error) {
+func (c *Client) EnrollmentsList(ctx context.Context, params EnrollmentsListParams, options ...RequestOption) (*EnrollmentPageHeaders, error) {
 	res, err := c.sendEnrollmentsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsListParams, requestOptions ...RequestOption) (res *EnrollmentListHeaders, err error) {
+func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsListParams, requestOptions ...RequestOption) (res *EnrollmentPageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Enrollments_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -15995,16 +15995,16 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -16012,15 +16012,15 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -18910,12 +18910,12 @@ func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *Privacy
 // List a Rule's Firings, newest first. Needs the automations:read scope.
 //
 // GET /rules/{ruleId}/firings
-func (c *Client) RuleFiringsList(ctx context.Context, params RuleFiringsListParams, options ...RequestOption) (*RuleFiringListHeaders, error) {
+func (c *Client) RuleFiringsList(ctx context.Context, params RuleFiringsListParams, options ...RequestOption) (*RuleFiringPageHeaders, error) {
 	res, err := c.sendRuleFiringsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsListParams, requestOptions ...RequestOption) (res *RuleFiringListHeaders, err error) {
+func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsListParams, requestOptions ...RequestOption) (res *RuleFiringPageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("RuleFirings_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -18991,16 +18991,16 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -19008,15 +19008,15 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -19775,12 +19775,12 @@ func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams, reques
 // List resources, a page at a time.
 //
 // GET /rules
-func (c *Client) RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (*RuleListHeaders, error) {
+func (c *Client) RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (*RulePageHeaders, error) {
 	res, err := c.sendRulesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRulesList(ctx context.Context, params RulesListParams, requestOptions ...RequestOption) (res *RuleListHeaders, err error) {
+func (c *Client) sendRulesList(ctx context.Context, params RulesListParams, requestOptions ...RequestOption) (res *RulePageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -19834,16 +19834,16 @@ func (c *Client) sendRulesList(ctx context.Context, params RulesListParams, requ
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -19851,15 +19851,15 @@ func (c *Client) sendRulesList(ctx context.Context, params RulesListParams, requ
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -24333,12 +24333,12 @@ func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDom
 // its reason. Needs the automations:read scope.
 //
 // GET /automations/{automationId}/skipped-entries
-func (c *Client) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams, options ...RequestOption) (*SkippedEntryListHeaders, error) {
+func (c *Client) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams, options ...RequestOption) (*SkippedEntryPageHeaders, error) {
 	res, err := c.sendSkippedEntriesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntriesListParams, requestOptions ...RequestOption) (res *SkippedEntryListHeaders, err error) {
+func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntriesListParams, requestOptions ...RequestOption) (res *SkippedEntryPageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SkippedEntries_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -24414,16 +24414,16 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -24431,15 +24431,15 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil

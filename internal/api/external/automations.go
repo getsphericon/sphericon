@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
+	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
@@ -13,12 +14,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.AutomationsListParams) (*externalapi.AutomationList, error) {
-	page, err := h.Automations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.AutomationsListFilter(params))
+func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.AutomationsListParams) (*externalapi.AutomationPage, error) {
+	// The module's one list, the one /site's Automations list reads, in its default order (ADR 0342).
+	listed, err := h.Automations.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.AutomationsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationList(page)
+	res, err := mapper.AutomationPage(listed.Map(func(l automations.Listed) *ent.Automation { return l.Automation }))
 	if err != nil {
 		return nil, err
 	}

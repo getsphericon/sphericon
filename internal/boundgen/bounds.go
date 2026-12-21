@@ -526,20 +526,14 @@ var transportReads = []TransportBound{
 	{Spec: external, Operation: "Suppressions_list", Parameter: limit, Doc: "is the size of a page of the Suppressions a read returns."},
 	{Spec: external, Operation: "Unsubscribes_list", Parameter: limit, Doc: "is the size of a page of the Unsubscribes a read returns."},
 	{Spec: external, Operation: "Tokens_list", Parameter: limit, Doc: "is the size of a page of the API tokens a read returns."},
-	{Spec: external, Operation: "Automations_list", Parameter: limit, Doc: "is the size of a page of the Automations a read returns."},
-	{Spec: external, Operation: "Broadcasts_list", Parameter: limit, Doc: "is the size of a page of the Broadcasts a read returns."},
 	{Spec: external, Operation: "CapturedMessages_list", Parameter: limit, Doc: "is the size of a page of the Captured messages a read returns."},
 	{Spec: external, Operation: "CustomFields_list", Parameter: limit, Doc: "is the size of a page of the Custom fields a read returns."},
-	{Spec: external, Operation: "Enrollments_list", Parameter: limit, Doc: "is the size of a page of the Enrollments of an Automation a read returns."},
 	{Spec: external, Operation: "Connections_list", Parameter: limit, Doc: "is the size of a page of the Connections a read returns."},
 	{Spec: external, Operation: "Connections_listStoreOrderEvents", Parameter: limit, Doc: "is the size of a page of a Connection's order deliveries a read returns."},
 	{Spec: external, Operation: "Integrations_list", Parameter: limit, Doc: "is the size of a page of the Integrations a read returns."},
-	{Spec: external, Operation: "RuleFirings_list", Parameter: limit, Doc: "is the size of a page of the Firings of a Rule a read returns."},
-	{Spec: external, Operation: "Rules_list", Parameter: limit, Doc: "is the size of a page of the Rules a read returns."},
 	{Spec: external, Operation: "Segments_list", Parameter: limit, Doc: "is the size of a page of the Segments a read returns."},
 	{Spec: external, Operation: "SegmentVersions_list", Parameter: limit, Doc: "is the size of a page of the versions of a Segment a read returns."},
 	{Spec: external, Operation: "SendingDomains_list", Parameter: limit, Doc: "is the size of a page of the Sending domains a read returns."},
-	{Spec: external, Operation: "SkippedEntries_list", Parameter: limit, Doc: "is the size of a page of the skipped entries of an Automation a read returns."},
 	{Spec: external, Operation: "Tags_listForContact", Parameter: limit, Doc: "is the size of a page of the Tags of a Contact a read returns."},
 	{Spec: external, Operation: "Topics_list", Parameter: limit, Doc: "is the size of a page of the Topics a read returns."},
 	{Spec: external, Operation: "Templates_list", Parameter: limit, Doc: "is the size of a page of the Templates a read returns."},
@@ -606,6 +600,12 @@ const signInBlankDoc = "is what a sign-in or a Second factor step is sent, never
 // paginationbounds holds their range. A list that moves to page numbers adds one pageNumberRead.
 var pageNumberReads = slices.Concat(
 	pageNumberRead("Tags_list", "Tags"),
+	pageNumberRead("Automations_list", "Automations"),
+	pageNumberRead("Enrollments_list", "Enrollments of an Automation"),
+	pageNumberRead("SkippedEntries_list", "skipped entries of an Automation"),
+	pageNumberRead("Rules_list", "Rules"),
+	pageNumberRead("RuleFirings_list", "Firings of a Rule"),
+	pageNumberRead("Broadcasts_list", "Broadcasts"),
 )
 
 // pageNumberRead is the page and page size of the list an operation names, of the things it lists.

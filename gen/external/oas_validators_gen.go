@@ -2813,7 +2813,7 @@ func (s AutomationHTTPErrorKind) Validate() error {
 	}
 }
 
-func (s *AutomationList) Validate() error {
+func (s *AutomationPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -6526,7 +6526,7 @@ func (s *BroadcastFigures) Validate() error {
 	return nil
 }
 
-func (s *BroadcastList) Validate() error {
+func (s *BroadcastPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -15154,46 +15154,6 @@ func (s EnrollmentFailureKind) Validate() error {
 	}
 }
 
-func (s *EnrollmentList) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if s.Items == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.Items {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "items",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s *EnrollmentOccurrence) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -15232,6 +15192,46 @@ func (s EnrollmentOccurrenceSum) Validate() error {
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
+}
+
+func (s *EnrollmentPage) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s EnrollmentProgressState) Validate() error {
@@ -24856,7 +24856,7 @@ func (s RuleEventSelectionSum) Validate() error {
 	}
 }
 
-func (s *RuleFiringList) Validate() error {
+func (s *RuleFiringPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -24969,7 +24969,7 @@ func (s *RuleFiringResource) Validate() error {
 	return nil
 }
 
-func (s *RuleList) Validate() error {
+func (s *RulePage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -28529,7 +28529,7 @@ func (s SigningSecret) Validate() error {
 	return nil
 }
 
-func (s *SkippedEntryList) Validate() error {
+func (s *SkippedEntryPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

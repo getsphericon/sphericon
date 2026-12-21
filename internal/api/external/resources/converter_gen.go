@@ -639,15 +639,16 @@ func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.Header
 	externalapiAutomationHTTPHeader.Value = blank()
 	return externalapiAutomationHTTPHeader
 }
-func (c *ConverterImpl) AutomationList(source pagination.NewestPage[*ent.Automation]) (*external.AutomationList, error) {
-	var externalapiAutomationList external.AutomationList
+func (c *ConverterImpl) AutomationPage(source pagination.Page[*ent.Automation]) (*external.AutomationPage, error) {
+	var externalapiAutomationPage external.AutomationPage
 	externalapiAutomationResourceList, err := c.AutomationsToResources(source.Items)
 	if err != nil {
 		return nil, err
 	}
-	externalapiAutomationList.Items = externalapiAutomationResourceList
-	externalapiAutomationList.NextCursor = omitEmpty(source.Next)
-	return &externalapiAutomationList, nil
+	externalapiAutomationPage.Items = externalapiAutomationResourceList
+	externalapiAutomationPage.TotalItems = count(source.TotalItems)
+	externalapiAutomationPage.TotalPages = count(source.TotalPages)
+	return &externalapiAutomationPage, nil
 }
 func (c *ConverterImpl) AutomationPathToResource(source automations.PathView) (external.AutomationPath, error) {
 	var externalapiAutomationPath external.AutomationPath
@@ -1064,11 +1065,12 @@ func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) ex
 	externalapiBroadcastFigures.FailureRate = source.FailureRate
 	return externalapiBroadcastFigures
 }
-func (c *ConverterImpl) BroadcastList(source pagination.NewestPage[external.BroadcastSummary]) *external.BroadcastList {
-	var externalapiBroadcastList external.BroadcastList
-	externalapiBroadcastList.Items = source.Items
-	externalapiBroadcastList.NextCursor = omitEmpty(source.Next)
-	return &externalapiBroadcastList
+func (c *ConverterImpl) BroadcastPage(source pagination.Page[external.BroadcastSummary]) *external.BroadcastPage {
+	var externalapiBroadcastPage external.BroadcastPage
+	externalapiBroadcastPage.Items = source.Items
+	externalapiBroadcastPage.TotalItems = count(source.TotalItems)
+	externalapiBroadcastPage.TotalPages = count(source.TotalPages)
+	return &externalapiBroadcastPage
 }
 func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipient) external.ContactExportBroadcastRecipient {
 	var externalapiContactExportBroadcastRecipient external.ContactExportBroadcastRecipient
@@ -2456,11 +2458,12 @@ func (c *ConverterImpl) EnrollmentFailureKindToResource(source runstate.FailureK
 	}
 	return externalapiEnrollmentFailureKind
 }
-func (c *ConverterImpl) EnrollmentList(source pagination.NewestPage[*ent.AutomationRun]) *external.EnrollmentList {
-	var externalapiEnrollmentList external.EnrollmentList
-	externalapiEnrollmentList.Items = c.EnrollmentsToResources(source.Items)
-	externalapiEnrollmentList.NextCursor = omitEmpty(source.Next)
-	return &externalapiEnrollmentList
+func (c *ConverterImpl) EnrollmentPage(source pagination.Page[*ent.AutomationRun]) *external.EnrollmentPage {
+	var externalapiEnrollmentPage external.EnrollmentPage
+	externalapiEnrollmentPage.Items = c.EnrollmentsToResources(source.Items)
+	externalapiEnrollmentPage.TotalItems = count(source.TotalItems)
+	externalapiEnrollmentPage.TotalPages = count(source.TotalPages)
+	return &externalapiEnrollmentPage
 }
 func (c *ConverterImpl) EnrollmentProgressStateToResource(source runstate.ProgressState) external.EnrollmentProgressState {
 	var externalapiEnrollmentProgressState external.EnrollmentProgressState
@@ -3724,11 +3727,12 @@ func (c *ConverterImpl) RuleETagged(source *ent.Rule) (external.RulesGetOKHeader
 	}
 	return externalapiRulesGetOKHeaders, nil
 }
-func (c *ConverterImpl) RuleFiringList(source pagination.NewestPage[*ent.RuleFiring]) *external.RuleFiringList {
-	var externalapiRuleFiringList external.RuleFiringList
-	externalapiRuleFiringList.Items = c.RuleFiringsToResources(source.Items)
-	externalapiRuleFiringList.NextCursor = omitEmpty(source.Next)
-	return &externalapiRuleFiringList
+func (c *ConverterImpl) RuleFiringPage(source pagination.Page[*ent.RuleFiring]) *external.RuleFiringPage {
+	var externalapiRuleFiringPage external.RuleFiringPage
+	externalapiRuleFiringPage.Items = c.RuleFiringsToResources(source.Items)
+	externalapiRuleFiringPage.TotalItems = count(source.TotalItems)
+	externalapiRuleFiringPage.TotalPages = count(source.TotalPages)
+	return &externalapiRuleFiringPage
 }
 func (c *ConverterImpl) RuleFiringToResource(source *ent.RuleFiring) external.RuleFiringResource {
 	var externalapiRuleFiringResource external.RuleFiringResource
@@ -3755,15 +3759,16 @@ func (c *ConverterImpl) RuleFiringsToResources(source []*ent.RuleFiring) []exter
 	}
 	return externalapiRuleFiringResourceList
 }
-func (c *ConverterImpl) RuleList(source pagination.NewestPage[*ent.Rule]) (*external.RuleList, error) {
-	var externalapiRuleList external.RuleList
+func (c *ConverterImpl) RulePage(source pagination.Page[*ent.Rule]) (*external.RulePage, error) {
+	var externalapiRulePage external.RulePage
 	externalapiRuleResourceList, err := c.RulesToResources(source.Items)
 	if err != nil {
 		return nil, err
 	}
-	externalapiRuleList.Items = externalapiRuleResourceList
-	externalapiRuleList.NextCursor = omitEmpty(source.Next)
-	return &externalapiRuleList, nil
+	externalapiRulePage.Items = externalapiRuleResourceList
+	externalapiRulePage.TotalItems = count(source.TotalItems)
+	externalapiRulePage.TotalPages = count(source.TotalPages)
+	return &externalapiRulePage, nil
 }
 func (c *ConverterImpl) RuleToResource(source *ent.Rule) (external.RuleResource, error) {
 	var externalapiRuleResource external.RuleResource
@@ -4190,14 +4195,15 @@ func (c *ConverterImpl) SendingWindowToResource(source sendingwindow.Setting) ex
 	}
 	return externalapiSendingWindow
 }
-func (c *ConverterImpl) SkippedEntryList(source pagination.NewestPage[*ent.AutomationSkippedEntry]) *external.SkippedEntryList {
-	var externalapiSkippedEntryList external.SkippedEntryList
-	externalapiSkippedEntryList.Items = make([]external.SkippedEntryResource, len(source.Items))
+func (c *ConverterImpl) SkippedEntryPage(source pagination.Page[*ent.AutomationSkippedEntry]) *external.SkippedEntryPage {
+	var externalapiSkippedEntryPage external.SkippedEntryPage
+	externalapiSkippedEntryPage.Items = make([]external.SkippedEntryResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
-		externalapiSkippedEntryList.Items[i] = c.SkippedEntryToResource(source.Items[i])
+		externalapiSkippedEntryPage.Items[i] = c.SkippedEntryToResource(source.Items[i])
 	}
-	externalapiSkippedEntryList.NextCursor = omitEmpty(source.Next)
-	return &externalapiSkippedEntryList
+	externalapiSkippedEntryPage.TotalItems = count(source.TotalItems)
+	externalapiSkippedEntryPage.TotalPages = count(source.TotalPages)
+	return &externalapiSkippedEntryPage
 }
 func (c *ConverterImpl) SkippedEntryReasonToResource(source automationstep.SkipReason) external.SkippedEntryReason {
 	var externalapiSkippedEntryReason external.SkippedEntryReason

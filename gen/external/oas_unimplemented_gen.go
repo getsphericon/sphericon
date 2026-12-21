@@ -86,7 +86,7 @@ func (UnimplementedHandler) AutomationsGet(ctx context.Context, params Automatio
 // List resources, a page at a time.
 //
 // GET /automations
-func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationList, _ error) {
+func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -239,7 +239,7 @@ func (UnimplementedHandler) BroadcastsGetSegment(ctx context.Context, params Bro
 // at `/<channel>-broadcasts` (ADR 0330).
 //
 // GET /broadcasts
-func (UnimplementedHandler) BroadcastsList(ctx context.Context, params BroadcastsListParams) (r *BroadcastList, _ error) {
+func (UnimplementedHandler) BroadcastsList(ctx context.Context, params BroadcastsListParams) (r *BroadcastPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -924,7 +924,7 @@ func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params Enrollmen
 // List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 //
 // GET /automations/{automationId}/enrollments
-func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (r *EnrollmentList, _ error) {
+func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (r *EnrollmentPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1108,7 +1108,7 @@ func (UnimplementedHandler) PrivacyErasuresCreate(ctx context.Context, req *Priv
 // List a Rule's Firings, newest first. Needs the automations:read scope.
 //
 // GET /rules/{ruleId}/firings
-func (UnimplementedHandler) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (r *RuleFiringList, _ error) {
+func (UnimplementedHandler) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (r *RuleFiringPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1153,7 +1153,7 @@ func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams)
 // List resources, a page at a time.
 //
 // GET /rules
-func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RuleList, _ error) {
+func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RulePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1416,7 +1416,7 @@ func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params Sen
 // its reason. Needs the automations:read scope.
 //
 // GET /automations/{automationId}/skipped-entries
-func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntryList, _ error) {
+func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntryPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
