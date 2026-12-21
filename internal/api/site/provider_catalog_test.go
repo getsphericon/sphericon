@@ -29,14 +29,14 @@ import (
 func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{
 		{
-			ProviderID: "fixture-sms", DisplayName: "Fixture SMS", SettingsVersion: 1,
-			DocumentationURL: "https://example.com/sms",
+			ProviderId: "fixture-sms", DisplayName: "Fixture SMS", SettingsVersion: 1,
+			DocumentationUrl: "https://example.com/sms",
 			Maturity:         integrationv1.Maturity_MATURITY_BETA,
 			Categories:       []integrationv1.Category{integrationv1.Category_CATEGORY_MESSAGING, integrationv1.Category_CATEGORY_SMS},
 			Capabilities:     []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
 		},
 		{
-			ProviderID: "vonage", DisplayName: "Remote Vonage", SettingsVersion: 1,
+			ProviderId: "vonage", DisplayName: "Remote Vonage", SettingsVersion: 1,
 			Capabilities:         []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
 			RequiredCapabilities: []integrationv1.Capability{100},
 		},
@@ -48,7 +48,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"fixture-sms", "vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
-		ProviderID: "fixture-sms", DisplayName: "Fixture SMS", DocumentationURL: "https://example.com/sms",
+		ProviderId: "fixture-sms", DisplayName: "Fixture SMS", DocumentationUrl: "https://example.com/sms",
 		Maturity: siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{siteapi.ProviderCategoryMessaging, siteapi.ProviderCategorySMS}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend},
 		Setup:      siteapi.ProviderSetupUnsupportedProvider,
 		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany, SendingChannels: []siteapi.IntegrationChannel{},
@@ -101,8 +101,8 @@ func TestSiteCatalogOffersWorkflowGuidesToAMember(t *testing.T) {
 
 func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	multi := &integrationv1.ProviderManifest{
-		ProviderID: "fixture-data", DisplayName: "Fixture Data", SettingsVersion: 1,
-		DocumentationURL: "https://example.com/data", Description: "Events and live orders",
+		ProviderId: "fixture-data", DisplayName: "Fixture Data", SettingsVersion: 1,
+		DocumentationUrl: "https://example.com/data", Description: "Events and live orders",
 		Capabilities: []integrationv1.Capability{
 			integrationv1.Capability_CAPABILITY_EVENT_SOURCE,
 			integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS,
@@ -112,10 +112,10 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 		SetupSections:     []*integrationv1.SetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}},
 	}
 	incompatible := proto.CloneOf(multi)
-	incompatible.ProviderID = "incompatible-data"
+	incompatible.ProviderId = "incompatible-data"
 	incompatible.RequiredCapabilities = []integrationv1.Capability{100}
 	guide := &integrationv1.ProviderManifest{
-		ProviderID: "fixture-guide", DisplayName: "Fixture Guide",
+		ProviderId: "fixture-guide", DisplayName: "Fixture Guide",
 		Capabilities:  []integrationv1.Capability{integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE},
 		SetupSections: []*integrationv1.SetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}},
 	}
@@ -291,7 +291,7 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	create := func(authorization siteapi.ConnectionSettings) (*siteapi.ConnectionResource, error) {
 		return actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			ProviderID: "vonage", Name: "Whole refusal", Authorization: authorization, Sender: smsFirstSender("vonage"),
+			ProviderId: "vonage", Name: "Whole refusal", Authorization: authorization, Sender: smsFirstSender("vonage"),
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	}
 	// A rule of the whole schema that names no property refuses the settings as a whole.
@@ -313,7 +313,7 @@ func TestSiteProviderCatalogRejectsSchemasTheAppCannotTake(t *testing.T) {
 	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema",`
 	withSchema := func(id, schema string) *integrationv1.ProviderManifest {
 		manifest := proto.CloneOf(vonage.New(nil, "").Manifest())
-		manifest.ProviderID, manifest.AccountSchemaJson = id, schema
+		manifest.ProviderId, manifest.AccountSchemaJson = id, schema
 		return manifest
 	}
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{
@@ -352,11 +352,11 @@ func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
 	manifests := make([]*integrationv1.ProviderManifest, 0, len(cases)+1)
 	for _, c := range cases {
 		manifest := proto.CloneOf(vonage.New(nil, "").Manifest())
-		manifest.ProviderID, manifest.AccountSchemaJson = c.id, c.schema
+		manifest.ProviderId, manifest.AccountSchemaJson = c.id, c.schema
 		manifests = append(manifests, manifest)
 	}
 	fine := proto.CloneOf(vonage.New(nil, "").Manifest())
-	fine.ProviderID, fine.AccountSchemaJson = "fine", `{`+draft+`"type":"object","properties":{"a":{"type":"string"}}}`
+	fine.ProviderId, fine.AccountSchemaJson = "fine", `{`+draft+`"type":"object","properties":{"a":{"type":"string"}}}`
 	manifests = append(manifests, fine)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, manifests)))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
