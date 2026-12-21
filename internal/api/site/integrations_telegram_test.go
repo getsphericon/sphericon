@@ -233,7 +233,6 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 
 	t.Run("a webhook Telegram refuses", func(t *testing.T) {
 		token := env.Telegram.AddBot(acmeBotID+1, "other_bot")
-		clock.Advance(25 * time.Hour) // the overlap of the rotation above is over
 		env.Telegram.FailOnce(telegramtest.SetWebhook, telegramtest.BadWebhook)
 
 		err := create(t, token)
@@ -300,6 +299,7 @@ func telegramWebhookFollowsTheIntegration(t *testing.T, opts ...testhelper.Optio
 	})
 
 	t.Run("a webhook Telegram refuses keeps the old key", func(t *testing.T) {
+		clock.Advance(25 * time.Hour) // the overlap of the rotation above is over
 		env.Telegram.FailOnce(telegramtest.SetWebhook, telegramtest.BadWebhook)
 
 		// test writes: a provider refusal must keep the existing key
