@@ -168,6 +168,11 @@ patchedDependencies:
   # The ESM entry re-exports CommonJS declarations. Resolve Editor against the same Tiptap
   # class as useEditor until Mantine ships ESM declarations throughout.
   '@mantine/tiptap@10.0.0-alpha.1': patches/@mantine__tiptap@10.0.0-alpha.1.patch
+  # TanStack Form sends its options, validators included, to the devtools bus, which serializes every
+  # event and throws on a cycle: the Segment form's recursive schema made each of its renders an
+  # unhandled error in development. The patch writes a cycle as "[Circular]" (MDN's replacer for
+  # circular references). Drop it once the bus serializes a cyclic event itself.
+  '@tanstack/devtools-event-bus@0.4.3': patches/@tanstack__devtools-event-bus@0.4.3.patch
   # A hidden Activity deleted while a child of it waits for data throws an unhandled rejection when the
   # data arrives (Mantine renders one for a closed `keepMounted` Popover or Transition); the patch is
   # React's own fix, merged after 19.3.1 (src/test/hiddenActivity.test.tsx). Drop it with the release
