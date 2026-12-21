@@ -1,12 +1,15 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteAutomationReportsGet,
-  handleSiteAutomationsUpdate,
-  handleSiteBrandKitGet,
-} from '../../generated/site/msw.gen.ts'
-import type { AutomationReport, AutomationStep } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationReport,
+  AutomationStep,
+  SiteUpdateAutomationInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationReportsGetMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import { getSiteAutomationsUpdateUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteBrandKitGetMockHandler } from '../../generated/site-orval/site-brand-kit/site-brand-kit.msw.ts'
 import {
   draftAutomation,
   eventTrigger,
@@ -40,7 +43,7 @@ const TAG: AutomationStep = { id: stepId(12), type: 'apply_tag', tag: 'vip' }
 async function editing(steps: AutomationStep[], report: AutomationReport = NO_AUTOMATION_REPORT) {
   return renderEditor(
     draftAutomation(steps, { trigger: eventTrigger('message.clicked') }),
-    handleSiteAutomationReportsGet({ body: report }),
+    getSiteAutomationReportsGetMockHandler(report),
   )
 }
 
@@ -134,7 +137,8 @@ test("a tag of spaces is sent as typed, and the server's refusal shows on its no
   const sent: unknown[] = []
   const { screen } = await editing([TAG])
   worker.use(
-    handleSiteAutomationsUpdate(
+    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
       recording(sent, () =>
         siteRefusal(400, {
           fields: { 'steps.steps[0].tag': refusal },
@@ -200,7 +204,7 @@ test('an HTTP step and an email step inserted on the canvas are edited in their 
 // before anything is written in its panel, it carries that style.
 test("a new email step saved untouched carries the Brand kit's style", async () => {
   const kit = { ...UNSAVED_BRAND_KIT, saved: true, accentColor: hex('ff5500'), buttonRadius: 12 }
-  worker.use(handleSiteBrandKitGet({ body: kit }))
+  worker.use(getSiteBrandKitGetMockHandler(kit))
   const { screen, saved } = await editing([])
 
   await screen.getByRole('button', { name: 'Add a step at the end' }).click()

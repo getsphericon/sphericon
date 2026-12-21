@@ -1,7 +1,8 @@
 import type { RuleGroupType } from 'react-querybuilder'
 import { expect, test } from 'vitest'
 
-import { MomentOperator } from '../../generated/site/types.gen.ts'
+import { MessageEngagement as zMessageEngagement } from '../../generated/site-orval/forms.ts'
+import { MomentOperator } from '../../generated/site-orval/models.ts'
 import type {
   BranchConditionInput,
   EventFilterInput,
@@ -9,8 +10,7 @@ import type {
   RuleConditionInput,
   SegmentCondition,
   SegmentConditionInput,
-} from '../../generated/site/types.gen.ts'
-import { zMessageEngagement } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import {
   emptyGroup,
   eventCount,

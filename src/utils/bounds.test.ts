@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import * as z from 'zod'
 
-import { zMaxPerSecond } from '../generated/site/zod.gen.ts'
+import { MaxPerSecond as zMaxPerSecond } from '../generated/site-orval/forms.ts'
 import { boundsOf, maxItemsOf, maxLengthOf, maxPageSize, minItemsOf } from './bounds.ts'
 
 test("a contract number's range is its declared bounds", () => {

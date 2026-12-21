@@ -1,26 +1,41 @@
 import { useQuery } from '@tanstack/react-query'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { SiteSegmentsUpdateBody as zSiteSegmentsUpdateBody } from '../../generated/site-orval/forms.ts'
+import {
+  NumberOperator,
+  PresenceOperator,
+  TextOperator,
+} from '../../generated/site-orval/models.ts'
+import type {
+  ElementFilterNode,
+  SegmentCondition,
+  CreateSegmentInput,
+  SiteUpdateSegmentInput,
+  SitePreviewSegmentInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import {
+  getSiteEventsActionsMockHandler,
+  getSiteEventsPropertyKeysMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import {
+  getSiteSegmentUsesListMockHandler,
+  getSiteSegmentsGetMockHandler,
+} from '../../generated/site-orval/site-segments/site-segments.msw.ts'
+import {
+  getSiteSegmentsCreateUrl,
+  getSiteSegmentsListUrl,
+  getSiteSegmentsUpdateUrl,
+  getSiteSegmentsGetUrl,
+  getSiteSegmentsPreviewUrl,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
 import {
   siteSegmentsGetOptions,
   siteSegmentsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import {
-  handleSiteCustomFieldsList,
-  handleSiteEventsActions,
-  handleSiteEventsPropertyKeys,
-  handleSiteSegmentsCreate,
-  handleSiteSegmentsGet,
-  handleSiteSegmentsList,
-  handleSiteSegmentsPreview,
-  handleSiteSegmentsUpdate,
-  handleSiteSegmentUsesList,
-} from '../../generated/site/msw.gen.ts'
-import { NumberOperator, PresenceOperator, TextOperator } from '../../generated/site/types.gen.ts'
-import type { ElementFilterNode, SegmentCondition } from '../../generated/site/types.gen.ts'
-import { zSiteSegmentsUpdateBody } from '../../generated/site/zod.gen.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
@@ -93,11 +108,9 @@ function DetailProbe() {
 // Everything the segment form reads besides the segment itself (condition builder catalogues).
 function serveCatalogue() {
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(),
-    }),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteSegmentUsesList({ body: { items: [] } }),
+    getSiteEventsActionsMockHandler(eventActions()),
+    getSiteCustomFieldsListMockHandler(page([])),
+    getSiteSegmentUsesListMockHandler({ items: [] }),
   )
 }
 
@@ -106,8 +119,11 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
   const listRequests: string[] = []
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsCreate(recording(bodies, { id: testId(42), name: 'Everyone' }, 201)),
-    handleSiteSegmentsList(({ request }) => {
+    http.post<{ workspaceId: string }, CreateSegmentInput>(
+      getSiteSegmentsCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(42), name: 'Everyone' }, 201),
+    ),
+    http.get<{ workspaceId: string }>(getSiteSegmentsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
@@ -141,10 +157,13 @@ test('a blank name the server refuses shows under the name, and the form stays',
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return siteRefusal(400, { fields: { name: 'Name must not be empty' } })
-    }),
+    http.post<{ workspaceId: string }, CreateSegmentInput>(
+      getSiteSegmentsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return siteRefusal(400, { fields: { name: 'Name must not be empty' } })
+      },
+    ),
   )
 
   const { screen, router } = await renderWithRouter(<SegmentCreatePage />, CREATE_ROUTE)
@@ -165,17 +184,26 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
   const detailRequests: string[] = []
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsUpdate(
+    http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
+      getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
       recording(bodies, { id: testId(7), name: 'Renamed', condition: RULE, revision: 2 }),
     ),
-    handleSiteSegmentsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteSegmentsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
-    handleSiteSegmentsGet(({ request }) => {
-      detailRequests.push(requestTarget(request))
-      return HttpResponse.json({ id: testId(7), name: 'Mail users', condition: RULE, revision: 1 })
-    }),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
+      ({ request }) => {
+        detailRequests.push(requestTarget(request))
+        return HttpResponse.json({
+          id: testId(7),
+          name: 'Mail users',
+          condition: RULE,
+          revision: 1,
+        })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(
@@ -216,10 +244,14 @@ test('the builder shows the Condition a Save was answered with, and one read aga
   })
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsGet(() => HttpResponse.json(stored.current)),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
+      () => HttpResponse.json(stored.current),
+    ),
     // The server answers what it stored, which is not the Condition sent: another test of the email.
-    handleSiteSegmentsUpdate(() =>
-      stored.write(() => ({ name: 'Mailers', condition: containing('@saved') })),
+    http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
+      getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
+      () => stored.write(() => ({ name: 'Mailers', condition: containing('@saved') })),
     ),
   )
 
@@ -255,32 +287,31 @@ test('an unfinished Condition is refused, then saves its completed structured ed
   }
   serveCatalogue()
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(['purchased']),
+    getSiteEventsActionsMockHandler(eventActions(['purchased'])),
+    getSiteSegmentsGetMockHandler({
+      archivedAt: null,
+      id: testId(7),
+      name: 'Buyers',
+      condition,
+      authors: [],
+      revision: 1,
+      version: 1,
+      ...TIMESTAMPS,
     }),
-    handleSiteSegmentsGet({
-      body: {
-        archivedAt: null,
-        id: testId(7),
-        name: 'Buyers',
-        condition,
-        authors: [],
-        revision: 1,
-        version: 1,
-        ...TIMESTAMPS,
+    http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
+      getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
+      async ({ request }) => {
+        const body: unknown = await request.json()
+        bodies.push(body)
+        return HttpResponse.json({
+          id: testId(7),
+          name: 'Buyers',
+          condition,
+          revision: 2,
+          ...TIMESTAMPS,
+        })
       },
-    }),
-    handleSiteSegmentsUpdate(async ({ request }) => {
-      const body: unknown = await request.json()
-      bodies.push(body)
-      return HttpResponse.json({
-        id: testId(7),
-        name: 'Buyers',
-        condition,
-        revision: 2,
-        ...TIMESTAMPS,
-      })
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
@@ -327,13 +358,19 @@ test('the form waits while Save is pending, and is clean once it is saved', asyn
   let stored = { id: testId(7), name: 'Mail users', condition: RULE, revision: 1, ...TIMESTAMPS }
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsGet(() => HttpResponse.json(stored)),
-    handleSiteSegmentsUpdate(async ({ request }) => {
-      const body = zSiteSegmentsUpdateBody.parse(await request.json())
-      await gate.hold()
-      stored = { ...stored, name: body.name ?? stored.name, revision: stored.revision + 1 }
-      return HttpResponse.json(stored)
-    }),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
+      () => HttpResponse.json(stored),
+    ),
+    http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
+      getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
+      async ({ request }) => {
+        const body = zSiteSegmentsUpdateBody.parse(await request.json())
+        await gate.hold()
+        stored = { ...stored, name: body.name ?? stored.name, revision: stored.revision + 1 }
+        return HttpResponse.json(stored)
+      },
+    ),
   )
 
   const { screen, router } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
@@ -355,17 +392,15 @@ test('the form waits while Save is pending, and is clean once it is saved', asyn
 test('leaving with an edit not saved asks first', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsGet({
-      body: {
-        archivedAt: null,
-        id: testId(7),
-        name: 'Mail users',
-        condition: RULE,
-        authors: [],
-        revision: 1,
-        version: 1,
-        ...TIMESTAMPS,
-      },
+    getSiteSegmentsGetMockHandler({
+      archivedAt: null,
+      id: testId(7),
+      name: 'Mail users',
+      condition: RULE,
+      authors: [],
+      revision: 1,
+      version: 1,
+      ...TIMESTAMPS,
     }),
   )
 
@@ -391,11 +426,14 @@ test('leaving while Save is pending does not ask when nothing was edited since',
   }
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsGet({ body: segment }),
-    handleSiteSegmentsUpdate(async () => {
-      await gate.hold()
-      return HttpResponse.json(segment)
-    }),
+    getSiteSegmentsGetMockHandler(segment),
+    http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
+      getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
+      async () => {
+        await gate.hold()
+        return HttpResponse.json(segment)
+      },
+    ),
   )
 
   const { screen, router } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
@@ -415,13 +453,15 @@ test('leaving while Save is pending does not ask when nothing was edited since',
 test('an archived segment opens its page instead of the form', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsGet(() =>
-      HttpResponse.json({
-        id: testId(7),
-        name: 'Mail users',
-        condition: RULE,
-        archivedAt: '2026-01-02T00:00:00Z',
-      }),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
+      () =>
+        HttpResponse.json({
+          id: testId(7),
+          name: 'Mail users',
+          condition: RULE,
+          archivedAt: '2026-01-02T00:00:00Z',
+        }),
     ),
   )
 
@@ -473,41 +513,38 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(['purchased']),
-    }),
-    handleSiteCustomFieldsList({
-      body: page([
+    getSiteEventsActionsMockHandler(eventActions(['purchased'])),
+    getSiteCustomFieldsListMockHandler(
+      page([
         {
           id: testId(1),
           key: 'seats',
           name: 'Seats',
           type: 'number',
           conditionTests: {
-            text: [TextOperator.EQ, TextOperator.NEQ],
-            number: [NumberOperator.GT, NumberOperator.GTE, NumberOperator.LT, NumberOperator.LTE],
+            text: [TextOperator.eq, TextOperator.neq],
+            number: [NumberOperator.gt, NumberOperator.gte, NumberOperator.lt, NumberOperator.lte],
             moment: [],
             withinLast: false,
-            presence: [PresenceOperator.SET],
+            presence: [PresenceOperator.set],
           },
           revision: 1,
           ...TIMESTAMPS,
         },
       ]),
+    ),
+    getSiteSegmentsGetMockHandler({
+      archivedAt: null,
+      id: testId(7),
+      name: 'Buyers',
+      condition: EVERY_LEAF,
+      authors: [],
+      revision: 1,
+      version: 1,
+      ...TIMESTAMPS,
     }),
-    handleSiteSegmentsGet({
-      body: {
-        archivedAt: null,
-        id: testId(7),
-        name: 'Buyers',
-        condition: EVERY_LEAF,
-        authors: [],
-        revision: 1,
-        version: 1,
-        ...TIMESTAMPS,
-      },
-    }),
-    handleSiteSegmentsUpdate(
+    http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
+      getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
       recording(bodies, {
         id: testId(7),
         name: 'Buyers',
@@ -553,7 +590,12 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
 test('the builder offers a Channel state test: a Channel, is or is not, and the states picked', async () => {
   const bodies: unknown[] = []
   serveCatalogue()
-  worker.use(handleSiteSegmentsCreate(recording(bodies, { id: testId(42), name: 'Blocked' }, 201)))
+  worker.use(
+    http.post<{ workspaceId: string }, CreateSegmentInput>(
+      getSiteSegmentsCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(42), name: 'Blocked' }, 201),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<SegmentCreatePage />, CREATE_ROUTE)
   await screen.getByLabelText('Name', { exact: false }).fill('Blocked')
@@ -593,27 +635,25 @@ test('the builder offers a Channel state test: a Channel, is or is not, and the 
 test('a stored Channel state test reads as its Channel, is or is not, and its states', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsGet({
-      body: {
-        archivedAt: null,
-        id: testId(7),
-        name: 'Unreachable on Telegram',
-        condition: {
-          ...EMPTY_CONDITION,
-          entries: [
-            {
-              kind: 'channelState',
-              channel: 'telegram',
-              operator: 'isNot',
-              states: ['may_receive', 'needs_confirmation'],
-            },
-          ],
-        },
-        authors: [],
-        revision: 1,
-        version: 1,
-        ...TIMESTAMPS,
+    getSiteSegmentsGetMockHandler({
+      archivedAt: null,
+      id: testId(7),
+      name: 'Unreachable on Telegram',
+      condition: {
+        ...EMPTY_CONDITION,
+        entries: [
+          {
+            kind: 'channelState',
+            channel: 'telegram',
+            operator: 'isNot',
+            states: ['may_receive', 'needs_confirmation'],
+          },
+        ],
       },
+      authors: [],
+      revision: 1,
+      version: 1,
+      ...TIMESTAMPS,
     }),
   )
 
@@ -657,9 +697,12 @@ test('the preview counts the Contacts the Condition being edited matches, once i
   const previews: unknown[] = []
   serveCatalogue()
   worker.use(
-    handleSiteEventsActions({ body: eventActions(['purchase']) }),
-    handleSiteSegmentsGet({ body: BUYERS }),
-    handleSiteSegmentsPreview(recording(previews, { count: 3, unknownEngagement: 2 })),
+    getSiteEventsActionsMockHandler(eventActions(['purchase'])),
+    getSiteSegmentsGetMockHandler(BUYERS),
+    http.post<{ workspaceId: string }, SitePreviewSegmentInput>(
+      getSiteSegmentsPreviewUrl(':workspaceId'),
+      recording(previews, { count: 3, unknownEngagement: 2 }),
+    ),
   )
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
   const preview = screen.getByRole('button', { name: 'Preview segment' })
@@ -695,9 +738,12 @@ test('the preview counts the Contacts the Condition being edited matches, once i
 test('a preview the server refuses says so', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteEventsActions({ body: eventActions(['purchase']) }),
-    handleSiteSegmentsGet({ body: BUYERS }),
-    handleSiteSegmentsPreview(() => siteRefusal(500)),
+    getSiteEventsActionsMockHandler(eventActions(['purchase'])),
+    getSiteSegmentsGetMockHandler(BUYERS),
+    http.post<{ workspaceId: string }, SitePreviewSegmentInput>(
+      getSiteSegmentsPreviewUrl(':workspaceId'),
+      () => siteRefusal(500),
+    ),
   )
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
 
@@ -738,9 +784,12 @@ test.each([
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(
-    handleSiteEventsActions({ body: eventActions([action, 'signed_up']) }),
-    handleSiteSegmentsGet({ body: stored }),
-    handleSiteSegmentsUpdate(recording(bodies, stored)),
+    getSiteEventsActionsMockHandler(eventActions([action, 'signed_up'])),
+    getSiteSegmentsGetMockHandler(stored),
+    http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
+      getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
+      recording(bodies, stored),
+    ),
   )
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
   await screen.getByLabelText('Name', { exact: false }).fill('Engaged')
@@ -786,11 +835,15 @@ test('creates and reopens a Segment counting purchases with a qualifying line, t
   const updates: unknown[] = []
   serveCatalogue()
   worker.use(
-    handleSiteEventsActions({ body: eventActions(['purchase']) }),
-    handleSiteEventsPropertyKeys({ body: { keys: [] } }),
-    handleSiteSegmentsCreate(recording(creates, stored, 201)),
-    handleSiteSegmentsGet({ body: stored }),
-    handleSiteSegmentsUpdate(
+    getSiteEventsActionsMockHandler(eventActions(['purchase'])),
+    getSiteEventsPropertyKeysMockHandler({ keys: [] }),
+    http.post<{ workspaceId: string }, CreateSegmentInput>(
+      getSiteSegmentsCreateUrl(':workspaceId'),
+      recording(creates, stored, 201),
+    ),
+    getSiteSegmentsGetMockHandler(stored),
+    http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
+      getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
       recording(updates, { ...stored, revision: 2, condition: purchasesWithQuantityOver(3) }),
     ),
   )
@@ -859,17 +912,21 @@ test('a changed Condition says which uses stay on the current version; a rename 
   }
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsGet(() => HttpResponse.json(stored)),
-    handleSiteSegmentUsesList({
-      body: {
-        items: [
-          { id: testId(1), kind: 'broadcast', name: 'Sale', channel: 'email', segmentVersion: 2 },
-          { id: testId(2), kind: 'broadcast', name: 'Old', channel: 'email', segmentVersion: 1 },
-          { id: testId(3), kind: 'automation', name: 'Welcome', channel: null, segmentVersion: 2 },
-        ],
-      },
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
+      () => HttpResponse.json(stored),
+    ),
+    getSiteSegmentUsesListMockHandler({
+      items: [
+        { id: testId(1), kind: 'broadcast', name: 'Sale', channel: 'email', segmentVersion: 2 },
+        { id: testId(2), kind: 'broadcast', name: 'Old', channel: 'email', segmentVersion: 1 },
+        { id: testId(3), kind: 'automation', name: 'Welcome', channel: null, segmentVersion: 2 },
+      ],
     }),
-    handleSiteSegmentsUpdate(recording(bodies, { ...stored, revision: 2 })),
+    http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
+      getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
+      recording(bodies, { ...stored, revision: 2 }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)

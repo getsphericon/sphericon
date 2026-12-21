@@ -7,11 +7,11 @@ import {
   NumberOperator,
   PresenceOperator,
   TextOperator,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import type {
   CustomFieldConditionTests,
   SiteCustomFieldResource,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { i18n } from '../../i18n.ts'
 import { TIMESTAMPS, testId } from '../../test/payloads.ts'
 import { withinLastOperator } from './condition.ts'
@@ -40,39 +40,39 @@ const field = (
 })
 
 // What the server lists for each type (the Condition module's one table of what fits).
-const seats = field(CustomFieldType.NUMBER, {
-  text: [TextOperator.EQ, TextOperator.NEQ],
-  number: [NumberOperator.GT, NumberOperator.GTE, NumberOperator.LT, NumberOperator.LTE],
+const seats = field(CustomFieldType.number, {
+  text: [TextOperator.eq, TextOperator.neq],
+  number: [NumberOperator.gt, NumberOperator.gte, NumberOperator.lt, NumberOperator.lte],
   moment: [],
   withinLast: false,
-  presence: [PresenceOperator.SET],
+  presence: [PresenceOperator.set],
 })
-const plan = field(CustomFieldType.STRING, {
-  text: [TextOperator.EQ, TextOperator.NEQ, TextOperator.CONTAINS],
+const plan = field(CustomFieldType.string, {
+  text: [TextOperator.eq, TextOperator.neq, TextOperator.contains],
   number: [],
   moment: [],
   withinLast: false,
-  presence: [PresenceOperator.SET],
+  presence: [PresenceOperator.set],
 })
-const renewsAt = field(CustomFieldType.DATETIME, {
+const renewsAt = field(CustomFieldType.datetime, {
   text: [],
   number: [],
-  moment: [MomentOperator.BEFORE, MomentOperator.AFTER],
+  moment: [MomentOperator.before, MomentOperator.after],
   withinLast: true,
-  presence: [PresenceOperator.SET],
+  presence: [PresenceOperator.set],
 })
 
 test('a number Custom field offers text eq and neq, the number comparisons and presence', () => {
   const offered = operatorsOf(t, seats)
 
   expect(names(offered)).toEqual([
-    TextOperator.EQ,
-    TextOperator.NEQ,
-    NumberOperator.GT,
-    NumberOperator.GTE,
-    NumberOperator.LT,
-    NumberOperator.LTE,
-    PresenceOperator.SET,
+    TextOperator.eq,
+    TextOperator.neq,
+    NumberOperator.gt,
+    NumberOperator.gte,
+    NumberOperator.lt,
+    NumberOperator.lte,
+    PresenceOperator.set,
   ])
 })
 
@@ -80,10 +80,10 @@ test('a string Custom field offers the text operators it takes and presence', ()
   const offered = operatorsOf(t, plan)
 
   expect(names(offered)).toEqual([
-    TextOperator.EQ,
-    TextOperator.NEQ,
-    TextOperator.CONTAINS,
-    PresenceOperator.SET,
+    TextOperator.eq,
+    TextOperator.neq,
+    TextOperator.contains,
+    PresenceOperator.set,
   ])
 })
 
@@ -91,10 +91,10 @@ test('a datetime Custom field offers the moment operators, the window of days an
   const offered = operatorsOf(t, renewsAt)
 
   expect(names(offered)).toEqual([
-    MomentOperator.BEFORE,
-    MomentOperator.AFTER,
+    MomentOperator.before,
+    MomentOperator.after,
     withinLastOperator,
-    PresenceOperator.SET,
+    PresenceOperator.set,
   ])
 })
 
@@ -103,23 +103,23 @@ test('a presence test takes no value on a Custom field or an attribute', () => {
   const onAttribute = attributeOperators(t).filter((operator) => operator.arity === 'unary')
 
   expect(onField?.arity).toBe('unary')
-  expect(names(onAttribute)).toEqual([PresenceOperator.SET, PresenceOperator.NOT_SET])
+  expect(names(onAttribute)).toEqual([PresenceOperator.set, PresenceOperator.notSet])
 })
 
 test('an Event property is tested as text, compared as a number or tested for presence, never as a moment', () => {
   const property = names(propertyOperators(t))
 
   expect(property).toEqual([
-    TextOperator.EQ,
-    TextOperator.NEQ,
-    TextOperator.CONTAINS,
-    TextOperator.BEGINS_WITH,
-    NumberOperator.GT,
-    NumberOperator.GTE,
-    NumberOperator.LT,
-    NumberOperator.LTE,
-    PresenceOperator.SET,
-    PresenceOperator.NOT_SET,
+    TextOperator.eq,
+    TextOperator.neq,
+    TextOperator.contains,
+    TextOperator.beginsWith,
+    NumberOperator.gt,
+    NumberOperator.gte,
+    NumberOperator.lt,
+    NumberOperator.lte,
+    PresenceOperator.set,
+    PresenceOperator.notSet,
   ])
 })
 

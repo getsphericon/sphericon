@@ -1,18 +1,19 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteWorkspacesGetControlGroup,
-  handleSiteWorkspacesGetControlGroupReport,
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesUpdateControlGroup,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   ControlGroupPeriodReport,
   Permission,
   SiteControlGroupResource,
   SiteUpdateControlGroupInput,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteWorkspacesListMockHandler,
+  getSiteWorkspacesGetControlGroupMockHandler,
+  getSiteWorkspacesGetControlGroupReportMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspacesUpdateControlGroupUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
@@ -57,10 +58,11 @@ const march: ControlGroupPeriodReport = {
 test('revenue:configure turns the control group on at the share it chooses', async () => {
   const sent: SiteUpdateControlGroupInput[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
-    handleSiteWorkspacesGetControlGroup({ body: off }),
-    handleSiteWorkspacesGetControlGroupReport({ body: { periods: [] } }),
-    handleSiteWorkspacesUpdateControlGroup(
+    getSiteWorkspacesListMockHandler([workspace(['revenue:configure'])]),
+    getSiteWorkspacesGetControlGroupMockHandler(off),
+    getSiteWorkspacesGetControlGroupReportMockHandler({ periods: [] }),
+    http.put<{ workspaceId: string }, SiteUpdateControlGroupInput>(
+      getSiteWorkspacesUpdateControlGroupUrl(':workspaceId'),
       recording(sent, { ...off, enabled: true, startedAt: '2026-11-28T00:00:00Z', revision: 5 }),
     ),
   )
@@ -85,9 +87,9 @@ test('revenue:configure turns the control group on at the share it chooses', asy
 
 test('every member reads the report of each period, and a member changes nothing', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace([])] }),
-    handleSiteWorkspacesGetControlGroup({ body: off }),
-    handleSiteWorkspacesGetControlGroupReport({ body: { periods: [march] } }),
+    getSiteWorkspacesListMockHandler([workspace([])]),
+    getSiteWorkspacesGetControlGroupMockHandler(off),
+    getSiteWorkspacesGetControlGroupReportMockHandler({ periods: [march] }),
   )
 
   const { screen } = await renderWithRouter(<ControlGroupSection workspace={workspace([])} />)
@@ -109,10 +111,13 @@ test('a reset before 30 days says the period is short, then draws a new group', 
     revision: 6,
   }
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
-    handleSiteWorkspacesGetControlGroup({ body: running }),
-    handleSiteWorkspacesGetControlGroupReport({ body: { periods: [] } }),
-    handleSiteWorkspacesUpdateControlGroup(recording(sent, { ...running, revision: 7 })),
+    getSiteWorkspacesListMockHandler([workspace(['revenue:configure'])]),
+    getSiteWorkspacesGetControlGroupMockHandler(running),
+    getSiteWorkspacesGetControlGroupReportMockHandler({ periods: [] }),
+    http.put<{ workspaceId: string }, SiteUpdateControlGroupInput>(
+      getSiteWorkspacesUpdateControlGroupUrl(':workspaceId'),
+      recording(sent, { ...running, revision: 7 }),
+    ),
   )
 
   const { screen } = await renderWithRouter(

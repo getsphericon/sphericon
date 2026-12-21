@@ -19,13 +19,11 @@ import { page, userEvent } from 'vitest/browser'
 import { client as staffClient } from '../generated/staff/client.gen.ts'
 import { client as staffeeClient } from '../generated/staffee/client.gen.ts'
 import { createAppRouter } from '../router.ts'
-import { configureSiteClient } from '../siteClient.ts'
 import { takeUnplanned } from './answers.ts'
 import { settled } from './queryClients.ts'
 import { worker } from './worker.ts'
 
 // The app pins the generated client's base URL in src/main.tsx; mirror it here.
-configureSiteClient()
 staffClient.setConfig({ baseUrl: '/staff' })
 staffeeClient.setConfig({ baseUrl: '/staff' })
 

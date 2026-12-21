@@ -1,17 +1,21 @@
 import { omit } from 'es-toolkit'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteWorkspacesGetRevenueSettings,
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesUpdateRevenueSettings,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   Permission,
   SiteRevenueSettingsResource,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+  SiteUpdateRevenueSettingsInput,
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteWorkspacesListMockHandler,
+  getSiteWorkspacesGetRevenueSettingsMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspacesGetRevenueSettingsUrl,
+  getSiteWorkspacesUpdateRevenueSettingsUrl,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -40,14 +44,19 @@ test('revenue:configure chooses the reporting currency in its modal', async () =
   const stored = revisioned<SiteRevenueSettingsResource>(unset)
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
-    handleSiteWorkspacesGetRevenueSettings(() => HttpResponse.json(stored.current)),
-    handleSiteWorkspacesUpdateRevenueSettings(async ({ request }) => {
-      const body = await request.json()
-      bodies.push(body)
-      // The read revision is not a change: the store moves its own.
-      return stored.write(() => omit(body, ['revision']))
-    }),
+    getSiteWorkspacesListMockHandler([workspace(['revenue:configure'])]),
+    http.get<{ workspaceId: string }>(getSiteWorkspacesGetRevenueSettingsUrl(':workspaceId'), () =>
+      HttpResponse.json(stored.current),
+    ),
+    http.put<{ workspaceId: string }, SiteUpdateRevenueSettingsInput>(
+      getSiteWorkspacesUpdateRevenueSettingsUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        bodies.push(body)
+        // The read revision is not a change: the store moves its own.
+        return stored.write(() => omit(body, ['revision']))
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
@@ -76,14 +85,19 @@ test('revenue:configure saves the attribution window before a currency is chosen
   const stored = revisioned<SiteRevenueSettingsResource>(unset)
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
-    handleSiteWorkspacesGetRevenueSettings(() => HttpResponse.json(stored.current)),
-    handleSiteWorkspacesUpdateRevenueSettings(async ({ request }) => {
-      const body = await request.json()
-      bodies.push(body)
-      // The read revision is not a change: the store moves its own.
-      return stored.write(() => omit(body, ['revision']))
-    }),
+    getSiteWorkspacesListMockHandler([workspace(['revenue:configure'])]),
+    http.get<{ workspaceId: string }>(getSiteWorkspacesGetRevenueSettingsUrl(':workspaceId'), () =>
+      HttpResponse.json(stored.current),
+    ),
+    http.put<{ workspaceId: string }, SiteUpdateRevenueSettingsInput>(
+      getSiteWorkspacesUpdateRevenueSettingsUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        bodies.push(body)
+        // The read revision is not a change: the store moves its own.
+        return stored.write(() => omit(body, ['revision']))
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
@@ -106,14 +120,12 @@ test('revenue:configure saves the attribution window before a currency is chosen
 
 test('without revenue:configure both values show as text', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace([])] }),
-    handleSiteWorkspacesGetRevenueSettings({
-      body: {
-        reportingCurrency: 'USD',
-        attributionWindowDays: 9,
-        revision: 1,
-        authoritativeOrderFeeds: [],
-      },
+    getSiteWorkspacesListMockHandler([workspace([])]),
+    getSiteWorkspacesGetRevenueSettingsMockHandler({
+      reportingCurrency: 'USD',
+      attributionWindowDays: 9,
+      revision: 1,
+      authoritativeOrderFeeds: [],
     }),
   )
   const { screen } = await renderWithRouter(<RevenueSettingsSection workspace={workspace([])} />)
@@ -127,12 +139,14 @@ test('without revenue:configure both values show as text', async () => {
 
 test('says why when the server refuses the currency, and keeps the modal open', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
-    handleSiteWorkspacesGetRevenueSettings({ body: unset }),
-    handleSiteWorkspacesUpdateRevenueSettings(() =>
-      siteRefusal(400, {
-        fields: { reportingCurrency: 'unknown currency: use an ISO 4217 code such as EUR' },
-      }),
+    getSiteWorkspacesListMockHandler([workspace(['revenue:configure'])]),
+    getSiteWorkspacesGetRevenueSettingsMockHandler(unset),
+    http.put<{ workspaceId: string }, SiteUpdateRevenueSettingsInput>(
+      getSiteWorkspacesUpdateRevenueSettingsUrl(':workspaceId'),
+      () =>
+        siteRefusal(400, {
+          fields: { reportingCurrency: 'unknown currency: use an ISO 4217 code such as EUR' },
+        }),
     ),
   )
   const { screen } = await renderWithRouter(

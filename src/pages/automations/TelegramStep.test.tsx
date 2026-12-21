@@ -1,11 +1,9 @@
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteIntegrationsList,
-  handleSiteTelegramPreviewRender,
-} from '../../generated/site/msw.gen.ts'
-import type { AutomationStep, AutomationStepInput } from '../../generated/site/types.gen.ts'
+import type { AutomationStep, AutomationStepInput } from '../../generated/site-orval/models.ts'
+import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteTelegramPreviewRenderMockHandler } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.msw.ts'
 import {
   draftAutomation,
   eventTrigger,
@@ -60,7 +58,7 @@ const INTEGRATIONS = [
 async function editing(steps: AutomationStep[]) {
   return renderEditor(
     draftAutomation(steps, { trigger: eventTrigger('telegram.bound') }),
-    handleSiteIntegrationsList({ body: INTEGRATIONS }),
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
   )
 }
 
@@ -104,7 +102,7 @@ test('a Telegram text over the limit is counted against it', async () => {
 
 test('an image, buttons and the preview switch round-trip', async () => {
   servePictureUploads()
-  worker.use(handleSiteTelegramPreviewRender({ body: { text: 'Hello Alex' } }))
+  worker.use(getSiteTelegramPreviewRenderMockHandler({ text: 'Hello Alex' }))
   const { screen, saved } = await editing([{ ...STEP, text: 'Hello {{ first_name }}' }])
 
   await nodeButton(screen, 'Send Telegram message').click()

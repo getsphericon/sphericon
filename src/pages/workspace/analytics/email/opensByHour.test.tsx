@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAnalyticsOpensByHour } from '../../../../generated/site/msw.gen.ts'
+import { getSiteAnalyticsOpensByHourMockHandler } from '../../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { Route as opensByHourRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
 import { openFigure } from '../../../../test/payloads.ts'
@@ -23,7 +23,7 @@ const report = (opensAt: Record<string, number>) => ({
 })
 
 test('names the opens of each hour by weekday and hour', async () => {
-  worker.use(handleSiteAnalyticsOpensByHour({ body: report({ '2-22': 7 }) }))
+  worker.use(getSiteAnalyticsOpensByHourMockHandler(report({ '2-22': 7 })))
   const { screen } = await renderWithRouter(<OpensByHourPage />, mount)
 
   await expect.element(screen.getByText('Low confidence', { exact: true })).toBeVisible()
@@ -37,7 +37,7 @@ test('names the opens of each hour by weekday and hour', async () => {
 })
 
 test('a window without opens shows the empty state instead of the grid', async () => {
-  worker.use(handleSiteAnalyticsOpensByHour({ body: report({}) }))
+  worker.use(getSiteAnalyticsOpensByHourMockHandler(report({})))
   const { screen } = await renderWithRouter(<OpensByHourPage />, mount)
 
   await expect.element(screen.getByText('No opens in this window')).toBeInTheDocument()

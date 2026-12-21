@@ -1,15 +1,21 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
+import type {
+  ConnectionResource,
+  SiteCreateConnectionInput,
+  PreviewSenderOptionsInput,
+} from '../../../generated/site-orval/models.ts'
 import {
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsCreate,
-  handleSiteConnectionsList,
-  handleSiteConnectionsPreviewSenderOptions,
-  handleSiteIntegrationsList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
-import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
+  getSiteConnectionsListMockHandler,
+  getSiteConnectionsCatalogMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import {
+  getSiteConnectionsCreateUrl,
+  getSiteConnectionsPreviewSenderOptionsUrl,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -62,10 +68,10 @@ const madeUp = siteProvider({
 
 beforeEach(() => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteConnectionsCatalog({ body: [madeUp] }),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsListMockHandler([]),
+    getSiteIntegrationsListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([madeUp]),
   )
 })
 
@@ -83,10 +89,13 @@ test('walks the two steps of an account of any Provider, goes back to the access
     HttpResponse.json(created, { status: 201 }),
   ]
   worker.use(
-    handleSiteConnectionsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return refusals[bodies.length - 1]
-    }),
+    http.post<{ workspaceId: string }, SiteCreateConnectionInput>(
+      getSiteConnectionsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return refusals[bodies.length - 1]
+      },
+    ),
   )
   const { screen, router } = await render('fixture-sender')
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Add account' })).toBeVisible()
@@ -138,10 +147,12 @@ test('walks the two steps of an account of any Provider, goes back to the access
 
 test('shows a refusal of the sender at its field in the second step', async () => {
   worker.use(
-    handleSiteConnectionsCreate(() =>
-      siteRefusal(400, {
-        fields: { 'sender.config.values.from': 'The address is not one of the account' },
-      }),
+    http.post<{ workspaceId: string }, SiteCreateConnectionInput>(
+      getSiteConnectionsCreateUrl(':workspaceId'),
+      () =>
+        siteRefusal(400, {
+          fields: { 'sender.config.values.from': 'The address is not one of the account' },
+        }),
     ),
   )
   const { screen } = await render('fixture-sender')
@@ -156,29 +167,30 @@ test('shows a refusal of the sender at its field in the second step', async () =
 test('looks the sender choices up with the access of the first step and saves nothing', async () => {
   const lookups: unknown[] = []
   worker.use(
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...madeUp,
-          useSchemas: {
-            emailSend: object(['from'], {
-              from: {
-                type: 'string',
-                title: 'Sender',
-                'x-options': { source: 'senders', dependsOn: [], exclusive: false },
-              },
-            }),
-          },
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...madeUp,
+        useSchemas: {
+          emailSend: object(['from'], {
+            from: {
+              type: 'string',
+              title: 'Sender',
+              'x-options': { source: 'senders', dependsOn: [], exclusive: false },
+            },
+          }),
         },
-      ],
-    }),
-    handleSiteConnectionsPreviewSenderOptions(async ({ request }) => {
-      lookups.push(await request.json())
-      return HttpResponse.json({
-        options: [{ value: 'hello@example.com', label: 'Hello' }],
-        nextPageToken: '',
-      })
-    }),
+      },
+    ]),
+    http.post<{ workspaceId: string }, PreviewSenderOptionsInput>(
+      getSiteConnectionsPreviewSenderOptionsUrl(':workspaceId'),
+      async ({ request }) => {
+        lookups.push(await request.json())
+        return HttpResponse.json({
+          options: [{ value: 'hello@example.com', label: 'Hello' }],
+          nextPageToken: '',
+        })
+      },
+    ),
   )
   const { screen } = await render('fixture-sender')
   await screen.getByLabelText(/^API key/).fill('the-key')
@@ -195,16 +207,14 @@ test('looks the sender choices up with the access of the first step and saves no
 
 test('links to the setup guide of the Provider the account is for', async () => {
   worker.use(
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...madeUp,
-          displayName: 'Example Mail',
-          documentationUrl: 'https://docs.example.com/example-mail',
-          setup: 'accountSchema',
-        },
-      ],
-    }),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...madeUp,
+        displayName: 'Example Mail',
+        documentationUrl: 'https://docs.example.com/example-mail',
+        setup: 'accountSchema',
+      },
+    ]),
   )
   const { screen } = await render(madeUp.providerId)
   await expect

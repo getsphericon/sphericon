@@ -1,19 +1,21 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAuditList,
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsGet,
-  handleSiteConnectionsList,
-  handleSiteIntegrationsCreate,
-  handleSiteIntegrationsList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import { ProviderCapability as zProviderCapability } from '../../../generated/site-orval/forms.ts'
 import type {
   ConnectionDetails,
   SiteIntegrationResource,
-} from '../../../generated/site/types.gen.ts'
-import { zProviderCapability } from '../../../generated/site/zod.gen.ts'
+  SiteCreateIntegrationInput,
+} from '../../../generated/site-orval/models.ts'
+import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/site-audit.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+  getSiteConnectionsGetMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteIntegrationsCreateUrl } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -76,14 +78,12 @@ const workspaceId = '101'
 async function mount(extra: Parameters<typeof worker.use> = []) {
   worker.use(
     ...extra,
-    handleSiteWorkspacesList({
-      body: [workspacePayload({ permissions: ['integrations:manage'] })],
-    }),
-    handleSiteConnectionsCatalog({ body: [madeUp] }),
-    handleSiteConnectionsList({ body: [account] }),
-    handleSiteConnectionsGet({ body: account }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteAuditList(() => siteRefusal(402)),
+    getSiteWorkspacesListMockHandler([workspacePayload({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsCatalogMockHandler([madeUp]),
+    getSiteConnectionsListMockHandler([account]),
+    getSiteConnectionsGetMockHandler(account),
+    getSiteIntegrationsListMockHandler([]),
+    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
   )
   return renderWithRouter(
     <NewSenderModal />,
@@ -99,13 +99,16 @@ test('draws the sender form of a made-up Provider from its use schema and sends 
   const created: unknown[] = []
   const saved: SiteIntegrationResource = emailIntegration(testId(1), 'hello@example.com')
   const { screen } = await mount([
-    handleSiteIntegrationsCreate(async ({ request }) => {
-      created.push(await request.json())
-      return new Response(JSON.stringify(saved), {
-        status: 201,
-        headers: { 'content-type': 'application/json' },
-      })
-    }),
+    http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
+      getSiteIntegrationsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        created.push(await request.json())
+        return new Response(JSON.stringify(saved), {
+          status: 201,
+          headers: { 'content-type': 'application/json' },
+        })
+      },
+    ),
   ])
   // Each schema the Provider publishes is a Channel to choose.
   await expect.element(screen.getByRole('dialog', { name: 'Add sender' })).toBeVisible()
@@ -137,8 +140,9 @@ test('draws the sender form of a made-up Provider from its use schema and sends 
 
 test('shows a value the server refuses under its field', async () => {
   const { screen } = await mount([
-    handleSiteIntegrationsCreate(() =>
-      siteRefusal(400, { fields: { 'config.values.from': 'From address is not valid.' } }),
+    http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
+      getSiteIntegrationsCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: { 'config.values.from': 'From address is not valid.' } }),
     ),
   ])
   await screen.getByRole('textbox', { name: 'From address' }).fill('nobody')
@@ -161,14 +165,17 @@ test('draws no field the server fills (a read-only property) and sends none', as
     sendingChannels: ['email' as const],
   }
   const { screen } = await mount([
-    handleSiteConnectionsCatalog({ body: [withBotName] }),
-    handleSiteIntegrationsCreate(async ({ request }) => {
-      created.push(await request.json())
-      return new Response(JSON.stringify(emailIntegration(testId(1), 'hello@example.com')), {
-        status: 201,
-        headers: { 'content-type': 'application/json' },
-      })
-    }),
+    getSiteConnectionsCatalogMockHandler([withBotName]),
+    http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
+      getSiteIntegrationsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        created.push(await request.json())
+        return new Response(JSON.stringify(emailIntegration(testId(1), 'hello@example.com')), {
+          status: 201,
+          headers: { 'content-type': 'application/json' },
+        })
+      },
+    ),
   ])
   await expect.element(screen.getByRole('textbox', { name: 'From address' })).toBeVisible()
   await expect.element(screen.getByRole('textbox', { name: 'Bot name' })).not.toBeInTheDocument()

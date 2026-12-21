@@ -1,15 +1,27 @@
 import type { AuthenticationResponseJSON } from '@simplewebauthn/browser'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { beforeEach, expect, test, vi } from 'vitest'
 
+import type {
+  SiteLoginInput,
+  SiteLoginSecondFactorInput,
+  SiteResendVerificationInput,
+  SitePasskeyLoginInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteAuthSessionCreate,
-  handleSiteAuthVerificationEmailsCreate,
-  handleSiteAuthSessionSecondFactorCreate,
-  handleSiteAuthSessionPasskeyChallengeCreate,
-  handleSiteAuthSessionPasskeyCreate,
-  handleSiteUserGetMe,
-} from '../../generated/site/msw.gen.ts'
+  getSiteAuthSessionCreateMockHandler,
+  getSiteAuthSessionPasskeyChallengeCreateMockHandler,
+  getSiteAuthSessionPasskeyCreateMockHandler,
+} from '../../generated/site-orval/site-auth/site-auth.msw.ts'
+import {
+  getSiteAuthSessionCreateUrl,
+  getSiteAuthSessionSecondFactorCreateUrl,
+  getSiteAuthVerificationEmailsCreateUrl,
+  getSiteAuthSessionPasskeyCreateUrl,
+  getSiteAuthSessionPasskeyChallengeCreateUrl,
+} from '../../generated/site-orval/site-auth/site-auth.ts'
+import { getSiteUserGetMeUrl } from '../../generated/site-orval/site-user/site-user.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as secondFactorRoute } from '../../routes/sign-in_/second-factor.tsx'
@@ -104,7 +116,7 @@ beforeEach(() => {
 })
 
 test('navigates home after a successful login', async () => {
-  worker.use(handleSiteAuthSessionCreate({ body: { outcome: 'session' } }))
+  worker.use(getSiteAuthSessionCreateMockHandler({ outcome: 'session' }))
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
@@ -114,7 +126,12 @@ test('navigates home after a successful login', async () => {
 
 test('a blank sign-in shows Required under each field and sends nothing', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthSessionCreate(recording(bodies, { outcome: 'session' })))
+  worker.use(
+    http.post<PathParams, SiteLoginInput>(
+      getSiteAuthSessionCreateUrl(),
+      recording(bodies, { outcome: 'session' }),
+    ),
+  )
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await screen.getByRole('button', { name: 'Sign in' }).click()
@@ -127,7 +144,7 @@ test('a blank sign-in shows Required under each field and sends nothing', async 
 
 test('sign-in shows each refusal beside the cleared password or code', async () => {
   worker.use(
-    handleSiteAuthSessionCreate(() =>
+    http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
       siteRefusal(400, { fields: { password: 'Password refused' } }),
     ),
   )
@@ -138,9 +155,10 @@ test('sign-in shows each refusal beside the cleared password or code', async () 
   await expect.element(password).toHaveValue('')
 
   worker.use(
-    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSessionSecondFactorCreate(() =>
-      siteRefusal(400, { fields: { code: 'Code refused' } }),
+    getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
+    http.post<PathParams, SiteLoginSecondFactorInput>(
+      getSiteAuthSessionSecondFactorCreateUrl(),
+      () => siteRefusal(400, { fields: { code: 'Code refused' } }),
     ),
   )
   await password.fill('fresh')
@@ -155,7 +173,7 @@ test('sign-in shows each refusal beside the cleared password or code', async () 
 
 test('shows an error notification when login fails', async () => {
   worker.use(
-    handleSiteAuthSessionCreate(() =>
+    http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
       siteRefusal(401, { fields: {}, form: 'Invalid credentials' }),
     ),
   )
@@ -171,14 +189,17 @@ test('shows an error notification when login fails', async () => {
 test('sign-in on a new device directs an unverified user to email verification', async () => {
   const resendBodies: unknown[] = []
   worker.use(
-    handleSiteUserGetMe(() => siteRefusal(401)),
-    handleSiteAuthSessionCreate(() =>
+    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
+    http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
       siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
     ),
-    handleSiteAuthVerificationEmailsCreate(async ({ request }) => {
-      resendBodies.push(await request.json())
-      return HttpResponse.json({ nextRequestAt: secondsFromNow(60) }, { status: 202 })
-    }),
+    http.post<PathParams, SiteResendVerificationInput>(
+      getSiteAuthVerificationEmailsCreateUrl(),
+      async ({ request }) => {
+        resendBodies.push(await request.json())
+        return HttpResponse.json({ nextRequestAt: secondsFromNow(60) }, { status: 202 })
+      },
+    ),
   )
   const { screen, router } = await renderApp(`/sign-in?redirect=${encodeURIComponent(NEXT)}`)
 
@@ -202,11 +223,14 @@ test('counts down a refusal that has a minute or less to wait, whichever limit i
   const deadline = '2026-03-01T15:02:00Z'
   const answer = Promise.withResolvers<Response>()
   worker.use(
-    handleSiteUserGetMe(() => siteRefusal(401)),
-    handleSiteAuthSessionCreate(() =>
+    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
+    http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
       siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
     ),
-    handleSiteAuthVerificationEmailsCreate(async () => answer.promise),
+    http.post<PathParams, SiteResendVerificationInput>(
+      getSiteAuthVerificationEmailsCreateUrl(),
+      async () => answer.promise,
+    ),
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date('2026-03-01T15:01:20Z'))
@@ -231,7 +255,11 @@ test('counts down a refusal that has a minute or less to wait, whichever limit i
 })
 
 test('shows how long to wait when login is rate limited', async () => {
-  worker.use(handleSiteAuthSessionCreate(() => siteRefusal(429, { fields: {}, retryAfter: 90 })))
+  worker.use(
+    http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
+      siteRefusal(429, { fields: {}, retryAfter: 90 }),
+    ),
+  )
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
@@ -241,11 +269,14 @@ test('shows how long to wait when login is rate limited', async () => {
 
 test('shows a generic retry message when verification resend is rate limited by IP', async () => {
   worker.use(
-    handleSiteUserGetMe(() => siteRefusal(401)),
-    handleSiteAuthSessionCreate(() =>
+    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
+    http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
       siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
     ),
-    handleSiteAuthVerificationEmailsCreate(() => siteRefusal(429, { fields: {}, retryAfter: 90 })),
+    http.post<PathParams, SiteResendVerificationInput>(
+      getSiteAuthVerificationEmailsCreateUrl(),
+      () => siteRefusal(429, { fields: {}, retryAfter: 90 }),
+    ),
   )
   const { screen } = await renderApp('/sign-in')
 
@@ -260,8 +291,11 @@ test('shows a generic retry message when verification resend is rate limited by 
 test('asks for the second step only when the login answers with a challenge', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(
-    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSessionSecondFactorCreate(recording(secondStepBodies, { outcome: 'session' })),
+    getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
+    http.post<PathParams, SiteLoginSecondFactorInput>(
+      getSiteAuthSessionSecondFactorCreateUrl(),
+      recording(secondStepBodies, { outcome: 'session' }),
+    ),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -279,8 +313,11 @@ test('asks for the second step only when the login answers with a challenge', as
 test('the second step takes a recovery code instead of the app code', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(
-    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSessionSecondFactorCreate(recording(secondStepBodies, { outcome: 'session' })),
+    getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
+    http.post<PathParams, SiteLoginSecondFactorInput>(
+      getSiteAuthSessionSecondFactorCreateUrl(),
+      recording(secondStepBodies, { outcome: 'session' }),
+    ),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -294,7 +331,7 @@ test('the second step takes a recovery code instead of the app code', async () =
 })
 
 test('a session outcome skips the second step', async () => {
-  worker.use(handleSiteAuthSessionCreate({ body: { outcome: 'session' } }))
+  worker.use(getSiteAuthSessionCreateMockHandler({ outcome: 'session' }))
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
@@ -305,9 +342,10 @@ test('a session outcome skips the second step', async () => {
 
 test('shows an error and stays on the second step when the code is wrong', async () => {
   worker.use(
-    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSessionSecondFactorCreate(() =>
-      siteRefusal(401, { fields: {}, form: 'the code is not valid' }),
+    getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
+    http.post<PathParams, SiteLoginSecondFactorInput>(
+      getSiteAuthSessionSecondFactorCreateUrl(),
+      () => siteRefusal(401, { fields: {}, form: 'the code is not valid' }),
     ),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
@@ -325,11 +363,14 @@ test('a code step abandoned by Start over fails late without touching the passwo
   const codeAnswer = Promise.withResolvers<Response>()
   const codeAsked = Promise.withResolvers<Request>()
   worker.use(
-    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSessionSecondFactorCreate(async ({ request }) => {
-      codeAsked.resolve(request)
-      return codeAnswer.promise
-    }),
+    getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
+    http.post<PathParams, SiteLoginSecondFactorInput>(
+      getSiteAuthSessionSecondFactorCreateUrl(),
+      async ({ request }) => {
+        codeAsked.resolve(request)
+        return codeAnswer.promise
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -354,11 +395,14 @@ test('a new code step with the same challenge ignores the code sent to the aband
   const codeAnswer = Promise.withResolvers<Response>()
   const codeAsked = Promise.withResolvers<Request>()
   worker.use(
-    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSessionSecondFactorCreate(async ({ request }) => {
-      codeAsked.resolve(request)
-      return codeAnswer.promise
-    }),
+    getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
+    http.post<PathParams, SiteLoginSecondFactorInput>(
+      getSiteAuthSessionSecondFactorCreateUrl(),
+      async ({ request }) => {
+        codeAsked.resolve(request)
+        return codeAnswer.promise
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -380,7 +424,7 @@ test('a new code step with the same challenge ignores the code sent to the aband
 })
 
 test('a sign-in whose navigation failed can be tried again', async () => {
-  worker.use(handleSiteAuthSessionCreate({ body: { outcome: 'session' } }))
+  worker.use(getSiteAuthSessionCreateMockHandler({ outcome: 'session' }))
   const { screen, router } = await renderLogin()
   vi.spyOn(router.history, 'push').mockImplementationOnce(() => {
     throw new Error('navigation failed')
@@ -399,12 +443,15 @@ test('a Passkey from autofill that signs in after a password login leaves the pa
   const finished = Promise.withResolvers<Response>()
   const finishAsked = Promise.withResolvers<Request>()
   worker.use(
-    handleSiteAuthSessionCreate({ body: { outcome: 'session' } }),
-    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
-    handleSiteAuthSessionPasskeyCreate(async ({ request }) => {
-      finishAsked.resolve(request)
-      return finished.promise
-    }),
+    getSiteAuthSessionCreateMockHandler({ outcome: 'session' }),
+    getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }),
+    http.post<PathParams, SitePasskeyLoginInput>(
+      getSiteAuthSessionPasskeyCreateUrl(),
+      async ({ request }) => {
+        finishAsked.resolve(request)
+        return finished.promise
+      },
+    ),
   )
   const { screen, router } = await renderLogin()
   const loginPage = router.history.location.href
@@ -425,9 +472,9 @@ test('a challenge cancels the Passkey ceremony the browser offers in the email f
   webauthn.autofill.mockResolvedValue(true)
   const ceremony = passkeyCeremony()
   worker.use(
-    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
-    handleSiteAuthSessionPasskeyCreate({ body: { outcome: 'session' } }),
+    getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
+    getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }),
+    getSiteAuthSessionPasskeyCreateMockHandler({ outcome: 'session' }),
   )
   const { screen, router } = await renderLogin()
 
@@ -449,12 +496,12 @@ test('a challenge that lands while the autofill ceremony is still being prepared
   const begun = Promise.withResolvers<Response>()
   const beginAsked = Promise.withResolvers<Request>()
   worker.use(
-    handleSiteAuthSessionCreate({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
-    handleSiteAuthSessionPasskeyChallengeCreate(async ({ request }) => {
+    getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
+    http.post(getSiteAuthSessionPasskeyChallengeCreateUrl(), async ({ request }) => {
       beginAsked.resolve(request)
       return begun.promise
     }),
-    handleSiteAuthSessionPasskeyCreate({ body: { outcome: 'session' } }),
+    getSiteAuthSessionPasskeyCreateMockHandler({ outcome: 'session' }),
   )
   const { screen, router } = await renderLogin()
 
@@ -473,9 +520,12 @@ test('a password login that fails after a Passkey from autofill signed in says n
   const ceremony = passkeyCeremony()
   const refused = Promise.withResolvers<Response>()
   worker.use(
-    handleSiteAuthSessionCreate(async () => refused.promise),
-    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
-    handleSiteAuthSessionPasskeyCreate({ body: { outcome: 'session' } }),
+    http.post<PathParams, SiteLoginInput>(
+      getSiteAuthSessionCreateUrl(),
+      async () => refused.promise,
+    ),
+    getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }),
+    getSiteAuthSessionPasskeyCreateMockHandler({ outcome: 'session' }),
   )
   const { screen, router } = await renderLogin()
 
@@ -494,8 +544,8 @@ test('the code step a provider sent the person back to offers no Passkey in auto
   // Were the ceremony to start, the person would at once choose a Passkey.
   webauthn.authenticate.mockResolvedValue(ASSERTION)
   worker.use(
-    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
-    handleSiteAuthSessionPasskeyCreate({ body: { outcome: 'session' } }),
+    getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }),
+    getSiteAuthSessionPasskeyCreateMockHandler({ outcome: 'session' }),
   )
   const { screen, router } = await renderWithRouter(<SecondFactorPage />, {
     ...routeMount(secondFactorRoute),
@@ -509,7 +559,12 @@ test('the code step a provider sent the person back to offers no Passkey in auto
 
 test('the Passkey button waits while a password login is pending', async () => {
   const answer = Promise.withResolvers<Response>()
-  worker.use(handleSiteAuthSessionCreate(async () => answer.promise))
+  worker.use(
+    http.post<PathParams, SiteLoginInput>(
+      getSiteAuthSessionCreateUrl(),
+      async () => answer.promise,
+    ),
+  )
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await signInWithPassword(screen, 'user@example.com')
@@ -521,7 +576,7 @@ test('the Passkey button waits while a password login is pending', async () => {
 
 test('a password login waits while the Passkey button is pending', async () => {
   const ceremony = passkeyCeremony()
-  worker.use(handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }))
+  worker.use(getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }))
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
   await screen.getByRole('button', { name: 'Use a passkey' }).click()
@@ -536,8 +591,11 @@ test('the Passkey button logs in without an email or a password', async () => {
   webauthn.authenticate.mockResolvedValue(ASSERTION)
   const finished: unknown[] = []
   worker.use(
-    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
-    handleSiteAuthSessionPasskeyCreate(recording(finished, { outcome: 'session' })),
+    getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }),
+    http.post<PathParams, SitePasskeyLoginInput>(
+      getSiteAuthSessionPasskeyCreateUrl(),
+      recording(finished, { outcome: 'session' }),
+    ),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -555,8 +613,8 @@ test('the browser offers the Passkeys in the email field and the login finishes 
   webauthn.autofill.mockResolvedValue(true)
   const ceremony = passkeyCeremony()
   worker.use(
-    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
-    handleSiteAuthSessionPasskeyCreate({ body: { outcome: 'session' } }),
+    getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }),
+    getSiteAuthSessionPasskeyCreateMockHandler({ outcome: 'session' }),
   )
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
 
@@ -577,8 +635,8 @@ test('the browser offers the Passkeys in the email field and the login finishes 
 test('a refused Passkey login says so and stays on the page', async () => {
   webauthn.authenticate.mockResolvedValue(ASSERTION)
   worker.use(
-    handleSiteAuthSessionPasskeyChallengeCreate({ body: { options: OPTIONS } }),
-    handleSiteAuthSessionPasskeyCreate(() =>
+    getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }),
+    http.post<PathParams, SitePasskeyLoginInput>(getSiteAuthSessionPasskeyCreateUrl(), () =>
       siteRefusal(401, { fields: {}, form: 'the passkey sign-in failed' }),
     ),
   )

@@ -1,8 +1,10 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
 
-import { handleSiteAuthEmailVerificationsCreate } from '../../generated/site/msw.gen.ts'
+import type { SiteVerifyEmailInput } from '../../generated/site-orval/models.ts'
+import { getSiteAuthEmailVerificationsCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
@@ -30,7 +32,10 @@ async function fillAndSubmit(screen: Screen, confirm: string) {
 test('sends the token alone, once under StrictMode too, and opens the workspace the answer names', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthEmailVerificationsCreate(recording(bodies, { landingWorkspaceId: LANDING })),
+    http.post<PathParams, SiteVerifyEmailInput>(
+      getSiteAuthEmailVerificationsCreateUrl(),
+      recording(bodies, { landingWorkspaceId: LANDING }),
+    ),
   )
   const { screen, router } = await renderWithRouter(
     <StrictMode>
@@ -55,10 +60,13 @@ test('asks for a password when the link is not in the Sign-up browser and resend
     () => HttpResponse.json({ landingWorkspaceId: LANDING }),
   )
   worker.use(
-    handleSiteAuthEmailVerificationsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return answers()
-    }),
+    http.post<PathParams, SiteVerifyEmailInput>(
+      getSiteAuthEmailVerificationsCreateUrl(),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return answers()
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
 
@@ -76,10 +84,13 @@ test('asks for a password when the link is not in the Sign-up browser and resend
 test('does not send a password when the confirmation differs', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthEmailVerificationsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return siteRefusal(428, { fields: {}, form: 'set a password' })
-    }),
+    http.post<PathParams, SiteVerifyEmailInput>(
+      getSiteAuthEmailVerificationsCreateUrl(),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return siteRefusal(428, { fields: {}, form: 'set a password' })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
 
@@ -92,7 +103,7 @@ test('does not send a password when the confirmation differs', async () => {
 
 test('shows the invalid-link message with a sign-in link when the link is rejected', async () => {
   worker.use(
-    handleSiteAuthEmailVerificationsCreate(() =>
+    http.post<PathParams, SiteVerifyEmailInput>(getSiteAuthEmailVerificationsCreateUrl(), () =>
       siteRefusal(400, {
         fields: {},
         form: 'invalid or expired verification link',
@@ -113,7 +124,7 @@ test('shows the invalid-link message with a sign-in link when the link is reject
 
 test('says the link expired, and offers a way to ask for a new one, when the link is gone', async () => {
   worker.use(
-    handleSiteAuthEmailVerificationsCreate(() =>
+    http.post<PathParams, SiteVerifyEmailInput>(getSiteAuthEmailVerificationsCreateUrl(), () =>
       siteRefusal(410, { fields: {}, form: 'this verification link has expired' }),
     ),
   )
@@ -149,10 +160,13 @@ test('offers a retry that sends the token again after a server failure', async (
     () => HttpResponse.json({ landingWorkspaceId: LANDING }),
   )
   worker.use(
-    handleSiteAuthEmailVerificationsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return answers()
-    }),
+    http.post<PathParams, SiteVerifyEmailInput>(
+      getSiteAuthEmailVerificationsCreateUrl(),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return answers()
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
 
@@ -166,7 +180,8 @@ test('offers a retry that sends the token again after a server failure', async (
 
 test('keeps the password and shows blank and refused password errors under it', async () => {
   worker.use(
-    handleSiteAuthEmailVerificationsCreate(
+    http.post<PathParams, SiteVerifyEmailInput>(
+      getSiteAuthEmailVerificationsCreateUrl(),
       inTurn<Response>(
         () => siteRefusal(428, { fields: {}, form: 'set a password' }),
         () => siteRefusal(400, { fields: { password: 'Password refused' } }),

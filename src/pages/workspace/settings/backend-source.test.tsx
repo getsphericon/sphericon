@@ -1,10 +1,8 @@
 import { expect, test } from 'vitest'
 
-import {
-  handleSitePersonalTokensList,
-  handleSiteTokensList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import { getSitePersonalTokensListMockHandler } from '../../../generated/site-orval/site-personal-tokens/site-personal-tokens.msw.ts'
+import { getSiteTokensListMockHandler } from '../../../generated/site-orval/site-tokens/site-tokens.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/backend.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -33,9 +31,9 @@ const SDKS = [
 
 test('a Member can read the scope and find API access above the SDK tabs', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ role: 'member' })] }),
-    handleSitePersonalTokensList({ body: [] }),
-    handleSiteTokensList({ body: [] }),
+    getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
+    getSitePersonalTokensListMockHandler([]),
+    getSiteTokensListMockHandler([]),
   )
   const { screen } = await renderWithRouter(<BackendSourcePage />, mount)
 
@@ -53,7 +51,7 @@ test('a Member can read the scope and find API access above the SDK tabs', async
 })
 
 test.each(SDKS)('the $tab tab sends the setup event with the SDK', async (sdk) => {
-  worker.use(handleSiteWorkspacesList({ body: [workspace()] }))
+  worker.use(getSiteWorkspacesListMockHandler([workspace()]))
   const { screen } = await renderWithRouter(<BackendSourcePage />, mount)
 
   await screen.getByRole('tab', { name: sdk.tab }).click()

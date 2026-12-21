@@ -1,19 +1,32 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { RuleTriggerAction } from '../../generated/site-orval/models.ts'
+import type {
+  SiteEventResource,
+  SiteRuleResource,
+  DryRunRuleInput,
+  SiteUpdateRuleInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationEnrollmentTargetsGetMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
 import {
-  handleSiteAutomationEnrollmentTargetsGet,
-  handleSiteAutomationEnrollmentTargetsList,
-  handleSiteCustomFieldsList,
-  handleSiteEventsActions,
-  handleSiteEventsList,
-  handleSiteRulesPreviewFiring,
-  handleSiteRulesGet,
-  handleSiteRulesUpdate,
-} from '../../generated/site/msw.gen.ts'
-import { RuleTriggerAction } from '../../generated/site/types.gen.ts'
-import type { SiteEventResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
+  getSiteAutomationEnrollmentTargetsGetUrl,
+  getSiteAutomationEnrollmentTargetsListUrl,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import {
+  getSiteEventsActionsMockHandler,
+  getSiteEventsListMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import {
+  getSiteRulesGetMockHandler,
+  getSiteRulesPreviewFiringMockHandler,
+} from '../../generated/site-orval/site-rules/site-rules.msw.ts'
+import {
+  getSiteRulesPreviewFiringUrl,
+  getSiteRulesUpdateUrl,
+} from '../../generated/site-orval/site-rules/site-rules.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -73,18 +86,16 @@ const HTTP_ID = '01J00000000000000000000001'
 
 function serve(rule: SiteRuleResource, events: SiteEventResource[] = []) {
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(['signed_up', 'purchased']),
-    }),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteEventsList({ body: page(events) }),
-    handleSiteRulesGet({ body: rule }),
+    getSiteEventsActionsMockHandler(eventActions(['signed_up', 'purchased'])),
+    getSiteCustomFieldsListMockHandler(page([])),
+    getSiteEventsListMockHandler(page(events)),
+    getSiteRulesGetMockHandler(rule),
   )
 }
 
 test('a dry run that would not fire says why and lists no actions', async () => {
   serve(STORED, [SIGNED_UP])
-  worker.use(handleSiteRulesPreviewFiring({ body: { outcome: 'not_triggered', actions: [] } }))
+  worker.use(getSiteRulesPreviewFiringMockHandler({ outcome: 'not_triggered', actions: [] }))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await screen.getByRole('button', { name: 'Try on an event' }).click()
@@ -102,7 +113,10 @@ test('a dry run that would not fire says why and lists no actions', async () => 
 test('a failed dry run shows the problem', async () => {
   serve(STORED, [SIGNED_UP])
   worker.use(
-    handleSiteRulesPreviewFiring(() => siteRefusal(404, { fields: {}, form: 'event not found' })),
+    http.post<{ workspaceId: string; ruleId: string }, DryRunRuleInput>(
+      getSiteRulesPreviewFiringUrl(':workspaceId', ':ruleId'),
+      () => siteRefusal(404, { fields: {}, form: 'event not found' }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -118,7 +132,12 @@ test('a failed dry run shows the problem', async () => {
 test('removing the last trigger event is refused before anything is sent', async () => {
   const bodies: unknown[] = []
   serve(STORED)
-  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
+  worker.use(
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Tag signups')
@@ -136,7 +155,12 @@ test('removing the last trigger event is refused before anything is sent', async
 test('switching an action to a URL call shows its fields and saves the headers kept', async () => {
   const bodies: unknown[] = []
   serve(STORED)
-  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
+  worker.use(
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
@@ -220,14 +244,16 @@ test("a refusal of an action's fields shows under them", async () => {
   })
   serve(rule)
   worker.use(
-    handleSiteRulesUpdate(() =>
-      siteRefusal(400, {
-        fields: {
-          'actions[0].tag': 'Tag is too long.',
-          'actions[1].headers[0].name': 'Header name is not valid.',
-        },
-        form: 'invalid rule',
-      }),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      () =>
+        siteRefusal(400, {
+          fields: {
+            'actions[0].tag': 'Tag is too long.',
+            'actions[1].headers[0].name': 'Header name is not valid.',
+          },
+          form: 'invalid rule',
+        }),
     ),
   )
 
@@ -244,15 +270,15 @@ test("a refusal of an action's fields shows under them", async () => {
 test('the trigger events are offered in groups: the System events by channel and words, then the custom ones by code', async () => {
   serve(STORED)
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions([
+    getSiteEventsActionsMockHandler(
+      eventActions([
         'purchased',
         'email.opened',
         'contact.tagged',
         'added_to_cart',
         'message.clicked',
       ]),
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -282,9 +308,9 @@ test('the trigger events are offered in groups: the System events by channel and
 test('typing in the trigger events searches every group by the words and by the code', async () => {
   serve(STORED)
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(['email.opened', 'message.clicked', 'added_to_cart', 'opened_app']),
-    }),
+    getSiteEventsActionsMockHandler(
+      eventActions(['email.opened', 'message.clicked', 'added_to_cart', 'opened_app']),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -308,8 +334,13 @@ test('typing in the trigger events searches every group by the words and by the 
 test('offers permitted System triggers before the Workspace records any events', async () => {
   serve(STORED)
   const bodies: unknown[] = []
-  worker.use(handleSiteEventsActions({ body: eventActions([]) }))
-  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
+  worker.use(getSiteEventsActionsMockHandler(eventActions([])))
+  worker.use(
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   const picker = screen.getByRole('combobox', { name: 'Trigger events' })
@@ -368,17 +399,22 @@ test('a Rule keeps its target across search and submits a later-page choice even
   ])
   serve(rule)
   worker.use(
-    handleSiteAutomationEnrollmentTargetsGet(({ params }) =>
-      HttpResponse.json(answerOf(targets, params.targetId)),
+    http.get<{ workspaceId: string; targetId: string }>(
+      getSiteAutomationEnrollmentTargetsGetUrl(':workspaceId', ':targetId'),
+      ({ params }) => HttpResponse.json(answerOf(targets, params.targetId)),
     ),
-    handleSiteAutomationEnrollmentTargetsList(({ request }) => {
-      const query = new URL(request.url).searchParams
-      sourceIds.push(query.get('sourceAutomationId'))
-      return HttpResponse.json(
-        answerOf(suggestions, `${query.get('page') ?? '1'}:${query.get('search') ?? ''}`),
-      )
-    }),
-    handleSiteRulesUpdate(
+    http.get<{ workspaceId: string }>(
+      getSiteAutomationEnrollmentTargetsListUrl(':workspaceId'),
+      ({ request }) => {
+        const query = new URL(request.url).searchParams
+        sourceIds.push(query.get('sourceAutomationId'))
+        return HttpResponse.json(
+          answerOf(suggestions, `${query.get('page') ?? '1'}:${query.get('search') ?? ''}`),
+        )
+      },
+    ),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
       recording(bodies, () => siteRefusal(400, { fields: { 'actions[0].automationId': refusal } })),
     ),
   )
@@ -397,9 +433,7 @@ test('a Rule keeps its target across search and submits a later-page choice even
   await expect.element(picker).toHaveValue(late.name)
   await expectAccessible()
   worker.use(
-    handleSiteAutomationEnrollmentTargetsGet({
-      body: { ...late, unavailableReason: 'archived' },
-    }),
+    getSiteAutomationEnrollmentTargetsGetMockHandler({ ...late, unavailableReason: 'archived' }),
   )
   await screen.getByRole('button', { name: 'Save' }).click()
 

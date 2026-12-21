@@ -1,13 +1,17 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
+import type {
+  SiteSuppressionResource,
+  SiteCreateSuppressionInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteSuppressionsListMockHandler } from '../../generated/site-orval/site-suppressions/site-suppressions.msw.ts'
 import {
-  handleSiteSuppressionsCreate,
-  handleSiteSuppressionsDelete,
-  handleSiteSuppressionsList,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteSuppressionResource } from '../../generated/site/types.gen.ts'
+  getSiteSuppressionsCreateUrl,
+  getSiteSuppressionsDeleteUrl,
+  getSiteSuppressionsListUrl,
+} from '../../generated/site-orval/site-suppressions/site-suppressions.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -29,15 +33,13 @@ const addSuppression = (screen: Screen) =>
 // The signed-in User holds suppressions:manage, so adding and lifting are offered.
 beforeEach(() => {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [
-        workspacePayload({
-          postalAddress: null,
-          permissions: ['suppressions:manage'],
-          role: 'member',
-        }),
-      ],
-    }),
+    getSiteWorkspacesListMockHandler([
+      workspacePayload({
+        postalAddress: null,
+        permissions: ['suppressions:manage'],
+        role: 'member',
+      }),
+    ]),
   )
 })
 
@@ -55,9 +57,7 @@ function suppression(over: Partial<SiteSuppressionResource> = {}): SiteSuppressi
 }
 
 const list = (items: SiteSuppressionResource[], totalItems = items.length) =>
-  handleSiteSuppressionsList({
-    body: { items, page: 1, pageSize: 20, totalItems, totalPages: 1 },
-  })
+  getSiteSuppressionsListMockHandler({ items, page: 1, pageSize: 20, totalItems, totalPages: 1 })
 
 test('lists suppressed addresses with their reason', async () => {
   worker.use(
@@ -131,7 +131,10 @@ test('adds a suppression', async () => {
   const bodies: unknown[] = []
   worker.use(
     list([]),
-    handleSiteSuppressionsCreate(recording(bodies, suppression({ reason: 'manual' }), 201)),
+    http.post<{ workspaceId: string }, SiteCreateSuppressionInput>(
+      getSiteSuppressionsCreateUrl(':workspaceId'),
+      recording(bodies, suppression({ reason: 'manual' }), 201),
+    ),
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
@@ -150,7 +153,8 @@ test('adds a Telegram suppression by the user id', async () => {
   const bodies: unknown[] = []
   worker.use(
     list([]),
-    handleSiteSuppressionsCreate(
+    http.post<{ workspaceId: string }, SiteCreateSuppressionInput>(
+      getSiteSuppressionsCreateUrl(':workspaceId'),
       recording(bodies, suppression({ channel: 'telegram', reason: 'manual' }), 201),
     ),
   )
@@ -170,7 +174,8 @@ test('adds an SMS suppression by the phone number', async () => {
   const bodies: unknown[] = []
   worker.use(
     list([]),
-    handleSiteSuppressionsCreate(
+    http.post<{ workspaceId: string }, SiteCreateSuppressionInput>(
+      getSiteSuppressionsCreateUrl(':workspaceId'),
       recording(bodies, suppression({ channel: 'sms', reason: 'manual' }), 201),
     ),
   )
@@ -189,10 +194,13 @@ test('lifts a suppression after confirmation', async () => {
   let deleted = false
   worker.use(
     list([suppression({ contactId: testId(7) })]),
-    handleSiteSuppressionsDelete(() => {
-      deleted = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; suppressionId: string }>(
+      getSiteSuppressionsDeleteUrl(':workspaceId', ':suppressionId'),
+      () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
@@ -213,7 +221,7 @@ test('the Lifted chip lists the lifted suppressions, without a lift action', asy
     ['true', [suppression({ destination: 'old@example.com', liftedAt: '2026-02-01T00:00:00Z' })]],
   ])
   worker.use(
-    handleSiteSuppressionsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteSuppressionsListUrl(':workspaceId'), ({ request }) => {
       const flag = new URL(request.url).searchParams.get('lifted')
       lifted.push(flag)
       const items = answerOf(listed, flag)
@@ -231,7 +239,11 @@ test('the Lifted chip lists the lifted suppressions, without a lift action', asy
 })
 
 test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteSuppressionsList(() => siteRefusal(500, { fields: {}, form: 'boom' })))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteSuppressionsListUrl(':workspaceId'), () =>
+      siteRefusal(500, { fields: {}, form: 'boom' }),
+    ),
+  )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
   await expect
@@ -242,7 +254,7 @@ test('shows an error alert when the list fails to load', async () => {
 test('requests the next page when paginating', async () => {
   const pages: (string | null)[] = []
   worker.use(
-    handleSiteSuppressionsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteSuppressionsListUrl(':workspaceId'), ({ request }) => {
       pages.push(new URL(request.url).searchParams.get('page'))
       return HttpResponse.json({
         items: [suppression()],
@@ -264,7 +276,10 @@ test('requests the next page when paginating', async () => {
 test('reports a create failure', async () => {
   worker.use(
     list([]),
-    handleSiteSuppressionsCreate(() => siteRefusal(400, { fields: {}, form: 'bad address' })),
+    http.post<{ workspaceId: string }, SiteCreateSuppressionInput>(
+      getSiteSuppressionsCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: {}, form: 'bad address' }),
+    ),
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 

@@ -4,7 +4,7 @@ import type {
   IntegrationChannel,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
-} from '../generated/site/types.gen.ts'
+} from '../generated/site-orval/models.ts'
 import { emailIntegration, siteProvider, noProviderLimit, standing, testId } from './payloads.ts'
 
 const object = (required: string[], properties: Record<string, unknown>) =>

@@ -1,10 +1,9 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteContactImportsGet,
-  handleSiteContactImportsReportLink,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteContactImport } from '../../generated/site/types.gen.ts'
+import type { SiteContactImport } from '../../generated/site-orval/models.ts'
+import { getSiteContactImportsGetMockHandler } from '../../generated/site-orval/site-contact-imports/site-contact-imports.msw.ts'
+import { getSiteContactImportsReportLinkUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, TIMESTAMPS, testId } from '../../test/payloads.ts'
@@ -28,7 +27,7 @@ const ENDED = contactImport({
 })
 
 async function renderImport(imp: SiteContactImport) {
-  worker.use(handleSiteContactImportsGet({ body: imp }))
+  worker.use(getSiteContactImportsGetMockHandler(imp))
   return renderWithRouter(
     <ContactImportPage />,
     routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
@@ -38,8 +37,9 @@ async function renderImport(imp: SiteContactImport) {
 // An ended import says what it wrote and recorded; a report whose link is refused says so.
 test('an ended import shows its counts, and a report link refused says why', async () => {
   worker.use(
-    handleSiteContactImportsReportLink(() =>
-      siteRefusal(404, { fields: {}, form: 'The report is gone.' }),
+    http.post<{ workspaceId: string; importId: string }>(
+      getSiteContactImportsReportLinkUrl(':workspaceId', ':importId'),
+      () => siteRefusal(404, { fields: {}, form: 'The report is gone.' }),
     ),
   )
   const { screen } = await renderImport(ENDED)

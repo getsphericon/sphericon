@@ -1,16 +1,21 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { onTestFinished, expect, test } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 
+import { SiteEmailTemplateResource as zSiteEmailTemplateResource } from '../../generated/site-orval/forms.ts'
+import type {
+  SiteUpdateTemplateInput,
+  SiteCreateTemplateInput,
+  SitePreviewEmailInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteBrandKitGetMockHandler } from '../../generated/site-orval/site-brand-kit/site-brand-kit.msw.ts'
+import { getSiteEmailPreviewRenderUrl } from '../../generated/site-orval/site-email-preview/site-email-preview.ts'
+import { getSiteImagesUploadUrl } from '../../generated/site-orval/site-images/site-images.ts'
+import { getSiteTemplatesGetMockHandler } from '../../generated/site-orval/site-templates/site-templates.msw.ts'
 import {
-  handleSiteBrandKitGet,
-  handleSiteEmailPreviewRender,
-  handleSiteImagesUpload,
-  handleSiteTemplatesCreate,
-  handleSiteTemplatesGet,
-  handleSiteTemplatesUpdate,
-} from '../../generated/site/msw.gen.ts'
-import { zSiteEmailTemplateResource } from '../../generated/site/zod.gen.ts'
+  getSiteTemplatesUpdateUrl,
+  getSiteTemplatesCreateUrl,
+} from '../../generated/site-orval/site-templates/site-templates.ts'
 import { i18n } from '../../i18n.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
@@ -40,13 +45,18 @@ const WITH_DOC = emailTemplate()
 
 function captureUpdates(saved: object) {
   const bodies: unknown[] = []
-  worker.use(handleSiteTemplatesUpdate(recording(bodies, saved)))
+  worker.use(
+    http.put<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>(
+      getSiteTemplatesUpdateUrl(':workspaceId', ':templateId'),
+      recording(bodies, saved),
+    ),
+  )
   return bodies
 }
 
 // The editor of the open Template, once it has drawn its document.
 async function openEditor(template = WITH_DOC) {
-  worker.use(handleSiteTemplatesGet({ body: template }))
+  worker.use(getSiteTemplatesGetMockHandler(template))
   const bodies = captureUpdates(template)
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByText('Hello there')).toBeVisible()
@@ -187,7 +197,7 @@ test.each(['first_name', 'telegram_start_url'])(
 test('a pasted picture is uploaded to the image library and saved at its address', async () => {
   const uploads: unknown[] = []
   worker.use(
-    handleSiteImagesUpload(() => {
+    http.post<{ workspaceId: string }, Blob>(getSiteImagesUploadUrl(':workspaceId'), () => {
       uploads.push('upload')
       return HttpResponse.json(UPLOADED_IMAGE)
     }),
@@ -311,8 +321,9 @@ test.each([
 test('a refused save shows the reason the server gave', async () => {
   const { screen } = await openEditor()
   worker.use(
-    handleSiteTemplatesUpdate(() =>
-      siteRefusal(400, { fields: {}, form: 'The heading level is not one of 1, 2 or 3' }),
+    http.put<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>(
+      getSiteTemplatesUpdateUrl(':workspaceId', ':templateId'),
+      () => siteRefusal(400, { fields: {}, form: 'The heading level is not one of 1, 2 or 3' }),
     ),
   )
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -332,9 +343,14 @@ test('a new Template starts in the Brand kit style and is saved with it', async 
     headingFont: 'Georgia, serif',
     updatedAt: TIMESTAMPS.updatedAt,
   }
-  worker.use(handleSiteBrandKitGet({ body: kit }))
+  worker.use(getSiteBrandKitGetMockHandler(kit))
   const bodies: unknown[] = []
-  worker.use(handleSiteTemplatesCreate(recording(bodies, WITH_DOC, 201)))
+  worker.use(
+    http.post<{ workspaceId: string }, SiteCreateTemplateInput>(
+      getSiteTemplatesCreateUrl(':workspaceId'),
+      recording(bodies, WITH_DOC, 201),
+    ),
+  )
 
   const { screen } = await renderWithRouter(
     <TemplateCreatePage />,
@@ -386,7 +402,12 @@ test('the Preview shows the server render of the unsaved message, footer include
     '<!doctype html><html><body><p>Rendered by the server</p>' +
     '<p>Unsubscribe here. 100 Market Street</p></body></html>'
   const previews: unknown[] = []
-  worker.use(handleSiteEmailPreviewRender(recording(previews, { body: RENDERED })))
+  worker.use(
+    http.post<{ workspaceId: string }, SitePreviewEmailInput>(
+      getSiteEmailPreviewRenderUrl(':workspaceId'),
+      recording(previews, { body: RENDERED }),
+    ),
+  )
   const { screen, bodies } = await openEditor()
   await screen.getByLabelText('Preview text').fill('Our spring sale starts today')
   await newLine(screen)
@@ -430,14 +451,16 @@ test('the Preview shows the server render of the unsaved message, footer include
 // reason the server gave, worded for a person, not the paths it names them under.
 test('a refused Preview shows the reasons the server gave', async () => {
   worker.use(
-    handleSiteEmailPreviewRender(() =>
-      siteRefusal(400, {
-        fields: {
-          'doc[0].props.level': 'The heading level is not one of 1, 2 or 3.',
-          'style.accentColor': 'The accent color is not a hex color.',
-        },
-        form: 'The document is not valid',
-      }),
+    http.post<{ workspaceId: string }, SitePreviewEmailInput>(
+      getSiteEmailPreviewRenderUrl(':workspaceId'),
+      () =>
+        siteRefusal(400, {
+          fields: {
+            'doc[0].props.level': 'The heading level is not one of 1, 2 or 3.',
+            'style.accentColor': 'The accent color is not a hex color.',
+          },
+          form: 'The document is not valid',
+        }),
     ),
   )
   const { screen } = await openEditor()

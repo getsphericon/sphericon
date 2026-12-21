@@ -1,29 +1,35 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsCheck,
-  handleSiteConnectionsCreateOAuthAttempt,
-  handleSiteConnectionsDependencies,
-  handleSiteConnectionsGet,
-  handleSiteConnectionsList,
-  handleSiteConnectionsPause,
-  handleSiteConnectionsGetOrderImport,
-  handleSiteConnectionsAcknowledgeStoreOrderEvent,
-  handleSiteConnectionsDiscardStoreOrderEvent,
-  handleSiteConnectionsListStoreOrderEvents,
-  handleSiteConnectionsRunOrderImport,
-  handleSiteConnectionsPutOrderSubscription,
-  handleSiteDataSourcesList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionDetails,
   ConnectionResource,
   OrderImportProgress,
-} from '../../../generated/site/types.gen.ts'
+  SiteStartConnectionOAuthInput,
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+  getSiteConnectionsGetMockHandler,
+  getSiteConnectionsListStoreOrderEventsMockHandler,
+  getSiteConnectionsGetOrderImportMockHandler,
+  getSiteConnectionsDependenciesMockHandler,
+  getSiteConnectionsCheckMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import {
+  getSiteConnectionsListUrl,
+  getSiteConnectionsGetUrl,
+  getSiteConnectionsPutOrderSubscriptionUrl,
+  getSiteConnectionsGetOrderImportUrl,
+  getSiteConnectionsRunOrderImportUrl,
+  getSiteConnectionsPauseUrl,
+  getSiteConnectionsCreateOAuthAttemptUrl,
+  getSiteConnectionsDiscardStoreOrderEventUrl,
+  getSiteConnectionsAcknowledgeStoreOrderEventUrl,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -63,10 +69,10 @@ const store: ConnectionDetails = {
 
 test('a paused store says how many deliveries wait for its resume', async () => {
   worker.use(
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteWorkspacesList({ body: [workspace({ role: 'member' })] }),
-    handleSiteConnectionsList({ body: [store] }),
-    handleSiteConnectionsGet({ body: { ...store, paused: true, waitingOrderEvents: 3 } }),
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler({ ...store, paused: true, waitingOrderEvents: 3 }),
   )
 
   const { screen } = await openStore()
@@ -76,7 +82,7 @@ test('a paused store says how many deliveries wait for its resume', async () => 
 })
 
 async function openStore(providerId = store.providerId) {
-  worker.use(handleSiteDataSourcesList({ body: [] }))
+  worker.use(getSiteDataSourcesListMockHandler([]))
   return renderWithRouter(
     <ConnectStorePage />,
     withSearch(routeMount(Route, { workspaceId: '101' }), {
@@ -88,10 +94,10 @@ async function openStore(providerId = store.providerId) {
 
 test('a Member can read store authorization and callback verification rules', async () => {
   worker.use(
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteWorkspacesList({ body: [workspace({ role: 'member' })] }),
-    handleSiteConnectionsList({ body: [store] }),
-    handleSiteConnectionsGet({ body: store }),
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler(store),
   )
 
   const { screen } = await openStore()
@@ -112,24 +118,39 @@ test('starts live order delivery independently and resumes a failed historical i
   let record = store
   let progress: OrderImportProgress = { started: true, complete: false, processed: 12 }
   worker.use(
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteConnectionsList(() => HttpResponse.json([record])),
-    handleSiteConnectionsGet(() => HttpResponse.json(record)),
-    handleSiteConnectionsPutOrderSubscription(() => {
-      record = { ...store, orderSubscriptionState: 'active' }
-      return HttpResponse.json({ state: 'active' })
-    }),
-    handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
-    handleSiteConnectionsGetOrderImport(() => HttpResponse.json(progress)),
-    handleSiteConnectionsRunOrderImport(
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    http.get<{ workspaceId: string }>(getSiteConnectionsListUrl(':workspaceId'), () =>
+      HttpResponse.json([record]),
+    ),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
+      () => HttpResponse.json(record),
+    ),
+    http.put<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsPutOrderSubscriptionUrl(':workspaceId', ':connectionId'),
+      () => {
+        record = { ...store, orderSubscriptionState: 'active' }
+        return HttpResponse.json({ state: 'active' })
+      },
+    ),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [] }),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsGetOrderImportUrl(':workspaceId', ':connectionId'),
+      () => HttpResponse.json(progress),
+    ),
+    http.post<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId'),
       () => siteRefusal(503, { fields: {}, form: 'The store could not provide orders' }),
       { once: true },
     ),
-    handleSiteConnectionsRunOrderImport(() => {
-      progress = { started: true, complete: true, processed: 16 }
-      return HttpResponse.json(progress)
-    }),
+    http.post<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId'),
+      () => {
+        progress = { started: true, complete: true, processed: 16 }
+        return HttpResponse.json(progress)
+      },
+    ),
   )
 
   const { screen } = await openStore()
@@ -160,26 +181,26 @@ test('starts live order delivery independently and resumes a failed historical i
 test('pausing historical import keeps a live subscription and its event history', async () => {
   const nextPage = Promise.withResolvers<Response>()
   worker.use(
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteConnectionsList({ body: [store] }),
-    handleSiteConnectionsGet({ body: { ...store, orderSubscriptionState: 'active' } }),
-    handleSiteConnectionsListStoreOrderEvents({
-      body: {
-        items: [
-          {
-            id: testId(56),
-            kind: 'orderPaid',
-            outcome: 'applied',
-            receivedAt: '2026-12-17T10:00:00Z',
-          },
-        ],
-      },
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler({ ...store, orderSubscriptionState: 'active' }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [
+        {
+          id: testId(56),
+          kind: 'orderPaid',
+          outcome: 'applied',
+          receivedAt: '2026-12-17T10:00:00Z',
+        },
+      ],
     }),
-    handleSiteConnectionsGetOrderImport({
-      body: { started: true, complete: false, processed: 12 },
-    }),
-    handleSiteConnectionsRunOrderImport(async () => nextPage.promise, { once: true }),
+    getSiteConnectionsGetOrderImportMockHandler({ started: true, complete: false, processed: 12 }),
+    http.post<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId'),
+      async () => nextPage.promise,
+      { once: true },
+    ),
   )
 
   const { screen } = await openStore()
@@ -202,28 +223,32 @@ test('pausing historical import keeps a live subscription and its event history'
 test('reviews all affected store and sending uses before pausing the account', async () => {
   let record: ConnectionResource = { ...store, orderSubscriptionState: 'active' }
   worker.use(
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteConnectionsList(() => HttpResponse.json([record])),
-    handleSiteConnectionsGet(() => HttpResponse.json(record)),
-    handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
-    handleSiteConnectionsGetOrderImport({
-      body: { started: false, complete: false, processed: 0 },
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    http.get<{ workspaceId: string }>(getSiteConnectionsListUrl(':workspaceId'), () =>
+      HttpResponse.json([record]),
+    ),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
+      () => HttpResponse.json(record),
+    ),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [] }),
+    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsDependenciesMockHandler({
+      orderSubscription: true,
+      deleteBlockedBy: 'orderSubscription',
+      senders: [
+        { id: testId(58), name: 'Primary sender' },
+        { id: testId(59), name: 'Secondary sender' },
+      ],
     }),
-    handleSiteConnectionsDependencies({
-      body: {
-        orderSubscription: true,
-        deleteBlockedBy: 'orderSubscription',
-        senders: [
-          { id: testId(58), name: 'Primary sender' },
-          { id: testId(59), name: 'Secondary sender' },
-        ],
+    http.post<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsPauseUrl(':workspaceId', ':connectionId'),
+      () => {
+        record = { ...record, paused: true }
+        return HttpResponse.json(record)
       },
-    }),
-    handleSiteConnectionsPause(() => {
-      record = { ...record, paused: true }
-      return HttpResponse.json(record)
-    }),
+    ),
   )
 
   const { screen } = await openStore()
@@ -258,29 +283,28 @@ test('reviews all affected store and sending uses before pausing the account', a
 test('offers to reauthorize the same store when the connection check reports a missing grant', async () => {
   const requests: unknown[] = []
   worker.use(
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteConnectionsList({ body: [store] }),
-    handleSiteConnectionsGet({ body: store }),
-    handleSiteConnectionsGetOrderImport({
-      body: { started: false, complete: false, processed: 0 },
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [] }),
+    getSiteConnectionsCheckMockHandler({
+      access: 'available',
+      features: [],
+      warnings: [],
+      permissions: [
+        { permission: 'read_customers', availability: 'available' },
+        { permission: 'read_orders', availability: 'unavailable' },
+      ],
     }),
-    handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
-    handleSiteConnectionsCheck({
-      body: {
-        access: 'available',
-        features: [],
-        warnings: [],
-        permissions: [
-          { permission: 'read_customers', availability: 'available' },
-          { permission: 'read_orders', availability: 'unavailable' },
-        ],
+    http.post<{ workspaceId: string }, SiteStartConnectionOAuthInput>(
+      getSiteConnectionsCreateOAuthAttemptUrl(':workspaceId'),
+      async ({ request }) => {
+        requests.push(await request.json())
+        return siteRefusal(503, { fields: {}, form: 'Reauthorize request stopped for this test' })
       },
-    }),
-    handleSiteConnectionsCreateOAuthAttempt(async ({ request }) => {
-      requests.push(await request.json())
-      return siteRefusal(503, { fields: {}, form: 'Reauthorize request stopped for this test' })
-    }),
+    ),
   )
   const { screen } = await openStore()
   await expect.element(screen.getByText('No verified order events yet.')).toBeVisible()
@@ -300,28 +324,24 @@ test('offers to reauthorize the same store when the connection check reports a m
 test('a store the catalog declares by capabilities and setup gets the same screens under any provider id', async () => {
   const example = { ...store, providerId: 'example-shop' }
   worker.use(
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...SHOPIFY_SETUP_PROVIDER,
-          providerId: 'example-shop',
-          displayName: 'Example Shop',
-          canAuthorizeAccount: true,
-          accountSchema: JSON.stringify({
-            type: 'object',
-            required: ['store'],
-            properties: { store: { type: 'string', description: 'Enter your account slug.' } },
-          }),
-        },
-      ],
-    }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteConnectionsList({ body: [example] }),
-    handleSiteConnectionsGet({ body: example }),
-    handleSiteConnectionsGetOrderImport({
-      body: { started: false, complete: false, processed: 0 },
-    }),
-    handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...SHOPIFY_SETUP_PROVIDER,
+        providerId: 'example-shop',
+        displayName: 'Example Shop',
+        canAuthorizeAccount: true,
+        accountSchema: JSON.stringify({
+          type: 'object',
+          required: ['store'],
+          properties: { store: { type: 'string', description: 'Enter your account slug.' } },
+        }),
+      },
+    ]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([example]),
+    getSiteConnectionsGetMockHandler(example),
+    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [] }),
   )
 
   const { screen } = await openStore(example.providerId)
@@ -355,15 +375,13 @@ test('a store the catalog declares by capabilities and setup gets the same scree
 
 test('a store whose setup is not OAuth offers no revoke and no callback verification copy', async () => {
   worker.use(
-    handleSiteConnectionsCatalog({
-      body: [{ ...SHOPIFY_SETUP_PROVIDER, capabilities: ['commerceSync'], setup: 'accountSchema' }],
-    }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteConnectionsList({ body: [store] }),
-    handleSiteConnectionsGet({ body: store }),
-    handleSiteConnectionsGetOrderImport({
-      body: { started: false, complete: false, processed: 0 },
-    }),
+    getSiteConnectionsCatalogMockHandler([
+      { ...SHOPIFY_SETUP_PROVIDER, capabilities: ['commerceSync'], setup: 'accountSchema' },
+    ]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
   )
 
   const { screen } = await openStore()
@@ -386,46 +404,48 @@ test('a store whose setup is not OAuth offers no revoke and no callback verifica
 test('a Member who manages Connections discards a failed delivery and acknowledges a Conflict', async () => {
   const settled: string[] = []
   worker.use(
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteConnectionsList({ body: [store] }),
-    handleSiteConnectionsGet({ body: { ...store, orderSubscriptionState: 'active' } }),
-    handleSiteConnectionsGetOrderImport({
-      body: { started: true, complete: true, processed: 12 },
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler({ ...store, orderSubscriptionState: 'active' }),
+    getSiteConnectionsGetOrderImportMockHandler({ started: true, complete: true, processed: 12 }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [
+        {
+          id: testId(57),
+          kind: 'order.paid',
+          outcome: 'failed',
+          receivedAt: '2026-12-17T11:00:00Z',
+        },
+        {
+          id: testId(56),
+          kind: 'order.paid',
+          outcome: 'conflict',
+          receivedAt: '2026-12-17T10:00:00Z',
+        },
+        {
+          id: testId(55),
+          kind: 'order.paid',
+          outcome: 'conflict',
+          receivedAt: '2026-12-17T09:00:00Z',
+          acknowledgedAt: '2026-12-17T09:30:00Z',
+        },
+      ],
     }),
-    handleSiteConnectionsListStoreOrderEvents({
-      body: {
-        items: [
-          {
-            id: testId(57),
-            kind: 'order.paid',
-            outcome: 'failed',
-            receivedAt: '2026-12-17T11:00:00Z',
-          },
-          {
-            id: testId(56),
-            kind: 'order.paid',
-            outcome: 'conflict',
-            receivedAt: '2026-12-17T10:00:00Z',
-          },
-          {
-            id: testId(55),
-            kind: 'order.paid',
-            outcome: 'conflict',
-            receivedAt: '2026-12-17T09:00:00Z',
-            acknowledgedAt: '2026-12-17T09:30:00Z',
-          },
-        ],
+    http.post<{ workspaceId: string; orderEventId: string }>(
+      getSiteConnectionsDiscardStoreOrderEventUrl(':workspaceId', ':orderEventId'),
+      ({ params }) => {
+        settled.push(`discard ${params.eventId}`)
+        return new HttpResponse(null, { status: 204 })
       },
-    }),
-    handleSiteConnectionsDiscardStoreOrderEvent(({ params }) => {
-      settled.push(`discard ${params.eventId}`)
-      return new HttpResponse(null, { status: 204 })
-    }),
-    handleSiteConnectionsAcknowledgeStoreOrderEvent(({ params }) => {
-      settled.push(`acknowledge ${params.eventId}`)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    ),
+    http.post<{ workspaceId: string; orderEventId: string }>(
+      getSiteConnectionsAcknowledgeStoreOrderEventUrl(':workspaceId', ':orderEventId'),
+      ({ params }) => {
+        settled.push(`acknowledge ${params.eventId}`)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen } = await openStore()
@@ -445,30 +465,26 @@ test('a Member who manages Connections discards a failed delivery and acknowledg
 
 test('a Member without the right to manage Connections sees no delivery to settle', async () => {
   worker.use(
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteWorkspacesList({ body: [workspace({ role: 'member' })] }),
-    handleSiteConnectionsList({ body: [store] }),
-    handleSiteConnectionsGet({ body: store }),
-    handleSiteConnectionsGetOrderImport({
-      body: { started: false, complete: false, processed: 0 },
-    }),
-    handleSiteConnectionsListStoreOrderEvents({
-      body: {
-        items: [
-          {
-            id: testId(57),
-            kind: 'order.paid',
-            outcome: 'failed',
-            receivedAt: '2026-12-17T11:00:00Z',
-          },
-          {
-            id: testId(56),
-            kind: 'order.paid',
-            outcome: 'conflict',
-            receivedAt: '2026-12-17T10:00:00Z',
-          },
-        ],
-      },
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [
+        {
+          id: testId(57),
+          kind: 'order.paid',
+          outcome: 'failed',
+          receivedAt: '2026-12-17T11:00:00Z',
+        },
+        {
+          id: testId(56),
+          kind: 'order.paid',
+          outcome: 'conflict',
+          receivedAt: '2026-12-17T10:00:00Z',
+        },
+      ],
     }),
   )
 

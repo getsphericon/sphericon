@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { SiteUpdateAutomationInput } from '../../generated/site/types.gen.ts'
+import type { SiteUpdateAutomationInput } from '../../generated/site-orval/models.ts'
 import { stepId } from '../../test/payloads.ts'
 import { siteFields } from '../../test/siteRefusal.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'

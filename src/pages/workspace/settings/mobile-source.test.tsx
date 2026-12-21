@@ -1,10 +1,8 @@
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteIdentitySecretGet,
-  handleSiteLiveEventsList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import { getSiteLiveEventsListMockHandler } from '../../../generated/site-orval/live-events/live-events.msw.ts'
+import { getSiteIdentitySecretGetMockHandler } from '../../../generated/site-orval/site-identity-secret/site-identity-secret.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/mobile.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace } from '../../../test/payloads.ts'
@@ -17,8 +15,8 @@ const MOBILE_ROUTE = routeMount(mobileRoute, { workspaceId: '101' })
 
 test('a Mobile developer can send a sample event and locate it in Live Events', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteLiveEventsListMockHandler(page([])),
   )
   const { screen } = await renderWithRouter(<MobileSourcePage />, MOBILE_ROUTE)
 
@@ -50,9 +48,9 @@ test('a Mobile developer can send a sample event and locate it in Live Events', 
 
 test('a manager can generate the identity secret that signs a person in an app', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['tokens:manage'] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteIdentitySecretGet({ body: {} }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['tokens:manage'] })]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteIdentitySecretGetMockHandler({}),
   )
   const { screen } = await renderWithRouter(<MobileSourcePage />, MOBILE_ROUTE)
 

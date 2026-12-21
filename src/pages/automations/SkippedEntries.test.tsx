@@ -1,7 +1,7 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteSkippedEntriesList } from '../../generated/site/msw.gen.ts'
+import { getSiteSkippedEntriesListUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
@@ -36,11 +36,14 @@ const ENTRIES = [
 
 function serveEntries() {
   worker.use(
-    handleSiteSkippedEntriesList(({ request }) => {
-      const contactId = new URL(request.url).searchParams.get('contactId')
-      const items = ENTRIES.filter((e) => contactId === null || e.contactId === contactId)
-      return HttpResponse.json(page(items))
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteSkippedEntriesListUrl(':workspaceId', ':automationId'),
+      ({ request }) => {
+        const contactId = new URL(request.url).searchParams.get('contactId')
+        const items = ENTRIES.filter((e) => contactId === null || e.contactId === contactId)
+        return HttpResponse.json(page(items))
+      },
+    ),
   )
 }
 

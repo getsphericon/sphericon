@@ -1,13 +1,14 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
+import type { RevisionInput } from '../../../generated/site-orval/models.ts'
 import {
-  handleSiteBroadcastLinksList,
-  handleSiteBroadcastsCancel,
-  handleSiteBroadcastsContinue,
-  handleSiteSmsBroadcastsGet,
-} from '../../../generated/site/msw.gen.ts'
+  getSiteSmsBroadcastsGetUrl,
+  getSiteBroadcastLinksListUrl,
+  getSiteBroadcastsContinueUrl,
+  getSiteBroadcastsCancelUrl,
+} from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -26,8 +27,14 @@ const REPORT_ROUTE = routeMount(smsReportRoute, { workspaceId: '101', broadcastI
 
 function serve(broadcast: object) {
   worker.use(
-    handleSiteSmsBroadcastsGet(() => HttpResponse.json(broadcast)),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteSmsBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(broadcast),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
   )
 }
 
@@ -117,7 +124,10 @@ test('an archived draft previews its SMS text instead of offering Edit', async (
 test('a broadcast of another Channel at the SMS report path shows the not-found page', async () => {
   worker.use(
     ...appShell(),
-    handleSiteSmsBroadcastsGet(() => siteRefusal(404, { fields: {}, form: 'Not found' })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteSmsBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => siteRefusal(404, { fields: {}, form: 'Not found' }),
+    ),
   )
 
   await renderApp(REPORT_ROUTE.initialPath)
@@ -150,10 +160,13 @@ test('a content hold shows its figures and can be continued', async () => {
   const continued: unknown[] = []
   serveContentHold()
   worker.use(
-    handleSiteBroadcastsContinue(async ({ params, request }) => {
-      continued.push({ id: params.broadcastId, body: await request.json() })
-      return HttpResponse.json(broadcastSummary({ sendState: 'sending' }))
-    }),
+    http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>(
+      getSiteBroadcastsContinueUrl(':workspaceId', ':broadcastId'),
+      async ({ params, request }) => {
+        continued.push({ id: params.broadcastId, body: await request.json() })
+        return HttpResponse.json(broadcastSummary({ sendState: 'sending' }))
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastReportPage />, REPORT_ROUTE)
 
@@ -175,10 +188,13 @@ test('a content hold can be cancelled with the remaining recipient count', async
   const cancelled: string[] = []
   serveContentHold()
   worker.use(
-    handleSiteBroadcastsCancel(({ params }) => {
-      cancelled.push(params.broadcastId)
-      return HttpResponse.json(broadcastSummary({ sendState: 'cancelled', unsent: 42 }))
-    }),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsCancelUrl(':workspaceId', ':broadcastId'),
+      ({ params }) => {
+        cancelled.push(params.broadcastId)
+        return HttpResponse.json(broadcastSummary({ sendState: 'cancelled', unsent: 42 }))
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastReportPage />, REPORT_ROUTE)
 

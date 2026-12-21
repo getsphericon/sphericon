@@ -1,22 +1,25 @@
 import type { FormStep } from '@sphericon/analytics/form-document'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 
-import {
-  handleSiteBrandKitGet,
-  handleSiteOnsiteFormsCreate,
-  handleSiteOnsiteFormsGet,
-  handleSiteOnsiteFormsList,
-  handleSiteOnsiteFormsPreview,
-  handleSiteOnsiteFormsUpdate,
-  handleSiteSegmentsGet,
-} from '../../generated/site/msw.gen.ts'
 import type {
   SiteOnsiteFormDetail,
   SiteOnsiteFormInput,
   SiteOnsiteFormListItem,
-} from '../../generated/site/types.gen.ts'
+  SiteOnsiteFormCreateInput,
+  RevisionInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteBrandKitGetMockHandler } from '../../generated/site-orval/site-brand-kit/site-brand-kit.msw.ts'
+import { getSiteOnsiteFormsGetMockHandler } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.msw.ts'
+import {
+  getSiteOnsiteFormsListUrl,
+  getSiteOnsiteFormsGetUrl,
+  getSiteOnsiteFormsCreateUrl,
+  getSiteOnsiteFormsUpdateUrl,
+  getSiteOnsiteFormsPreviewUrl,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
+import { getSiteSegmentsGetUrl } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/index.tsx'
 import { inTurn, revisionChanged } from '../../test/answers.ts'
@@ -68,21 +71,32 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
   const saves: SiteOnsiteFormInput[] = []
   const listed: SiteOnsiteFormListItem[] = []
   worker.use(
-    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
-    handleSiteOnsiteFormsList(() => HttpResponse.json(page(listed))),
-    handleSiteOnsiteFormsGet(() => HttpResponse.json(stored)),
-    handleSiteOnsiteFormsCreate(async ({ request }) => {
-      const body = await request.json()
-      stored.definition = { ...body.definition, segmentVersion: null }
-      listed.push({ ...detail, newContacts: 0, views: 0, submitRate: null })
-      return HttpResponse.json(detail)
-    }),
-    handleSiteOnsiteFormsUpdate(async ({ request }) => {
-      const body = await request.json()
-      saves.push(body)
-      stored.definition = { ...body.definition, segmentVersion: null }
-      return HttpResponse.json({ ...stored, revision: detail.revision + 1 })
-    }),
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    http.get<{ workspaceId: string }>(getSiteOnsiteFormsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page(listed)),
+    ),
+    http.get<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
+      () => HttpResponse.json(stored),
+    ),
+    http.post<{ workspaceId: string }, SiteOnsiteFormCreateInput>(
+      getSiteOnsiteFormsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        stored.definition = { ...body.definition, segmentVersion: null }
+        listed.push({ ...detail, newContacts: 0, views: 0, submitRate: null })
+        return HttpResponse.json(detail)
+      },
+    ),
+    http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
+      getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
+      async ({ request }) => {
+        const body = await request.json()
+        saves.push(body)
+        stored.definition = { ...body.definition, segmentVersion: null }
+        return HttpResponse.json({ ...stored, revision: detail.revision + 1 })
+      },
+    ),
   )
   const { router } = await renderWithRouter(<OnsiteFormsListPage />, {
     ...routeMount(listRoute, { workspaceId }),
@@ -240,14 +254,20 @@ test('adds an image and actions to both steps and reopens their saved fields', a
     },
   }
   worker.use(
-    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
-    handleSiteOnsiteFormsGet(() => HttpResponse.json(stored)),
-    handleSiteOnsiteFormsUpdate(async ({ request }) => {
-      const body = await request.json()
-      stored.definition = { ...body.definition, segmentVersion: null }
-      stored.revision += 1
-      return HttpResponse.json(stored)
-    }),
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    http.get<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
+      () => HttpResponse.json(stored),
+    ),
+    http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
+      getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
+      async ({ request }) => {
+        const body = await request.json()
+        stored.definition = { ...body.definition, segmentVersion: null }
+        stored.revision += 1
+        return HttpResponse.json(stored)
+      },
+    ),
   )
   const mount = async () =>
     renderWithRouter(
@@ -335,18 +355,19 @@ test('opens and copies a saved draft preview after a temporary link request fail
   const reply = inTurn(revisionChanged, () => HttpResponse.json({ token: 'temporary-token' }))
   const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
   worker.use(
-    handleSiteOnsiteFormsGet({
-      body: {
-        ...detail,
-        revision: 7,
-        definition: { ...definition, segmentVersion: null },
+    getSiteOnsiteFormsGetMockHandler({
+      ...detail,
+      revision: 7,
+      definition: { ...definition, segmentVersion: null },
+    }),
+    http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>(
+      getSiteOnsiteFormsPreviewUrl(':workspaceId', ':onsiteFormId'),
+      async ({ request }) => {
+        const body = await request.json()
+        revisions.push(body.revision)
+        return reply()
       },
-    }),
-    handleSiteOnsiteFormsPreview(async ({ request }) => {
-      const body = await request.json()
-      revisions.push(body.revision)
-      return reply()
-    }),
+    ),
   )
   try {
     await renderWithRouter(
@@ -406,12 +427,18 @@ test('saves and reopens Display rules while keeping the existing Segment', async
     () => saveDraft,
   )
   worker.use(
-    handleSiteOnsiteFormsGet(() => HttpResponse.json(stored)),
-    handleSiteOnsiteFormsUpdate(async ({ request }) => {
-      const body = await request.json()
-      saves.push(body)
-      return saveAnswer()(body)
-    }),
+    http.get<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
+      () => HttpResponse.json(stored),
+    ),
+    http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
+      getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
+      async ({ request }) => {
+        const body = await request.json()
+        saves.push(body)
+        return saveAnswer()(body)
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <OnsiteFormEditorPage />,
@@ -515,20 +542,28 @@ test('shows the Segment version the live version pinned beside a draft and marks
   }
   const saves: SiteOnsiteFormInput[] = []
   worker.use(
-    handleSiteOnsiteFormsGet(() => HttpResponse.json(stored)),
-    handleSiteSegmentsGet(() =>
-      HttpResponse.json({
-        id: '451',
-        name: 'Members',
-        version: 4,
-        createdAt: '2026-09-01T00:00:00Z',
-        updatedAt: '2026-10-01T00:00:00Z',
-      }),
+    http.get<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
+      () => HttpResponse.json(stored),
     ),
-    handleSiteOnsiteFormsUpdate(async ({ request }) => {
-      saves.push(await request.json())
-      return HttpResponse.json(stored)
-    }),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
+      () =>
+        HttpResponse.json({
+          id: '451',
+          name: 'Members',
+          version: 4,
+          createdAt: '2026-09-01T00:00:00Z',
+          updatedAt: '2026-10-01T00:00:00Z',
+        }),
+    ),
+    http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
+      getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
+      async ({ request }) => {
+        saves.push(await request.json())
+        return HttpResponse.json(stored)
+      },
+    ),
   )
   await renderWithRouter(
     <OnsiteFormEditorPage />,
@@ -555,11 +590,17 @@ test('a Display rule switched on without its value blocks the save with its mess
   }
   const saves: SiteOnsiteFormInput[] = []
   worker.use(
-    handleSiteOnsiteFormsGet(() => HttpResponse.json(stored)),
-    handleSiteOnsiteFormsUpdate(async ({ request }) => {
-      saves.push(await request.json())
-      return HttpResponse.json(stored)
-    }),
+    http.get<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
+      () => HttpResponse.json(stored),
+    ),
+    http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
+      getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
+      async ({ request }) => {
+        saves.push(await request.json())
+        return HttpResponse.json(stored)
+      },
+    ),
   )
   await renderWithRouter(
     <OnsiteFormEditorPage />,

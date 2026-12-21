@@ -1,12 +1,12 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteSecondFactorGetStatus,
-  handleSiteUserGetMe,
-  handleSiteUserUpdateMe,
-  handleSiteWorkspaceDeletionsList,
-} from '../../generated/site/msw.gen.ts'
+import type { SiteUpdateMeInput } from '../../generated/site-orval/models.ts'
+import { getSiteSecondFactorGetStatusMockHandler } from '../../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
+import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { getSiteUserUpdateMeUrl } from '../../generated/site-orval/site-user/site-user.ts'
+import { getSiteWorkspaceDeletionsListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -27,18 +27,16 @@ const user = {
 // serve answers the profile page's reads and records each profile update's body.
 function serve(puts: string[]) {
   worker.use(
-    handleSiteUserGetMe({ body: user }),
-    handleSiteSecondFactorGetStatus({
-      body: {
-        enabled: false,
-        pending: false,
-        recoveryCodesRemaining: 0,
-        passwordSet: true,
-        identityProofFresh: false,
-      },
+    getSiteUserGetMeMockHandler(user),
+    getSiteSecondFactorGetStatusMockHandler({
+      enabled: false,
+      pending: false,
+      recoveryCodesRemaining: 0,
+      passwordSet: true,
+      identityProofFresh: false,
     }),
-    handleSiteWorkspaceDeletionsList({ body: [] }),
-    handleSiteUserUpdateMe(async ({ request }) => {
+    getSiteWorkspaceDeletionsListMockHandler([]),
+    http.put<PathParams, SiteUpdateMeInput>(getSiteUserUpdateMeUrl(), async ({ request }) => {
       puts.push(await request.clone().text())
       return HttpResponse.json({ ...user, name: 'Renamed' })
     }),

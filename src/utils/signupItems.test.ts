@@ -1,25 +1,25 @@
 import { expect, test } from 'vitest'
 
-import { SignupItemKind } from '../generated/site/types.gen.ts'
-import type { SiteSignupItem } from '../generated/site/types.gen.ts'
+import { SignupItemKind } from '../generated/site-orval/models.ts'
+import type { SiteSignupItem } from '../generated/site-orval/models.ts'
 import { blankAnswers } from './signupItems.ts'
 
 const terms: SiteSignupItem = {
   key: 'terms',
   title: 'Terms of service',
-  kind: SignupItemKind.REQUIRED_ACCEPTANCE,
+  kind: SignupItemKind.required_acceptance,
   version: 'v2',
 }
 const news: SiteSignupItem = {
   key: 'news',
   title: 'News',
-  kind: SignupItemKind.OPTIONAL_CONSENT,
+  kind: SignupItemKind.optional_consent,
   version: 'v1',
 }
 const notice: SiteSignupItem = {
   key: 'notice',
   title: 'Notice',
-  kind: SignupItemKind.NOTICE,
+  kind: SignupItemKind.notice,
   version: 'v1',
 }
 

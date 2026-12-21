@@ -1,12 +1,12 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import type { SiteConfirmationPage } from '../generated/site-orval/models.ts'
 import {
-  handleSitePublicConfirmationsPerform,
-  handleSitePublicConfirmationsRead,
-  handleSitePublicConfirmationsRenew,
-} from '../generated/site/msw.gen.ts'
-import type { SiteConfirmationPage } from '../generated/site/types.gen.ts'
+  getSitePublicConfirmationsReadUrl,
+  getSitePublicConfirmationsPerformUrl,
+  getSitePublicConfirmationsRenewUrl,
+} from '../generated/site-orval/site-consent/site-consent.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { hex } from '../test/payloads.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -31,8 +31,10 @@ const page = (expired: boolean): SiteConfirmationPage => ({
 test('pressing Confirm performs the confirmation through the contract and thanks the user', async () => {
   const calls: string[] = []
   worker.use(
-    handleSitePublicConfirmationsRead(() => HttpResponse.json(page(false))),
-    handleSitePublicConfirmationsPerform(() => {
+    http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
+      HttpResponse.json(page(false)),
+    ),
+    http.post<{ token: string }>(getSitePublicConfirmationsPerformUrl(':token'), () => {
       calls.push('performed')
       return new HttpResponse(null, { status: 204 })
     }),
@@ -52,8 +54,10 @@ test('pressing Confirm performs the confirmation through the contract and thanks
 
 test('shows the error state when the confirmation fails', async () => {
   worker.use(
-    handleSitePublicConfirmationsRead(() => HttpResponse.json(page(false))),
-    handleSitePublicConfirmationsPerform(() =>
+    http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
+      HttpResponse.json(page(false)),
+    ),
+    http.post<{ token: string }>(getSitePublicConfirmationsPerformUrl(':token'), () =>
       siteRefusal(500, { fields: {}, form: 'Internal Server Error' }),
     ),
   )
@@ -66,8 +70,12 @@ test('shows the error state when the confirmation fails', async () => {
 
 test('a link that expires before the button is pressed offers a new one', async () => {
   worker.use(
-    handleSitePublicConfirmationsRead(() => HttpResponse.json(page(false))),
-    handleSitePublicConfirmationsPerform(() => siteRefusal(410, { fields: {}, form: 'Gone' })),
+    http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
+      HttpResponse.json(page(false)),
+    ),
+    http.post<{ token: string }>(getSitePublicConfirmationsPerformUrl(':token'), () =>
+      siteRefusal(410, { fields: {}, form: 'Gone' }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConfirmSubscription token="tok-1" />)
 
@@ -79,8 +87,10 @@ test('a link that expires before the button is pressed offers a new one', async 
 
 test('a rate-limited confirmation shows the localized too-many-requests message', async () => {
   worker.use(
-    handleSitePublicConfirmationsRead(() => HttpResponse.json(page(false))),
-    handleSitePublicConfirmationsPerform(() =>
+    http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
+      HttpResponse.json(page(false)),
+    ),
+    http.post<{ token: string }>(getSitePublicConfirmationsPerformUrl(':token'), () =>
       siteRefusal(429, { fields: {}, form: 'Too Many Requests' }),
     ),
   )
@@ -96,8 +106,10 @@ test('a rate-limited confirmation shows the localized too-many-requests message'
 test('an expired link asks for a new one instead of confirming', async () => {
   const calls: string[] = []
   worker.use(
-    handleSitePublicConfirmationsRead(() => HttpResponse.json(page(true))),
-    handleSitePublicConfirmationsRenew(() => {
+    http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
+      HttpResponse.json(page(true)),
+    ),
+    http.post<{ token: string }>(getSitePublicConfirmationsRenewUrl(':token'), () => {
       calls.push('renewed')
       return HttpResponse.json({ outcome: 'sent' })
     }),
@@ -122,7 +134,7 @@ test('a page without a token says the link is not valid', async () => {
 
 test('a token the server refuses says the link is not valid', async () => {
   worker.use(
-    handleSitePublicConfirmationsRead(() =>
+    http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
       siteRefusal(400, { fields: {}, code: 'invalid_reference' }),
     ),
   )

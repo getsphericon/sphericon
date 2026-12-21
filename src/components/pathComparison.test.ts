@@ -1,7 +1,7 @@
 import { omit } from 'es-toolkit'
 import { expect, test } from 'vitest'
 
-import type { PathComparison } from '../generated/site/types.gen.ts'
+import type { PathComparison } from '../generated/site-orval/models.ts'
 import type { ComparisonView } from './pathComparison.ts'
 import { comparisonView, significantDirection } from './pathComparison.ts'
 

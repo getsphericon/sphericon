@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { ProviderLimitStatus as ProviderLimitStatusValue } from '../../generated/site/types.gen.ts'
+import type { ProviderLimitStatus as ProviderLimitStatusValue } from '../../generated/site-orval/models.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
 

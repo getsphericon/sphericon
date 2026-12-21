@@ -1,13 +1,14 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
+import type { TestWebhookInput } from '../../../generated/site-orval/models.ts'
+import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/site-audit.ts'
+import { getSiteEventsActionsMockHandler } from '../../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteWebhooksGetMockHandler } from '../../../generated/site-orval/site-webhooks/site-webhooks.msw.ts'
 import {
-  handleSiteAuditList,
-  handleSiteEventsActions,
-  handleSiteWebhooksDelete,
-  handleSiteWebhooksGet,
-  handleSiteWebhooksTest,
-} from '../../../generated/site/msw.gen.ts'
+  getSiteWebhooksTestUrl,
+  getSiteWebhooksDeleteUrl,
+} from '../../../generated/site-orval/site-webhooks/site-webhooks.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { eventActions, testId, TIMESTAMPS } from '../../../test/payloads.ts'
@@ -26,21 +27,19 @@ test('shows the latest delivery outcome and expands its earlier failed request',
   }
   worker.use(
     // Without a license the History item probes the Audit log and hides itself.
-    handleSiteAuditList(() => siteRefusal(402)),
-    handleSiteWebhooksGet({
-      body: {
-        id,
-        url: 'https://example.com/hook',
-        secret: 'test',
-        eventTypes: [],
-        enabled: true,
-        revision: 1,
-        ...TIMESTAMPS,
-        recentAttempts: [
-          { ...request, id: testId(3), httpStatus: 204 },
-          { ...request, id: testId(2), errorKind: 'timeout' },
-        ],
-      },
+    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
+    getSiteWebhooksGetMockHandler({
+      id,
+      url: 'https://example.com/hook',
+      secret: 'test',
+      eventTypes: [],
+      enabled: true,
+      revision: 1,
+      ...TIMESTAMPS,
+      recentAttempts: [
+        { ...request, id: testId(3), httpStatus: 204 },
+        { ...request, id: testId(2), errorKind: 'timeout' },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(
@@ -55,18 +54,16 @@ test('shows the latest delivery outcome and expands its earlier failed request',
 
 async function openEndpoint(id: string) {
   worker.use(
-    handleSiteAuditList(() => siteRefusal(402)),
-    handleSiteWebhooksGet({
-      body: {
-        id,
-        url: 'https://example.com/hook',
-        secret: 'whsec_selected',
-        eventTypes: [],
-        enabled: true,
-        revision: 1,
-        ...TIMESTAMPS,
-        recentAttempts: [],
-      },
+    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
+    getSiteWebhooksGetMockHandler({
+      id,
+      url: 'https://example.com/hook',
+      secret: 'whsec_selected',
+      eventTypes: [],
+      enabled: true,
+      revision: 1,
+      ...TIMESTAMPS,
+      recentAttempts: [],
     }),
   )
   return renderWithRouter(
@@ -79,11 +76,14 @@ test('sends a test event to the open endpoint only after confirming the event ty
   const id = testId(1)
   const sent: string[] = []
   worker.use(
-    handleSiteEventsActions({ body: eventActions([]) }),
-    handleSiteWebhooksTest(({ params }) => {
-      sent.push(params.webhookId)
-      return HttpResponse.json({ delivered: true, status: 204 })
-    }),
+    getSiteEventsActionsMockHandler(eventActions([])),
+    http.post<{ workspaceId: string; webhookId: string }, TestWebhookInput>(
+      getSiteWebhooksTestUrl(':workspaceId', ':webhookId'),
+      ({ params }) => {
+        sent.push(params.webhookId)
+        return HttpResponse.json({ delivered: true, status: 204 })
+      },
+    ),
   )
   const { screen } = await openEndpoint(id)
   await screen.getByRole('button', { name: 'Send test event' }).click()
@@ -99,10 +99,13 @@ test('copies the selected endpoint’s secret and returns to the list after dele
   const id = testId(1)
   const deleted: string[] = []
   worker.use(
-    handleSiteWebhooksDelete(({ params }) => {
-      deleted.push(params.webhookId)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; webhookId: string }>(
+      getSiteWebhooksDeleteUrl(':workspaceId', ':webhookId'),
+      ({ params }) => {
+        deleted.push(params.webhookId)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen, router } = await openEndpoint(id)
 

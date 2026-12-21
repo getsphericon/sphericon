@@ -1,15 +1,16 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteWorkspacesGetEngagementTrackingDefault,
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesSetEngagementTrackingDefault,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   SiteEngagementTrackingDefaultResource,
   SiteSetEngagementTrackingDefaultInput,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteWorkspacesListMockHandler,
+  getSiteWorkspacesGetEngagementTrackingDefaultMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspacesSetEngagementTrackingDefaultUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
@@ -34,9 +35,12 @@ const tracking = (
 test('turning the tracking default to dont_track says what it withdraws, then sends it', async () => {
   const sent: SiteSetEngagementTrackingDefaultInput[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesGetEngagementTrackingDefault({ body: tracking('track') }),
-    handleSiteWorkspacesSetEngagementTrackingDefault(recording(sent, tracking('dont_track'))),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteWorkspacesGetEngagementTrackingDefaultMockHandler(tracking('track')),
+    http.put<{ workspaceId: string }, SiteSetEngagementTrackingDefaultInput>(
+      getSiteWorkspacesSetEngagementTrackingDefaultUrl(':workspaceId'),
+      recording(sent, tracking('dont_track')),
+    ),
   )
 
   const { screen } = await renderWithRouter(
@@ -67,8 +71,8 @@ test('a member sees the tracking default and cannot change it', async () => {
     engagementTrackingDefault: 'dont_track',
   })
   worker.use(
-    handleSiteWorkspacesList({ body: [member] }),
-    handleSiteWorkspacesGetEngagementTrackingDefault({ body: tracking('dont_track') }),
+    getSiteWorkspacesListMockHandler([member]),
+    getSiteWorkspacesGetEngagementTrackingDefaultMockHandler(tracking('dont_track')),
   )
 
   const { screen } = await renderWithRouter(<EngagementTrackingDefaultSection workspace={member} />)

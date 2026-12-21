@@ -1,15 +1,15 @@
 import { QueryClient } from '@tanstack/react-query'
 import { createMemoryHistory } from '@tanstack/react-router'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import { IntegrationChannel as zIntegrationChannel } from './generated/site-orval/forms.ts'
+import { getSiteIntegrationsListMockHandler } from './generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteUserGetMeMockHandler } from './generated/site-orval/site-user/site-user.msw.ts'
+import { getSiteUserGetMeUrl } from './generated/site-orval/site-user/site-user.ts'
+import { getSiteWorkspacesListMockHandler } from './generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspacesListUrl } from './generated/site-orval/site-workspaces/site-workspaces.ts'
 import { siteUserGetMeQueryKey } from './generated/site/@tanstack/react-query.gen.ts'
-import {
-  handleSiteIntegrationsList,
-  handleSiteUserGetMe,
-  handleSiteWorkspacesList,
-} from './generated/site/msw.gen.ts'
-import { zIntegrationChannel } from './generated/site/zod.gen.ts'
 import { staffMeGetQueryKey } from './generated/staff/@tanstack/react-query.gen.ts'
 import { handleStaffInstanceGetLicense, handleStaffMeGet } from './generated/staff/msw.gen.ts'
 import { StaffLicenseFeature, StaffPermission } from './generated/staff/types.gen.ts'
@@ -64,12 +64,14 @@ const workspace = (workspaceId: string) =>
 function serveWorkspaces(ids: string[] | 'unauthorized') {
   if (ids === 'unauthorized') {
     worker.use(
-      handleSiteUserGetMe(() => siteRefusal(401, { fields: {}, form: 'unauthorized' })),
-      handleSiteWorkspacesList(() => siteRefusal(401, { fields: {}, form: 'unauthorized' })),
+      http.get(getSiteUserGetMeUrl(), () => siteRefusal(401, { fields: {}, form: 'unauthorized' })),
+      http.get(getSiteWorkspacesListUrl(), () =>
+        siteRefusal(401, { fields: {}, form: 'unauthorized' }),
+      ),
     )
     return
   }
-  worker.use(handleSiteWorkspacesList({ body: ids.map((workspaceId) => workspace(workspaceId)) }))
+  worker.use(getSiteWorkspacesListMockHandler(ids.map((workspaceId) => workspace(workspaceId))))
 }
 
 test('the check-email route sends a signed-in user to their workspace', async () => {
@@ -108,7 +110,7 @@ test('the index route sends an unauthorized user to login', async () => {
 
 test('a protected route preserves the return path when an expired Site session has no error body', async () => {
   const router = newRouter()
-  worker.use(handleSiteUserGetMe(() => new HttpResponse(null, { status: 401 })))
+  worker.use(http.get(getSiteUserGetMeUrl(), () => new HttpResponse(null, { status: 401 })))
 
   await router.navigate({ to: workspaceRoute.to, params: { workspaceId: '1' } })
 
@@ -290,7 +292,7 @@ test('a refused Staff session clears Staff data while retaining the signed-in Si
   const { queryClient } = router.options.context
   serveWorkspaces(['1'])
   worker.use(
-    handleSiteUserGetMe({ body: user(false) }, { baseUrl: '/site' }),
+    getSiteUserGetMeMockHandler(user(false)),
     handleStaffMeGet({ body: staffMe() }, { baseUrl: '/staff' }),
     instanceWith(),
   )
@@ -311,7 +313,7 @@ test('a refused Staff session clears Staff data while retaining the signed-in Si
 test('a user who owes the Sign-up survey is sent to it from the index route', async () => {
   const router = newRouter()
   serveWorkspaces(['1'])
-  worker.use(handleSiteUserGetMe({ body: user(true) }))
+  worker.use(getSiteUserGetMeMockHandler(user(true)))
 
   await router.navigate({ to: indexRoute.to })
 
@@ -321,7 +323,7 @@ test('a user who owes the Sign-up survey is sent to it from the index route', as
 test('a user who does not owe the Sign-up survey is never sent to it', async () => {
   const router = newRouter()
   serveWorkspaces(['1'])
-  worker.use(handleSiteUserGetMe({ body: user(false) }))
+  worker.use(getSiteUserGetMeMockHandler(user(false)))
 
   await router.navigate({ to: signupSurveyRoute.to })
 
@@ -387,7 +389,7 @@ test.each([
 ])('a Workspace with $workspace opens the analytics on $lands', async ({ integrations, lands }) => {
   const router = newRouter()
   serveWorkspaces(['1'])
-  worker.use(handleSiteIntegrationsList({ body: integrations }))
+  worker.use(getSiteIntegrationsListMockHandler(integrations))
 
   await router.navigate({ to: analyticsRoute.to, params: { workspaceId: '1' } })
 

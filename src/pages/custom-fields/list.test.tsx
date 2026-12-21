@@ -1,13 +1,20 @@
+import { http } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
+import type {
+  SiteWorkspaceResource,
+  SiteUpdateCustomFieldInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteCustomFieldsGet,
-  handleSiteCustomFieldsList,
-  handleSiteCustomFieldsUnreadCount,
-  handleSiteCustomFieldsUpdate,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+  getSiteCustomFieldsListMockHandler,
+  getSiteCustomFieldsGetMockHandler,
+  getSiteCustomFieldsUnreadCountMockHandler,
+} from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import {
+  getSiteCustomFieldsUpdateUrl,
+  getSiteCustomFieldsUnreadCountUrl,
+} from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -47,7 +54,7 @@ const SEATS = {
 }
 
 test('lists the custom fields with their key and type', async () => {
-  worker.use(handleSiteCustomFieldsList({ body: page([PLAN, SEATS]) }))
+  worker.use(getSiteCustomFieldsListMockHandler(page([PLAN, SEATS])))
 
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 
@@ -60,7 +67,7 @@ test('lists the custom fields with their key and type', async () => {
 })
 
 test('shows the empty state when there are no custom fields', async () => {
-  worker.use(handleSiteCustomFieldsList({ body: page([]) }))
+  worker.use(getSiteCustomFieldsListMockHandler(page([])))
 
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 
@@ -74,15 +81,13 @@ test('shows the empty state when there are no custom fields', async () => {
 })
 
 const workspace = (permissions: SiteWorkspaceResource['permissions']) =>
-  handleSiteWorkspacesList({
-    body: [
-      workspacePayload({
-        postalAddress: null,
-        permissions,
-        role: 'admin',
-      }),
-    ],
-  })
+  getSiteWorkspacesListMockHandler([
+    workspacePayload({
+      postalAddress: null,
+      permissions,
+      role: 'admin',
+    }),
+  ])
 
 // Every test but the one that grants it starts as a member who may not manage custom fields.
 beforeEach(() => {
@@ -93,11 +98,12 @@ test('changes a field name and type when the member may manage custom fields', a
   const bodies: unknown[] = []
   worker.use(
     workspace(['custom_fields:manage']),
-    handleSiteCustomFieldsList({ body: page([PLAN]) }),
+    getSiteCustomFieldsListMockHandler(page([PLAN])),
     // The edit modal opens on the field as stored.
-    handleSiteCustomFieldsGet({ body: PLAN }),
-    handleSiteCustomFieldsUnreadCount({ body: { count: 0 } }),
-    handleSiteCustomFieldsUpdate(
+    getSiteCustomFieldsGetMockHandler(PLAN),
+    getSiteCustomFieldsUnreadCountMockHandler({ count: 0 }),
+    http.put<{ workspaceId: string; customFieldId: string }, SiteUpdateCustomFieldInput>(
+      getSiteCustomFieldsUpdateUrl(':workspaceId', ':customFieldId'),
       recording(bodies, { ...PLAN, name: 'Renewal', type: 'datetime', revision: 2 }),
     ),
   )
@@ -123,11 +129,12 @@ test('changes a field name and type when the member may manage custom fields', a
 test('a type change the server refuses says why and keeps the edit', async () => {
   worker.use(
     workspace(['custom_fields:manage']),
-    handleSiteCustomFieldsList({ body: page([PLAN]) }),
-    handleSiteCustomFieldsGet({ body: PLAN }),
-    handleSiteCustomFieldsUnreadCount({ body: { count: 0 } }),
-    handleSiteCustomFieldsUpdate(() =>
-      siteRefusal(409, { fields: {}, form: 'The segment Ends soon tests this field' }),
+    getSiteCustomFieldsListMockHandler(page([PLAN])),
+    getSiteCustomFieldsGetMockHandler(PLAN),
+    getSiteCustomFieldsUnreadCountMockHandler({ count: 0 }),
+    http.put<{ workspaceId: string; customFieldId: string }, SiteUpdateCustomFieldInput>(
+      getSiteCustomFieldsUpdateUrl(':workspaceId', ':customFieldId'),
+      () => siteRefusal(409, { fields: {}, form: 'The segment Ends soon tests this field' }),
     ),
   )
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
@@ -146,7 +153,7 @@ test('a type change the server refuses says why and keeps the edit', async () =>
 })
 
 test('offers no edit without the permission to manage custom fields', async () => {
-  worker.use(handleSiteCustomFieldsList({ body: page([PLAN]) }))
+  worker.use(getSiteCustomFieldsListMockHandler(page([PLAN])))
 
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 
@@ -159,16 +166,19 @@ test('offers no edit without the permission to manage custom fields', async () =
 test('the edit shows how many contacts the selected type does not read', async () => {
   worker.use(
     workspace(['custom_fields:manage']),
-    handleSiteCustomFieldsList({ body: page([PLAN]) }),
-    handleSiteCustomFieldsGet({ body: PLAN }),
-    handleSiteCustomFieldsUnreadCount(({ request }) => {
-      const counts = new Map([
-        ['string', 1],
-        ['number', 3],
-      ])
-      const candidate = new URL(request.url).searchParams.get('type')
-      return Response.json({ count: answerOf(counts, candidate) })
-    }),
+    getSiteCustomFieldsListMockHandler(page([PLAN])),
+    getSiteCustomFieldsGetMockHandler(PLAN),
+    http.get<{ workspaceId: string; customFieldId: string }>(
+      getSiteCustomFieldsUnreadCountUrl(':workspaceId', ':customFieldId'),
+      ({ request }) => {
+        const counts = new Map([
+          ['string', 1],
+          ['number', 3],
+        ])
+        const candidate = new URL(request.url).searchParams.get('type')
+        return Response.json({ count: answerOf(counts, candidate) })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 

@@ -1,13 +1,13 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteMembershipsList,
-  handleSitePersonalTokensList,
-  handleSiteUserGetMe,
-  handleSiteTokensList,
-  handleSiteTokensUpdate,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import type { SiteUpdateTokenInput } from '../../../generated/site-orval/models.ts'
+import { getSiteMembershipsListMockHandler } from '../../../generated/site-orval/site-memberships/site-memberships.msw.ts'
+import { getSitePersonalTokensListMockHandler } from '../../../generated/site-orval/site-personal-tokens/site-personal-tokens.msw.ts'
+import { getSiteTokensListMockHandler } from '../../../generated/site-orval/site-tokens/site-tokens.msw.ts'
+import { getSiteTokensUpdateUrl } from '../../../generated/site-orval/site-tokens/site-tokens.ts'
+import { getSiteUserGetMeMockHandler } from '../../../generated/site-orval/site-user/site-user.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
@@ -24,36 +24,32 @@ const workspace = workspacePayload({
 
 test('shows the API tokens of the workspace and the personal tokens, each saying whose they are', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteTokensList({ body: [] }),
-    handleSitePersonalTokensList({ body: [] }),
-    handleSiteUserGetMe({
-      body: {
-        id: testId(10),
-        name: 'Ann',
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteTokensListMockHandler([]),
+    getSitePersonalTokensListMockHandler([]),
+    getSiteUserGetMeMockHandler({
+      id: testId(10),
+      name: 'Ann',
+      email: 'ann@acme.com',
+      emailVerified: true,
+      timezone: null,
+      regionalFormat: null,
+      signupSurveyDue: false,
+      createdAt: '2026-01-01T00:00:00Z',
+    }),
+    getSiteMembershipsListMockHandler([
+      {
+        id: testId(1),
+        userId: testId(10),
         email: 'ann@acme.com',
-        emailVerified: true,
-        timezone: null,
-        regionalFormat: null,
-        signupSurveyDue: false,
+        name: 'Ann',
+        role: 'owner',
+        source: 'creator',
+        deactivatedAt: null,
+        hasJoinLink: false,
         createdAt: '2026-01-01T00:00:00Z',
       },
-    }),
-    handleSiteMembershipsList({
-      body: [
-        {
-          id: testId(1),
-          userId: testId(10),
-          email: 'ann@acme.com',
-          name: 'Ann',
-          role: 'owner',
-          source: 'creator',
-          deactivatedAt: null,
-          hasJoinLink: false,
-          createdAt: '2026-01-01T00:00:00Z',
-        },
-      ],
-    }),
+    ]),
   )
 
   const { screen } = await renderWithRouter(
@@ -91,10 +87,13 @@ test('renames an API key from its row menu', async () => {
   }
   const renamed: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteTokensList({ body: [token] }),
-    handleSitePersonalTokensList({ body: [] }),
-    handleSiteTokensUpdate(recording(renamed, { ...token, name: 'Deploys' })),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteTokensListMockHandler([token]),
+    getSitePersonalTokensListMockHandler([]),
+    http.put<{ workspaceId: string; tokenId: string }, SiteUpdateTokenInput>(
+      getSiteTokensUpdateUrl(':workspaceId', ':tokenId'),
+      recording(renamed, { ...token, name: 'Deploys' }),
+    ),
   )
 
   const { screen } = await renderWithRouter(

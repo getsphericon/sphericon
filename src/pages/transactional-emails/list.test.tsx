@@ -1,8 +1,9 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteTransactionalEmailsList } from '../../generated/site/msw.gen.ts'
-import type { SiteTransactionalEmailResource } from '../../generated/site/types.gen.ts'
+import type { SiteTransactionalEmailResource } from '../../generated/site-orval/models.ts'
+import { getSiteTransactionalEmailsListMockHandler } from '../../generated/site-orval/site-transactional-emails/site-transactional-emails.msw.ts'
+import { getSiteTransactionalEmailsListUrl } from '../../generated/site-orval/site-transactional-emails/site-transactional-emails.ts'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -39,7 +40,7 @@ const FAILED: SiteTransactionalEmailResource = {
 }
 
 test('lists transactional emails with status, error and sent time', async () => {
-  worker.use(handleSiteTransactionalEmailsList({ body: page([SENT, FAILED]) }))
+  worker.use(getSiteTransactionalEmailsListMockHandler(page([SENT, FAILED])))
 
   const { screen } = await renderWithRouter(<TransactionalEmailsListPage />, LIST_ROUTE)
 
@@ -57,12 +58,12 @@ test('lists transactional emails with status, error and sent time', async () => 
 
 test('says a message sent through a Test inbox was captured, not delivered', async () => {
   worker.use(
-    handleSiteTransactionalEmailsList({
-      body: page([
+    getSiteTransactionalEmailsListMockHandler(
+      page([
         { ...SENT, captured: true },
         { ...FAILED, id: testId(3), captured: false },
       ]),
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<TransactionalEmailsListPage />, LIST_ROUTE)
@@ -78,12 +79,15 @@ test('filters the collection by recipient and outcome and clears each from the U
     ['null / null', page([SENT])],
   ])
   worker.use(
-    handleSiteTransactionalEmailsList(({ request }) => {
-      const query = new URL(request.url).searchParams
-      return HttpResponse.json(
-        answerOf(lists, `${query.get('search')} / ${query.get('deliveryState')}`),
-      )
-    }),
+    http.get<{ workspaceId: string }>(
+      getSiteTransactionalEmailsListUrl(':workspaceId'),
+      ({ request }) => {
+        const query = new URL(request.url).searchParams
+        return HttpResponse.json(
+          answerOf(lists, `${query.get('search')} / ${query.get('deliveryState')}`),
+        )
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(
     <TransactionalEmailsListPage />,

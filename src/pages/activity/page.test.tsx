@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
+import {
+  getSiteEventsActionsMockHandler,
+  getSiteEventsListMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, page, testId } from '../../test/payloads.ts'
@@ -11,14 +14,11 @@ import { ActivityPage } from './page.tsx'
 
 const mount = routeMount(activityRoute, { workspaceId: '101' })
 
-const noActions = () =>
-  handleSiteEventsActions({
-    body: eventActions(),
-  })
+const noActions = () => getSiteEventsActionsMockHandler(eventActions())
 
 const eventsPage = () =>
-  handleSiteEventsList({
-    body: page([
+  getSiteEventsListMockHandler(
+    page([
       {
         contactId: testId(8),
         emailSubject: null,
@@ -36,7 +36,7 @@ const eventsPage = () =>
         createdAt: '2026-01-02T00:00:00Z',
       },
     ]),
-  })
+  )
 
 test('renders the event feed with a live toggle and action filter', async () => {
   worker.use(noActions(), eventsPage())
@@ -69,8 +69,8 @@ test('expands a row to reveal the full event properties', async () => {
 test('says an email event of a send through a Test inbox was captured, not delivered', async () => {
   worker.use(
     noActions(),
-    handleSiteEventsList({
-      body: page([
+    getSiteEventsListMockHandler(
+      page([
         {
           contactId: null,
           emailSubject: null,
@@ -89,7 +89,7 @@ test('says an email event of a send through a Test inbox was captured, not deliv
           createdAt: '2026-01-03T00:00:00Z',
         },
       ]),
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ActivityPage />, mount)

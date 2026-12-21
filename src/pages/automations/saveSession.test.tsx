@@ -1,20 +1,30 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
+import type {
+  SiteAutomationResource,
+  AutomationVersion,
+  SiteUpdateAutomationInput,
+  RevisionInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteAutomationReportsGet,
-  handleSiteAutomationsGet,
-  handleSiteAutomationsPublish,
-  handleSiteAutomationsReview,
-  handleSiteAutomationsRevert,
-  handleSiteAutomationsUpdate,
-  handleSiteEnrollmentsList,
-  handleSiteEventsActions,
-  handleSiteEventsPropertyKeys,
-  handleSiteIntegrationsList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteAutomationResource, AutomationVersion } from '../../generated/site/types.gen.ts'
+  getSiteAutomationReportsGetMockHandler,
+  getSiteEnrollmentsListMockHandler,
+  getSiteAutomationsGetMockHandler,
+  getSiteAutomationsReviewMockHandler,
+} from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import {
+  getSiteAutomationsGetUrl,
+  getSiteAutomationsUpdateUrl,
+  getSiteAutomationsRevertUrl,
+  getSiteAutomationsPublishUrl,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
+import {
+  getSiteEventsPropertyKeysMockHandler,
+  getSiteEventsActionsMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { AUTOMATION_EDIT, eventTrigger, nodeButton } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -37,7 +47,7 @@ beforeEach(async () => {
   // The editor is a desktop tool: its side panel sits beside the canvas, not over it.
   await page.viewport(1280, 900)
   // The canvas shows the figures of the Automation's report: none here.
-  worker.use(handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }))
+  worker.use(getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT))
 })
 
 const LIVE: AutomationVersion = {
@@ -67,14 +77,10 @@ const STORED: SiteAutomationResource = {
 // No Enrollments, Integrations or recent property keys of the Trigger's action.
 function noEnrollmentsOrIntegrations() {
   worker.use(
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteEventsPropertyKeys({ body: { keys: [] } }),
-    handleSiteEventsActions({
-      body: eventActions(),
-    }),
-    handleSiteEnrollmentsList({
-      body: pageOf([]),
-    }),
+    getSiteIntegrationsListMockHandler([]),
+    getSiteEventsPropertyKeysMockHandler({ keys: [] }),
+    getSiteEventsActionsMockHandler(eventActions()),
+    getSiteEnrollmentsListMockHandler(pageOf([])),
   )
 }
 
@@ -92,21 +98,27 @@ test.each([
     }
     noEnrollmentsOrIntegrations()
     worker.use(
-      handleSiteAutomationsGet(() => HttpResponse.json(stored)),
-      handleSiteAutomationsUpdate(async () => {
-        await gate.hold()
-        stored = {
-          ...STORED,
-          revision: 2,
-          name: 'Submitted name',
-          publicationDecision: 'publish',
-          draft: {
-            ...DRAFT,
-            trigger: eventTrigger('course_completed'),
-          },
-        }
-        return HttpResponse.json(stored)
-      }),
+      http.get<{ workspaceId: string; automationId: string }>(
+        getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+        () => HttpResponse.json(stored),
+      ),
+      http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+        getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
+        async () => {
+          await gate.hold()
+          stored = {
+            ...STORED,
+            revision: 2,
+            name: 'Submitted name',
+            publicationDecision: 'publish',
+            draft: {
+              ...DRAFT,
+              trigger: eventTrigger('course_completed'),
+            },
+          }
+          return HttpResponse.json(stored)
+        },
+      ),
     )
     const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
     await nodeButton(screen, 'Trigger').click()
@@ -139,11 +151,14 @@ test('a refused save keeps the canvas as it was sent', async () => {
   const gate = requestGate()
   noEnrollmentsOrIntegrations()
   worker.use(
-    handleSiteAutomationsGet({ body: { ...STORED, publicationDecision: 'publish', draft: DRAFT } }),
-    handleSiteAutomationsUpdate(async () => {
-      await gate.hold()
-      return siteRefusal(400, { fields: {}, form: 'The definition was refused' })
-    }),
+    getSiteAutomationsGetMockHandler({ ...STORED, publicationDecision: 'publish', draft: DRAFT }),
+    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
+      async () => {
+        await gate.hold()
+        return siteRefusal(400, { fields: {}, form: 'The definition was refused' })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
@@ -175,12 +190,18 @@ test('Revert waits for the canvas to be saved, then puts the live version on it'
     draft: { ...DRAFT, trigger: eventTrigger('course_completed') },
   }
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationsRevert(async () => {
-      await gate.hold()
-      current = STORED
-      return HttpResponse.json(STORED)
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(current),
+    ),
+    http.post<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsRevertUrl(':workspaceId', ':automationId'),
+      async () => {
+        await gate.hold()
+        current = STORED
+        return HttpResponse.json(STORED)
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await screen.getByLabelText('Name', { exact: false }).fill('Unsaved local name')
@@ -221,13 +242,19 @@ test('Publish serializes operations and preserves the current canvas', async () 
   // Publish is in.
   let current: SiteAutomationResource = { ...STORED, draft, publicationDecision: 'publish' }
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteAutomationsPublish(async () => {
-      await gate.hold()
-      current = { ...STORED, live: draft, publicationDecision: 'nothingToPublish', draft: null }
-      return HttpResponse.json(current)
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(current),
+    ),
+    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      async () => {
+        await gate.hold()
+        current = { ...STORED, live: draft, publicationDecision: 'nothingToPublish', draft: null }
+        return HttpResponse.json(current)
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await nodeButton(screen, 'Trigger').click()
@@ -258,11 +285,14 @@ async function savingName() {
   const gate = requestGate()
   noEnrollmentsOrIntegrations()
   worker.use(
-    handleSiteAutomationsGet({ body: STORED }),
-    handleSiteAutomationsUpdate(async () => {
-      await gate.hold()
-      return HttpResponse.json(STORED)
-    }),
+    getSiteAutomationsGetMockHandler(STORED),
+    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
+      async () => {
+        await gate.hold()
+        return HttpResponse.json(STORED)
+      },
+    ),
   )
   const rendered = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await rendered.screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
@@ -273,7 +303,7 @@ async function savingName() {
 
 test('leaving with a change not saved asks first', async () => {
   noEnrollmentsOrIntegrations()
-  worker.use(handleSiteAutomationsGet({ body: STORED }))
+  worker.use(getSiteAutomationsGetMockHandler(STORED))
   const { screen, router } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await screen.getByLabelText('Name', { exact: false }).fill('Newer name')
   router.history.push('/workspaces/101')

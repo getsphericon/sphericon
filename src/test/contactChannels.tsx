@@ -1,10 +1,8 @@
+import type { SiteContactResource } from '../generated/site-orval/models.ts'
+import { getSiteContactsGetMockHandler } from '../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteTelegramListBindingsMockHandler } from '../generated/site-orval/site-telegram/site-telegram.msw.ts'
 import { getSiteTopicChoicesListMockHandler } from '../generated/site-orval/site-topics/site-topics.msw.ts'
-import {
-  handleSiteContactsGet,
-  handleSiteIntegrationsList,
-  handleSiteTelegramListBindings,
-} from '../generated/site/msw.gen.ts'
-import type { SiteContactResource } from '../generated/site/types.gen.ts'
 import { ContactChannelsPage } from '../pages/contacts/detail.tsx'
 import { Route as channelsRoute } from '../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { NO_CONTACT_FIELDS, page, testId, TIMESTAMPS } from './payloads.ts'
@@ -34,9 +32,9 @@ export const ADA: SiteContactResource = {
 // no Integration.
 export function serveContactChannels(contact: SiteContactResource = ADA) {
   worker.use(
-    handleSiteContactsGet({ body: contact }),
-    handleSiteTelegramListBindings({ body: [] }),
-    handleSiteIntegrationsList({ body: [] }),
+    getSiteContactsGetMockHandler(contact),
+    getSiteTelegramListBindingsMockHandler([]),
+    getSiteIntegrationsListMockHandler([]),
     // The Topics the Record opt-out menu offers: the Workspace has none until a test says so.
     getSiteTopicChoicesListMockHandler(page([])),
   )
