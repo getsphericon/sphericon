@@ -5,7 +5,7 @@ const analytics = {
   packageJson: './packages/analytics/package.json',
 }
 
-export default {
+const packages: Record<string, Options> = {
   external: {
     input: './openapi/external.openapi.json',
     output: {
@@ -78,4 +78,6 @@ export default {
       schemas: { path: './libs/email-editor/editor/src/generated/models.ts', mode: 'single' },
     },
   },
-} satisfies Record<string, Options>
+}
+
+export default packages

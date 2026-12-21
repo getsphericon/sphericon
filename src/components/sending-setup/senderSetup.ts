@@ -6,11 +6,8 @@ import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/sit
 import { getSiteSetupChecklistGetSuspenseQueryOptions } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 
 export function senderSetupOptions(workspaceId: string) {
-  return {
-    ...getSiteSetupChecklistGetSuspenseQueryOptions(workspaceId),
-    // DNS and route health can change independently of console writes.
-    staleTime: 0,
-  }
+  // DNS and route health can change independently of console writes.
+  return getSiteSetupChecklistGetSuspenseQueryOptions(workspaceId, { query: { staleTime: 0 } })
 }
 
 // The senders a Broadcast or an Automation step offers. A sender is made in another tab (the
@@ -18,10 +15,9 @@ export function senderSetupOptions(workspaceId: string) {
 // 30 seconds a read stays fresh, so the list is read again whenever the window regains focus,
 // whatever its age: `'always'` turns the library's default, which skips a fresh read, for this list.
 export function editorSendersOptions(workspaceId: string) {
-  return {
-    ...getSiteIntegrationsListSuspenseQueryOptions(workspaceId),
-    refetchOnWindowFocus: 'always' as const,
-  }
+  return getSiteIntegrationsListSuspenseQueryOptions(workspaceId, {
+    query: { refetchOnWindowFocus: 'always' },
+  })
 }
 
 export function deliveryFeedback(

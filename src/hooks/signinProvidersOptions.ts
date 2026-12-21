@@ -5,5 +5,5 @@ import { getSiteAuthSignInProvidersListSuspenseQueryOptions } from '../generated
 // this read is never fresh: the 30 s the rest of the app reuses a read for (queryClient.ts) would
 // keep offering a sign-up form the server already refuses.
 export function signinProvidersOptions() {
-  return { ...getSiteAuthSignInProvidersListSuspenseQueryOptions(), staleTime: 0 }
+  return getSiteAuthSignInProvidersListSuspenseQueryOptions({ query: { staleTime: 0 } })
 }
