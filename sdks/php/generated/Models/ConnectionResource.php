@@ -109,7 +109,6 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([ConnectionResource_maxPerDay::class, 'createFromDiscriminatorValue'])),
             'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([ConnectionResource_maxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'orderSubscriptionState' => fn(ParseNode $n) => $o->setOrderSubscriptionState($n->getEnumValue(OrderSubscriptionState::class)),
             'paused' => fn(ParseNode $n) => $o->setPaused($n->getBooleanValue()),
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
             'providerLimit' => fn(ParseNode $n) => $o->setProviderLimit($n->getObjectValue([ProviderLimitStatus::class, 'createFromDiscriminatorValue'])),
@@ -176,18 +175,6 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
-    }
-
-    /**
-     * Gets the orderSubscriptionState property value. Registration or release may require a retry if the provider call was interrupted.
-     * @return OrderSubscriptionState|null
-    */
-    public function getOrderSubscriptionState(): ?OrderSubscriptionState {
-        $val = $this->getBackingStore()->get('orderSubscriptionState');
-        if (is_null($val) || $val instanceof OrderSubscriptionState) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'orderSubscriptionState'");
     }
 
     /**
@@ -263,7 +250,6 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
         $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeEnumValue('orderSubscriptionState', $this->getOrderSubscriptionState());
         $writer->writeBooleanValue('paused', $this->getPaused());
         $writer->writeStringValue('providerId', $this->getProviderId());
         $writer->writeObjectValue('providerLimit', $this->getProviderLimit());
@@ -350,14 +336,6 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setName(?string $value): void {
         $this->getBackingStore()->set('name', $value);
-    }
-
-    /**
-     * Sets the orderSubscriptionState property value. Registration or release may require a retry if the provider call was interrupted.
-     * @param OrderSubscriptionState|null $value Value to set for the orderSubscriptionState property.
-    */
-    public function setOrderSubscriptionState(?OrderSubscriptionState $value): void {
-        $this->getBackingStore()->set('orderSubscriptionState', $value);
     }
 
     /**

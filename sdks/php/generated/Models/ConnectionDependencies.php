@@ -66,21 +66,9 @@ class ConnectionDependencies implements AdditionalDataHolder, BackedModel, Parsa
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'orderSubscription' => fn(ParseNode $n) => $o->setOrderSubscription($n->getBooleanValue()),
             'senders' => fn(ParseNode $n) => $o->setSenders($n->getCollectionOfObjectValues([ConnectionSender::class, 'createFromDiscriminatorValue'])),
+            'topicSubscriptions' => fn(ParseNode $n) => $o->setTopicSubscriptions($n->getBooleanValue()),
         ];
-    }
-
-    /**
-     * Gets the orderSubscription property value. An order subscription must be released before the Connection can be removed.
-     * @return bool|null
-    */
-    public function getOrderSubscription(): ?bool {
-        $val = $this->getBackingStore()->get('orderSubscription');
-        if (is_null($val) || is_bool($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'orderSubscription'");
     }
 
     /**
@@ -98,12 +86,24 @@ class ConnectionDependencies implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
+     * Gets the topicSubscriptions property value. Topic subscriptions must be released before the Connection can be removed.
+     * @return bool|null
+    */
+    public function getTopicSubscriptions(): ?bool {
+        $val = $this->getBackingStore()->get('topicSubscriptions');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'topicSubscriptions'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeBooleanValue('orderSubscription', $this->getOrderSubscription());
         $writer->writeCollectionOfObjectValues('senders', $this->getSenders());
+        $writer->writeBooleanValue('topicSubscriptions', $this->getTopicSubscriptions());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -124,19 +124,19 @@ class ConnectionDependencies implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the orderSubscription property value. An order subscription must be released before the Connection can be removed.
-     * @param bool|null $value Value to set for the orderSubscription property.
-    */
-    public function setOrderSubscription(?bool $value): void {
-        $this->getBackingStore()->set('orderSubscription', $value);
-    }
-
-    /**
      * Sets the senders property value. The senders property
      * @param array<ConnectionSender>|null $value Value to set for the senders property.
     */
     public function setSenders(?array $value): void {
         $this->getBackingStore()->set('senders', $value);
+    }
+
+    /**
+     * Sets the topicSubscriptions property value. Topic subscriptions must be released before the Connection can be removed.
+     * @param bool|null $value Value to set for the topicSubscriptions property.
+    */
+    public function setTopicSubscriptions(?bool $value): void {
+        $this->getBackingStore()->set('topicSubscriptions', $value);
     }
 
 }

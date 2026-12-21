@@ -18,10 +18,10 @@ class ConnectionDependencies(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # An order subscription must be released before the Connection can be removed.
-    order_subscription: Optional[bool] = None
     # The senders property
     senders: Optional[list[ConnectionSender]] = None
+    # Topic subscriptions must be released before the Connection can be removed.
+    topic_subscriptions: Optional[bool] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ConnectionDependencies:
@@ -44,8 +44,8 @@ class ConnectionDependencies(AdditionalDataHolder, BackedModel, Parsable):
         from .connection_sender import ConnectionSender
 
         fields: dict[str, Callable[[Any], None]] = {
-            "orderSubscription": lambda n : setattr(self, 'order_subscription', n.get_bool_value()),
             "senders": lambda n : setattr(self, 'senders', n.get_collection_of_object_values(ConnectionSender)),
+            "topicSubscriptions": lambda n : setattr(self, 'topic_subscriptions', n.get_bool_value()),
         }
         return fields
     
@@ -57,8 +57,8 @@ class ConnectionDependencies(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_bool_value("orderSubscription", self.order_subscription)
         writer.write_collection_of_object_values("senders", self.senders)
+        writer.write_bool_value("topicSubscriptions", self.topic_subscriptions)
         writer.write_additional_data_value(self.additional_data)
     
 

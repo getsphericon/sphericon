@@ -12,12 +12,13 @@ import com.sphericon.generated.connections.item.authorization.AuthorizationReque
 import com.sphericon.generated.connections.item.check.CheckRequestBuilder;
 import com.sphericon.generated.connections.item.customerimport.CustomerImportRequestBuilder;
 import com.sphericon.generated.connections.item.dependencies.DependenciesRequestBuilder;
+import com.sphericon.generated.connections.item.eventimport.EventImportRequestBuilder;
 import com.sphericon.generated.connections.item.orderevents.OrderEventsRequestBuilder;
 import com.sphericon.generated.connections.item.orderimport.OrderImportRequestBuilder;
-import com.sphericon.generated.connections.item.ordersubscription.OrderSubscriptionRequestBuilder;
 import com.sphericon.generated.connections.item.pause.PauseRequestBuilder;
 import com.sphericon.generated.connections.item.resume.ResumeRequestBuilder;
 import com.sphericon.generated.connections.item.senderoptions.SenderOptionsRequestBuilder;
+import com.sphericon.generated.connections.item.topicsubscriptions.TopicSubscriptionsRequestBuilder;
 import com.sphericon.generated.models.ConnectionResource;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UpdateConnectionInput;
@@ -63,6 +64,14 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return new DependenciesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The eventImport property
+     * @return a {@link EventImportRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EventImportRequestBuilder eventImport() {
+        return new EventImportRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The orderEvents property
      * @return a {@link OrderEventsRequestBuilder}
      */
@@ -77,14 +86,6 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public OrderImportRequestBuilder orderImport() {
         return new OrderImportRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The orderSubscription property
-     * @return a {@link OrderSubscriptionRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public OrderSubscriptionRequestBuilder orderSubscription() {
-        return new OrderSubscriptionRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The pause property
@@ -109,6 +110,14 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public SenderOptionsRequestBuilder senderOptions() {
         return new SenderOptionsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The topicSubscriptions property
+     * @return a {@link TopicSubscriptionsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public TopicSubscriptionsRequestBuilder topicSubscriptions() {
+        return new TopicSubscriptionsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Instantiates a new {@link WithConnectionItemRequestBuilder} and sets the default values.

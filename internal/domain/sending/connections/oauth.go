@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
+	"maps"
 	"net/url"
 	"slices"
 	"strconv"
@@ -26,8 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -48,10 +47,11 @@ var (
 )
 
 type OAuthStartInput struct {
-	ProviderID   providers.ID `json:"ProviderID"`
-	Account      string       `json:"Account"`
-	Name         string       `json:"Name"`
-	ConnectionID int64        `json:"ConnectionID"`
+	ProviderID   providers.ID      `json:"ProviderID"`
+	Account      string            `json:"Account"`
+	Settings     map[string]string `json:"Settings,omitempty"`
+	Name         string            `json:"Name"`
+	ConnectionID int64             `json:"ConnectionID"`
 }
 
 type oauthAttempt struct {
@@ -62,11 +62,12 @@ type oauthAttempt struct {
 }
 
 type oauthAuthorization struct {
-	AccessToken      string    `json:"AccessToken"`
-	RefreshToken     string    `json:"RefreshToken"`
-	ExpiresAt        time.Time `json:"ExpiresAt"`
-	RefreshExpiresAt time.Time `json:"RefreshExpiresAt"`
-	GrantedScopes    []string  `json:"GrantedScopes"`
+	AccessToken      string            `json:"AccessToken"`
+	Settings         map[string]string `json:"Settings,omitempty"`
+	RefreshToken     string            `json:"RefreshToken"`
+	ExpiresAt        time.Time         `json:"ExpiresAt"`
+	RefreshExpiresAt time.Time         `json:"RefreshExpiresAt"`
+	GrantedScopes    []string          `json:"GrantedScopes"`
 }
 
 func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStartInput) (string, error) {
@@ -82,7 +83,7 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 	if err != nil {
 		return "", err
 	}
-	if err := config.ValidateAccount(input.Account); err != nil {
+	if err := config.ValidateAccount(input.Account, input.Settings); err != nil {
 		return "", err
 	}
 	state := strconv.FormatInt(s.WorkspaceID(), 10) + "." + rand.Text()
@@ -97,7 +98,7 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 		attempt.Verifier = rand.Text() + rand.Text()
 		start.CodeChallenge = pkceChallenge(attempt.Verifier)
 	}
-	response, err := m.catalog.OAuth(ctx, oauthRequest(input.ProviderID, attempt.Version, input.Account, app, &v1.OAuthRequest{Operation: &v1.OAuthRequest_Begin{Begin: start}}))
+	response, err := m.catalog.OAuth(ctx, oauthRequest(input.ProviderID, attempt.Version, input.Account, app, &v1.OAuthRequest{Settings: input.Settings, Operation: &v1.OAuthRequest_Begin{Begin: start}}))
 	if err != nil {
 		return "", err
 	}
@@ -151,11 +152,11 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 			State: state, RedirectUri: app.RedirectURI, CodeVerifier: attempt.Verifier, CallbackQuery: callbackQuery,
 		}
 		response, err := m.catalog.OAuth(ctx, oauthRequest(attempt.ProviderID, attempt.Version, attempt.Account, app,
-			&v1.OAuthRequest{Operation: &v1.OAuthRequest_Exchange{Exchange: exchange}}))
+			&v1.OAuthRequest{Settings: attempt.Settings, Operation: &v1.OAuthRequest_Exchange{Exchange: exchange}}))
 		if err != nil {
 			return err
 		}
-		sealed, err := m.sealOAuthTokens(response)
+		sealed, err := m.sealOAuthTokens(response, attempt.Settings)
 		if err != nil {
 			return err
 		}
@@ -228,7 +229,7 @@ func (m *Module) reserveOAuthAccount(ctx context.Context, s *ent.Scoped, attempt
 	err := oauthConstraints.Write(ctx, s, func() error {
 		var err error
 		row, err = s.Connection().Create().
-			SetOrderSubscriptionState(ordersubscription.Inactive).SetCustomerImportMode(customerimportmode.Disabled).SetProviderID(attempt.ProviderID).SetName(attempt.Name).
+			SetProviderID(attempt.ProviderID).SetName(attempt.Name).
 			SetSettingsVersion(narrow.Int32(int64(attempt.Version))).SetExternalAccount(attempt.Account).SetAuthorizationEncrypted("").
 			SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).Save(ctx)
 		if err != nil {
@@ -276,7 +277,7 @@ func readOAuthAccount(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connec
 	return row, err
 }
 
-func (m *Module) sealOAuthTokens(response *v1.OAuthResponse) (string, error) {
+func (m *Module) sealOAuthTokens(response *v1.OAuthResponse, settings map[string]string) (string, error) {
 	if err := oauthIssue(response.GetIssue()); err != nil {
 		return "", err
 	}
@@ -290,7 +291,7 @@ func (m *Module) sealOAuthTokens(response *v1.OAuthResponse) (string, error) {
 	}
 	now := m.now()
 	return secrets.SealJSON(m.cipher, oauthAuthorization{
-		AccessToken: tokens.GetAccessToken(), RefreshToken: tokens.GetRefreshToken(),
+		AccessToken: tokens.GetAccessToken(), RefreshToken: tokens.GetRefreshToken(), Settings: settings,
 		ExpiresAt:        now.Add(time.Duration(tokens.GetExpiresInSeconds()) * time.Second),
 		RefreshExpiresAt: now.Add(time.Duration(tokens.GetRefreshExpiresInSeconds()) * time.Second),
 		GrantedScopes:    slices.Clone(tokens.GetGrantedScopes()),
@@ -331,58 +332,6 @@ func (m *Module) oauthMetadata(row *ent.Connection) (*OAuthMetadata, error) {
 	metadata.HasAuthorization = true
 	metadata.GrantedScopes = auth.GrantedScopes
 	return metadata, nil
-}
-
-func (m *Module) storeSetup(ctx context.Context, row *ent.Connection, capability v1.Capability) (providercatalog.OAuthSettings, error) {
-	setup, err := m.catalog.OAuthSetup(ctx, row.ProviderID)
-	if err != nil {
-		return providercatalog.OAuthSettings{}, err
-	}
-	if setup.Manifest.GetSettingsVersion() != narrow.Uint32(int64(row.SettingsVersion)) {
-		return providercatalog.OAuthSettings{}, errSettingsChanged
-	}
-	if !slices.Contains(setup.Manifest.GetCapabilities(), capability) {
-		return providercatalog.OAuthSettings{}, ErrNotFound
-	}
-	return setup, nil
-}
-
-// requireStoreCapability checks the current grant before activating a store use.
-func (m *Module) requireStoreCapability(ctx context.Context, s *ent.Scoped, id int64, capability v1.Capability, field string) error {
-	row, auth, err := m.currentOAuth(ctx, s, id, false)
-	if err != nil {
-		return err
-	}
-	setup, err := m.storeSetup(ctx, row, capability)
-	if err != nil {
-		return err
-	}
-	report := m.checkOAuthAuthorization(ctx, row, auth, setup)
-	return report.RequireCapability(providercatalog.CapabilityName(capability), field)
-}
-
-// StoreAccess binds offline credentials to one active store and adapter version.
-type StoreAccess struct {
-	ProviderID  providers.ID
-	Version     uint32
-	Account     string
-	AccessToken string
-}
-
-// AuthorizeStoreSync checks an active store's grant for historical imports.
-func (m *Module) AuthorizeStoreSync(ctx context.Context, s *ent.Scoped, id int64) (StoreAccess, error) {
-	row, auth, err := m.currentOAuth(ctx, s, id, true)
-	if err != nil {
-		return StoreAccess{}, err
-	}
-	setup, err := m.storeSetup(ctx, row, v1.Capability_CAPABILITY_COMMERCE_SYNC)
-	if err != nil {
-		return StoreAccess{}, err
-	}
-	return StoreAccess{
-		ProviderID: row.ProviderID, Version: setup.Manifest.GetSettingsVersion(),
-		Account: *row.ExternalAccount, AccessToken: auth.AccessToken,
-	}, nil
 }
 
 func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requireActive bool) (*ent.Connection, oauthAuthorization, error) {
@@ -436,11 +385,11 @@ func (m *Module) refreshOAuth(ctx context.Context, s *ent.Scoped, row *ent.Conne
 		return oauthAuthorization{}, errSettingsChanged
 	}
 	response, err := m.catalog.OAuth(ctx, oauthRequest(row.ProviderID, narrow.Uint32(int64(row.SettingsVersion)), *row.ExternalAccount, app,
-		&v1.OAuthRequest{Operation: &v1.OAuthRequest_Refresh{Refresh: &v1.OAuthRefresh{RefreshToken: auth.RefreshToken}}}))
+		&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Refresh{Refresh: &v1.OAuthRefresh{RefreshToken: auth.RefreshToken}}}))
 	if err != nil {
 		return oauthAuthorization{}, err
 	}
-	sealed, err := m.sealOAuthTokens(response)
+	sealed, err := m.sealOAuthTokens(response, auth.Settings)
 	if errors.Is(err, errReplacementRejected) {
 		return oauthAuthorization{}, errOAuthRequired
 	}
@@ -450,6 +399,7 @@ func (m *Module) refreshOAuth(ctx context.Context, s *ent.Scoped, row *ent.Conne
 	if err := s.Connection().UpdateOneID(row.ID).SetAuthorizationEncrypted(sealed).Exec(ctx); err != nil {
 		return oauthAuthorization{}, err
 	}
+	row.AuthorizationEncrypted = sealed
 	return m.openOAuth(sealed)
 }
 
@@ -466,7 +416,7 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 		if !row.CanChangeAuthorization {
 			return errManagedAction
 		}
-		if row.OrderSubscriptionState != ordersubscription.Inactive {
+		if topicSubscriptionsInUse(row) {
 			return errInUse
 		}
 		if row.AuthorizationEncrypted == "" {
@@ -483,7 +433,7 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 			}
 		}
 		request := oauthRequest(row.ProviderID, narrow.Uint32(int64(row.SettingsVersion)), *row.ExternalAccount, providercatalog.OAuthApp{},
-			&v1.OAuthRequest{Operation: &v1.OAuthRequest_Revoke{Revoke: &v1.OAuthRevoke{AccessToken: auth.AccessToken}}})
+			&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Revoke{Revoke: &v1.OAuthRevoke{AccessToken: auth.AccessToken}}})
 		response, err := m.catalog.OAuth(ctx, request)
 		if err != nil {
 			return err
@@ -501,14 +451,6 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 func pkceChallenge(verifier string) string {
 	hash := sha256.Sum256([]byte(verifier))
 	return base64.RawURLEncoding.EncodeToString(hash[:])
-}
-
-func (m *Module) previousGrants(row *ent.Connection) ([]string, error) {
-	if row.AuthorizationEncrypted == "" {
-		return nil, nil
-	}
-	previous, err := m.openOAuth(row.AuthorizationEncrypted)
-	return previous.GrantedScopes, err
 }
 
 func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, input *OAuthStartInput, incremental bool) ([]string, error) {
@@ -533,8 +475,19 @@ func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, input *
 	}
 	input.Account = *row.ExternalAccount
 
+	if row.AuthorizationEncrypted == "" {
+		return nil, nil
+	}
+	auth, err := m.openOAuth(row.AuthorizationEncrypted)
+	if err != nil {
+		return nil, err
+	}
+	settings := make(map[string]string, len(auth.Settings)+len(input.Settings))
+	maps.Copy(settings, auth.Settings)
+	maps.Copy(settings, input.Settings)
+	input.Settings = settings
 	if incremental {
-		return m.previousGrants(row)
+		return auth.GrantedScopes, nil
 	}
 	return nil, nil
 }

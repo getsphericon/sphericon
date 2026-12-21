@@ -110,12 +110,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>Registration or release may require a retry if the provider call was interrupted.</summary>
-        public global::Sphericon.Generated.Models.OrderSubscriptionState? OrderSubscriptionState
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OrderSubscriptionState?>("orderSubscriptionState"); }
-            set { BackingStore?.Set("orderSubscriptionState", value); }
-        }
         /// <summary>Whether this Connection suspends every attached use.</summary>
         public bool? Paused
         {
@@ -210,7 +204,6 @@ namespace Sphericon.Generated.Models
                 { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerDay>(global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerDay.CreateFromDiscriminatorValue); } },
                 { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerSecond>(global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerSecond.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "orderSubscriptionState", n => { OrderSubscriptionState = n.GetEnumValue<global::Sphericon.Generated.Models.OrderSubscriptionState>(); } },
                 { "paused", n => { Paused = n.GetBoolValue(); } },
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
                 { "providerLimit", n => { ProviderLimit = n.GetObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>(global::Sphericon.Generated.Models.ProviderLimitStatus.CreateFromDiscriminatorValue); } },
@@ -233,7 +226,6 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerDay>("maxPerDay", MaxPerDay);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerSecond>("maxPerSecond", MaxPerSecond);
             writer.WriteStringValue("name", Name);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.OrderSubscriptionState>("orderSubscriptionState", OrderSubscriptionState);
             writer.WriteBoolValue("paused", Paused);
             writer.WriteStringValue("providerId", ProviderId);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>("providerLimit", ProviderLimit);

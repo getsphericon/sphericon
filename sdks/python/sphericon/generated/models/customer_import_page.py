@@ -8,19 +8,23 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class CustomerImportPage(AdditionalDataHolder, BackedModel, Parsable):
     """
-    Counts returned for one page of imported contacts.
+    Counts and status of the saved run.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # The complete property
+    complete: Optional[bool] = None
     # The created property
     created: Optional[int] = None
-    # The nextPageToken property
-    next_page_token: Optional[str] = None
+    # The failed property
+    failed: Optional[bool] = None
     # The skipped property
     skipped: Optional[int] = None
+    # The started property
+    started: Optional[bool] = None
     # The updated property
     updated: Optional[int] = None
     
@@ -41,9 +45,11 @@ class CustomerImportPage(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         fields: dict[str, Callable[[Any], None]] = {
+            "complete": lambda n : setattr(self, 'complete', n.get_bool_value()),
             "created": lambda n : setattr(self, 'created', n.get_int_value()),
-            "nextPageToken": lambda n : setattr(self, 'next_page_token', n.get_str_value()),
+            "failed": lambda n : setattr(self, 'failed', n.get_bool_value()),
             "skipped": lambda n : setattr(self, 'skipped', n.get_int_value()),
+            "started": lambda n : setattr(self, 'started', n.get_bool_value()),
             "updated": lambda n : setattr(self, 'updated', n.get_int_value()),
         }
         return fields
@@ -56,9 +62,11 @@ class CustomerImportPage(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_bool_value("complete", self.complete)
         writer.write_int_value("created", self.created)
-        writer.write_str_value("nextPageToken", self.next_page_token)
+        writer.write_bool_value("failed", self.failed)
         writer.write_int_value("skipped", self.skipped)
+        writer.write_bool_value("started", self.started)
         writer.write_int_value("updated", self.updated)
         writer.write_additional_data_value(self.additional_data)
     

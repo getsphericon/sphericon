@@ -84,7 +84,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -518,7 +518,21 @@ type Converter interface {
 	// goverter:enum:transform value
 	CustomerImportModeToResource(source customerimportmode.Mode) externalapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) externalapi.CustomerImportPreview
-	CustomerImportPageToResource(source customerimport.Page) externalapi.CustomerImportPage
+	// goverter:map Phase Started | importStarted
+	// goverter:map Phase Complete | importComplete
+	// goverter:map Phase Failed | importFailed
+	CustomerImportPageToResource(source importstream.Progress) externalapi.CustomerImportPage
+	EventImportSettingsToResource(source connections.EventImportSettings) externalapi.EventImportSettings
+	// goverter:map Created Recorded
+	// goverter:map Phase Started | importStarted
+	// goverter:map Phase Complete | importComplete
+	// goverter:map Phase Failed | importFailed
+	EventImportProgressToResource(source importstream.Progress) externalapi.EventImportProgress
+	// goverter:map Progress.Phase Started | importStarted
+	// goverter:map Progress.Phase Complete | importComplete
+	// goverter:map Progress.Phase Failed | importFailed
+	// goverter:map Progress.Processed Processed
+	// goverter:useEmptyOnNil:map
 	OrderImportProgressToResource(source connections.OrderImportProgress) externalapi.OrderImportProgress
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
@@ -526,6 +540,12 @@ type Converter interface {
 	// goverter:map ConflictAcknowledgedAt AcknowledgedAt | optTimestamp
 	// goverter:map ConflictAcknowledgedBy AcknowledgedBy | optEntityID
 	StoreOrderEventToResource(source *ent.StoreOrderEvent) externalapi.StoreOrderEvent
+	// goverter:map PropertiesAsOf PropertiesAsOf | optTimestamp
+	BusinessOperationToResource(source storeorderprocessing.Operation) externalapi.BusinessOperation
+	// goverter:enum:transform value
+	BusinessOperationKindToResource(source storeorderprocessing.OperationKind) externalapi.BusinessOperationKind
+	// goverter:enum:transform value
+	BusinessOperationOutcomeToResource(source storeorderprocessing.OperationOutcome) externalapi.BusinessOperationOutcome
 	// goverter:enum:transform value
 	StoreOrderEventOutcomeToResource(source storeorderprocessing.State) externalapi.StoreOrderEventOutcome
 	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []externalapi.StoreOrderEvent
@@ -533,11 +553,6 @@ type Converter interface {
 	ConnectionsToResources(source []*ent.Connection, usage map[int64]int) []externalapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) externalapi.ConnectionSender
 	ConnectionDependenciesToResource(source connections.Dependencies) *externalapi.ConnectionDependencies
-	// goverter:enum:transform value
-	OrderSubscriptionStateToResource(source ordersubscription.State) externalapi.OrderSubscriptionState
-	// goverter:map OrderSubscriptionState State
-	OrderSubscriptionToResource(source *ent.Connection) *externalapi.OrderSubscription
-	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
 	// goverter:map Maturity | optProviderMaturity
 	// goverter:map Unsupported | optProviderUnsupported
 	// goverter:map IconURL IconURL | optNonEmpty
@@ -1584,6 +1599,9 @@ type Converter interface {
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
 	// goverter:enum:transform value
 	WebhookErrorKindToResource(source webhookerror.Kind) externalapi.WebhookErrorKind
+	// goverter:map Issue | optCheckIssue
+	TopicSubscriptionToResource(source connections.TopicSubscription) externalapi.TopicSubscription
+	TopicSubscriptionListPage(source pagination.Page[connections.TopicSubscription]) *externalapi.TopicSubscriptionList
 }
 
 // ExportMapper adapts the Converter to dataexport.Mapper.
@@ -2923,7 +2941,9 @@ func connectionAccountBalance(balance *connections.AccountBalance) externalapi.O
 	})
 }
 
-func storeOrderEventKind(_ *ent.StoreOrderEvent) string { return "order.paid" }
+func storeOrderEventKind(event *ent.StoreOrderEvent) string {
+	return callbackinterpretation.DeliveryKind(event)
+}
 
 func connectionLocation(id externalapi.EntityID) string {
 	return apilinks.ConnectionsGet(string(id)).String()
@@ -2977,3 +2997,7 @@ func optCallbackSetup(c Converter, v messaging.CallbackSetup) externalapi.OptCal
 	}
 	return externalapi.NewOptCallbackSetup(c.CallbackSetupToResource(v))
 }
+
+func importStarted(phase importstream.Phase) bool  { return phase != importstream.Idle }
+func importComplete(phase importstream.Phase) bool { return phase == importstream.Complete }
+func importFailed(phase importstream.Phase) bool   { return phase == importstream.Failed }

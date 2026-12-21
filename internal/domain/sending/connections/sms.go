@@ -17,6 +17,7 @@ type SMSAccount struct {
 	Version       uint32
 	Setup         providercatalog.Setup
 	Authorization map[string]string
+	sealed        string
 }
 
 func (m *Module) AuthorizeSMS(ctx context.Context, s *ent.Scoped, id int64, forSend bool) (SMSAccount, error) {
@@ -41,14 +42,20 @@ func (m *Module) authorize(ctx context.Context, s *ent.Scoped, id int64, forSend
 	if row.SettingsVersion <= 0 || narrow.Uint32(int64(row.SettingsVersion)) != setup.Version {
 		return SMSAccount{}, ErrNotFound
 	}
+	if setup.AccountFree {
+		return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: setup.Version, Setup: setup, sealed: row.AuthorizationEncrypted}, nil
+	}
 	authorization, err := secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
 	if err != nil {
 		return SMSAccount{}, err
 	}
-	return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization}, nil
+	return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization, sealed: row.AuthorizationEncrypted}, nil
 }
 
 func (account SMSAccount) SendCredentials() map[string]string {
+	if account.Setup.Account == nil {
+		return nil
+	}
 	values := make(map[string]string)
 	for name, value := range account.Authorization {
 		if field, ok := account.Setup.Account.Properties[name]; ok && !field.CallbackOnly {

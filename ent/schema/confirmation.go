@@ -19,8 +19,8 @@ import (
 // marketing.confirmed Event; this row is the projection, so there is no "confirmed" flag on the
 // Contact (ADR 0001/0011 pattern).
 //
-// On email it is consulted only when the workspace opts into confirmed opt-in; single-opt-in
-// workspaces never read it. On sms it is always required (ADR 0077). A deliberate "everything"
+// Marketing email requires it when the Workspace uses confirmed opt-in or the Contact came from
+// a Data source (ADR 0339). On sms it is always required (ADR 0077). A deliberate "everything"
 // unsubscribe deletes the row (stale consent never silently reactivates); the Event log is
 // preserved. A Confirmation is replaced only by a stronger one (confirmations.Stronger).
 type Confirmation struct {

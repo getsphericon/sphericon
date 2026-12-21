@@ -4,39 +4,33 @@ package customerimport
 import (
 	"cmp"
 	"context"
+	"encoding/base64"
 	"fmt"
 	"math"
 	"net/url"
 	"slices"
 	"strings"
 
-	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"google.golang.org/protobuf/types/known/structpb"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-)
-
-var (
-	errUnavailable = validation.Unavailable("customer import: provider unavailable", i18n.ErrorsConnectionVerificationUnavailable)
-	errAccess      = validation.Conflict("customer import: customer access refused", i18n.ErrorsConnectionOauthRequired)
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
 
 type UseCase struct {
 	connections *connections.Module
 	contacts    *contacts.Intake
-	executor    providerexec.Executor
 }
 
-func New(accounts *connections.Module, people *contacts.Intake, executor providerexec.Executor) *UseCase {
-	return &UseCase{connections: accounts, contacts: people, executor: executor}
+func New(accounts *connections.Module, people *contacts.Intake) *UseCase {
+	return &UseCase{connections: accounts, contacts: people}
 }
 
 type Field struct {
@@ -50,32 +44,36 @@ type Preview struct {
 	NextPageToken string
 }
 
-type Page struct {
-	Created, Updated, Skipped int32
-	NextPageToken             string
-}
-
-func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, cursor string) (Preview, error) {
-	settings, err := u.connections.CustomerImportSettings(ctx, s, id)
+func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, streamID, mode string, params map[string]string, cursor string) (Preview, error) {
+	settings, err := u.connections.CustomerImportSettings(ctx, s, id, streamID)
 	if err != nil {
 		return Preview{}, err
 	}
-	page, store, err := u.read(ctx, s, id, cursor)
+	checkpoint, err := base64.RawURLEncoding.DecodeString(cursor)
+	if err != nil {
+		return Preview{}, connections.ErrCustomerImportSettings
+	}
+	page, binding, err := u.connections.PreviewCustomerImport(ctx, s, id, streamID,
+		connections.CustomerImportSettings{SyncMode: mode, Parameters: params}, string(checkpoint))
 	if err != nil {
 		return Preview{}, err
 	}
+	store := accountIdentity(binding, page)
 	examples := make(map[string]string, len(connections.CustomerImportFields))
 	for _, field := range connections.CustomerImportFields {
 		examples[field.Key] = ""
 	}
-	for _, customer := range page.GetCustomers() {
-		for key, value := range fields(customer, store.prefix()) {
+	for _, operation := range page.GetOperations() {
+		for key, value := range fields(operation.GetCustomer(), store.prefix()) {
 			if examples[key] == "" {
 				examples[key] = fmt.Sprint(value)
 			}
 		}
 	}
-	preview := Preview{Settings: settings, Fields: make([]Field, 0, len(examples)), NextPageToken: page.GetNextPageToken()}
+	preview := Preview{Settings: settings, Fields: make([]Field, 0, len(examples))}
+	if !page.GetComplete() {
+		preview.NextPageToken = base64.RawURLEncoding.EncodeToString(page.GetCheckpoint())
+	}
 	for key, value := range examples {
 		preview.Fields = append(preview.Fields, Field{Key: key, Example: value})
 	}
@@ -83,54 +81,55 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, cursor s
 	return preview, nil
 }
 
-// Save stores the Connection's customer import settings and returns them as stored.
-func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, id int64, settings connections.CustomerImportSettings) (connections.CustomerImportSettings, error) {
-	if err := u.connections.SaveCustomerImportSettings(ctx, s, id, settings); err != nil {
-		return connections.CustomerImportSettings{}, err
-	}
-	return u.connections.CustomerImportSettings(ctx, s, id)
+func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, id int64, streamID string, settings connections.CustomerImportSettings) (connections.CustomerImportSettings, error) {
+	return u.connections.SaveCustomerImportSettings(ctx, s, id, streamID, settings)
 }
 
-func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor string) (Page, error) {
-	settings, err := u.connections.ActiveCustomerImportSettings(ctx, s, id)
-	if err != nil {
-		return Page{}, err
-	}
-	page, store, err := u.read(ctx, s, id, cursor)
-	if err != nil {
-		return Page{}, err
-	}
-	summary := Page{NextPageToken: page.GetNextPageToken()}
-	rows := make([]contacts.IntakeInput, 0, len(page.GetCustomers()))
-	for _, customer := range page.GetCustomers() {
+func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, streamID string, restart bool) (importstream.Progress, error) {
+	return u.connections.RunImportPage(ctx, s, id, streamID, v1.ImportReader_IMPORT_READER_CUSTOMERS, restart, u.prepare)
+}
+
+func (u *UseCase) prepare(ctx context.Context, binding connections.AccountBinding, settings importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
+	store := accountIdentity(binding, page)
+	rows := make([]contacts.IntakeInput, 0, len(page.GetOperations()))
+	var skipped int64
+	for _, operation := range page.GetOperations() {
+		customer := operation.GetCustomer()
+		if customer == nil {
+			return nil, connections.ErrCustomerImportSettings
+		}
 		if customer.GetExternalId() == "" {
-			summary.Skipped++
+			skipped++
 			continue
 		}
-		subject := store.subject(customer.GetExternalId())
-		rows = append(rows, store.intake(subject, customer, settings))
+		rows = append(rows, store.intake(store.subject(customer.GetExternalId()), customer, settings))
 	}
-	if len(rows) == 0 {
-		return summary, u.connections.NoteCustomerSync(ctx, s, id)
-	}
-	result, err := u.contacts.Import(ctx, s, contacts.ImportInput{Rows: rows, Cause: events.Backfill()})
-	if err != nil {
-		return Page{}, err
-	}
-	for _, item := range result.Items {
-		switch {
-		case item.Err != nil:
-			if !validation.IsRefusal(item.Err) {
-				return Page{}, item.Err
+	apply := u.contacts.PrepareBackfill(ctx, rows)
+	return func(ctx context.Context, s *ent.Scoped, summary *importstream.Progress) error {
+		summary.Skipped += skipped
+		for _, item := range apply(ctx, s).Items {
+			switch {
+			case item.Err != nil:
+				if !validation.IsRefusal(item.Err) {
+					return item.Err
+				}
+				summary.Skipped++
+			case item.Value.Created:
+				summary.Created++
+			default:
+				summary.Updated++
 			}
-			summary.Skipped++
-		case item.Value.Created:
-			summary.Created++
-		default:
-			summary.Updated++
 		}
+		return nil
+	}, nil
+}
+
+func accountIdentity(binding connections.AccountBinding, page *v1.ReadImportPageResponse) storeIdentity {
+	account := binding.AccountID
+	if binding.OAuth != nil {
+		account = cmp.Or(page.GetAccountKey(), account)
 	}
-	return summary, u.connections.NoteCustomerSync(ctx, s, id)
+	return storeIdentity{provider: string(binding.ProviderID), account: account}
 }
 
 // The Provider and stable account qualify each customer independently of the Connection.
@@ -142,35 +141,6 @@ func (s storeIdentity) prefix() string { return s.provider + "." }
 
 func (s storeIdentity) subject(id string) string {
 	return url.QueryEscape(s.provider) + ":" + url.QueryEscape(s.account) + ":" + url.QueryEscape(id)
-}
-
-func (u *UseCase) read(ctx context.Context, s *ent.Scoped, id int64, cursor string) (*v1.ListCustomersResponse, storeIdentity, error) {
-	if err := connections.CheckCustomerCursor(cursor); err != nil {
-		return nil, storeIdentity{}, err
-	}
-	reader, ok := u.executor.(providerexec.CustomerReader)
-	if !ok {
-		return nil, storeIdentity{}, errUnavailable
-	}
-	authorization, err := u.connections.AuthorizeStoreSync(ctx, s, id)
-	if err != nil {
-		return nil, storeIdentity{}, err
-	}
-	page, err := reader.ListCustomers(ctx, &v1.ListCustomersRequest{
-		ProviderId: string(authorization.ProviderID), SettingsVersion: authorization.Version, Account: authorization.Account,
-		AccessToken: authorization.AccessToken, PageToken: cursor,
-	})
-	if err != nil || page == nil || (cursor != "" && page.GetNextPageToken() == cursor) {
-		return nil, storeIdentity{}, errUnavailable
-	}
-	switch page.GetIssue() {
-	case v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
-		return page, storeIdentity{provider: string(authorization.ProviderID), account: cmp.Or(page.GetAccountKey(), authorization.Account)}, nil
-	case v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
-		return nil, storeIdentity{}, errAccess
-	default:
-		return nil, storeIdentity{}, errUnavailable
-	}
 }
 
 func fields(customer *v1.Customer, prefix string) map[string]any {
@@ -198,7 +168,7 @@ func fields(customer *v1.Customer, prefix string) map[string]any {
 	return values
 }
 
-func (s storeIdentity) intake(subject string, customer *v1.Customer, settings connections.CustomerImportSettings) contacts.IntakeInput {
+func (s storeIdentity) intake(subject string, customer *v1.Customer, settings importstream.Settings) contacts.IntakeInput {
 	values := fields(customer, s.prefix())
 	if settings.Mode == customerimportmode.Manual {
 		for key := range values {
@@ -229,5 +199,13 @@ func (s storeIdentity) intake(subject string, customer *v1.Customer, settings co
 		}
 	}
 	in.CustomFields = values
-	return contacts.IntakeInput{UpsertInput: in}
+	result := contacts.IntakeInput{UpsertInput: in}
+	if subscription := customer.GetEmailSubscription(); in.Email != nil && subscription != nil {
+		evidence := confirmations.Evidence{Source: s.provider}
+		if recorded := subscription.GetRecordedAt(); recorded != nil && recorded.IsValid() {
+			evidence.OccurredAt = recorded.AsTime()
+		}
+		result.EmailConsent = &evidence
+	}
+	return result
 }

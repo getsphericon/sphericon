@@ -10,8 +10,9 @@
 //  5. no Confirmation, where the Channel asks for one     → never
 //  6. otherwise                                         → send
 //
-// Which Channel asks for a Confirmation (ADR 0077): sms always; email only when the Workspace
-// requires confirmed opt-in; a Channel of Bindings never, the Binding being the opt-in.
+// SMS always requires a Confirmation. Marketing email requires one for a Contact created
+// by a Data source or a Workspace using confirmed opt-in (ADR 0077, ADR 0339).
+// A Binding itself records the opt-in for its Channel.
 //
 // The layers are defined exactly once (see layers) and consumed in two shapes that
 // therefore cannot drift: Check decides one (workspace, destination) pair, and
@@ -49,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -102,6 +104,9 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, in CheckInput) (Decis
 	r := ref{
 		workspace:   func(b *sql.Builder) { b.Arg(s.WorkspaceID()) },
 		destination: func(b *sql.Builder) { b.Arg(d) },
+	}
+	if channel == channels.Email && mode.Kind() == ModeMarketing {
+		r.dataSource = dataSourceDestination(r)
 	}
 	if in.ContactID != 0 {
 		r.contact = func(b *sql.Builder) { b.Arg(in.ContactID) }
@@ -320,15 +325,14 @@ func BroadcastMode(topicID int64) Mode {
 }
 
 // UnconfirmedMailable matches the Contacts whose email address is mailable and holds no
-// Confirmation: the ones turning confirmed opt-in on grandfathers (ADR 0013). Mailable is what the
-// negative layers decide whatever the source, no Suppression and no opt-out of everything; a
-// per-source opt-out leaves the address mailable from every other source, so it does not exclude
-// it. It reads the stores, never the Workspace's policy, which is off while the Confirmations are
-// recorded.
+// Confirmation so they can be grandfathered when confirmed opt-in is turned on (ADR 0013).
+// Contacts created by a Data source already require Confirmation (ADR 0339). A Suppression or
+// opt-out of everything also excludes an address. A per-source opt-out leaves the address
+// mailable from other sources.
 func UnconfirmedMailable() predicate.Contact {
 	return func(s *sql.Selector) {
 		r := contactRef(s)
-		kept := []*sql.Predicate{sql.NotNull(s.C(contact.FieldEmail))}
+		kept := []*sql.Predicate{sql.NotNull(s.C(contact.FieldEmail)), sql.Not(r.dataSource)}
 		for _, l := range layers(r, channels.Email, Marketing(sendingsource.Everything())) {
 			if l.reason == skipreason.Suppressed || l.reason == skipreason.UnsubscribedEverything {
 				kept = append(kept, sql.Not(l.blocks))
@@ -347,6 +351,7 @@ type ref struct {
 	workspace   func(*sql.Builder)
 	destination func(*sql.Builder)
 	contact     func(*sql.Builder)
+	dataSource  *sql.Predicate
 }
 
 // contactRef correlates to the outer contacts row and its (lower-cased) email. Writers defer
@@ -357,6 +362,7 @@ func contactRef(s *sql.Selector) ref {
 		workspace:   func(b *sql.Builder) { b.WriteString(s.C(contact.FieldWorkspaceID)) },
 		destination: func(b *sql.Builder) { b.WriteString(s.C(contact.FieldEmail)) },
 		contact:     contactID(s),
+		dataSource:  sql.EQ(s.C(contact.FieldSource), string(contactsource.DataSource)),
 	}
 }
 
@@ -455,10 +461,7 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		return append(out, layer{
 			reason: skipreason.Unconfirmed,
 			state:  StateNeedsConfirmation,
-			// Only when the workspace has confirmed opt-in on (ADR 0013): the flag is
-			// read in SQL so the default single-opt-in path never touches the
-			// confirmation store and no caller can forget to pass it.
-			blocks: sql.And(requireConfirmed(r), unconfirmed),
+			blocks: sql.And(sql.Or(requireConfirmed(r), r.dataSource), unconfirmed),
 		})
 	}
 	// A Channel that asks for a Confirmation always: sms, and one no case names yet, closed until its
@@ -503,6 +506,21 @@ func fromSource(src sendingsource.Source) func(sub *sql.Selector) *sql.Predicate
 		}
 		return sql.And(kind, sql.IsNull(sub.C(unsubscribe.FieldAutomationID)), sql.IsNull(sub.C(unsubscribe.FieldTopicID)))
 	}
+}
+
+// dataSourceDestination applies the same source gate to a one-address Check as to an Audience.
+func dataSourceDestination(r ref) *sql.Predicate {
+	table := sql.Table(contact.Table)
+	sub := sql.Select(table.C(contact.FieldID)).From(table)
+	return sql.Exists(sub.Where(sql.And(
+		sql.EQ(table.C(contact.FieldSource), string(contactsource.DataSource)),
+		// raw sql: the Check binds the Workspace and destination when the query is built.
+		sql.P(func(b *sql.Builder) {
+			b.WriteString(table.C(contact.FieldWorkspaceID)).WriteString(" = ")
+			r.workspace(b)
+		}),
+		sql.P(func(b *sql.Builder) { b.WriteString(table.C(contact.FieldEmail)).WriteString(" = "); r.destination(b) }),
+	)))
 }
 
 // requireConfirmed is true when the referenced workspace has confirmed opt-in on. It is an EXISTS,

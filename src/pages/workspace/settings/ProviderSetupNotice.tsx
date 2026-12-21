@@ -15,7 +15,7 @@ export function ProviderSetupNotice({
   const unsupported = useUnsupportedMessage()
   const setup = eventSource ? entry?.eventSourceSetup : entry?.setup
 
-  if (setup === 'oauth') {
+  if (setup === 'oauth' || setup === 'accountSchema') {
     return <Alert>{t(($) => $.settings.sendingProviders.connect.forbidden)}</Alert>
   }
   if (setup === 'eventSource' || setup === 'guideOnly') {

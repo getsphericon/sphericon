@@ -5,12 +5,15 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/riverqueue/river"
 	"google.golang.org/protobuf/proto"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -21,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ordercustomer"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -29,7 +31,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
@@ -43,41 +44,89 @@ var _ = db.Declare(
 	db.Fault("store_order_events_connections_store_order_events", "callback intake holds the Workspace lock and verifies the Connection before writing an event"),
 )
 
-func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID string, order *v1.Order) error {
-	body, err := proto.MarshalOptions{Deterministic: true}.Marshal(order)
-	if err != nil {
+func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, delivery *v1.BusinessEvents, receivingKey string, allowOrder bool) error {
+	operations := delivery.GetOperations()
+	reference := delivery.GetNotificationReference()
+	if len(operations) > providerexec.MaxEventSourceOperations || len(delivery.GetDeliveryId()) > 512 ||
+		(reference == nil && len(operations) == 0) || (reference != nil && len(operations) != 0) {
 		return inboundfacts.ErrUnreadable
 	}
-	// The delivery ID may be unsigned. Without it the normalized
-	// fact identifies a redelivery, and with it a changed fact still reaches conflict detection.
+	if reference != nil {
+		if !providerexec.ValidNotificationReference(reference) {
+			return inboundfacts.ErrUnreadable
+		}
+		declared, err := m.connections.ReceivesNotificationReferences(ctx, row.ProviderID)
+		if err != nil {
+			return inboundfacts.ErrUnavailable
+		}
+		if !declared {
+			return inboundfacts.ErrUnreadable
+		}
+	}
+	hasOrder := allowOrder && slices.ContainsFunc(operations, func(op *v1.EventSourceResult) bool { return op.GetOrder() != nil })
+	if strings.TrimSpace(delivery.GetDeliveryId()) == "" && !hasOrder {
+		return inboundfacts.ErrUnreadable
+	}
+	body, err := proto.MarshalOptions{Deterministic: true}.Marshal(delivery)
+	if err != nil || len(body) > inboundfacts.MaxBodyBytes {
+		return inboundfacts.ErrUnreadable
+	}
 	digest := sha256.New()
-	_, _ = digest.Write([]byte(eventID))
+	_, _ = digest.Write([]byte(receivingKey))
 	_, _ = digest.Write([]byte{0})
-	_, _ = digest.Write(body)
+	_, _ = digest.Write([]byte(delivery.GetDeliveryId()))
+	if hasOrder {
+		// An order delivery ID may be unsigned. Changed facts still reach financial conflict detection.
+		_, _ = digest.Write([]byte{0})
+		_, _ = digest.Write(body)
+	}
 	key := hex.EncodeToString(digest.Sum(nil))
+	switch {
+	case hasOrder:
+		key = "paid:" + key
+	case reference != nil && allowOrder:
+		key = orderNotificationKey + key
+	case reference != nil:
+		key = notificationKey + key
+	}
 	scope := events.Ingest(m.client.Scoped(row.WorkspaceID))
 	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, scope, func(l *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
-		current, err := ts.Connection().Query().Where(connection.ID(row.ID), connection.OrderSubscriptionURLEQ(*row.OrderSubscriptionURL),
-			connection.HasWorkspaceWith(workspaces.Live())).Only(ctx)
+		query := ts.Connection().Query().Where(connection.ID(row.ID), connection.HasWorkspaceWith(workspaces.Live()))
+		if row.ReceptionVerificationEncrypted == "" {
+			query.Where(connection.ReceptionVerificationEncryptedIsNil())
+		} else {
+			query.Where(connection.ReceptionVerificationEncryptedEQ(row.ReceptionVerificationEncrypted))
+		}
+		if allowOrder {
+			query.Where(connection.ExternalAccountEQ(*row.ExternalAccount))
+		}
+		if receivingKey == row.ReceptionKey {
+			query.Where(connection.ReceptionKeyEQ(row.ReceptionKey))
+		}
+		current, err := query.Only(ctx)
 		if ent.IsNotFound(err) {
 			return ErrNoHook
 		}
 		if err != nil {
 			return err
 		}
-		// A paused Connection acknowledges what its store sends and keeps it waiting: resuming queues it (ADR 0324).
-		if !current.Paused && current.OrderSubscriptionState != ordersubscription.Active {
-			return inboundfacts.ErrUnavailable
+		if receivingKey != row.ReceptionKey {
+			address, err := m.connections.TopicCallbackAddress(current, receivingKey)
+			if err != nil {
+				return err
+			}
+			if address == "" {
+				return ErrNoHook
+			}
 		}
+		// A paused Connection acknowledges a verified delivery and keeps it waiting. Resuming queues it.
 		create := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).
-			SetNormalizedOrder(body).SetProcessingState(storeorderprocessing.Pending)
-		// The customer is found by a digest of their email while the delivery is unsettled (ADR 0337).
-		if customer, named := ordercustomer.Of(ts.WorkspaceID(), order.GetEmail()); named {
-			create.SetCustomerEmailHash(customer)
+			SetNormalizedDelivery(body).SetOperations(businessOperations(operations, allowOrder)).SetProcessingState(storeorderprocessing.Pending)
+		if customers := orderCustomerDigests(ts.WorkspaceID(), operations); len(customers) != 0 {
+			create.SetCustomerEmailHashes(customers)
 		}
-		id, err := create.
-			OnConflictColumns(storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldDeliveryKey).
+		id, err := create.OnConflictColumns(storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldDeliveryKey).
 			DoNothing().ID(ctx)
 		inserted, err := db.Inserted(err)
 		if err != nil || !inserted || current.Paused {
@@ -110,7 +159,7 @@ func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, in History
 	if !ok {
 		return StoreOrderEventHistory{}, ErrBadCursor
 	}
-	if _, err := m.connections.OrderImport(ctx, s, in.ConnectionID); err != nil {
+	if _, err := m.connections.Get(ctx, s, in.ConnectionID); err != nil {
 		return StoreOrderEventHistory{}, err
 	}
 	limit := in.Limit
@@ -121,9 +170,8 @@ func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, in History
 	if before > 0 {
 		query.Where(storeorderevent.IDLT(before))
 	}
-	var rows []*ent.StoreOrderEvent
-	err := query.Order(ent.Desc(storeorderevent.FieldID)).Limit(limit+1).
-		Select(storeorderevent.FieldID, storeorderevent.FieldProcessingState, storeorderevent.FieldCreatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldConflictAcknowledgedBy).Scan(ctx, &rows)
+	rows, err := query.Order(ent.Desc(storeorderevent.FieldID)).Limit(limit+1).
+		Select(storeorderevent.FieldID, storeorderevent.FieldDeliveryKey, storeorderevent.FieldProcessingState, storeorderevent.FieldOperations, storeorderevent.FieldCreatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldConflictAcknowledgedBy).All(ctx)
 	if err != nil {
 		return StoreOrderEventHistory{}, err
 	}
@@ -146,12 +194,18 @@ func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, eventID int6
 			return err
 		}
 		id := event.ConnectionID
-		account, err := m.connections.OrderImport(ctx, ts, id)
+		account, err := m.connections.Get(ctx, ts, id)
 		if err != nil {
 			return err
 		}
 		if event.ProcessingState != storeorderprocessing.Failed {
 			return nil
+		}
+		if position := storeorderprocessing.Next(event.Operations); position >= 0 {
+			event.Operations[position].Outcome = storeorderprocessing.OperationPending
+			if err := ts.StoreOrderEvent().UpdateOneID(eventID).SetOperations(event.Operations).Exec(ctx); err != nil {
+				return err
+			}
 		}
 		if err := m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Pending); err != nil {
 			return err
@@ -161,7 +215,7 @@ func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, eventID int6
 		}
 		return events.RecordAudit(ctx, pub, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: events.ActionConnectionOrderEventRetry,
-			TargetType: connection.Label, TargetID: strconv.FormatInt(id, 10), TargetName: account.Row.Name,
+			TargetType: connection.Label, TargetID: strconv.FormatInt(id, 10), TargetName: account.Name,
 			Diff: map[string]any{"eventId": strconv.FormatInt(eventID, 10)},
 		})
 	})
@@ -174,6 +228,14 @@ func (m *OrderHooks) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID in
 		ts := l.Scope()
 		account, event, err := m.settleable(ctx, ts, eventID)
 		if err != nil || event.ProcessingState != storeorderprocessing.Failed {
+			return err
+		}
+		for position, operation := range event.Operations {
+			if operation.Outcome == storeorderprocessing.OperationPending || operation.Outcome == storeorderprocessing.OperationFailed {
+				event.Operations[position].Outcome = storeorderprocessing.OperationDiscarded
+			}
+		}
+		if err := ts.StoreOrderEvent().UpdateOneID(eventID).SetOperations(event.Operations).Exec(ctx); err != nil {
 			return err
 		}
 		if err := m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Discarded); err != nil {
@@ -218,102 +280,158 @@ func (m *OrderHooks) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eve
 }
 
 // settleable reads a delivery by its own id, as a retry does, with the Connection it belongs to.
-func (m *OrderHooks) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) (connections.OrderImportConnection, *ent.StoreOrderEvent, error) {
+func (m *OrderHooks) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) (*ent.Connection, *ent.StoreOrderEvent, error) {
 	event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).Only(ctx)
 	if ent.IsNotFound(err) {
-		return connections.OrderImportConnection{}, nil, errOrderEventNotFound
+		return nil, nil, errOrderEventNotFound
 	}
 	if err != nil {
-		return connections.OrderImportConnection{}, nil, err
+		return nil, nil, err
 	}
-	account, err := m.connections.OrderImport(ctx, ts, event.ConnectionID)
+	account, err := m.connections.Get(ctx, ts, event.ConnectionID)
 	return account, event, err
 }
 
-func (m *OrderHooks) auditSettled(ctx context.Context, pub events.Publisher, ts *ent.Scoped, account connections.OrderImportConnection, eventID int64, action string) error {
+func (m *OrderHooks) auditSettled(ctx context.Context, pub events.Publisher, ts *ent.Scoped, account *ent.Connection, eventID int64, action string) error {
 	return events.RecordAudit(ctx, pub, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: action,
-		TargetType: connection.Label, TargetID: strconv.FormatInt(account.Row.ID, 10), TargetName: account.Row.Name,
+		TargetType: connection.Label, TargetID: strconv.FormatInt(account.ID, 10), TargetName: account.Name,
 		Diff: map[string]any{"eventId": strconv.FormatInt(eventID, 10)},
 	})
 }
 
-// ProcessEvent commits the order intake and inbox outcome together. An exhausted job keeps its
-// normalized fact so a Member can requeue it after correcting the failure.
+// ProcessEvent commits each operation and its progress together. After a temporary failure
+// the next worker resumes the incomplete suffix, including any accepted Identify context.
 func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID int64, exhausted bool) error {
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
-		ts := l.Scope()
-		event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID),
-			storeorderevent.ProcessingStateEQ(storeorderprocessing.Pending)).Only(ctx)
-		if ent.IsNotFound(err) {
-			return nil
+	for {
+		more, position, err := m.processOperation(ctx, s, eventID)
+		if errors.Is(err, errUnresolvedNotification) {
+			position = unresolvedPosition
+			more, err = m.resolveBusinessDelivery(ctx, s, eventID)
 		}
 		if err != nil {
+			if exhausted {
+				recovery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+				defer cancel()
+				if markErr := m.markBusinessDeliveryFailed(recovery, s, eventID, position); markErr != nil {
+					// Keep the job until it can record an outcome the Member can recover.
+					return river.JobSnooze(time.Minute)
+				}
+			}
+			// River retains worker errors. Only the stable message belongs in that history.
+			return errStoreOrderPending
+		}
+		if !more {
+			return nil
+		}
+	}
+}
+
+func (m *OrderHooks) processOperation(ctx context.Context, s *ent.Scoped, eventID int64) (bool, int, error) {
+	more, position := false, -1
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := l.Scope()
+		event, err := pendingBusinessDelivery(ctx, ts, eventID)
+		if err != nil || event == nil {
 			return err
 		}
-		account, err := m.connections.OrderImport(ctx, ts, event.ConnectionID)
+		row, err := m.connections.BusinessEventConnection(ctx, ts, event.ConnectionID)
 		if errors.Is(err, connections.ErrNotFound) {
 			return m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Invalid)
 		}
-		if err != nil {
+		if err != nil || row.Paused {
+			// A paused delivery stays waiting: resuming the Connection queues it again.
 			return err
 		}
-		row := account.Row
-		if row.Paused {
-			// The event stays waiting: resuming the Connection queues it again.
-			return nil
+		var delivery v1.BusinessEvents
+		if proto.Unmarshal(event.NormalizedDelivery, &delivery) != nil || len(delivery.GetOperations()) != len(event.Operations) {
+			return m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Invalid)
 		}
-		var order v1.Order
-		state := storeorderprocessing.Invalid
-		if proto.Unmarshal(event.NormalizedOrder, &order) == nil {
-			state, err = m.recordOrder(ctx, ts, row, &order)
+		if delivery.GetNotificationReference() != nil {
+			return errUnresolvedNotification
+		}
+		position = storeorderprocessing.Next(event.Operations)
+		if position >= 0 {
+			outcome, identified, err := m.recordBusinessOperation(ctx, ts, row, event, position, delivery.GetOperations())
 			if err != nil {
 				return err
 			}
+			event.Operations[position].Outcome = outcome
+			update := ts.StoreOrderEvent().UpdateOneID(eventID).SetOperations(event.Operations)
+			if identified == 0 {
+				update.ClearIdentifiedContact()
+			} else {
+				update.SetIdentifiedContact(identified)
+			}
+			if err := update.Exec(ctx); err != nil {
+				return err
+			}
+			more = storeorderprocessing.Next(event.Operations) >= 0
 		}
-		return m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, state)
-	})
-	if err == nil {
-		return nil
-	}
-	if exhausted {
-		recovery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-		defer cancel()
-		markErr := m.moveOrderEvent(recovery, s, eventID, storeorderprocessing.Pending, storeorderprocessing.Failed)
-		if errors.Is(markErr, lifecycle.ErrInvalidTransition) {
+		if more {
 			return nil
 		}
-		if markErr != nil {
-			// Keep the job until it can record an outcome the Member can recover.
-			return river.JobSnooze(time.Minute)
-		}
+		return m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Outcome(event.Operations))
+	})
+	return more, position, err
+}
+
+func pendingBusinessDelivery(ctx context.Context, s *ent.Scoped, id int64) (*ent.StoreOrderEvent, error) {
+	event, err := s.StoreOrderEvent().Query().Where(storeorderevent.ID(id),
+		storeorderevent.ProcessingStateEQ(storeorderprocessing.Pending)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
 	}
-	// River retains worker errors. Only the stable message belongs in that history.
-	return errStoreOrderPending
+	return event, err
+}
+
+func (m *OrderHooks) markBusinessDeliveryFailed(ctx context.Context, s *ent.Scoped, eventID int64, attemptedPosition int) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := l.Scope()
+		event, err := pendingBusinessDelivery(ctx, ts, eventID)
+		if err != nil || event == nil {
+			return err
+		}
+		position := storeorderprocessing.Next(event.Operations)
+		if (attemptedPosition >= 0 && position != attemptedPosition) ||
+			(attemptedPosition == unresolvedPosition && len(event.Operations) != 0) {
+			// Another worker committed the operation after this attempt failed.
+			return nil
+		}
+		if position >= 0 {
+			event.Operations[position].Outcome = storeorderprocessing.OperationFailed
+			if err := ts.StoreOrderEvent().UpdateOneID(eventID).SetOperations(event.Operations).Exec(ctx); err != nil {
+				return err
+			}
+		}
+		return m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Failed)
+	})
 }
 
 var errStoreOrderPending = errors.New("store order processing could not finish")
 
-func (m *OrderHooks) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, order *v1.Order) (storeorderprocessing.State, error) {
-	if row.ExternalAccount == nil {
+func (m *OrderHooks) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, in eventrecording.BusinessEvent) (storeorderprocessing.State, error) {
+	account := connections.StableAccountID(row)
+	if account == "" {
 		return storeorderprocessing.Invalid, nil
 	}
-	err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
-		Origin: orderorigin.Origin{System: string(row.ProviderID), Store: *row.ExternalAccount}, Order: order,
+	worked, err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
+		Origin: orderorigin.Origin{System: string(row.ProviderID), Store: account}, Order: in.Operation.GetOrder(), Delivery: in,
 	})
 	switch {
+	case err == nil && !worked:
+		return storeorderprocessing.Ignored, nil
 	case err == nil:
 		return storeorderprocessing.Applied, nil
 	case errors.Is(err, orders.ErrConflictingFact):
 		return storeorderprocessing.Conflict, nil
-	case errors.Is(err, events.ErrRejected):
+	case errors.Is(err, events.ErrRejected), validation.IsRefusal(err):
 		return storeorderprocessing.Invalid, nil
 	default:
 		return "", err
 	}
 }
 
-// moveOrderEvent moves a delivery from before to next, and a move that settles it records now as when it settled.
 func (m *OrderHooks) moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64, before, next storeorderprocessing.State) error {
 	machine := lifecycle.New(lifecycle.Storage[storeorderprocessing.State]{
 		Read: func(context.Context) (storeorderprocessing.State, error) { return before, nil },
@@ -321,11 +439,10 @@ func (m *OrderHooks) moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64
 			update := s.StoreOrderEvent().Update().Where(storeorderevent.ID(id), storeorderevent.ProcessingStateEQ(from)).
 				SetProcessingState(to)
 			switch to {
-			case storeorderprocessing.Applied, storeorderprocessing.Invalid, storeorderprocessing.Discarded:
-				// A delivery in one of these states has settled; a Conflict settles once a Member acknowledges it.
-				update.ClearNormalizedOrder().ClearCustomerEmailHash().SetSettledAt(m.now())
+			case storeorderprocessing.Applied, storeorderprocessing.Invalid, storeorderprocessing.Ignored, storeorderprocessing.Discarded:
+				update.ClearNormalizedDelivery().ClearIdentifiedContact().ClearCustomerEmailHashes().SetSettledAt(m.now())
 			case storeorderprocessing.Conflict:
-				update.ClearNormalizedOrder().ClearCustomerEmailHash()
+				update.ClearNormalizedDelivery().ClearIdentifiedContact().ClearCustomerEmailHashes()
 			case storeorderprocessing.Pending, storeorderprocessing.Failed:
 			}
 			count, err := update.Save(ctx)
@@ -336,9 +453,21 @@ func (m *OrderHooks) moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64
 		Permit(storeorderprocessing.Applied, storeorderprocessing.Applied).
 		Permit(storeorderprocessing.Conflict, storeorderprocessing.Conflict).
 		Permit(storeorderprocessing.Invalid, storeorderprocessing.Invalid).
+		Permit(storeorderprocessing.Ignored, storeorderprocessing.Ignored).
 		Permit(storeorderprocessing.Failed, storeorderprocessing.Failed)
 	machine.Configure(storeorderprocessing.Failed).
 		Permit(storeorderprocessing.Pending, storeorderprocessing.Pending).
 		Permit(storeorderprocessing.Discarded, storeorderprocessing.Discarded)
 	return machine.FireCtx(ctx, next)
+}
+
+// DeliveryKind is a safe label for an inbox delivery. The key itself remains private.
+func DeliveryKind(event *ent.StoreOrderEvent) string {
+	if strings.HasPrefix(event.DeliveryKey, "paid:") {
+		return "order.paid"
+	}
+	if isNotification(event.DeliveryKey) {
+		return "notification_reference"
+	}
+	return "business_event"
 }

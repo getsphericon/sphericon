@@ -71,10 +71,9 @@ func stateOf(s *sql.Selector, channel channels.Channel) func(*sql.Builder) {
 // StateNone when the column is NULL.
 func destinationState(s *sql.Selector, column string, channel channels.Channel) func(*sql.Builder) {
 	return func(b *sql.Builder) {
-		r := ref{
-			workspace:   func(b *sql.Builder) { b.WriteString(s.C(contact.FieldWorkspaceID)) },
-			destination: func(b *sql.Builder) { b.WriteString(s.C(column)) },
-		}
+		r := contactRef(s)
+		r.contact = nil
+		r.destination = func(b *sql.Builder) { b.WriteString(s.C(column)) }
 		b.WriteString("CASE WHEN ").WriteString(s.C(column)).WriteString(" IS NULL THEN ").Arg(string(StateNone)).WriteString(" ELSE ")
 		firstBlocking(b, layers(r, channel, broadcastMode), stateLabel, string(StateMayReceive))
 		b.WriteString(" END")

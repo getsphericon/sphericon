@@ -44,7 +44,6 @@ var catalogColumns = []struct {
 	{"domain", "Domain", false},
 	{"host", "Host", false},
 	{"url", "URL", false},
-	{"order_subscription_url", "OrderSubscriptionURL", false},
 	{"action", "Action", false},
 	{"key", "Key", false},
 	{"visitor_id", "VisitorID", false},

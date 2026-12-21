@@ -10,61 +10,53 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Mutation represents an operation that mutates the Connection nodes in the graph.
 type Mutation struct {
-	op                           ent.Op
-	typ                          string
-	created_at                   *time.Time
-	updated_at                   *time.Time
-	discarded_at                 *time.Time
-	name                         *string
-	provider_id                  *providers.ID
-	settings_version             *int32
-	addsettings_version          *int32
-	paused                       *bool
-	managed                      *bool
-	can_change_authorization     *bool
-	can_set_pause                *bool
-	can_delete                   *bool
-	max_per_second               *int
-	addmax_per_second            *int
-	max_per_day                  *int
-	addmax_per_day               *int
-	external_account             *string
-	order_subscription_url       *string
-	order_subscription_state     *ordersubscription.State
-	order_subscription_since     *time.Time
-	last_store_sync_at           *time.Time
-	authorization_encrypted      *string
-	customer_import_mode         *customerimportmode.Mode
-	customer_import_fields       *[]string
-	appendcustomer_import_fields []string
-	order_import_before          *time.Time
-	order_import_cursor          *string
-	order_import_processed       *int64
-	addorder_import_processed    *int64
-	order_reconcile_from         *time.Time
-	order_reconcile_until        *time.Time
-	order_reconcile_cursor       *string
-	clearedFields                map[string]struct{}
-	workspace                    *int64
-	clearedworkspace             bool
-	store_order_events           map[int64]struct{}
-	removedstore_order_events    map[int64]struct{}
-	clearedstore_order_events    bool
-	integrations                 map[int64]struct{}
-	removedintegrations          map[int64]struct{}
-	clearedintegrations          bool
-	limiter                      *int64
-	clearedlimiter               bool
-	provider_state               *int64
-	clearedprovider_state        bool
-	predicates                   []predicate.Connection
+	op                               ent.Op
+	typ                              string
+	created_at                       *time.Time
+	updated_at                       *time.Time
+	discarded_at                     *time.Time
+	name                             *string
+	provider_id                      *providers.ID
+	settings_version                 *int32
+	addsettings_version              *int32
+	paused                           *bool
+	managed                          *bool
+	can_change_authorization         *bool
+	can_set_pause                    *bool
+	can_delete                       *bool
+	max_per_second                   *int
+	addmax_per_second                *int
+	max_per_day                      *int
+	addmax_per_day                   *int
+	external_account                 *string
+	provider_account_id              *string
+	topic_subscriptions_encrypted    *string
+	reception_key                    *string
+	reception_verification_encrypted *string
+	last_store_sync_at               *time.Time
+	authorization_encrypted          *string
+	import_streams                   *map[string]importstream.State
+	order_reconciliation             *map[string]importstream.Reconciliation
+	clearedFields                    map[string]struct{}
+	workspace                        *int64
+	clearedworkspace                 bool
+	store_order_events               map[int64]struct{}
+	removedstore_order_events        map[int64]struct{}
+	clearedstore_order_events        bool
+	integrations                     map[int64]struct{}
+	removedintegrations              map[int64]struct{}
+	clearedintegrations              bool
+	limiter                          *int64
+	clearedlimiter                   bool
+	provider_state                   *int64
+	clearedprovider_state            bool
+	predicates                       []predicate.Connection
 }
 
 // NewMutation creates a new Mutation for the Connection entity.
@@ -480,87 +472,132 @@ func (m *Mutation) ResetExternalAccount() {
 	delete(m.clearedFields, FieldExternalAccount)
 }
 
-// SetOrderSubscriptionURL sets the "order_subscription_url" field.
-func (m *Mutation) SetOrderSubscriptionURL(s string) {
-	m.order_subscription_url = &s
+// SetProviderAccountID sets the "provider_account_id" field.
+func (m *Mutation) SetProviderAccountID(s string) {
+	m.provider_account_id = &s
 }
 
-// OrderSubscriptionURL returns the value of the "order_subscription_url" field in the mutation.
-func (m *Mutation) OrderSubscriptionURL() (r string, exists bool) {
-	v := m.order_subscription_url
+// ProviderAccountID returns the value of the "provider_account_id" field in the mutation.
+func (m *Mutation) ProviderAccountID() (r string, exists bool) {
+	v := m.provider_account_id
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearOrderSubscriptionURL clears the value of the "order_subscription_url" field.
-func (m *Mutation) ClearOrderSubscriptionURL() {
-	m.order_subscription_url = nil
-	m.clearedFields[FieldOrderSubscriptionURL] = struct{}{}
+// ClearProviderAccountID clears the value of the "provider_account_id" field.
+func (m *Mutation) ClearProviderAccountID() {
+	m.provider_account_id = nil
+	m.clearedFields[FieldProviderAccountID] = struct{}{}
 }
 
-// OrderSubscriptionURLCleared returns if the "order_subscription_url" field was cleared in this mutation.
-func (m *Mutation) OrderSubscriptionURLCleared() bool {
-	_, ok := m.clearedFields[FieldOrderSubscriptionURL]
+// ProviderAccountIDCleared returns if the "provider_account_id" field was cleared in this mutation.
+func (m *Mutation) ProviderAccountIDCleared() bool {
+	_, ok := m.clearedFields[FieldProviderAccountID]
 	return ok
 }
 
-// ResetOrderSubscriptionURL resets all changes to the "order_subscription_url" field.
-func (m *Mutation) ResetOrderSubscriptionURL() {
-	m.order_subscription_url = nil
-	delete(m.clearedFields, FieldOrderSubscriptionURL)
+// ResetProviderAccountID resets all changes to the "provider_account_id" field.
+func (m *Mutation) ResetProviderAccountID() {
+	m.provider_account_id = nil
+	delete(m.clearedFields, FieldProviderAccountID)
 }
 
-// SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (m *Mutation) SetOrderSubscriptionState(o ordersubscription.State) {
-	m.order_subscription_state = &o
+// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
+func (m *Mutation) SetTopicSubscriptionsEncrypted(s string) {
+	m.topic_subscriptions_encrypted = &s
 }
 
-// OrderSubscriptionState returns the value of the "order_subscription_state" field in the mutation.
-func (m *Mutation) OrderSubscriptionState() (r ordersubscription.State, exists bool) {
-	v := m.order_subscription_state
+// TopicSubscriptionsEncrypted returns the value of the "topic_subscriptions_encrypted" field in the mutation.
+func (m *Mutation) TopicSubscriptionsEncrypted() (r string, exists bool) {
+	v := m.topic_subscriptions_encrypted
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetOrderSubscriptionState resets all changes to the "order_subscription_state" field.
-func (m *Mutation) ResetOrderSubscriptionState() {
-	m.order_subscription_state = nil
+// ClearTopicSubscriptionsEncrypted clears the value of the "topic_subscriptions_encrypted" field.
+func (m *Mutation) ClearTopicSubscriptionsEncrypted() {
+	m.topic_subscriptions_encrypted = nil
+	m.clearedFields[FieldTopicSubscriptionsEncrypted] = struct{}{}
 }
 
-// SetOrderSubscriptionSince sets the "order_subscription_since" field.
-func (m *Mutation) SetOrderSubscriptionSince(t time.Time) {
-	m.order_subscription_since = &t
-}
-
-// OrderSubscriptionSince returns the value of the "order_subscription_since" field in the mutation.
-func (m *Mutation) OrderSubscriptionSince() (r time.Time, exists bool) {
-	v := m.order_subscription_since
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearOrderSubscriptionSince clears the value of the "order_subscription_since" field.
-func (m *Mutation) ClearOrderSubscriptionSince() {
-	m.order_subscription_since = nil
-	m.clearedFields[FieldOrderSubscriptionSince] = struct{}{}
-}
-
-// OrderSubscriptionSinceCleared returns if the "order_subscription_since" field was cleared in this mutation.
-func (m *Mutation) OrderSubscriptionSinceCleared() bool {
-	_, ok := m.clearedFields[FieldOrderSubscriptionSince]
+// TopicSubscriptionsEncryptedCleared returns if the "topic_subscriptions_encrypted" field was cleared in this mutation.
+func (m *Mutation) TopicSubscriptionsEncryptedCleared() bool {
+	_, ok := m.clearedFields[FieldTopicSubscriptionsEncrypted]
 	return ok
 }
 
-// ResetOrderSubscriptionSince resets all changes to the "order_subscription_since" field.
-func (m *Mutation) ResetOrderSubscriptionSince() {
-	m.order_subscription_since = nil
-	delete(m.clearedFields, FieldOrderSubscriptionSince)
+// ResetTopicSubscriptionsEncrypted resets all changes to the "topic_subscriptions_encrypted" field.
+func (m *Mutation) ResetTopicSubscriptionsEncrypted() {
+	m.topic_subscriptions_encrypted = nil
+	delete(m.clearedFields, FieldTopicSubscriptionsEncrypted)
+}
+
+// SetReceptionKey sets the "reception_key" field.
+func (m *Mutation) SetReceptionKey(s string) {
+	m.reception_key = &s
+}
+
+// ReceptionKey returns the value of the "reception_key" field in the mutation.
+func (m *Mutation) ReceptionKey() (r string, exists bool) {
+	v := m.reception_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearReceptionKey clears the value of the "reception_key" field.
+func (m *Mutation) ClearReceptionKey() {
+	m.reception_key = nil
+	m.clearedFields[FieldReceptionKey] = struct{}{}
+}
+
+// ReceptionKeyCleared returns if the "reception_key" field was cleared in this mutation.
+func (m *Mutation) ReceptionKeyCleared() bool {
+	_, ok := m.clearedFields[FieldReceptionKey]
+	return ok
+}
+
+// ResetReceptionKey resets all changes to the "reception_key" field.
+func (m *Mutation) ResetReceptionKey() {
+	m.reception_key = nil
+	delete(m.clearedFields, FieldReceptionKey)
+}
+
+// SetReceptionVerificationEncrypted sets the "reception_verification_encrypted" field.
+func (m *Mutation) SetReceptionVerificationEncrypted(s string) {
+	m.reception_verification_encrypted = &s
+}
+
+// ReceptionVerificationEncrypted returns the value of the "reception_verification_encrypted" field in the mutation.
+func (m *Mutation) ReceptionVerificationEncrypted() (r string, exists bool) {
+	v := m.reception_verification_encrypted
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearReceptionVerificationEncrypted clears the value of the "reception_verification_encrypted" field.
+func (m *Mutation) ClearReceptionVerificationEncrypted() {
+	m.reception_verification_encrypted = nil
+	m.clearedFields[FieldReceptionVerificationEncrypted] = struct{}{}
+}
+
+// ReceptionVerificationEncryptedCleared returns if the "reception_verification_encrypted" field was cleared in this mutation.
+func (m *Mutation) ReceptionVerificationEncryptedCleared() bool {
+	_, ok := m.clearedFields[FieldReceptionVerificationEncrypted]
+	return ok
+}
+
+// ResetReceptionVerificationEncrypted resets all changes to the "reception_verification_encrypted" field.
+func (m *Mutation) ResetReceptionVerificationEncrypted() {
+	m.reception_verification_encrypted = nil
+	delete(m.clearedFields, FieldReceptionVerificationEncrypted)
 }
 
 // SetLastStoreSyncAt sets the "last_store_sync_at" field.
@@ -614,270 +651,68 @@ func (m *Mutation) ResetAuthorizationEncrypted() {
 	m.authorization_encrypted = nil
 }
 
-// SetCustomerImportMode sets the "customer_import_mode" field.
-func (m *Mutation) SetCustomerImportMode(c customerimportmode.Mode) {
-	m.customer_import_mode = &c
+// SetImportStreams sets the "import_streams" field.
+func (m *Mutation) SetImportStreams(value map[string]importstream.State) {
+	m.import_streams = &value
 }
 
-// CustomerImportMode returns the value of the "customer_import_mode" field in the mutation.
-func (m *Mutation) CustomerImportMode() (r customerimportmode.Mode, exists bool) {
-	v := m.customer_import_mode
+// ImportStreams returns the value of the "import_streams" field in the mutation.
+func (m *Mutation) ImportStreams() (r map[string]importstream.State, exists bool) {
+	v := m.import_streams
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetCustomerImportMode resets all changes to the "customer_import_mode" field.
-func (m *Mutation) ResetCustomerImportMode() {
-	m.customer_import_mode = nil
+// ClearImportStreams clears the value of the "import_streams" field.
+func (m *Mutation) ClearImportStreams() {
+	m.import_streams = nil
+	m.clearedFields[FieldImportStreams] = struct{}{}
 }
 
-// SetCustomerImportFields sets the "customer_import_fields" field.
-func (m *Mutation) SetCustomerImportFields(s []string) {
-	m.customer_import_fields = &s
-	m.appendcustomer_import_fields = nil
-}
-
-// CustomerImportFields returns the value of the "customer_import_fields" field in the mutation.
-func (m *Mutation) CustomerImportFields() (r []string, exists bool) {
-	v := m.customer_import_fields
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AppendCustomerImportFields adds s to the "customer_import_fields" field.
-func (m *Mutation) AppendCustomerImportFields(s []string) {
-	m.appendcustomer_import_fields = append(m.appendcustomer_import_fields, s...)
-}
-
-// AppendedCustomerImportFields returns the list of values that were appended to the "customer_import_fields" field in this mutation.
-func (m *Mutation) AppendedCustomerImportFields() ([]string, bool) {
-	if len(m.appendcustomer_import_fields) == 0 {
-		return nil, false
-	}
-	return m.appendcustomer_import_fields, true
-}
-
-// ClearCustomerImportFields clears the value of the "customer_import_fields" field.
-func (m *Mutation) ClearCustomerImportFields() {
-	m.customer_import_fields = nil
-	m.appendcustomer_import_fields = nil
-	m.clearedFields[FieldCustomerImportFields] = struct{}{}
-}
-
-// CustomerImportFieldsCleared returns if the "customer_import_fields" field was cleared in this mutation.
-func (m *Mutation) CustomerImportFieldsCleared() bool {
-	_, ok := m.clearedFields[FieldCustomerImportFields]
+// ImportStreamsCleared returns if the "import_streams" field was cleared in this mutation.
+func (m *Mutation) ImportStreamsCleared() bool {
+	_, ok := m.clearedFields[FieldImportStreams]
 	return ok
 }
 
-// ResetCustomerImportFields resets all changes to the "customer_import_fields" field.
-func (m *Mutation) ResetCustomerImportFields() {
-	m.customer_import_fields = nil
-	m.appendcustomer_import_fields = nil
-	delete(m.clearedFields, FieldCustomerImportFields)
+// ResetImportStreams resets all changes to the "import_streams" field.
+func (m *Mutation) ResetImportStreams() {
+	m.import_streams = nil
+	delete(m.clearedFields, FieldImportStreams)
 }
 
-// SetOrderImportBefore sets the "order_import_before" field.
-func (m *Mutation) SetOrderImportBefore(t time.Time) {
-	m.order_import_before = &t
+// SetOrderReconciliation sets the "order_reconciliation" field.
+func (m *Mutation) SetOrderReconciliation(value map[string]importstream.Reconciliation) {
+	m.order_reconciliation = &value
 }
 
-// OrderImportBefore returns the value of the "order_import_before" field in the mutation.
-func (m *Mutation) OrderImportBefore() (r time.Time, exists bool) {
-	v := m.order_import_before
+// OrderReconciliation returns the value of the "order_reconciliation" field in the mutation.
+func (m *Mutation) OrderReconciliation() (r map[string]importstream.Reconciliation, exists bool) {
+	v := m.order_reconciliation
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearOrderImportBefore clears the value of the "order_import_before" field.
-func (m *Mutation) ClearOrderImportBefore() {
-	m.order_import_before = nil
-	m.clearedFields[FieldOrderImportBefore] = struct{}{}
+// ClearOrderReconciliation clears the value of the "order_reconciliation" field.
+func (m *Mutation) ClearOrderReconciliation() {
+	m.order_reconciliation = nil
+	m.clearedFields[FieldOrderReconciliation] = struct{}{}
 }
 
-// OrderImportBeforeCleared returns if the "order_import_before" field was cleared in this mutation.
-func (m *Mutation) OrderImportBeforeCleared() bool {
-	_, ok := m.clearedFields[FieldOrderImportBefore]
+// OrderReconciliationCleared returns if the "order_reconciliation" field was cleared in this mutation.
+func (m *Mutation) OrderReconciliationCleared() bool {
+	_, ok := m.clearedFields[FieldOrderReconciliation]
 	return ok
 }
 
-// ResetOrderImportBefore resets all changes to the "order_import_before" field.
-func (m *Mutation) ResetOrderImportBefore() {
-	m.order_import_before = nil
-	delete(m.clearedFields, FieldOrderImportBefore)
-}
-
-// SetOrderImportCursor sets the "order_import_cursor" field.
-func (m *Mutation) SetOrderImportCursor(s string) {
-	m.order_import_cursor = &s
-}
-
-// OrderImportCursor returns the value of the "order_import_cursor" field in the mutation.
-func (m *Mutation) OrderImportCursor() (r string, exists bool) {
-	v := m.order_import_cursor
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearOrderImportCursor clears the value of the "order_import_cursor" field.
-func (m *Mutation) ClearOrderImportCursor() {
-	m.order_import_cursor = nil
-	m.clearedFields[FieldOrderImportCursor] = struct{}{}
-}
-
-// OrderImportCursorCleared returns if the "order_import_cursor" field was cleared in this mutation.
-func (m *Mutation) OrderImportCursorCleared() bool {
-	_, ok := m.clearedFields[FieldOrderImportCursor]
-	return ok
-}
-
-// ResetOrderImportCursor resets all changes to the "order_import_cursor" field.
-func (m *Mutation) ResetOrderImportCursor() {
-	m.order_import_cursor = nil
-	delete(m.clearedFields, FieldOrderImportCursor)
-}
-
-// SetOrderImportProcessed sets the "order_import_processed" field.
-func (m *Mutation) SetOrderImportProcessed(i int64) {
-	m.order_import_processed = &i
-	m.addorder_import_processed = nil
-}
-
-// OrderImportProcessed returns the value of the "order_import_processed" field in the mutation.
-func (m *Mutation) OrderImportProcessed() (r int64, exists bool) {
-	v := m.order_import_processed
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddOrderImportProcessed adds i to the "order_import_processed" field.
-func (m *Mutation) AddOrderImportProcessed(i int64) {
-	if m.addorder_import_processed != nil {
-		*m.addorder_import_processed += i
-	} else {
-		m.addorder_import_processed = &i
-	}
-}
-
-// AddedOrderImportProcessed returns the value that was added to the "order_import_processed" field in this mutation.
-func (m *Mutation) AddedOrderImportProcessed() (r int64, exists bool) {
-	v := m.addorder_import_processed
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetOrderImportProcessed resets all changes to the "order_import_processed" field.
-func (m *Mutation) ResetOrderImportProcessed() {
-	m.order_import_processed = nil
-	m.addorder_import_processed = nil
-}
-
-// SetOrderReconcileFrom sets the "order_reconcile_from" field.
-func (m *Mutation) SetOrderReconcileFrom(t time.Time) {
-	m.order_reconcile_from = &t
-}
-
-// OrderReconcileFrom returns the value of the "order_reconcile_from" field in the mutation.
-func (m *Mutation) OrderReconcileFrom() (r time.Time, exists bool) {
-	v := m.order_reconcile_from
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearOrderReconcileFrom clears the value of the "order_reconcile_from" field.
-func (m *Mutation) ClearOrderReconcileFrom() {
-	m.order_reconcile_from = nil
-	m.clearedFields[FieldOrderReconcileFrom] = struct{}{}
-}
-
-// OrderReconcileFromCleared returns if the "order_reconcile_from" field was cleared in this mutation.
-func (m *Mutation) OrderReconcileFromCleared() bool {
-	_, ok := m.clearedFields[FieldOrderReconcileFrom]
-	return ok
-}
-
-// ResetOrderReconcileFrom resets all changes to the "order_reconcile_from" field.
-func (m *Mutation) ResetOrderReconcileFrom() {
-	m.order_reconcile_from = nil
-	delete(m.clearedFields, FieldOrderReconcileFrom)
-}
-
-// SetOrderReconcileUntil sets the "order_reconcile_until" field.
-func (m *Mutation) SetOrderReconcileUntil(t time.Time) {
-	m.order_reconcile_until = &t
-}
-
-// OrderReconcileUntil returns the value of the "order_reconcile_until" field in the mutation.
-func (m *Mutation) OrderReconcileUntil() (r time.Time, exists bool) {
-	v := m.order_reconcile_until
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearOrderReconcileUntil clears the value of the "order_reconcile_until" field.
-func (m *Mutation) ClearOrderReconcileUntil() {
-	m.order_reconcile_until = nil
-	m.clearedFields[FieldOrderReconcileUntil] = struct{}{}
-}
-
-// OrderReconcileUntilCleared returns if the "order_reconcile_until" field was cleared in this mutation.
-func (m *Mutation) OrderReconcileUntilCleared() bool {
-	_, ok := m.clearedFields[FieldOrderReconcileUntil]
-	return ok
-}
-
-// ResetOrderReconcileUntil resets all changes to the "order_reconcile_until" field.
-func (m *Mutation) ResetOrderReconcileUntil() {
-	m.order_reconcile_until = nil
-	delete(m.clearedFields, FieldOrderReconcileUntil)
-}
-
-// SetOrderReconcileCursor sets the "order_reconcile_cursor" field.
-func (m *Mutation) SetOrderReconcileCursor(s string) {
-	m.order_reconcile_cursor = &s
-}
-
-// OrderReconcileCursor returns the value of the "order_reconcile_cursor" field in the mutation.
-func (m *Mutation) OrderReconcileCursor() (r string, exists bool) {
-	v := m.order_reconcile_cursor
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearOrderReconcileCursor clears the value of the "order_reconcile_cursor" field.
-func (m *Mutation) ClearOrderReconcileCursor() {
-	m.order_reconcile_cursor = nil
-	m.clearedFields[FieldOrderReconcileCursor] = struct{}{}
-}
-
-// OrderReconcileCursorCleared returns if the "order_reconcile_cursor" field was cleared in this mutation.
-func (m *Mutation) OrderReconcileCursorCleared() bool {
-	_, ok := m.clearedFields[FieldOrderReconcileCursor]
-	return ok
-}
-
-// ResetOrderReconcileCursor resets all changes to the "order_reconcile_cursor" field.
-func (m *Mutation) ResetOrderReconcileCursor() {
-	m.order_reconcile_cursor = nil
-	delete(m.clearedFields, FieldOrderReconcileCursor)
+// ResetOrderReconciliation resets all changes to the "order_reconciliation" field.
+func (m *Mutation) ResetOrderReconciliation() {
+	m.order_reconciliation = nil
+	delete(m.clearedFields, FieldOrderReconciliation)
 }
 
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
@@ -1127,7 +962,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 28)
+	fields := make([]string, 0, 23)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1173,14 +1008,17 @@ func (m *Mutation) Fields() []string {
 	if m.external_account != nil {
 		fields = append(fields, FieldExternalAccount)
 	}
-	if m.order_subscription_url != nil {
-		fields = append(fields, FieldOrderSubscriptionURL)
+	if m.provider_account_id != nil {
+		fields = append(fields, FieldProviderAccountID)
 	}
-	if m.order_subscription_state != nil {
-		fields = append(fields, FieldOrderSubscriptionState)
+	if m.topic_subscriptions_encrypted != nil {
+		fields = append(fields, FieldTopicSubscriptionsEncrypted)
 	}
-	if m.order_subscription_since != nil {
-		fields = append(fields, FieldOrderSubscriptionSince)
+	if m.reception_key != nil {
+		fields = append(fields, FieldReceptionKey)
+	}
+	if m.reception_verification_encrypted != nil {
+		fields = append(fields, FieldReceptionVerificationEncrypted)
 	}
 	if m.last_store_sync_at != nil {
 		fields = append(fields, FieldLastStoreSyncAt)
@@ -1188,29 +1026,11 @@ func (m *Mutation) Fields() []string {
 	if m.authorization_encrypted != nil {
 		fields = append(fields, FieldAuthorizationEncrypted)
 	}
-	if m.customer_import_mode != nil {
-		fields = append(fields, FieldCustomerImportMode)
+	if m.import_streams != nil {
+		fields = append(fields, FieldImportStreams)
 	}
-	if m.customer_import_fields != nil {
-		fields = append(fields, FieldCustomerImportFields)
-	}
-	if m.order_import_before != nil {
-		fields = append(fields, FieldOrderImportBefore)
-	}
-	if m.order_import_cursor != nil {
-		fields = append(fields, FieldOrderImportCursor)
-	}
-	if m.order_import_processed != nil {
-		fields = append(fields, FieldOrderImportProcessed)
-	}
-	if m.order_reconcile_from != nil {
-		fields = append(fields, FieldOrderReconcileFrom)
-	}
-	if m.order_reconcile_until != nil {
-		fields = append(fields, FieldOrderReconcileUntil)
-	}
-	if m.order_reconcile_cursor != nil {
-		fields = append(fields, FieldOrderReconcileCursor)
+	if m.order_reconciliation != nil {
+		fields = append(fields, FieldOrderReconciliation)
 	}
 	return fields
 }
@@ -1250,32 +1070,22 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.MaxPerDay()
 	case FieldExternalAccount:
 		return m.ExternalAccount()
-	case FieldOrderSubscriptionURL:
-		return m.OrderSubscriptionURL()
-	case FieldOrderSubscriptionState:
-		return m.OrderSubscriptionState()
-	case FieldOrderSubscriptionSince:
-		return m.OrderSubscriptionSince()
+	case FieldProviderAccountID:
+		return m.ProviderAccountID()
+	case FieldTopicSubscriptionsEncrypted:
+		return m.TopicSubscriptionsEncrypted()
+	case FieldReceptionKey:
+		return m.ReceptionKey()
+	case FieldReceptionVerificationEncrypted:
+		return m.ReceptionVerificationEncrypted()
 	case FieldLastStoreSyncAt:
 		return m.LastStoreSyncAt()
 	case FieldAuthorizationEncrypted:
 		return m.AuthorizationEncrypted()
-	case FieldCustomerImportMode:
-		return m.CustomerImportMode()
-	case FieldCustomerImportFields:
-		return m.CustomerImportFields()
-	case FieldOrderImportBefore:
-		return m.OrderImportBefore()
-	case FieldOrderImportCursor:
-		return m.OrderImportCursor()
-	case FieldOrderImportProcessed:
-		return m.OrderImportProcessed()
-	case FieldOrderReconcileFrom:
-		return m.OrderReconcileFrom()
-	case FieldOrderReconcileUntil:
-		return m.OrderReconcileUntil()
-	case FieldOrderReconcileCursor:
-		return m.OrderReconcileCursor()
+	case FieldImportStreams:
+		return m.ImportStreams()
+	case FieldOrderReconciliation:
+		return m.OrderReconciliation()
 	}
 	return nil, false
 }
@@ -1397,26 +1207,33 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetExternalAccount(v)
 		return nil
-	case FieldOrderSubscriptionURL:
+	case FieldProviderAccountID:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetOrderSubscriptionURL(v)
+		m.SetProviderAccountID(v)
 		return nil
-	case FieldOrderSubscriptionState:
-		v, ok := value.(ordersubscription.State)
+	case FieldTopicSubscriptionsEncrypted:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetOrderSubscriptionState(v)
+		m.SetTopicSubscriptionsEncrypted(v)
 		return nil
-	case FieldOrderSubscriptionSince:
-		v, ok := value.(time.Time)
+	case FieldReceptionKey:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetOrderSubscriptionSince(v)
+		m.SetReceptionKey(v)
+		return nil
+	case FieldReceptionVerificationEncrypted:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReceptionVerificationEncrypted(v)
 		return nil
 	case FieldLastStoreSyncAt:
 		v, ok := value.(time.Time)
@@ -1432,61 +1249,19 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAuthorizationEncrypted(v)
 		return nil
-	case FieldCustomerImportMode:
-		v, ok := value.(customerimportmode.Mode)
+	case FieldImportStreams:
+		v, ok := value.(map[string]importstream.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCustomerImportMode(v)
+		m.SetImportStreams(v)
 		return nil
-	case FieldCustomerImportFields:
-		v, ok := value.([]string)
+	case FieldOrderReconciliation:
+		v, ok := value.(map[string]importstream.Reconciliation)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCustomerImportFields(v)
-		return nil
-	case FieldOrderImportBefore:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderImportBefore(v)
-		return nil
-	case FieldOrderImportCursor:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderImportCursor(v)
-		return nil
-	case FieldOrderImportProcessed:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderImportProcessed(v)
-		return nil
-	case FieldOrderReconcileFrom:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderReconcileFrom(v)
-		return nil
-	case FieldOrderReconcileUntil:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderReconcileUntil(v)
-		return nil
-	case FieldOrderReconcileCursor:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderReconcileCursor(v)
+		m.SetOrderReconciliation(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Connection field %s", name)
@@ -1505,9 +1280,6 @@ func (m *Mutation) AddedFields() []string {
 	if m.addmax_per_day != nil {
 		fields = append(fields, FieldMaxPerDay)
 	}
-	if m.addorder_import_processed != nil {
-		fields = append(fields, FieldOrderImportProcessed)
-	}
 	return fields
 }
 
@@ -1522,8 +1294,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedMaxPerSecond()
 	case FieldMaxPerDay:
 		return m.AddedMaxPerDay()
-	case FieldOrderImportProcessed:
-		return m.AddedOrderImportProcessed()
 	}
 	return nil, false
 }
@@ -1554,13 +1324,6 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddMaxPerDay(v)
 		return nil
-	case FieldOrderImportProcessed:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddOrderImportProcessed(v)
-		return nil
 	}
 	return fmt.Errorf("unknown Connection numeric field %s", name)
 }
@@ -1581,32 +1344,26 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldExternalAccount) {
 		fields = append(fields, FieldExternalAccount)
 	}
-	if m.FieldCleared(FieldOrderSubscriptionURL) {
-		fields = append(fields, FieldOrderSubscriptionURL)
+	if m.FieldCleared(FieldProviderAccountID) {
+		fields = append(fields, FieldProviderAccountID)
 	}
-	if m.FieldCleared(FieldOrderSubscriptionSince) {
-		fields = append(fields, FieldOrderSubscriptionSince)
+	if m.FieldCleared(FieldTopicSubscriptionsEncrypted) {
+		fields = append(fields, FieldTopicSubscriptionsEncrypted)
+	}
+	if m.FieldCleared(FieldReceptionKey) {
+		fields = append(fields, FieldReceptionKey)
+	}
+	if m.FieldCleared(FieldReceptionVerificationEncrypted) {
+		fields = append(fields, FieldReceptionVerificationEncrypted)
 	}
 	if m.FieldCleared(FieldLastStoreSyncAt) {
 		fields = append(fields, FieldLastStoreSyncAt)
 	}
-	if m.FieldCleared(FieldCustomerImportFields) {
-		fields = append(fields, FieldCustomerImportFields)
+	if m.FieldCleared(FieldImportStreams) {
+		fields = append(fields, FieldImportStreams)
 	}
-	if m.FieldCleared(FieldOrderImportBefore) {
-		fields = append(fields, FieldOrderImportBefore)
-	}
-	if m.FieldCleared(FieldOrderImportCursor) {
-		fields = append(fields, FieldOrderImportCursor)
-	}
-	if m.FieldCleared(FieldOrderReconcileFrom) {
-		fields = append(fields, FieldOrderReconcileFrom)
-	}
-	if m.FieldCleared(FieldOrderReconcileUntil) {
-		fields = append(fields, FieldOrderReconcileUntil)
-	}
-	if m.FieldCleared(FieldOrderReconcileCursor) {
-		fields = append(fields, FieldOrderReconcileCursor)
+	if m.FieldCleared(FieldOrderReconciliation) {
+		fields = append(fields, FieldOrderReconciliation)
 	}
 	return fields
 }
@@ -1634,32 +1391,26 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldExternalAccount:
 		m.ClearExternalAccount()
 		return nil
-	case FieldOrderSubscriptionURL:
-		m.ClearOrderSubscriptionURL()
+	case FieldProviderAccountID:
+		m.ClearProviderAccountID()
 		return nil
-	case FieldOrderSubscriptionSince:
-		m.ClearOrderSubscriptionSince()
+	case FieldTopicSubscriptionsEncrypted:
+		m.ClearTopicSubscriptionsEncrypted()
+		return nil
+	case FieldReceptionKey:
+		m.ClearReceptionKey()
+		return nil
+	case FieldReceptionVerificationEncrypted:
+		m.ClearReceptionVerificationEncrypted()
 		return nil
 	case FieldLastStoreSyncAt:
 		m.ClearLastStoreSyncAt()
 		return nil
-	case FieldCustomerImportFields:
-		m.ClearCustomerImportFields()
+	case FieldImportStreams:
+		m.ClearImportStreams()
 		return nil
-	case FieldOrderImportBefore:
-		m.ClearOrderImportBefore()
-		return nil
-	case FieldOrderImportCursor:
-		m.ClearOrderImportCursor()
-		return nil
-	case FieldOrderReconcileFrom:
-		m.ClearOrderReconcileFrom()
-		return nil
-	case FieldOrderReconcileUntil:
-		m.ClearOrderReconcileUntil()
-		return nil
-	case FieldOrderReconcileCursor:
-		m.ClearOrderReconcileCursor()
+	case FieldOrderReconciliation:
+		m.ClearOrderReconciliation()
 		return nil
 	}
 	return fmt.Errorf("unknown Connection nullable field %s", name)
@@ -1714,14 +1465,17 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldExternalAccount:
 		m.ResetExternalAccount()
 		return nil
-	case FieldOrderSubscriptionURL:
-		m.ResetOrderSubscriptionURL()
+	case FieldProviderAccountID:
+		m.ResetProviderAccountID()
 		return nil
-	case FieldOrderSubscriptionState:
-		m.ResetOrderSubscriptionState()
+	case FieldTopicSubscriptionsEncrypted:
+		m.ResetTopicSubscriptionsEncrypted()
 		return nil
-	case FieldOrderSubscriptionSince:
-		m.ResetOrderSubscriptionSince()
+	case FieldReceptionKey:
+		m.ResetReceptionKey()
+		return nil
+	case FieldReceptionVerificationEncrypted:
+		m.ResetReceptionVerificationEncrypted()
 		return nil
 	case FieldLastStoreSyncAt:
 		m.ResetLastStoreSyncAt()
@@ -1729,29 +1483,11 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldAuthorizationEncrypted:
 		m.ResetAuthorizationEncrypted()
 		return nil
-	case FieldCustomerImportMode:
-		m.ResetCustomerImportMode()
+	case FieldImportStreams:
+		m.ResetImportStreams()
 		return nil
-	case FieldCustomerImportFields:
-		m.ResetCustomerImportFields()
-		return nil
-	case FieldOrderImportBefore:
-		m.ResetOrderImportBefore()
-		return nil
-	case FieldOrderImportCursor:
-		m.ResetOrderImportCursor()
-		return nil
-	case FieldOrderImportProcessed:
-		m.ResetOrderImportProcessed()
-		return nil
-	case FieldOrderReconcileFrom:
-		m.ResetOrderReconcileFrom()
-		return nil
-	case FieldOrderReconcileUntil:
-		m.ResetOrderReconcileUntil()
-		return nil
-	case FieldOrderReconcileCursor:
-		m.ResetOrderReconcileCursor()
+	case FieldOrderReconciliation:
+		m.ResetOrderReconciliation()
 		return nil
 	}
 	return fmt.Errorf("unknown Connection field %s", name)

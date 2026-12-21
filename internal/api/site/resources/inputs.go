@@ -209,6 +209,7 @@ type Inputs interface {
 
 	// goverter:enum:transform value
 	CustomerImportMode(source siteapi.CustomerImportMode) customerimportmode.Mode
+	// goverter:ignore Progress
 	CustomerImportSettings(source *siteapi.SetCustomerImportInput) connections.CustomerImportSettings
 
 	ConnectionCreate(input *siteapi.SiteCreateConnectionInput) connections.CreateInput
@@ -221,9 +222,16 @@ type Inputs interface {
 	// goverter:map Lookup Lookup | previewOptions
 	PreviewSenderOptions(input *siteapi.PreviewSenderOptionsInput) connections.PreviewSenderOptionsInput
 
+	// goverter:map ProviderID Provider
+	PreviewAccountOptions(input *siteapi.PreviewAccountOptionsInput) connections.PreviewSenderOptionsInput
+	// goverter:ignore Channel
+	// goverter:map Dependencies.Value Dependencies
+	AccountOptionLookup(input siteapi.AccountOptionsLookup) connections.SenderOptionsInput
+
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
 	// goverter:map ConnectionID ConnectionID | oauthConnectionID
+	// goverter:map Settings.Value Settings
 	ConnectionOAuth(input *siteapi.SiteStartConnectionOAuthInput) connections.OAuthStartInput
 
 	// goverter:map Authorization.Value Authorization

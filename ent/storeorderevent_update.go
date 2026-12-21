@@ -10,7 +10,9 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/user"
@@ -37,35 +39,71 @@ func (_u *StoreOrderEventUpdate) SetUpdatedAt(v time.Time) *StoreOrderEventUpdat
 	return _u
 }
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (_u *StoreOrderEventUpdate) SetNormalizedOrder(v []byte) *StoreOrderEventUpdate {
-	_u.mutation.SetNormalizedOrder(v)
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (_u *StoreOrderEventUpdate) SetNormalizedDelivery(v []byte) *StoreOrderEventUpdate {
+	_u.mutation.SetNormalizedDelivery(v)
 	return _u
 }
 
-// ClearNormalizedOrder clears the value of the "normalized_order" field.
-func (_u *StoreOrderEventUpdate) ClearNormalizedOrder() *StoreOrderEventUpdate {
-	_u.mutation.ClearNormalizedOrder()
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (_u *StoreOrderEventUpdate) ClearNormalizedDelivery() *StoreOrderEventUpdate {
+	_u.mutation.ClearNormalizedDelivery()
 	return _u
 }
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (_u *StoreOrderEventUpdate) SetCustomerEmailHash(v string) *StoreOrderEventUpdate {
-	_u.mutation.SetCustomerEmailHash(v)
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (_u *StoreOrderEventUpdate) SetCustomerEmailHashes(v []string) *StoreOrderEventUpdate {
+	_u.mutation.SetCustomerEmailHashes(v)
 	return _u
 }
 
-// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
-func (_u *StoreOrderEventUpdate) SetNillableCustomerEmailHash(v *string) *StoreOrderEventUpdate {
+// AppendCustomerEmailHashes appends value to the "customer_email_hashes" field.
+func (_u *StoreOrderEventUpdate) AppendCustomerEmailHashes(v []string) *StoreOrderEventUpdate {
+	_u.mutation.AppendCustomerEmailHashes(v)
+	return _u
+}
+
+// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
+func (_u *StoreOrderEventUpdate) ClearCustomerEmailHashes() *StoreOrderEventUpdate {
+	_u.mutation.ClearCustomerEmailHashes()
+	return _u
+}
+
+// SetOperations sets the "operations" field.
+func (_u *StoreOrderEventUpdate) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventUpdate {
+	_u.mutation.SetOperations(v)
+	return _u
+}
+
+// AppendOperations appends value to the "operations" field.
+func (_u *StoreOrderEventUpdate) AppendOperations(v []storeorderprocessing.Operation) *StoreOrderEventUpdate {
+	_u.mutation.AppendOperations(v)
+	return _u
+}
+
+// ClearOperations clears the value of the "operations" field.
+func (_u *StoreOrderEventUpdate) ClearOperations() *StoreOrderEventUpdate {
+	_u.mutation.ClearOperations()
+	return _u
+}
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (_u *StoreOrderEventUpdate) SetIdentifiedContact(v int64) *StoreOrderEventUpdate {
+	_u.mutation.SetIdentifiedContact(v)
+	return _u
+}
+
+// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
+func (_u *StoreOrderEventUpdate) SetNillableIdentifiedContact(v *int64) *StoreOrderEventUpdate {
 	if v != nil {
-		_u.SetCustomerEmailHash(*v)
+		_u.SetIdentifiedContact(*v)
 	}
 	return _u
 }
 
-// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
-func (_u *StoreOrderEventUpdate) ClearCustomerEmailHash() *StoreOrderEventUpdate {
-	_u.mutation.ClearCustomerEmailHash()
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (_u *StoreOrderEventUpdate) ClearIdentifiedContact() *StoreOrderEventUpdate {
+	_u.mutation.ClearIdentifiedContact()
 	return _u
 }
 
@@ -143,6 +181,25 @@ func (_u *StoreOrderEventUpdate) ClearSettledAt() *StoreOrderEventUpdate {
 	return _u
 }
 
+// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
+func (_u *StoreOrderEventUpdate) SetIdentifiedPersonID(id int64) *StoreOrderEventUpdate {
+	_u.mutation.SetIdentifiedPersonID(id)
+	return _u
+}
+
+// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
+func (_u *StoreOrderEventUpdate) SetNillableIdentifiedPersonID(id *int64) *StoreOrderEventUpdate {
+	if id != nil {
+		_u = _u.SetIdentifiedPersonID(*id)
+	}
+	return _u
+}
+
+// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
+func (_u *StoreOrderEventUpdate) SetIdentifiedPerson(v *Contact) *StoreOrderEventUpdate {
+	return _u.SetIdentifiedPersonID(v.ID)
+}
+
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
 func (_u *StoreOrderEventUpdate) SetConflictAcknowledgerID(id int64) *StoreOrderEventUpdate {
 	_u.mutation.SetConflictAcknowledgerID(id)
@@ -165,6 +222,12 @@ func (_u *StoreOrderEventUpdate) SetConflictAcknowledger(v *User) *StoreOrderEve
 // Mutation returns the StoreOrderEventMutation object of the builder.
 func (_u *StoreOrderEventUpdate) Mutation() *StoreOrderEventMutation {
 	return _u.mutation
+}
+
+// ClearIdentifiedPerson clears the "identified_person" edge to the Contact entity.
+func (_u *StoreOrderEventUpdate) ClearIdentifiedPerson() *StoreOrderEventUpdate {
+	_u.mutation.ClearIdentifiedPerson()
+	return _u
 }
 
 // ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
@@ -246,17 +309,33 @@ func (_u *StoreOrderEventUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(storeorderevent.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.NormalizedOrder(); ok {
-		_spec.SetField(storeorderevent.FieldNormalizedOrder, field.TypeBytes, value)
+	if value, ok := _u.mutation.NormalizedDelivery(); ok {
+		_spec.SetField(storeorderevent.FieldNormalizedDelivery, field.TypeBytes, value)
 	}
-	if _u.mutation.NormalizedOrderCleared() {
-		_spec.ClearField(storeorderevent.FieldNormalizedOrder, field.TypeBytes)
+	if _u.mutation.NormalizedDeliveryCleared() {
+		_spec.ClearField(storeorderevent.FieldNormalizedDelivery, field.TypeBytes)
 	}
-	if value, ok := _u.mutation.CustomerEmailHash(); ok {
-		_spec.SetField(storeorderevent.FieldCustomerEmailHash, field.TypeString, value)
+	if value, ok := _u.mutation.CustomerEmailHashes(); ok {
+		_spec.SetField(storeorderevent.FieldCustomerEmailHashes, field.TypeJSON, value)
 	}
-	if _u.mutation.CustomerEmailHashCleared() {
-		_spec.ClearField(storeorderevent.FieldCustomerEmailHash, field.TypeString)
+	if value, ok := _u.mutation.AppendedCustomerEmailHashes(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, storeorderevent.FieldCustomerEmailHashes, value)
+		})
+	}
+	if _u.mutation.CustomerEmailHashesCleared() {
+		_spec.ClearField(storeorderevent.FieldCustomerEmailHashes, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Operations(); ok {
+		_spec.SetField(storeorderevent.FieldOperations, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedOperations(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, storeorderevent.FieldOperations, value)
+		})
+	}
+	if _u.mutation.OperationsCleared() {
+		_spec.ClearField(storeorderevent.FieldOperations, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.ProcessingState(); ok {
 		_spec.SetField(storeorderevent.FieldProcessingState, field.TypeEnum, value)
@@ -272,6 +351,35 @@ func (_u *StoreOrderEventUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if _u.mutation.SettledAtCleared() {
 		_spec.ClearField(storeorderevent.FieldSettledAt, field.TypeTime)
+	}
+	if _u.mutation.IdentifiedPersonCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   storeorderevent.IdentifiedPersonTable,
+			Columns: []string{storeorderevent.IdentifiedPersonColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IdentifiedPersonIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   storeorderevent.IdentifiedPersonTable,
+			Columns: []string{storeorderevent.IdentifiedPersonColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ConflictAcknowledgerCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -330,35 +438,71 @@ func (_u *StoreOrderEventUpdateOne) SetUpdatedAt(v time.Time) *StoreOrderEventUp
 	return _u
 }
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (_u *StoreOrderEventUpdateOne) SetNormalizedOrder(v []byte) *StoreOrderEventUpdateOne {
-	_u.mutation.SetNormalizedOrder(v)
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (_u *StoreOrderEventUpdateOne) SetNormalizedDelivery(v []byte) *StoreOrderEventUpdateOne {
+	_u.mutation.SetNormalizedDelivery(v)
 	return _u
 }
 
-// ClearNormalizedOrder clears the value of the "normalized_order" field.
-func (_u *StoreOrderEventUpdateOne) ClearNormalizedOrder() *StoreOrderEventUpdateOne {
-	_u.mutation.ClearNormalizedOrder()
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (_u *StoreOrderEventUpdateOne) ClearNormalizedDelivery() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearNormalizedDelivery()
 	return _u
 }
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (_u *StoreOrderEventUpdateOne) SetCustomerEmailHash(v string) *StoreOrderEventUpdateOne {
-	_u.mutation.SetCustomerEmailHash(v)
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (_u *StoreOrderEventUpdateOne) SetCustomerEmailHashes(v []string) *StoreOrderEventUpdateOne {
+	_u.mutation.SetCustomerEmailHashes(v)
 	return _u
 }
 
-// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
-func (_u *StoreOrderEventUpdateOne) SetNillableCustomerEmailHash(v *string) *StoreOrderEventUpdateOne {
+// AppendCustomerEmailHashes appends value to the "customer_email_hashes" field.
+func (_u *StoreOrderEventUpdateOne) AppendCustomerEmailHashes(v []string) *StoreOrderEventUpdateOne {
+	_u.mutation.AppendCustomerEmailHashes(v)
+	return _u
+}
+
+// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
+func (_u *StoreOrderEventUpdateOne) ClearCustomerEmailHashes() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearCustomerEmailHashes()
+	return _u
+}
+
+// SetOperations sets the "operations" field.
+func (_u *StoreOrderEventUpdateOne) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventUpdateOne {
+	_u.mutation.SetOperations(v)
+	return _u
+}
+
+// AppendOperations appends value to the "operations" field.
+func (_u *StoreOrderEventUpdateOne) AppendOperations(v []storeorderprocessing.Operation) *StoreOrderEventUpdateOne {
+	_u.mutation.AppendOperations(v)
+	return _u
+}
+
+// ClearOperations clears the value of the "operations" field.
+func (_u *StoreOrderEventUpdateOne) ClearOperations() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearOperations()
+	return _u
+}
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (_u *StoreOrderEventUpdateOne) SetIdentifiedContact(v int64) *StoreOrderEventUpdateOne {
+	_u.mutation.SetIdentifiedContact(v)
+	return _u
+}
+
+// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
+func (_u *StoreOrderEventUpdateOne) SetNillableIdentifiedContact(v *int64) *StoreOrderEventUpdateOne {
 	if v != nil {
-		_u.SetCustomerEmailHash(*v)
+		_u.SetIdentifiedContact(*v)
 	}
 	return _u
 }
 
-// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
-func (_u *StoreOrderEventUpdateOne) ClearCustomerEmailHash() *StoreOrderEventUpdateOne {
-	_u.mutation.ClearCustomerEmailHash()
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (_u *StoreOrderEventUpdateOne) ClearIdentifiedContact() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearIdentifiedContact()
 	return _u
 }
 
@@ -436,6 +580,25 @@ func (_u *StoreOrderEventUpdateOne) ClearSettledAt() *StoreOrderEventUpdateOne {
 	return _u
 }
 
+// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
+func (_u *StoreOrderEventUpdateOne) SetIdentifiedPersonID(id int64) *StoreOrderEventUpdateOne {
+	_u.mutation.SetIdentifiedPersonID(id)
+	return _u
+}
+
+// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
+func (_u *StoreOrderEventUpdateOne) SetNillableIdentifiedPersonID(id *int64) *StoreOrderEventUpdateOne {
+	if id != nil {
+		_u = _u.SetIdentifiedPersonID(*id)
+	}
+	return _u
+}
+
+// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
+func (_u *StoreOrderEventUpdateOne) SetIdentifiedPerson(v *Contact) *StoreOrderEventUpdateOne {
+	return _u.SetIdentifiedPersonID(v.ID)
+}
+
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
 func (_u *StoreOrderEventUpdateOne) SetConflictAcknowledgerID(id int64) *StoreOrderEventUpdateOne {
 	_u.mutation.SetConflictAcknowledgerID(id)
@@ -458,6 +621,12 @@ func (_u *StoreOrderEventUpdateOne) SetConflictAcknowledger(v *User) *StoreOrder
 // Mutation returns the StoreOrderEventMutation object of the builder.
 func (_u *StoreOrderEventUpdateOne) Mutation() *StoreOrderEventMutation {
 	return _u.mutation
+}
+
+// ClearIdentifiedPerson clears the "identified_person" edge to the Contact entity.
+func (_u *StoreOrderEventUpdateOne) ClearIdentifiedPerson() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearIdentifiedPerson()
+	return _u
 }
 
 // ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
@@ -569,17 +738,33 @@ func (_u *StoreOrderEventUpdateOne) sqlSave(ctx context.Context) (_node *StoreOr
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(storeorderevent.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.NormalizedOrder(); ok {
-		_spec.SetField(storeorderevent.FieldNormalizedOrder, field.TypeBytes, value)
+	if value, ok := _u.mutation.NormalizedDelivery(); ok {
+		_spec.SetField(storeorderevent.FieldNormalizedDelivery, field.TypeBytes, value)
 	}
-	if _u.mutation.NormalizedOrderCleared() {
-		_spec.ClearField(storeorderevent.FieldNormalizedOrder, field.TypeBytes)
+	if _u.mutation.NormalizedDeliveryCleared() {
+		_spec.ClearField(storeorderevent.FieldNormalizedDelivery, field.TypeBytes)
 	}
-	if value, ok := _u.mutation.CustomerEmailHash(); ok {
-		_spec.SetField(storeorderevent.FieldCustomerEmailHash, field.TypeString, value)
+	if value, ok := _u.mutation.CustomerEmailHashes(); ok {
+		_spec.SetField(storeorderevent.FieldCustomerEmailHashes, field.TypeJSON, value)
 	}
-	if _u.mutation.CustomerEmailHashCleared() {
-		_spec.ClearField(storeorderevent.FieldCustomerEmailHash, field.TypeString)
+	if value, ok := _u.mutation.AppendedCustomerEmailHashes(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, storeorderevent.FieldCustomerEmailHashes, value)
+		})
+	}
+	if _u.mutation.CustomerEmailHashesCleared() {
+		_spec.ClearField(storeorderevent.FieldCustomerEmailHashes, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Operations(); ok {
+		_spec.SetField(storeorderevent.FieldOperations, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedOperations(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, storeorderevent.FieldOperations, value)
+		})
+	}
+	if _u.mutation.OperationsCleared() {
+		_spec.ClearField(storeorderevent.FieldOperations, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.ProcessingState(); ok {
 		_spec.SetField(storeorderevent.FieldProcessingState, field.TypeEnum, value)
@@ -595,6 +780,35 @@ func (_u *StoreOrderEventUpdateOne) sqlSave(ctx context.Context) (_node *StoreOr
 	}
 	if _u.mutation.SettledAtCleared() {
 		_spec.ClearField(storeorderevent.FieldSettledAt, field.TypeTime)
+	}
+	if _u.mutation.IdentifiedPersonCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   storeorderevent.IdentifiedPersonTable,
+			Columns: []string{storeorderevent.IdentifiedPersonColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IdentifiedPersonIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   storeorderevent.IdentifiedPersonTable,
+			Columns: []string{storeorderevent.IdentifiedPersonColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ConflictAcknowledgerCleared() {
 		edge := &sqlgraph.EdgeSpec{

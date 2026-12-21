@@ -202,14 +202,19 @@ func ConnectionsGetCustomerImport(workspaceId, connectionId string) applink.Link
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/customer-import").Link(workspaceId, connectionId)
 }
 
+// ConnectionsGetEventImport is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/event-import (SiteConnections_getEventImport).
+func ConnectionsGetEventImport(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/event-import").Link(workspaceId, connectionId)
+}
+
 // ConnectionsGetOrderImport is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/order-import (SiteConnections_getOrderImport).
 func ConnectionsGetOrderImport(workspaceId, connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/order-import").Link(workspaceId, connectionId)
 }
 
-// ConnectionsGetOrderSubscription is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/order-subscription (SiteConnections_getOrderSubscription).
-func ConnectionsGetOrderSubscription(workspaceId, connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/order-subscription").Link(workspaceId, connectionId)
+// ConnectionsGetReception is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/reception (SiteConnections_getReception).
+func ConnectionsGetReception(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/reception").Link(workspaceId, connectionId)
 }
 
 // ConnectionsList is the link of GET /site/workspaces/{workspaceId}/connections (SiteConnections_list).
@@ -220,6 +225,11 @@ func ConnectionsList(workspaceId string) applink.Link {
 // ConnectionsListStoreOrderEvents is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/order-events (SiteConnections_listStoreOrderEvents).
 func ConnectionsListStoreOrderEvents(workspaceId, connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/order-events").Link(workspaceId, connectionId)
+}
+
+// ConnectionsListTopicSubscriptions is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions (SiteConnections_listTopicSubscriptions).
+func ConnectionsListTopicSubscriptions(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions").Link(workspaceId, connectionId)
 }
 
 // ConnectionsLogo is the link of GET /site/workspaces/{workspaceId}/provider-catalog/logos/{hash} (SiteConnections_logo).

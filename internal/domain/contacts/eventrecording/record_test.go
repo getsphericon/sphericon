@@ -285,6 +285,6 @@ func TestRecordAnonymousPublishesTheNamespaceOfTheEventSource(t *testing.T) {
 
 	got := queuedCollected(t, env)
 	require.Equal(t, []string{"rs-anonymous"}, lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.VisitorID }))
-	assert.Equal(t, visitornamespace.Rudderstack, got[0].VisitorNamespace)
+	assert.Equal(t, visitornamespace.OfPlatform("rudderstack"), got[0].VisitorNamespace)
 	assert.Equal(t, int64(fixtures.EventSourceAcmeRudderStackDefaultID), got[0].EventSourceInputID)
 }

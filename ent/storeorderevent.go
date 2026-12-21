@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -31,10 +33,14 @@ type StoreOrderEvent struct {
 	ConnectionID int64 `json:"connection_id,omitempty"`
 	// DeliveryKey holds the value of the "delivery_key" field.
 	DeliveryKey string `json:"-"`
-	// NormalizedOrder holds the value of the "normalized_order" field.
-	NormalizedOrder []byte `json:"-"`
-	// CustomerEmailHash holds the value of the "customer_email_hash" field.
-	CustomerEmailHash *string `json:"-"`
+	// NormalizedDelivery holds the value of the "normalized_delivery" field.
+	NormalizedDelivery []byte `json:"-"`
+	// CustomerEmailHashes holds the value of the "customer_email_hashes" field.
+	CustomerEmailHashes []string `json:"-"`
+	// Operations holds the value of the "operations" field.
+	Operations []storeorderprocessing.Operation `json:"operations,omitempty"`
+	// IdentifiedContact holds the value of the "identified_contact" field.
+	IdentifiedContact int64 `json:"identified_contact,omitempty"`
 	// ProcessingState holds the value of the "processing_state" field.
 	ProcessingState storeorderprocessing.State `json:"processing_state,omitempty"`
 	// ConflictAcknowledgedAt holds the value of the "conflict_acknowledged_at" field.
@@ -55,11 +61,13 @@ type StoreOrderEventEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Connection holds the value of the connection edge.
 	Connection *Connection `json:"connection,omitempty"`
+	// IdentifiedPerson holds the value of the identified_person edge.
+	IdentifiedPerson *Contact `json:"identified_person,omitempty"`
 	// ConflictAcknowledger holds the value of the conflict_acknowledger edge.
 	ConflictAcknowledger *User `json:"conflict_acknowledger,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -84,12 +92,23 @@ func (e StoreOrderEventEdges) ConnectionOrErr() (*Connection, error) {
 	return nil, &NotLoadedError{edge: "connection"}
 }
 
+// IdentifiedPersonOrErr returns the IdentifiedPerson value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e StoreOrderEventEdges) IdentifiedPersonOrErr() (*Contact, error) {
+	if e.IdentifiedPerson != nil {
+		return e.IdentifiedPerson, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: contact.Label}
+	}
+	return nil, &NotLoadedError{edge: "identified_person"}
+}
+
 // ConflictAcknowledgerOrErr returns the ConflictAcknowledger value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e StoreOrderEventEdges) ConflictAcknowledgerOrErr() (*User, error) {
 	if e.ConflictAcknowledger != nil {
 		return e.ConflictAcknowledger, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "conflict_acknowledger"}
@@ -100,11 +119,11 @@ func (*StoreOrderEvent) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case storeorderevent.FieldNormalizedOrder:
+		case storeorderevent.FieldNormalizedDelivery, storeorderevent.FieldCustomerEmailHashes, storeorderevent.FieldOperations:
 			values[i] = new([]byte)
-		case storeorderevent.FieldID, storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldConflictAcknowledgedBy:
+		case storeorderevent.FieldID, storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldIdentifiedContact, storeorderevent.FieldConflictAcknowledgedBy:
 			values[i] = new(sql.NullInt64)
-		case storeorderevent.FieldDeliveryKey, storeorderevent.FieldCustomerEmailHash, storeorderevent.FieldProcessingState:
+		case storeorderevent.FieldDeliveryKey, storeorderevent.FieldProcessingState:
 			values[i] = new(sql.NullString)
 		case storeorderevent.FieldCreatedAt, storeorderevent.FieldUpdatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldSettledAt:
 			values[i] = new(sql.NullTime)
@@ -159,18 +178,33 @@ func (_m *StoreOrderEvent) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DeliveryKey = value.String
 			}
-		case storeorderevent.FieldNormalizedOrder:
+		case storeorderevent.FieldNormalizedDelivery:
 			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field normalized_order", values[i])
+				return fmt.Errorf("unexpected type %T for field normalized_delivery", values[i])
 			} else if value != nil {
-				_m.NormalizedOrder = *value
+				_m.NormalizedDelivery = *value
 			}
-		case storeorderevent.FieldCustomerEmailHash:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field customer_email_hash", values[i])
+		case storeorderevent.FieldCustomerEmailHashes:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field customer_email_hashes", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.CustomerEmailHashes); err != nil {
+					return fmt.Errorf("unmarshal field customer_email_hashes: %w", err)
+				}
+			}
+		case storeorderevent.FieldOperations:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field operations", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Operations); err != nil {
+					return fmt.Errorf("unmarshal field operations: %w", err)
+				}
+			}
+		case storeorderevent.FieldIdentifiedContact:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field identified_contact", values[i])
 			} else if value.Valid {
-				_m.CustomerEmailHash = new(string)
-				*_m.CustomerEmailHash = value.String
+				_m.IdentifiedContact = value.Int64
 			}
 		case storeorderevent.FieldProcessingState:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -222,6 +256,11 @@ func (_m *StoreOrderEvent) QueryConnection() *ConnectionQuery {
 	return NewStoreOrderEventClient(_m.config).QueryConnection(_m)
 }
 
+// QueryIdentifiedPerson queries the "identified_person" edge of the StoreOrderEvent entity.
+func (_m *StoreOrderEvent) QueryIdentifiedPerson() *ContactQuery {
+	return NewStoreOrderEventClient(_m.config).QueryIdentifiedPerson(_m)
+}
+
 // QueryConflictAcknowledger queries the "conflict_acknowledger" edge of the StoreOrderEvent entity.
 func (_m *StoreOrderEvent) QueryConflictAcknowledger() *UserQuery {
 	return NewStoreOrderEventClient(_m.config).QueryConflictAcknowledger(_m)
@@ -264,9 +303,15 @@ func (_m *StoreOrderEvent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("delivery_key=<sensitive>")
 	builder.WriteString(", ")
-	builder.WriteString("normalized_order=<sensitive>")
+	builder.WriteString("normalized_delivery=<sensitive>")
 	builder.WriteString(", ")
-	builder.WriteString("customer_email_hash=<sensitive>")
+	builder.WriteString("customer_email_hashes=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("operations=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Operations))
+	builder.WriteString(", ")
+	builder.WriteString("identified_contact=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IdentifiedContact))
 	builder.WriteString(", ")
 	builder.WriteString("processing_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ProcessingState))

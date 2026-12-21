@@ -65,17 +65,9 @@ public class ConnectionDependencies implements AdditionalDataHolder, BackedModel
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
-        deserializerMap.put("orderSubscription", (n) -> { this.setOrderSubscription(n.getBooleanValue()); });
         deserializerMap.put("senders", (n) -> { this.setSenders(n.getCollectionOfObjectValues(ConnectionSender::createFromDiscriminatorValue)); });
+        deserializerMap.put("topicSubscriptions", (n) -> { this.setTopicSubscriptions(n.getBooleanValue()); });
         return deserializerMap;
-    }
-    /**
-     * Gets the orderSubscription property value. An order subscription must be released before the Connection can be removed.
-     * @return a {@link Boolean}
-     */
-    @jakarta.annotation.Nullable
-    public Boolean getOrderSubscription() {
-        return this.backingStore.get("orderSubscription");
     }
     /**
      * Gets the senders property value. The senders property
@@ -86,13 +78,21 @@ public class ConnectionDependencies implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("senders");
     }
     /**
+     * Gets the topicSubscriptions property value. Topic subscriptions must be released before the Connection can be removed.
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getTopicSubscriptions() {
+        return this.backingStore.get("topicSubscriptions");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeBooleanValue("orderSubscription", this.getOrderSubscription());
         writer.writeCollectionOfObjectValues("senders", this.getSenders());
+        writer.writeBooleanValue("topicSubscriptions", this.getTopicSubscriptions());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -111,17 +111,17 @@ public class ConnectionDependencies implements AdditionalDataHolder, BackedModel
         this.backingStore = value;
     }
     /**
-     * Sets the orderSubscription property value. An order subscription must be released before the Connection can be removed.
-     * @param value Value to set for the orderSubscription property.
-     */
-    public void setOrderSubscription(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("orderSubscription", value);
-    }
-    /**
      * Sets the senders property value. The senders property
      * @param value Value to set for the senders property.
      */
     public void setSenders(@jakarta.annotation.Nullable final java.util.List<ConnectionSender> value) {
         this.backingStore.set("senders", value);
+    }
+    /**
+     * Sets the topicSubscriptions property value. Topic subscriptions must be released before the Connection can be removed.
+     * @param value Value to set for the topicSubscriptions property.
+     */
+    public void setTopicSubscriptions(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("topicSubscriptions", value);
     }
 }

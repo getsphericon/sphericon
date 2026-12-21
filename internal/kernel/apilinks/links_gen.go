@@ -107,14 +107,14 @@ func ConnectionsGetCustomerImport(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/customer-import").Link(connectionId)
 }
 
+// ConnectionsGetEventImport is the link of GET /api/connections/{connectionId}/event-import (Connections_getEventImport).
+func ConnectionsGetEventImport(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/event-import").Link(connectionId)
+}
+
 // ConnectionsGetOrderImport is the link of GET /api/connections/{connectionId}/order-import (Connections_getOrderImport).
 func ConnectionsGetOrderImport(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/order-import").Link(connectionId)
-}
-
-// ConnectionsGetOrderSubscription is the link of GET /api/connections/{connectionId}/order-subscription (Connections_getOrderSubscription).
-func ConnectionsGetOrderSubscription(connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/order-subscription").Link(connectionId)
 }
 
 // ConnectionsList is the link of GET /api/connections (Connections_list).
@@ -125,6 +125,11 @@ func ConnectionsList() applink.Link {
 // ConnectionsListStoreOrderEvents is the link of GET /api/connections/{connectionId}/order-events (Connections_listStoreOrderEvents).
 func ConnectionsListStoreOrderEvents(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/order-events").Link(connectionId)
+}
+
+// ConnectionsListTopicSubscriptions is the link of GET /api/connections/{connectionId}/topic-subscriptions (Connections_listTopicSubscriptions).
+func ConnectionsListTopicSubscriptions(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/topic-subscriptions").Link(connectionId)
 }
 
 // ContactConsentsGet is the link of GET /api/contacts/{contactId}/consent (ContactConsents_get).

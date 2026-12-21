@@ -133,7 +133,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
-    orderSubscriptionState: 'inactive',
+
     ...noProviderLimit(),
     standing: standing(),
   }

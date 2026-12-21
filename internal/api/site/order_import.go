@@ -3,20 +3,22 @@ package site
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 )
 
 func (h *Handlers) SiteConnectionsGetOrderImport(ctx context.Context, params siteapi.SiteConnectionsGetOrderImportParams) (*siteapi.OrderImportProgress, error) {
-	progress, err := h.Connections.ReadOrderImportProgress(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
+	progress, err := h.Connections.ReadOrderImportProgress(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), params.StreamID)
 	if err != nil {
 		return nil, err
 	}
 	return new(mapper.OrderImportProgressToResource(progress)), nil
 }
 
-func (h *Handlers) SiteConnectionsRunOrderImport(ctx context.Context, params siteapi.SiteConnectionsRunOrderImportParams) (*siteapi.OrderImportProgress, error) {
-	progress, err := h.StoreOrderSync.RunOrderImport(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
+func (h *Handlers) SiteConnectionsRunOrderImport(ctx context.Context, req *siteapi.RunOrderImportInput, params siteapi.SiteConnectionsRunOrderImportParams) (*siteapi.OrderImportProgress, error) {
+	progress, err := h.StoreOrderSync.RunOrderImport(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), params.StreamID, importstream.Settings{SyncMode: req.SyncMode, Parameters: req.Parameters}, req.Restart.Value)
 	if err != nil {
 		return nil, err
 	}

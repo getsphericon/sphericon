@@ -40,7 +40,7 @@ module Sphericon
           @backing_store.set("nextPageToken", value)
         end
 
-        # The saved customer import configuration for a store Connection.
+        # Selection and saved progress of a Connection's customer Import stream.
         def settings
           @backing_store.get("settings")
         end

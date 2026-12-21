@@ -128,7 +128,6 @@ import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRouteImp
 import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport } from './routes/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesStoresNewRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
@@ -1200,16 +1199,6 @@ const WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute =
       (d) => d.Route,
     ),
   )
-const WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute =
-  WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRouteImport.update({
-    id: '/data-sources/guides/$providerId',
-    path: '/data-sources/guides/$providerId',
-    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
-  } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
 const WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute =
   WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteImport.update({
     id: '/data-sources/platforms/$platform',
@@ -1411,7 +1400,6 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/data-sources/': typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
   '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
-  '/workspaces/$workspaceId/settings/data-sources/guides/$providerId': typeof WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   '/workspaces/$workspaceId/settings/data-sources/stores/new': typeof WorkspacesWorkspaceIdSettingsDataSourcesStoresNewRoute
   '/workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/$accountId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRouteWithChildren
@@ -1531,7 +1519,6 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/segments/$segmentId': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/data-sources': typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
   '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
-  '/workspaces/$workspaceId/settings/data-sources/guides/$providerId': typeof WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   '/workspaces/$workspaceId/settings/data-sources/stores/new': typeof WorkspacesWorkspaceIdSettingsDataSourcesStoresNewRoute
   '/workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/$accountId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRouteWithChildren
@@ -1661,7 +1648,6 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/data-sources/': typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
   '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
-  '/workspaces/$workspaceId/settings/data-sources/guides/$providerId': typeof WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   '/workspaces/$workspaceId/settings/data-sources/stores/new': typeof WorkspacesWorkspaceIdSettingsDataSourcesStoresNewRoute
   '/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId': typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRouteWithChildren
@@ -1790,7 +1776,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/$segmentId/'
     | '/workspaces/$workspaceId/settings/data-sources/'
     | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
-    | '/workspaces/$workspaceId/settings/data-sources/guides/$providerId'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
     | '/workspaces/$workspaceId/settings/data-sources/stores/new'
     | '/workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/$accountId'
@@ -1910,7 +1895,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/$segmentId'
     | '/workspaces/$workspaceId/settings/data-sources'
     | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
-    | '/workspaces/$workspaceId/settings/data-sources/guides/$providerId'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
     | '/workspaces/$workspaceId/settings/data-sources/stores/new'
     | '/workspaces/$workspaceId/settings/sending-providers/$providerId/accounts/$accountId'
@@ -2039,7 +2023,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/$segmentId/'
     | '/workspaces/$workspaceId/settings/data-sources/'
     | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
-    | '/workspaces/$workspaceId/settings/data-sources/guides/$providerId'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
     | '/workspaces/$workspaceId/settings/data-sources/stores/new'
     | '/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId'
@@ -2911,13 +2894,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
-    '/workspaces/$workspaceId/settings/data-sources/guides/$providerId': {
-      id: '/workspaces/$workspaceId/settings/data-sources/guides/$providerId'
-      path: '/data-sources/guides/$providerId'
-      fullPath: '/workspaces/$workspaceId/settings/data-sources/guides/$providerId'
-      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRouteImport
-      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
-    }
     '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': {
       id: '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
       path: '/data-sources/platforms/$platform'
@@ -3142,7 +3118,6 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRoute
   WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
-  WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute
   WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   WorkspacesWorkspaceIdSettingsDataSourcesStoresNewRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesStoresNewRoute
   WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRouteWithChildren
@@ -3186,8 +3161,6 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute,
-    WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute:
-      WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderIdRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesStoresNewRoute:

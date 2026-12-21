@@ -11,6 +11,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -24,8 +25,15 @@ import (
 )
 
 // A paused store Connection acknowledges what its store sends, keeps it waiting and processes it on
-// resume in order of receipt; a reconciliation after the resume adds nothing (ADR 0324).
+// resume in order of receipt. Reconciliation preserves the accepted fact and recovers a missed live purchase (ADR 0324).
 func TestSitePausedStoreConnectionKeepsDeliveriesUntilResume(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) { exercisePausedStoreConnection(t, mode) })
+	}
+}
+
+func exercisePausedStoreConnection(t *testing.T, mode string) {
+	t.Helper()
 	var target, purchaseAt string
 	clock := testhelper.NewClock(time.Now())
 	registry := providerexec.NewRegistry()
@@ -43,9 +51,16 @@ func TestSitePausedStoreConnectionKeepsDeliveriesUntilResume(t *testing.T) {
 			return nil, err
 		}
 		switch {
+		case strings.Contains(operation.Query, "currentAppInstallation"):
+			return storeAccessScopeResponse(response)
 		case strings.Contains(operation.Query, "query Orders"):
-			_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[{"id":"gid://shopify/Order/42","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"19.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}}],"pageInfo":{"hasNextPage":false}}}}`,
-				purchaseAt, fixtures.ContactCappedDanEmail)
+			assert.Contains(t, operation.Variables["filter"], "updated_at:>='")
+			assert.Contains(t, operation.Variables["filter"], "updated_at:<'")
+			_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[
+				{"id":"gid://shopify/Order/42","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"99.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}},
+				{"id":"gid://shopify/Order/43","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"7.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}}
+			],"pageInfo":{"hasNextPage":false}}}}`,
+				purchaseAt, fixtures.ContactCappedDanEmail, purchaseAt, fixtures.ContactCappedEliEmail)
 		case strings.Contains(operation.Query, "webhookSubscriptionCreate"):
 			target = operation.Variables["uri"]
 			_, _ = fmt.Fprint(response, `{"data":{"webhookSubscriptionCreate":{"webhookSubscription":{"id":"gid://shopify/WebhookSubscription/8"}}}}`)
@@ -58,7 +73,11 @@ func TestSitePausedStoreConnectionKeepsDeliveriesUntilResume(t *testing.T) {
 		}
 		return response.Result(), nil
 	})})))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now),
+	var executor providerexec.Executor = registry
+	if mode == "grpc" {
+		executor = integrationstest.Remote(t, registry)
+	}
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithClock(clock.Now),
 		testhelper.WithConfig(func(cfg *config.Config) {
 			cfg.AppURL = origin.HTTPS("app.example.com")
 			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
@@ -69,8 +88,8 @@ func TestSitePausedStoreConnectionKeepsDeliveriesUntilResume(t *testing.T) {
 
 	store := connectShopifyImport(t, owner, workspace, "shopify", shopifyFixtureShop, siteapi.OptEntityID{})
 	// test writes: the store's order subscription is what makes the Connection receive deliveries.
-	_, err := owner.SiteConnectionsPutOrderSubscription(ctx,
-		siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceID: workspace, ConnectionID: store.ID})
+	_, err := owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}},
+		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: store.ID, TopicID: "orders"})
 	require.NoError(t, err)
 	callback, err := url.Parse(target)
 	require.NoError(t, err)
@@ -124,13 +143,19 @@ func TestSitePausedStoreConnectionKeepsDeliveriesUntilResume(t *testing.T) {
 	assert.EqualValues(t, 0, get().WaitingOrderEvents)
 	assert.EqualValues(t, 1, orders())
 	enrolled := shopifyEnrollments(t, owner, workspace)
+	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.ContactCappedDanID)}, enrolled)
 
-	// test writes: a reconciliation after the resume finds the same order and adds nothing.
+	// test writes: the resumed reconciliation sees a conflicting amount and a missed live purchase.
 	clock.Advance(time.Hour + 6*time.Minute)
 	env.EnqueueJob(t, jobs.SweepStoreOrdersArgs{})
 	env.PerformEnqueuedJobs(t, jobs.SweepStoreOrdersArgs{}, jobs.ReconcileStoreOrdersArgs{}, jobs.ProcessStoreOrderArgs{},
 		jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	assert.EqualValues(t, 1, orders())
+	reconciled := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
+	assert.EqualValues(t, 2, reconciled.Current.Orders)
+	assert.EqualValues(t, 2600, reconciled.Current.Total)
 	afterReconciliation := shopifyEnrollments(t, owner, workspace)
-	assert.Equal(t, enrolled, afterReconciliation)
+	assert.ElementsMatch(t, []siteapi.EntityID{
+		testhelper.EID[siteapi.EntityID](fixtures.ContactCappedDanID),
+		testhelper.EID[siteapi.EntityID](fixtures.ContactCappedEliID),
+	}, afterReconciliation)
 }

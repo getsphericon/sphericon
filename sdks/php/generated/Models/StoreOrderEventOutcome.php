@@ -5,6 +5,7 @@ namespace Sphericon\Generated\Models;
 use Microsoft\Kiota\Abstractions\Enum;
 
 class StoreOrderEventOutcome extends Enum {
+    public const IGNORED = "ignored";
     public const PENDING = "pending";
     public const APPLIED = "applied";
     public const CONFLICT = "conflict";

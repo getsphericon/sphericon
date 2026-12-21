@@ -163,6 +163,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
+	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
@@ -1236,10 +1237,10 @@ var sendingPackage = do.Package(
 		return connections.NewWithdrawal(do.MustInvoke[*ent.Unscoped](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connections.Module, error) {
-		return connections.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).AppURL), nil
+		return connections.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).AppURL, do.MustInvoke[providerexec.Executor](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connections.OrderSync, error) {
-		return connections.NewOrderSync(do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[providerexec.Executor](i)), nil
+		return connections.NewOrderSync(do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
@@ -1535,8 +1536,11 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*integrations.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*eventimport.UseCase, error) {
+		return eventimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*customerimport.UseCase, error) {
-		return customerimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*contacts.Intake](i), do.MustInvoke[providerexec.Executor](i)), nil
+		return customerimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*contacts.Intake](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomaindeletion.UseCase, error) {
 		return sendingdomaindeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1560,7 +1564,7 @@ var usecasePackage = do.Package(
 		return eventsourceintake.NewMessages(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*eventsources.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*eventsourceintake.Module, error) {
-		normalizer, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.EventSourceNormalizer)
+		normalizer, _ := do.MustInvoke[providerexec.Executor](i).(eventsourceintake.ForwardedExecutor)
 		return eventsourceintake.New(do.MustInvoke[*eventsourceintake.Messages](i), normalizer, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*teammembers.UseCase, error) {
@@ -1838,6 +1842,7 @@ func eventSourcesSurface(i do.Injector) http.Handler {
 func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 	return apisurface.Shared{
 		CustomerImport:       do.MustInvoke[*customerimport.UseCase](i),
+		EventImport:          do.MustInvoke[*eventimport.UseCase](i),
 		OrderHooks:           do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 		Connections:          do.MustInvoke[*connections.Module](i),
 		StoreOrderSync:       do.MustInvoke[*connections.OrderSync](i),

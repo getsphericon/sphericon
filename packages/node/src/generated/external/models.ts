@@ -7082,6 +7082,41 @@ export interface LocalTimeScheduleInput {
  */
 export type BroadcastScheduleInput = MomentScheduleInput | LocalTimeScheduleInput;
 
+export type BusinessOperationKind = typeof BusinessOperationKind[keyof typeof BusinessOperationKind];
+
+
+export const BusinessOperationKind = {
+  identify: 'identify',
+  track: 'track',
+  order: 'order',
+  other: 'other',
+} as const;
+
+export type BusinessOperationOutcome = typeof BusinessOperationOutcome[keyof typeof BusinessOperationOutcome];
+
+
+export const BusinessOperationOutcome = {
+  pending: 'pending',
+  accepted: 'accepted',
+  ignored: 'ignored',
+  refused: 'refused',
+  conflict: 'conflict',
+  failed: 'failed',
+  discarded: 'discarded',
+} as const;
+
+/**
+ * Safe diagnostic for one operation, in the order received.
+ */
+export interface BusinessOperation {
+  kind: BusinessOperationKind;
+  outcome: BusinessOperationOutcome;
+  /** A safe reason code for an ignored operation. */
+  reason?: string;
+  /** When the current object properties were read. Absent for stored occurrence facts. */
+  propertiesAsOf?: Timestamp;
+}
+
 /**
  * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
  */
@@ -7654,15 +7689,11 @@ export type ProviderCapability = typeof ProviderCapability[keyof typeof Provider
 
 
 export const ProviderCapability = {
-  eventSource: 'eventSource',
-  commerceSync: 'commerceSync',
-  businessEvents: 'businessEvents',
   smsSend: 'smsSend',
   deliveryCallbacks: 'deliveryCallbacks',
   hookSetup: 'hookSetup',
   telegramBot: 'telegramBot',
   emailSend: 'emailSend',
-  httpApiGuide: 'httpApiGuide',
 } as const;
 
 /**
@@ -7732,19 +7763,9 @@ export interface ConnectionSender {
  */
 export interface ConnectionDependencies {
   senders: ConnectionSender[];
-  /** An order subscription must be released before the Connection can be removed. */
-  orderSubscription: boolean;
+  /** Topic subscriptions must be released before the Connection can be removed. */
+  topicSubscriptions: boolean;
 }
-
-export type OrderSubscriptionState = typeof OrderSubscriptionState[keyof typeof OrderSubscriptionState];
-
-
-export const OrderSubscriptionState = {
-  inactive: 'inactive',
-  registering: 'registering',
-  active: 'active',
-  releasing: 'releasing',
-} as const;
 
 /**
  * Where an effective Provider limit comes from
@@ -7860,8 +7881,6 @@ export interface ConnectionResource {
   canSetPause: boolean;
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
-  /** Registration or release may require a retry if the provider call was interrupted. */
-  orderSubscriptionState: OrderSubscriptionState;
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
   maxPerSecond: number | null;
   /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
@@ -8287,6 +8306,7 @@ export const ContactExportSource = {
   instance: 'instance',
   event_source: 'event_source',
   onsite_form: 'onsite_form',
+  data_source: 'data_source',
 } as const;
 
 export interface ContactCreatedEventProperties {
@@ -10237,25 +10257,37 @@ export const CustomerImportMode = {
 } as const;
 
 /**
- * Counts returned for one page of imported contacts.
+ * Counts and status of the saved run.
  */
 export interface CustomerImportPage {
+  started: boolean;
+  complete: boolean;
+  failed: boolean;
   created: number;
   updated: number;
   skipped: number;
-  nextPageToken: string;
 }
 
+/**
+ * Named string values declared by the Import stream.
+ */
+export interface ImportStreamParameters {[key: string]: string}
+
 export interface CustomerImportPageInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
   pageToken?: string;
 }
 
 /**
- * The saved customer import configuration for a store Connection.
+ * Selection and saved progress of a Connection's customer Import stream.
  */
 export interface CustomerImportSettings {
   mode: CustomerImportMode;
   fields: string[];
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  progress: CustomerImportPage;
 }
 
 export interface CustomerImportPreview {
@@ -11792,6 +11824,26 @@ export interface SystemEventSelection {
 export type EventActionSelection = SystemEventSelection | CustomerEventSelection | InstanceActivityEventSelection;
 
 /**
+ * Progress committed for a single historical Event stream.
+ */
+export interface EventImportProgress {
+  started: boolean;
+  complete: boolean;
+  failed: boolean;
+  recorded: number;
+  skipped: number;
+}
+
+/**
+ * Saved configuration and progress of a historical Event stream.
+ */
+export interface EventImportSettings {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  progress: EventImportProgress;
+}
+
+/**
  * Event payload
  */
 export interface EventInput {
@@ -13065,16 +13117,13 @@ export interface OperationalWebhookSelection {
  * Saved progress for a Connection's historical order import.
  */
 export interface OrderImportProgress {
+  /** The saved sync mode. Empty before a run is started. */
+  syncMode: string;
+  parameters: ImportStreamParameters;
   started: boolean;
   complete: boolean;
+  failed: boolean;
   processed: number;
-}
-
-/**
- * Where a Connection's live paid order subscription stands.
- */
-export interface OrderSubscription {
-  state: OrderSubscriptionState;
 }
 
 export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
@@ -13390,8 +13439,6 @@ export interface ProviderUnsupported {
 export interface ProviderCatalogEntry {
   iconUrl?: string;
   setupInstructions?: string;
-  /** The selected adapter is available and supports Event source intake. */
-  eventSourceAvailable?: boolean;
   providerId: string;
   displayName: string;
   description: string;
@@ -13862,6 +13909,26 @@ export interface RuleList {
   nextCursor: string | null;
 }
 
+export interface RunCustomerImportInput {
+  /** Start another run when the preceding run completed. */
+  restart?: boolean;
+}
+
+/**
+ * Run one page from the saved position.
+ */
+export interface RunEventImportInput {
+  /** Start a new run if the previous run completed. */
+  restart?: boolean;
+}
+
+export interface RunOrderImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  /** Start another run when the preceding run completed. */
+  restart?: boolean;
+}
+
 /**
  * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
  */
@@ -14235,6 +14302,16 @@ export interface SetBroadcastSegmentInput {
 export interface SetCustomerImportInput {
   mode: CustomerImportMode;
   fields: string[];
+  syncMode: string;
+  parameters: ImportStreamParameters;
+}
+
+/**
+ * A source-declared historical Event stream configuration.
+ */
+export interface SetEventImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
 }
 
 /**
@@ -14744,6 +14821,7 @@ export type StoreOrderEventOutcome = typeof StoreOrderEventOutcome[keyof typeof 
 
 
 export const StoreOrderEventOutcome = {
+  ignored: 'ignored',
   pending: 'pending',
   applied: 'applied',
   conflict: 'conflict',
@@ -14753,12 +14831,13 @@ export const StoreOrderEventOutcome = {
 } as const;
 
 /**
- * Safe processing details for a verified store order delivery.
+ * Safe processing details for a verified Business event delivery.
  */
 export interface StoreOrderEvent {
   id: EntityId;
   kind: string;
   outcome: StoreOrderEventOutcome;
+  operations?: BusinessOperation[];
   receivedAt: Timestamp;
   /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
   acknowledgedAt?: Timestamp;
@@ -15606,6 +15685,41 @@ export interface TopicList {
   items: TopicResource[];
   /** Pass as `cursor` for the next page; null on the last page */
   nextCursor: string | null;
+}
+
+export type TopicSubscriptionState = typeof TopicSubscriptionState[keyof typeof TopicSubscriptionState];
+
+
+export const TopicSubscriptionState = {
+  inactive: 'inactive',
+  active: 'active',
+  pending: 'pending',
+  failed: 'failed',
+} as const;
+
+/**
+ * The desired settings and last confirmed state of a topic.
+ */
+export interface TopicSubscription {
+  id: string;
+  displayName: string;
+  parametersSchema: string;
+  parameters: ConnectionSettings;
+  state: TopicSubscriptionState;
+  active: boolean;
+  desiredActive: boolean;
+  issue?: ConnectionCheckIssue;
+  canActivate: boolean;
+  canRemove: boolean;
+}
+
+export interface TopicSubscriptionChange {
+  active: boolean;
+  parameters: ConnectionSettings;
+}
+
+export interface TopicSubscriptionList {
+  items: TopicSubscription[];
 }
 
 /**
@@ -16553,7 +16667,51 @@ export type ConnectionsCreateHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
+export type ConnectionsGetCustomerImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsUpdateCustomerImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsCreateCustomerImportPreviewParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsRunCustomerImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
 export type ConnectionsRunCustomerImportHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type ConnectionsGetEventImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsUpdateEventImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsRunEventImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsRunEventImportHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -16571,6 +16729,16 @@ export type ConnectionsListStoreOrderEventsParams = {
    * @maximum 100
    */
   limit?: number;
+};
+
+export type ConnectionsGetOrderImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsRunOrderImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
 };
 
 export type ConnectionsRunOrderImportHeaders = {

@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ordercustomer"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -34,19 +35,22 @@ func New() *Module { return &Module{} }
 func (m *Module) EraseCustomer(ctx context.Context, s *ent.Scoped, address emailaddress.Address) error {
 	unsettled := callbackinterpretation.UnsettledDeliveriesOf(s.WorkspaceID(), address)
 	held, err := s.StoreOrderEvent().Query().Where(unsettled).
-		Select(storeorderevent.FieldID, storeorderevent.FieldNormalizedOrder).All(ctx)
+		Select(storeorderevent.FieldID, storeorderevent.FieldNormalizedDelivery).All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, delivery := range held {
 		update := s.StoreOrderEvent().Update().
 			Where(storeorderevent.ID(delivery.ID), unsettled).
-			ClearCustomerEmailHash()
-		if body, ok := callbackinterpretation.ForgetCustomer(delivery.NormalizedOrder); ok {
-			update.SetNormalizedOrder(body)
+			ClearCustomerEmailHashes()
+		if body, remaining, ok := callbackinterpretation.ForgetOrderCustomer(s.WorkspaceID(), ordercustomer.Digest(s.WorkspaceID(), address), delivery.NormalizedDelivery); ok {
+			if len(remaining) != 0 {
+				update.SetCustomerEmailHashes(remaining)
+			}
+			update.SetNormalizedDelivery(body)
 		} else {
-			// Processed, an empty order is refused as invalid: it has no time it occurred at.
-			update.ClearNormalizedOrder()
+			// An unreadable delivery must not retain any personal data.
+			update.ClearNormalizedDelivery()
 		}
 		if _, err := update.Save(ctx); err != nil {
 			return err

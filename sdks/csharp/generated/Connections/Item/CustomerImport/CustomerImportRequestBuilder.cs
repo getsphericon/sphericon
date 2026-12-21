@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public CustomerImportRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import", pathParameters)
+        public CustomerImportRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import?streamId={streamId}", pathParameters)
         {
         }
         /// <summary>
@@ -42,7 +42,7 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public CustomerImportRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import", rawUrl)
+        public CustomerImportRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import?streamId={streamId}", rawUrl)
         {
         }
         /// <summary>
@@ -54,11 +54,11 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.CustomerImportSettings?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.CustomerImportSettings?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder.CustomerImportRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.CustomerImportSettings> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.CustomerImportSettings> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder.CustomerImportRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -78,11 +78,11 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.CustomerImportSettings?> PatchAsync(global::Sphericon.Generated.Models.SetCustomerImportInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.CustomerImportSettings?> PatchAsync(global::Sphericon.Generated.Models.SetCustomerImportInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder.CustomerImportRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.CustomerImportSettings> PatchAsync(global::Sphericon.Generated.Models.SetCustomerImportInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.CustomerImportSettings> PatchAsync(global::Sphericon.Generated.Models.SetCustomerImportInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder.CustomerImportRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -100,11 +100,11 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder.CustomerImportRequestBuilderGetQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder.CustomerImportRequestBuilderGetQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
@@ -120,11 +120,11 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPatchRequestInformation(global::Sphericon.Generated.Models.SetCustomerImportInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::Sphericon.Generated.Models.SetCustomerImportInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder.CustomerImportRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPatchRequestInformation(global::Sphericon.Generated.Models.SetCustomerImportInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::Sphericon.Generated.Models.SetCustomerImportInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder.CustomerImportRequestBuilderPatchQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -144,19 +144,53 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport
             return new global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
+        /// Read the saved import mode and the fields selected for manual import.
         /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class CustomerImportRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class CustomerImportRequestBuilderGetQueryParameters 
         {
+            /// <summary>Stable Import stream identifier declared by the Data source.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("streamId")]
+            public string? StreamId { get; set; }
+#nullable restore
+#else
+            [QueryParameter("streamId")]
+            public string StreamId { get; set; }
+#endif
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class CustomerImportRequestBuilderPatchRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class CustomerImportRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder.CustomerImportRequestBuilderGetQueryParameters>
+        {
+        }
+        /// <summary>
+        /// Save the import mode and the fields selected for manual import. The answer reads back what was saved.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class CustomerImportRequestBuilderPatchQueryParameters 
+        {
+            /// <summary>Stable Import stream identifier declared by the Data source.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("streamId")]
+            public string? StreamId { get; set; }
+#nullable restore
+#else
+            [QueryParameter("streamId")]
+            public string StreamId { get; set; }
+#endif
+        }
+        /// <summary>
+        /// Configuration for the request such as headers, query parameters, and middleware options.
+        /// </summary>
+        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class CustomerImportRequestBuilderPatchRequestConfiguration : RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder.CustomerImportRequestBuilderPatchQueryParameters>
         {
         }
     }

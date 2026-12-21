@@ -5,15 +5,11 @@ module Sphericon
     module Models
       # A capability an installed adapter offers.
       ProviderCapability = {
-        EventSource: "eventSource",
-        CommerceSync: "commerceSync",
-        BusinessEvents: "businessEvents",
         SmsSend: "smsSend",
         DeliveryCallbacks: "deliveryCallbacks",
         HookSetup: "hookSetup",
         TelegramBot: "telegramBot",
-        EmailSend: "emailSend",
-        HttpApiGuide: "httpApiGuide"
+        EmailSend: "emailSend"
       }.freeze
     end
   end

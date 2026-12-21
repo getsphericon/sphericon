@@ -144,7 +144,8 @@ func TestSiteCatalogOffersWorkflowGuidesToAMember(t *testing.T) {
 		require.True(t, found, "%s should be discoverable", want.name)
 		assert.Equal(t, want.name, entry.DisplayName)
 		assert.Equal(t, siteapi.ProviderSetupGuideOnly, entry.Setup)
-		assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilityHTTPAPIGuide}, entry.Capabilities)
+		assert.True(t, entry.DataSource.IsSet())
+		assert.Empty(t, entry.Capabilities)
 		assert.False(t, entry.CanAuthorizeAccount.Or(false))
 		assert.False(t, entry.CanAddEventSourceInput.Or(false))
 		require.NotEmpty(t, entry.SetupSections)
@@ -152,77 +153,124 @@ func TestSiteCatalogOffersWorkflowGuidesToAMember(t *testing.T) {
 	}
 }
 
-func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
+type catalogDataProvider struct {
+	manifest *integrationv1.ProviderManifest
+}
+
+func (p catalogDataProvider) Manifest() *integrationv1.ProviderManifest { return p.manifest }
+
+func (catalogDataProvider) NormalizeEventSource(context.Context, *integrationv1.NormalizeEventSourceRequest) (*integrationv1.NormalizeEventSourceResponse, error) {
+	return &integrationv1.NormalizeEventSourceResponse{}, nil
+}
+
+func (catalogDataProvider) VerifyCallback(context.Context, *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
+	return &integrationv1.VerifyCallbackResponse{}, nil
+}
+
+func (catalogDataProvider) SetTopicSubscription(context.Context, *integrationv1.TopicSubscriptionRequest) (*integrationv1.TopicSubscriptionResponse, error) {
+	return &integrationv1.TopicSubscriptionResponse{}, nil
+}
+
+func (catalogDataProvider) OAuth(ctx context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
+	if req.GetSettings()["zone"] != "north" || req.GetSettings()["secret"] != "example-credential" {
+		return &integrationv1.OAuthResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}, nil
+	}
+	return (catalogExecutor{}).OAuth(ctx, req)
+}
+
+func (catalogDataProvider) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}, nil
+}
+
+func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) {
 	multi := &integrationv1.ProviderManifest{
 		ProviderId: "fixture-data", DisplayName: "Fixture Data", SettingsVersion: 1,
-		DocumentationUrl: "https://example.com/data", Description: "Events and live orders",
-		Capabilities: []integrationv1.Capability{
-			integrationv1.Capability_CAPABILITY_EVENT_SOURCE,
-			integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS,
+		DocumentationUrl: "https://getsphericon.com/docs/integrations/fixture-data/", Description: "Ticket events",
+		DataSource: &integrationv1.DataSourceDefinition{
+			ReceiveEvents:      &integrationv1.EventReception{Mode: integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT},
+			SubscriptionTopics: []*integrationv1.SubscriptionTopic{{Id: "ticket-closed", DisplayName: "Ticket closed"}},
 		},
 		Oauth:             &integrationv1.OAuthSetup{},
-		AccountSchemaJson: `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,"required":["tenant"],"properties":{"tenant":{"type":"string","title":"Tenant name","pattern":"^[A-Za-z]+$"}}}`,
+		AccountSchemaJson: `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,"required":["tenant","zone","secret"],"x-identity":["tenant"],"properties":{"tenant":{"type":"string","title":"Tenant name","pattern":"^[A-Za-z]+$"},"zone":{"type":"string","title":"Zone"},"secret":{"type":"string","title":"Secret","writeOnly":true}}}`,
 		SetupSections:     []*integrationv1.SetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}},
+	}
+	forwarded := &integrationv1.ProviderManifest{
+		ProviderId: "fixture-feed", DisplayName: "Fixture Feed", SettingsVersion: 1,
+		DataSource: &integrationv1.DataSourceDefinition{ReceiveEvents: &integrationv1.EventReception{
+			Mode: integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_FORWARDED,
+		}},
 	}
 	incompatible := proto.CloneOf(multi)
 	incompatible.ProviderId = "incompatible-data"
 	incompatible.RequiredCapabilities = []integrationv1.Capability{100}
 	guide := &integrationv1.ProviderManifest{
 		ProviderId: "fixture-guide", DisplayName: "Fixture Guide",
-		Capabilities:  []integrationv1.Capability{integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE},
+		SettingsVersion: 1, DataSource: &integrationv1.DataSourceDefinition{},
 		SetupSections: []*integrationv1.SetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}},
 	}
-	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{multi, incompatible, guide})
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote), testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ProviderOAuthApps = config.ProviderOAuthApps{"fixture-data": {ClientID: "fixture-client", ClientSecret: "fixture-secret"}}
-	}))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	catalog, err := owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
-	require.NoError(t, err)
-	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, providerCatalogIDs(catalog))
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			registry := providerexec.NewRegistry()
+			for _, manifest := range []*integrationv1.ProviderManifest{multi, incompatible, guide, forwarded} {
+				require.NoError(t, registry.Register(catalogDataProvider{manifest: manifest}))
+			}
+			executor := accountCapabilityExecutor(t, registry, mode == "grpc")
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithConfig(func(cfg *config.Config) {
+				cfg.ProviderOAuthApps = config.ProviderOAuthApps{"fixture-data": {ClientID: "fixture-client", ClientSecret: "fixture-secret"}}
+			}))
+			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			catalog, err := owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
+			require.NoError(t, err)
+			require.Equal(t, []string{"fixture-data", "fixture-feed", "fixture-guide", "incompatible-data"}, providerCatalogIDs(catalog))
 
-	offered, instruction, refused := catalog[0], catalog[1], catalog[2]
-	assert.Equal(t, "Fixture Data", offered.DisplayName)
-	assert.Empty(t, offered.DocumentationURL, "vendor guides are reached through registered Docs pages")
-	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}}, offered.SetupSections)
-	assert.Equal(t, siteapi.ProviderSetupOAuth, offered.Setup)
-	assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupEventSource), offered.EventSourceSetup)
-	assert.True(t, offered.StoreProvider.Or(false))
-	assert.True(t, offered.CanAuthorizeAccount.Or(false))
-	assert.True(t, offered.CanAddEventSourceInput.Or(false))
-	assert.False(t, instruction.StoreProvider.Or(false))
-	assert.Equal(t, siteapi.ProviderSetupGuideOnly, instruction.Setup)
-	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}}, instruction.SetupSections)
-	assert.False(t, instruction.CanAuthorizeAccount.Or(false))
-	assert.False(t, instruction.CanAddEventSourceInput.Or(false))
-	assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupUpgradeRequired), refused.EventSourceSetup)
-	assert.True(t, refused.StoreProvider.Or(false))
-	assert.False(t, refused.CanAddEventSourceInput.Or(false))
+			offered, feed, instruction, refused := catalog[0], catalog[1], catalog[2], catalog[3]
+			assert.Equal(t, "Fixture Data", offered.DisplayName)
+			assert.Empty(t, offered.DocumentationURL, "the adapter cannot add an unregistered Docs link")
+			assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}}, offered.SetupSections)
+			assert.Equal(t, siteapi.ProviderSetupOAuth, offered.Setup)
+			assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupEventSource), feed.EventSourceSetup)
+			assert.Equal(t, []siteapi.SiteSubscriptionTopic{{ID: "ticket-closed", DisplayName: "Ticket closed"}}, offered.DataSource.Value.SubscriptionTopics)
+			assert.True(t, offered.CanAuthorizeAccount.Or(false))
+			assert.False(t, offered.CanAddEventSourceInput.Or(false))
+			assert.True(t, feed.CanAddEventSourceInput.Or(false))
+			assert.Empty(t, instruction.DataSource.Value.SubscriptionTopics)
+			assert.Equal(t, siteapi.ProviderSetupGuideOnly, instruction.Setup)
+			assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}}, instruction.SetupSections)
+			assert.False(t, instruction.CanAuthorizeAccount.Or(false))
+			assert.False(t, instruction.CanAddEventSourceInput.Or(false))
+			assert.Equal(t, siteapi.ProviderSetupUpgradeRequired, refused.Setup)
+			assert.NotEmpty(t, refused.DataSource.Value.SubscriptionTopics)
+			assert.False(t, refused.CanAddEventSourceInput.Or(false))
 
-	// test writes: start OAuth for a remotely discovered account and reject an incompatible setup.
-	request := &siteapi.SiteStartConnectionOAuthInput{ProviderID: offered.ProviderID, Name: "Main", Account: "MainTenant"}
-	oauthParams := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme()}
-	redirect, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-	require.NoError(t, err)
-	assert.Equal(t, "https://example.com/authorize?account=MainTenant", redirect.AuthorizationURL)
-	request.Account = "not a tenant"
-	_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"account"}, webhookRefusalFields(problem.Fields))
-	request.Account = "main"
-	request.ProviderID = refused.ProviderID
-	_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			// test writes: start OAuth for a discovered account and reject an incompatible setup.
+			request := &siteapi.SiteStartConnectionOAuthInput{ProviderID: offered.ProviderID, Name: "Main", Account: "MainTenant"}
+			oauthParams := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme()}
+			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			request.Settings = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"zone": "north", "secret": "example-credential"})
+			redirect, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
+			require.NoError(t, err)
+			assert.Equal(t, "https://example.com/authorize?account=MainTenant", redirect.AuthorizationURL)
+			request.Account = "not a tenant"
+			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
+			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{"account"}, webhookRefusalFields(problem.Fields))
+			request.Account = "main"
+			request.ProviderID = refused.ProviderID
+			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
-	member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
-	memberCatalog, err := member.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspaceID})
-	require.NoError(t, err)
-	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, providerCatalogIDs(memberCatalog))
-	assert.Equal(t, offered.SetupSections, memberCatalog[0].SetupSections)
-	assert.Equal(t, instruction.SetupSections, memberCatalog[1].SetupSections)
-	assert.False(t, memberCatalog[0].CanAuthorizeAccount.Or(false))
-	assert.False(t, memberCatalog[0].CanAddEventSourceInput.Or(false))
+			member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
+			workspaceID := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
+			memberCatalog, err := member.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspaceID})
+			require.NoError(t, err)
+			require.Equal(t, []string{"fixture-data", "fixture-feed", "fixture-guide", "incompatible-data"}, providerCatalogIDs(memberCatalog))
+			assert.Equal(t, offered.SetupSections, memberCatalog[0].SetupSections)
+			assert.Equal(t, instruction.SetupSections, memberCatalog[2].SetupSections)
+			assert.False(t, memberCatalog[0].CanAuthorizeAccount.Or(false))
+			assert.False(t, memberCatalog[1].CanAddEventSourceInput.Or(false))
+		})
+	}
 }
 
 func TestSiteProviderLogoFromRemoteCatalog(t *testing.T) {
@@ -257,9 +305,9 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	manifest := vonage.New(nil, "").Manifest()
 	manifest.Capabilities = []integrationv1.Capability{
 		integrationv1.Capability_CAPABILITY_SMS_SEND,
-		integrationv1.Capability_CAPABILITY_EVENT_SOURCE,
 		100,
 	}
+	manifest.DataSource = &integrationv1.DataSourceDefinition{ReceiveEvents: &integrationv1.EventReception{Mode: integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_FORWARDED}}
 	manifest.AccountSchemaJson = `{
 		"$schema":"https://json-schema.org/draft/2020-12/schema",
 		"type":"object","additionalProperties":false,"x-identity":["apiKey"],"required":["apiKey","apiSecret","region"],
@@ -279,8 +327,8 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
-	assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend, siteapi.ProviderCapabilityEventSource}, catalog[0].Capabilities)
-	assert.True(t, catalog[0].EventSourceAvailable.Value)
+	assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend}, catalog[0].Capabilities)
+	assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupEventSource), catalog[0].EventSourceSetup)
 	assert.Equal(t, siteapi.ProviderSetupAccountSchema, catalog[0].Setup)
 	assert.Contains(t, catalog[0].AccountSchema, `"region"`)
 	assert.NotContains(t, catalog[0].AccountSchema, "private-default")
@@ -445,7 +493,7 @@ type catalogExecutor struct {
 }
 
 func (e catalogExecutor) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}, nil
+	return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE, AccountId: "fixture-account"}, nil
 }
 
 func (e catalogExecutor) OAuth(_ context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {

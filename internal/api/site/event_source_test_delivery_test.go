@@ -40,6 +40,7 @@ func TestEventSourceTestDeliveryReportsParsingWithoutConsumingTheLiveMessage(t *
 		raw, err := json.Marshal(list.Items)
 		require.NoError(t, err)
 		assert.NotContains(t, string(raw), issued.Key)
+		assert.NotContains(t, string(raw), "opaque-private-data")
 		return list.Items
 	}
 	const live = "/sources/segment"
@@ -54,11 +55,12 @@ func TestEventSourceTestDeliveryReportsParsingWithoutConsumingTheLiveMessage(t *
 	send(live+"/test-auth", issued.Key, "", http.StatusOK)
 	send(live+"/test", issued.Key, `{"batch":[`+track+`,`+identify+`,`+ignored+`,`+invalid+`]}`, http.StatusOK)
 	send(live+"/test", issued.Key, `{`, http.StatusBadRequest)
+	send(live+"/test", issued.Key, strings.TrimSuffix(track, "}")+`,"arbitrary":"opaque-private-data"}`, http.StatusOK)
 	tested := segmentSource(t, member)
 	assert.Equal(t, issued.Resource.KeyLastUsedAt, tested.KeyLastUsedAt)
 	assert.Equal(t, issued.Resource.LastDeliveredAt, tested.LastDeliveredAt)
 	sampleOutcomes := []string{
-		string(siteapi.SiteTrackingOutcomeTestParsed), string(siteapi.SiteTrackingOutcomeTestParsed),
+		string(siteapi.SiteTrackingOutcomeTestParsed), string(siteapi.SiteTrackingOutcomeTestParsed), string(siteapi.SiteTrackingOutcomeTestParsed),
 		string(siteapi.SiteTrackingOutcomeTestIgnored),
 		string(siteapi.SiteTrackingOutcomeTestRejected), string(siteapi.SiteTrackingOutcomeTestRejected),
 	}
@@ -70,7 +72,7 @@ func TestEventSourceTestDeliveryReportsParsingWithoutConsumingTheLiveMessage(t *
 	require.NoError(t, err)
 	assert.Empty(t, contacts.Items)
 
-	send(live, issued.Key, track, http.StatusOK)
+	send(live, issued.Key, strings.TrimSuffix(track, "}")+`,"arbitrary":"opaque-private-data"}`, http.StatusOK)
 	send(live, issued.Key, track, http.StatusOK)
 	allOutcomes := slices.Concat(sampleOutcomes, []string{string(siteapi.SiteTrackingOutcomeAccepted), string(siteapi.SiteTrackingOutcomeDuplicate)})
 	assert.ElementsMatch(t, allOutcomes, attemptOutcomes(report()))

@@ -81,14 +81,14 @@ func DeliveryKey(v string) predicate.StoreOrderEvent {
 	return predicate.StoreOrderEvent(sql.FieldEQ(FieldDeliveryKey, v))
 }
 
-// NormalizedOrder applies equality check predicate on the "normalized_order" field. It's identical to NormalizedOrderEQ.
-func NormalizedOrder(v []byte) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldEQ(FieldNormalizedOrder, v))
+// NormalizedDelivery applies equality check predicate on the "normalized_delivery" field. It's identical to NormalizedDeliveryEQ.
+func NormalizedDelivery(v []byte) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldNormalizedDelivery, v))
 }
 
-// CustomerEmailHash applies equality check predicate on the "customer_email_hash" field. It's identical to CustomerEmailHashEQ.
-func CustomerEmailHash(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldEQ(FieldCustomerEmailHash, v))
+// IdentifiedContact applies equality check predicate on the "identified_contact" field. It's identical to IdentifiedContactEQ.
+func IdentifiedContact(v int64) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldIdentifiedContact, v))
 }
 
 // ConflictAcknowledgedAt applies equality check predicate on the "conflict_acknowledged_at" field. It's identical to ConflictAcknowledgedAtEQ.
@@ -291,129 +291,104 @@ func DeliveryKeyContainsFold(v string) predicate.StoreOrderEvent {
 	return predicate.StoreOrderEvent(sql.FieldContainsFold(FieldDeliveryKey, v))
 }
 
-// NormalizedOrderEQ applies the EQ predicate on the "normalized_order" field.
-func NormalizedOrderEQ(v []byte) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldEQ(FieldNormalizedOrder, v))
+// NormalizedDeliveryEQ applies the EQ predicate on the "normalized_delivery" field.
+func NormalizedDeliveryEQ(v []byte) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldNormalizedDelivery, v))
 }
 
-// NormalizedOrderNEQ applies the NEQ predicate on the "normalized_order" field.
-func NormalizedOrderNEQ(v []byte) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldNEQ(FieldNormalizedOrder, v))
+// NormalizedDeliveryNEQ applies the NEQ predicate on the "normalized_delivery" field.
+func NormalizedDeliveryNEQ(v []byte) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNEQ(FieldNormalizedDelivery, v))
 }
 
-// NormalizedOrderIn applies the In predicate on the "normalized_order" field.
-func NormalizedOrderIn(vs ...[]byte) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldIn(FieldNormalizedOrder, vs...))
+// NormalizedDeliveryIn applies the In predicate on the "normalized_delivery" field.
+func NormalizedDeliveryIn(vs ...[]byte) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIn(FieldNormalizedDelivery, vs...))
 }
 
-// NormalizedOrderNotIn applies the NotIn predicate on the "normalized_order" field.
-func NormalizedOrderNotIn(vs ...[]byte) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldNotIn(FieldNormalizedOrder, vs...))
+// NormalizedDeliveryNotIn applies the NotIn predicate on the "normalized_delivery" field.
+func NormalizedDeliveryNotIn(vs ...[]byte) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotIn(FieldNormalizedDelivery, vs...))
 }
 
-// NormalizedOrderGT applies the GT predicate on the "normalized_order" field.
-func NormalizedOrderGT(v []byte) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldGT(FieldNormalizedOrder, v))
+// NormalizedDeliveryGT applies the GT predicate on the "normalized_delivery" field.
+func NormalizedDeliveryGT(v []byte) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldGT(FieldNormalizedDelivery, v))
 }
 
-// NormalizedOrderGTE applies the GTE predicate on the "normalized_order" field.
-func NormalizedOrderGTE(v []byte) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldGTE(FieldNormalizedOrder, v))
+// NormalizedDeliveryGTE applies the GTE predicate on the "normalized_delivery" field.
+func NormalizedDeliveryGTE(v []byte) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldGTE(FieldNormalizedDelivery, v))
 }
 
-// NormalizedOrderLT applies the LT predicate on the "normalized_order" field.
-func NormalizedOrderLT(v []byte) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldLT(FieldNormalizedOrder, v))
+// NormalizedDeliveryLT applies the LT predicate on the "normalized_delivery" field.
+func NormalizedDeliveryLT(v []byte) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldLT(FieldNormalizedDelivery, v))
 }
 
-// NormalizedOrderLTE applies the LTE predicate on the "normalized_order" field.
-func NormalizedOrderLTE(v []byte) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldLTE(FieldNormalizedOrder, v))
+// NormalizedDeliveryLTE applies the LTE predicate on the "normalized_delivery" field.
+func NormalizedDeliveryLTE(v []byte) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldLTE(FieldNormalizedDelivery, v))
 }
 
-// NormalizedOrderIsNil applies the IsNil predicate on the "normalized_order" field.
-func NormalizedOrderIsNil() predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldIsNull(FieldNormalizedOrder))
+// NormalizedDeliveryIsNil applies the IsNil predicate on the "normalized_delivery" field.
+func NormalizedDeliveryIsNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIsNull(FieldNormalizedDelivery))
 }
 
-// NormalizedOrderNotNil applies the NotNil predicate on the "normalized_order" field.
-func NormalizedOrderNotNil() predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldNotNull(FieldNormalizedOrder))
+// NormalizedDeliveryNotNil applies the NotNil predicate on the "normalized_delivery" field.
+func NormalizedDeliveryNotNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotNull(FieldNormalizedDelivery))
 }
 
-// CustomerEmailHashEQ applies the EQ predicate on the "customer_email_hash" field.
-func CustomerEmailHashEQ(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldEQ(FieldCustomerEmailHash, v))
+// CustomerEmailHashesIsNil applies the IsNil predicate on the "customer_email_hashes" field.
+func CustomerEmailHashesIsNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIsNull(FieldCustomerEmailHashes))
 }
 
-// CustomerEmailHashNEQ applies the NEQ predicate on the "customer_email_hash" field.
-func CustomerEmailHashNEQ(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldNEQ(FieldCustomerEmailHash, v))
+// CustomerEmailHashesNotNil applies the NotNil predicate on the "customer_email_hashes" field.
+func CustomerEmailHashesNotNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotNull(FieldCustomerEmailHashes))
 }
 
-// CustomerEmailHashIn applies the In predicate on the "customer_email_hash" field.
-func CustomerEmailHashIn(vs ...string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldIn(FieldCustomerEmailHash, vs...))
+// OperationsIsNil applies the IsNil predicate on the "operations" field.
+func OperationsIsNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIsNull(FieldOperations))
 }
 
-// CustomerEmailHashNotIn applies the NotIn predicate on the "customer_email_hash" field.
-func CustomerEmailHashNotIn(vs ...string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldNotIn(FieldCustomerEmailHash, vs...))
+// OperationsNotNil applies the NotNil predicate on the "operations" field.
+func OperationsNotNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotNull(FieldOperations))
 }
 
-// CustomerEmailHashGT applies the GT predicate on the "customer_email_hash" field.
-func CustomerEmailHashGT(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldGT(FieldCustomerEmailHash, v))
+// IdentifiedContactEQ applies the EQ predicate on the "identified_contact" field.
+func IdentifiedContactEQ(v int64) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldIdentifiedContact, v))
 }
 
-// CustomerEmailHashGTE applies the GTE predicate on the "customer_email_hash" field.
-func CustomerEmailHashGTE(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldGTE(FieldCustomerEmailHash, v))
+// IdentifiedContactNEQ applies the NEQ predicate on the "identified_contact" field.
+func IdentifiedContactNEQ(v int64) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNEQ(FieldIdentifiedContact, v))
 }
 
-// CustomerEmailHashLT applies the LT predicate on the "customer_email_hash" field.
-func CustomerEmailHashLT(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldLT(FieldCustomerEmailHash, v))
+// IdentifiedContactIn applies the In predicate on the "identified_contact" field.
+func IdentifiedContactIn(vs ...int64) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIn(FieldIdentifiedContact, vs...))
 }
 
-// CustomerEmailHashLTE applies the LTE predicate on the "customer_email_hash" field.
-func CustomerEmailHashLTE(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldLTE(FieldCustomerEmailHash, v))
+// IdentifiedContactNotIn applies the NotIn predicate on the "identified_contact" field.
+func IdentifiedContactNotIn(vs ...int64) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotIn(FieldIdentifiedContact, vs...))
 }
 
-// CustomerEmailHashContains applies the Contains predicate on the "customer_email_hash" field.
-func CustomerEmailHashContains(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldContains(FieldCustomerEmailHash, v))
+// IdentifiedContactIsNil applies the IsNil predicate on the "identified_contact" field.
+func IdentifiedContactIsNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIsNull(FieldIdentifiedContact))
 }
 
-// CustomerEmailHashHasPrefix applies the HasPrefix predicate on the "customer_email_hash" field.
-func CustomerEmailHashHasPrefix(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldHasPrefix(FieldCustomerEmailHash, v))
-}
-
-// CustomerEmailHashHasSuffix applies the HasSuffix predicate on the "customer_email_hash" field.
-func CustomerEmailHashHasSuffix(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldHasSuffix(FieldCustomerEmailHash, v))
-}
-
-// CustomerEmailHashIsNil applies the IsNil predicate on the "customer_email_hash" field.
-func CustomerEmailHashIsNil() predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldIsNull(FieldCustomerEmailHash))
-}
-
-// CustomerEmailHashNotNil applies the NotNil predicate on the "customer_email_hash" field.
-func CustomerEmailHashNotNil() predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldNotNull(FieldCustomerEmailHash))
-}
-
-// CustomerEmailHashEqualFold applies the EqualFold predicate on the "customer_email_hash" field.
-func CustomerEmailHashEqualFold(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldEqualFold(FieldCustomerEmailHash, v))
-}
-
-// CustomerEmailHashContainsFold applies the ContainsFold predicate on the "customer_email_hash" field.
-func CustomerEmailHashContainsFold(v string) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldContainsFold(FieldCustomerEmailHash, v))
+// IdentifiedContactNotNil applies the NotNil predicate on the "identified_contact" field.
+func IdentifiedContactNotNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotNull(FieldIdentifiedContact))
 }
 
 // ProcessingStateEQ applies the EQ predicate on the "processing_state" field.
@@ -614,6 +589,29 @@ func HasConnection() predicate.StoreOrderEvent {
 func HasConnectionWith(preds ...predicate.Connection) predicate.StoreOrderEvent {
 	return predicate.StoreOrderEvent(func(s *sql.Selector) {
 		step := newConnectionStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasIdentifiedPerson applies the HasEdge predicate on the "identified_person" edge.
+func HasIdentifiedPerson() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, IdentifiedPersonTable, IdentifiedPersonColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasIdentifiedPersonWith applies the HasEdge predicate on the "identified_person" edge with a given conditions (other predicates).
+func HasIdentifiedPersonWith(preds ...predicate.Contact) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(func(s *sql.Selector) {
+		step := newIdentifiedPersonStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
