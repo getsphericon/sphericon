@@ -43306,10 +43306,10 @@ type SiteTopicChoicesListParams struct {
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
-	PageSize        OptInt32   `json:",omitempty,omitzero"`
-	Search          OptString  `json:",omitempty,omitzero"`
-	IncludeArchived OptBool    `json:",omitempty,omitzero"`
-	ExcludeTopic    []EntityID `json:",omitempty"`
+	PageSize        OptInt32              `json:",omitempty,omitzero"`
+	Search          OptString             `json:",omitempty,omitzero"`
+	IncludeArchived OptBool               `json:",omitempty,omitzero"`
+	ExcludeTopic    []SiteExcludedTopicID `json:",omitempty"`
 }
 
 func unpackSiteTopicChoicesListParams(packed middleware.Parameters) (params SiteTopicChoicesListParams) {
@@ -43362,7 +43362,7 @@ func unpackSiteTopicChoicesListParams(packed middleware.Parameters) (params Site
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.ExcludeTopic = v.([]EntityID)
+			params.ExcludeTopic = v.([]SiteExcludedTopicID)
 		}
 	}
 	return params
@@ -43666,7 +43666,7 @@ func decodeSiteTopicChoicesListParams(args [1]string, argsEscaped bool, r *http.
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
 				params.ExcludeTopic = nil
 				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotExcludeTopicVal EntityID
+					var paramsDotExcludeTopicVal SiteExcludedTopicID
 					if err := func() error {
 						var paramsDotExcludeTopicValVal string
 						if err := func() error {
@@ -43685,7 +43685,7 @@ func decodeSiteTopicChoicesListParams(args [1]string, argsEscaped bool, r *http.
 						}(); err != nil {
 							return err
 						}
-						paramsDotExcludeTopicVal = EntityID(paramsDotExcludeTopicValVal)
+						paramsDotExcludeTopicVal = SiteExcludedTopicID(paramsDotExcludeTopicValVal)
 						return nil
 					}(); err != nil {
 						return err

@@ -16,6 +16,12 @@
 export type EntityId = string;
 
 /**
+ * ID of an existing choice to omit, as a positive decimal string.
+ * @pattern ^[1-9][0-9]{0,17}$
+ */
+export type SiteExcludedTopicId = string;
+
+/**
  * A Topic label and its current availability, without its related senders.
  */
 export interface SiteTopicChoice {
@@ -237,7 +243,7 @@ export type SiteTopicChoicesListParams = {
   pageSize?: SiteTopicPageQueryPageSizeParameter;
   search?: string;
   includeArchived?: boolean;
-  excludeTopic?: EntityId[];
+  excludeTopic?: SiteExcludedTopicId[];
 };
 
 /**

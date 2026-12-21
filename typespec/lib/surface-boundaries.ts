@@ -48,10 +48,14 @@ function contractDependencies(
           const targetFile = relative(root, location.file.path)
           const targetOwner = targetFile.split('/')[0] ?? ''
           const foreignSurface = surfaces.has(targetOwner) && targetOwner !== owner
-          const sharedModel =
+          const sharedTransportType =
             (targetOwner === 'common' || targetOwner === 'lib') &&
-            (type.kind === 'Model' || type.kind === 'Union')
-          if (foreignSurface || sharedModel) {
+            (type.kind === 'Model' ||
+              type.kind === 'Union' ||
+              type.kind === 'Enum' ||
+              type.kind === 'EnumMember' ||
+              type.kind === 'Scalar')
+          if (foreignSurface || sharedTransportType) {
             findings.add(
               `${file}#${declarationPath(node)} -> ${targetFile}#${declarationPath(target)}`,
             )

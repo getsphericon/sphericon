@@ -247,7 +247,7 @@ function tableRows<T extends Page>(
   term: string | undefined,
 ): { loading: boolean; variant: 'skeleton' | 'bar'; page: T | undefined } {
   // The draft search describes a different set of rows until its route loader settles.
-  if ((draft.trim() || undefined) !== term) {
+  if (draft.trim() !== (term?.trim() ?? '')) {
     return { loading: true, variant: 'skeleton', page: undefined }
   }
   return { loading: list.isFetching, variant: 'bar', page: list.data }

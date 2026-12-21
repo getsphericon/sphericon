@@ -15,6 +15,14 @@ export const EntityId = zod.string().regex(EntityIdRegExp).describe('A primary k
 export type EntityId = zod.input<typeof EntityId>;
 export type EntityIdOutput = zod.output<typeof EntityId>;
 
+export const SiteExcludedTopicIdRegExp = new RegExp('^[1-9][0-9]{0,17}$');
+
+
+export const SiteExcludedTopicId = zod.string().regex(SiteExcludedTopicIdRegExp).describe('ID of an existing choice to omit, as a positive decimal string.');
+
+export type SiteExcludedTopicId = zod.input<typeof SiteExcludedTopicId>;
+export type SiteExcludedTopicIdOutput = zod.output<typeof SiteExcludedTopicId>;
+
 export const SiteTopicChoice = zod.object({
   "id": EntityId,
   "name": zod.string(),
@@ -177,7 +185,7 @@ export const SiteTopicChoicesListQueryParams = zod.object({
   "pageSize": zod.int().min(siteTopicChoicesListQueryPageSizeMin).max(siteTopicChoicesListQueryPageSizeMax).default(siteTopicChoicesListQueryPageSizeDefault).describe('Page size.'),
   "search": zod.string().exactOptional(),
   "includeArchived": zod.boolean().exactOptional(),
-  "excludeTopic": zod.array(EntityId).exactOptional()
+  "excludeTopic": zod.array(SiteExcludedTopicId).exactOptional()
 })
 
 export const SiteTopicChoicesListResponse = zod.object({

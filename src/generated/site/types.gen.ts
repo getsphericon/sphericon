@@ -16149,6 +16149,11 @@ export type SiteEventSourceTrustResponse = {
 };
 
 /**
+ * ID of an existing choice to omit, as a positive decimal string.
+ */
+export type SiteExcludedTopicId = string;
+
+/**
  * Request a password-reset link (every well-formed address is accepted; no account enumeration)
  */
 export type SiteForgotPasswordInput = {

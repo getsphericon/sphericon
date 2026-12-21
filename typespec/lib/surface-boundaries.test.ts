@@ -6,10 +6,12 @@ import { findContractSurfaceDependencies } from './surface-boundaries.ts'
 
 const fixtures = join(import.meta.dirname, 'testdata', 'surface-boundaries')
 
-await test('two surfaces may not return the same shared TypeSpec model', async () => {
+await test('surfaces may not use shared models, enums or validation scalars', async () => {
   assert.deepEqual(await findContractSurfaceDependencies(join(fixtures, 'shared')), [
     'external/main.tsp#getContact -> common/contact.tsp#Contact',
     'site/main.tsp#getContact -> common/contact.tsp#Contact',
+    'site/main.tsp#searchContacts -> common/contact.tsp#ContactNumber',
+    'site/main.tsp#searchContacts.state -> common/contact.tsp#ContactState',
   ])
 })
 

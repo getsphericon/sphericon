@@ -78964,6 +78964,8 @@ func (s *SiteEventsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
+type SiteExcludedTopicID string
+
 // Request a password-reset link (every well-formed address is accepted; no account enumeration).
 // Ref: #/components/schemas/SiteForgotPasswordInput
 type SiteForgotPasswordInput struct {

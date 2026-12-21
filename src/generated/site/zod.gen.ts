@@ -5467,6 +5467,11 @@ export const zSiteEventSourcePaths = z.object({
 });
 
 /**
+ * ID of an existing choice to omit, as a positive decimal string.
+ */
+export const zSiteExcludedTopicId = z.string().regex(/^[1-9][0-9]{0,17}$/);
+
+/**
  * Request a password-reset link (every well-formed address is accepted; no account enumeration)
  */
 export const zSiteForgotPasswordInput = z.strictObject({
