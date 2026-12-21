@@ -103,7 +103,7 @@ import (
 
 type ConverterImpl struct{}
 
-func (c *ConverterImpl) APITokenList(source pagination.NewestPage[*ent.ApiToken]) *external.APITokenList {
+func (c *ConverterImpl) APITokenList(source pagination.NewestPage[*ent.APIToken]) *external.APITokenList {
 	var externalapiAPITokenList external.APITokenList
 	externalapiAPITokenList.Items = c.ApiTokensToInfos(source.Items)
 	externalapiAPITokenList.NextCursor = omitEmpty(source.Next)
@@ -154,7 +154,7 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external
 	externalapiPostalAddress.PostalCode = optNonEmpty(source.PostalCode)
 	return externalapiPostalAddress
 }
-func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.APITokenInfo {
+func (c *ConverterImpl) ApiTokenToInfo(source *ent.APIToken) external.APITokenInfo {
 	var externalapiAPITokenInfo external.APITokenInfo
 	if source != nil {
 		externalapiAPITokenInfo.ID = EntityID((*source).ID)
@@ -172,7 +172,7 @@ func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.APITokenIn
 	}
 	return externalapiAPITokenInfo
 }
-func (c *ConverterImpl) ApiTokensToInfos(source []*ent.ApiToken) []external.APITokenInfo {
+func (c *ConverterImpl) ApiTokensToInfos(source []*ent.APIToken) []external.APITokenInfo {
 	var externalapiAPITokenInfoList []external.APITokenInfo
 	externalapiAPITokenInfoList = make([]external.APITokenInfo, len(source))
 	for i := 0; i < len(source); i++ {

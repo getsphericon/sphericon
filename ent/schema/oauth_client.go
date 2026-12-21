@@ -52,7 +52,7 @@ func (OAuthClient) Edges() []ent.Edge {
 		edge.To("codes", OAuthCode.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		// The Agent connections approved for the client end with it, and so do their refresh tokens.
-		edge.To("agent_connections", ApiToken.Type).
+		edge.To("agent_connections", APIToken.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }

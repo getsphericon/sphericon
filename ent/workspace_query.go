@@ -147,7 +147,7 @@ type WorkspaceQuery struct {
 	withBindings                       *BindingQuery
 	withStartTokens                    *StartTokenQuery
 	withDownloadLinks                  *DownloadLinkQuery
-	withAPITokens                      *ApiTokenQuery
+	withAPITokens                      *APITokenQuery
 	withIdempotencyKeys                *IdempotencyKeyQuery
 	withOauthCodes                     *OAuthCodeQuery
 	withIntegrations                   *IntegrationQuery
@@ -769,8 +769,8 @@ func (_q *WorkspaceQuery) QueryDownloadLinks() *DownloadLinkQuery {
 }
 
 // QueryAPITokens chains the current query on the "api_tokens" edge.
-func (_q *WorkspaceQuery) QueryAPITokens() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *WorkspaceQuery) QueryAPITokens() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -3039,8 +3039,8 @@ func (_q *WorkspaceQuery) WithDownloadLinks(opts ...func(*DownloadLinkQuery)) *W
 
 // WithAPITokens tells the query-builder to eager-load the nodes that are connected to
 // the "api_tokens" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithAPITokens(opts ...func(*ApiTokenQuery)) *WorkspaceQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *WorkspaceQuery) WithAPITokens(opts ...func(*APITokenQuery)) *WorkspaceQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -4267,8 +4267,8 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	}
 	if query := _q.withAPITokens; query != nil {
 		if err := _q.loadAPITokens(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.APITokens = []*ApiToken{} },
-			func(n *Workspace, e *ApiToken) { n.Edges.APITokens = append(n.Edges.APITokens, e) }); err != nil {
+			func(n *Workspace) { n.Edges.APITokens = []*APIToken{} },
+			func(n *Workspace, e *APIToken) { n.Edges.APITokens = append(n.Edges.APITokens, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -5556,7 +5556,7 @@ func (_q *WorkspaceQuery) loadDownloadLinks(ctx context.Context, query *Download
 	}
 	return nil
 }
-func (_q *WorkspaceQuery) loadAPITokens(ctx context.Context, query *ApiTokenQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ApiToken)) error {
+func (_q *WorkspaceQuery) loadAPITokens(ctx context.Context, query *APITokenQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *APIToken)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
 	for i := range nodes {
@@ -5569,7 +5569,7 @@ func (_q *WorkspaceQuery) loadAPITokens(ctx context.Context, query *ApiTokenQuer
 	if len(query.ctx.Fields) > 0 {
 		query.ctx.AppendFieldOnce(apitoken.FieldWorkspaceID)
 	}
-	query.Where(predicate.ApiToken(func(s *sql.Selector) {
+	query.Where(predicate.APIToken(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.APITokensColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)

@@ -420,8 +420,8 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		slices.Sort(ids)
 		ids = slices.Compact(ids)
 		if len(ids) > 0 {
-			if n, countErr := s.c.ApiToken.Query().Where(apitoken.IDIn(ids...), apitoken.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
-				return fmt.Errorf("api_tokens: ApiToken: %w", ErrNotInWorkspace)
+			if n, countErr := s.c.APIToken.Query().Where(apitoken.IDIn(ids...), apitoken.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("api_tokens: APIToken: %w", ErrNotInWorkspace)
 			}
 		}
 	}

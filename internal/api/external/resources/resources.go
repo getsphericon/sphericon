@@ -943,10 +943,10 @@ type Converter interface {
 	AutomationResultsPointToResource(source automations.ResultsPoint) externalapi.AutomationResultsPoint
 	// The period is the one the request named: the handler attaches it.
 	AutomationResultsToResource(source automations.Results) externalapi.AutomationResults
-	ApiTokenToInfo(source *ent.ApiToken) externalapi.APITokenInfo
-	ApiTokensToInfos(source []*ent.ApiToken) []externalapi.APITokenInfo
+	ApiTokenToInfo(source *ent.APIToken) externalapi.APITokenInfo
+	ApiTokensToInfos(source []*ent.APIToken) []externalapi.APITokenInfo
 	// goverter:map Next NextCursor | omitEmpty
-	APITokenList(source pagination.NewestPage[*ent.ApiToken]) *externalapi.APITokenList
+	APITokenList(source pagination.NewestPage[*ent.APIToken]) *externalapi.APITokenList
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (externalapi.SegmentResource, error)
@@ -2389,7 +2389,7 @@ func engagementTrackingLocation(id int64) string {
 }
 
 // tokenLocation is where the API token is read.
-func tokenLocation(t *ent.ApiToken) string {
+func tokenLocation(t *ent.APIToken) string {
 	return apilinks.AuthTokensGet(convert.ID[string](t.ID)).String()
 }
 

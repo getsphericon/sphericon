@@ -192,8 +192,8 @@ func (_c *OnsiteFormAuthorCreate) SetUser(v *User) *OnsiteFormAuthorCreate {
 	return _c.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_c *OnsiteFormAuthorCreate) SetToken(v *ApiToken) *OnsiteFormAuthorCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_c *OnsiteFormAuthorCreate) SetToken(v *APIToken) *OnsiteFormAuthorCreate {
 	return _c.SetTokenID(v.ID)
 }
 

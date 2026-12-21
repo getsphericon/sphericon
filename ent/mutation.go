@@ -219,7 +219,7 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeApiToken                      = "ApiToken"
+	TypeAPIToken                      = "APIToken"
 	TypeAttentionBaseline             = "AttentionBaseline"
 	TypeAttentionItem                 = "AttentionItem"
 	TypeAuditEntry                    = "AuditEntry"
@@ -350,23 +350,23 @@ const (
 	TypeWorkspaceStanding             = "WorkspaceStanding"
 )
 
-// ApiTokenMutation represents an operation that mutates the ApiToken nodes in the graph.
-type ApiTokenMutation struct {
+// APITokenMutation represents an operation that mutates the APIToken nodes in the graph.
+type APITokenMutation struct {
 	apitoken.Mutation
 	config
 	id       *int64
 	done     bool
-	oldValue func(context.Context) (*ApiToken, error)
+	oldValue func(context.Context) (*APIToken, error)
 }
 
-var _ ent.Mutation = (*ApiTokenMutation)(nil)
+var _ ent.Mutation = (*APITokenMutation)(nil)
 
 // apitokenOption allows management of the mutation configuration using functional options.
-type apitokenOption func(*ApiTokenMutation)
+type apitokenOption func(*APITokenMutation)
 
-// newApiTokenMutation creates new mutation for the ApiToken entity.
-func newApiTokenMutation(c config, op Op, opts ...apitokenOption) *ApiTokenMutation {
-	m := &ApiTokenMutation{
+// newAPITokenMutation creates new mutation for the APIToken entity.
+func newAPITokenMutation(c config, op Op, opts ...apitokenOption) *APITokenMutation {
+	m := &APITokenMutation{
 		Mutation: *apitoken.NewMutation(op),
 		config:   c,
 	}
@@ -377,34 +377,34 @@ func newApiTokenMutation(c config, op Op, opts ...apitokenOption) *ApiTokenMutat
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of ApiToken entities.
-func (m *ApiTokenMutation) SetID(id int64) {
+// operation is only accepted on creation of APIToken entities.
+func (m *APITokenMutation) SetID(id int64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *ApiTokenMutation) ID() (id int64, exists bool) {
+func (m *APITokenMutation) ID() (id int64, exists bool) {
 	if m.id == nil {
 		return
 	}
 	return *m.id, true
 }
 
-// withApiTokenID sets the ID field of the mutation.
-func withApiTokenID(id int64) apitokenOption {
-	return func(m *ApiTokenMutation) {
+// withAPITokenID sets the ID field of the mutation.
+func withAPITokenID(id int64) apitokenOption {
+	return func(m *APITokenMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *ApiToken
+			value *APIToken
 		)
-		m.oldValue = func(ctx context.Context) (*ApiToken, error) {
+		m.oldValue = func(ctx context.Context) (*APIToken, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().ApiToken.Get(ctx, id)
+					value, err = m.Client().APIToken.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -413,10 +413,10 @@ func withApiTokenID(id int64) apitokenOption {
 	}
 }
 
-// withApiToken sets the old ApiToken of the mutation.
-func withApiToken(node *ApiToken) apitokenOption {
-	return func(m *ApiTokenMutation) {
-		m.oldValue = func(context.Context) (*ApiToken, error) {
+// withAPIToken sets the old APIToken of the mutation.
+func withAPIToken(node *APIToken) apitokenOption {
+	return func(m *APITokenMutation) {
+		m.oldValue = func(context.Context) (*APIToken, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -425,7 +425,7 @@ func withApiToken(node *ApiToken) apitokenOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m ApiTokenMutation) Client() *Client {
+func (m APITokenMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -433,7 +433,7 @@ func (m ApiTokenMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m ApiTokenMutation) Tx() (*Tx, error) {
+func (m APITokenMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -446,7 +446,7 @@ func (m ApiTokenMutation) Tx() (*Tx, error) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *ApiTokenMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *APITokenMutation) IDs(ctx context.Context) ([]int64, error) {
 	switch {
 	case m.Op().Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -455,16 +455,16 @@ func (m *ApiTokenMutation) IDs(ctx context.Context) ([]int64, error) {
 		}
 		fallthrough
 	case m.Op().Is(OpUpdate | OpDelete):
-		return m.Client().ApiToken.Query().Where(m.Predicates()...).IDs(ctx)
+		return m.Client().APIToken.Query().Where(m.Predicates()...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
 	}
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *APITokenMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -478,10 +478,10 @@ func (m *ApiTokenMutation) OldCreatedAt(ctx context.Context) (v time.Time, err e
 	return oldValue.CreatedAt, nil
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *APITokenMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -495,10 +495,10 @@ func (m *ApiTokenMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err e
 	return oldValue.UpdatedAt, nil
 }
 
-// OldWorkspaceID returns the old "workspace_id" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldWorkspaceID returns the old "workspace_id" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+func (m *APITokenMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
 	}
@@ -512,10 +512,10 @@ func (m *ApiTokenMutation) OldWorkspaceID(ctx context.Context) (v int64, err err
 	return oldValue.WorkspaceID, nil
 }
 
-// OldName returns the old "name" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldName returns the old "name" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldName(ctx context.Context) (v string, err error) {
+func (m *APITokenMutation) OldName(ctx context.Context) (v string, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldName is only allowed on UpdateOne operations")
 	}
@@ -529,10 +529,10 @@ func (m *ApiTokenMutation) OldName(ctx context.Context) (v string, err error) {
 	return oldValue.Name, nil
 }
 
-// OldPrefix returns the old "prefix" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldPrefix returns the old "prefix" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldPrefix(ctx context.Context) (v string, err error) {
+func (m *APITokenMutation) OldPrefix(ctx context.Context) (v string, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldPrefix is only allowed on UpdateOne operations")
 	}
@@ -546,10 +546,10 @@ func (m *ApiTokenMutation) OldPrefix(ctx context.Context) (v string, err error) 
 	return oldValue.Prefix, nil
 }
 
-// OldSecretHash returns the old "secret_hash" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldSecretHash returns the old "secret_hash" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldSecretHash(ctx context.Context) (v string, err error) {
+func (m *APITokenMutation) OldSecretHash(ctx context.Context) (v string, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSecretHash is only allowed on UpdateOne operations")
 	}
@@ -563,10 +563,10 @@ func (m *ApiTokenMutation) OldSecretHash(ctx context.Context) (v string, err err
 	return oldValue.SecretHash, nil
 }
 
-// OldScopes returns the old "scopes" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldScopes returns the old "scopes" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldScopes(ctx context.Context) (v []string, err error) {
+func (m *APITokenMutation) OldScopes(ctx context.Context) (v []string, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldScopes is only allowed on UpdateOne operations")
 	}
@@ -580,10 +580,10 @@ func (m *ApiTokenMutation) OldScopes(ctx context.Context) (v []string, err error
 	return oldValue.Scopes, nil
 }
 
-// OldAPIVersion returns the old "api_version" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldAPIVersion returns the old "api_version" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldAPIVersion(ctx context.Context) (v apiversion.Version, err error) {
+func (m *APITokenMutation) OldAPIVersion(ctx context.Context) (v apiversion.Version, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldAPIVersion is only allowed on UpdateOne operations")
 	}
@@ -597,10 +597,10 @@ func (m *ApiTokenMutation) OldAPIVersion(ctx context.Context) (v apiversion.Vers
 	return oldValue.APIVersion, nil
 }
 
-// OldExpiresAt returns the old "expires_at" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldExpiresAt returns the old "expires_at" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldExpiresAt(ctx context.Context) (v *time.Time, err error) {
+func (m *APITokenMutation) OldExpiresAt(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
 	}
@@ -614,10 +614,10 @@ func (m *ApiTokenMutation) OldExpiresAt(ctx context.Context) (v *time.Time, err 
 	return oldValue.ExpiresAt, nil
 }
 
-// OldRevokedAt returns the old "revoked_at" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldRevokedAt returns the old "revoked_at" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldRevokedAt(ctx context.Context) (v *time.Time, err error) {
+func (m *APITokenMutation) OldRevokedAt(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldRevokedAt is only allowed on UpdateOne operations")
 	}
@@ -631,10 +631,10 @@ func (m *ApiTokenMutation) OldRevokedAt(ctx context.Context) (v *time.Time, err 
 	return oldValue.RevokedAt, nil
 }
 
-// OldLastUsedAt returns the old "last_used_at" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldLastUsedAt returns the old "last_used_at" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldLastUsedAt(ctx context.Context) (v *time.Time, err error) {
+func (m *APITokenMutation) OldLastUsedAt(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldLastUsedAt is only allowed on UpdateOne operations")
 	}
@@ -648,10 +648,10 @@ func (m *ApiTokenMutation) OldLastUsedAt(ctx context.Context) (v *time.Time, err
 	return oldValue.LastUsedAt, nil
 }
 
-// OldMembershipID returns the old "membership_id" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldMembershipID returns the old "membership_id" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldMembershipID(ctx context.Context) (v *int64, err error) {
+func (m *APITokenMutation) OldMembershipID(ctx context.Context) (v *int64, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldMembershipID is only allowed on UpdateOne operations")
 	}
@@ -665,10 +665,10 @@ func (m *ApiTokenMutation) OldMembershipID(ctx context.Context) (v *int64, err e
 	return oldValue.MembershipID, nil
 }
 
-// OldOauthClientID returns the old "oauth_client_id" field's value of the ApiToken entity.
-// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// OldOauthClientID returns the old "oauth_client_id" field's value of the APIToken entity.
+// If the APIToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldOauthClientID(ctx context.Context) (v *int64, err error) {
+func (m *APITokenMutation) OldOauthClientID(ctx context.Context) (v *int64, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldOauthClientID is only allowed on UpdateOne operations")
 	}
@@ -685,7 +685,7 @@ func (m *ApiTokenMutation) OldOauthClientID(ctx context.Context) (v *int64, err 
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *ApiTokenMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *APITokenMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
 	case apitoken.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
@@ -714,7 +714,7 @@ func (m *ApiTokenMutation) OldField(ctx context.Context, name string) (ent.Value
 	case apitoken.FieldOauthClientID:
 		return m.OldOauthClientID(ctx)
 	}
-	return nil, fmt.Errorf("unknown ApiToken field %s", name)
+	return nil, fmt.Errorf("unknown APIToken field %s", name)
 }
 
 // AttentionBaselineMutation represents an operation that mutates the AttentionBaseline nodes in the graph.

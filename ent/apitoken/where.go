@@ -12,703 +12,703 @@ import (
 )
 
 // ID filters vertices based on their ID field.
-func ID(id int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldID, id))
+func ID(id int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldID, id))
+func IDEQ(id int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldID, id))
+func IDNEQ(id int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldID, ids...))
+func IDIn(ids ...int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldID, ids...))
+func IDNotIn(ids ...int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGT(FieldID, id))
+func IDGT(id int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGTE(FieldID, id))
+func IDGTE(id int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLT(FieldID, id))
+func IDLT(id int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLTE(FieldID, id))
+func IDLTE(id int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLTE(FieldID, id))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
-func CreatedAt(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldCreatedAt, v))
+func CreatedAt(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldCreatedAt, v))
 }
 
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
-func UpdatedAt(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldUpdatedAt, v))
+func UpdatedAt(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
 // WorkspaceID applies equality check predicate on the "workspace_id" field. It's identical to WorkspaceIDEQ.
-func WorkspaceID(v int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldWorkspaceID, v))
+func WorkspaceID(v int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldWorkspaceID, v))
 }
 
 // Name applies equality check predicate on the "name" field. It's identical to NameEQ.
-func Name(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldName, v))
+func Name(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldName, v))
 }
 
 // Prefix applies equality check predicate on the "prefix" field. It's identical to PrefixEQ.
-func Prefix(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldPrefix, v))
+func Prefix(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldPrefix, v))
 }
 
 // SecretHash applies equality check predicate on the "secret_hash" field. It's identical to SecretHashEQ.
-func SecretHash(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldSecretHash, v))
+func SecretHash(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldSecretHash, v))
 }
 
 // APIVersion applies equality check predicate on the "api_version" field. It's identical to APIVersionEQ.
-func APIVersion(v apiversion.Version) predicate.ApiToken {
+func APIVersion(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldEQ(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldEQ(FieldAPIVersion, vc))
 }
 
 // ExpiresAt applies equality check predicate on the "expires_at" field. It's identical to ExpiresAtEQ.
-func ExpiresAt(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldExpiresAt, v))
+func ExpiresAt(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldExpiresAt, v))
 }
 
 // RevokedAt applies equality check predicate on the "revoked_at" field. It's identical to RevokedAtEQ.
-func RevokedAt(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldRevokedAt, v))
+func RevokedAt(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldRevokedAt, v))
 }
 
 // LastUsedAt applies equality check predicate on the "last_used_at" field. It's identical to LastUsedAtEQ.
-func LastUsedAt(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldLastUsedAt, v))
+func LastUsedAt(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldLastUsedAt, v))
 }
 
 // MembershipID applies equality check predicate on the "membership_id" field. It's identical to MembershipIDEQ.
-func MembershipID(v int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldMembershipID, v))
+func MembershipID(v int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldMembershipID, v))
 }
 
 // OauthClientID applies equality check predicate on the "oauth_client_id" field. It's identical to OauthClientIDEQ.
-func OauthClientID(v int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldOauthClientID, v))
+func OauthClientID(v int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldOauthClientID, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
-func CreatedAtEQ(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldCreatedAt, v))
+func CreatedAtEQ(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldCreatedAt, v))
 }
 
 // CreatedAtNEQ applies the NEQ predicate on the "created_at" field.
-func CreatedAtNEQ(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldCreatedAt, v))
+func CreatedAtNEQ(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldCreatedAt, v))
 }
 
 // CreatedAtIn applies the In predicate on the "created_at" field.
-func CreatedAtIn(vs ...time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldCreatedAt, vs...))
+func CreatedAtIn(vs ...time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldCreatedAt, vs...))
 }
 
 // CreatedAtNotIn applies the NotIn predicate on the "created_at" field.
-func CreatedAtNotIn(vs ...time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldCreatedAt, vs...))
+func CreatedAtNotIn(vs ...time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldCreatedAt, vs...))
 }
 
 // CreatedAtGT applies the GT predicate on the "created_at" field.
-func CreatedAtGT(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGT(FieldCreatedAt, v))
+func CreatedAtGT(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGT(FieldCreatedAt, v))
 }
 
 // CreatedAtGTE applies the GTE predicate on the "created_at" field.
-func CreatedAtGTE(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGTE(FieldCreatedAt, v))
+func CreatedAtGTE(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGTE(FieldCreatedAt, v))
 }
 
 // CreatedAtLT applies the LT predicate on the "created_at" field.
-func CreatedAtLT(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLT(FieldCreatedAt, v))
+func CreatedAtLT(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLT(FieldCreatedAt, v))
 }
 
 // CreatedAtLTE applies the LTE predicate on the "created_at" field.
-func CreatedAtLTE(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLTE(FieldCreatedAt, v))
+func CreatedAtLTE(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLTE(FieldCreatedAt, v))
 }
 
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
-func UpdatedAtEQ(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldUpdatedAt, v))
+func UpdatedAtEQ(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
 // UpdatedAtNEQ applies the NEQ predicate on the "updated_at" field.
-func UpdatedAtNEQ(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldUpdatedAt, v))
+func UpdatedAtNEQ(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldUpdatedAt, v))
 }
 
 // UpdatedAtIn applies the In predicate on the "updated_at" field.
-func UpdatedAtIn(vs ...time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldUpdatedAt, vs...))
+func UpdatedAtIn(vs ...time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldUpdatedAt, vs...))
 }
 
 // UpdatedAtNotIn applies the NotIn predicate on the "updated_at" field.
-func UpdatedAtNotIn(vs ...time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldUpdatedAt, vs...))
+func UpdatedAtNotIn(vs ...time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldUpdatedAt, vs...))
 }
 
 // UpdatedAtGT applies the GT predicate on the "updated_at" field.
-func UpdatedAtGT(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGT(FieldUpdatedAt, v))
+func UpdatedAtGT(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGT(FieldUpdatedAt, v))
 }
 
 // UpdatedAtGTE applies the GTE predicate on the "updated_at" field.
-func UpdatedAtGTE(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGTE(FieldUpdatedAt, v))
+func UpdatedAtGTE(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGTE(FieldUpdatedAt, v))
 }
 
 // UpdatedAtLT applies the LT predicate on the "updated_at" field.
-func UpdatedAtLT(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLT(FieldUpdatedAt, v))
+func UpdatedAtLT(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLT(FieldUpdatedAt, v))
 }
 
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
-func UpdatedAtLTE(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLTE(FieldUpdatedAt, v))
+func UpdatedAtLTE(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
 // WorkspaceIDEQ applies the EQ predicate on the "workspace_id" field.
-func WorkspaceIDEQ(v int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldWorkspaceID, v))
+func WorkspaceIDEQ(v int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldWorkspaceID, v))
 }
 
 // WorkspaceIDNEQ applies the NEQ predicate on the "workspace_id" field.
-func WorkspaceIDNEQ(v int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldWorkspaceID, v))
+func WorkspaceIDNEQ(v int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldWorkspaceID, v))
 }
 
 // WorkspaceIDIn applies the In predicate on the "workspace_id" field.
-func WorkspaceIDIn(vs ...int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldWorkspaceID, vs...))
+func WorkspaceIDIn(vs ...int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldWorkspaceID, vs...))
 }
 
 // WorkspaceIDNotIn applies the NotIn predicate on the "workspace_id" field.
-func WorkspaceIDNotIn(vs ...int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldWorkspaceID, vs...))
+func WorkspaceIDNotIn(vs ...int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldWorkspaceID, vs...))
 }
 
 // NameEQ applies the EQ predicate on the "name" field.
-func NameEQ(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldName, v))
+func NameEQ(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldName, v))
 }
 
 // NameNEQ applies the NEQ predicate on the "name" field.
-func NameNEQ(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldName, v))
+func NameNEQ(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldName, v))
 }
 
 // NameIn applies the In predicate on the "name" field.
-func NameIn(vs ...string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldName, vs...))
+func NameIn(vs ...string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldName, vs...))
 }
 
 // NameNotIn applies the NotIn predicate on the "name" field.
-func NameNotIn(vs ...string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldName, vs...))
+func NameNotIn(vs ...string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldName, vs...))
 }
 
 // NameGT applies the GT predicate on the "name" field.
-func NameGT(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGT(FieldName, v))
+func NameGT(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGT(FieldName, v))
 }
 
 // NameGTE applies the GTE predicate on the "name" field.
-func NameGTE(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGTE(FieldName, v))
+func NameGTE(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGTE(FieldName, v))
 }
 
 // NameLT applies the LT predicate on the "name" field.
-func NameLT(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLT(FieldName, v))
+func NameLT(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLT(FieldName, v))
 }
 
 // NameLTE applies the LTE predicate on the "name" field.
-func NameLTE(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLTE(FieldName, v))
+func NameLTE(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLTE(FieldName, v))
 }
 
 // NameContains applies the Contains predicate on the "name" field.
-func NameContains(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldContains(FieldName, v))
+func NameContains(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldContains(FieldName, v))
 }
 
 // NameHasPrefix applies the HasPrefix predicate on the "name" field.
-func NameHasPrefix(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldHasPrefix(FieldName, v))
+func NameHasPrefix(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldHasPrefix(FieldName, v))
 }
 
 // NameHasSuffix applies the HasSuffix predicate on the "name" field.
-func NameHasSuffix(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldHasSuffix(FieldName, v))
+func NameHasSuffix(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldHasSuffix(FieldName, v))
 }
 
 // NameEqualFold applies the EqualFold predicate on the "name" field.
-func NameEqualFold(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEqualFold(FieldName, v))
+func NameEqualFold(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEqualFold(FieldName, v))
 }
 
 // NameContainsFold applies the ContainsFold predicate on the "name" field.
-func NameContainsFold(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldContainsFold(FieldName, v))
+func NameContainsFold(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldContainsFold(FieldName, v))
 }
 
 // PrefixEQ applies the EQ predicate on the "prefix" field.
-func PrefixEQ(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldPrefix, v))
+func PrefixEQ(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldPrefix, v))
 }
 
 // PrefixNEQ applies the NEQ predicate on the "prefix" field.
-func PrefixNEQ(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldPrefix, v))
+func PrefixNEQ(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldPrefix, v))
 }
 
 // PrefixIn applies the In predicate on the "prefix" field.
-func PrefixIn(vs ...string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldPrefix, vs...))
+func PrefixIn(vs ...string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldPrefix, vs...))
 }
 
 // PrefixNotIn applies the NotIn predicate on the "prefix" field.
-func PrefixNotIn(vs ...string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldPrefix, vs...))
+func PrefixNotIn(vs ...string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldPrefix, vs...))
 }
 
 // PrefixGT applies the GT predicate on the "prefix" field.
-func PrefixGT(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGT(FieldPrefix, v))
+func PrefixGT(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGT(FieldPrefix, v))
 }
 
 // PrefixGTE applies the GTE predicate on the "prefix" field.
-func PrefixGTE(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGTE(FieldPrefix, v))
+func PrefixGTE(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGTE(FieldPrefix, v))
 }
 
 // PrefixLT applies the LT predicate on the "prefix" field.
-func PrefixLT(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLT(FieldPrefix, v))
+func PrefixLT(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLT(FieldPrefix, v))
 }
 
 // PrefixLTE applies the LTE predicate on the "prefix" field.
-func PrefixLTE(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLTE(FieldPrefix, v))
+func PrefixLTE(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLTE(FieldPrefix, v))
 }
 
 // PrefixContains applies the Contains predicate on the "prefix" field.
-func PrefixContains(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldContains(FieldPrefix, v))
+func PrefixContains(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldContains(FieldPrefix, v))
 }
 
 // PrefixHasPrefix applies the HasPrefix predicate on the "prefix" field.
-func PrefixHasPrefix(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldHasPrefix(FieldPrefix, v))
+func PrefixHasPrefix(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldHasPrefix(FieldPrefix, v))
 }
 
 // PrefixHasSuffix applies the HasSuffix predicate on the "prefix" field.
-func PrefixHasSuffix(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldHasSuffix(FieldPrefix, v))
+func PrefixHasSuffix(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldHasSuffix(FieldPrefix, v))
 }
 
 // PrefixEqualFold applies the EqualFold predicate on the "prefix" field.
-func PrefixEqualFold(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEqualFold(FieldPrefix, v))
+func PrefixEqualFold(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEqualFold(FieldPrefix, v))
 }
 
 // PrefixContainsFold applies the ContainsFold predicate on the "prefix" field.
-func PrefixContainsFold(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldContainsFold(FieldPrefix, v))
+func PrefixContainsFold(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldContainsFold(FieldPrefix, v))
 }
 
 // SecretHashEQ applies the EQ predicate on the "secret_hash" field.
-func SecretHashEQ(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldSecretHash, v))
+func SecretHashEQ(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldSecretHash, v))
 }
 
 // SecretHashNEQ applies the NEQ predicate on the "secret_hash" field.
-func SecretHashNEQ(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldSecretHash, v))
+func SecretHashNEQ(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldSecretHash, v))
 }
 
 // SecretHashIn applies the In predicate on the "secret_hash" field.
-func SecretHashIn(vs ...string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldSecretHash, vs...))
+func SecretHashIn(vs ...string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldSecretHash, vs...))
 }
 
 // SecretHashNotIn applies the NotIn predicate on the "secret_hash" field.
-func SecretHashNotIn(vs ...string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldSecretHash, vs...))
+func SecretHashNotIn(vs ...string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldSecretHash, vs...))
 }
 
 // SecretHashGT applies the GT predicate on the "secret_hash" field.
-func SecretHashGT(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGT(FieldSecretHash, v))
+func SecretHashGT(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGT(FieldSecretHash, v))
 }
 
 // SecretHashGTE applies the GTE predicate on the "secret_hash" field.
-func SecretHashGTE(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGTE(FieldSecretHash, v))
+func SecretHashGTE(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGTE(FieldSecretHash, v))
 }
 
 // SecretHashLT applies the LT predicate on the "secret_hash" field.
-func SecretHashLT(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLT(FieldSecretHash, v))
+func SecretHashLT(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLT(FieldSecretHash, v))
 }
 
 // SecretHashLTE applies the LTE predicate on the "secret_hash" field.
-func SecretHashLTE(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLTE(FieldSecretHash, v))
+func SecretHashLTE(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLTE(FieldSecretHash, v))
 }
 
 // SecretHashContains applies the Contains predicate on the "secret_hash" field.
-func SecretHashContains(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldContains(FieldSecretHash, v))
+func SecretHashContains(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldContains(FieldSecretHash, v))
 }
 
 // SecretHashHasPrefix applies the HasPrefix predicate on the "secret_hash" field.
-func SecretHashHasPrefix(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldHasPrefix(FieldSecretHash, v))
+func SecretHashHasPrefix(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldHasPrefix(FieldSecretHash, v))
 }
 
 // SecretHashHasSuffix applies the HasSuffix predicate on the "secret_hash" field.
-func SecretHashHasSuffix(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldHasSuffix(FieldSecretHash, v))
+func SecretHashHasSuffix(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldHasSuffix(FieldSecretHash, v))
 }
 
 // SecretHashEqualFold applies the EqualFold predicate on the "secret_hash" field.
-func SecretHashEqualFold(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEqualFold(FieldSecretHash, v))
+func SecretHashEqualFold(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEqualFold(FieldSecretHash, v))
 }
 
 // SecretHashContainsFold applies the ContainsFold predicate on the "secret_hash" field.
-func SecretHashContainsFold(v string) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldContainsFold(FieldSecretHash, v))
+func SecretHashContainsFold(v string) predicate.APIToken {
+	return predicate.APIToken(sql.FieldContainsFold(FieldSecretHash, v))
 }
 
 // APIVersionEQ applies the EQ predicate on the "api_version" field.
-func APIVersionEQ(v apiversion.Version) predicate.ApiToken {
+func APIVersionEQ(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldEQ(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldEQ(FieldAPIVersion, vc))
 }
 
 // APIVersionNEQ applies the NEQ predicate on the "api_version" field.
-func APIVersionNEQ(v apiversion.Version) predicate.ApiToken {
+func APIVersionNEQ(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldNEQ(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldNEQ(FieldAPIVersion, vc))
 }
 
 // APIVersionIn applies the In predicate on the "api_version" field.
-func APIVersionIn(vs ...apiversion.Version) predicate.ApiToken {
+func APIVersionIn(vs ...apiversion.Version) predicate.APIToken {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = string(vs[i])
 	}
-	return predicate.ApiToken(sql.FieldIn(FieldAPIVersion, v...))
+	return predicate.APIToken(sql.FieldIn(FieldAPIVersion, v...))
 }
 
 // APIVersionNotIn applies the NotIn predicate on the "api_version" field.
-func APIVersionNotIn(vs ...apiversion.Version) predicate.ApiToken {
+func APIVersionNotIn(vs ...apiversion.Version) predicate.APIToken {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = string(vs[i])
 	}
-	return predicate.ApiToken(sql.FieldNotIn(FieldAPIVersion, v...))
+	return predicate.APIToken(sql.FieldNotIn(FieldAPIVersion, v...))
 }
 
 // APIVersionGT applies the GT predicate on the "api_version" field.
-func APIVersionGT(v apiversion.Version) predicate.ApiToken {
+func APIVersionGT(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldGT(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldGT(FieldAPIVersion, vc))
 }
 
 // APIVersionGTE applies the GTE predicate on the "api_version" field.
-func APIVersionGTE(v apiversion.Version) predicate.ApiToken {
+func APIVersionGTE(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldGTE(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldGTE(FieldAPIVersion, vc))
 }
 
 // APIVersionLT applies the LT predicate on the "api_version" field.
-func APIVersionLT(v apiversion.Version) predicate.ApiToken {
+func APIVersionLT(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldLT(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldLT(FieldAPIVersion, vc))
 }
 
 // APIVersionLTE applies the LTE predicate on the "api_version" field.
-func APIVersionLTE(v apiversion.Version) predicate.ApiToken {
+func APIVersionLTE(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldLTE(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldLTE(FieldAPIVersion, vc))
 }
 
 // APIVersionContains applies the Contains predicate on the "api_version" field.
-func APIVersionContains(v apiversion.Version) predicate.ApiToken {
+func APIVersionContains(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldContains(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldContains(FieldAPIVersion, vc))
 }
 
 // APIVersionHasPrefix applies the HasPrefix predicate on the "api_version" field.
-func APIVersionHasPrefix(v apiversion.Version) predicate.ApiToken {
+func APIVersionHasPrefix(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldHasPrefix(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldHasPrefix(FieldAPIVersion, vc))
 }
 
 // APIVersionHasSuffix applies the HasSuffix predicate on the "api_version" field.
-func APIVersionHasSuffix(v apiversion.Version) predicate.ApiToken {
+func APIVersionHasSuffix(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldHasSuffix(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldHasSuffix(FieldAPIVersion, vc))
 }
 
 // APIVersionEqualFold applies the EqualFold predicate on the "api_version" field.
-func APIVersionEqualFold(v apiversion.Version) predicate.ApiToken {
+func APIVersionEqualFold(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldEqualFold(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldEqualFold(FieldAPIVersion, vc))
 }
 
 // APIVersionContainsFold applies the ContainsFold predicate on the "api_version" field.
-func APIVersionContainsFold(v apiversion.Version) predicate.ApiToken {
+func APIVersionContainsFold(v apiversion.Version) predicate.APIToken {
 	vc := string(v)
-	return predicate.ApiToken(sql.FieldContainsFold(FieldAPIVersion, vc))
+	return predicate.APIToken(sql.FieldContainsFold(FieldAPIVersion, vc))
 }
 
 // ExpiresAtEQ applies the EQ predicate on the "expires_at" field.
-func ExpiresAtEQ(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldExpiresAt, v))
+func ExpiresAtEQ(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldExpiresAt, v))
 }
 
 // ExpiresAtNEQ applies the NEQ predicate on the "expires_at" field.
-func ExpiresAtNEQ(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldExpiresAt, v))
+func ExpiresAtNEQ(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldExpiresAt, v))
 }
 
 // ExpiresAtIn applies the In predicate on the "expires_at" field.
-func ExpiresAtIn(vs ...time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldExpiresAt, vs...))
+func ExpiresAtIn(vs ...time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldExpiresAt, vs...))
 }
 
 // ExpiresAtNotIn applies the NotIn predicate on the "expires_at" field.
-func ExpiresAtNotIn(vs ...time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldExpiresAt, vs...))
+func ExpiresAtNotIn(vs ...time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldExpiresAt, vs...))
 }
 
 // ExpiresAtGT applies the GT predicate on the "expires_at" field.
-func ExpiresAtGT(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGT(FieldExpiresAt, v))
+func ExpiresAtGT(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGT(FieldExpiresAt, v))
 }
 
 // ExpiresAtGTE applies the GTE predicate on the "expires_at" field.
-func ExpiresAtGTE(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGTE(FieldExpiresAt, v))
+func ExpiresAtGTE(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGTE(FieldExpiresAt, v))
 }
 
 // ExpiresAtLT applies the LT predicate on the "expires_at" field.
-func ExpiresAtLT(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLT(FieldExpiresAt, v))
+func ExpiresAtLT(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLT(FieldExpiresAt, v))
 }
 
 // ExpiresAtLTE applies the LTE predicate on the "expires_at" field.
-func ExpiresAtLTE(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLTE(FieldExpiresAt, v))
+func ExpiresAtLTE(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLTE(FieldExpiresAt, v))
 }
 
 // ExpiresAtIsNil applies the IsNil predicate on the "expires_at" field.
-func ExpiresAtIsNil() predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIsNull(FieldExpiresAt))
+func ExpiresAtIsNil() predicate.APIToken {
+	return predicate.APIToken(sql.FieldIsNull(FieldExpiresAt))
 }
 
 // ExpiresAtNotNil applies the NotNil predicate on the "expires_at" field.
-func ExpiresAtNotNil() predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotNull(FieldExpiresAt))
+func ExpiresAtNotNil() predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotNull(FieldExpiresAt))
 }
 
 // RevokedAtEQ applies the EQ predicate on the "revoked_at" field.
-func RevokedAtEQ(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldRevokedAt, v))
+func RevokedAtEQ(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldRevokedAt, v))
 }
 
 // RevokedAtNEQ applies the NEQ predicate on the "revoked_at" field.
-func RevokedAtNEQ(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldRevokedAt, v))
+func RevokedAtNEQ(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldRevokedAt, v))
 }
 
 // RevokedAtIn applies the In predicate on the "revoked_at" field.
-func RevokedAtIn(vs ...time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldRevokedAt, vs...))
+func RevokedAtIn(vs ...time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldRevokedAt, vs...))
 }
 
 // RevokedAtNotIn applies the NotIn predicate on the "revoked_at" field.
-func RevokedAtNotIn(vs ...time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldRevokedAt, vs...))
+func RevokedAtNotIn(vs ...time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldRevokedAt, vs...))
 }
 
 // RevokedAtGT applies the GT predicate on the "revoked_at" field.
-func RevokedAtGT(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGT(FieldRevokedAt, v))
+func RevokedAtGT(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGT(FieldRevokedAt, v))
 }
 
 // RevokedAtGTE applies the GTE predicate on the "revoked_at" field.
-func RevokedAtGTE(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGTE(FieldRevokedAt, v))
+func RevokedAtGTE(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGTE(FieldRevokedAt, v))
 }
 
 // RevokedAtLT applies the LT predicate on the "revoked_at" field.
-func RevokedAtLT(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLT(FieldRevokedAt, v))
+func RevokedAtLT(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLT(FieldRevokedAt, v))
 }
 
 // RevokedAtLTE applies the LTE predicate on the "revoked_at" field.
-func RevokedAtLTE(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLTE(FieldRevokedAt, v))
+func RevokedAtLTE(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLTE(FieldRevokedAt, v))
 }
 
 // RevokedAtIsNil applies the IsNil predicate on the "revoked_at" field.
-func RevokedAtIsNil() predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIsNull(FieldRevokedAt))
+func RevokedAtIsNil() predicate.APIToken {
+	return predicate.APIToken(sql.FieldIsNull(FieldRevokedAt))
 }
 
 // RevokedAtNotNil applies the NotNil predicate on the "revoked_at" field.
-func RevokedAtNotNil() predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotNull(FieldRevokedAt))
+func RevokedAtNotNil() predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotNull(FieldRevokedAt))
 }
 
 // LastUsedAtEQ applies the EQ predicate on the "last_used_at" field.
-func LastUsedAtEQ(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldLastUsedAt, v))
+func LastUsedAtEQ(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldLastUsedAt, v))
 }
 
 // LastUsedAtNEQ applies the NEQ predicate on the "last_used_at" field.
-func LastUsedAtNEQ(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldLastUsedAt, v))
+func LastUsedAtNEQ(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldLastUsedAt, v))
 }
 
 // LastUsedAtIn applies the In predicate on the "last_used_at" field.
-func LastUsedAtIn(vs ...time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldLastUsedAt, vs...))
+func LastUsedAtIn(vs ...time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldLastUsedAt, vs...))
 }
 
 // LastUsedAtNotIn applies the NotIn predicate on the "last_used_at" field.
-func LastUsedAtNotIn(vs ...time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldLastUsedAt, vs...))
+func LastUsedAtNotIn(vs ...time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldLastUsedAt, vs...))
 }
 
 // LastUsedAtGT applies the GT predicate on the "last_used_at" field.
-func LastUsedAtGT(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGT(FieldLastUsedAt, v))
+func LastUsedAtGT(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGT(FieldLastUsedAt, v))
 }
 
 // LastUsedAtGTE applies the GTE predicate on the "last_used_at" field.
-func LastUsedAtGTE(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldGTE(FieldLastUsedAt, v))
+func LastUsedAtGTE(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldGTE(FieldLastUsedAt, v))
 }
 
 // LastUsedAtLT applies the LT predicate on the "last_used_at" field.
-func LastUsedAtLT(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLT(FieldLastUsedAt, v))
+func LastUsedAtLT(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLT(FieldLastUsedAt, v))
 }
 
 // LastUsedAtLTE applies the LTE predicate on the "last_used_at" field.
-func LastUsedAtLTE(v time.Time) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldLTE(FieldLastUsedAt, v))
+func LastUsedAtLTE(v time.Time) predicate.APIToken {
+	return predicate.APIToken(sql.FieldLTE(FieldLastUsedAt, v))
 }
 
 // LastUsedAtIsNil applies the IsNil predicate on the "last_used_at" field.
-func LastUsedAtIsNil() predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIsNull(FieldLastUsedAt))
+func LastUsedAtIsNil() predicate.APIToken {
+	return predicate.APIToken(sql.FieldIsNull(FieldLastUsedAt))
 }
 
 // LastUsedAtNotNil applies the NotNil predicate on the "last_used_at" field.
-func LastUsedAtNotNil() predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotNull(FieldLastUsedAt))
+func LastUsedAtNotNil() predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotNull(FieldLastUsedAt))
 }
 
 // MembershipIDEQ applies the EQ predicate on the "membership_id" field.
-func MembershipIDEQ(v int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldMembershipID, v))
+func MembershipIDEQ(v int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldMembershipID, v))
 }
 
 // MembershipIDNEQ applies the NEQ predicate on the "membership_id" field.
-func MembershipIDNEQ(v int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldMembershipID, v))
+func MembershipIDNEQ(v int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldMembershipID, v))
 }
 
 // MembershipIDIn applies the In predicate on the "membership_id" field.
-func MembershipIDIn(vs ...int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldMembershipID, vs...))
+func MembershipIDIn(vs ...int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldMembershipID, vs...))
 }
 
 // MembershipIDNotIn applies the NotIn predicate on the "membership_id" field.
-func MembershipIDNotIn(vs ...int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldMembershipID, vs...))
+func MembershipIDNotIn(vs ...int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldMembershipID, vs...))
 }
 
 // MembershipIDIsNil applies the IsNil predicate on the "membership_id" field.
-func MembershipIDIsNil() predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIsNull(FieldMembershipID))
+func MembershipIDIsNil() predicate.APIToken {
+	return predicate.APIToken(sql.FieldIsNull(FieldMembershipID))
 }
 
 // MembershipIDNotNil applies the NotNil predicate on the "membership_id" field.
-func MembershipIDNotNil() predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotNull(FieldMembershipID))
+func MembershipIDNotNil() predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotNull(FieldMembershipID))
 }
 
 // OauthClientIDEQ applies the EQ predicate on the "oauth_client_id" field.
-func OauthClientIDEQ(v int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldEQ(FieldOauthClientID, v))
+func OauthClientIDEQ(v int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldEQ(FieldOauthClientID, v))
 }
 
 // OauthClientIDNEQ applies the NEQ predicate on the "oauth_client_id" field.
-func OauthClientIDNEQ(v int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNEQ(FieldOauthClientID, v))
+func OauthClientIDNEQ(v int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNEQ(FieldOauthClientID, v))
 }
 
 // OauthClientIDIn applies the In predicate on the "oauth_client_id" field.
-func OauthClientIDIn(vs ...int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIn(FieldOauthClientID, vs...))
+func OauthClientIDIn(vs ...int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldIn(FieldOauthClientID, vs...))
 }
 
 // OauthClientIDNotIn applies the NotIn predicate on the "oauth_client_id" field.
-func OauthClientIDNotIn(vs ...int64) predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotIn(FieldOauthClientID, vs...))
+func OauthClientIDNotIn(vs ...int64) predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotIn(FieldOauthClientID, vs...))
 }
 
 // OauthClientIDIsNil applies the IsNil predicate on the "oauth_client_id" field.
-func OauthClientIDIsNil() predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldIsNull(FieldOauthClientID))
+func OauthClientIDIsNil() predicate.APIToken {
+	return predicate.APIToken(sql.FieldIsNull(FieldOauthClientID))
 }
 
 // OauthClientIDNotNil applies the NotNil predicate on the "oauth_client_id" field.
-func OauthClientIDNotNil() predicate.ApiToken {
-	return predicate.ApiToken(sql.FieldNotNull(FieldOauthClientID))
+func OauthClientIDNotNil() predicate.APIToken {
+	return predicate.APIToken(sql.FieldNotNull(FieldOauthClientID))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
-func HasWorkspace() predicate.ApiToken {
-	return predicate.ApiToken(func(s *sql.Selector) {
+func HasWorkspace() predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
@@ -718,8 +718,8 @@ func HasWorkspace() predicate.ApiToken {
 }
 
 // HasWorkspaceWith applies the HasEdge predicate on the "workspace" edge with a given conditions (other predicates).
-func HasWorkspaceWith(preds ...predicate.Workspace) predicate.ApiToken {
-	return predicate.ApiToken(func(s *sql.Selector) {
+func HasWorkspaceWith(preds ...predicate.Workspace) predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
 		step := newWorkspaceStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
@@ -730,8 +730,8 @@ func HasWorkspaceWith(preds ...predicate.Workspace) predicate.ApiToken {
 }
 
 // HasMembership applies the HasEdge predicate on the "membership" edge.
-func HasMembership() predicate.ApiToken {
-	return predicate.ApiToken(func(s *sql.Selector) {
+func HasMembership() predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, MembershipTable, MembershipColumn),
@@ -741,8 +741,8 @@ func HasMembership() predicate.ApiToken {
 }
 
 // HasMembershipWith applies the HasEdge predicate on the "membership" edge with a given conditions (other predicates).
-func HasMembershipWith(preds ...predicate.Membership) predicate.ApiToken {
-	return predicate.ApiToken(func(s *sql.Selector) {
+func HasMembershipWith(preds ...predicate.Membership) predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
 		step := newMembershipStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
@@ -753,8 +753,8 @@ func HasMembershipWith(preds ...predicate.Membership) predicate.ApiToken {
 }
 
 // HasOauthClient applies the HasEdge predicate on the "oauth_client" edge.
-func HasOauthClient() predicate.ApiToken {
-	return predicate.ApiToken(func(s *sql.Selector) {
+func HasOauthClient() predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, OauthClientTable, OauthClientColumn),
@@ -764,8 +764,8 @@ func HasOauthClient() predicate.ApiToken {
 }
 
 // HasOauthClientWith applies the HasEdge predicate on the "oauth_client" edge with a given conditions (other predicates).
-func HasOauthClientWith(preds ...predicate.OAuthClient) predicate.ApiToken {
-	return predicate.ApiToken(func(s *sql.Selector) {
+func HasOauthClientWith(preds ...predicate.OAuthClient) predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
 		step := newOauthClientStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
@@ -776,8 +776,8 @@ func HasOauthClientWith(preds ...predicate.OAuthClient) predicate.ApiToken {
 }
 
 // HasIdempotencyKeys applies the HasEdge predicate on the "idempotency_keys" edge.
-func HasIdempotencyKeys() predicate.ApiToken {
-	return predicate.ApiToken(func(s *sql.Selector) {
+func HasIdempotencyKeys() predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, IdempotencyKeysTable, IdempotencyKeysColumn),
@@ -787,8 +787,8 @@ func HasIdempotencyKeys() predicate.ApiToken {
 }
 
 // HasIdempotencyKeysWith applies the HasEdge predicate on the "idempotency_keys" edge with a given conditions (other predicates).
-func HasIdempotencyKeysWith(preds ...predicate.IdempotencyKey) predicate.ApiToken {
-	return predicate.ApiToken(func(s *sql.Selector) {
+func HasIdempotencyKeysWith(preds ...predicate.IdempotencyKey) predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
 		step := newIdempotencyKeysStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
@@ -799,16 +799,16 @@ func HasIdempotencyKeysWith(preds ...predicate.IdempotencyKey) predicate.ApiToke
 }
 
 // And groups predicates with the AND operator between them.
-func And(predicates ...predicate.ApiToken) predicate.ApiToken {
-	return predicate.ApiToken(sql.AndPredicates(predicates...))
+func And(predicates ...predicate.APIToken) predicate.APIToken {
+	return predicate.APIToken(sql.AndPredicates(predicates...))
 }
 
 // Or groups predicates with the OR operator between them.
-func Or(predicates ...predicate.ApiToken) predicate.ApiToken {
-	return predicate.ApiToken(sql.OrPredicates(predicates...))
+func Or(predicates ...predicate.APIToken) predicate.APIToken {
+	return predicate.APIToken(sql.OrPredicates(predicates...))
 }
 
 // Not applies the not operator on the given predicate.
-func Not(p predicate.ApiToken) predicate.ApiToken {
-	return predicate.ApiToken(sql.NotPredicates(p))
+func Not(p predicate.APIToken) predicate.APIToken {
+	return predicate.APIToken(sql.NotPredicates(p))
 }

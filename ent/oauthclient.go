@@ -41,7 +41,7 @@ type OAuthClientEdges struct {
 	// Codes holds the value of the codes edge.
 	Codes []*OAuthCode `json:"codes,omitempty"`
 	// AgentConnections holds the value of the agent_connections edge.
-	AgentConnections []*ApiToken `json:"agent_connections,omitempty"`
+	AgentConnections []*APIToken `json:"agent_connections,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [2]bool
@@ -58,7 +58,7 @@ func (e OAuthClientEdges) CodesOrErr() ([]*OAuthCode, error) {
 
 // AgentConnectionsOrErr returns the AgentConnections value or an error if the edge
 // was not loaded in eager-loading.
-func (e OAuthClientEdges) AgentConnectionsOrErr() ([]*ApiToken, error) {
+func (e OAuthClientEdges) AgentConnectionsOrErr() ([]*APIToken, error) {
 	if e.loadedTypes[1] {
 		return e.AgentConnections, nil
 	}
@@ -157,7 +157,7 @@ func (_m *OAuthClient) QueryCodes() *OAuthCodeQuery {
 }
 
 // QueryAgentConnections queries the "agent_connections" edge of the OAuthClient entity.
-func (_m *OAuthClient) QueryAgentConnections() *ApiTokenQuery {
+func (_m *OAuthClient) QueryAgentConnections() *APITokenQuery {
 	return NewOAuthClientClient(_m.config).QueryAgentConnections(_m)
 }
 

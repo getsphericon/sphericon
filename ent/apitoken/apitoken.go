@@ -127,7 +127,7 @@ var (
 	APIVersionValidator func(string) error
 )
 
-// OrderOption defines the ordering options for the ApiToken queries.
+// OrderOption defines the ordering options for the APIToken queries.
 type OrderOption func(*sql.Selector)
 
 // ByID orders the results by the id field.

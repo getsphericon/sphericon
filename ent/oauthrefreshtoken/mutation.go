@@ -168,13 +168,13 @@ func (m *Mutation) ResetAPITokenID() {
 	m.api_token = nil
 }
 
-// ClearAPIToken clears the "api_token" edge to the ApiToken entity.
+// ClearAPIToken clears the "api_token" edge to the APIToken entity.
 func (m *Mutation) ClearAPIToken() {
 	m.clearedapi_token = true
 	m.clearedFields[FieldAPITokenID] = struct{}{}
 }
 
-// APITokenCleared reports if the "api_token" edge to the ApiToken entity was cleared.
+// APITokenCleared reports if the "api_token" edge to the APIToken entity was cleared.
 func (m *Mutation) APITokenCleared() bool {
 	return m.clearedapi_token
 }

@@ -182,8 +182,8 @@ func (_u *RuleAuthorUpdate) SetUser(v *User) *RuleAuthorUpdate {
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *RuleAuthorUpdate) SetToken(v *ApiToken) *RuleAuthorUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *RuleAuthorUpdate) SetToken(v *APIToken) *RuleAuthorUpdate {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -198,7 +198,7 @@ func (_u *RuleAuthorUpdate) ClearUser() *RuleAuthorUpdate {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *RuleAuthorUpdate) ClearToken() *RuleAuthorUpdate {
 	_u.mutation.ClearToken()
 	return _u
@@ -533,8 +533,8 @@ func (_u *RuleAuthorUpdateOne) SetUser(v *User) *RuleAuthorUpdateOne {
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *RuleAuthorUpdateOne) SetToken(v *ApiToken) *RuleAuthorUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *RuleAuthorUpdateOne) SetToken(v *APIToken) *RuleAuthorUpdateOne {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -549,7 +549,7 @@ func (_u *RuleAuthorUpdateOne) ClearUser() *RuleAuthorUpdateOne {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *RuleAuthorUpdateOne) ClearToken() *RuleAuthorUpdateOne {
 	_u.mutation.ClearToken()
 	return _u

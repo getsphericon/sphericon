@@ -182,8 +182,8 @@ func (_u *BroadcastAuthorUpdate) SetUser(v *User) *BroadcastAuthorUpdate {
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *BroadcastAuthorUpdate) SetToken(v *ApiToken) *BroadcastAuthorUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *BroadcastAuthorUpdate) SetToken(v *APIToken) *BroadcastAuthorUpdate {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -198,7 +198,7 @@ func (_u *BroadcastAuthorUpdate) ClearUser() *BroadcastAuthorUpdate {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *BroadcastAuthorUpdate) ClearToken() *BroadcastAuthorUpdate {
 	_u.mutation.ClearToken()
 	return _u
@@ -533,8 +533,8 @@ func (_u *BroadcastAuthorUpdateOne) SetUser(v *User) *BroadcastAuthorUpdateOne {
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *BroadcastAuthorUpdateOne) SetToken(v *ApiToken) *BroadcastAuthorUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *BroadcastAuthorUpdateOne) SetToken(v *APIToken) *BroadcastAuthorUpdateOne {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -549,7 +549,7 @@ func (_u *BroadcastAuthorUpdateOne) ClearUser() *BroadcastAuthorUpdateOne {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *BroadcastAuthorUpdateOne) ClearToken() *BroadcastAuthorUpdateOne {
 	_u.mutation.ClearToken()
 	return _u

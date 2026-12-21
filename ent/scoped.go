@@ -216,11 +216,11 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 	if serves[column{"api_tokens", "membership_id"}] == nil {
 		serves[column{"api_tokens", "membership_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"api_tokens", "membership_id"}]["ApiToken"] = edgeRef{edge: "membership", entity: "Membership"}
+	serves[column{"api_tokens", "membership_id"}]["APIToken"] = edgeRef{edge: "membership", entity: "Membership"}
 	if serves[column{"idempotency_keys", "api_token_id"}] == nil {
 		serves[column{"idempotency_keys", "api_token_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"idempotency_keys", "api_token_id"}]["ApiToken"] = edgeRef{edge: "idempotency_keys", entity: "IdempotencyKey"}
+	serves[column{"idempotency_keys", "api_token_id"}]["APIToken"] = edgeRef{edge: "idempotency_keys", entity: "IdempotencyKey"}
 	if serves[column{"automation_versions", "automation_id"}] == nil {
 		serves[column{"automation_versions", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -244,7 +244,7 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 	if serves[column{"automation_authors", "token_id"}] == nil {
 		serves[column{"automation_authors", "token_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"automation_authors", "token_id"}]["AutomationAuthor"] = edgeRef{edge: "token", entity: "ApiToken"}
+	serves[column{"automation_authors", "token_id"}]["AutomationAuthor"] = edgeRef{edge: "token", entity: "APIToken"}
 	if serves[column{"automation_occurrence_cursors", "automation_id"}] == nil {
 		serves[column{"automation_occurrence_cursors", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -348,7 +348,7 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 	if serves[column{"broadcast_authors", "token_id"}] == nil {
 		serves[column{"broadcast_authors", "token_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"broadcast_authors", "token_id"}]["BroadcastAuthor"] = edgeRef{edge: "token", entity: "ApiToken"}
+	serves[column{"broadcast_authors", "token_id"}]["BroadcastAuthor"] = edgeRef{edge: "token", entity: "APIToken"}
 	if serves[column{"broadcast_recipients", "broadcast_id"}] == nil {
 		serves[column{"broadcast_recipients", "broadcast_id"}] = map[string]edgeRef{}
 	}
@@ -480,7 +480,7 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 	if serves[column{"email_template_authors", "token_id"}] == nil {
 		serves[column{"email_template_authors", "token_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"email_template_authors", "token_id"}]["EmailTemplateAuthor"] = edgeRef{edge: "token", entity: "ApiToken"}
+	serves[column{"email_template_authors", "token_id"}]["EmailTemplateAuthor"] = edgeRef{edge: "token", entity: "APIToken"}
 	if serves[column{"email_template_transactional_uses", "template_id"}] == nil {
 		serves[column{"email_template_transactional_uses", "template_id"}] = map[string]edgeRef{}
 	}
@@ -540,7 +540,7 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 	if serves[column{"idempotency_keys", "api_token_id"}] == nil {
 		serves[column{"idempotency_keys", "api_token_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"idempotency_keys", "api_token_id"}]["IdempotencyKey"] = edgeRef{edge: "api_token", entity: "ApiToken"}
+	serves[column{"idempotency_keys", "api_token_id"}]["IdempotencyKey"] = edgeRef{edge: "api_token", entity: "APIToken"}
 	if serves[column{"images", "membership_id"}] == nil {
 		serves[column{"images", "membership_id"}] = map[string]edgeRef{}
 	}
@@ -580,7 +580,7 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 	if serves[column{"api_tokens", "membership_id"}] == nil {
 		serves[column{"api_tokens", "membership_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"api_tokens", "membership_id"}]["Membership"] = edgeRef{edge: "agent_connections", entity: "ApiToken"}
+	serves[column{"api_tokens", "membership_id"}]["Membership"] = edgeRef{edge: "agent_connections", entity: "APIToken"}
 	if serves[column{"oauth_codes", "membership_id"}] == nil {
 		serves[column{"oauth_codes", "membership_id"}] = map[string]edgeRef{}
 	}
@@ -616,7 +616,7 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 	if serves[column{"onsite_form_authors", "token_id"}] == nil {
 		serves[column{"onsite_form_authors", "token_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"onsite_form_authors", "token_id"}]["OnsiteFormAuthor"] = edgeRef{edge: "token", entity: "ApiToken"}
+	serves[column{"onsite_form_authors", "token_id"}]["OnsiteFormAuthor"] = edgeRef{edge: "token", entity: "APIToken"}
 	if serves[column{"onsite_form_daily_figures", "onsite_form_id"}] == nil {
 		serves[column{"onsite_form_daily_figures", "onsite_form_id"}] = map[string]edgeRef{}
 	}
@@ -716,7 +716,7 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 	if serves[column{"rule_authors", "token_id"}] == nil {
 		serves[column{"rule_authors", "token_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"rule_authors", "token_id"}]["RuleAuthor"] = edgeRef{edge: "token", entity: "ApiToken"}
+	serves[column{"rule_authors", "token_id"}]["RuleAuthor"] = edgeRef{edge: "token", entity: "APIToken"}
 	if serves[column{"rule_firings", "rule_id"}] == nil {
 		serves[column{"rule_firings", "rule_id"}] = map[string]edgeRef{}
 	}
@@ -760,7 +760,7 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 	if serves[column{"segment_authors", "token_id"}] == nil {
 		serves[column{"segment_authors", "token_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"segment_authors", "token_id"}]["SegmentAuthor"] = edgeRef{edge: "token", entity: "ApiToken"}
+	serves[column{"segment_authors", "token_id"}]["SegmentAuthor"] = edgeRef{edge: "token", entity: "APIToken"}
 	if serves[column{"segment_erasure_candidates", "segment_erasure_id"}] == nil {
 		serves[column{"segment_erasure_candidates", "segment_erasure_id"}] = map[string]edgeRef{}
 	}
@@ -780,7 +780,7 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 	if serves[column{"segment_versions", "token_id"}] == nil {
 		serves[column{"segment_versions", "token_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"segment_versions", "token_id"}]["SegmentVersion"] = edgeRef{edge: "token", entity: "ApiToken"}
+	serves[column{"segment_versions", "token_id"}]["SegmentVersion"] = edgeRef{edge: "token", entity: "APIToken"}
 	if serves[column{"sending_domain_envelopes", "sending_domain_id"}] == nil {
 		serves[column{"sending_domain_envelopes", "sending_domain_id"}] = map[string]edgeRef{}
 	}
@@ -1023,59 +1023,59 @@ func written[T any](v T, err error) (T, error) {
 	return v, nil
 }
 
-// ApiTokenScoped reaches ApiToken entities of one Workspace.
-type ApiTokenScoped struct{ s *Scoped }
+// APITokenScoped reaches APIToken entities of one Workspace.
+type APITokenScoped struct{ s *Scoped }
 
-// ApiToken returns the ApiToken entities of the Workspace.
-func (s *Scoped) ApiToken() *ApiTokenScoped { return &ApiTokenScoped{s: s} }
+// APIToken returns the APIToken entities of the Workspace.
+func (s *Scoped) APIToken() *APITokenScoped { return &APITokenScoped{s: s} }
 
 const (
-	TypeOf_ApiTokenScoped             = TypeWrapper
-	EntityOf_ApiTokenScoped           = "ApiToken"
-	RoleOf_Scoped_ApiToken            = RoleNone
-	RoleOf_ApiTokenScoped_Query       = RoleRead
-	RoleOf_ApiTokenScoped_Get         = RoleRead
-	RoleOf_ApiTokenScoped_DeleteOneID = RoleStart
-	RoleOf_ApiTokenScoped_UpdateOneID = RoleStart
-	RoleOf_ApiTokenScoped_Delete      = RoleStart
-	RoleOf_ApiTokenScoped_Create      = RoleStart
-	RoleOf_ApiTokenScoped_CreateBulk  = RoleStart
-	RoleOf_ApiTokenScoped_Update      = RoleStart
+	TypeOf_APITokenScoped             = TypeWrapper
+	EntityOf_APITokenScoped           = "APIToken"
+	RoleOf_Scoped_APIToken            = RoleNone
+	RoleOf_APITokenScoped_Query       = RoleRead
+	RoleOf_APITokenScoped_Get         = RoleRead
+	RoleOf_APITokenScoped_DeleteOneID = RoleStart
+	RoleOf_APITokenScoped_UpdateOneID = RoleStart
+	RoleOf_APITokenScoped_Delete      = RoleStart
+	RoleOf_APITokenScoped_Create      = RoleStart
+	RoleOf_APITokenScoped_CreateBulk  = RoleStart
+	RoleOf_APITokenScoped_Update      = RoleStart
 )
 
-// inApiToken confines predicates of ApiToken rows to the Workspace of s: every read and write of
+// inAPIToken confines predicates of APIToken rows to the Workspace of s: every read and write of
 // them goes through it.
-func (s *Scoped) inApiToken(ps ...predicate.ApiToken) []predicate.ApiToken {
-	return append([]predicate.ApiToken{apitoken.WorkspaceID(s.ws)}, ps...)
+func (s *Scoped) inAPIToken(ps ...predicate.APIToken) []predicate.APIToken {
+	return append([]predicate.APIToken{apitoken.WorkspaceID(s.ws)}, ps...)
 }
 
-// Query returns a ApiToken query already confined to the Workspace.
-func (t *ApiTokenScoped) Query() *ApiTokenQuery {
-	return t.s.c.ApiToken.Query().Where(t.s.inApiToken()...)
+// Query returns a APIToken query already confined to the Workspace.
+func (t *APITokenScoped) Query() *APITokenQuery {
+	return t.s.c.APIToken.Query().Where(t.s.inAPIToken()...)
 }
 
-// Get returns the ApiToken with the id; a row of another Workspace is not found.
-func (t *ApiTokenScoped) Get(ctx context.Context, id int64) (*ApiToken, error) {
+// Get returns the APIToken with the id; a row of another Workspace is not found.
+func (t *APITokenScoped) Get(ctx context.Context, id int64) (*APIToken, error) {
 	return t.Query().Where(apitoken.ID(id)).Only(ctx)
 }
 
-// writeApiToken runs a write of ApiToken rows: run builds it on the client of the scope it is
+// writeAPIToken runs a write of APIToken rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
 // that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
 // joins or opens: the rows where matches are read before the write, then the same rows and the ones
 // run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
 // changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
-func (s *Scoped) writeApiToken(ctx context.Context, verb string, where []predicate.ApiToken, unchanged unchangedRows, run func(s *Scoped) (wrote[ApiToken], error)) error {
-	return refusedReference(s.unrefusedWriteApiToken(ctx, verb, where, unchanged, run), "ApiToken")
+func (s *Scoped) writeAPIToken(ctx context.Context, verb string, where []predicate.APIToken, unchanged unchangedRows, run func(s *Scoped) (wrote[APIToken], error)) error {
+	return refusedReference(s.unrefusedWriteAPIToken(ctx, verb, where, unchanged, run), "APIToken")
 }
 
-// refusedParentsApiToken is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
-// ApiToken rows set an edge whose key is a column of the target's table (the write sets that column on
+// refusedParentsAPIToken is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// APIToken rows set an edge whose key is a column of the target's table (the write sets that column on
 // the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
 // the targets it was given, and a target that is missing, or in another Workspace, or already taken,
 // updates none. The database's key, which refuses the same reference of an edge the row owns, is not
 // asked here; the targets are read again only after the write has failed, in the Workspace.
-func (s *Scoped) refusedParentsApiToken(ctx context.Context, err error, ms ...*ApiTokenMutation) error {
+func (s *Scoped) refusedParentsAPIToken(ctx context.Context, err error, ms ...*APITokenMutation) error {
 	if err == nil || !IsConstraintError(err) {
 		return err
 	}
@@ -1095,14 +1095,14 @@ func (s *Scoped) refusedParentsApiToken(ctx context.Context, err error, ms ...*A
 	return err
 }
 
-// unrefusedWriteApiToken is writeApiToken before the database's refusal of a reference is read.
-func (s *Scoped) unrefusedWriteApiToken(ctx context.Context, verb string, where []predicate.ApiToken, unchanged unchangedRows, run func(s *Scoped) (wrote[ApiToken], error)) error {
+// unrefusedWriteAPIToken is writeAPIToken before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteAPIToken(ctx context.Context, verb string, where []predicate.APIToken, unchanged unchangedRows, run func(s *Scoped) (wrote[APIToken], error)) error {
 	if s.auditing() {
 		return s.audited(ctx, func(ts *Scoped) error {
-			var before []*ApiToken
+			var before []*APIToken
 			if where != nil {
 				var err error
-				if before, err = ts.c.ApiToken.Query().Where(where...).All(ctx); err != nil {
+				if before, err = ts.c.APIToken.Query().Where(where...).All(ctx); err != nil {
 					return err
 				}
 			}
@@ -1111,7 +1111,7 @@ func (s *Scoped) unrefusedWriteApiToken(ctx context.Context, verb string, where 
 				return err
 			}
 			ids := make([]int64, 0, len(before)+len(w.created))
-			beforeByID := make(map[int64]*ApiToken, len(before))
+			beforeByID := make(map[int64]*APIToken, len(before))
 			for _, row := range before {
 				ids = append(ids, row.ID)
 				beforeByID[row.ID] = row
@@ -1122,14 +1122,14 @@ func (s *Scoped) unrefusedWriteApiToken(ctx context.Context, verb string, where 
 			}
 			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
 			// none; the others are read.
-			afterByID := make(map[int64]*ApiToken, len(ids))
+			afterByID := make(map[int64]*APIToken, len(ids))
 			for _, row := range w.rows {
 				if row != nil {
 					afterByID[row.ID] = row
 				}
 			}
 			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
-				after, err := ts.c.ApiToken.Query().Where(apitoken.IDIn(unread...)).All(ctx)
+				after, err := ts.c.APIToken.Query().Where(apitoken.IDIn(unread...)).All(ctx)
 				if err != nil {
 					return err
 				}
@@ -1141,7 +1141,7 @@ func (s *Scoped) unrefusedWriteApiToken(ctx context.Context, verb string, where 
 				if beforeByID[id] == nil && afterByID[id] == nil {
 					continue
 				}
-				if change, changed := auditChangeApiToken(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
+				if change, changed := auditChangeAPIToken(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
 					if err := ts.record(ctx, change); err != nil {
 						return err
 					}
@@ -1154,95 +1154,95 @@ func (s *Scoped) unrefusedWriteApiToken(ctx context.Context, verb string, where 
 	return err
 }
 
-// ApiTokenScopedDeleteOne deletes one ApiToken: it keeps the row's id and its fences, and builds the
+// APITokenScopedDeleteOne deletes one APIToken: it keeps the row's id and its fences, and builds the
 // ent delete on the client the delete runs on.
-type ApiTokenScopedDeleteOne struct {
+type APITokenScopedDeleteOne struct {
 	s     *Scoped
 	id    int64
-	where []predicate.ApiToken
+	where []predicate.APIToken
 }
 
-// DeleteOneID deletes the ApiToken with the id; a row of another Workspace is not found.
-func (t *ApiTokenScoped) DeleteOneID(id int64) *ApiTokenScopedDeleteOne {
-	return &ApiTokenScopedDeleteOne{s: t.s, id: id}
+// DeleteOneID deletes the APIToken with the id; a row of another Workspace is not found.
+func (t *APITokenScoped) DeleteOneID(id int64) *APITokenScopedDeleteOne {
+	return &APITokenScopedDeleteOne{s: t.s, id: id}
 }
 
 // Where appends predicates the row must also match (fencing).
-func (x *ApiTokenScopedDeleteOne) Where(ps ...predicate.ApiToken) *ApiTokenScopedDeleteOne {
+func (x *APITokenScopedDeleteOne) Where(ps ...predicate.APIToken) *APITokenScopedDeleteOne {
 	x.where = append(x.where, ps...)
 	return x
 }
 
 const (
-	TypeOf_ApiTokenScopedDeleteOne       = TypeScopedDelete
-	EntityOf_ApiTokenScopedDeleteOne     = "ApiToken"
-	RoleOf_ApiTokenScopedDeleteOne_Where = RoleStep
-	RoleOf_ApiTokenScopedDeleteOne_Exec  = RoleStep
+	TypeOf_APITokenScopedDeleteOne       = TypeScopedDelete
+	EntityOf_APITokenScopedDeleteOne     = "APIToken"
+	RoleOf_APITokenScopedDeleteOne_Where = RoleStep
+	RoleOf_APITokenScopedDeleteOne_Exec  = RoleStep
 )
 
 // Exec deletes the row; a missing row is a NotFoundError.
-func (x *ApiTokenScopedDeleteOne) Exec(ctx context.Context) error {
-	where := x.s.inApiToken(x.where...)
-	return x.s.writeApiToken(ctx, "delete", append([]predicate.ApiToken{apitoken.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
-		return wrote[ApiToken]{gone: true}, s.c.ApiToken.DeleteOneID(x.id).Where(where...).Exec(ctx)
+func (x *APITokenScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAPIToken(x.where...)
+	return x.s.writeAPIToken(ctx, "delete", append([]predicate.APIToken{apitoken.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[APIToken], error) {
+		return wrote[APIToken]{gone: true}, s.c.APIToken.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
-// ApiTokenScopedDelete deletes the ApiToken rows of one Workspace that match its predicates, which it
+// APITokenScopedDelete deletes the APIToken rows of one Workspace that match its predicates, which it
 // keeps until the delete is built on the client it runs on.
-type ApiTokenScopedDelete struct {
+type APITokenScopedDelete struct {
 	s     *Scoped
-	where []predicate.ApiToken
+	where []predicate.APIToken
 }
 
-// Delete deletes the ApiToken entities of the Workspace that match the predicates.
-func (t *ApiTokenScoped) Delete() *ApiTokenScopedDelete {
-	return &ApiTokenScopedDelete{s: t.s}
+// Delete deletes the APIToken entities of the Workspace that match the predicates.
+func (t *APITokenScoped) Delete() *APITokenScopedDelete {
+	return &APITokenScopedDelete{s: t.s}
 }
 
 // Where appends predicates the rows must match.
-func (x *ApiTokenScopedDelete) Where(ps ...predicate.ApiToken) *ApiTokenScopedDelete {
+func (x *APITokenScopedDelete) Where(ps ...predicate.APIToken) *APITokenScopedDelete {
 	x.where = append(x.where, ps...)
 	return x
 }
 
 const (
-	TypeOf_ApiTokenScopedDelete       = TypeScopedDelete
-	EntityOf_ApiTokenScopedDelete     = "ApiToken"
-	RoleOf_ApiTokenScopedDelete_Where = RoleStep
-	RoleOf_ApiTokenScopedDelete_Exec  = RoleStep
+	TypeOf_APITokenScopedDelete       = TypeScopedDelete
+	EntityOf_APITokenScopedDelete     = "APIToken"
+	RoleOf_APITokenScopedDelete_Where = RoleStep
+	RoleOf_APITokenScopedDelete_Exec  = RoleStep
 )
 
 // Exec deletes the rows and returns how many were deleted.
-func (x *ApiTokenScopedDelete) Exec(ctx context.Context) (int, error) {
-	where := x.s.inApiToken(x.where...)
+func (x *APITokenScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAPIToken(x.where...)
 	var n int
-	err := x.s.writeApiToken(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
+	err := x.s.writeAPIToken(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[APIToken], error) {
 		var err error
-		n, err = s.c.ApiToken.Delete().Where(where...).Exec(ctx)
-		return wrote[ApiToken]{}, err
+		n, err = s.c.APIToken.Delete().Where(where...).Exec(ctx)
+		return wrote[APIToken]{}, err
 	})
 	return written(n, err)
 }
 
 // ---------------------------------------------------------------- create
 
-// ApiTokenScopedCreate creates a ApiToken of one Workspace. It has no way to name a Workspace: it
+// APITokenScopedCreate creates a APIToken of one Workspace. It has no way to name a Workspace: it
 // keeps what its setters set and builds the ent create, in its Workspace, on the client the create
 // runs on.
-type ApiTokenScopedCreate struct {
+type APITokenScopedCreate struct {
 	s   *Scoped
-	set []func(*ApiTokenCreate)
+	set []func(*APITokenCreate)
 }
 
-// Create starts a ApiToken in the Workspace.
-func (t *ApiTokenScoped) Create() *ApiTokenScopedCreate {
-	return &ApiTokenScopedCreate{s: t.s}
+// Create starts a APIToken in the Workspace.
+func (t *APITokenScoped) Create() *APITokenScopedCreate {
+	return &APITokenScopedCreate{s: t.s}
 }
 
 // raw makes the ent create on the client of s, in its Workspace.
-func (x *ApiTokenScopedCreate) raw(s *Scoped) *ApiTokenCreate {
-	b := s.c.ApiToken.Create().SetWorkspaceID(s.ws)
+func (x *APITokenScopedCreate) raw(s *Scoped) *APITokenCreate {
+	b := s.c.APIToken.Create().SetWorkspaceID(s.ws)
 	for _, set := range x.set {
 		set(b)
 	}
@@ -1250,521 +1250,521 @@ func (x *ApiTokenScopedCreate) raw(s *Scoped) *ApiTokenCreate {
 }
 
 // build makes the ent create on the client of s.
-func (x *ApiTokenScopedCreate) build(s *Scoped) *ApiTokenCreate {
+func (x *APITokenScopedCreate) build(s *Scoped) *APITokenCreate {
 	return x.raw(s)
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (x *ApiTokenScopedCreate) SetCreatedAt(v time.Time) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetCreatedAt(v) })
+func (x *APITokenScopedCreate) SetCreatedAt(v time.Time) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetCreatedAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetCreatedAt = RoleStep
+const RoleOf_APITokenScopedCreate_SetCreatedAt = RoleStep
 
 // SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (x *ApiTokenScopedCreate) SetNillableCreatedAt(v *time.Time) *ApiTokenScopedCreate {
+func (x *APITokenScopedCreate) SetNillableCreatedAt(v *time.Time) *APITokenScopedCreate {
 	if v != nil {
 		x.SetCreatedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetNillableCreatedAt = RoleStep
+const RoleOf_APITokenScopedCreate_SetNillableCreatedAt = RoleStep
 
 // SetUpdatedAt sets the "updated_at" field.
-func (x *ApiTokenScopedCreate) SetUpdatedAt(v time.Time) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetUpdatedAt(v) })
+func (x *APITokenScopedCreate) SetUpdatedAt(v time.Time) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetUpdatedAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetUpdatedAt = RoleStep
+const RoleOf_APITokenScopedCreate_SetUpdatedAt = RoleStep
 
 // SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (x *ApiTokenScopedCreate) SetNillableUpdatedAt(v *time.Time) *ApiTokenScopedCreate {
+func (x *APITokenScopedCreate) SetNillableUpdatedAt(v *time.Time) *APITokenScopedCreate {
 	if v != nil {
 		x.SetUpdatedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetNillableUpdatedAt = RoleStep
+const RoleOf_APITokenScopedCreate_SetNillableUpdatedAt = RoleStep
 
 // SetName sets the "name" field.
-func (x *ApiTokenScopedCreate) SetName(v string) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetName(v) })
+func (x *APITokenScopedCreate) SetName(v string) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetName(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetName = RoleStep
+const RoleOf_APITokenScopedCreate_SetName = RoleStep
 
 // SetPrefix sets the "prefix" field.
-func (x *ApiTokenScopedCreate) SetPrefix(v string) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetPrefix(v) })
+func (x *APITokenScopedCreate) SetPrefix(v string) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetPrefix(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetPrefix = RoleStep
+const RoleOf_APITokenScopedCreate_SetPrefix = RoleStep
 
 // SetSecretHash sets the "secret_hash" field.
-func (x *ApiTokenScopedCreate) SetSecretHash(v string) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetSecretHash(v) })
+func (x *APITokenScopedCreate) SetSecretHash(v string) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetSecretHash(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetSecretHash = RoleStep
+const RoleOf_APITokenScopedCreate_SetSecretHash = RoleStep
 
 // SetScopes sets the "scopes" field.
-func (x *ApiTokenScopedCreate) SetScopes(v []string) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetScopes(v) })
+func (x *APITokenScopedCreate) SetScopes(v []string) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetScopes(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetScopes = RoleStep
+const RoleOf_APITokenScopedCreate_SetScopes = RoleStep
 
 // SetAPIVersion sets the "api_version" field.
-func (x *ApiTokenScopedCreate) SetAPIVersion(v apiversion.Version) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetAPIVersion(v) })
+func (x *APITokenScopedCreate) SetAPIVersion(v apiversion.Version) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetAPIVersion(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetAPIVersion = RoleStep
+const RoleOf_APITokenScopedCreate_SetAPIVersion = RoleStep
 
 // SetExpiresAt sets the "expires_at" field.
-func (x *ApiTokenScopedCreate) SetExpiresAt(v time.Time) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetExpiresAt(v) })
+func (x *APITokenScopedCreate) SetExpiresAt(v time.Time) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetExpiresAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetExpiresAt = RoleStep
+const RoleOf_APITokenScopedCreate_SetExpiresAt = RoleStep
 
 // SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (x *ApiTokenScopedCreate) SetNillableExpiresAt(v *time.Time) *ApiTokenScopedCreate {
+func (x *APITokenScopedCreate) SetNillableExpiresAt(v *time.Time) *APITokenScopedCreate {
 	if v != nil {
 		x.SetExpiresAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetNillableExpiresAt = RoleStep
+const RoleOf_APITokenScopedCreate_SetNillableExpiresAt = RoleStep
 
 // SetRevokedAt sets the "revoked_at" field.
-func (x *ApiTokenScopedCreate) SetRevokedAt(v time.Time) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetRevokedAt(v) })
+func (x *APITokenScopedCreate) SetRevokedAt(v time.Time) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetRevokedAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetRevokedAt = RoleStep
+const RoleOf_APITokenScopedCreate_SetRevokedAt = RoleStep
 
 // SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (x *ApiTokenScopedCreate) SetNillableRevokedAt(v *time.Time) *ApiTokenScopedCreate {
+func (x *APITokenScopedCreate) SetNillableRevokedAt(v *time.Time) *APITokenScopedCreate {
 	if v != nil {
 		x.SetRevokedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetNillableRevokedAt = RoleStep
+const RoleOf_APITokenScopedCreate_SetNillableRevokedAt = RoleStep
 
 // SetLastUsedAt sets the "last_used_at" field.
-func (x *ApiTokenScopedCreate) SetLastUsedAt(v time.Time) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetLastUsedAt(v) })
+func (x *APITokenScopedCreate) SetLastUsedAt(v time.Time) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetLastUsedAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetLastUsedAt = RoleStep
+const RoleOf_APITokenScopedCreate_SetLastUsedAt = RoleStep
 
 // SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (x *ApiTokenScopedCreate) SetNillableLastUsedAt(v *time.Time) *ApiTokenScopedCreate {
+func (x *APITokenScopedCreate) SetNillableLastUsedAt(v *time.Time) *APITokenScopedCreate {
 	if v != nil {
 		x.SetLastUsedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetNillableLastUsedAt = RoleStep
+const RoleOf_APITokenScopedCreate_SetNillableLastUsedAt = RoleStep
 
 // SetMembershipID sets the "membership_id" field.
-func (x *ApiTokenScopedCreate) SetMembershipID(v int64) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetMembershipID(v) })
+func (x *APITokenScopedCreate) SetMembershipID(v int64) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetMembershipID(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetMembershipID = RoleStep
+const RoleOf_APITokenScopedCreate_SetMembershipID = RoleStep
 
 // SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
-func (x *ApiTokenScopedCreate) SetNillableMembershipID(v *int64) *ApiTokenScopedCreate {
+func (x *APITokenScopedCreate) SetNillableMembershipID(v *int64) *APITokenScopedCreate {
 	if v != nil {
 		x.SetMembershipID(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetNillableMembershipID = RoleStep
+const RoleOf_APITokenScopedCreate_SetNillableMembershipID = RoleStep
 
 // SetOauthClientID sets the "oauth_client_id" field.
-func (x *ApiTokenScopedCreate) SetOauthClientID(v int64) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetOauthClientID(v) })
+func (x *APITokenScopedCreate) SetOauthClientID(v int64) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetOauthClientID(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetOauthClientID = RoleStep
+const RoleOf_APITokenScopedCreate_SetOauthClientID = RoleStep
 
 // SetNillableOauthClientID sets the "oauth_client_id" field if the given value is not nil.
-func (x *ApiTokenScopedCreate) SetNillableOauthClientID(v *int64) *ApiTokenScopedCreate {
+func (x *APITokenScopedCreate) SetNillableOauthClientID(v *int64) *APITokenScopedCreate {
 	if v != nil {
 		x.SetOauthClientID(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetNillableOauthClientID = RoleStep
+const RoleOf_APITokenScopedCreate_SetNillableOauthClientID = RoleStep
 
 // SetMembership sets the "membership" edge to the Membership entity.
-func (x *ApiTokenScopedCreate) SetMembership(v *Membership) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetMembership(v) })
+func (x *APITokenScopedCreate) SetMembership(v *Membership) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetMembership(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetMembership = RoleStep
+const RoleOf_APITokenScopedCreate_SetMembership = RoleStep
 
 // SetOauthClient sets the "oauth_client" edge to the OAuthClient entity.
-func (x *ApiTokenScopedCreate) SetOauthClient(v *OAuthClient) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetOauthClient(v) })
+func (x *APITokenScopedCreate) SetOauthClient(v *OAuthClient) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.SetOauthClient(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_SetOauthClient = RoleStep
+const RoleOf_APITokenScopedCreate_SetOauthClient = RoleStep
 
 // AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the IdempotencyKey entity by IDs.
-func (x *ApiTokenScopedCreate) AddIdempotencyKeyIDs(ids ...int64) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.AddIdempotencyKeyIDs(ids...) })
+func (x *APITokenScopedCreate) AddIdempotencyKeyIDs(ids ...int64) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.AddIdempotencyKeyIDs(ids...) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_AddIdempotencyKeyIDs = RoleStep
+const RoleOf_APITokenScopedCreate_AddIdempotencyKeyIDs = RoleStep
 
 // AddIdempotencyKeys adds the "idempotency_keys" edges to the IdempotencyKey entity.
-func (x *ApiTokenScopedCreate) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenScopedCreate {
-	x.set = append(x.set, func(b *ApiTokenCreate) { b.AddIdempotencyKeys(v...) })
+func (x *APITokenScopedCreate) AddIdempotencyKeys(v ...*IdempotencyKey) *APITokenScopedCreate {
+	x.set = append(x.set, func(b *APITokenCreate) { b.AddIdempotencyKeys(v...) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedCreate_AddIdempotencyKeys = RoleStep
+const RoleOf_APITokenScopedCreate_AddIdempotencyKeys = RoleStep
 
 const (
-	TypeOf_ApiTokenScopedCreate                        = TypeScopedCreate
-	EntityOf_ApiTokenScopedCreate                      = "ApiToken"
-	RoleOf_ApiTokenScopedCreate_Save                   = RoleStep
-	RoleOf_ApiTokenScopedCreate_Exec                   = RoleStep
-	RoleOf_ApiTokenScopedCreate_OnConflictColumns      = RoleStart
-	RoleOf_ApiTokenScopedCreate_OnConflictColumnsWhere = RoleStart
+	TypeOf_APITokenScopedCreate                        = TypeScopedCreate
+	EntityOf_APITokenScopedCreate                      = "APIToken"
+	RoleOf_APITokenScopedCreate_Save                   = RoleStep
+	RoleOf_APITokenScopedCreate_Exec                   = RoleStep
+	RoleOf_APITokenScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_APITokenScopedCreate_OnConflictColumnsWhere = RoleStart
 )
 
-// Save creates the ApiToken.
-func (x *ApiTokenScopedCreate) Save(ctx context.Context) (*ApiToken, error) {
-	var created *ApiToken
-	err := x.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
+// Save creates the APIToken.
+func (x *APITokenScopedCreate) Save(ctx context.Context) (*APIToken, error) {
+	var created *APIToken
+	err := x.s.writeAPIToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[APIToken], error) {
 		b := x.build(s)
 		var err error
 		if created, err = b.Save(ctx); err != nil {
-			err = s.refusedParentsApiToken(ctx, err, b.Mutation())
-			return wrote[ApiToken]{}, err
+			err = s.refusedParentsAPIToken(ctx, err, b.Mutation())
+			return wrote[APIToken]{}, err
 		}
-		return wrote[ApiToken]{created: []int64{created.ID}}, nil
+		return wrote[APIToken]{created: []int64{created.ID}}, nil
 	})
 	return written(created, err)
 }
 
 // Exec is like Save, discarding the entity.
-func (x *ApiTokenScopedCreate) Exec(ctx context.Context) error {
+func (x *APITokenScopedCreate) Exec(ctx context.Context) error {
 	_, err := x.Save(ctx)
 	return err
 }
 
 // ---------------------------------------------------------------- create bulk
 
-// ApiTokenScopedCreateBulk creates several ApiToken entities of one Workspace at once.
-type ApiTokenScopedCreateBulk struct {
+// APITokenScopedCreateBulk creates several APIToken entities of one Workspace at once.
+type APITokenScopedCreateBulk struct {
 	s  *Scoped
-	xs []*ApiTokenScopedCreate
+	xs []*APITokenScopedCreate
 }
 
 // CreateBulk batches creates started on this Workspace.
-func (t *ApiTokenScoped) CreateBulk(xs ...*ApiTokenScopedCreate) *ApiTokenScopedCreateBulk {
-	return &ApiTokenScopedCreateBulk{s: t.s, xs: xs}
+func (t *APITokenScoped) CreateBulk(xs ...*APITokenScopedCreate) *APITokenScopedCreateBulk {
+	return &APITokenScopedCreateBulk{s: t.s, xs: xs}
 }
 
 // refuseForeign refuses a create started on another Workspace's scope.
-func (b *ApiTokenScopedCreateBulk) refuseForeign() error {
+func (b *APITokenScopedCreateBulk) refuseForeign() error {
 	for _, x := range b.xs {
 		if x.s.ws != b.s.ws {
-			return fmt.Errorf("ApiToken: builder of another scope: %w", ErrNotInWorkspace)
+			return fmt.Errorf("APIToken: builder of another scope: %w", ErrNotInWorkspace)
 		}
 	}
 	return nil
 }
 
 // build makes the ent bulk create on the client of s, every create of it in the Workspace.
-func (b *ApiTokenScopedCreateBulk) build(s *Scoped) *ApiTokenCreateBulk {
-	builders := make([]*ApiTokenCreate, len(b.xs))
+func (b *APITokenScopedCreateBulk) build(s *Scoped) *APITokenCreateBulk {
+	builders := make([]*APITokenCreate, len(b.xs))
 	for i, x := range b.xs {
 		builders[i] = x.raw(s)
 	}
-	return s.c.ApiToken.CreateBulk(builders...)
+	return s.c.APIToken.CreateBulk(builders...)
 }
 
-// Save creates the ApiToken entities.
-func (b *ApiTokenScopedCreateBulk) Save(ctx context.Context) ([]*ApiToken, error) {
+// Save creates the APIToken entities.
+func (b *APITokenScopedCreateBulk) Save(ctx context.Context) ([]*APIToken, error) {
 	if err := b.refuseForeign(); err != nil {
 		return nil, err
 	}
-	var created []*ApiToken
-	err := b.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
+	var created []*APIToken
+	err := b.s.writeAPIToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[APIToken], error) {
 		raw := b.build(s)
 		var err error
 		if created, err = raw.Save(ctx); err != nil {
-			err = s.refusedParentsApiToken(ctx, err, bulkMutations(raw.builders)...)
-			return wrote[ApiToken]{}, err
+			err = s.refusedParentsAPIToken(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[APIToken]{}, err
 		}
 		ids := make([]int64, len(created))
 		for i, row := range created {
 			ids[i] = row.ID
 		}
-		return wrote[ApiToken]{created: ids}, nil
+		return wrote[APIToken]{created: ids}, nil
 	})
 	return written(created, err)
 }
 
 // Exec is like Save, discarding the entities.
-func (b *ApiTokenScopedCreateBulk) Exec(ctx context.Context) error {
+func (b *APITokenScopedCreateBulk) Exec(ctx context.Context) error {
 	_, err := b.Save(ctx)
 	return err
 }
 
 const (
-	TypeOf_ApiTokenScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_ApiTokenScopedCreateBulk                 = "ApiToken"
-	RoleOf_ApiTokenScopedCreateBulk_Save              = RoleStep
-	RoleOf_ApiTokenScopedCreateBulk_Exec              = RoleStep
-	RoleOf_ApiTokenScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_APITokenScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_APITokenScopedCreateBulk                 = "APIToken"
+	RoleOf_APITokenScopedCreateBulk_Save              = RoleStep
+	RoleOf_APITokenScopedCreateBulk_Exec              = RoleStep
+	RoleOf_APITokenScopedCreateBulk_OnConflictColumns = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
 
-// ApiTokenScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// APITokenScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
 // another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
-type ApiTokenScopedUpsert struct{ u *sql.UpdateSet }
+type APITokenScopedUpsert struct{ u *sql.UpdateSet }
 
 const (
-	TypeOf_ApiTokenScopedUpsert   = TypeScopedUpsert
-	EntityOf_ApiTokenScopedUpsert = "ApiToken"
+	TypeOf_APITokenScopedUpsert   = TypeScopedUpsert
+	EntityOf_APITokenScopedUpsert = "APIToken"
 )
 
 // SetUpdatedAt sets the "updated_at" field.
-func (u *ApiTokenScopedUpsert) SetUpdatedAt(v time.Time) *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) SetUpdatedAt(v time.Time) *APITokenScopedUpsert {
 	u.u.Set(apitoken.FieldUpdatedAt, v)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_SetUpdatedAt = RoleStep
+const RoleOf_APITokenScopedUpsert_SetUpdatedAt = RoleStep
 
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ApiTokenScopedUpsert) UpdateUpdatedAt() *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) UpdateUpdatedAt() *APITokenScopedUpsert {
 	u.u.SetExcluded(apitoken.FieldUpdatedAt)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_UpdateUpdatedAt = RoleStep
+const RoleOf_APITokenScopedUpsert_UpdateUpdatedAt = RoleStep
 
 // SetName sets the "name" field.
-func (u *ApiTokenScopedUpsert) SetName(v string) *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) SetName(v string) *APITokenScopedUpsert {
 	u.u.Set(apitoken.FieldName, v)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_SetName = RoleStep
+const RoleOf_APITokenScopedUpsert_SetName = RoleStep
 
 // UpdateName sets the "name" field to the value that was provided on create.
-func (u *ApiTokenScopedUpsert) UpdateName() *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) UpdateName() *APITokenScopedUpsert {
 	u.u.SetExcluded(apitoken.FieldName)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_UpdateName = RoleStep
+const RoleOf_APITokenScopedUpsert_UpdateName = RoleStep
 
 // SetSecretHash sets the "secret_hash" field.
-func (u *ApiTokenScopedUpsert) SetSecretHash(v string) *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) SetSecretHash(v string) *APITokenScopedUpsert {
 	u.u.Set(apitoken.FieldSecretHash, v)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_SetSecretHash = RoleStep
+const RoleOf_APITokenScopedUpsert_SetSecretHash = RoleStep
 
 // UpdateSecretHash sets the "secret_hash" field to the value that was provided on create.
-func (u *ApiTokenScopedUpsert) UpdateSecretHash() *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) UpdateSecretHash() *APITokenScopedUpsert {
 	u.u.SetExcluded(apitoken.FieldSecretHash)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_UpdateSecretHash = RoleStep
+const RoleOf_APITokenScopedUpsert_UpdateSecretHash = RoleStep
 
 // SetScopes sets the "scopes" field.
-func (u *ApiTokenScopedUpsert) SetScopes(v []string) *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) SetScopes(v []string) *APITokenScopedUpsert {
 	u.u.Set(apitoken.FieldScopes, v)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_SetScopes = RoleStep
+const RoleOf_APITokenScopedUpsert_SetScopes = RoleStep
 
 // UpdateScopes sets the "scopes" field to the value that was provided on create.
-func (u *ApiTokenScopedUpsert) UpdateScopes() *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) UpdateScopes() *APITokenScopedUpsert {
 	u.u.SetExcluded(apitoken.FieldScopes)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_UpdateScopes = RoleStep
+const RoleOf_APITokenScopedUpsert_UpdateScopes = RoleStep
 
 // SetExpiresAt sets the "expires_at" field.
-func (u *ApiTokenScopedUpsert) SetExpiresAt(v time.Time) *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) SetExpiresAt(v time.Time) *APITokenScopedUpsert {
 	u.u.Set(apitoken.FieldExpiresAt, v)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_SetExpiresAt = RoleStep
+const RoleOf_APITokenScopedUpsert_SetExpiresAt = RoleStep
 
 // UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
-func (u *ApiTokenScopedUpsert) UpdateExpiresAt() *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) UpdateExpiresAt() *APITokenScopedUpsert {
 	u.u.SetExcluded(apitoken.FieldExpiresAt)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_UpdateExpiresAt = RoleStep
+const RoleOf_APITokenScopedUpsert_UpdateExpiresAt = RoleStep
 
 // ClearExpiresAt clears the value of the "expires_at" field.
-func (u *ApiTokenScopedUpsert) ClearExpiresAt() *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) ClearExpiresAt() *APITokenScopedUpsert {
 	u.u.SetNull(apitoken.FieldExpiresAt)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_ClearExpiresAt = RoleStep
+const RoleOf_APITokenScopedUpsert_ClearExpiresAt = RoleStep
 
 // SetRevokedAt sets the "revoked_at" field.
-func (u *ApiTokenScopedUpsert) SetRevokedAt(v time.Time) *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) SetRevokedAt(v time.Time) *APITokenScopedUpsert {
 	u.u.Set(apitoken.FieldRevokedAt, v)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_SetRevokedAt = RoleStep
+const RoleOf_APITokenScopedUpsert_SetRevokedAt = RoleStep
 
-const SetsState_ApiTokenScopedUpsert_SetRevokedAt = "RevokedAt"
+const SetsState_APITokenScopedUpsert_SetRevokedAt = "RevokedAt"
 
 // UpdateRevokedAt sets the "revoked_at" field to the value that was provided on create.
-func (u *ApiTokenScopedUpsert) UpdateRevokedAt() *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) UpdateRevokedAt() *APITokenScopedUpsert {
 	u.u.SetExcluded(apitoken.FieldRevokedAt)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_UpdateRevokedAt = RoleStep
+const RoleOf_APITokenScopedUpsert_UpdateRevokedAt = RoleStep
 
-const SetsState_ApiTokenScopedUpsert_UpdateRevokedAt = "RevokedAt"
+const SetsState_APITokenScopedUpsert_UpdateRevokedAt = "RevokedAt"
 
 // ClearRevokedAt clears the value of the "revoked_at" field.
-func (u *ApiTokenScopedUpsert) ClearRevokedAt() *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) ClearRevokedAt() *APITokenScopedUpsert {
 	u.u.SetNull(apitoken.FieldRevokedAt)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_ClearRevokedAt = RoleStep
+const RoleOf_APITokenScopedUpsert_ClearRevokedAt = RoleStep
 
-const ClearsState_ApiTokenScopedUpsert_ClearRevokedAt = "RevokedAt"
+const ClearsState_APITokenScopedUpsert_ClearRevokedAt = "RevokedAt"
 
 // SetLastUsedAt sets the "last_used_at" field.
-func (u *ApiTokenScopedUpsert) SetLastUsedAt(v time.Time) *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) SetLastUsedAt(v time.Time) *APITokenScopedUpsert {
 	u.u.Set(apitoken.FieldLastUsedAt, v)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_SetLastUsedAt = RoleStep
+const RoleOf_APITokenScopedUpsert_SetLastUsedAt = RoleStep
 
 // UpdateLastUsedAt sets the "last_used_at" field to the value that was provided on create.
-func (u *ApiTokenScopedUpsert) UpdateLastUsedAt() *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) UpdateLastUsedAt() *APITokenScopedUpsert {
 	u.u.SetExcluded(apitoken.FieldLastUsedAt)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_UpdateLastUsedAt = RoleStep
+const RoleOf_APITokenScopedUpsert_UpdateLastUsedAt = RoleStep
 
 // ClearLastUsedAt clears the value of the "last_used_at" field.
-func (u *ApiTokenScopedUpsert) ClearLastUsedAt() *ApiTokenScopedUpsert {
+func (u *APITokenScopedUpsert) ClearLastUsedAt() *APITokenScopedUpsert {
 	u.u.SetNull(apitoken.FieldLastUsedAt)
 	return u
 }
 
-const RoleOf_ApiTokenScopedUpsert_ClearLastUsedAt = RoleStep
+const RoleOf_APITokenScopedUpsert_ClearLastUsedAt = RoleStep
 
-// ApiTokenScopedUpsertOne is the "upsert" of one ApiToken: the create it was started on, which a setter
+// APITokenScopedUpsertOne is the "upsert" of one APIToken: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
-type ApiTokenScopedUpsertOne struct {
-	x        *ApiTokenScopedCreate
+type APITokenScopedUpsertOne struct {
+	x        *APITokenScopedCreate
 	conflict []sql.ConflictOption
-	set      []func(*ApiTokenUpsertOne)
+	set      []func(*APITokenUpsertOne)
 	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
 	doNothing bool
 }
 
 const (
-	TypeOf_ApiTokenScopedUpsertOne                 = TypeScopedUpsert
-	EntityOf_ApiTokenScopedUpsertOne               = "ApiToken"
-	RoleOf_ApiTokenScopedUpsertOne_UpdateNewValues = RoleStep
-	RoleOf_ApiTokenScopedUpsertOne_Ignore          = RoleStep
-	RoleOf_ApiTokenScopedUpsertOne_DoNothing       = RoleStep
-	RoleOf_ApiTokenScopedUpsertOne_Update          = RoleStep
-	RoleOf_ApiTokenScopedUpsertOne_Exec            = RoleStep
-	RoleOf_ApiTokenScopedUpsertOne_ID              = RoleStep
+	TypeOf_APITokenScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_APITokenScopedUpsertOne               = "APIToken"
+	RoleOf_APITokenScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_APITokenScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_APITokenScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_APITokenScopedUpsertOne_Update          = RoleStep
+	RoleOf_APITokenScopedUpsertOne_Exec            = RoleStep
+	RoleOf_APITokenScopedUpsertOne_ID              = RoleStep
 )
 
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
-func (x *ApiTokenScopedCreate) OnConflictColumns(columns ...string) *ApiTokenScopedUpsertOne {
+func (x *APITokenScopedCreate) OnConflictColumns(columns ...string) *APITokenScopedUpsertOne {
 	return x.OnConflictColumnsWhere(nil, columns...)
 }
 
 // OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
 // index's predicate, which Postgres needs to infer the index from the columns.
-func (x *ApiTokenScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ApiTokenScopedUpsertOne {
-	return &ApiTokenScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+func (x *APITokenScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *APITokenScopedUpsertOne {
+	return &APITokenScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
-func (u *ApiTokenScopedUpsertOne) UpdateNewValues() *ApiTokenScopedUpsertOne {
-	u.set = append(u.set, func(r *ApiTokenUpsertOne) { r.UpdateNewValues() })
+func (u *APITokenScopedUpsertOne) UpdateNewValues() *APITokenScopedUpsertOne {
+	u.set = append(u.set, func(r *APITokenUpsertOne) { r.UpdateNewValues() })
 	return u
 }
 
 // Ignore sets each column to itself in case of conflict.
-func (u *ApiTokenScopedUpsertOne) Ignore() *ApiTokenScopedUpsertOne {
-	u.set = append(u.set, func(r *ApiTokenUpsertOne) { r.Ignore() })
+func (u *APITokenScopedUpsertOne) Ignore() *APITokenScopedUpsertOne {
+	u.set = append(u.set, func(r *APITokenUpsertOne) { r.Ignore() })
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
-func (u *ApiTokenScopedUpsertOne) DoNothing() *ApiTokenScopedUpsertOne {
-	u.set = append(u.set, func(r *ApiTokenUpsertOne) { r.DoNothing() })
+func (u *APITokenScopedUpsertOne) DoNothing() *APITokenScopedUpsertOne {
+	u.set = append(u.set, func(r *APITokenUpsertOne) { r.DoNothing() })
 	u.doNothing = true
 	return u
 }
 
 // Update overrides fields' `UPDATE` values.
-func (u *ApiTokenScopedUpsertOne) Update(set func(*ApiTokenScopedUpsert)) *ApiTokenScopedUpsertOne {
-	u.set = append(u.set, func(r *ApiTokenUpsertOne) {
-		r.Update(func(s *ApiTokenUpsert) { set(&ApiTokenScopedUpsert{u: s.UpdateSet}) })
+func (u *APITokenScopedUpsertOne) Update(set func(*APITokenScopedUpsert)) *APITokenScopedUpsertOne {
+	u.set = append(u.set, func(r *APITokenUpsertOne) {
+		r.Update(func(s *APITokenUpsert) { set(&APITokenScopedUpsert{u: s.UpdateSet}) })
 	})
 	return u
 }
 
 // build makes the ent upsert on the client of s.
-func (u *ApiTokenScopedUpsertOne) build(s *Scoped) (*ApiTokenUpsertOne, *ApiTokenMutation) {
+func (u *APITokenScopedUpsertOne) build(s *Scoped) (*APITokenUpsertOne, *APITokenMutation) {
 	b := u.x.build(s)
 	r := b.OnConflict(u.conflict...)
 	for _, set := range u.set {
@@ -1774,313 +1774,313 @@ func (u *ApiTokenScopedUpsertOne) build(s *Scoped) (*ApiTokenUpsertOne, *ApiToke
 }
 
 // Exec executes the upsert.
-func (u *ApiTokenScopedUpsertOne) Exec(ctx context.Context) error {
+func (u *APITokenScopedUpsertOne) Exec(ctx context.Context) error {
 	_, err := u.ID(ctx)
 	return err
 }
 
 // ID is like Exec, returning the inserted or updated id. An audited upsert must be DO NOTHING:
 // an insert is a create, a conflict (sql.ErrNoRows) writes nothing and records nothing.
-func (u *ApiTokenScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+func (u *APITokenScopedUpsertOne) ID(ctx context.Context) (int64, error) {
 	if u.x.s.auditing() && !u.doNothing {
 		return 0, ErrAuditUpsert
 	}
 	var id int64
-	err := u.x.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
+	err := u.x.s.writeAPIToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[APIToken], error) {
 		r, m := u.build(s)
 		var err error
 		if id, err = r.ID(ctx); err != nil {
-			err = s.refusedParentsApiToken(ctx, err, m)
-			return wrote[ApiToken]{}, err
+			err = s.refusedParentsAPIToken(ctx, err, m)
+			return wrote[APIToken]{}, err
 		}
-		return wrote[ApiToken]{created: []int64{id}}, nil
+		return wrote[APIToken]{created: []int64{id}}, nil
 	})
 	return written(id, err)
 }
 
-// ApiTokenScopedUpsertBulk is the "upsert" of several ApiToken entities.
-type ApiTokenScopedUpsertBulk struct {
-	b        *ApiTokenScopedCreateBulk
+// APITokenScopedUpsertBulk is the "upsert" of several APIToken entities.
+type APITokenScopedUpsertBulk struct {
+	b        *APITokenScopedCreateBulk
 	conflict []sql.ConflictOption
-	set      []func(*ApiTokenUpsertBulk)
+	set      []func(*APITokenUpsertBulk)
 }
 
 const (
-	TypeOf_ApiTokenScopedUpsertBulk                 = TypeScopedUpsert
-	EntityOf_ApiTokenScopedUpsertBulk               = "ApiToken"
-	RoleOf_ApiTokenScopedUpsertBulk_UpdateNewValues = RoleStep
-	RoleOf_ApiTokenScopedUpsertBulk_Ignore          = RoleStep
-	RoleOf_ApiTokenScopedUpsertBulk_DoNothing       = RoleStep
-	RoleOf_ApiTokenScopedUpsertBulk_Update          = RoleStep
-	RoleOf_ApiTokenScopedUpsertBulk_Exec            = RoleStep
+	TypeOf_APITokenScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_APITokenScopedUpsertBulk               = "APIToken"
+	RoleOf_APITokenScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_APITokenScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_APITokenScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_APITokenScopedUpsertBulk_Update          = RoleStep
+	RoleOf_APITokenScopedUpsertBulk_Exec            = RoleStep
 )
 
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
-func (b *ApiTokenScopedCreateBulk) OnConflictColumns(columns ...string) *ApiTokenScopedUpsertBulk {
-	return &ApiTokenScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+func (b *APITokenScopedCreateBulk) OnConflictColumns(columns ...string) *APITokenScopedUpsertBulk {
+	return &APITokenScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
-func (u *ApiTokenScopedUpsertBulk) UpdateNewValues() *ApiTokenScopedUpsertBulk {
-	u.set = append(u.set, func(r *ApiTokenUpsertBulk) { r.UpdateNewValues() })
+func (u *APITokenScopedUpsertBulk) UpdateNewValues() *APITokenScopedUpsertBulk {
+	u.set = append(u.set, func(r *APITokenUpsertBulk) { r.UpdateNewValues() })
 	return u
 }
 
 // Ignore sets each column to itself in case of conflict.
-func (u *ApiTokenScopedUpsertBulk) Ignore() *ApiTokenScopedUpsertBulk {
-	u.set = append(u.set, func(r *ApiTokenUpsertBulk) { r.Ignore() })
+func (u *APITokenScopedUpsertBulk) Ignore() *APITokenScopedUpsertBulk {
+	u.set = append(u.set, func(r *APITokenUpsertBulk) { r.Ignore() })
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
-func (u *ApiTokenScopedUpsertBulk) DoNothing() *ApiTokenScopedUpsertBulk {
-	u.set = append(u.set, func(r *ApiTokenUpsertBulk) { r.DoNothing() })
+func (u *APITokenScopedUpsertBulk) DoNothing() *APITokenScopedUpsertBulk {
+	u.set = append(u.set, func(r *APITokenUpsertBulk) { r.DoNothing() })
 	return u
 }
 
 // Update overrides fields' `UPDATE` values.
-func (u *ApiTokenScopedUpsertBulk) Update(set func(*ApiTokenScopedUpsert)) *ApiTokenScopedUpsertBulk {
-	u.set = append(u.set, func(r *ApiTokenUpsertBulk) {
-		r.Update(func(s *ApiTokenUpsert) { set(&ApiTokenScopedUpsert{u: s.UpdateSet}) })
+func (u *APITokenScopedUpsertBulk) Update(set func(*APITokenScopedUpsert)) *APITokenScopedUpsertBulk {
+	u.set = append(u.set, func(r *APITokenUpsertBulk) {
+		r.Update(func(s *APITokenUpsert) { set(&APITokenScopedUpsert{u: s.UpdateSet}) })
 	})
 	return u
 }
 
 // Exec executes the upsert. An audited entity has
 // no bulk upsert: it cannot tell an insert from an update.
-func (u *ApiTokenScopedUpsertBulk) Exec(ctx context.Context) error {
+func (u *APITokenScopedUpsertBulk) Exec(ctx context.Context) error {
 	if u.b.s.auditing() {
 		return ErrAuditUpsert
 	}
 	if err := u.b.refuseForeign(); err != nil {
 		return err
 	}
-	return u.b.s.writeApiToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
+	return u.b.s.writeAPIToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[APIToken], error) {
 		raw := u.b.build(s)
 		r := raw.OnConflict(u.conflict...)
 		for _, set := range u.set {
 			set(r)
 		}
-		return wrote[ApiToken]{}, s.refusedParentsApiToken(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+		return wrote[APIToken]{}, s.refusedParentsAPIToken(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
 	})
 }
 
 // ---------------------------------------------------------------- update
 
-// ApiTokenScopedUpdateOne updates one ApiToken. It has no way to move the row to another Workspace: it
+// APITokenScopedUpdateOne updates one APIToken. It has no way to move the row to another Workspace: it
 // keeps the row's id, its fences and what its setters set, and builds the ent update on the client
 // the update runs on.
-type ApiTokenScopedUpdateOne struct {
+type APITokenScopedUpdateOne struct {
 	s     *Scoped
 	id    int64
-	where []predicate.ApiToken
-	set   []func(*ApiTokenUpdateOne)
+	where []predicate.APIToken
+	set   []func(*APITokenUpdateOne)
 }
 
-// UpdateOneID updates the ApiToken with the id; a row of another Workspace is not found.
-func (t *ApiTokenScoped) UpdateOneID(id int64) *ApiTokenScopedUpdateOne {
-	return &ApiTokenScopedUpdateOne{s: t.s, id: id}
+// UpdateOneID updates the APIToken with the id; a row of another Workspace is not found.
+func (t *APITokenScoped) UpdateOneID(id int64) *APITokenScopedUpdateOne {
+	return &APITokenScopedUpdateOne{s: t.s, id: id}
 }
 
 // Where appends predicates the row must also match (fencing).
-func (x *ApiTokenScopedUpdateOne) Where(ps ...predicate.ApiToken) *ApiTokenScopedUpdateOne {
+func (x *APITokenScopedUpdateOne) Where(ps ...predicate.APIToken) *APITokenScopedUpdateOne {
 	x.where = append(x.where, ps...)
 	return x
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (x *ApiTokenScopedUpdateOne) SetUpdatedAt(v time.Time) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.SetUpdatedAt(v) })
+func (x *APITokenScopedUpdateOne) SetUpdatedAt(v time.Time) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.SetUpdatedAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetUpdatedAt = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetUpdatedAt = RoleStep
 
 // SetName sets the "name" field.
-func (x *ApiTokenScopedUpdateOne) SetName(v string) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.SetName(v) })
+func (x *APITokenScopedUpdateOne) SetName(v string) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.SetName(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetName = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetName = RoleStep
 
 // SetNillableName sets the "name" field if the given value is not nil.
-func (x *ApiTokenScopedUpdateOne) SetNillableName(v *string) *ApiTokenScopedUpdateOne {
+func (x *APITokenScopedUpdateOne) SetNillableName(v *string) *APITokenScopedUpdateOne {
 	if v != nil {
 		x.SetName(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetNillableName = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetNillableName = RoleStep
 
 // SetSecretHash sets the "secret_hash" field.
-func (x *ApiTokenScopedUpdateOne) SetSecretHash(v string) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.SetSecretHash(v) })
+func (x *APITokenScopedUpdateOne) SetSecretHash(v string) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.SetSecretHash(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetSecretHash = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetSecretHash = RoleStep
 
 // SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
-func (x *ApiTokenScopedUpdateOne) SetNillableSecretHash(v *string) *ApiTokenScopedUpdateOne {
+func (x *APITokenScopedUpdateOne) SetNillableSecretHash(v *string) *APITokenScopedUpdateOne {
 	if v != nil {
 		x.SetSecretHash(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetNillableSecretHash = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetNillableSecretHash = RoleStep
 
 // SetScopes sets the "scopes" field.
-func (x *ApiTokenScopedUpdateOne) SetScopes(v []string) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.SetScopes(v) })
+func (x *APITokenScopedUpdateOne) SetScopes(v []string) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.SetScopes(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetScopes = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetScopes = RoleStep
 
 // AppendScopes appends value to the "scopes" field.
-func (x *ApiTokenScopedUpdateOne) AppendScopes(v []string) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.AppendScopes(v) })
+func (x *APITokenScopedUpdateOne) AppendScopes(v []string) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.AppendScopes(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_AppendScopes = RoleStep
+const RoleOf_APITokenScopedUpdateOne_AppendScopes = RoleStep
 
 // SetExpiresAt sets the "expires_at" field.
-func (x *ApiTokenScopedUpdateOne) SetExpiresAt(v time.Time) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.SetExpiresAt(v) })
+func (x *APITokenScopedUpdateOne) SetExpiresAt(v time.Time) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.SetExpiresAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetExpiresAt = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetExpiresAt = RoleStep
 
 // SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (x *ApiTokenScopedUpdateOne) SetNillableExpiresAt(v *time.Time) *ApiTokenScopedUpdateOne {
+func (x *APITokenScopedUpdateOne) SetNillableExpiresAt(v *time.Time) *APITokenScopedUpdateOne {
 	if v != nil {
 		x.SetExpiresAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetNillableExpiresAt = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetNillableExpiresAt = RoleStep
 
 // ClearExpiresAt clears the value of the "expires_at" field.
-func (x *ApiTokenScopedUpdateOne) ClearExpiresAt() *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.ClearExpiresAt() })
+func (x *APITokenScopedUpdateOne) ClearExpiresAt() *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.ClearExpiresAt() })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_ClearExpiresAt = RoleStep
+const RoleOf_APITokenScopedUpdateOne_ClearExpiresAt = RoleStep
 
 // SetRevokedAt sets the "revoked_at" field.
-func (x *ApiTokenScopedUpdateOne) SetRevokedAt(v time.Time) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.SetRevokedAt(v) })
+func (x *APITokenScopedUpdateOne) SetRevokedAt(v time.Time) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.SetRevokedAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetRevokedAt = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetRevokedAt = RoleStep
 
-const SetsState_ApiTokenScopedUpdateOne_SetRevokedAt = "RevokedAt"
+const SetsState_APITokenScopedUpdateOne_SetRevokedAt = "RevokedAt"
 
 // SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (x *ApiTokenScopedUpdateOne) SetNillableRevokedAt(v *time.Time) *ApiTokenScopedUpdateOne {
+func (x *APITokenScopedUpdateOne) SetNillableRevokedAt(v *time.Time) *APITokenScopedUpdateOne {
 	if v != nil {
 		x.SetRevokedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetNillableRevokedAt = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetNillableRevokedAt = RoleStep
 
-const SetsState_ApiTokenScopedUpdateOne_SetNillableRevokedAt = "RevokedAt"
+const SetsState_APITokenScopedUpdateOne_SetNillableRevokedAt = "RevokedAt"
 
 // ClearRevokedAt clears the value of the "revoked_at" field.
-func (x *ApiTokenScopedUpdateOne) ClearRevokedAt() *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.ClearRevokedAt() })
+func (x *APITokenScopedUpdateOne) ClearRevokedAt() *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.ClearRevokedAt() })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_ClearRevokedAt = RoleStep
+const RoleOf_APITokenScopedUpdateOne_ClearRevokedAt = RoleStep
 
-const ClearsState_ApiTokenScopedUpdateOne_ClearRevokedAt = "RevokedAt"
+const ClearsState_APITokenScopedUpdateOne_ClearRevokedAt = "RevokedAt"
 
 // SetLastUsedAt sets the "last_used_at" field.
-func (x *ApiTokenScopedUpdateOne) SetLastUsedAt(v time.Time) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.SetLastUsedAt(v) })
+func (x *APITokenScopedUpdateOne) SetLastUsedAt(v time.Time) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.SetLastUsedAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetLastUsedAt = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetLastUsedAt = RoleStep
 
 // SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (x *ApiTokenScopedUpdateOne) SetNillableLastUsedAt(v *time.Time) *ApiTokenScopedUpdateOne {
+func (x *APITokenScopedUpdateOne) SetNillableLastUsedAt(v *time.Time) *APITokenScopedUpdateOne {
 	if v != nil {
 		x.SetLastUsedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_SetNillableLastUsedAt = RoleStep
+const RoleOf_APITokenScopedUpdateOne_SetNillableLastUsedAt = RoleStep
 
 // ClearLastUsedAt clears the value of the "last_used_at" field.
-func (x *ApiTokenScopedUpdateOne) ClearLastUsedAt() *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.ClearLastUsedAt() })
+func (x *APITokenScopedUpdateOne) ClearLastUsedAt() *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.ClearLastUsedAt() })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_ClearLastUsedAt = RoleStep
+const RoleOf_APITokenScopedUpdateOne_ClearLastUsedAt = RoleStep
 
 // AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the IdempotencyKey entity by IDs.
-func (x *ApiTokenScopedUpdateOne) AddIdempotencyKeyIDs(ids ...int64) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.AddIdempotencyKeyIDs(ids...) })
+func (x *APITokenScopedUpdateOne) AddIdempotencyKeyIDs(ids ...int64) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.AddIdempotencyKeyIDs(ids...) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_AddIdempotencyKeyIDs = RoleStep
+const RoleOf_APITokenScopedUpdateOne_AddIdempotencyKeyIDs = RoleStep
 
 // AddIdempotencyKeys adds the "idempotency_keys" edges to the IdempotencyKey entity.
-func (x *ApiTokenScopedUpdateOne) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.AddIdempotencyKeys(v...) })
+func (x *APITokenScopedUpdateOne) AddIdempotencyKeys(v ...*IdempotencyKey) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.AddIdempotencyKeys(v...) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_AddIdempotencyKeys = RoleStep
+const RoleOf_APITokenScopedUpdateOne_AddIdempotencyKeys = RoleStep
 
 // ClearIdempotencyKeys clears the "idempotency_keys" edges to the IdempotencyKey entity.
-func (x *ApiTokenScopedUpdateOne) ClearIdempotencyKeys() *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.ClearIdempotencyKeys() })
+func (x *APITokenScopedUpdateOne) ClearIdempotencyKeys() *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.ClearIdempotencyKeys() })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_ClearIdempotencyKeys = RoleStep
+const RoleOf_APITokenScopedUpdateOne_ClearIdempotencyKeys = RoleStep
 
 // RemoveIdempotencyKeyIDs removes the "idempotency_keys" edge to IdempotencyKey entities by IDs.
-func (x *ApiTokenScopedUpdateOne) RemoveIdempotencyKeyIDs(ids ...int64) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.RemoveIdempotencyKeyIDs(ids...) })
+func (x *APITokenScopedUpdateOne) RemoveIdempotencyKeyIDs(ids ...int64) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.RemoveIdempotencyKeyIDs(ids...) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_RemoveIdempotencyKeyIDs = RoleStep
+const RoleOf_APITokenScopedUpdateOne_RemoveIdempotencyKeyIDs = RoleStep
 
 // RemoveIdempotencyKeys removes "idempotency_keys" edges to IdempotencyKey entities.
-func (x *ApiTokenScopedUpdateOne) RemoveIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenScopedUpdateOne {
-	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.RemoveIdempotencyKeys(v...) })
+func (x *APITokenScopedUpdateOne) RemoveIdempotencyKeys(v ...*IdempotencyKey) *APITokenScopedUpdateOne {
+	x.set = append(x.set, func(b *APITokenUpdateOne) { b.RemoveIdempotencyKeys(v...) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdateOne_RemoveIdempotencyKeys = RoleStep
+const RoleOf_APITokenScopedUpdateOne_RemoveIdempotencyKeys = RoleStep
 
-// Save updates the ApiToken.
-func (x *ApiTokenScopedUpdateOne) Save(ctx context.Context) (*ApiToken, error) {
+// Save updates the APIToken.
+func (x *APITokenScopedUpdateOne) Save(ctx context.Context) (*APIToken, error) {
 	return x.save(ctx, "update", skipUnchanged)
 }
 
 // build makes the ent update on the client of s.
-func (x *ApiTokenScopedUpdateOne) build(s *Scoped) *ApiTokenUpdateOne {
-	b := s.c.ApiToken.UpdateOneID(x.id).Where(s.inApiToken(x.where...)...)
+func (x *APITokenScopedUpdateOne) build(s *Scoped) *APITokenUpdateOne {
+	b := s.c.APIToken.UpdateOneID(x.id).Where(s.inAPIToken(x.where...)...)
 	for _, set := range x.set {
 		set(b)
 	}
@@ -2088,50 +2088,50 @@ func (x *ApiTokenScopedUpdateOne) build(s *Scoped) *ApiTokenUpdateOne {
 }
 
 // save is Save under a verb, doing with an unchanged row what unchanged says.
-func (x *ApiTokenScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ApiToken, error) {
-	where := x.s.inApiToken(x.where...)
-	var updated *ApiToken
-	err := x.s.writeApiToken(ctx, verb, append([]predicate.ApiToken{apitoken.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ApiToken], error) {
+func (x *APITokenScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*APIToken, error) {
+	where := x.s.inAPIToken(x.where...)
+	var updated *APIToken
+	err := x.s.writeAPIToken(ctx, verb, append([]predicate.APIToken{apitoken.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[APIToken], error) {
 		b := x.build(s)
 		var err error
 		updated, err = b.Save(ctx)
-		err = s.refusedParentsApiToken(ctx, err, b.Mutation())
-		return wrote[ApiToken]{rows: []*ApiToken{updated}}, err
+		err = s.refusedParentsAPIToken(ctx, err, b.Mutation())
+		return wrote[APIToken]{rows: []*APIToken{updated}}, err
 	})
 	return written(updated, err)
 }
 
 // Exec is like Save, discarding the entity.
-func (x *ApiTokenScopedUpdateOne) Exec(ctx context.Context) error {
+func (x *APITokenScopedUpdateOne) Exec(ctx context.Context) error {
 	_, err := x.Save(ctx)
 	return err
 }
 
 const (
-	TypeOf_ApiTokenScopedUpdateOne       = TypeScopedUpdate
-	EntityOf_ApiTokenScopedUpdateOne     = "ApiToken"
-	RoleOf_ApiTokenScopedUpdateOne_Where = RoleStep
-	RoleOf_ApiTokenScopedUpdateOne_Save  = RoleStep
-	RoleOf_ApiTokenScopedUpdateOne_Exec  = RoleStep
+	TypeOf_APITokenScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_APITokenScopedUpdateOne     = "APIToken"
+	RoleOf_APITokenScopedUpdateOne_Where = RoleStep
+	RoleOf_APITokenScopedUpdateOne_Save  = RoleStep
+	RoleOf_APITokenScopedUpdateOne_Exec  = RoleStep
 )
 
-// ApiTokenScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// APITokenScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
 // what its setters and modifiers set, and builds the ent update on the client the update runs on.
-type ApiTokenScopedUpdate struct {
+type APITokenScopedUpdate struct {
 	s     *Scoped
-	where []predicate.ApiToken
-	set   []func(*ApiTokenUpdate)
+	where []predicate.APIToken
+	set   []func(*APITokenUpdate)
 	// modErr is set when a Modify modifier tried to assign workspace_id.
 	modErr error
 }
 
-// Update updates the ApiToken entities of the Workspace that match the predicates.
-func (t *ApiTokenScoped) Update() *ApiTokenScopedUpdate {
-	return &ApiTokenScopedUpdate{s: t.s}
+// Update updates the APIToken entities of the Workspace that match the predicates.
+func (t *APITokenScoped) Update() *APITokenScopedUpdate {
+	return &APITokenScopedUpdate{s: t.s}
 }
 
 // Where appends predicates the rows must match.
-func (x *ApiTokenScopedUpdate) Where(ps ...predicate.ApiToken) *ApiTokenScopedUpdate {
+func (x *APITokenScopedUpdate) Where(ps ...predicate.APIToken) *APITokenScopedUpdate {
 	x.where = append(x.where, ps...)
 	return x
 }
@@ -2141,14 +2141,14 @@ func (x *ApiTokenScopedUpdate) Where(ps ...predicate.ApiToken) *ApiTokenScopedUp
 // (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
 // workspace_id is refused: each modifier is probed against a scratch statement here, and
 // Save fails with ErrWorkspaceAssign.
-func (x *ApiTokenScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ApiTokenScopedUpdate {
+func (x *APITokenScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *APITokenScopedUpdate {
 	for _, m := range modifiers {
 		probe := &ScopedAssign{u: sql.Update(apitoken.Table)}
 		m(probe)
 		if probe.workspace {
 			x.modErr = ErrWorkspaceAssign
 		}
-		x.set = append(x.set, func(b *ApiTokenUpdate) {
+		x.set = append(x.set, func(b *APITokenUpdate) {
 			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
 		})
 	}
@@ -2156,192 +2156,192 @@ func (x *ApiTokenScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ApiTo
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (x *ApiTokenScopedUpdate) SetUpdatedAt(v time.Time) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.SetUpdatedAt(v) })
+func (x *APITokenScopedUpdate) SetUpdatedAt(v time.Time) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.SetUpdatedAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetUpdatedAt = RoleStep
+const RoleOf_APITokenScopedUpdate_SetUpdatedAt = RoleStep
 
 // SetName sets the "name" field.
-func (x *ApiTokenScopedUpdate) SetName(v string) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.SetName(v) })
+func (x *APITokenScopedUpdate) SetName(v string) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.SetName(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetName = RoleStep
+const RoleOf_APITokenScopedUpdate_SetName = RoleStep
 
 // SetNillableName sets the "name" field if the given value is not nil.
-func (x *ApiTokenScopedUpdate) SetNillableName(v *string) *ApiTokenScopedUpdate {
+func (x *APITokenScopedUpdate) SetNillableName(v *string) *APITokenScopedUpdate {
 	if v != nil {
 		x.SetName(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetNillableName = RoleStep
+const RoleOf_APITokenScopedUpdate_SetNillableName = RoleStep
 
 // SetSecretHash sets the "secret_hash" field.
-func (x *ApiTokenScopedUpdate) SetSecretHash(v string) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.SetSecretHash(v) })
+func (x *APITokenScopedUpdate) SetSecretHash(v string) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.SetSecretHash(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetSecretHash = RoleStep
+const RoleOf_APITokenScopedUpdate_SetSecretHash = RoleStep
 
 // SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
-func (x *ApiTokenScopedUpdate) SetNillableSecretHash(v *string) *ApiTokenScopedUpdate {
+func (x *APITokenScopedUpdate) SetNillableSecretHash(v *string) *APITokenScopedUpdate {
 	if v != nil {
 		x.SetSecretHash(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetNillableSecretHash = RoleStep
+const RoleOf_APITokenScopedUpdate_SetNillableSecretHash = RoleStep
 
 // SetScopes sets the "scopes" field.
-func (x *ApiTokenScopedUpdate) SetScopes(v []string) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.SetScopes(v) })
+func (x *APITokenScopedUpdate) SetScopes(v []string) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.SetScopes(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetScopes = RoleStep
+const RoleOf_APITokenScopedUpdate_SetScopes = RoleStep
 
 // AppendScopes appends value to the "scopes" field.
-func (x *ApiTokenScopedUpdate) AppendScopes(v []string) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.AppendScopes(v) })
+func (x *APITokenScopedUpdate) AppendScopes(v []string) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.AppendScopes(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_AppendScopes = RoleStep
+const RoleOf_APITokenScopedUpdate_AppendScopes = RoleStep
 
 // SetExpiresAt sets the "expires_at" field.
-func (x *ApiTokenScopedUpdate) SetExpiresAt(v time.Time) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.SetExpiresAt(v) })
+func (x *APITokenScopedUpdate) SetExpiresAt(v time.Time) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.SetExpiresAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetExpiresAt = RoleStep
+const RoleOf_APITokenScopedUpdate_SetExpiresAt = RoleStep
 
 // SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (x *ApiTokenScopedUpdate) SetNillableExpiresAt(v *time.Time) *ApiTokenScopedUpdate {
+func (x *APITokenScopedUpdate) SetNillableExpiresAt(v *time.Time) *APITokenScopedUpdate {
 	if v != nil {
 		x.SetExpiresAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetNillableExpiresAt = RoleStep
+const RoleOf_APITokenScopedUpdate_SetNillableExpiresAt = RoleStep
 
 // ClearExpiresAt clears the value of the "expires_at" field.
-func (x *ApiTokenScopedUpdate) ClearExpiresAt() *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.ClearExpiresAt() })
+func (x *APITokenScopedUpdate) ClearExpiresAt() *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.ClearExpiresAt() })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_ClearExpiresAt = RoleStep
+const RoleOf_APITokenScopedUpdate_ClearExpiresAt = RoleStep
 
 // SetRevokedAt sets the "revoked_at" field.
-func (x *ApiTokenScopedUpdate) SetRevokedAt(v time.Time) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.SetRevokedAt(v) })
+func (x *APITokenScopedUpdate) SetRevokedAt(v time.Time) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.SetRevokedAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetRevokedAt = RoleStep
+const RoleOf_APITokenScopedUpdate_SetRevokedAt = RoleStep
 
-const SetsState_ApiTokenScopedUpdate_SetRevokedAt = "RevokedAt"
+const SetsState_APITokenScopedUpdate_SetRevokedAt = "RevokedAt"
 
 // SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (x *ApiTokenScopedUpdate) SetNillableRevokedAt(v *time.Time) *ApiTokenScopedUpdate {
+func (x *APITokenScopedUpdate) SetNillableRevokedAt(v *time.Time) *APITokenScopedUpdate {
 	if v != nil {
 		x.SetRevokedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetNillableRevokedAt = RoleStep
+const RoleOf_APITokenScopedUpdate_SetNillableRevokedAt = RoleStep
 
-const SetsState_ApiTokenScopedUpdate_SetNillableRevokedAt = "RevokedAt"
+const SetsState_APITokenScopedUpdate_SetNillableRevokedAt = "RevokedAt"
 
 // ClearRevokedAt clears the value of the "revoked_at" field.
-func (x *ApiTokenScopedUpdate) ClearRevokedAt() *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.ClearRevokedAt() })
+func (x *APITokenScopedUpdate) ClearRevokedAt() *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.ClearRevokedAt() })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_ClearRevokedAt = RoleStep
+const RoleOf_APITokenScopedUpdate_ClearRevokedAt = RoleStep
 
-const ClearsState_ApiTokenScopedUpdate_ClearRevokedAt = "RevokedAt"
+const ClearsState_APITokenScopedUpdate_ClearRevokedAt = "RevokedAt"
 
 // SetLastUsedAt sets the "last_used_at" field.
-func (x *ApiTokenScopedUpdate) SetLastUsedAt(v time.Time) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.SetLastUsedAt(v) })
+func (x *APITokenScopedUpdate) SetLastUsedAt(v time.Time) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.SetLastUsedAt(v) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetLastUsedAt = RoleStep
+const RoleOf_APITokenScopedUpdate_SetLastUsedAt = RoleStep
 
 // SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (x *ApiTokenScopedUpdate) SetNillableLastUsedAt(v *time.Time) *ApiTokenScopedUpdate {
+func (x *APITokenScopedUpdate) SetNillableLastUsedAt(v *time.Time) *APITokenScopedUpdate {
 	if v != nil {
 		x.SetLastUsedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_SetNillableLastUsedAt = RoleStep
+const RoleOf_APITokenScopedUpdate_SetNillableLastUsedAt = RoleStep
 
 // ClearLastUsedAt clears the value of the "last_used_at" field.
-func (x *ApiTokenScopedUpdate) ClearLastUsedAt() *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.ClearLastUsedAt() })
+func (x *APITokenScopedUpdate) ClearLastUsedAt() *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.ClearLastUsedAt() })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_ClearLastUsedAt = RoleStep
+const RoleOf_APITokenScopedUpdate_ClearLastUsedAt = RoleStep
 
 // AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the IdempotencyKey entity by IDs.
-func (x *ApiTokenScopedUpdate) AddIdempotencyKeyIDs(ids ...int64) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.AddIdempotencyKeyIDs(ids...) })
+func (x *APITokenScopedUpdate) AddIdempotencyKeyIDs(ids ...int64) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.AddIdempotencyKeyIDs(ids...) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_AddIdempotencyKeyIDs = RoleStep
+const RoleOf_APITokenScopedUpdate_AddIdempotencyKeyIDs = RoleStep
 
 // AddIdempotencyKeys adds the "idempotency_keys" edges to the IdempotencyKey entity.
-func (x *ApiTokenScopedUpdate) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.AddIdempotencyKeys(v...) })
+func (x *APITokenScopedUpdate) AddIdempotencyKeys(v ...*IdempotencyKey) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.AddIdempotencyKeys(v...) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_AddIdempotencyKeys = RoleStep
+const RoleOf_APITokenScopedUpdate_AddIdempotencyKeys = RoleStep
 
 // ClearIdempotencyKeys clears the "idempotency_keys" edges to the IdempotencyKey entity.
-func (x *ApiTokenScopedUpdate) ClearIdempotencyKeys() *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.ClearIdempotencyKeys() })
+func (x *APITokenScopedUpdate) ClearIdempotencyKeys() *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.ClearIdempotencyKeys() })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_ClearIdempotencyKeys = RoleStep
+const RoleOf_APITokenScopedUpdate_ClearIdempotencyKeys = RoleStep
 
 // RemoveIdempotencyKeyIDs removes the "idempotency_keys" edge to IdempotencyKey entities by IDs.
-func (x *ApiTokenScopedUpdate) RemoveIdempotencyKeyIDs(ids ...int64) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.RemoveIdempotencyKeyIDs(ids...) })
+func (x *APITokenScopedUpdate) RemoveIdempotencyKeyIDs(ids ...int64) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.RemoveIdempotencyKeyIDs(ids...) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_RemoveIdempotencyKeyIDs = RoleStep
+const RoleOf_APITokenScopedUpdate_RemoveIdempotencyKeyIDs = RoleStep
 
 // RemoveIdempotencyKeys removes "idempotency_keys" edges to IdempotencyKey entities.
-func (x *ApiTokenScopedUpdate) RemoveIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenScopedUpdate {
-	x.set = append(x.set, func(b *ApiTokenUpdate) { b.RemoveIdempotencyKeys(v...) })
+func (x *APITokenScopedUpdate) RemoveIdempotencyKeys(v ...*IdempotencyKey) *APITokenScopedUpdate {
+	x.set = append(x.set, func(b *APITokenUpdate) { b.RemoveIdempotencyKeys(v...) })
 	return x
 }
 
-const RoleOf_ApiTokenScopedUpdate_RemoveIdempotencyKeys = RoleStep
+const RoleOf_APITokenScopedUpdate_RemoveIdempotencyKeys = RoleStep
 
 // build makes the ent update on the client of s.
-func (x *ApiTokenScopedUpdate) build(s *Scoped) *ApiTokenUpdate {
-	b := s.c.ApiToken.Update().Where(s.inApiToken(x.where...)...)
+func (x *APITokenScopedUpdate) build(s *Scoped) *APITokenUpdate {
+	b := s.c.APIToken.Update().Where(s.inAPIToken(x.where...)...)
 	for _, set := range x.set {
 		set(b)
 	}
@@ -2350,35 +2350,35 @@ func (x *ApiTokenScopedUpdate) build(s *Scoped) *ApiTokenUpdate {
 
 // Save updates the rows and
 // returns how many changed.
-func (x *ApiTokenScopedUpdate) Save(ctx context.Context) (int, error) {
+func (x *APITokenScopedUpdate) Save(ctx context.Context) (int, error) {
 	if x.modErr != nil {
 		return 0, x.modErr
 	}
-	where := x.s.inApiToken(x.where...)
+	where := x.s.inAPIToken(x.where...)
 	var n int
-	err := x.s.writeApiToken(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ApiToken], error) {
+	err := x.s.writeAPIToken(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[APIToken], error) {
 		b := x.build(s)
 		var err error
 		n, err = b.Save(ctx)
-		err = s.refusedParentsApiToken(ctx, err, b.Mutation())
-		return wrote[ApiToken]{}, err
+		err = s.refusedParentsAPIToken(ctx, err, b.Mutation())
+		return wrote[APIToken]{}, err
 	})
 	return written(n, err)
 }
 
 // Exec is like Save, discarding the count.
-func (x *ApiTokenScopedUpdate) Exec(ctx context.Context) error {
+func (x *APITokenScopedUpdate) Exec(ctx context.Context) error {
 	_, err := x.Save(ctx)
 	return err
 }
 
 const (
-	TypeOf_ApiTokenScopedUpdate        = TypeScopedUpdate
-	EntityOf_ApiTokenScopedUpdate      = "ApiToken"
-	RoleOf_ApiTokenScopedUpdate_Where  = RoleStep
-	RoleOf_ApiTokenScopedUpdate_Modify = RoleStep
-	RoleOf_ApiTokenScopedUpdate_Save   = RoleStep
-	RoleOf_ApiTokenScopedUpdate_Exec   = RoleStep
+	TypeOf_APITokenScopedUpdate        = TypeScopedUpdate
+	EntityOf_APITokenScopedUpdate      = "APIToken"
+	RoleOf_APITokenScopedUpdate_Where  = RoleStep
+	RoleOf_APITokenScopedUpdate_Modify = RoleStep
+	RoleOf_APITokenScopedUpdate_Save   = RoleStep
+	RoleOf_APITokenScopedUpdate_Exec   = RoleStep
 )
 
 // AttentionBaselineScoped reaches AttentionBaseline entities of one Workspace.
@@ -6062,8 +6062,8 @@ func (x *AutomationAuthorScopedCreate) SetUser(v *User) *AutomationAuthorScopedC
 
 const RoleOf_AutomationAuthorScopedCreate_SetUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *AutomationAuthorScopedCreate) SetToken(v *ApiToken) *AutomationAuthorScopedCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *AutomationAuthorScopedCreate) SetToken(v *APIToken) *AutomationAuthorScopedCreate {
 	x.set = append(x.set, func(b *AutomationAuthorCreate) { b.SetToken(v) })
 	return x
 }
@@ -6744,15 +6744,15 @@ func (x *AutomationAuthorScopedUpdateOne) ClearUser() *AutomationAuthorScopedUpd
 
 const RoleOf_AutomationAuthorScopedUpdateOne_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *AutomationAuthorScopedUpdateOne) SetToken(v *ApiToken) *AutomationAuthorScopedUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *AutomationAuthorScopedUpdateOne) SetToken(v *APIToken) *AutomationAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_AutomationAuthorScopedUpdateOne_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *AutomationAuthorScopedUpdateOne) ClearToken() *AutomationAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationAuthorUpdateOne) { b.ClearToken() })
 	return x
@@ -7054,15 +7054,15 @@ func (x *AutomationAuthorScopedUpdate) ClearUser() *AutomationAuthorScopedUpdate
 
 const RoleOf_AutomationAuthorScopedUpdate_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *AutomationAuthorScopedUpdate) SetToken(v *ApiToken) *AutomationAuthorScopedUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *AutomationAuthorScopedUpdate) SetToken(v *APIToken) *AutomationAuthorScopedUpdate {
 	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_AutomationAuthorScopedUpdate_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *AutomationAuthorScopedUpdate) ClearToken() *AutomationAuthorScopedUpdate {
 	x.set = append(x.set, func(b *AutomationAuthorUpdate) { b.ClearToken() })
 	return x
@@ -22287,8 +22287,8 @@ func (x *BroadcastAuthorScopedCreate) SetUser(v *User) *BroadcastAuthorScopedCre
 
 const RoleOf_BroadcastAuthorScopedCreate_SetUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *BroadcastAuthorScopedCreate) SetToken(v *ApiToken) *BroadcastAuthorScopedCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *BroadcastAuthorScopedCreate) SetToken(v *APIToken) *BroadcastAuthorScopedCreate {
 	x.set = append(x.set, func(b *BroadcastAuthorCreate) { b.SetToken(v) })
 	return x
 }
@@ -22969,15 +22969,15 @@ func (x *BroadcastAuthorScopedUpdateOne) ClearUser() *BroadcastAuthorScopedUpdat
 
 const RoleOf_BroadcastAuthorScopedUpdateOne_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *BroadcastAuthorScopedUpdateOne) SetToken(v *ApiToken) *BroadcastAuthorScopedUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *BroadcastAuthorScopedUpdateOne) SetToken(v *APIToken) *BroadcastAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_BroadcastAuthorScopedUpdateOne_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *BroadcastAuthorScopedUpdateOne) ClearToken() *BroadcastAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastAuthorUpdateOne) { b.ClearToken() })
 	return x
@@ -23279,15 +23279,15 @@ func (x *BroadcastAuthorScopedUpdate) ClearUser() *BroadcastAuthorScopedUpdate {
 
 const RoleOf_BroadcastAuthorScopedUpdate_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *BroadcastAuthorScopedUpdate) SetToken(v *ApiToken) *BroadcastAuthorScopedUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *BroadcastAuthorScopedUpdate) SetToken(v *APIToken) *BroadcastAuthorScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_BroadcastAuthorScopedUpdate_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *BroadcastAuthorScopedUpdate) ClearToken() *BroadcastAuthorScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastAuthorUpdate) { b.ClearToken() })
 	return x
@@ -42538,8 +42538,8 @@ func (x *EmailTemplateAuthorScopedCreate) SetUser(v *User) *EmailTemplateAuthorS
 
 const RoleOf_EmailTemplateAuthorScopedCreate_SetUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *EmailTemplateAuthorScopedCreate) SetToken(v *ApiToken) *EmailTemplateAuthorScopedCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *EmailTemplateAuthorScopedCreate) SetToken(v *APIToken) *EmailTemplateAuthorScopedCreate {
 	x.set = append(x.set, func(b *EmailTemplateAuthorCreate) { b.SetToken(v) })
 	return x
 }
@@ -43220,15 +43220,15 @@ func (x *EmailTemplateAuthorScopedUpdateOne) ClearUser() *EmailTemplateAuthorSco
 
 const RoleOf_EmailTemplateAuthorScopedUpdateOne_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *EmailTemplateAuthorScopedUpdateOne) SetToken(v *ApiToken) *EmailTemplateAuthorScopedUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *EmailTemplateAuthorScopedUpdateOne) SetToken(v *APIToken) *EmailTemplateAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_EmailTemplateAuthorScopedUpdateOne_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *EmailTemplateAuthorScopedUpdateOne) ClearToken() *EmailTemplateAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *EmailTemplateAuthorUpdateOne) { b.ClearToken() })
 	return x
@@ -43530,15 +43530,15 @@ func (x *EmailTemplateAuthorScopedUpdate) ClearUser() *EmailTemplateAuthorScoped
 
 const RoleOf_EmailTemplateAuthorScopedUpdate_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *EmailTemplateAuthorScopedUpdate) SetToken(v *ApiToken) *EmailTemplateAuthorScopedUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *EmailTemplateAuthorScopedUpdate) SetToken(v *APIToken) *EmailTemplateAuthorScopedUpdate {
 	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_EmailTemplateAuthorScopedUpdate_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *EmailTemplateAuthorScopedUpdate) ClearToken() *EmailTemplateAuthorScopedUpdate {
 	x.set = append(x.set, func(b *EmailTemplateAuthorUpdate) { b.ClearToken() })
 	return x
@@ -53704,8 +53704,8 @@ func (x *IdempotencyKeyScopedCreate) SetResponseBody(v []byte) *IdempotencyKeySc
 
 const RoleOf_IdempotencyKeyScopedCreate_SetResponseBody = RoleStep
 
-// SetAPIToken sets the "api_token" edge to the ApiToken entity.
-func (x *IdempotencyKeyScopedCreate) SetAPIToken(v *ApiToken) *IdempotencyKeyScopedCreate {
+// SetAPIToken sets the "api_token" edge to the APIToken entity.
+func (x *IdempotencyKeyScopedCreate) SetAPIToken(v *APIToken) *IdempotencyKeyScopedCreate {
 	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetAPIToken(v) })
 	return x
 }
@@ -62268,8 +62268,8 @@ func (s *Scoped) refusedParentsMembership(ctx context.Context, err error, ms ...
 		slices.Sort(ids)
 		ids = slices.Compact(ids)
 		if len(ids) > 0 {
-			if n, countErr := s.c.ApiToken.Query().Where(apitoken.IDIn(ids...), apitoken.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
-				return fmt.Errorf("agent_connections: ApiToken: %w", ErrNotInWorkspace)
+			if n, countErr := s.c.APIToken.Query().Where(apitoken.IDIn(ids...), apitoken.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("agent_connections: APIToken: %w", ErrNotInWorkspace)
 			}
 		}
 	}
@@ -62587,7 +62587,7 @@ func (x *MembershipScopedCreate) SetDeactivator(v *User) *MembershipScopedCreate
 
 const RoleOf_MembershipScopedCreate_SetDeactivator = RoleStep
 
-// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+// AddAgentConnectionIDs adds the "agent_connections" edge to the APIToken entity by IDs.
 func (x *MembershipScopedCreate) AddAgentConnectionIDs(ids ...int64) *MembershipScopedCreate {
 	x.set = append(x.set, func(b *MembershipCreate) { b.AddAgentConnectionIDs(ids...) })
 	return x
@@ -62595,8 +62595,8 @@ func (x *MembershipScopedCreate) AddAgentConnectionIDs(ids ...int64) *Membership
 
 const RoleOf_MembershipScopedCreate_AddAgentConnectionIDs = RoleStep
 
-// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
-func (x *MembershipScopedCreate) AddAgentConnections(v ...*ApiToken) *MembershipScopedCreate {
+// AddAgentConnections adds the "agent_connections" edges to the APIToken entity.
+func (x *MembershipScopedCreate) AddAgentConnections(v ...*APIToken) *MembershipScopedCreate {
 	x.set = append(x.set, func(b *MembershipCreate) { b.AddAgentConnections(v...) })
 	return x
 }
@@ -63331,7 +63331,7 @@ func (x *MembershipScopedUpdateOne) ClearDeactivator() *MembershipScopedUpdateOn
 
 const RoleOf_MembershipScopedUpdateOne_ClearDeactivator = RoleStep
 
-// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+// AddAgentConnectionIDs adds the "agent_connections" edge to the APIToken entity by IDs.
 func (x *MembershipScopedUpdateOne) AddAgentConnectionIDs(ids ...int64) *MembershipScopedUpdateOne {
 	x.set = append(x.set, func(b *MembershipUpdateOne) { b.AddAgentConnectionIDs(ids...) })
 	return x
@@ -63339,15 +63339,15 @@ func (x *MembershipScopedUpdateOne) AddAgentConnectionIDs(ids ...int64) *Members
 
 const RoleOf_MembershipScopedUpdateOne_AddAgentConnectionIDs = RoleStep
 
-// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
-func (x *MembershipScopedUpdateOne) AddAgentConnections(v ...*ApiToken) *MembershipScopedUpdateOne {
+// AddAgentConnections adds the "agent_connections" edges to the APIToken entity.
+func (x *MembershipScopedUpdateOne) AddAgentConnections(v ...*APIToken) *MembershipScopedUpdateOne {
 	x.set = append(x.set, func(b *MembershipUpdateOne) { b.AddAgentConnections(v...) })
 	return x
 }
 
 const RoleOf_MembershipScopedUpdateOne_AddAgentConnections = RoleStep
 
-// ClearAgentConnections clears the "agent_connections" edges to the ApiToken entity.
+// ClearAgentConnections clears the "agent_connections" edges to the APIToken entity.
 func (x *MembershipScopedUpdateOne) ClearAgentConnections() *MembershipScopedUpdateOne {
 	x.set = append(x.set, func(b *MembershipUpdateOne) { b.ClearAgentConnections() })
 	return x
@@ -63355,7 +63355,7 @@ func (x *MembershipScopedUpdateOne) ClearAgentConnections() *MembershipScopedUpd
 
 const RoleOf_MembershipScopedUpdateOne_ClearAgentConnections = RoleStep
 
-// RemoveAgentConnectionIDs removes the "agent_connections" edge to ApiToken entities by IDs.
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to APIToken entities by IDs.
 func (x *MembershipScopedUpdateOne) RemoveAgentConnectionIDs(ids ...int64) *MembershipScopedUpdateOne {
 	x.set = append(x.set, func(b *MembershipUpdateOne) { b.RemoveAgentConnectionIDs(ids...) })
 	return x
@@ -63363,8 +63363,8 @@ func (x *MembershipScopedUpdateOne) RemoveAgentConnectionIDs(ids ...int64) *Memb
 
 const RoleOf_MembershipScopedUpdateOne_RemoveAgentConnectionIDs = RoleStep
 
-// RemoveAgentConnections removes "agent_connections" edges to ApiToken entities.
-func (x *MembershipScopedUpdateOne) RemoveAgentConnections(v ...*ApiToken) *MembershipScopedUpdateOne {
+// RemoveAgentConnections removes "agent_connections" edges to APIToken entities.
+func (x *MembershipScopedUpdateOne) RemoveAgentConnections(v ...*APIToken) *MembershipScopedUpdateOne {
 	x.set = append(x.set, func(b *MembershipUpdateOne) { b.RemoveAgentConnections(v...) })
 	return x
 }
@@ -63801,7 +63801,7 @@ func (x *MembershipScopedUpdate) ClearDeactivator() *MembershipScopedUpdate {
 
 const RoleOf_MembershipScopedUpdate_ClearDeactivator = RoleStep
 
-// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+// AddAgentConnectionIDs adds the "agent_connections" edge to the APIToken entity by IDs.
 func (x *MembershipScopedUpdate) AddAgentConnectionIDs(ids ...int64) *MembershipScopedUpdate {
 	x.set = append(x.set, func(b *MembershipUpdate) { b.AddAgentConnectionIDs(ids...) })
 	return x
@@ -63809,15 +63809,15 @@ func (x *MembershipScopedUpdate) AddAgentConnectionIDs(ids ...int64) *Membership
 
 const RoleOf_MembershipScopedUpdate_AddAgentConnectionIDs = RoleStep
 
-// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
-func (x *MembershipScopedUpdate) AddAgentConnections(v ...*ApiToken) *MembershipScopedUpdate {
+// AddAgentConnections adds the "agent_connections" edges to the APIToken entity.
+func (x *MembershipScopedUpdate) AddAgentConnections(v ...*APIToken) *MembershipScopedUpdate {
 	x.set = append(x.set, func(b *MembershipUpdate) { b.AddAgentConnections(v...) })
 	return x
 }
 
 const RoleOf_MembershipScopedUpdate_AddAgentConnections = RoleStep
 
-// ClearAgentConnections clears the "agent_connections" edges to the ApiToken entity.
+// ClearAgentConnections clears the "agent_connections" edges to the APIToken entity.
 func (x *MembershipScopedUpdate) ClearAgentConnections() *MembershipScopedUpdate {
 	x.set = append(x.set, func(b *MembershipUpdate) { b.ClearAgentConnections() })
 	return x
@@ -63825,7 +63825,7 @@ func (x *MembershipScopedUpdate) ClearAgentConnections() *MembershipScopedUpdate
 
 const RoleOf_MembershipScopedUpdate_ClearAgentConnections = RoleStep
 
-// RemoveAgentConnectionIDs removes the "agent_connections" edge to ApiToken entities by IDs.
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to APIToken entities by IDs.
 func (x *MembershipScopedUpdate) RemoveAgentConnectionIDs(ids ...int64) *MembershipScopedUpdate {
 	x.set = append(x.set, func(b *MembershipUpdate) { b.RemoveAgentConnectionIDs(ids...) })
 	return x
@@ -63833,8 +63833,8 @@ func (x *MembershipScopedUpdate) RemoveAgentConnectionIDs(ids ...int64) *Members
 
 const RoleOf_MembershipScopedUpdate_RemoveAgentConnectionIDs = RoleStep
 
-// RemoveAgentConnections removes "agent_connections" edges to ApiToken entities.
-func (x *MembershipScopedUpdate) RemoveAgentConnections(v ...*ApiToken) *MembershipScopedUpdate {
+// RemoveAgentConnections removes "agent_connections" edges to APIToken entities.
+func (x *MembershipScopedUpdate) RemoveAgentConnections(v ...*APIToken) *MembershipScopedUpdate {
 	x.set = append(x.set, func(b *MembershipUpdate) { b.RemoveAgentConnections(v...) })
 	return x
 }
@@ -66874,8 +66874,8 @@ func (x *OnsiteFormAuthorScopedCreate) SetUser(v *User) *OnsiteFormAuthorScopedC
 
 const RoleOf_OnsiteFormAuthorScopedCreate_SetUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *OnsiteFormAuthorScopedCreate) SetToken(v *ApiToken) *OnsiteFormAuthorScopedCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *OnsiteFormAuthorScopedCreate) SetToken(v *APIToken) *OnsiteFormAuthorScopedCreate {
 	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetToken(v) })
 	return x
 }
@@ -67556,15 +67556,15 @@ func (x *OnsiteFormAuthorScopedUpdateOne) ClearUser() *OnsiteFormAuthorScopedUpd
 
 const RoleOf_OnsiteFormAuthorScopedUpdateOne_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *OnsiteFormAuthorScopedUpdateOne) SetToken(v *ApiToken) *OnsiteFormAuthorScopedUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetToken(v *APIToken) *OnsiteFormAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *OnsiteFormAuthorScopedUpdateOne) ClearToken() *OnsiteFormAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.ClearToken() })
 	return x
@@ -67866,15 +67866,15 @@ func (x *OnsiteFormAuthorScopedUpdate) ClearUser() *OnsiteFormAuthorScopedUpdate
 
 const RoleOf_OnsiteFormAuthorScopedUpdate_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *OnsiteFormAuthorScopedUpdate) SetToken(v *ApiToken) *OnsiteFormAuthorScopedUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *OnsiteFormAuthorScopedUpdate) SetToken(v *APIToken) *OnsiteFormAuthorScopedUpdate {
 	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_OnsiteFormAuthorScopedUpdate_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *OnsiteFormAuthorScopedUpdate) ClearToken() *OnsiteFormAuthorScopedUpdate {
 	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.ClearToken() })
 	return x
@@ -80671,8 +80671,8 @@ func (x *RuleAuthorScopedCreate) SetUser(v *User) *RuleAuthorScopedCreate {
 
 const RoleOf_RuleAuthorScopedCreate_SetUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *RuleAuthorScopedCreate) SetToken(v *ApiToken) *RuleAuthorScopedCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *RuleAuthorScopedCreate) SetToken(v *APIToken) *RuleAuthorScopedCreate {
 	x.set = append(x.set, func(b *RuleAuthorCreate) { b.SetToken(v) })
 	return x
 }
@@ -81353,15 +81353,15 @@ func (x *RuleAuthorScopedUpdateOne) ClearUser() *RuleAuthorScopedUpdateOne {
 
 const RoleOf_RuleAuthorScopedUpdateOne_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *RuleAuthorScopedUpdateOne) SetToken(v *ApiToken) *RuleAuthorScopedUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *RuleAuthorScopedUpdateOne) SetToken(v *APIToken) *RuleAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_RuleAuthorScopedUpdateOne_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *RuleAuthorScopedUpdateOne) ClearToken() *RuleAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleAuthorUpdateOne) { b.ClearToken() })
 	return x
@@ -81663,15 +81663,15 @@ func (x *RuleAuthorScopedUpdate) ClearUser() *RuleAuthorScopedUpdate {
 
 const RoleOf_RuleAuthorScopedUpdate_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *RuleAuthorScopedUpdate) SetToken(v *ApiToken) *RuleAuthorScopedUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *RuleAuthorScopedUpdate) SetToken(v *APIToken) *RuleAuthorScopedUpdate {
 	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_RuleAuthorScopedUpdate_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *RuleAuthorScopedUpdate) ClearToken() *RuleAuthorScopedUpdate {
 	x.set = append(x.set, func(b *RuleAuthorUpdate) { b.ClearToken() })
 	return x
@@ -86108,8 +86108,8 @@ func (x *SegmentAuthorScopedCreate) SetUser(v *User) *SegmentAuthorScopedCreate 
 
 const RoleOf_SegmentAuthorScopedCreate_SetUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *SegmentAuthorScopedCreate) SetToken(v *ApiToken) *SegmentAuthorScopedCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *SegmentAuthorScopedCreate) SetToken(v *APIToken) *SegmentAuthorScopedCreate {
 	x.set = append(x.set, func(b *SegmentAuthorCreate) { b.SetToken(v) })
 	return x
 }
@@ -86790,15 +86790,15 @@ func (x *SegmentAuthorScopedUpdateOne) ClearUser() *SegmentAuthorScopedUpdateOne
 
 const RoleOf_SegmentAuthorScopedUpdateOne_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *SegmentAuthorScopedUpdateOne) SetToken(v *ApiToken) *SegmentAuthorScopedUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *SegmentAuthorScopedUpdateOne) SetToken(v *APIToken) *SegmentAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_SegmentAuthorScopedUpdateOne_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *SegmentAuthorScopedUpdateOne) ClearToken() *SegmentAuthorScopedUpdateOne {
 	x.set = append(x.set, func(b *SegmentAuthorUpdateOne) { b.ClearToken() })
 	return x
@@ -87100,15 +87100,15 @@ func (x *SegmentAuthorScopedUpdate) ClearUser() *SegmentAuthorScopedUpdate {
 
 const RoleOf_SegmentAuthorScopedUpdate_ClearUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *SegmentAuthorScopedUpdate) SetToken(v *ApiToken) *SegmentAuthorScopedUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *SegmentAuthorScopedUpdate) SetToken(v *APIToken) *SegmentAuthorScopedUpdate {
 	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.SetToken(v) })
 	return x
 }
 
 const RoleOf_SegmentAuthorScopedUpdate_SetToken = RoleStep
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (x *SegmentAuthorScopedUpdate) ClearToken() *SegmentAuthorScopedUpdate {
 	x.set = append(x.set, func(b *SegmentAuthorUpdate) { b.ClearToken() })
 	return x
@@ -89025,8 +89025,8 @@ func (x *SegmentVersionScopedCreate) SetUser(v *User) *SegmentVersionScopedCreat
 
 const RoleOf_SegmentVersionScopedCreate_SetUser = RoleStep
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (x *SegmentVersionScopedCreate) SetToken(v *ApiToken) *SegmentVersionScopedCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *SegmentVersionScopedCreate) SetToken(v *APIToken) *SegmentVersionScopedCreate {
 	x.set = append(x.set, func(b *SegmentVersionCreate) { b.SetToken(v) })
 	return x
 }

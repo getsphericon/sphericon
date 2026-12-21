@@ -19,22 +19,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
-// ApiTokenCreate is the builder for creating a ApiToken entity.
-type ApiTokenCreate struct {
+// APITokenCreate is the builder for creating a APIToken entity.
+type APITokenCreate struct {
 	config
-	mutation *ApiTokenMutation
+	mutation *APITokenMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (_c *ApiTokenCreate) SetCreatedAt(v time.Time) *ApiTokenCreate {
+func (_c *APITokenCreate) SetCreatedAt(v time.Time) *APITokenCreate {
 	_c.mutation.SetCreatedAt(v)
 	return _c
 }
 
 // SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ApiTokenCreate) SetNillableCreatedAt(v *time.Time) *ApiTokenCreate {
+func (_c *APITokenCreate) SetNillableCreatedAt(v *time.Time) *APITokenCreate {
 	if v != nil {
 		_c.SetCreatedAt(*v)
 	}
@@ -42,13 +42,13 @@ func (_c *ApiTokenCreate) SetNillableCreatedAt(v *time.Time) *ApiTokenCreate {
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (_c *ApiTokenCreate) SetUpdatedAt(v time.Time) *ApiTokenCreate {
+func (_c *APITokenCreate) SetUpdatedAt(v time.Time) *APITokenCreate {
 	_c.mutation.SetUpdatedAt(v)
 	return _c
 }
 
 // SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ApiTokenCreate) SetNillableUpdatedAt(v *time.Time) *ApiTokenCreate {
+func (_c *APITokenCreate) SetNillableUpdatedAt(v *time.Time) *APITokenCreate {
 	if v != nil {
 		_c.SetUpdatedAt(*v)
 	}
@@ -56,49 +56,49 @@ func (_c *ApiTokenCreate) SetNillableUpdatedAt(v *time.Time) *ApiTokenCreate {
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
-func (_c *ApiTokenCreate) SetWorkspaceID(v int64) *ApiTokenCreate {
+func (_c *APITokenCreate) SetWorkspaceID(v int64) *APITokenCreate {
 	_c.mutation.SetWorkspaceID(v)
 	return _c
 }
 
 // SetName sets the "name" field.
-func (_c *ApiTokenCreate) SetName(v string) *ApiTokenCreate {
+func (_c *APITokenCreate) SetName(v string) *APITokenCreate {
 	_c.mutation.SetName(v)
 	return _c
 }
 
 // SetPrefix sets the "prefix" field.
-func (_c *ApiTokenCreate) SetPrefix(v string) *ApiTokenCreate {
+func (_c *APITokenCreate) SetPrefix(v string) *APITokenCreate {
 	_c.mutation.SetPrefix(v)
 	return _c
 }
 
 // SetSecretHash sets the "secret_hash" field.
-func (_c *ApiTokenCreate) SetSecretHash(v string) *ApiTokenCreate {
+func (_c *APITokenCreate) SetSecretHash(v string) *APITokenCreate {
 	_c.mutation.SetSecretHash(v)
 	return _c
 }
 
 // SetScopes sets the "scopes" field.
-func (_c *ApiTokenCreate) SetScopes(v []string) *ApiTokenCreate {
+func (_c *APITokenCreate) SetScopes(v []string) *APITokenCreate {
 	_c.mutation.SetScopes(v)
 	return _c
 }
 
 // SetAPIVersion sets the "api_version" field.
-func (_c *ApiTokenCreate) SetAPIVersion(v apiversion.Version) *ApiTokenCreate {
+func (_c *APITokenCreate) SetAPIVersion(v apiversion.Version) *APITokenCreate {
 	_c.mutation.SetAPIVersion(v)
 	return _c
 }
 
 // SetExpiresAt sets the "expires_at" field.
-func (_c *ApiTokenCreate) SetExpiresAt(v time.Time) *ApiTokenCreate {
+func (_c *APITokenCreate) SetExpiresAt(v time.Time) *APITokenCreate {
 	_c.mutation.SetExpiresAt(v)
 	return _c
 }
 
 // SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_c *ApiTokenCreate) SetNillableExpiresAt(v *time.Time) *ApiTokenCreate {
+func (_c *APITokenCreate) SetNillableExpiresAt(v *time.Time) *APITokenCreate {
 	if v != nil {
 		_c.SetExpiresAt(*v)
 	}
@@ -106,13 +106,13 @@ func (_c *ApiTokenCreate) SetNillableExpiresAt(v *time.Time) *ApiTokenCreate {
 }
 
 // SetRevokedAt sets the "revoked_at" field.
-func (_c *ApiTokenCreate) SetRevokedAt(v time.Time) *ApiTokenCreate {
+func (_c *APITokenCreate) SetRevokedAt(v time.Time) *APITokenCreate {
 	_c.mutation.SetRevokedAt(v)
 	return _c
 }
 
 // SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (_c *ApiTokenCreate) SetNillableRevokedAt(v *time.Time) *ApiTokenCreate {
+func (_c *APITokenCreate) SetNillableRevokedAt(v *time.Time) *APITokenCreate {
 	if v != nil {
 		_c.SetRevokedAt(*v)
 	}
@@ -120,13 +120,13 @@ func (_c *ApiTokenCreate) SetNillableRevokedAt(v *time.Time) *ApiTokenCreate {
 }
 
 // SetLastUsedAt sets the "last_used_at" field.
-func (_c *ApiTokenCreate) SetLastUsedAt(v time.Time) *ApiTokenCreate {
+func (_c *APITokenCreate) SetLastUsedAt(v time.Time) *APITokenCreate {
 	_c.mutation.SetLastUsedAt(v)
 	return _c
 }
 
 // SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_c *ApiTokenCreate) SetNillableLastUsedAt(v *time.Time) *ApiTokenCreate {
+func (_c *APITokenCreate) SetNillableLastUsedAt(v *time.Time) *APITokenCreate {
 	if v != nil {
 		_c.SetLastUsedAt(*v)
 	}
@@ -134,13 +134,13 @@ func (_c *ApiTokenCreate) SetNillableLastUsedAt(v *time.Time) *ApiTokenCreate {
 }
 
 // SetMembershipID sets the "membership_id" field.
-func (_c *ApiTokenCreate) SetMembershipID(v int64) *ApiTokenCreate {
+func (_c *APITokenCreate) SetMembershipID(v int64) *APITokenCreate {
 	_c.mutation.SetMembershipID(v)
 	return _c
 }
 
 // SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
-func (_c *ApiTokenCreate) SetNillableMembershipID(v *int64) *ApiTokenCreate {
+func (_c *APITokenCreate) SetNillableMembershipID(v *int64) *APITokenCreate {
 	if v != nil {
 		_c.SetMembershipID(*v)
 	}
@@ -148,13 +148,13 @@ func (_c *ApiTokenCreate) SetNillableMembershipID(v *int64) *ApiTokenCreate {
 }
 
 // SetOauthClientID sets the "oauth_client_id" field.
-func (_c *ApiTokenCreate) SetOauthClientID(v int64) *ApiTokenCreate {
+func (_c *APITokenCreate) SetOauthClientID(v int64) *APITokenCreate {
 	_c.mutation.SetOauthClientID(v)
 	return _c
 }
 
 // SetNillableOauthClientID sets the "oauth_client_id" field if the given value is not nil.
-func (_c *ApiTokenCreate) SetNillableOauthClientID(v *int64) *ApiTokenCreate {
+func (_c *APITokenCreate) SetNillableOauthClientID(v *int64) *APITokenCreate {
 	if v != nil {
 		_c.SetOauthClientID(*v)
 	}
@@ -162,34 +162,34 @@ func (_c *ApiTokenCreate) SetNillableOauthClientID(v *int64) *ApiTokenCreate {
 }
 
 // SetID sets the "id" field.
-func (_c *ApiTokenCreate) SetID(v int64) *ApiTokenCreate {
+func (_c *APITokenCreate) SetID(v int64) *APITokenCreate {
 	_c.mutation.SetID(v)
 	return _c
 }
 
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_c *ApiTokenCreate) SetWorkspace(v *Workspace) *ApiTokenCreate {
+func (_c *APITokenCreate) SetWorkspace(v *Workspace) *APITokenCreate {
 	return _c.SetWorkspaceID(v.ID)
 }
 
 // SetMembership sets the "membership" edge to the Membership entity.
-func (_c *ApiTokenCreate) SetMembership(v *Membership) *ApiTokenCreate {
+func (_c *APITokenCreate) SetMembership(v *Membership) *APITokenCreate {
 	return _c.SetMembershipID(v.ID)
 }
 
 // SetOauthClient sets the "oauth_client" edge to the OAuthClient entity.
-func (_c *ApiTokenCreate) SetOauthClient(v *OAuthClient) *ApiTokenCreate {
+func (_c *APITokenCreate) SetOauthClient(v *OAuthClient) *APITokenCreate {
 	return _c.SetOauthClientID(v.ID)
 }
 
 // AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the IdempotencyKey entity by IDs.
-func (_c *ApiTokenCreate) AddIdempotencyKeyIDs(ids ...int64) *ApiTokenCreate {
+func (_c *APITokenCreate) AddIdempotencyKeyIDs(ids ...int64) *APITokenCreate {
 	_c.mutation.AddIdempotencyKeyIDs(ids...)
 	return _c
 }
 
 // AddIdempotencyKeys adds the "idempotency_keys" edges to the IdempotencyKey entity.
-func (_c *ApiTokenCreate) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenCreate {
+func (_c *APITokenCreate) AddIdempotencyKeys(v ...*IdempotencyKey) *APITokenCreate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -197,19 +197,19 @@ func (_c *ApiTokenCreate) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenCrea
 	return _c.AddIdempotencyKeyIDs(ids...)
 }
 
-// Mutation returns the ApiTokenMutation object of the builder.
-func (_c *ApiTokenCreate) Mutation() *ApiTokenMutation {
+// Mutation returns the APITokenMutation object of the builder.
+func (_c *APITokenCreate) Mutation() *APITokenMutation {
 	return _c.mutation
 }
 
-// Save creates the ApiToken in the database.
-func (_c *ApiTokenCreate) Save(ctx context.Context) (*ApiToken, error) {
+// Save creates the APIToken in the database.
+func (_c *APITokenCreate) Save(ctx context.Context) (*APIToken, error) {
 	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
 // SaveX calls Save and panics if Save returns an error.
-func (_c *ApiTokenCreate) SaveX(ctx context.Context) *ApiToken {
+func (_c *APITokenCreate) SaveX(ctx context.Context) *APIToken {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -218,20 +218,20 @@ func (_c *ApiTokenCreate) SaveX(ctx context.Context) *ApiToken {
 }
 
 // Exec executes the query.
-func (_c *ApiTokenCreate) Exec(ctx context.Context) error {
+func (_c *APITokenCreate) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *ApiTokenCreate) ExecX(ctx context.Context) {
+func (_c *APITokenCreate) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *ApiTokenCreate) defaults() {
+func (_c *APITokenCreate) defaults() {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := apitoken.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -247,58 +247,58 @@ func (_c *ApiTokenCreate) defaults() {
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_c *ApiTokenCreate) check() error {
+func (_c *APITokenCreate) check() error {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "ApiToken.created_at"`)}
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "APIToken.created_at"`)}
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "ApiToken.updated_at"`)}
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "APIToken.updated_at"`)}
 	}
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
-		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "ApiToken.workspace_id"`)}
+		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "APIToken.workspace_id"`)}
 	}
 	if _, ok := _c.mutation.Name(); !ok {
-		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "ApiToken.name"`)}
+		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "APIToken.name"`)}
 	}
 	if v, ok := _c.mutation.Name(); ok {
 		if err := apitoken.NameValidator(v); err != nil {
-			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "ApiToken.name": %w`, err)}
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "APIToken.name": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Prefix(); !ok {
-		return &ValidationError{Name: "prefix", err: errors.New(`ent: missing required field "ApiToken.prefix"`)}
+		return &ValidationError{Name: "prefix", err: errors.New(`ent: missing required field "APIToken.prefix"`)}
 	}
 	if v, ok := _c.mutation.Prefix(); ok {
 		if err := apitoken.PrefixValidator(v); err != nil {
-			return &ValidationError{Name: "prefix", err: fmt.Errorf(`ent: validator failed for field "ApiToken.prefix": %w`, err)}
+			return &ValidationError{Name: "prefix", err: fmt.Errorf(`ent: validator failed for field "APIToken.prefix": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.SecretHash(); !ok {
-		return &ValidationError{Name: "secret_hash", err: errors.New(`ent: missing required field "ApiToken.secret_hash"`)}
+		return &ValidationError{Name: "secret_hash", err: errors.New(`ent: missing required field "APIToken.secret_hash"`)}
 	}
 	if v, ok := _c.mutation.SecretHash(); ok {
 		if err := apitoken.SecretHashValidator(v); err != nil {
-			return &ValidationError{Name: "secret_hash", err: fmt.Errorf(`ent: validator failed for field "ApiToken.secret_hash": %w`, err)}
+			return &ValidationError{Name: "secret_hash", err: fmt.Errorf(`ent: validator failed for field "APIToken.secret_hash": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Scopes(); !ok {
-		return &ValidationError{Name: "scopes", err: errors.New(`ent: missing required field "ApiToken.scopes"`)}
+		return &ValidationError{Name: "scopes", err: errors.New(`ent: missing required field "APIToken.scopes"`)}
 	}
 	if _, ok := _c.mutation.APIVersion(); !ok {
-		return &ValidationError{Name: "api_version", err: errors.New(`ent: missing required field "ApiToken.api_version"`)}
+		return &ValidationError{Name: "api_version", err: errors.New(`ent: missing required field "APIToken.api_version"`)}
 	}
 	if v, ok := _c.mutation.APIVersion(); ok {
 		if err := apitoken.APIVersionValidator(string(v)); err != nil {
-			return &ValidationError{Name: "api_version", err: fmt.Errorf(`ent: validator failed for field "ApiToken.api_version": %w`, err)}
+			return &ValidationError{Name: "api_version", err: fmt.Errorf(`ent: validator failed for field "APIToken.api_version": %w`, err)}
 		}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
-		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "ApiToken.workspace"`)}
+		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "APIToken.workspace"`)}
 	}
 	return nil
 }
 
-func (_c *ApiTokenCreate) sqlSave(ctx context.Context) (*ApiToken, error) {
+func (_c *APITokenCreate) sqlSave(ctx context.Context) (*APIToken, error) {
 	if err := _c.check(); err != nil {
 		return nil, err
 	}
@@ -318,9 +318,9 @@ func (_c *ApiTokenCreate) sqlSave(ctx context.Context) (*ApiToken, error) {
 	return _node, nil
 }
 
-func (_c *ApiTokenCreate) createSpec() (*ApiToken, *sqlgraph.CreateSpec) {
+func (_c *APITokenCreate) createSpec() (*APIToken, *sqlgraph.CreateSpec) {
 	var (
-		_node = &ApiToken{config: _c.config}
+		_node = &APIToken{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(apitoken.Table, sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64))
 	)
 	_spec.OnConflict = _c.conflict
@@ -441,7 +441,7 @@ func (_c *ApiTokenCreate) createSpec() (*ApiToken, *sqlgraph.CreateSpec) {
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.ApiToken.Create().
+//	client.APIToken.Create().
 //		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
@@ -450,13 +450,13 @@ func (_c *ApiTokenCreate) createSpec() (*ApiToken, *sqlgraph.CreateSpec) {
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.ApiTokenUpsert) {
+//		Update(func(u *ent.APITokenUpsert) {
 //			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *ApiTokenCreate) OnConflict(opts ...sql.ConflictOption) *ApiTokenUpsertOne {
+func (_c *APITokenCreate) OnConflict(opts ...sql.ConflictOption) *APITokenUpsertOne {
 	_c.conflict = opts
-	return &ApiTokenUpsertOne{
+	return &APITokenUpsertOne{
 		create: _c,
 	}
 }
@@ -464,127 +464,127 @@ func (_c *ApiTokenCreate) OnConflict(opts ...sql.ConflictOption) *ApiTokenUpsert
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.ApiToken.Create().
+//	client.APIToken.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *ApiTokenCreate) OnConflictColumns(columns ...string) *ApiTokenUpsertOne {
+func (_c *APITokenCreate) OnConflictColumns(columns ...string) *APITokenUpsertOne {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ApiTokenUpsertOne{
+	return &APITokenUpsertOne{
 		create: _c,
 	}
 }
 
 type (
-	// ApiTokenUpsertOne is the builder for "upsert"-ing
-	//  one ApiToken node.
-	ApiTokenUpsertOne struct {
-		create *ApiTokenCreate
+	// APITokenUpsertOne is the builder for "upsert"-ing
+	//  one APIToken node.
+	APITokenUpsertOne struct {
+		create *APITokenCreate
 	}
 
-	// ApiTokenUpsert is the "OnConflict" setter.
-	ApiTokenUpsert struct {
+	// APITokenUpsert is the "OnConflict" setter.
+	APITokenUpsert struct {
 		*sql.UpdateSet
 	}
 )
 
 // SetUpdatedAt sets the "updated_at" field.
-func (u *ApiTokenUpsert) SetUpdatedAt(v time.Time) *ApiTokenUpsert {
+func (u *APITokenUpsert) SetUpdatedAt(v time.Time) *APITokenUpsert {
 	u.Set(apitoken.FieldUpdatedAt, v)
 	return u
 }
 
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ApiTokenUpsert) UpdateUpdatedAt() *ApiTokenUpsert {
+func (u *APITokenUpsert) UpdateUpdatedAt() *APITokenUpsert {
 	u.SetExcluded(apitoken.FieldUpdatedAt)
 	return u
 }
 
 // SetName sets the "name" field.
-func (u *ApiTokenUpsert) SetName(v string) *ApiTokenUpsert {
+func (u *APITokenUpsert) SetName(v string) *APITokenUpsert {
 	u.Set(apitoken.FieldName, v)
 	return u
 }
 
 // UpdateName sets the "name" field to the value that was provided on create.
-func (u *ApiTokenUpsert) UpdateName() *ApiTokenUpsert {
+func (u *APITokenUpsert) UpdateName() *APITokenUpsert {
 	u.SetExcluded(apitoken.FieldName)
 	return u
 }
 
 // SetSecretHash sets the "secret_hash" field.
-func (u *ApiTokenUpsert) SetSecretHash(v string) *ApiTokenUpsert {
+func (u *APITokenUpsert) SetSecretHash(v string) *APITokenUpsert {
 	u.Set(apitoken.FieldSecretHash, v)
 	return u
 }
 
 // UpdateSecretHash sets the "secret_hash" field to the value that was provided on create.
-func (u *ApiTokenUpsert) UpdateSecretHash() *ApiTokenUpsert {
+func (u *APITokenUpsert) UpdateSecretHash() *APITokenUpsert {
 	u.SetExcluded(apitoken.FieldSecretHash)
 	return u
 }
 
 // SetScopes sets the "scopes" field.
-func (u *ApiTokenUpsert) SetScopes(v []string) *ApiTokenUpsert {
+func (u *APITokenUpsert) SetScopes(v []string) *APITokenUpsert {
 	u.Set(apitoken.FieldScopes, v)
 	return u
 }
 
 // UpdateScopes sets the "scopes" field to the value that was provided on create.
-func (u *ApiTokenUpsert) UpdateScopes() *ApiTokenUpsert {
+func (u *APITokenUpsert) UpdateScopes() *APITokenUpsert {
 	u.SetExcluded(apitoken.FieldScopes)
 	return u
 }
 
 // SetExpiresAt sets the "expires_at" field.
-func (u *ApiTokenUpsert) SetExpiresAt(v time.Time) *ApiTokenUpsert {
+func (u *APITokenUpsert) SetExpiresAt(v time.Time) *APITokenUpsert {
 	u.Set(apitoken.FieldExpiresAt, v)
 	return u
 }
 
 // UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
-func (u *ApiTokenUpsert) UpdateExpiresAt() *ApiTokenUpsert {
+func (u *APITokenUpsert) UpdateExpiresAt() *APITokenUpsert {
 	u.SetExcluded(apitoken.FieldExpiresAt)
 	return u
 }
 
 // ClearExpiresAt clears the value of the "expires_at" field.
-func (u *ApiTokenUpsert) ClearExpiresAt() *ApiTokenUpsert {
+func (u *APITokenUpsert) ClearExpiresAt() *APITokenUpsert {
 	u.SetNull(apitoken.FieldExpiresAt)
 	return u
 }
 
 // SetRevokedAt sets the "revoked_at" field.
-func (u *ApiTokenUpsert) SetRevokedAt(v time.Time) *ApiTokenUpsert {
+func (u *APITokenUpsert) SetRevokedAt(v time.Time) *APITokenUpsert {
 	u.Set(apitoken.FieldRevokedAt, v)
 	return u
 }
 
 // UpdateRevokedAt sets the "revoked_at" field to the value that was provided on create.
-func (u *ApiTokenUpsert) UpdateRevokedAt() *ApiTokenUpsert {
+func (u *APITokenUpsert) UpdateRevokedAt() *APITokenUpsert {
 	u.SetExcluded(apitoken.FieldRevokedAt)
 	return u
 }
 
 // ClearRevokedAt clears the value of the "revoked_at" field.
-func (u *ApiTokenUpsert) ClearRevokedAt() *ApiTokenUpsert {
+func (u *APITokenUpsert) ClearRevokedAt() *APITokenUpsert {
 	u.SetNull(apitoken.FieldRevokedAt)
 	return u
 }
 
 // SetLastUsedAt sets the "last_used_at" field.
-func (u *ApiTokenUpsert) SetLastUsedAt(v time.Time) *ApiTokenUpsert {
+func (u *APITokenUpsert) SetLastUsedAt(v time.Time) *APITokenUpsert {
 	u.Set(apitoken.FieldLastUsedAt, v)
 	return u
 }
 
 // UpdateLastUsedAt sets the "last_used_at" field to the value that was provided on create.
-func (u *ApiTokenUpsert) UpdateLastUsedAt() *ApiTokenUpsert {
+func (u *APITokenUpsert) UpdateLastUsedAt() *APITokenUpsert {
 	u.SetExcluded(apitoken.FieldLastUsedAt)
 	return u
 }
 
 // ClearLastUsedAt clears the value of the "last_used_at" field.
-func (u *ApiTokenUpsert) ClearLastUsedAt() *ApiTokenUpsert {
+func (u *APITokenUpsert) ClearLastUsedAt() *APITokenUpsert {
 	u.SetNull(apitoken.FieldLastUsedAt)
 	return u
 }
@@ -592,7 +592,7 @@ func (u *ApiTokenUpsert) ClearLastUsedAt() *ApiTokenUpsert {
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
-//	client.ApiToken.Create().
+//	client.APIToken.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
@@ -600,7 +600,7 @@ func (u *ApiTokenUpsert) ClearLastUsedAt() *ApiTokenUpsert {
 //			}),
 //		).
 //		Exec(ctx)
-func (u *ApiTokenUpsertOne) UpdateNewValues() *ApiTokenUpsertOne {
+func (u *APITokenUpsertOne) UpdateNewValues() *APITokenUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
@@ -631,166 +631,166 @@ func (u *ApiTokenUpsertOne) UpdateNewValues() *ApiTokenUpsertOne {
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.ApiToken.Create().
+//	client.APIToken.Create().
 //	    OnConflict(sql.ResolveWithIgnore()).
 //	    Exec(ctx)
-func (u *ApiTokenUpsertOne) Ignore() *ApiTokenUpsertOne {
+func (u *APITokenUpsertOne) Ignore() *APITokenUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *ApiTokenUpsertOne) DoNothing() *ApiTokenUpsertOne {
+func (u *APITokenUpsertOne) DoNothing() *APITokenUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the ApiTokenCreate.OnConflict
+// Update allows overriding fields `UPDATE` values. See the APITokenCreate.OnConflict
 // documentation for more info.
-func (u *ApiTokenUpsertOne) Update(set func(*ApiTokenUpsert)) *ApiTokenUpsertOne {
+func (u *APITokenUpsertOne) Update(set func(*APITokenUpsert)) *APITokenUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ApiTokenUpsert{UpdateSet: update})
+		set(&APITokenUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (u *ApiTokenUpsertOne) SetUpdatedAt(v time.Time) *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) SetUpdatedAt(v time.Time) *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetUpdatedAt(v)
 	})
 }
 
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ApiTokenUpsertOne) UpdateUpdatedAt() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) UpdateUpdatedAt() *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateUpdatedAt()
 	})
 }
 
 // SetName sets the "name" field.
-func (u *ApiTokenUpsertOne) SetName(v string) *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) SetName(v string) *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetName(v)
 	})
 }
 
 // UpdateName sets the "name" field to the value that was provided on create.
-func (u *ApiTokenUpsertOne) UpdateName() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) UpdateName() *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateName()
 	})
 }
 
 // SetSecretHash sets the "secret_hash" field.
-func (u *ApiTokenUpsertOne) SetSecretHash(v string) *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) SetSecretHash(v string) *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetSecretHash(v)
 	})
 }
 
 // UpdateSecretHash sets the "secret_hash" field to the value that was provided on create.
-func (u *ApiTokenUpsertOne) UpdateSecretHash() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) UpdateSecretHash() *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateSecretHash()
 	})
 }
 
 // SetScopes sets the "scopes" field.
-func (u *ApiTokenUpsertOne) SetScopes(v []string) *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) SetScopes(v []string) *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetScopes(v)
 	})
 }
 
 // UpdateScopes sets the "scopes" field to the value that was provided on create.
-func (u *ApiTokenUpsertOne) UpdateScopes() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) UpdateScopes() *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateScopes()
 	})
 }
 
 // SetExpiresAt sets the "expires_at" field.
-func (u *ApiTokenUpsertOne) SetExpiresAt(v time.Time) *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) SetExpiresAt(v time.Time) *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetExpiresAt(v)
 	})
 }
 
 // UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
-func (u *ApiTokenUpsertOne) UpdateExpiresAt() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) UpdateExpiresAt() *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateExpiresAt()
 	})
 }
 
 // ClearExpiresAt clears the value of the "expires_at" field.
-func (u *ApiTokenUpsertOne) ClearExpiresAt() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) ClearExpiresAt() *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.ClearExpiresAt()
 	})
 }
 
 // SetRevokedAt sets the "revoked_at" field.
-func (u *ApiTokenUpsertOne) SetRevokedAt(v time.Time) *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) SetRevokedAt(v time.Time) *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetRevokedAt(v)
 	})
 }
 
 // UpdateRevokedAt sets the "revoked_at" field to the value that was provided on create.
-func (u *ApiTokenUpsertOne) UpdateRevokedAt() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) UpdateRevokedAt() *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateRevokedAt()
 	})
 }
 
 // ClearRevokedAt clears the value of the "revoked_at" field.
-func (u *ApiTokenUpsertOne) ClearRevokedAt() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) ClearRevokedAt() *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.ClearRevokedAt()
 	})
 }
 
 // SetLastUsedAt sets the "last_used_at" field.
-func (u *ApiTokenUpsertOne) SetLastUsedAt(v time.Time) *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) SetLastUsedAt(v time.Time) *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetLastUsedAt(v)
 	})
 }
 
 // UpdateLastUsedAt sets the "last_used_at" field to the value that was provided on create.
-func (u *ApiTokenUpsertOne) UpdateLastUsedAt() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) UpdateLastUsedAt() *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateLastUsedAt()
 	})
 }
 
 // ClearLastUsedAt clears the value of the "last_used_at" field.
-func (u *ApiTokenUpsertOne) ClearLastUsedAt() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertOne) ClearLastUsedAt() *APITokenUpsertOne {
+	return u.Update(func(s *APITokenUpsert) {
 		s.ClearLastUsedAt()
 	})
 }
 
 // Exec executes the query.
-func (u *ApiTokenUpsertOne) Exec(ctx context.Context) error {
+func (u *APITokenUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ApiTokenCreate.OnConflict")
+		return errors.New("ent: missing options for APITokenCreate.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *ApiTokenUpsertOne) ExecX(ctx context.Context) {
+func (u *APITokenUpsertOne) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *ApiTokenUpsertOne) ID(ctx context.Context) (id int64, err error) {
+func (u *APITokenUpsertOne) ID(ctx context.Context) (id int64, err error) {
 	node, err := u.create.Save(ctx)
 	if err != nil {
 		return id, err
@@ -799,7 +799,7 @@ func (u *ApiTokenUpsertOne) ID(ctx context.Context) (id int64, err error) {
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *ApiTokenUpsertOne) IDX(ctx context.Context) int64 {
+func (u *APITokenUpsertOne) IDX(ctx context.Context) int64 {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -807,28 +807,28 @@ func (u *ApiTokenUpsertOne) IDX(ctx context.Context) int64 {
 	return id
 }
 
-// ApiTokenCreateBulk is the builder for creating many ApiToken entities in bulk.
-type ApiTokenCreateBulk struct {
+// APITokenCreateBulk is the builder for creating many APIToken entities in bulk.
+type APITokenCreateBulk struct {
 	config
 	err      error
-	builders []*ApiTokenCreate
+	builders []*APITokenCreate
 	conflict []sql.ConflictOption
 }
 
-// Save creates the ApiToken entities in the database.
-func (_c *ApiTokenCreateBulk) Save(ctx context.Context) ([]*ApiToken, error) {
+// Save creates the APIToken entities in the database.
+func (_c *APITokenCreateBulk) Save(ctx context.Context) ([]*APIToken, error) {
 	if _c.err != nil {
 		return nil, _c.err
 	}
 	specs := make([]*sqlgraph.CreateSpec, len(_c.builders))
-	nodes := make([]*ApiToken, len(_c.builders))
+	nodes := make([]*APIToken, len(_c.builders))
 	mutators := make([]Mutator, len(_c.builders))
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
 			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
-				mutation, ok := m.(*ApiTokenMutation)
+				mutation, ok := m.(*APITokenMutation)
 				if !ok {
 					return nil, fmt.Errorf("unexpected mutation type %T", m)
 				}
@@ -876,7 +876,7 @@ func (_c *ApiTokenCreateBulk) Save(ctx context.Context) ([]*ApiToken, error) {
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_c *ApiTokenCreateBulk) SaveX(ctx context.Context) []*ApiToken {
+func (_c *APITokenCreateBulk) SaveX(ctx context.Context) []*APIToken {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -885,13 +885,13 @@ func (_c *ApiTokenCreateBulk) SaveX(ctx context.Context) []*ApiToken {
 }
 
 // Exec executes the query.
-func (_c *ApiTokenCreateBulk) Exec(ctx context.Context) error {
+func (_c *APITokenCreateBulk) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *ApiTokenCreateBulk) ExecX(ctx context.Context) {
+func (_c *APITokenCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
@@ -900,7 +900,7 @@ func (_c *ApiTokenCreateBulk) ExecX(ctx context.Context) {
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.ApiToken.CreateBulk(builders...).
+//	client.APIToken.CreateBulk(builders...).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -908,13 +908,13 @@ func (_c *ApiTokenCreateBulk) ExecX(ctx context.Context) {
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.ApiTokenUpsert) {
+//		Update(func(u *ent.APITokenUpsert) {
 //			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *ApiTokenCreateBulk) OnConflict(opts ...sql.ConflictOption) *ApiTokenUpsertBulk {
+func (_c *APITokenCreateBulk) OnConflict(opts ...sql.ConflictOption) *APITokenUpsertBulk {
 	_c.conflict = opts
-	return &ApiTokenUpsertBulk{
+	return &APITokenUpsertBulk{
 		create: _c,
 	}
 }
@@ -922,26 +922,26 @@ func (_c *ApiTokenCreateBulk) OnConflict(opts ...sql.ConflictOption) *ApiTokenUp
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.ApiToken.Create().
+//	client.APIToken.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *ApiTokenCreateBulk) OnConflictColumns(columns ...string) *ApiTokenUpsertBulk {
+func (_c *APITokenCreateBulk) OnConflictColumns(columns ...string) *APITokenUpsertBulk {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ApiTokenUpsertBulk{
+	return &APITokenUpsertBulk{
 		create: _c,
 	}
 }
 
-// ApiTokenUpsertBulk is the builder for "upsert"-ing
-// a bulk of ApiToken nodes.
-type ApiTokenUpsertBulk struct {
-	create *ApiTokenCreateBulk
+// APITokenUpsertBulk is the builder for "upsert"-ing
+// a bulk of APIToken nodes.
+type APITokenUpsertBulk struct {
+	create *APITokenCreateBulk
 }
 
 // UpdateNewValues updates the mutable fields using the new values that
 // were set on create. Using this option is equivalent to using:
 //
-//	client.ApiToken.Create().
+//	client.APIToken.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
@@ -949,7 +949,7 @@ type ApiTokenUpsertBulk struct {
 //			}),
 //		).
 //		Exec(ctx)
-func (u *ApiTokenUpsertBulk) UpdateNewValues() *ApiTokenUpsertBulk {
+func (u *APITokenUpsertBulk) UpdateNewValues() *APITokenUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		for _, b := range u.create.builders {
@@ -982,167 +982,167 @@ func (u *ApiTokenUpsertBulk) UpdateNewValues() *ApiTokenUpsertBulk {
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.ApiToken.Create().
+//	client.APIToken.Create().
 //		OnConflict(sql.ResolveWithIgnore()).
 //		Exec(ctx)
-func (u *ApiTokenUpsertBulk) Ignore() *ApiTokenUpsertBulk {
+func (u *APITokenUpsertBulk) Ignore() *APITokenUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *ApiTokenUpsertBulk) DoNothing() *ApiTokenUpsertBulk {
+func (u *APITokenUpsertBulk) DoNothing() *APITokenUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the ApiTokenCreateBulk.OnConflict
+// Update allows overriding fields `UPDATE` values. See the APITokenCreateBulk.OnConflict
 // documentation for more info.
-func (u *ApiTokenUpsertBulk) Update(set func(*ApiTokenUpsert)) *ApiTokenUpsertBulk {
+func (u *APITokenUpsertBulk) Update(set func(*APITokenUpsert)) *APITokenUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ApiTokenUpsert{UpdateSet: update})
+		set(&APITokenUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (u *ApiTokenUpsertBulk) SetUpdatedAt(v time.Time) *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) SetUpdatedAt(v time.Time) *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetUpdatedAt(v)
 	})
 }
 
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ApiTokenUpsertBulk) UpdateUpdatedAt() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) UpdateUpdatedAt() *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateUpdatedAt()
 	})
 }
 
 // SetName sets the "name" field.
-func (u *ApiTokenUpsertBulk) SetName(v string) *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) SetName(v string) *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetName(v)
 	})
 }
 
 // UpdateName sets the "name" field to the value that was provided on create.
-func (u *ApiTokenUpsertBulk) UpdateName() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) UpdateName() *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateName()
 	})
 }
 
 // SetSecretHash sets the "secret_hash" field.
-func (u *ApiTokenUpsertBulk) SetSecretHash(v string) *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) SetSecretHash(v string) *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetSecretHash(v)
 	})
 }
 
 // UpdateSecretHash sets the "secret_hash" field to the value that was provided on create.
-func (u *ApiTokenUpsertBulk) UpdateSecretHash() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) UpdateSecretHash() *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateSecretHash()
 	})
 }
 
 // SetScopes sets the "scopes" field.
-func (u *ApiTokenUpsertBulk) SetScopes(v []string) *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) SetScopes(v []string) *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetScopes(v)
 	})
 }
 
 // UpdateScopes sets the "scopes" field to the value that was provided on create.
-func (u *ApiTokenUpsertBulk) UpdateScopes() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) UpdateScopes() *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateScopes()
 	})
 }
 
 // SetExpiresAt sets the "expires_at" field.
-func (u *ApiTokenUpsertBulk) SetExpiresAt(v time.Time) *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) SetExpiresAt(v time.Time) *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetExpiresAt(v)
 	})
 }
 
 // UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
-func (u *ApiTokenUpsertBulk) UpdateExpiresAt() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) UpdateExpiresAt() *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateExpiresAt()
 	})
 }
 
 // ClearExpiresAt clears the value of the "expires_at" field.
-func (u *ApiTokenUpsertBulk) ClearExpiresAt() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) ClearExpiresAt() *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.ClearExpiresAt()
 	})
 }
 
 // SetRevokedAt sets the "revoked_at" field.
-func (u *ApiTokenUpsertBulk) SetRevokedAt(v time.Time) *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) SetRevokedAt(v time.Time) *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetRevokedAt(v)
 	})
 }
 
 // UpdateRevokedAt sets the "revoked_at" field to the value that was provided on create.
-func (u *ApiTokenUpsertBulk) UpdateRevokedAt() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) UpdateRevokedAt() *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateRevokedAt()
 	})
 }
 
 // ClearRevokedAt clears the value of the "revoked_at" field.
-func (u *ApiTokenUpsertBulk) ClearRevokedAt() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) ClearRevokedAt() *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.ClearRevokedAt()
 	})
 }
 
 // SetLastUsedAt sets the "last_used_at" field.
-func (u *ApiTokenUpsertBulk) SetLastUsedAt(v time.Time) *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) SetLastUsedAt(v time.Time) *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.SetLastUsedAt(v)
 	})
 }
 
 // UpdateLastUsedAt sets the "last_used_at" field to the value that was provided on create.
-func (u *ApiTokenUpsertBulk) UpdateLastUsedAt() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) UpdateLastUsedAt() *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.UpdateLastUsedAt()
 	})
 }
 
 // ClearLastUsedAt clears the value of the "last_used_at" field.
-func (u *ApiTokenUpsertBulk) ClearLastUsedAt() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
+func (u *APITokenUpsertBulk) ClearLastUsedAt() *APITokenUpsertBulk {
+	return u.Update(func(s *APITokenUpsert) {
 		s.ClearLastUsedAt()
 	})
 }
 
 // Exec executes the query.
-func (u *ApiTokenUpsertBulk) Exec(ctx context.Context) error {
+func (u *APITokenUpsertBulk) Exec(ctx context.Context) error {
 	if u.create.err != nil {
 		return u.create.err
 	}
 	for i, b := range u.create.builders {
 		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the ApiTokenCreateBulk instead", i)
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the APITokenCreateBulk instead", i)
 		}
 	}
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ApiTokenCreateBulk.OnConflict")
+		return errors.New("ent: missing options for APITokenCreateBulk.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *ApiTokenUpsertBulk) ExecX(ctx context.Context) {
+func (u *APITokenUpsertBulk) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}

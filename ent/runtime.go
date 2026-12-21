@@ -143,10 +143,10 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
-	apitokenMixin := schema.ApiToken{}.Mixin()
+	apitokenMixin := schema.APIToken{}.Mixin()
 	apitokenMixinFields0 := apitokenMixin[0].Fields()
 	_ = apitokenMixinFields0
-	apitokenFields := schema.ApiToken{}.Fields()
+	apitokenFields := schema.APIToken{}.Fields()
 	_ = apitokenFields
 	// apitokenDescCreatedAt is the schema descriptor for created_at field.
 	apitokenDescCreatedAt := apitokenMixinFields0[0].Descriptor()

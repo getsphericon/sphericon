@@ -635,7 +635,7 @@ func HasAPIToken() predicate.IdempotencyKey {
 }
 
 // HasAPITokenWith applies the HasEdge predicate on the "api_token" edge with a given conditions (other predicates).
-func HasAPITokenWith(preds ...predicate.ApiToken) predicate.IdempotencyKey {
+func HasAPITokenWith(preds ...predicate.APIToken) predicate.IdempotencyKey {
 	return predicate.IdempotencyKey(func(s *sql.Selector) {
 		step := newAPITokenStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

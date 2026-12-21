@@ -144,7 +144,7 @@ func TestARepeatWhileTheFirstRequestHoldsTheKeyAnswers409(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.ScopeContactsWrite)
 	body := `{"email":"busy@example.com"}`
 	keys := testhelper.Module[*idempotencykeys.Module](env)
-	tokenID, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(credentials.APIToken.Parse(bearer).Prefix)).OnlyID(t.Context())
+	tokenID, err := env.Unscoped.APIToken.Query().Where(apitoken.Prefix(credentials.APIToken.Parse(bearer).Prefix)).OnlyID(t.Context())
 	require.NoError(t, err)
 	address := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/contacts", strings.NewReader(body))
 	held := idempotencykeys.Request{TokenID: tokenID, Key: "busy-1", Hash: external.RequestHash(externalapi.ContactsCreateOperation, address, []byte(body))}

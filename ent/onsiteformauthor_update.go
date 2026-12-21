@@ -182,8 +182,8 @@ func (_u *OnsiteFormAuthorUpdate) SetUser(v *User) *OnsiteFormAuthorUpdate {
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *OnsiteFormAuthorUpdate) SetToken(v *ApiToken) *OnsiteFormAuthorUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *OnsiteFormAuthorUpdate) SetToken(v *APIToken) *OnsiteFormAuthorUpdate {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -198,7 +198,7 @@ func (_u *OnsiteFormAuthorUpdate) ClearUser() *OnsiteFormAuthorUpdate {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *OnsiteFormAuthorUpdate) ClearToken() *OnsiteFormAuthorUpdate {
 	_u.mutation.ClearToken()
 	return _u
@@ -533,8 +533,8 @@ func (_u *OnsiteFormAuthorUpdateOne) SetUser(v *User) *OnsiteFormAuthorUpdateOne
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *OnsiteFormAuthorUpdateOne) SetToken(v *ApiToken) *OnsiteFormAuthorUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *OnsiteFormAuthorUpdateOne) SetToken(v *APIToken) *OnsiteFormAuthorUpdateOne {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -549,7 +549,7 @@ func (_u *OnsiteFormAuthorUpdateOne) ClearUser() *OnsiteFormAuthorUpdateOne {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *OnsiteFormAuthorUpdateOne) ClearToken() *OnsiteFormAuthorUpdateOne {
 	_u.mutation.ClearToken()
 	return _u

@@ -752,7 +752,7 @@ func HasToken() predicate.OnsiteFormAuthor {
 }
 
 // HasTokenWith applies the HasEdge predicate on the "token" edge with a given conditions (other predicates).
-func HasTokenWith(preds ...predicate.ApiToken) predicate.OnsiteFormAuthor {
+func HasTokenWith(preds ...predicate.APIToken) predicate.OnsiteFormAuthor {
 	return predicate.OnsiteFormAuthor(func(s *sql.Selector) {
 		step := newTokenStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

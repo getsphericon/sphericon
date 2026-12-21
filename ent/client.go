@@ -153,8 +153,8 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
-	// ApiToken is the client for interacting with the ApiToken builders.
-	ApiToken *ApiTokenClient
+	// APIToken is the client for interacting with the APIToken builders.
+	APIToken *APITokenClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
 	AttentionBaseline *AttentionBaselineClient
 	// AttentionItem is the client for interacting with the AttentionItem builders.
@@ -422,7 +422,7 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
-	c.ApiToken = NewApiTokenClient(c.config)
+	c.APIToken = NewAPITokenClient(c.config)
 	c.AttentionBaseline = NewAttentionBaselineClient(c.config)
 	c.AttentionItem = NewAttentionItemClient(c.config)
 	c.AuditEntry = NewAuditEntryClient(c.config)
@@ -643,7 +643,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	return &Tx{
 		ctx:                           ctx,
 		config:                        cfg,
-		ApiToken:                      NewApiTokenClient(cfg),
+		APIToken:                      NewAPITokenClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
 		AttentionItem:                 NewAttentionItemClient(cfg),
 		AuditEntry:                    NewAuditEntryClient(cfg),
@@ -791,7 +791,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	return &Tx{
 		ctx:                           ctx,
 		config:                        cfg,
-		ApiToken:                      NewApiTokenClient(cfg),
+		APIToken:                      NewAPITokenClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
 		AttentionItem:                 NewAttentionItemClient(cfg),
 		AuditEntry:                    NewAuditEntryClient(cfg),
@@ -926,7 +926,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		ApiToken.
+//		APIToken.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -949,7 +949,7 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.ApiToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
+		c.APIToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
 		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
 		c.AutomationRun, c.AutomationSegmentObservation, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
@@ -990,7 +990,7 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.ApiToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
+		c.APIToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
 		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
 		c.AutomationRun, c.AutomationSegmentObservation, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
@@ -1030,8 +1030,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
-	case *ApiTokenMutation:
-		return c.ApiToken.mutate(ctx, m)
+	case *APITokenMutation:
+		return c.APIToken.mutate(ctx, m)
 	case *AttentionBaselineMutation:
 		return c.AttentionBaseline.mutate(ctx, m)
 	case *AttentionItemMutation:
@@ -1293,107 +1293,107 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	}
 }
 
-// ApiTokenClient is a client for the ApiToken schema.
-type ApiTokenClient struct {
+// APITokenClient is a client for the APIToken schema.
+type APITokenClient struct {
 	config
 }
 
-// NewApiTokenClient returns a client for the ApiToken from the given config.
-func NewApiTokenClient(c config) *ApiTokenClient {
-	return &ApiTokenClient{config: c}
+// NewAPITokenClient returns a client for the APIToken from the given config.
+func NewAPITokenClient(c config) *APITokenClient {
+	return &APITokenClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
 // A call to `Use(f, g, h)` equals to `apitoken.Hooks(f(g(h())))`.
-func (c *ApiTokenClient) Use(hooks ...Hook) {
-	c.hooks.ApiToken = append(c.hooks.ApiToken, hooks...)
+func (c *APITokenClient) Use(hooks ...Hook) {
+	c.hooks.APIToken = append(c.hooks.APIToken, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
 // A call to `Intercept(f, g, h)` equals to `apitoken.Intercept(f(g(h())))`.
-func (c *ApiTokenClient) Intercept(interceptors ...Interceptor) {
-	c.inters.ApiToken = append(c.inters.ApiToken, interceptors...)
+func (c *APITokenClient) Intercept(interceptors ...Interceptor) {
+	c.inters.APIToken = append(c.inters.APIToken, interceptors...)
 }
 
-// Create returns a builder for creating a ApiToken entity.
-func (c *ApiTokenClient) Create() *ApiTokenCreate {
-	mutation := newApiTokenMutation(c.config, OpCreate)
-	return &ApiTokenCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a APIToken entity.
+func (c *APITokenClient) Create() *APITokenCreate {
+	mutation := newAPITokenMutation(c.config, OpCreate)
+	return &APITokenCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of ApiToken entities.
-func (c *ApiTokenClient) CreateBulk(builders ...*ApiTokenCreate) *ApiTokenCreateBulk {
-	return &ApiTokenCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of APIToken entities.
+func (c *APITokenClient) CreateBulk(builders ...*APITokenCreate) *APITokenCreateBulk {
+	return &APITokenCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *ApiTokenClient) MapCreateBulk(slice any, setFunc func(*ApiTokenCreate, int)) *ApiTokenCreateBulk {
+func (c *APITokenClient) MapCreateBulk(slice any, setFunc func(*APITokenCreate, int)) *APITokenCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &ApiTokenCreateBulk{err: fmt.Errorf("calling to ApiTokenClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &APITokenCreateBulk{err: fmt.Errorf("calling to APITokenClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*ApiTokenCreate, rv.Len())
+	builders := make([]*APITokenCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &ApiTokenCreateBulk{config: c.config, builders: builders}
+	return &APITokenCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for ApiToken.
-func (c *ApiTokenClient) Update() *ApiTokenUpdate {
-	mutation := newApiTokenMutation(c.config, OpUpdate)
-	return &ApiTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for APIToken.
+func (c *APITokenClient) Update() *APITokenUpdate {
+	mutation := newAPITokenMutation(c.config, OpUpdate)
+	return &APITokenUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *ApiTokenClient) UpdateOne(_m *ApiToken) *ApiTokenUpdateOne {
-	mutation := newApiTokenMutation(c.config, OpUpdateOne, withApiToken(_m))
-	return &ApiTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *APITokenClient) UpdateOne(_m *APIToken) *APITokenUpdateOne {
+	mutation := newAPITokenMutation(c.config, OpUpdateOne, withAPIToken(_m))
+	return &APITokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *ApiTokenClient) UpdateOneID(id int64) *ApiTokenUpdateOne {
-	mutation := newApiTokenMutation(c.config, OpUpdateOne, withApiTokenID(id))
-	return &ApiTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *APITokenClient) UpdateOneID(id int64) *APITokenUpdateOne {
+	mutation := newAPITokenMutation(c.config, OpUpdateOne, withAPITokenID(id))
+	return &APITokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for ApiToken.
-func (c *ApiTokenClient) Delete() *ApiTokenDelete {
-	mutation := newApiTokenMutation(c.config, OpDelete)
-	return &ApiTokenDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for APIToken.
+func (c *APITokenClient) Delete() *APITokenDelete {
+	mutation := newAPITokenMutation(c.config, OpDelete)
+	return &APITokenDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *ApiTokenClient) DeleteOne(_m *ApiToken) *ApiTokenDeleteOne {
+func (c *APITokenClient) DeleteOne(_m *APIToken) *APITokenDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *ApiTokenClient) DeleteOneID(id int64) *ApiTokenDeleteOne {
+func (c *APITokenClient) DeleteOneID(id int64) *APITokenDeleteOne {
 	builder := c.Delete().Where(apitoken.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.SetOp(OpDeleteOne)
-	return &ApiTokenDeleteOne{builder}
+	return &APITokenDeleteOne{builder}
 }
 
-// Query returns a query builder for ApiToken.
-func (c *ApiTokenClient) Query() *ApiTokenQuery {
-	return &ApiTokenQuery{
+// Query returns a query builder for APIToken.
+func (c *APITokenClient) Query() *APITokenQuery {
+	return &APITokenQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeApiToken},
+		ctx:    &QueryContext{Type: TypeAPIToken},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a ApiToken entity by its id.
-func (c *ApiTokenClient) Get(ctx context.Context, id int64) (*ApiToken, error) {
+// Get returns a APIToken entity by its id.
+func (c *APITokenClient) Get(ctx context.Context, id int64) (*APIToken, error) {
 	return c.Query().Where(apitoken.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *ApiTokenClient) GetX(ctx context.Context, id int64) *ApiToken {
+func (c *APITokenClient) GetX(ctx context.Context, id int64) *APIToken {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1401,8 +1401,8 @@ func (c *ApiTokenClient) GetX(ctx context.Context, id int64) *ApiToken {
 	return obj
 }
 
-// QueryWorkspace queries the workspace edge of a ApiToken.
-func (c *ApiTokenClient) QueryWorkspace(_m *ApiToken) *WorkspaceQuery {
+// QueryWorkspace queries the workspace edge of a APIToken.
+func (c *APITokenClient) QueryWorkspace(_m *APIToken) *WorkspaceQuery {
 	query := (&WorkspaceClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
@@ -1417,8 +1417,8 @@ func (c *ApiTokenClient) QueryWorkspace(_m *ApiToken) *WorkspaceQuery {
 	return query
 }
 
-// QueryMembership queries the membership edge of a ApiToken.
-func (c *ApiTokenClient) QueryMembership(_m *ApiToken) *MembershipQuery {
+// QueryMembership queries the membership edge of a APIToken.
+func (c *APITokenClient) QueryMembership(_m *APIToken) *MembershipQuery {
 	query := (&MembershipClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
@@ -1433,8 +1433,8 @@ func (c *ApiTokenClient) QueryMembership(_m *ApiToken) *MembershipQuery {
 	return query
 }
 
-// QueryOauthClient queries the oauth_client edge of a ApiToken.
-func (c *ApiTokenClient) QueryOauthClient(_m *ApiToken) *OAuthClientQuery {
+// QueryOauthClient queries the oauth_client edge of a APIToken.
+func (c *APITokenClient) QueryOauthClient(_m *APIToken) *OAuthClientQuery {
 	query := (&OAuthClientClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
@@ -1449,8 +1449,8 @@ func (c *ApiTokenClient) QueryOauthClient(_m *ApiToken) *OAuthClientQuery {
 	return query
 }
 
-// QueryIdempotencyKeys queries the idempotency_keys edge of a ApiToken.
-func (c *ApiTokenClient) QueryIdempotencyKeys(_m *ApiToken) *IdempotencyKeyQuery {
+// QueryIdempotencyKeys queries the idempotency_keys edge of a APIToken.
+func (c *APITokenClient) QueryIdempotencyKeys(_m *APIToken) *IdempotencyKeyQuery {
 	query := (&IdempotencyKeyClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
@@ -1466,27 +1466,27 @@ func (c *ApiTokenClient) QueryIdempotencyKeys(_m *ApiToken) *IdempotencyKeyQuery
 }
 
 // Hooks returns the client hooks.
-func (c *ApiTokenClient) Hooks() []Hook {
-	return c.hooks.ApiToken
+func (c *APITokenClient) Hooks() []Hook {
+	return c.hooks.APIToken
 }
 
 // Interceptors returns the client interceptors.
-func (c *ApiTokenClient) Interceptors() []Interceptor {
-	return c.inters.ApiToken
+func (c *APITokenClient) Interceptors() []Interceptor {
+	return c.inters.APIToken
 }
 
-func (c *ApiTokenClient) mutate(ctx context.Context, m *ApiTokenMutation) (Value, error) {
+func (c *APITokenClient) mutate(ctx context.Context, m *APITokenMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&ApiTokenCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&APITokenCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&ApiTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&APITokenUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&ApiTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&APITokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&ApiTokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&APITokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown ApiToken mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown APIToken mutation op: %q", m.Op())
 	}
 }
 
@@ -2440,8 +2440,8 @@ func (c *AutomationAuthorClient) QueryUser(_m *AutomationAuthor) *UserQuery {
 }
 
 // QueryToken queries the token edge of a AutomationAuthor.
-func (c *AutomationAuthorClient) QueryToken(_m *AutomationAuthor) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *AutomationAuthorClient) QueryToken(_m *AutomationAuthor) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -4378,8 +4378,8 @@ func (c *BroadcastAuthorClient) QueryUser(_m *BroadcastAuthor) *UserQuery {
 }
 
 // QueryToken queries the token edge of a BroadcastAuthor.
-func (c *BroadcastAuthorClient) QueryToken(_m *BroadcastAuthor) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *BroadcastAuthorClient) QueryToken(_m *BroadcastAuthor) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -8041,8 +8041,8 @@ func (c *EmailTemplateAuthorClient) QueryUser(_m *EmailTemplateAuthor) *UserQuer
 }
 
 // QueryToken queries the token edge of a EmailTemplateAuthor.
-func (c *EmailTemplateAuthorClient) QueryToken(_m *EmailTemplateAuthor) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *EmailTemplateAuthorClient) QueryToken(_m *EmailTemplateAuthor) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -10351,8 +10351,8 @@ func (c *IdempotencyKeyClient) QueryWorkspace(_m *IdempotencyKey) *WorkspaceQuer
 }
 
 // QueryAPIToken queries the api_token edge of a IdempotencyKey.
-func (c *IdempotencyKeyClient) QueryAPIToken(_m *IdempotencyKey) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *IdempotencyKeyClient) QueryAPIToken(_m *IdempotencyKey) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -12741,8 +12741,8 @@ func (c *MembershipClient) QueryDeactivator(_m *Membership) *UserQuery {
 }
 
 // QueryAgentConnections queries the agent_connections edge of a Membership.
-func (c *MembershipClient) QueryAgentConnections(_m *Membership) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *MembershipClient) QueryAgentConnections(_m *Membership) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -13135,8 +13135,8 @@ func (c *OAuthClientClient) QueryCodes(_m *OAuthClient) *OAuthCodeQuery {
 }
 
 // QueryAgentConnections queries the agent_connections edge of a OAuthClient.
-func (c *OAuthClientClient) QueryAgentConnections(_m *OAuthClient) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *OAuthClientClient) QueryAgentConnections(_m *OAuthClient) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -13465,8 +13465,8 @@ func (c *OAuthRefreshTokenClient) GetX(ctx context.Context, id int64) *OAuthRefr
 }
 
 // QueryAPIToken queries the api_token edge of a OAuthRefreshToken.
-func (c *OAuthRefreshTokenClient) QueryAPIToken(_m *OAuthRefreshToken) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *OAuthRefreshTokenClient) QueryAPIToken(_m *OAuthRefreshToken) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -13827,8 +13827,8 @@ func (c *OnsiteFormAuthorClient) QueryUser(_m *OnsiteFormAuthor) *UserQuery {
 }
 
 // QueryToken queries the token edge of a OnsiteFormAuthor.
-func (c *OnsiteFormAuthorClient) QueryToken(_m *OnsiteFormAuthor) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *OnsiteFormAuthorClient) QueryToken(_m *OnsiteFormAuthor) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -16595,8 +16595,8 @@ func (c *RuleAuthorClient) QueryUser(_m *RuleAuthor) *UserQuery {
 }
 
 // QueryToken queries the token edge of a RuleAuthor.
-func (c *RuleAuthorClient) QueryToken(_m *RuleAuthor) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *RuleAuthorClient) QueryToken(_m *RuleAuthor) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -17814,8 +17814,8 @@ func (c *SegmentAuthorClient) QueryUser(_m *SegmentAuthor) *UserQuery {
 }
 
 // QueryToken queries the token edge of a SegmentAuthor.
-func (c *SegmentAuthorClient) QueryToken(_m *SegmentAuthor) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *SegmentAuthorClient) QueryToken(_m *SegmentAuthor) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -18357,8 +18357,8 @@ func (c *SegmentVersionClient) QueryUser(_m *SegmentVersion) *UserQuery {
 }
 
 // QueryToken queries the token edge of a SegmentVersion.
-func (c *SegmentVersionClient) QueryToken(_m *SegmentVersion) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *SegmentVersionClient) QueryToken(_m *SegmentVersion) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -23707,8 +23707,8 @@ func (c *WorkspaceClient) QueryDownloadLinks(_m *Workspace) *DownloadLinkQuery {
 }
 
 // QueryAPITokens queries the api_tokens edge of a Workspace.
-func (c *WorkspaceClient) QueryAPITokens(_m *Workspace) *ApiTokenQuery {
-	query := (&ApiTokenClient{config: c.config}).Query()
+func (c *WorkspaceClient) QueryAPITokens(_m *Workspace) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
@@ -25131,7 +25131,7 @@ func (c *WorkspaceStandingClient) mutate(ctx context.Context, m *WorkspaceStandi
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
+		APIToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
 		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSegmentObservation, AutomationSkippedEntry, AutomationStepRecord,
 		AutomationVersion, Binding, BrandKit, Broadcast, BroadcastAuthor,
@@ -25161,7 +25161,7 @@ type (
 		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
-		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
+		APIToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
 		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSegmentObservation, AutomationSkippedEntry, AutomationStepRecord,
 		AutomationVersion, Binding, BrandKit, Broadcast, BroadcastAuthor,

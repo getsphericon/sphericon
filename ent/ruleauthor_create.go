@@ -192,8 +192,8 @@ func (_c *RuleAuthorCreate) SetUser(v *User) *RuleAuthorCreate {
 	return _c.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_c *RuleAuthorCreate) SetToken(v *ApiToken) *RuleAuthorCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_c *RuleAuthorCreate) SetToken(v *APIToken) *RuleAuthorCreate {
 	return _c.SetTokenID(v.ID)
 }
 

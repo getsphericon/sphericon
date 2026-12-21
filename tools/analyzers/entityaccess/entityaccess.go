@@ -96,7 +96,7 @@ const workspacesPath = "internal/domain/identity/workspaces"
 // belong to no domain (the Events of the bus, the Login throttle's attempts, the schema state the
 // migrations keep); a hook package owns the log it keeps; the Enterprise Edition owns its own.
 var owners = map[string]string{
-	"ApiToken":                      "internal/domain/identity/apitokens",
+	"APIToken":                      "internal/domain/identity/apitokens",
 	"AuditEntry":                    "ee/domain/insights/auditentries",
 	"AuthAttempt":                   "internal/infra/throttle",
 	"Automation":                    automationsPath,

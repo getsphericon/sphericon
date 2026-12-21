@@ -140,7 +140,7 @@ func TestARetryWhileTheFirstSendHoldsTheKeyAnswers409(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.ScopeEmailsSend)
 	body := fmt.Sprintf(`{"template_id":%q,"destination":"busy@example.com"}`, templateID(variablesTemplate(env.Unscoped)))
 	keys := testhelper.Module[*idempotencykeys.Module](env)
-	tokenID, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(credentials.APIToken.Parse(bearer).Prefix)).OnlyID(t.Context())
+	tokenID, err := env.Unscoped.APIToken.Query().Where(apitoken.Prefix(credentials.APIToken.Parse(bearer).Prefix)).OnlyID(t.Context())
 	require.NoError(t, err)
 	address := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/emails", strings.NewReader(body))
 	held := idempotencykeys.Request{TokenID: tokenID, Key: "busy-send", Hash: external.RequestHash(externalapi.EmailsSendOperation, address, []byte(body))}

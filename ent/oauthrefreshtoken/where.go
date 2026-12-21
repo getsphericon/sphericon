@@ -352,7 +352,7 @@ func HasAPIToken() predicate.OAuthRefreshToken {
 }
 
 // HasAPITokenWith applies the HasEdge predicate on the "api_token" edge with a given conditions (other predicates).
-func HasAPITokenWith(preds ...predicate.ApiToken) predicate.OAuthRefreshToken {
+func HasAPITokenWith(preds ...predicate.APIToken) predicate.OAuthRefreshToken {
 	return predicate.OAuthRefreshToken(func(s *sql.Selector) {
 		step := newAPITokenStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

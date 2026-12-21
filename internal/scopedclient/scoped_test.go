@@ -237,7 +237,7 @@ func TestScopedUpsert(t *testing.T) {
 	t.Run("a conflicting row of another Workspace is not updated", func(t *testing.T) {
 		// api_tokens.prefix is unique across Workspaces, so this conflicts with Globex's row.
 		// test writes: the scoped upsert leaving the conflicting row of another Workspace alone is the subject
-		err := acmeScope.ApiToken().Create().
+		err := acmeScope.APIToken().Create().
 			SetName("hijack").
 			SetPrefix(fixtures.TokenGlobexPrefix).
 			SetSecretHash("x").
@@ -248,7 +248,7 @@ func TestScopedUpsert(t *testing.T) {
 		// Whether the database reports the unmatched row as an error is its business;
 		// the foreign row must be exactly as it was.
 		_ = err
-		got, err := env.Unscoped.ApiToken.Get(ctx, fixtures.TokenGlobexID)
+		got, err := env.Unscoped.APIToken.Get(ctx, fixtures.TokenGlobexID)
 		require.NoError(t, err)
 		assert.Equal(t, fixtures.TokenGlobexName, got.Name)
 		assert.Equal(t, globex, got.WorkspaceID)

@@ -61,7 +61,7 @@ type BroadcastAuthorEdges struct {
 	// User holds the value of the user edge.
 	User *User `json:"user,omitempty"`
 	// Token holds the value of the token edge.
-	Token *ApiToken `json:"token,omitempty"`
+	Token *APIToken `json:"token,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [4]bool
@@ -102,7 +102,7 @@ func (e BroadcastAuthorEdges) UserOrErr() (*User, error) {
 
 // TokenOrErr returns the Token value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e BroadcastAuthorEdges) TokenOrErr() (*ApiToken, error) {
+func (e BroadcastAuthorEdges) TokenOrErr() (*APIToken, error) {
 	if e.Token != nil {
 		return e.Token, nil
 	} else if e.loadedTypes[3] {
@@ -251,7 +251,7 @@ func (_m *BroadcastAuthor) QueryUser() *UserQuery {
 }
 
 // QueryToken queries the "token" edge of the BroadcastAuthor entity.
-func (_m *BroadcastAuthor) QueryToken() *ApiTokenQuery {
+func (_m *BroadcastAuthor) QueryToken() *APITokenQuery {
 	return NewBroadcastAuthorClient(_m.config).QueryToken(_m)
 }
 

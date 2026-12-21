@@ -17,8 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
-// ApiToken is the model entity for the ApiToken schema.
-type ApiToken struct {
+// APIToken is the model entity for the APIToken schema.
+type APIToken struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int64 `json:"id,omitempty"`
@@ -49,13 +49,13 @@ type ApiToken struct {
 	// OauthClientID holds the value of the "oauth_client_id" field.
 	OauthClientID *int64 `json:"oauth_client_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the ApiTokenQuery when eager-loading is set.
-	Edges        ApiTokenEdges `json:"edges"`
+	// The values are being populated by the APITokenQuery when eager-loading is set.
+	Edges        APITokenEdges `json:"edges"`
 	selectValues sql.SelectValues
 }
 
-// ApiTokenEdges holds the relations/edges for other nodes in the graph.
-type ApiTokenEdges struct {
+// APITokenEdges holds the relations/edges for other nodes in the graph.
+type APITokenEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Membership holds the value of the membership edge.
@@ -71,7 +71,7 @@ type ApiTokenEdges struct {
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e ApiTokenEdges) WorkspaceOrErr() (*Workspace, error) {
+func (e APITokenEdges) WorkspaceOrErr() (*Workspace, error) {
 	if e.Workspace != nil {
 		return e.Workspace, nil
 	} else if e.loadedTypes[0] {
@@ -82,7 +82,7 @@ func (e ApiTokenEdges) WorkspaceOrErr() (*Workspace, error) {
 
 // MembershipOrErr returns the Membership value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e ApiTokenEdges) MembershipOrErr() (*Membership, error) {
+func (e APITokenEdges) MembershipOrErr() (*Membership, error) {
 	if e.Membership != nil {
 		return e.Membership, nil
 	} else if e.loadedTypes[1] {
@@ -93,7 +93,7 @@ func (e ApiTokenEdges) MembershipOrErr() (*Membership, error) {
 
 // OauthClientOrErr returns the OauthClient value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e ApiTokenEdges) OauthClientOrErr() (*OAuthClient, error) {
+func (e APITokenEdges) OauthClientOrErr() (*OAuthClient, error) {
 	if e.OauthClient != nil {
 		return e.OauthClient, nil
 	} else if e.loadedTypes[2] {
@@ -104,7 +104,7 @@ func (e ApiTokenEdges) OauthClientOrErr() (*OAuthClient, error) {
 
 // IdempotencyKeysOrErr returns the IdempotencyKeys value or an error if the edge
 // was not loaded in eager-loading.
-func (e ApiTokenEdges) IdempotencyKeysOrErr() ([]*IdempotencyKey, error) {
+func (e APITokenEdges) IdempotencyKeysOrErr() ([]*IdempotencyKey, error) {
 	if e.loadedTypes[3] {
 		return e.IdempotencyKeys, nil
 	}
@@ -112,7 +112,7 @@ func (e ApiTokenEdges) IdempotencyKeysOrErr() ([]*IdempotencyKey, error) {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*ApiToken) scanValues(columns []string) ([]any, error) {
+func (*APIToken) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
@@ -132,8 +132,8 @@ func (*ApiToken) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the ApiToken fields.
-func (_m *ApiToken) assignValues(columns []string, values []any) error {
+// to the APIToken fields.
+func (_m *APIToken) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
@@ -237,54 +237,54 @@ func (_m *ApiToken) assignValues(columns []string, values []any) error {
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the ApiToken.
+// Value returns the ent.Value that was dynamically selected and assigned to the APIToken.
 // This includes values selected through modifiers, order, etc.
-func (_m *ApiToken) Value(name string) (ent.Value, error) {
+func (_m *APIToken) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryWorkspace queries the "workspace" edge of the ApiToken entity.
-func (_m *ApiToken) QueryWorkspace() *WorkspaceQuery {
-	return NewApiTokenClient(_m.config).QueryWorkspace(_m)
+// QueryWorkspace queries the "workspace" edge of the APIToken entity.
+func (_m *APIToken) QueryWorkspace() *WorkspaceQuery {
+	return NewAPITokenClient(_m.config).QueryWorkspace(_m)
 }
 
-// QueryMembership queries the "membership" edge of the ApiToken entity.
-func (_m *ApiToken) QueryMembership() *MembershipQuery {
-	return NewApiTokenClient(_m.config).QueryMembership(_m)
+// QueryMembership queries the "membership" edge of the APIToken entity.
+func (_m *APIToken) QueryMembership() *MembershipQuery {
+	return NewAPITokenClient(_m.config).QueryMembership(_m)
 }
 
-// QueryOauthClient queries the "oauth_client" edge of the ApiToken entity.
-func (_m *ApiToken) QueryOauthClient() *OAuthClientQuery {
-	return NewApiTokenClient(_m.config).QueryOauthClient(_m)
+// QueryOauthClient queries the "oauth_client" edge of the APIToken entity.
+func (_m *APIToken) QueryOauthClient() *OAuthClientQuery {
+	return NewAPITokenClient(_m.config).QueryOauthClient(_m)
 }
 
-// QueryIdempotencyKeys queries the "idempotency_keys" edge of the ApiToken entity.
-func (_m *ApiToken) QueryIdempotencyKeys() *IdempotencyKeyQuery {
-	return NewApiTokenClient(_m.config).QueryIdempotencyKeys(_m)
+// QueryIdempotencyKeys queries the "idempotency_keys" edge of the APIToken entity.
+func (_m *APIToken) QueryIdempotencyKeys() *IdempotencyKeyQuery {
+	return NewAPITokenClient(_m.config).QueryIdempotencyKeys(_m)
 }
 
-// Update returns a builder for updating this ApiToken.
-// Note that you need to call ApiToken.Unwrap() before calling this method if this ApiToken
+// Update returns a builder for updating this APIToken.
+// Note that you need to call APIToken.Unwrap() before calling this method if this APIToken
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *ApiToken) Update() *ApiTokenUpdateOne {
-	return NewApiTokenClient(_m.config).UpdateOne(_m)
+func (_m *APIToken) Update() *APITokenUpdateOne {
+	return NewAPITokenClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the ApiToken entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the APIToken entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *ApiToken) Unwrap() *ApiToken {
+func (_m *APIToken) Unwrap() *APIToken {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: ApiToken is not a transactional entity")
+		panic("ent: APIToken is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *ApiToken) String() string {
+func (_m *APIToken) String() string {
 	var builder strings.Builder
-	builder.WriteString("ApiToken(")
+	builder.WriteString("APIToken(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
@@ -337,5 +337,5 @@ func (_m *ApiToken) String() string {
 	return builder.String()
 }
 
-// ApiTokens is a parsable slice of ApiToken.
-type ApiTokens []*ApiToken
+// APITokens is a parsable slice of APIToken.
+type APITokens []*APIToken

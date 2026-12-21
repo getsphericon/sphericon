@@ -88,7 +88,7 @@ type Input struct {
 // Minted is a created token and its full secret value, shown to the caller once;
 // only a SHA-256 hash and the public prefix are stored.
 type Minted struct {
-	Token *ent.ApiToken
+	Token *ent.APIToken
 	Value string
 }
 
@@ -123,7 +123,7 @@ func checked(in Input) (name string, scopes []string, err error) {
 func mint(ctx context.Context, s *ent.Scoped, name string, scopes []string, expiresAt *time.Time, owner *int64) (Minted, error) {
 	issued := credentials.APIToken.Generate()
 
-	create := s.ApiToken().Create().
+	create := s.APIToken().Create().
 		SetName(name).
 		SetPrefix(issued.Prefix).
 		SetSecretHash(credentials.HashSecret(issued.Secret)).
@@ -153,22 +153,22 @@ func (m *Module) MintWithin(ctx context.Context, s *ent.Scoped, minter []string,
 // List returns the Workspace's API tokens in display order, oldest first; Agent connections are
 // not among them. A revoked token stays listed, marked by its revoked_at. Both the /site
 // settings screen and the /api token read call it, so the shape of the query is written once.
-func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.ApiToken, error) {
-	return s.ApiToken().Query().Where(isWorkspaceToken()).Order(ent.Asc(apitoken.FieldID)).All(ctx)
+func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.APIToken, error) {
+	return s.APIToken().Query().Where(isWorkspaceToken()).Order(ent.Asc(apitoken.FieldID)).All(ctx)
 }
 
 // Page returns one page of the Workspace's API tokens read by cursor (ADR 0222), newest first with
 // the id as the tiebreaker; Agent connections are not among them, a revoked token stays. A cursor
 // no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.ApiToken], error) {
-	return pagination.ReadNewest(ctx, s.ApiToken().Query().Where(isWorkspaceToken()), p, func(r *ent.ApiToken) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.APIToken], error) {
+	return pagination.ReadNewest(ctx, s.APIToken().Query().Where(isWorkspaceToken()), p, func(r *ent.APIToken) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // Get returns the Workspace's token with the id, revoked or not and Agent connection or not (the
 // credential a request presents, read back by /api's "me"), or ErrNotFound when the Workspace
 // has none with that id.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.ApiToken, error) {
-	token, err := s.ApiToken().Get(ctx, id)
+func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.APIToken, error) {
+	token, err := s.APIToken().Get(ctx, id)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
@@ -178,8 +178,8 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.ApiToke
 // Read returns the Workspace's API token with the id as List shows it, revoked or not, or
 // ErrNotFound when the Workspace has none with that id or it is an Agent connection or a Personal
 // token.
-func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.ApiToken, error) {
-	token, err := s.ApiToken().Query().Where(apitoken.ID(id), isWorkspaceToken()).Only(ctx)
+func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.APIToken, error) {
+	token, err := s.APIToken().Query().Where(apitoken.ID(id), isWorkspaceToken()).Only(ctx)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
@@ -191,7 +191,7 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.ApiTok
 // revoked is ErrNotFound.
 func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, id int64) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := s.ApiToken().Update().
+		n, err := s.APIToken().Update().
 			Where(apitoken.ID(id), isWorkspaceToken(), apitoken.RevokedAtIsNil()).
 			SetRevokedAt(m.now()).
 			Save(ctx)
@@ -206,12 +206,12 @@ func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, id int64) error {
 // Rename changes the name of an active API token and returns the updated row. A token that is
 // unknown, belongs to another Workspace, is a User's (an Agent connection or a Personal token) or is
 // revoked is ErrNotFound; a name the name rule refuses is its refusal (validation.Name).
-func (m *Module) Rename(ctx context.Context, s *ent.Scoped, id int64, name string) (*ent.ApiToken, error) {
+func (m *Module) Rename(ctx context.Context, s *ent.Scoped, id int64, name string) (*ent.APIToken, error) {
 	name, err := validation.Name(name)
 	if err != nil {
 		return nil, err
 	}
-	n, err := s.ApiToken().Update().
+	n, err := s.APIToken().Update().
 		Where(apitoken.ID(id), isWorkspaceToken(), apitoken.RevokedAtIsNil()).
 		SetName(name).
 		Save(ctx)
@@ -221,7 +221,7 @@ func (m *Module) Rename(ctx context.Context, s *ent.Scoped, id int64, name strin
 	if n == 0 {
 		return nil, ErrNotFound
 	}
-	return s.ApiToken().Get(ctx, id)
+	return s.APIToken().Get(ctx, id)
 }
 
 func validScope(scope string) bool {

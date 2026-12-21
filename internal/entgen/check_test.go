@@ -210,7 +210,7 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 	const consentStater = "two different people: the row's User is its own, and the Workspace's User is who stated that its list consented (consent_stated_by, ADR 0268); they need not agree"
 	const domainJoinOpener = "the Workspace names a Membership only as the opener of Domain join (domain_join_opener_id, ADR 0317), whom to tell of a joiner; it is no parent of the row, and the row's own Membership has no bearing on it"
 	listed := map[string]string{
-		"ApiToken.membership+workspace":               domainJoinOpener,
+		"APIToken.membership+workspace":               domainJoinOpener,
 		"ContactImport.membership+workspace":          domainJoinOpener,
 		"Image.membership+workspace":                  domainJoinOpener,
 		"OAuthCode.membership+workspace":              domainJoinOpener,

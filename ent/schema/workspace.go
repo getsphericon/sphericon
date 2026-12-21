@@ -249,7 +249,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("bindings", Binding.Type),
 		edge.To("start_tokens", StartToken.Type),
 		edge.To("download_links", DownloadLink.Type),
-		edge.To("api_tokens", ApiToken.Type),
+		edge.To("api_tokens", APIToken.Type),
 		edge.To("idempotency_keys", IdempotencyKey.Type),
 		edge.To("oauth_codes", OAuthCode.Type),
 		edge.To("integrations", Integration.Type),

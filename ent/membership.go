@@ -56,7 +56,7 @@ type MembershipEdges struct {
 	// Deactivator holds the value of the deactivator edge.
 	Deactivator *User `json:"deactivator,omitempty"`
 	// AgentConnections holds the value of the agent_connections edge.
-	AgentConnections []*ApiToken `json:"agent_connections,omitempty"`
+	AgentConnections []*APIToken `json:"agent_connections,omitempty"`
 	// OauthCodes holds the value of the oauth_codes edge.
 	OauthCodes []*OAuthCode `json:"oauth_codes,omitempty"`
 	// ContactImports holds the value of the contact_imports edge.
@@ -103,7 +103,7 @@ func (e MembershipEdges) DeactivatorOrErr() (*User, error) {
 
 // AgentConnectionsOrErr returns the AgentConnections value or an error if the edge
 // was not loaded in eager-loading.
-func (e MembershipEdges) AgentConnectionsOrErr() ([]*ApiToken, error) {
+func (e MembershipEdges) AgentConnectionsOrErr() ([]*APIToken, error) {
 	if e.loadedTypes[3] {
 		return e.AgentConnections, nil
 	}
@@ -262,7 +262,7 @@ func (_m *Membership) QueryDeactivator() *UserQuery {
 }
 
 // QueryAgentConnections queries the "agent_connections" edge of the Membership entity.
-func (_m *Membership) QueryAgentConnections() *ApiTokenQuery {
+func (_m *Membership) QueryAgentConnections() *APITokenQuery {
 	return NewMembershipClient(_m.config).QueryAgentConnections(_m)
 }
 

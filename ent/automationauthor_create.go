@@ -192,8 +192,8 @@ func (_c *AutomationAuthorCreate) SetUser(v *User) *AutomationAuthorCreate {
 	return _c.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_c *AutomationAuthorCreate) SetToken(v *ApiToken) *AutomationAuthorCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_c *AutomationAuthorCreate) SetToken(v *APIToken) *AutomationAuthorCreate {
 	return _c.SetTokenID(v.ID)
 }
 

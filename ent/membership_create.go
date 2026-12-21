@@ -173,14 +173,14 @@ func (_c *MembershipCreate) SetDeactivator(v *User) *MembershipCreate {
 	return _c.SetDeactivatorID(v.ID)
 }
 
-// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+// AddAgentConnectionIDs adds the "agent_connections" edge to the APIToken entity by IDs.
 func (_c *MembershipCreate) AddAgentConnectionIDs(ids ...int64) *MembershipCreate {
 	_c.mutation.AddAgentConnectionIDs(ids...)
 	return _c
 }
 
-// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
-func (_c *MembershipCreate) AddAgentConnections(v ...*ApiToken) *MembershipCreate {
+// AddAgentConnections adds the "agent_connections" edges to the APIToken entity.
+func (_c *MembershipCreate) AddAgentConnections(v ...*APIToken) *MembershipCreate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID

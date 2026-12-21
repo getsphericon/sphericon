@@ -62,7 +62,7 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 	if err != nil {
 		return Minted{}, err
 	}
-	minted.Token, err = s.ApiToken().Query().
+	minted.Token, err = s.APIToken().Query().
 		Where(apitoken.ID(minted.Token.ID)).
 		WithMembership(func(q *ent.MembershipQuery) { q.WithUser() }).
 		Only(ctx)
@@ -75,8 +75,8 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 // PersonalTokens lists the active Personal tokens of the Workspace s that caller may see, oldest
 // first, each with its Membership and that Membership's User: the caller's own, or every member's
 // when the Role holds members:manage, the Policy of an Agent connection (ADR 0061).
-func (m *Module) PersonalTokens(ctx context.Context, s *ent.Scoped, caller *ent.Membership) ([]*ent.ApiToken, error) {
-	return s.ApiToken().Query().
+func (m *Module) PersonalTokens(ctx context.Context, s *ent.Scoped, caller *ent.Membership) ([]*ent.APIToken, error) {
+	return s.APIToken().Query().
 		Where(isPersonalToken(), visibleTo(caller), apitoken.RevokedAtIsNil()).
 		WithMembership(func(q *ent.MembershipQuery) { q.WithUser() }).
 		Order(ent.Asc(apitoken.FieldID)).
@@ -87,7 +87,7 @@ func (m *Module) PersonalTokens(ctx context.Context, s *ent.Scoped, caller *ent.
 // the credentials set up before the User's address was first proven (ADR 0170).
 func (m *Module) RevokeOfUser(ctx context.Context, s *ent.Scoped, userID int64) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := s.ApiToken().Update().
+		n, err := s.APIToken().Update().
 			Where(apitoken.HasMembershipWith(membership.UserID(userID)), apitoken.RevokedAtIsNil()).
 			SetRevokedAt(m.now()).
 			Save(ctx)
@@ -105,7 +105,7 @@ func (m *Module) RevokeOfUser(ctx context.Context, s *ent.Scoped, userID int64) 
 // ErrPersonalTokenNotFound, as an unknown one is.
 func (m *Module) RevokePersonal(ctx context.Context, s *ent.Scoped, caller *ent.Membership, id int64) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := s.ApiToken().Update().
+		n, err := s.APIToken().Update().
 			Where(apitoken.ID(id), isPersonalToken(), visibleTo(caller), apitoken.RevokedAtIsNil()).
 			SetRevokedAt(m.now()).
 			Save(ctx)

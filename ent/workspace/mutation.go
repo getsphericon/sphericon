@@ -2877,7 +2877,7 @@ func (m *Mutation) ResetDownloadLinks() {
 	m.removeddownload_links = nil
 }
 
-// AddAPITokenIDs adds the "api_tokens" edge to the ApiToken entity by ids.
+// AddAPITokenIDs adds the "api_tokens" edge to the APIToken entity by ids.
 func (m *Mutation) AddAPITokenIDs(ids ...int64) {
 	if m.api_tokens == nil {
 		m.api_tokens = make(map[int64]struct{})
@@ -2887,17 +2887,17 @@ func (m *Mutation) AddAPITokenIDs(ids ...int64) {
 	}
 }
 
-// ClearAPITokens clears the "api_tokens" edge to the ApiToken entity.
+// ClearAPITokens clears the "api_tokens" edge to the APIToken entity.
 func (m *Mutation) ClearAPITokens() {
 	m.clearedapi_tokens = true
 }
 
-// APITokensCleared reports if the "api_tokens" edge to the ApiToken entity was cleared.
+// APITokensCleared reports if the "api_tokens" edge to the APIToken entity was cleared.
 func (m *Mutation) APITokensCleared() bool {
 	return m.clearedapi_tokens
 }
 
-// RemoveAPITokenIDs removes the "api_tokens" edge to the ApiToken entity by IDs.
+// RemoveAPITokenIDs removes the "api_tokens" edge to the APIToken entity by IDs.
 func (m *Mutation) RemoveAPITokenIDs(ids ...int64) {
 	if m.removedapi_tokens == nil {
 		m.removedapi_tokens = make(map[int64]struct{})
@@ -2908,7 +2908,7 @@ func (m *Mutation) RemoveAPITokenIDs(ids ...int64) {
 	}
 }
 
-// RemovedAPITokens returns the removed IDs of the "api_tokens" edge to the ApiToken entity.
+// RemovedAPITokens returns the removed IDs of the "api_tokens" edge to the APIToken entity.
 func (m *Mutation) RemovedAPITokensIDs() (ids []int64) {
 	for id := range m.removedapi_tokens {
 		ids = append(ids, id)

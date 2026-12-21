@@ -87,8 +87,8 @@ func (_c *OAuthRefreshTokenCreate) SetID(v int64) *OAuthRefreshTokenCreate {
 	return _c
 }
 
-// SetAPIToken sets the "api_token" edge to the ApiToken entity.
-func (_c *OAuthRefreshTokenCreate) SetAPIToken(v *ApiToken) *OAuthRefreshTokenCreate {
+// SetAPIToken sets the "api_token" edge to the APIToken entity.
+func (_c *OAuthRefreshTokenCreate) SetAPIToken(v *APIToken) *OAuthRefreshTokenCreate {
 	return _c.SetAPITokenID(v.ID)
 }
 

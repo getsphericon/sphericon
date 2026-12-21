@@ -30,7 +30,7 @@ type BroadcastAuthorQuery struct {
 	withWorkspace *WorkspaceQuery
 	withBroadcast *BroadcastQuery
 	withUser      *UserQuery
-	withToken     *ApiTokenQuery
+	withToken     *APITokenQuery
 	modifiers     []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -135,8 +135,8 @@ func (_q *BroadcastAuthorQuery) QueryUser() *UserQuery {
 }
 
 // QueryToken chains the current query on the "token" edge.
-func (_q *BroadcastAuthorQuery) QueryToken() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *BroadcastAuthorQuery) QueryToken() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -394,8 +394,8 @@ func (_q *BroadcastAuthorQuery) WithUser(opts ...func(*UserQuery)) *BroadcastAut
 
 // WithToken tells the query-builder to eager-load the nodes that are connected to
 // the "token" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *BroadcastAuthorQuery) WithToken(opts ...func(*ApiTokenQuery)) *BroadcastAuthorQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *BroadcastAuthorQuery) WithToken(opts ...func(*APITokenQuery)) *BroadcastAuthorQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -529,7 +529,7 @@ func (_q *BroadcastAuthorQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	}
 	if query := _q.withToken; query != nil {
 		if err := _q.loadToken(ctx, query, nodes, nil,
-			func(n *BroadcastAuthor, e *ApiToken) { n.Edges.Token = e }); err != nil {
+			func(n *BroadcastAuthor, e *APIToken) { n.Edges.Token = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -626,7 +626,7 @@ func (_q *BroadcastAuthorQuery) loadUser(ctx context.Context, query *UserQuery, 
 	}
 	return nil
 }
-func (_q *BroadcastAuthorQuery) loadToken(ctx context.Context, query *ApiTokenQuery, nodes []*BroadcastAuthor, init func(*BroadcastAuthor), assign func(*BroadcastAuthor, *ApiToken)) error {
+func (_q *BroadcastAuthorQuery) loadToken(ctx context.Context, query *APITokenQuery, nodes []*BroadcastAuthor, init func(*BroadcastAuthor), assign func(*BroadcastAuthor, *APIToken)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*BroadcastAuthor)
 	for i := range nodes {

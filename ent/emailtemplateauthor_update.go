@@ -182,8 +182,8 @@ func (_u *EmailTemplateAuthorUpdate) SetUser(v *User) *EmailTemplateAuthorUpdate
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *EmailTemplateAuthorUpdate) SetToken(v *ApiToken) *EmailTemplateAuthorUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *EmailTemplateAuthorUpdate) SetToken(v *APIToken) *EmailTemplateAuthorUpdate {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -198,7 +198,7 @@ func (_u *EmailTemplateAuthorUpdate) ClearUser() *EmailTemplateAuthorUpdate {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *EmailTemplateAuthorUpdate) ClearToken() *EmailTemplateAuthorUpdate {
 	_u.mutation.ClearToken()
 	return _u
@@ -533,8 +533,8 @@ func (_u *EmailTemplateAuthorUpdateOne) SetUser(v *User) *EmailTemplateAuthorUpd
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *EmailTemplateAuthorUpdateOne) SetToken(v *ApiToken) *EmailTemplateAuthorUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *EmailTemplateAuthorUpdateOne) SetToken(v *APIToken) *EmailTemplateAuthorUpdateOne {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -549,7 +549,7 @@ func (_u *EmailTemplateAuthorUpdateOne) ClearUser() *EmailTemplateAuthorUpdateOn
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *EmailTemplateAuthorUpdateOne) ClearToken() *EmailTemplateAuthorUpdateOne {
 	_u.mutation.ClearToken()
 	return _u

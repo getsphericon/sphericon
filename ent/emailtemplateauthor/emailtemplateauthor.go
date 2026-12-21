@@ -73,7 +73,7 @@ const (
 	UserColumn = "user_id"
 	// TokenTable is the table that holds the token relation/edge.
 	TokenTable = "email_template_authors"
-	// TokenInverseTable is the table name for the ApiToken entity.
+	// TokenInverseTable is the table name for the APIToken entity.
 	// It exists in this package in order to avoid circular dependency with the "apitoken" package.
 	TokenInverseTable = "api_tokens"
 	// TokenColumn is the table column denoting the token relation/edge.
@@ -263,6 +263,6 @@ const (
 	ReadsOf_HasUserWith          = "User"
 	ReadsOf_ByUserField          = "User"
 	ReadsOf_HasToken             = ""
-	ReadsOf_HasTokenWith         = "ApiToken"
-	ReadsOf_ByTokenField         = "ApiToken"
+	ReadsOf_HasTokenWith         = "APIToken"
+	ReadsOf_ByTokenField         = "APIToken"
 )

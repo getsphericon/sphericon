@@ -117,7 +117,7 @@ func (m *Module) ExchangeCode(ctx context.Context, in oauthclients.CodeClaim) (*
 func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) {
 	row, err := m.ent.OAuthRefreshToken.Query().
 		Where(oauthrefreshtoken.TokenHash(credentials.HashSecret(in.RefreshToken))).
-		WithAPIToken(func(q *ent.ApiTokenQuery) { q.WithOauthClient() }).
+		WithAPIToken(func(q *ent.APITokenQuery) { q.WithOauthClient() }).
 		Only(ctx)
 	if err != nil {
 		return nil, db.NotFoundAs(err, errUnknownRefreshToken)
@@ -195,7 +195,7 @@ func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) 
 // token. The scopes are the consent's, which oauthclients checked against the User's Role.
 func issueAgentConnection(ctx context.Context, s *ent.Scoped, grant *ent.OAuthCode, expiresAt time.Time) (Minted, error) {
 	issued := credentials.APIToken.Generate()
-	token, err := s.ApiToken().Create().
+	token, err := s.APIToken().Create().
 		SetName(grant.Edges.Client.Name).
 		SetPrefix(issued.Prefix).
 		SetSecretHash(credentials.HashSecret(issued.Secret)).
@@ -214,9 +214,9 @@ func issueAgentConnection(ctx context.Context, s *ent.Scoped, grant *ent.OAuthCo
 // rotateAgentConnection gives the active Agent connection token of the Workspace s a fresh secret, scopes
 // and expiry, keeping its row and prefix, and returns its new value; false when it was revoked
 // meanwhile.
-func rotateAgentConnection(ctx context.Context, s *ent.Scoped, token *ent.ApiToken, scopes []string, expiresAt time.Time) (value string, rotated bool, err error) {
+func rotateAgentConnection(ctx context.Context, s *ent.Scoped, token *ent.APIToken, scopes []string, expiresAt time.Time) (value string, rotated bool, err error) {
 	secret := credentials.GenerateTokenSecret()
-	n, err := s.ApiToken().Update().
+	n, err := s.APIToken().Update().
 		Where(apitoken.ID(token.ID), apitoken.RevokedAtIsNil()).
 		SetSecretHash(credentials.HashSecret(secret)).
 		SetScopes(scopes).
@@ -242,9 +242,9 @@ func newRefreshToken(ctx context.Context, tx *ent.Unscoped, apiTokenID int64, no
 
 // revokeGrant revokes the grant's Agent connection unless it is revoked already (a rotated refresh token
 // was replayed, so the connector's credentials may be stolen, ADR 0016) and answers invalid_grant.
-func (m *Module) revokeGrant(ctx context.Context, token *ent.ApiToken) error {
+func (m *Module) revokeGrant(ctx context.Context, token *ent.APIToken) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := m.ent.Scoped(token.WorkspaceID).ApiToken().Update().
+		n, err := m.ent.Scoped(token.WorkspaceID).APIToken().Update().
 			Where(apitoken.ID(token.ID), apitoken.RevokedAtIsNil()).
 			SetRevokedAt(m.now()).
 			Save(ctx)

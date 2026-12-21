@@ -155,8 +155,8 @@ func (_c *IdempotencyKeyCreate) SetWorkspace(v *Workspace) *IdempotencyKeyCreate
 	return _c.SetWorkspaceID(v.ID)
 }
 
-// SetAPIToken sets the "api_token" edge to the ApiToken entity.
-func (_c *IdempotencyKeyCreate) SetAPIToken(v *ApiToken) *IdempotencyKeyCreate {
+// SetAPIToken sets the "api_token" edge to the APIToken entity.
+func (_c *IdempotencyKeyCreate) SetAPIToken(v *APIToken) *IdempotencyKeyCreate {
 	return _c.SetAPITokenID(v.ID)
 }
 

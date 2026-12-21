@@ -30,7 +30,7 @@ type EmailTemplateAuthorQuery struct {
 	withWorkspace     *WorkspaceQuery
 	withEmailTemplate *EmailTemplateQuery
 	withUser          *UserQuery
-	withToken         *ApiTokenQuery
+	withToken         *APITokenQuery
 	modifiers         []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -135,8 +135,8 @@ func (_q *EmailTemplateAuthorQuery) QueryUser() *UserQuery {
 }
 
 // QueryToken chains the current query on the "token" edge.
-func (_q *EmailTemplateAuthorQuery) QueryToken() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *EmailTemplateAuthorQuery) QueryToken() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -394,8 +394,8 @@ func (_q *EmailTemplateAuthorQuery) WithUser(opts ...func(*UserQuery)) *EmailTem
 
 // WithToken tells the query-builder to eager-load the nodes that are connected to
 // the "token" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *EmailTemplateAuthorQuery) WithToken(opts ...func(*ApiTokenQuery)) *EmailTemplateAuthorQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *EmailTemplateAuthorQuery) WithToken(opts ...func(*APITokenQuery)) *EmailTemplateAuthorQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -529,7 +529,7 @@ func (_q *EmailTemplateAuthorQuery) sqlAll(ctx context.Context, hooks ...queryHo
 	}
 	if query := _q.withToken; query != nil {
 		if err := _q.loadToken(ctx, query, nodes, nil,
-			func(n *EmailTemplateAuthor, e *ApiToken) { n.Edges.Token = e }); err != nil {
+			func(n *EmailTemplateAuthor, e *APIToken) { n.Edges.Token = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -626,7 +626,7 @@ func (_q *EmailTemplateAuthorQuery) loadUser(ctx context.Context, query *UserQue
 	}
 	return nil
 }
-func (_q *EmailTemplateAuthorQuery) loadToken(ctx context.Context, query *ApiTokenQuery, nodes []*EmailTemplateAuthor, init func(*EmailTemplateAuthor), assign func(*EmailTemplateAuthor, *ApiToken)) error {
+func (_q *EmailTemplateAuthorQuery) loadToken(ctx context.Context, query *APITokenQuery, nodes []*EmailTemplateAuthor, init func(*EmailTemplateAuthor), assign func(*EmailTemplateAuthor, *APIToken)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*EmailTemplateAuthor)
 	for i := range nodes {

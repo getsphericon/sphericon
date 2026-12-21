@@ -30,7 +30,7 @@ type SegmentVersionQuery struct {
 	withWorkspace *WorkspaceQuery
 	withSegment   *SegmentQuery
 	withUser      *UserQuery
-	withToken     *ApiTokenQuery
+	withToken     *APITokenQuery
 	modifiers     []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -135,8 +135,8 @@ func (_q *SegmentVersionQuery) QueryUser() *UserQuery {
 }
 
 // QueryToken chains the current query on the "token" edge.
-func (_q *SegmentVersionQuery) QueryToken() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *SegmentVersionQuery) QueryToken() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -394,8 +394,8 @@ func (_q *SegmentVersionQuery) WithUser(opts ...func(*UserQuery)) *SegmentVersio
 
 // WithToken tells the query-builder to eager-load the nodes that are connected to
 // the "token" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *SegmentVersionQuery) WithToken(opts ...func(*ApiTokenQuery)) *SegmentVersionQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *SegmentVersionQuery) WithToken(opts ...func(*APITokenQuery)) *SegmentVersionQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -529,7 +529,7 @@ func (_q *SegmentVersionQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	}
 	if query := _q.withToken; query != nil {
 		if err := _q.loadToken(ctx, query, nodes, nil,
-			func(n *SegmentVersion, e *ApiToken) { n.Edges.Token = e }); err != nil {
+			func(n *SegmentVersion, e *APIToken) { n.Edges.Token = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -626,7 +626,7 @@ func (_q *SegmentVersionQuery) loadUser(ctx context.Context, query *UserQuery, n
 	}
 	return nil
 }
-func (_q *SegmentVersionQuery) loadToken(ctx context.Context, query *ApiTokenQuery, nodes []*SegmentVersion, init func(*SegmentVersion), assign func(*SegmentVersion, *ApiToken)) error {
+func (_q *SegmentVersionQuery) loadToken(ctx context.Context, query *APITokenQuery, nodes []*SegmentVersion, init func(*SegmentVersion), assign func(*SegmentVersion, *APIToken)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*SegmentVersion)
 	for i := range nodes {

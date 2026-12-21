@@ -63,7 +63,7 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 	// A singleton's create is refused while its Workspace holds the row, so the legs of BrandKit and
 	// IdentitySecret run in Kramerica, which holds none of them; the other entities' legs run in Acme.
 	createIn := map[string]int64{
-		"ApiToken": acme, "Automation": acme, "BrandKit": fixtures.KramericaID, "Broadcast": acme, "Contact": acme,
+		"APIToken": acme, "Automation": acme, "BrandKit": fixtures.KramericaID, "Broadcast": acme, "Contact": acme,
 		"CustomField": acme, "EmailTemplate": acme, "EventSource": acme, "EventSourceInput": acme, "EventSourceKey": acme, "Hold": acme, "IdentitySecret": fixtures.KramericaID,
 		"Integration": acme, "JoinDomain": acme, "OnsiteForm": acme, "Rule": acme, "Segment": acme, "SendingDomain": acme,
 		"Tag": acme, "Topic": acme, "TrackingDomain": acme, "WebhookEndpoint": acme,

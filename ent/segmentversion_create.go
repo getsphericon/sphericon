@@ -205,8 +205,8 @@ func (_c *SegmentVersionCreate) SetUser(v *User) *SegmentVersionCreate {
 	return _c.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_c *SegmentVersionCreate) SetToken(v *ApiToken) *SegmentVersionCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_c *SegmentVersionCreate) SetToken(v *APIToken) *SegmentVersionCreate {
 	return _c.SetTokenID(v.ID)
 }
 

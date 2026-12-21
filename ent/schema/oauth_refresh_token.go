@@ -41,7 +41,7 @@ func (OAuthRefreshToken) Fields() []ent.Field {
 			Annotations(Latch()).
 			Optional().
 			Nillable(),
-		// The grant: the Agent connection (an ApiToken with a Membership) whose secret the refresh rotates.
+		// The grant: the Agent connection (an APIToken with a Membership) whose secret the refresh rotates.
 		// The token's OAuth client is the grant's (api_token.oauth_client_id), which the refresh checks
 		// against the client that presents the token.
 		field.Int64("api_token_id"),
@@ -57,7 +57,7 @@ func (OAuthRefreshToken) Indexes() []ent.Index {
 
 func (OAuthRefreshToken) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.To("api_token", ApiToken.Type).
+		edge.To("api_token", APIToken.Type).
 			Field("api_token_id").
 			Required().
 			Unique().

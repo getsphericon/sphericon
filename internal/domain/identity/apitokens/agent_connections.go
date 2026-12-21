@@ -19,8 +19,8 @@ var ErrAgentConnectionNotFound = validation.NotFound("apitokens: agent connectio
 // of it) may see, oldest first, each with its Membership and that Membership's User: the User's
 // own, or every member's when the Role holds members:manage (ADR 0061). That rule is the Policy of
 // an Agent connection, so every surface that lists them gets it.
-func (m *Module) AgentConnections(ctx context.Context, s *ent.Scoped, caller *ent.Membership) ([]*ent.ApiToken, error) {
-	return s.ApiToken().Query().
+func (m *Module) AgentConnections(ctx context.Context, s *ent.Scoped, caller *ent.Membership) ([]*ent.APIToken, error) {
+	return s.APIToken().Query().
 		Where(isAgentConnection(), visibleTo(caller), apitoken.RevokedAtIsNil()).
 		WithMembership(func(q *ent.MembershipQuery) { q.WithUser() }).
 		Order(ent.Asc(apitoken.FieldID)).
@@ -32,7 +32,7 @@ func (m *Module) AgentConnections(ctx context.Context, s *ent.Scoped, caller *en
 // Agent connection the caller may not see is ErrAgentConnectionNotFound, as an unknown one is.
 func (m *Module) RevokeAgentConnection(ctx context.Context, s *ent.Scoped, caller *ent.Membership, id int64) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := s.ApiToken().Update().
+		n, err := s.APIToken().Update().
 			Where(apitoken.ID(id), isAgentConnection(), visibleTo(caller), apitoken.RevokedAtIsNil()).
 			SetRevokedAt(m.now()).
 			Save(ctx)

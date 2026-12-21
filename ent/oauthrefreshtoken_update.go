@@ -84,8 +84,8 @@ func (_u *OAuthRefreshTokenUpdate) SetNillableAPITokenID(v *int64) *OAuthRefresh
 	return _u
 }
 
-// SetAPIToken sets the "api_token" edge to the ApiToken entity.
-func (_u *OAuthRefreshTokenUpdate) SetAPIToken(v *ApiToken) *OAuthRefreshTokenUpdate {
+// SetAPIToken sets the "api_token" edge to the APIToken entity.
+func (_u *OAuthRefreshTokenUpdate) SetAPIToken(v *APIToken) *OAuthRefreshTokenUpdate {
 	return _u.SetAPITokenID(v.ID)
 }
 
@@ -94,7 +94,7 @@ func (_u *OAuthRefreshTokenUpdate) Mutation() *OAuthRefreshTokenMutation {
 	return _u.mutation
 }
 
-// ClearAPIToken clears the "api_token" edge to the ApiToken entity.
+// ClearAPIToken clears the "api_token" edge to the APIToken entity.
 func (_u *OAuthRefreshTokenUpdate) ClearAPIToken() *OAuthRefreshTokenUpdate {
 	_u.mutation.ClearAPIToken()
 	return _u
@@ -279,8 +279,8 @@ func (_u *OAuthRefreshTokenUpdateOne) SetNillableAPITokenID(v *int64) *OAuthRefr
 	return _u
 }
 
-// SetAPIToken sets the "api_token" edge to the ApiToken entity.
-func (_u *OAuthRefreshTokenUpdateOne) SetAPIToken(v *ApiToken) *OAuthRefreshTokenUpdateOne {
+// SetAPIToken sets the "api_token" edge to the APIToken entity.
+func (_u *OAuthRefreshTokenUpdateOne) SetAPIToken(v *APIToken) *OAuthRefreshTokenUpdateOne {
 	return _u.SetAPITokenID(v.ID)
 }
 
@@ -289,7 +289,7 @@ func (_u *OAuthRefreshTokenUpdateOne) Mutation() *OAuthRefreshTokenMutation {
 	return _u.mutation
 }
 
-// ClearAPIToken clears the "api_token" edge to the ApiToken entity.
+// ClearAPIToken clears the "api_token" edge to the APIToken entity.
 func (_u *OAuthRefreshTokenUpdateOne) ClearAPIToken() *OAuthRefreshTokenUpdateOne {
 	_u.mutation.ClearAPIToken()
 	return _u

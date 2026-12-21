@@ -134,7 +134,7 @@ func (m AuthorMixin) Edges() []ent.Edge {
 			Field(AuthorUserColumn).
 			Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull)),
-		edge.To("token", ApiToken.Type).
+		edge.To("token", APIToken.Type).
 			Field(AuthorTokenColumn).
 			Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull)),

@@ -368,7 +368,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).InvitationIssue, invitationissue.IDIn),
 		stepOf((*ent.Scoped).JoinLink, joinlink.IDIn),
 		stepOf((*ent.Scoped).OAuthCode, oauthcode.IDIn),
-		stepOf((*ent.Scoped).ApiToken, apitoken.IDIn),
+		stepOf((*ent.Scoped).APIToken, apitoken.IDIn),
 		stepOf((*ent.Scoped).DownloadLink, downloadlink.IDIn),
 		stepOf((*ent.Scoped).ContactImportChunk, contactimportchunk.IDIn),
 		stepOf((*ent.Scoped).ContactImportReportRow, contactimportreportrow.IDIn),

@@ -752,7 +752,7 @@ func HasToken() predicate.AutomationAuthor {
 }
 
 // HasTokenWith applies the HasEdge predicate on the "token" edge with a given conditions (other predicates).
-func HasTokenWith(preds ...predicate.ApiToken) predicate.AutomationAuthor {
+func HasTokenWith(preds ...predicate.APIToken) predicate.AutomationAuthor {
 	return predicate.AutomationAuthor(func(s *sql.Selector) {
 		step := newTokenStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

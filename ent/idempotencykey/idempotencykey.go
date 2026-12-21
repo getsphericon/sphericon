@@ -53,7 +53,7 @@ const (
 	WorkspaceColumn = "workspace_id"
 	// APITokenTable is the table that holds the api_token relation/edge.
 	APITokenTable = "idempotency_keys"
-	// APITokenInverseTable is the table name for the ApiToken entity.
+	// APITokenInverseTable is the table name for the APIToken entity.
 	// It exists in this package in order to avoid circular dependency with the "apitoken" package.
 	APITokenInverseTable = "api_tokens"
 	// APITokenColumn is the table column denoting the api_token relation/edge.
@@ -199,6 +199,6 @@ const (
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
 	ReadsOf_HasAPIToken      = ""
-	ReadsOf_HasAPITokenWith  = "ApiToken"
-	ReadsOf_ByAPITokenField  = "ApiToken"
+	ReadsOf_HasAPITokenWith  = "APIToken"
+	ReadsOf_ByAPITokenField  = "APIToken"
 )

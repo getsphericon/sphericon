@@ -61,7 +61,7 @@ type RuleAuthorEdges struct {
 	// User holds the value of the user edge.
 	User *User `json:"user,omitempty"`
 	// Token holds the value of the token edge.
-	Token *ApiToken `json:"token,omitempty"`
+	Token *APIToken `json:"token,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [4]bool
@@ -102,7 +102,7 @@ func (e RuleAuthorEdges) UserOrErr() (*User, error) {
 
 // TokenOrErr returns the Token value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e RuleAuthorEdges) TokenOrErr() (*ApiToken, error) {
+func (e RuleAuthorEdges) TokenOrErr() (*APIToken, error) {
 	if e.Token != nil {
 		return e.Token, nil
 	} else if e.loadedTypes[3] {
@@ -251,7 +251,7 @@ func (_m *RuleAuthor) QueryUser() *UserQuery {
 }
 
 // QueryToken queries the "token" edge of the RuleAuthor entity.
-func (_m *RuleAuthor) QueryToken() *ApiTokenQuery {
+func (_m *RuleAuthor) QueryToken() *APITokenQuery {
 	return NewRuleAuthorClient(_m.config).QueryToken(_m)
 }
 

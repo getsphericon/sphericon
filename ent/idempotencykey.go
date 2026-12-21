@@ -55,7 +55,7 @@ type IdempotencyKeyEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// APIToken holds the value of the api_token edge.
-	APIToken *ApiToken `json:"api_token,omitempty"`
+	APIToken *APIToken `json:"api_token,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [2]bool
@@ -74,7 +74,7 @@ func (e IdempotencyKeyEdges) WorkspaceOrErr() (*Workspace, error) {
 
 // APITokenOrErr returns the APIToken value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e IdempotencyKeyEdges) APITokenOrErr() (*ApiToken, error) {
+func (e IdempotencyKeyEdges) APITokenOrErr() (*APIToken, error) {
 	if e.APIToken != nil {
 		return e.APIToken, nil
 	} else if e.loadedTypes[1] {
@@ -212,7 +212,7 @@ func (_m *IdempotencyKey) QueryWorkspace() *WorkspaceQuery {
 }
 
 // QueryAPIToken queries the "api_token" edge of the IdempotencyKey entity.
-func (_m *IdempotencyKey) QueryAPIToken() *ApiTokenQuery {
+func (_m *IdempotencyKey) QueryAPIToken() *APITokenQuery {
 	return NewIdempotencyKeyClient(_m.config).QueryAPIToken(_m)
 }
 
