@@ -1,0 +1,24 @@
+package site
+
+import (
+	"context"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
+)
+
+func (h *Handlers) SiteConnectionsGetReception(ctx context.Context, params siteapi.SiteConnectionsGetReceptionParams) (*siteapi.SiteReception, error) {
+	setup, err := h.Connections.Reception(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), h.AppURL)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.ReceptionToResource(setup)), nil
+}
+
+func (h *Handlers) SiteConnectionsPutReception(ctx context.Context, settings *siteapi.SiteReceptionInput, params siteapi.SiteConnectionsPutReceptionParams) (*siteapi.SiteReception, error) {
+	setup, err := h.Connections.ConfigureReception(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), settings.Settings, settings.ConsentQuestions, h.AppURL)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.ReceptionToResource(setup)), nil
+}

@@ -8,14 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
-	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -28,7 +23,7 @@ var gothamToday = time.Date(2026, 3, 17, 12, 0, 0, 0, time.UTC)
 
 func resultsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, p automations.ReportPeriod, now time.Time) automations.Results {
 	t.Helper()
-	m := automations.New(env.Cipher, env.Bus, testhelper.Module[*outboundmessages.Module](env), linkclick.New(), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*orders.Revenues](env), func() time.Time { return now })
+	m := automations.NewReports(linkclick.New(), testhelper.Module[*orders.Revenues](env), func() time.Time { return now })
 	report, err := m.ReportOf(t.Context(), env.DB.Scoped(workspaceID), id, automations.ReportInput{Period: p})
 	require.NoError(t, err)
 	return report.Results
@@ -133,7 +128,7 @@ func TestAZoneChangeMovesResultsToOtherDays(t *testing.T) {
 
 func TestResultsOfAnotherWorkspacesAutomationAreNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := testhelper.Module[*automations.Module](env)
+	m := testhelper.Module[*automations.Reports](env)
 
 	_, err := m.ReportOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationGothamResultsID, automations.ReportInput{Period: automations.ReportPeriod7Days})
 

@@ -7,12 +7,15 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/handler"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -24,7 +27,22 @@ import (
 // The Inbound adapter side of an Integration (ADR 0254, ADR 0319): the adapter its provider
 // callbacks are read with, one of the adapters its Provider's manifest lists, and its settings
 // (inbound.Settings: secrets encrypted, rotating in pairs). The Ingest hook finds the settings here
-// (InboundSettings); every API reads and writes them through this file.
+// (inboundSettings); every API reads and writes them through this file.
+
+// Ingest reads and records callbacks received by an Integration's Ingest hook.
+type Ingest struct {
+	cipher      *secrets.Cipher
+	handler     *handler.Handler
+	confirm     Confirmer
+	connections *connections.Module
+	catalog     *messaging.Catalog
+	appURL      origin.Origin
+}
+
+// NewIngest builds callback handling and its Provider responses.
+func NewIngest(cipher *secrets.Cipher, h *handler.Handler, confirm Confirmer, accounts *connections.Module, catalog *messaging.Catalog, appURL origin.Origin) *Ingest {
+	return &Ingest{cipher: cipher, handler: h, confirm: confirm, connections: accounts, catalog: catalog, appURL: appURL}
+}
 
 // InboundView is an Integration's Inbound adapter as its readers see it: the settings without a
 // secret, and which secrets are set and rotating.
@@ -37,15 +55,15 @@ type InboundView struct {
 	SecretsRetiring []string
 }
 
-// InboundSettings opens the stored settings of the Integration's adapter; the zero value when it
+// inboundSettings opens the stored settings of the Integration's adapter; the zero value when it
 // names none.
-func (m *Module) InboundSettings(row *ent.Integration) (inbound.Settings, error) {
+func inboundSettings(cipher *secrets.Cipher, row *ent.Integration) (inbound.Settings, error) {
 	if row.InboundAdapter == nil {
 		return inbound.Settings{}, nil
 	}
 	raw := []byte("{}")
 	if row.InboundSettingsEncrypted != "" {
-		plaintext, err := m.cipher.Decrypt(row.InboundSettingsEncrypted)
+		plaintext, err := cipher.Decrypt(row.InboundSettingsEncrypted)
 		if err != nil {
 			return inbound.Settings{}, err
 		}
@@ -62,8 +80,8 @@ type HandleInput struct {
 }
 
 // Handle passes a callback to the Integration's Inbound adapter and reads the facts of its answer.
-func (m *Module) Handle(ctx context.Context, row *ent.Integration, in HandleInput) (inboundfacts.Result, error) {
-	settings, err := m.InboundSettings(row)
+func (m *Ingest) Handle(ctx context.Context, row *ent.Integration, in HandleInput) (inboundfacts.Result, error) {
+	settings, err := inboundSettings(m.cipher, row)
 	if err != nil {
 		return inboundfacts.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
 	}
@@ -73,8 +91,12 @@ func (m *Module) Handle(ctx context.Context, row *ent.Integration, in HandleInpu
 // InboundReporting is what the Integration's configured source reports (ADR 0232): an email
 // adapter reports the deliveries and the complaints of what it was sent, the adapter of any other
 // Channel reports neither.
-func (m *Module) InboundReporting(row *ent.Integration) (inbound.Reporting, error) {
-	settings, err := m.InboundSettings(row)
+func (m *Ingest) InboundReporting(row *ent.Integration) (inbound.Reporting, error) {
+	return inboundReporting(m.cipher, row)
+}
+
+func inboundReporting(cipher *secrets.Cipher, row *ent.Integration) (inbound.Reporting, error) {
+	settings, err := inboundSettings(cipher, row)
 	if err != nil {
 		return inbound.Reporting{}, fmt.Errorf("read the inbound settings of integration %d: %w", row.ID, err)
 	}
@@ -92,7 +114,7 @@ func (m *Module) InboundReporting(row *ent.Integration) (inbound.Reporting, erro
 
 // inboundView reads the adapter side of a row: nil when it names no adapter.
 func (m *Module) inboundView(row *ent.Integration) (*InboundView, error) {
-	settings, err := m.InboundSettings(row)
+	settings, err := inboundSettings(m.cipher, row)
 	if err != nil || settings.IsZero() {
 		return nil, err
 	}
@@ -103,8 +125,12 @@ func (m *Module) inboundView(row *ent.Integration) (*InboundView, error) {
 
 // ProviderOf is the Provider an Integration sends through, whose manifest lists the Inbound adapters
 // it takes: the Provider its config names.
-func (m *Module) ProviderOf(_ context.Context, _ *ent.Scoped, row *ent.Integration) (providers.ID, error) {
-	cfg, err := m.Redact(row)
+func (m *Ingest) ProviderOf(_ context.Context, _ *ent.Scoped, row *ent.Integration) (providers.ID, error) {
+	return providerOf(m.cipher, row)
+}
+
+func providerOf(cipher *secrets.Cipher, row *ent.Integration) (providers.ID, error) {
+	cfg, err := redact(cipher, row)
 	if err != nil {
 		return "", err
 	}
@@ -182,7 +208,7 @@ func (m *Module) sealAdapter(ctx context.Context, provider providers.ID, stored 
 	}
 	var prev inbound.Settings
 	if stored != nil {
-		if prev, err = m.InboundSettings(stored); err != nil {
+		if prev, err = inboundSettings(m.cipher, stored); err != nil {
 			return "", err
 		}
 	}
@@ -202,7 +228,7 @@ func (m *Module) sealAdapter(ctx context.Context, provider providers.ID, stored 
 // retireAdapter drops the retiring secret of every rotating pair of the stored settings of an
 // adapter the write leaves as it is; false when there is nothing to drop.
 func (m *Module) retireAdapter(row *ent.Integration) (sealed string, changed bool, err error) {
-	settings, err := m.InboundSettings(row)
+	settings, err := inboundSettings(m.cipher, row)
 	if err != nil || settings.IsZero() {
 		return "", false, err
 	}

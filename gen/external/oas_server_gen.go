@@ -344,13 +344,6 @@ type Handler interface {
 	//
 	// DELETE /connections/{connectionId}/authorization
 	ConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams) error
-	// ConnectionsDeleteOrderSubscription implements Connections_deleteOrderSubscription operation.
-	//
-	// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
-	// nothing.
-	//
-	// DELETE /connections/{connectionId}/order-subscription
-	ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams) error
 	// ConnectionsDependencies implements Connections_dependencies operation.
 	//
 	// List uses that must be moved or removed before deleting the Connection.
@@ -369,18 +362,18 @@ type Handler interface {
 	//
 	// GET /connections/{connectionId}/customer-import
 	ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (*CustomerImportSettings, error)
+	// ConnectionsGetEventImport implements Connections_getEventImport operation.
+	//
+	// Read the saved configuration and progress of a historical Event stream.
+	//
+	// GET /connections/{connectionId}/event-import
+	ConnectionsGetEventImport(ctx context.Context, params ConnectionsGetEventImportParams) (*EventImportSettings, error)
 	// ConnectionsGetOrderImport implements Connections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
 	//
 	// GET /connections/{connectionId}/order-import
 	ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (*OrderImportProgress, error)
-	// ConnectionsGetOrderSubscription implements Connections_getOrderSubscription operation.
-	//
-	// Read where this Connection's paid order subscription stands.
-	//
-	// GET /connections/{connectionId}/order-subscription
-	ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams) (*OrderSubscription, error)
 	// ConnectionsList implements Connections_list operation.
 	//
 	// List the Workspace's Connections, newest first. Credentials are write-only.
@@ -393,19 +386,18 @@ type Handler interface {
 	//
 	// GET /connections/{connectionId}/order-events
 	ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
+	// ConnectionsListTopicSubscriptions implements Connections_listTopicSubscriptions operation.
+	//
+	// List the account's declared topics and their delivery status.
+	//
+	// GET /connections/{connectionId}/topic-subscriptions
+	ConnectionsListTopicSubscriptions(ctx context.Context, params ConnectionsListTopicSubscriptionsParams) (*TopicSubscriptionList, error)
 	// ConnectionsPause implements Connections_pause operation.
 	//
 	// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 	//
 	// POST /connections/{connectionId}/pause
 	ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (*ConnectionResource, error)
-	// ConnectionsPutOrderSubscription implements Connections_putOrderSubscription operation.
-	//
-	// Register this Connection's live paid order subscription with the Provider. Registering an active
-	// subscription changes nothing.
-	//
-	// PUT /connections/{connectionId}/order-subscription
-	ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams) (*OrderSubscription, error)
 	// ConnectionsResume implements Connections_resume operation.
 	//
 	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
@@ -424,13 +416,19 @@ type Handler interface {
 	// Import one page of customers using the saved configuration.
 	//
 	// POST /connections/{connectionId}/customer-import/run
-	ConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
+	ConnectionsRunCustomerImport(ctx context.Context, req *RunCustomerImportInput, params ConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
+	// ConnectionsRunEventImport implements Connections_runEventImport operation.
+	//
+	// Import one page of historical Events using the saved configuration.
+	//
+	// POST /connections/{connectionId}/event-import/run
+	ConnectionsRunEventImport(ctx context.Context, req *RunEventImportInput, params ConnectionsRunEventImportParams) (*EventImportProgress, error)
 	// ConnectionsRunOrderImport implements Connections_runOrderImport operation.
 	//
 	// Import the next page of historical orders, resuming at the saved checkpoint.
 	//
 	// POST /connections/{connectionId}/order-import/run
-	ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (*OrderImportProgress, error)
+	ConnectionsRunOrderImport(ctx context.Context, req *RunOrderImportInput, params ConnectionsRunOrderImportParams) (*OrderImportProgress, error)
 	// ConnectionsSenderOptions implements Connections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
@@ -451,6 +449,18 @@ type Handler interface {
 	//
 	// PATCH /connections/{connectionId}/customer-import
 	ConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error)
+	// ConnectionsUpdateEventImport implements Connections_updateEventImport operation.
+	//
+	// Save the configuration of a historical Event stream.
+	//
+	// PATCH /connections/{connectionId}/event-import
+	ConnectionsUpdateEventImport(ctx context.Context, req *SetEventImportInput, params ConnectionsUpdateEventImportParams) (*EventImportSettings, error)
+	// ConnectionsUpdateTopicSubscription implements Connections_updateTopicSubscription operation.
+	//
+	// Reconcile a declared topic subscription with the Provider.
+	//
+	// PATCH /connections/{connectionId}/topic-subscriptions/{topicId}
+	ConnectionsUpdateTopicSubscription(ctx context.Context, req *TopicSubscriptionChange, params ConnectionsUpdateTopicSubscriptionParams) (*TopicSubscription, error)
 	// ContactConsentsGet implements ContactConsents_get operation.
 	//
 	// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and

@@ -101,7 +101,7 @@ func (m *Module) PendingInvitations(ctx context.Context, s *ent.Scoped) ([]*ent.
 // PendingInvitation looks up a pending, unexpired Invitation by its raw token, with
 // its Workspace edge. The token is the authorization, so no Workspace is known up
 // front. ErrInvitationLinkNotFound when there is none. The module that accepts the Invitation
-// (users.Module.AcceptInvitationLink) looks it up here too.
+// (users.InvitedAccounts.AcceptInvitationLink) looks it up here too.
 func (m *Module) PendingInvitation(ctx context.Context, token string) (*ent.Invitation, error) {
 	inv, err := m.unscoped.Invitation.Query().
 		Where(invitation.TokenHash(credentials.HashSecret(token)), PendingAt(m.now())).
@@ -218,8 +218,9 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		if err := m.requireRoom(ctx, ts, len(invitable)); err != nil {
 			return err
 		}
+		issuance := issuance{module: m, actor: actor, role: in.Role, invitedBy: in.InvitedBy}
 		for _, email := range invitable {
-			issued, err := m.issue(ctx, ts, pub, actor, email, in.Role, in.InvitedBy)
+			issued, err := issuance.issue(ctx, ts, pub, email)
 			if err != nil {
 				return err
 			}
@@ -248,7 +249,8 @@ func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		if err := m.requireRoom(ctx, ts, 1); err != nil {
 			return err
 		}
-		out, err = m.issue(ctx, ts, pub, actor, lo.FromPtr(inv.Email), inv.Role, lo.FromPtr(inv.InvitedBy))
+		issuance := issuance{module: m, actor: actor, role: inv.Role, invitedBy: lo.FromPtr(inv.InvitedBy)}
+		out, err = issuance.issue(ctx, ts, pub, lo.FromPtr(inv.Email))
 		return err
 	})
 	if err != nil {
@@ -297,17 +299,25 @@ func (m *Module) requireRoom(ctx context.Context, ts *ent.Scoped, n int) error {
 	return nil
 }
 
+// issuance carries the terms shared by the invitations issued in one request.
+type issuance struct {
+	module    *Module
+	actor     events.Actor
+	role      memberrole.Invited
+	invitedBy int64
+}
+
 // issue writes the Invitation of one address: the pending one renewed (a fresh link, the new
 // role), or a new one, with its Audit entry and the event that mails it.
-func (m *Module) issue(ctx context.Context, ts *ent.Scoped, pub events.Publisher, actor events.Actor, email emailaddress.Address, role memberrole.Invited, invitedBy int64) (Issued, error) {
+func (i issuance) issue(ctx context.Context, ts *ent.Scoped, pub events.Publisher, email emailaddress.Address) (Issued, error) {
 	// The raw token travels in the invite link and is never stored.
 	token := credentials.GenerateTokenSecret()
 	// One pending Invitation per address: a second invite renews it (a fresh link, the new role).
 	// An accepted Invitation is outside the pending key, so inviting its address again inserts a
 	// new one and the acceptance stays as it was (ADR 0109).
 	id, err := ts.Invitation().Create().
-		SetEmail(email).SetRole(role).SetTokenHash(credentials.HashSecret(token)).
-		SetExpiresAt(m.now().Add(InviteTokenTTL)).SetInvitedBy(invitedBy).
+		SetEmail(email).SetRole(i.role).SetTokenHash(credentials.HashSecret(token)).
+		SetExpiresAt(i.module.now().Add(InviteTokenTTL)).SetInvitedBy(i.invitedBy).
 		OnConflictColumnsWhere(entsql.IsNull(invitation.FieldAcceptedAt), invitation.FieldWorkspaceID, invitation.FieldEmail).
 		Update(func(u *ent.InvitationScopedUpsert) {
 			u.UpdateRole().UpdateTokenHash().UpdateExpiresAt().UpdateInvitedBy().UpdateUpdatedAt()
@@ -321,12 +331,12 @@ func (m *Module) issue(ctx context.Context, ts *ent.Scoped, pub events.Publisher
 		return Issued{}, err
 	}
 	// The issue is what the daily limit counts (requireRoom).
-	if err := ts.InvitationIssue().Create().SetCreatedAt(m.now()).Exec(ctx); err != nil {
+	if err := ts.InvitationIssue().Create().SetCreatedAt(i.module.now()).Exec(ctx); err != nil {
 		return Issued{}, err
 	}
 	if err := events.RecordAudit(ctx, pub, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(),
-		Actor:       actor,
+		Actor:       i.actor,
 		Action:      events.ActionInvitationCreate,
 		TargetType:  invitation.Label,
 		TargetID:    strconv.FormatInt(inv.ID, 10),
@@ -335,7 +345,7 @@ func (m *Module) issue(ctx context.Context, ts *ent.Scoped, pub events.Publisher
 		return Issued{}, err
 	}
 	if err := pub.Publish(ctx, &identityevents.InvitationCreated{
-		WorkspaceID: ts.WorkspaceID(), InvitationID: inv.ID, Email: email.String(), Token: token, InvitedBy: invitedBy,
+		WorkspaceID: ts.WorkspaceID(), InvitationID: inv.ID, Email: email.String(), Token: token, InvitedBy: i.invitedBy,
 	}); err != nil {
 		return Issued{}, err
 	}

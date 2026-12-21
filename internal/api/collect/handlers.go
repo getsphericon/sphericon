@@ -22,16 +22,18 @@ var (
 )
 
 type Handlers struct {
-	visitors *visitors.Module
-	identify *visitoridentification.UseCase
-	forms    *onsiteforms.Submissions
+	visitors     *visitors.Module
+	identify     *visitoridentification.UseCase
+	forms        *onsiteforms.Submissions
+	linkIdentity *visitoridentification.LinkIdentity
+	startLinks   *visitoridentification.StartLinks
 }
 
 // NewHandlers builds the collect handlers over the Visitors an Event is collected for and the
 // Visitor identification. Payload size caps (batch, per event) are enforced before decoding, in
 // internal/server.
-func NewHandlers(visits *visitors.Module, identification *visitoridentification.UseCase, forms *onsiteforms.Submissions) *Handlers {
-	return &Handlers{visitors: visits, identify: identification, forms: forms}
+func NewHandlers(visits *visitors.Module, identification *visitoridentification.UseCase, linkIdentity *visitoridentification.LinkIdentity, startLinks *visitoridentification.StartLinks, forms *onsiteforms.Submissions) *Handlers {
+	return &Handlers{visitors: visits, identify: identification, linkIdentity: linkIdentity, startLinks: startLinks, forms: forms}
 }
 
 func (h *Handlers) CollectEventsCreate(ctx context.Context, req *collectapi.CollectEventsInput) error {
@@ -48,7 +50,7 @@ func (h *Handlers) CollectIdentifyCreate(ctx context.Context, req *collectapi.Co
 // CollectTelegramStartLinksCreate issues the start link on the default Telegram bot: the Visitor's,
 // or the Contact's an Identity token proves (ADR 0171).
 func (h *Handlers) CollectTelegramStartLinksCreate(ctx context.Context, req *collectapi.CollectTelegramStartLinkInput) (*collectapi.CollectTelegramStartLink, error) {
-	link, err := h.identify.StartLink(ctx, auth.CollectScoped(ctx), inputs.StartLink(req))
+	link, err := h.startLinks.StartLink(ctx, auth.CollectScoped(ctx), inputs.StartLink(req))
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +62,7 @@ func (h *Handlers) CollectTelegramStartLinksCreate(ctx context.Context, req *col
 func (h *Handlers) CollectLinkIdentitiesCreate(ctx context.Context, req *collectapi.CollectLinkIdentityInput) error {
 	input := inputs.LinkIdentity(req)
 	input.UserAgent = clientip.UserAgentFromContext(ctx)
-	return h.identify.BindLinkIdentity(ctx, auth.CollectScoped(ctx), input)
+	return h.linkIdentity.BindLinkIdentity(ctx, auth.CollectScoped(ctx), input)
 }
 
 var _ collectapi.Handler = (*Handlers)(nil)

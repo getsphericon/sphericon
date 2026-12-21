@@ -29,7 +29,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
@@ -42,7 +41,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -578,23 +576,11 @@ type Module struct {
 	cipher *secrets.Cipher
 	bus    *events.Bus
 	// kits gives the style an email step written without one takes (build).
-	kits     *brandkits.Module
-	out      *outboundmessages.Module
-	clicks   *linkclick.Module
-	rules    *rules.Module
-	revenues *orders.Revenues
-	// tags and people read the Tag and Custom field catalogues an Event filter names (checkNamed).
-	tags   *tags.Module
-	people *contacts.Module
-	// topics reads the Topic an Automation is given (checkAssignable).
-	topics *topics.Module
-	// notify checks a Notify step's Members and text and whether the Instance can mail it (checkEffects).
-	notify *notifies.Module
-	// conditions checks a Branch path's Condition (checkBranches).
+	kits       *brandkits.Module
+	out        *outboundmessages.Module
+	checks     *DefinitionChecks
+	topics     *topics.Module
 	conditions *condition.Module
-	// senders answers for the Broadcasts and Automations an Event filter or a Branch path's event
-	// test names (checkNamed, checkBranches).
-	senders *messagesenders.Module
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
 	life  *versioneddefinition.Lifecycle[ent.Automation, ent.AutomationVersion, edit, definition]
@@ -603,20 +589,11 @@ type Module struct {
 	now func() time.Time
 }
 
-// New builds the automations module. It holds no client: every call takes the
-// Workspace's scoped client (ADR 0017). The cipher seals an HTTP step's secrets; the bus
-// opens the transaction of each move of the definition (internal/domain/orchestration/versioneddefinition)
-// and records an Enrollment's exit in the transaction Exit is given; out is Outbound send, whose Send route Publish asks whether the
-// Automation's email steps can send; clicks counts the Link clicks of its report; enrollers reads
-// the Rules that enroll Contacts in an Automation, which hold it against its Archive; people is the
-// contacts module, whose Custom field catalogue an Event filter or a Set field names; notify is the
-// Notify a Notify step is checked by; hosts is the Known hosts a
-// Publish confirms and a review reads (ADR 0132); revenues reads what its Automations earned; now
-// is the Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, notify *notifies.Module, hosts *knownhosts.Module, revenues *orders.Revenues, now func() time.Time) *Module {
-	m := &Module{cipher: cipher, bus: bus, kits: brandkits.New(), out: out, clicks: clicks, rules: enrollers, people: people, notify: notify, now: now,
-		revenues: revenues, tags: tags.New(), topics: topics.New(now), conditions: condition.New(now), senders: messagesenders.New(),
-		hosts: hosts}
+// New builds the Automation definition and enrollment lifecycle over the Workspace scope.
+func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, checks *DefinitionChecks, hosts *knownhosts.Module, now func() time.Time) *Module {
+	m := &Module{cipher: cipher, bus: bus, kits: brandkits.New(), out: out, checks: checks, now: now,
+		topics: topics.New(now), conditions: checks.conditions, hosts: hosts}
+
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		Archived:         ErrArchived,
@@ -627,10 +604,25 @@ func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, 
 	return m
 }
 
+// DefinitionChecks checks the Workspace resources named by Automation definitions and previews.
+type DefinitionChecks struct {
+	rules      *rules.Module
+	people     *contacts.Module
+	notify     *notifies.Module
+	tags       *tags.Module
+	conditions *condition.Module
+	senders    *messagesenders.Module
+}
+
+func NewDefinitionChecks(enrollers *rules.Module, people *contacts.Module, notify *notifies.Module, conditions *condition.Module) *DefinitionChecks {
+	return &DefinitionChecks{rules: enrollers, people: people, notify: notify, tags: tags.New(),
+		conditions: conditions, senders: messagesenders.New()}
+}
+
 // dateFieldProblem says why the Workspace's catalogue cannot hold the date d names: a Custom
 // field it lacks, or holds with another type than datetime, whose date would never come. Empty
 // when it can, and for the birthday, which every Contact has.
-func (m *Module) dateFieldProblem(ctx context.Context, s *ent.Scoped, d datetrigger.Date) (string, error) {
+func (m *DefinitionChecks) dateFieldProblem(ctx context.Context, s *ent.Scoped, d datetrigger.Date) (string, error) {
 	if d.Field.Kind != datetrigger.CustomField {
 		return "", nil
 	}
@@ -649,7 +641,7 @@ func (m *Module) dateFieldProblem(ctx context.Context, s *ent.Scoped, d datetrig
 
 // checkDateFields refuses a Wait until on a date whose Custom field the Workspace's catalogue cannot
 // hold (dateFieldProblem), naming the Step.
-func (m *Module) checkDateFields(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
+func (m *DefinitionChecks) checkDateFields(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	for st, d := range automationstep.OnDates(steps) {
 		problem, err := m.dateFieldProblem(ctx, s, d.Date)
 		if err != nil {
@@ -744,7 +736,7 @@ const splitWhole = 100
 // and names only the Custom fields the Workspace holds, by tests their types take. A refusal names
 // the Branch and the path. A Condition whose event test's filter names a Broadcast or an Automation
 // the Workspace does not have (messagesenders) is ErrUnknownSender (ADR 0153).
-func (m *Module) checkBranches(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
+func (m *DefinitionChecks) checkBranches(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	for _, st := range automationstep.All(steps) {
 		b, ok := st.Payload.(automationstep.Branch)
 		if !ok {
@@ -752,9 +744,10 @@ func (m *Module) checkBranches(ctx context.Context, s *ent.Scoped, steps automat
 		}
 		for i, p := range b.Paths {
 			at := fmt.Sprintf("path %d: ", i+1)
-			check := func() error { return m.conditions.CheckBranch(ctx, s, p.Condition) }
+			check := func(ctx context.Context, s *ent.Scoped) error { return m.conditions.CheckBranch(ctx, s, p.Condition) }
 			refusal := func(why string) error { return refuseAt(st, pathField(i, fieldname.Condition), why) }
-			if err := m.checkCondition(ctx, s, st, p.Condition.Group, check, refusal, at, at); err != nil {
+			c := conditionCheck{step: st, group: p.Condition.Group, check: check, refusal: refusal, at: at, sizeAt: at}
+			if err := c.validate(ctx, s, m.senders); err != nil {
 				return err
 			}
 		}
@@ -762,27 +755,35 @@ func (m *Module) checkBranches(ctx context.Context, s *ent.Scoped, steps automat
 	return nil
 }
 
-// checkCondition checks the Condition g of the Step st with check, the condition module's check
+type conditionCheck struct {
+	step       *automationstep.Step
+	group      conditiontree.Group
+	check      func(context.Context, *ent.Scoped) error
+	refusal    func(why string) error
+	sizeAt, at string
+}
+
+// validate checks the Step's Condition with the condition module's check
 // of its place, bounded as a Rule's (rules.MaxConditionNodes). A refusal of its size starts with
 // sizeAt, any other with at, both worded by refusal; one of a Broadcast or Automation the Workspace
 // does not have (messagesenders) is ErrUnknownSender (ADR 0153).
-func (m *Module) checkCondition(ctx context.Context, s *ent.Scoped, st *automationstep.Step, g conditiontree.Group, check func() error, refusal func(why string) error, sizeAt, at string) error {
-	if size := g.Size(); size > rules.MaxConditionNodes {
-		return refusal(fmt.Sprintf("%sa condition has at most %d groups and tests, this one has %d", sizeAt, rules.MaxConditionNodes, size))
+func (c conditionCheck) validate(ctx context.Context, s *ent.Scoped, senders *messagesenders.Module) error {
+	if size := c.group.Size(); size > rules.MaxConditionNodes {
+		return c.refusal(fmt.Sprintf("%sa condition has at most %d groups and tests, this one has %d", c.sizeAt, rules.MaxConditionNodes, size))
 	}
-	err := check()
+	err := c.check(ctx, s)
 	if errors.Is(err, condition.ErrInvalid) {
-		return refusal(at + err.Error())
+		return c.refusal(c.at + err.Error())
 	}
 	if err != nil {
 		return err
 	}
-	unknown, err := m.senders.Unknown(ctx, s, condition.NamedSenders(g))
+	unknown, err := senders.Unknown(ctx, s, condition.NamedSenders(c.group))
 	if err != nil {
 		return err
 	}
 	if unknown != nil {
-		return ErrUnknownSender.With(fmt.Sprintf("step %s (%s): %s%s", st.ID, st.Kind(), at, unknown.Missing()))
+		return ErrUnknownSender.With(fmt.Sprintf("step %s (%s): %s%s", c.step.ID, c.step.Kind(), c.at, unknown.Missing()))
 	}
 	return nil
 }
@@ -931,7 +932,7 @@ const errDateTriggerEntry = "a date trigger takes no entry policy, cooldown or e
 // checkDate refuses a date Trigger whose date cannot be stored (dateProblem), or whose Custom field
 // the Workspace's catalogue cannot hold (dateFieldProblem): such a Trigger would never fire. A Wait
 // until's date form is held to the same checks (checkUntil, checkDateFields).
-func (m *Module) checkDate(ctx context.Context, s *ent.Scoped, d datetrigger.Date) error {
+func (m *DefinitionChecks) checkDate(ctx context.Context, s *ent.Scoped, d datetrigger.Date) error {
 	if err := dateProblem(d); err != nil {
 		if bound, ok := boundRefusal(err); ok {
 			return bound.On(validation.Nested(fieldname.Trigger, bound.Field()))
@@ -1099,6 +1100,10 @@ type UpdateInput struct {
 // Get returns one Automation of the Workspace, archived or not: an archived Automation is
 // still addressable (viewed, unarchived, its Enrollments listed).
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automation, error) {
+	return getAutomation(ctx, s, id)
+}
+
+func getAutomation(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automation, error) {
 	a, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).WithLiveAndDraftVersions(withTriggerSegment).WithOccurrenceCursor().Only(ctx)
 	return a, db.NotFoundAs(err, ErrNotFound)
 }
@@ -1303,14 +1308,14 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 	}
 	if e.exits != nil {
 		for i, exit := range def.exits {
-			if err := v.m.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
+			if err := v.m.checks.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
 				return definition{}, err
 			}
 		}
 		def.exits = normalizeExits(def.exits)
 	}
 	if e.goal.Changes() && def.goal != nil {
-		if err := v.m.checkNamed(ctx, ts, *def.goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent)); err != nil {
+		if err := v.m.checks.checkNamed(ctx, ts, *def.goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent)); err != nil {
 			return definition{}, err
 		}
 	}
@@ -1412,7 +1417,7 @@ func enrollTargets(steps automationstep.Path) map[int64]*automationstep.Step {
 // naming the Automation, in id order: Live use of it beside the Rules (ActiveEnrollingInto), which
 // refuses its Archive (ADR 0125). A draft enrolls nobody until it is published, and an inactive
 // Automation enrolls nobody, so neither holds it. It reads under the Workspace lock, as the Rules are.
-func (m *Module) automationsEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Automation, error) {
+func automationsEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Automation, error) {
 	active, err := l.Automation().Query().
 		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.HasLiveVersion()).
 		WithLiveVersion().
@@ -1455,16 +1460,16 @@ func (v versioned) mergeSteps(ctx context.Context, ts *ent.Scoped, steps, stored
 	if err := checkAwaitedTests(steps); err != nil {
 		return automationstep.Path{}, err
 	}
-	if err := v.m.checkBranches(ctx, ts, steps); err != nil {
+	if err := v.m.checks.checkBranches(ctx, ts, steps); err != nil {
 		return automationstep.Path{}, err
 	}
-	if err := v.m.checkWaits(ctx, ts, steps); err != nil {
+	if err := v.m.checks.checkWaits(ctx, ts, steps); err != nil {
 		return automationstep.Path{}, err
 	}
-	if err := v.m.checkDateFields(ctx, ts, steps); err != nil {
+	if err := v.m.checks.checkDateFields(ctx, ts, steps); err != nil {
 		return automationstep.Path{}, err
 	}
-	if err := v.m.checkEffects(ctx, ts, steps, false); err != nil {
+	if err := v.m.checks.checkEffects(ctx, ts, steps, false); err != nil {
 		return automationstep.Path{}, err
 	}
 	// Each Integration the steps name is checked once, however many steps send through it; one that
@@ -1517,9 +1522,9 @@ func eventMatcherOf(v *ent.AutomationVersion) eventmatcher.Matcher {
 func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) error {
 	switch t := t.(type) {
 	case EventTrigger:
-		return m.checkNamed(ctx, s, t.Matcher, "", refuseFilter(ErrInvalidTrigger, fieldname.Trigger))
+		return m.checks.checkNamed(ctx, s, t.Matcher, "", refuseFilter(ErrInvalidTrigger, fieldname.Trigger))
 	case DateTrigger:
-		return m.checkDate(ctx, s, t.Date)
+		return m.checks.checkDate(ctx, s, t.Date)
 	case SegmentTrigger:
 		cond, err := segments.NewVersions().ConditionOf(ctx, s, t.SegmentID, nil)
 		if err != nil {
@@ -1658,12 +1663,12 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 		}
 	}
 	for i, exit := range version.Exits {
-		if err := v.m.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
+		if err := v.m.checks.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
 			return err
 		}
 	}
 	if version.Goal != nil {
-		if err := v.m.checkNamed(ctx, ts, *version.Goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent)); err != nil {
+		if err := v.m.checks.checkNamed(ctx, ts, *version.Goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent)); err != nil {
 			return err
 		}
 	}
@@ -1672,11 +1677,11 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 			return placeStep(err, version.Steps)
 		}
 	}
-	if err := v.m.checkWaits(ctx, ts, version.Steps); err != nil {
+	if err := v.m.checks.checkWaits(ctx, ts, version.Steps); err != nil {
 		return placeStep(err, version.Steps)
 	}
 	if _, ok := TriggerOf(version).(DateTrigger); ok {
-		if err := v.m.refuseEnrollers(ctx, l, version.AutomationID); err != nil {
+		if err := v.m.checks.refuseEnrollers(ctx, l, version.AutomationID); err != nil {
 			return err
 		}
 	}
@@ -1686,7 +1691,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 	if err := checkEnrollTargets(ctx, ts, version.AutomationID, version.Steps, true); err != nil {
 		return err
 	}
-	if err := v.m.checkEffects(ctx, ts, version.Steps, true); err != nil {
+	if err := v.m.checks.checkEffects(ctx, ts, version.Steps, true); err != nil {
 		return err
 	}
 	sends := sendSteps(version)
@@ -1781,12 +1786,12 @@ func (v versioned) armable(ctx context.Context, ts *ent.Scoped, st *SendStep) er
 // #1773): an Enrollment no occurrence made would count against no occurrence. They are read as the
 // Archive refusal reads them, under the Workspace lock, so a Rule's or an Enroll step's Publish,
 // which refuses a date-triggered Automation under the same lock, cannot slip past it.
-func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) error {
+func (m *DefinitionChecks) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) error {
 	enrollingRules, err := m.rules.ActiveEnrollingInto(ctx, l, automationID)
 	if err != nil {
 		return err
 	}
-	enrollingAutomations, err := m.automationsEnrollingInto(ctx, l, automationID)
+	enrollingAutomations, err := automationsEnrollingInto(ctx, l, automationID)
 	if err != nil {
 		return err
 	}
@@ -1905,11 +1910,11 @@ func (m *Module) activeSenders(ctx context.Context, q *ent.AutomationQuery) ([]*
 // names them. A Rule that is not active does not hold it: its Publish refuses an archived
 // Automation.
 func (v versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, a *ent.Automation) error {
-	enrolling, err := v.m.rules.ActiveEnrollingInto(ctx, l, a.ID)
+	enrolling, err := v.m.checks.rules.ActiveEnrollingInto(ctx, l, a.ID)
 	if err != nil {
 		return err
 	}
-	enrollers, err := v.m.automationsEnrollingInto(ctx, l, a.ID)
+	enrollers, err := automationsEnrollingInto(ctx, l, a.ID)
 	if err != nil {
 		return err
 	}
@@ -1959,7 +1964,7 @@ func checkIntegration(ctx context.Context, s *ent.Scoped, id *int64) error {
 // or an Automation the Workspace does not have, archived ones being its own (messagesenders), is
 // ErrUnknownSender (ADR 0153), its message after at, where the matcher stands ("" for none of the
 // Steps).
-func (m *Module) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher, at string, refusal func(why string) error) error {
+func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher, at string, refusal func(why string) error) error {
 	if matcher.Filter == nil {
 		return nil
 	}

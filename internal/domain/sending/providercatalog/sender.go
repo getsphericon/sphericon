@@ -68,7 +68,7 @@ func (m *Module) SenderUse(ctx context.Context, provider providers.ID, channel c
 			return SenderUse{}, fmt.Errorf("read the %s use schema of provider %s: %w", capability, provider, err)
 		}
 		return SenderUse{
-			Schema: schema, BuiltIn: entry.BuiltIn, DisplayName: entry.DisplayName, Setup: entry.settings,
+			Schema: schema, BuiltIn: entry.BuiltIn, DisplayName: entry.DisplayName, Setup: *entry.settings,
 			SendPerSecond: entry.SendPerSecond,
 		}, nil
 	}

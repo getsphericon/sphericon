@@ -42,7 +42,7 @@ export function DataSourcesPage() {
     >
       {(workspace) => (
         <>
-          <DataSourceCatalog workspaceId={workspaceId} opened={opened} onClose={close} />
+          <DataSourceCatalog workspace={workspace} opened={opened} onClose={close} />
           <QueryBoundary
             fallback={<TableSkeleton />}
             errorTitle={t(($) => $.settings.dataSources.loadError)}
@@ -99,13 +99,12 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
   }
   const services = summaries.map((summary): DataSource => {
     const entry = providers.get(summary.providerId)
-    const defaultKind = summary.canViewLiveEvents ? 'platform' : 'store'
-    const kind = (entry && dataSourceKind(entry)) ?? defaultKind
+    const kind = (entry && dataSourceKind(entry)) ?? 'adapter'
     return {
       id: `provider-${summary.providerId}`,
       name: entry?.displayName ?? summary.providerId,
       logo: <DataSourceLogo entry={entry} workspaceId={workspaceId} kind={kind} size={ROW_LOGO} />,
-      link: dataSourceLink(workspaceId, summary.providerId, kind),
+      link: dataSourceLink(workspaceId, summary.providerId),
       connectionCount: summary.connectionCount,
       status: <ServiceStatus summary={summary} />,
       lastActivity: summary.lastActivityAt ? (

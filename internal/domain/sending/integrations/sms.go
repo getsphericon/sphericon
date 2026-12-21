@@ -26,7 +26,7 @@ type CallbackVerification struct {
 }
 
 // SMSCallbackVerification opens only the account fields used for callback verification.
-func (m *Module) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackVerification, error) {
+func (m *Ingest) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackVerification, error) {
 	if row.ConnectionID == nil {
 		return CallbackVerification{}, nil
 	}
@@ -41,7 +41,7 @@ func (m *Module) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row
 	if len(credentials) == 0 {
 		return CallbackVerification{}, nil
 	}
-	cfg, err := m.storedGeneric(row)
+	cfg, err := storedGeneric(m.cipher, row)
 	if err != nil {
 		return CallbackVerification{}, err
 	}

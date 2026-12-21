@@ -444,11 +444,6 @@ func WorkspacesWorkspaceIdSettingsDataSourcesBackend(workspaceId string) applink
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/backend").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/guides/$providerId.
-func WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderId(workspaceId, providerId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/guides/{providerId}").Link(workspaceId, providerId)
-}
-
 // WorkspacesWorkspaceIdSettingsDataSourcesHttpApi is the link of the app's page /workspaces/$workspaceId/settings/data-sources/http-api.
 func WorkspacesWorkspaceIdSettingsDataSourcesHttpApi(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/http-api").Link(workspaceId)

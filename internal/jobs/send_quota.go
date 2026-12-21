@@ -50,12 +50,12 @@ type RefreshConnectionQuotaWorker struct {
 	river.WorkerDefaults[integrations.RefreshQuotaArgs]
 
 	ent          *ent.Unscoped
-	integrations *integrations.Module
+	integrations *integrations.EmailProvider
 }
 
 // NewRefreshConnectionQuotaWorker builds the worker that reads one Connection's provider send quota
 // through its module.
-func NewRefreshConnectionQuotaWorker(unscoped *ent.Unscoped, mod *integrations.Module) *RefreshConnectionQuotaWorker {
+func NewRefreshConnectionQuotaWorker(unscoped *ent.Unscoped, mod *integrations.EmailProvider) *RefreshConnectionQuotaWorker {
 	return &RefreshConnectionQuotaWorker{ent: unscoped, integrations: mod}
 }
 

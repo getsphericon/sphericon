@@ -23,7 +23,7 @@ func setup(t *testing.T) (*testhelper.TestEnv, *passkeys.Module) {
 	// The ceremony secret only seals the cookies this module opens again.
 	party, err := passkeys.NewRelyingParty(env.AppURL, "passkeys-test-ceremony-secret")
 	require.NoError(t, err)
-	return env, passkeys.New(env.DB, env.Bus, testhelper.Module[*users.Module](env), party, time.Now)
+	return env, passkeys.New(env.DB, env.Bus, testhelper.Module[*users.Module](env), testhelper.Module[*users.Profile](env), party, time.Now)
 }
 
 func user(t *testing.T, env *testhelper.TestEnv, id int64) *ent.User {

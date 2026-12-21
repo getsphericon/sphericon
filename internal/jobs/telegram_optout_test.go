@@ -358,7 +358,7 @@ func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 	}}
 
 	// test writes: interpreting the deactivation is the transition whose effects the test checks.
-	err := callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, time.Now), time.Now, nil).Interpret(t.Context(), events.Ingest(env.DB.Scoped(fixtures.JlTgBobID)), callbackinterpretation.InterpretInput{Integration: row, Adapter: inboundadapter.Adapter("telegram"), Result: res})
+	err := callbackinterpretation.New(env.Bus, testhelper.Module[*integrations.Ingest](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, time.Now), time.Now).Interpret(t.Context(), events.Ingest(env.DB.Scoped(fixtures.JlTgBobID)), callbackinterpretation.InterpretInput{Integration: row, Adapter: inboundadapter.Adapter("telegram"), Result: res})
 
 	require.NoError(t, err)
 	bound := env.Unscoped.Binding.Query().Where(binding.WorkspaceID(fixtures.JlTgBobID), binding.Destination(strconv.Itoa(optOutUser))).AllX(t.Context())
@@ -580,7 +580,7 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 		WorkspaceID: fixtures.JlTgBobID, ContactID: fixtures.ContactJlTgBobBobID, BroadcastID: fixtures.BroadcastJlTgBobArchivedID,
 		OutboundMessageID: fixtures.OutboundMessageJlTgBobStopID,
 	}
-	u := testhelper.Module[*unsubscriberecording.UseCase](env)
+	u := testhelper.Module[*unsubscriberecording.Link](env)
 	scope := env.DB.Scoped(fixtures.JlTgBobID)
 	// test writes: the first click of the unsubscribe link is the operation under test: it records the opt-out the later START lifts
 	require.NoError(t, u.RecordLink(t.Context(), scope, link))
@@ -626,7 +626,7 @@ func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
 		WorkspaceID: fixtures.JlTgBobID, ContactID: fixtures.ContactJlTgBobBobID, BroadcastID: fixtures.BroadcastJlTgBobArchivedID,
 		OutboundMessageID: fixtures.OutboundMessageJlTgBobStopID,
 	}
-	u := testhelper.Module[*unsubscriberecording.UseCase](env)
+	u := testhelper.Module[*unsubscriberecording.Link](env)
 
 	// test writes: the link click is the operation under test: the telegram.unsubscribed it records must name the bot the message went out through
 	require.NoError(t, u.RecordLink(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), link))

@@ -25,7 +25,7 @@ import (
 // UseCase records the facts of the Instance activity.
 type UseCase struct {
 	bus      *events.Bus
-	instance *instancestates.Module
+	instance *instancestates.Activity
 	users    *users.ActivityIdentity
 	contacts *contacts.InternalContacts
 	intake   *eventrecording.Module
@@ -33,7 +33,7 @@ type UseCase struct {
 
 // New builds the use case over the bus the Event is recorded in the transaction of, the Instance
 // setting, the Internal Contacts and the Event intake.
-func New(bus *events.Bus, instance *instancestates.Module, intake *eventrecording.Module) *UseCase {
+func New(bus *events.Bus, instance *instancestates.Activity, intake *eventrecording.Module) *UseCase {
 	return &UseCase{
 		bus: bus, instance: instance, users: users.NewActivityIdentity(),
 		contacts: contacts.NewInternalContacts(), intake: intake,

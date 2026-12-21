@@ -84,7 +84,7 @@ public class CustomerImportPreview implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("nextPageToken");
     }
     /**
-     * Gets the settings property value. The saved customer import configuration for a store Connection.
+     * Gets the settings property value. Selection and saved progress of a Connection&apos;s customer Import stream.
      * @return a {@link CustomerImportSettings}
      */
     @jakarta.annotation.Nullable
@@ -132,7 +132,7 @@ public class CustomerImportPreview implements AdditionalDataHolder, BackedModel,
         this.backingStore.set("nextPageToken", value);
     }
     /**
-     * Sets the settings property value. The saved customer import configuration for a store Connection.
+     * Sets the settings property value. Selection and saved progress of a Connection&apos;s customer Import stream.
      * @param value Value to set for the settings property.
      */
     public void setSettings(@jakarta.annotation.Nullable final CustomerImportSettings value) {

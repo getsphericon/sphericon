@@ -43,17 +43,33 @@ type UseCase struct {
 	erasure     *contacterasure.UseCase
 }
 
-// New builds the use case over the bus whose transaction it opens, and the Memberships the User
-// leaves (the leave of a doomed Workspace is membershipsunchecked's, built here). budget is the Login throttle
-// of the Users (throttle.KindLogin), the budget every proof of a signed-in User feeds, and passwords
-// the hasher the stored passwords were made with: the password is proven through the login
-// module's one prove path over them. The Workspaces say which of the User's sole-owned ones are live.
-func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module, joinLinks *joinlinks.Module, links *users.Links, factors *secondfactors.Module, ws *workspaces.Module, budget login.Throttle, passwords *credentials.Hasher, erasure *contacterasure.UseCase) *UseCase {
+// DeletionOwners are the modules of a User's identity and the Workspaces the User leaves.
+type DeletionOwners struct {
+	Users         *users.Module
+	Memberships   *memberships.Module
+	JoinLinks     *joinlinks.Module
+	Links         *users.Links
+	SecondFactors *secondfactors.Module
+	Workspaces    *workspaces.Module
+	Erasure       *contacterasure.UseCase
+}
+
+// New builds the use case over the bus whose transaction it opens and the owners it coordinates.
+// A password is proven through the login module using the User's Login throttle and the hasher
+// the stored password was made with.
+func New(bus *events.Bus, owners DeletionOwners, budget login.Throttle, passwords *credentials.Hasher) *UseCase {
 	return &UseCase{
-		bus: bus, users: usersModule, removal: usersunchecked.New(usersModule, bus),
-		memberships: members, joinLinks: joinLinks, leave: membershipsunchecked.New(members, bus), links: links, factors: factors,
-		workspaces: ws, erasure: erasure,
-		login: login.New(login.Config[*ent.User]{Throttle: budget, Passwords: passwords}),
+		bus:         bus,
+		users:       owners.Users,
+		removal:     usersunchecked.New(owners.Users, bus),
+		memberships: owners.Memberships,
+		joinLinks:   owners.JoinLinks,
+		leave:       membershipsunchecked.New(owners.Memberships, bus),
+		links:       owners.Links,
+		factors:     owners.SecondFactors,
+		workspaces:  owners.Workspaces,
+		erasure:     owners.Erasure,
+		login:       login.New(login.Config[*ent.User]{Throttle: budget, Passwords: passwords}),
 	}
 }
 

@@ -70,7 +70,9 @@ notification can identify a person and report an action. Use the same vocabulary
 Track carries a customer-defined action and properties. A new action such as `Ticket Closed` is
 available to Segments and Automations without changing the app. System actions stay reserved.
 Use a typed fact when the app must apply specific rules, such as financial identity and conflicts
-for Orders. Preserve ignored and refused outcomes for diagnostics.
+for Orders. Preserve ignored and refused outcomes for diagnostics. For forwarded Event sources, Live Events
+stores the normalized diagnostic fields. Count forwarded deliveries under the shared `other`
+platform label (amending ADR 0260).
 
 The adapter interprets headers and batches, verifies signatures, handles challenges and describes
 the response required by the provider. Sphericon owns the HTTP endpoint, resource limits and the

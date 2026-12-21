@@ -47,7 +47,7 @@ const created: ConnectionResource = {
   paused: false,
   managed: false,
   canChangeAuthorization: true,
-  orderSubscriptionState: 'inactive',
+
   ...noProviderLimit(),
   standing: standing(),
   canSetPause: true,

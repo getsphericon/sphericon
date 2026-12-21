@@ -123,7 +123,35 @@ func encodeConnectionsCreateCustomerImportPreviewRequest(
 }
 
 func encodeConnectionsRunCustomerImportRequest(
-	req *CustomerImportPageInput,
+	req *RunCustomerImportInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeConnectionsRunEventImportRequest(
+	req *RunEventImportInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeConnectionsRunOrderImportRequest(
+	req *RunOrderImportInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -166,6 +194,34 @@ func encodeConnectionsUpdateRequest(
 
 func encodeConnectionsUpdateCustomerImportRequest(
 	req *SetCustomerImportInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeConnectionsUpdateEventImportRequest(
+	req *SetEventImportInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeConnectionsUpdateTopicSubscriptionRequest(
+	req *TopicSubscriptionChange,
 	r *http.Request,
 ) error {
 	const contentType = "application/merge-patch+json"

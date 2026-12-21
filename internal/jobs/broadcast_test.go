@@ -18,10 +18,15 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -463,7 +468,7 @@ func TestSendBroadcastHoldsWithoutProvider(t *testing.T) {
 // newMod builds the Outbound send module over a test resolver on the Instance clock, with a real
 // tracker so marketing sends carry their unsubscribe footer and header.
 func newMod(env *testhelper.TestEnv, resolver outboundmessages.Senders) *outboundmessages.Module {
-	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolver, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, testhelper.Module[app.Clock](env))
+	return emailOutbound(env, resolver, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, testhelper.Module[app.Clock](env))
 }
 
 // A Send delivered by the real workers runs the production sequence: the module plans, paces and settles
@@ -543,4 +548,16 @@ func counts(st broadcasts.Stats) broadcasts.Stats {
 func stillPending(ctx context.Context, unscoped *ent.Unscoped, recipientID int64) bool {
 	return unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.ID(recipientID), broadcasts.Pending()).ExistX(ctx)
+}
+
+func emailOutbound(env *testhelper.TestEnv, sender outboundmessages.Senders, tracker *messagetoken.Tracker, cfg outboundmessages.Config, now func() time.Time) *outboundmessages.Module {
+	return outboundmessages.New(
+		outboundmessages.NewRouting(sender, nil, nil, testhelper.Module[*integrations.Module](env),
+			testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
+		outboundmessages.NewLinks(tracker, testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
+		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), cfg, now),
+		testhelper.Module[*outboundmessages.Recipients](env),
+		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), now),
+		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
+	)
 }

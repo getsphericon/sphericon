@@ -211,7 +211,7 @@ func (m *StepExecution) observeSegment(ctx context.Context, s *ent.Scoped, a *en
 		}
 		after = ids[len(ids)-1]
 	}
-	err = moveCursor(ctx, s, cursor.ID, cursorTick, positionOf(cursor),
+	err = moveCursor(ctx, s, cursor, cursorTick,
 		cursorPosition(cursor.SpanStartedAt, now), observed{segmentAt: &now, segmentGap: gap, workspaceZone: workspaceZone})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return nil // the cursor reset or moved after this sweep read it
@@ -240,7 +240,7 @@ func (m *StepExecution) observeSegmentContact(ctx context.Context, s *ent.Scoped
 				return entered{}, err
 			}
 		}
-		return m.enroll(ctx, ts, pub, scan.version.AutomationID, contactID, origin{OccurredAt: scan.now},
+		return (entryAttempt{steps: m, automationID: scan.version.AutomationID, contactID: contactID}).enroll(ctx, ts, pub, origin{OccurredAt: scan.now},
 			func(a *ent.Automation, _ *ent.Contact, o *origin) (bool, error) {
 				if !active(a) || a.LiveVersion().TriggerSegmentID == nil || !samePin(a.LiveVersion(), scan.version) {
 					return false, nil

@@ -1982,36 +1982,27 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ExternalAccount != nil {
 					b.SetExternalAccount(*src.ExternalAccount)
 				}
-				if src.OrderSubscriptionURL != nil {
-					b.SetOrderSubscriptionURL(*src.OrderSubscriptionURL)
+				if !reflect.ValueOf(src.ProviderAccountID).IsZero() {
+					b.SetProviderAccountID(src.ProviderAccountID)
 				}
-				b.SetOrderSubscriptionState(src.OrderSubscriptionState)
-				if src.OrderSubscriptionSince != nil {
-					b.SetOrderSubscriptionSince(*src.OrderSubscriptionSince)
+				if !reflect.ValueOf(src.TopicSubscriptionsEncrypted).IsZero() {
+					b.SetTopicSubscriptionsEncrypted(src.TopicSubscriptionsEncrypted)
+				}
+				if !reflect.ValueOf(src.ReceptionKey).IsZero() {
+					b.SetReceptionKey(src.ReceptionKey)
+				}
+				if !reflect.ValueOf(src.ReceptionVerificationEncrypted).IsZero() {
+					b.SetReceptionVerificationEncrypted(src.ReceptionVerificationEncrypted)
 				}
 				if src.LastStoreSyncAt != nil {
 					b.SetLastStoreSyncAt(*src.LastStoreSyncAt)
 				}
 				b.SetAuthorizationEncrypted(src.AuthorizationEncrypted)
-				b.SetCustomerImportMode(src.CustomerImportMode)
-				if !reflect.ValueOf(src.CustomerImportFields).IsZero() {
-					b.SetCustomerImportFields(src.CustomerImportFields)
+				if !reflect.ValueOf(src.ImportStreams).IsZero() {
+					b.SetImportStreams(src.ImportStreams)
 				}
-				if src.OrderImportBefore != nil {
-					b.SetOrderImportBefore(*src.OrderImportBefore)
-				}
-				if !reflect.ValueOf(src.OrderImportCursor).IsZero() {
-					b.SetOrderImportCursor(src.OrderImportCursor)
-				}
-				b.SetOrderImportProcessed(src.OrderImportProcessed)
-				if src.OrderReconcileFrom != nil {
-					b.SetOrderReconcileFrom(*src.OrderReconcileFrom)
-				}
-				if src.OrderReconcileUntil != nil {
-					b.SetOrderReconcileUntil(*src.OrderReconcileUntil)
-				}
-				if !reflect.ValueOf(src.OrderReconcileCursor).IsZero() {
-					b.SetOrderReconcileCursor(src.OrderReconcileCursor)
+				if !reflect.ValueOf(src.OrderReconciliation).IsZero() {
+					b.SetOrderReconciliation(src.OrderReconciliation)
 				}
 				switch via {
 				case ReplantBulk:
@@ -6779,11 +6770,21 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.StoreOrderEvent().Create()
 				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
 				b.SetDeliveryKey(src.DeliveryKey)
-				if !reflect.ValueOf(src.NormalizedOrder).IsZero() {
-					b.SetNormalizedOrder(src.NormalizedOrder)
+				if !reflect.ValueOf(src.NormalizedDelivery).IsZero() {
+					b.SetNormalizedDelivery(src.NormalizedDelivery)
 				}
-				if src.CustomerEmailHash != nil {
-					b.SetCustomerEmailHash(*src.CustomerEmailHash)
+				if !reflect.ValueOf(src.CustomerEmailHashes).IsZero() {
+					b.SetCustomerEmailHashes(src.CustomerEmailHashes)
+				}
+				if !reflect.ValueOf(src.Operations).IsZero() {
+					b.SetOperations(src.Operations)
+				}
+				{
+					var stored int64
+					stored = src.IdentifiedContact
+					if to := remap("identified_person", "Contact", stored); to != 0 {
+						b.SetIdentifiedContact(to)
+					}
 				}
 				b.SetProcessingState(src.ProcessingState)
 				if src.ConflictAcknowledgedAt != nil {
@@ -6815,7 +6816,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "identified_person", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.StoreOrderEvent().UpdateOneID(id).SetIdentifiedPersonID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["Suppression"],

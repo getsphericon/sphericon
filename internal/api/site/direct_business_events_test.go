@@ -1,0 +1,227 @@
+package site_test
+
+import (
+	"bytes"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"testing"
+
+	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+func TestDirectBusinessEventJourney(t *testing.T) {
+	t.Run("embedded", func(t *testing.T) {
+		registry := providerexec.NewRegistry()
+		require.NoError(t, registry.Register(integrationstest.SupportDesk{}))
+		directBusinessEventJourney(t, testhelper.Setup(t, testhelper.WithProviderExecutor(registry), supportDeskJourneyFixtures(t)))
+	})
+	t.Run("remote", func(t *testing.T) {
+		directBusinessEventJourney(t, testhelper.Setup(t, configuredProviderExecution(t, integrationstest.SupportDesk{}), supportDeskJourneyFixtures(t)))
+	})
+}
+
+func supportDeskJourneyFixtures(t *testing.T) testhelper.Option {
+	t.Helper()
+	return testhelper.WithFixtureDataset(t.Context(), "support-desk-journey")
+}
+
+func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+	var source *siteapi.SiteProviderCatalogEntry
+	for i := range catalog {
+		if catalog[i].ProviderID == integrationstest.SupportDeskProviderID {
+			source = &catalog[i]
+			break
+		}
+	}
+	require.NotNil(t, source)
+	assert.Equal(t, "Example Support Desk", source.DisplayName)
+	assert.NotEmpty(t, source.SetupSections)
+
+	// test writes: create the account-free Connection whose callbacks will record a live Event.
+	row, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+		Name: "Ticket notifications", ProviderID: integrationstest.SupportDeskProviderID, Authorization: siteapi.ConnectionSettings{},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+	topics, err := owner.SiteConnectionsListTopicSubscriptions(ctx, siteapi.SiteConnectionsListTopicSubscriptionsParams{
+		WorkspaceID: acme(), ConnectionID: row.ID,
+	})
+	require.NoError(t, err)
+	require.Empty(t, topics)
+	const action = "Ticket Closed"
+	person := testhelper.EID[siteapi.EntityID](fixtures.ContactExportSubjectID)
+	consentParams := siteapi.SiteContactConsentsGetParams{WorkspaceID: acme(), ContactID: person}
+	beforeConsent, err := owner.SiteContactConsentsGet(ctx, consentParams)
+	require.NoError(t, err)
+	automationID := testhelper.EID[siteapi.EntityID](fixtures.AutomationTicketClosedID)
+
+	selection := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"customer","action":"Ticket Closed"},"operator":"atLeast","times":1}]}`)
+	segmentCount := func() int32 {
+		t.Helper()
+		preview, err := owner.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
+			Condition: siteapi.NewOptSegmentConditionInput(selection),
+		}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: acme()})
+		require.NoError(t, err)
+		return preview.Count
+	}
+	require.Zero(t, segmentCount())
+
+	const secret = "desk-fixture-secret"
+	settings := &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": secret}, ConsentQuestions: siteapi.ConnectionSettings{}}
+	// test writes: exercise the Member authorization check before saving the verification material.
+	_, err = member.SiteConnectionsPutReception(ctx, settings, siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	// test writes: enable the verified callback and get its address.
+	reception, err := owner.SiteConnectionsPutReception(ctx, settings, siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
+	require.NoError(t, err)
+	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	_, err = other.SiteConnectionsGetReception(ctx, siteapi.SiteConnectionsGetReceptionParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: row.ID,
+	})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	deliver := func(input *v1.VerifyCallbackRequest, status int, body string) {
+		t.Helper()
+		address, parseErr := url.Parse(reception.Address.Value)
+		require.NoError(t, parseErr)
+		fixtureURL, parseErr := url.Parse(input.GetUrl())
+		require.NoError(t, parseErr)
+		address.RawQuery = fixtureURL.RawQuery
+		req := httptest.NewRequestWithContext(ctx, input.GetMethod(), address.String(), bytes.NewReader(input.GetBody()))
+		for _, header := range input.GetHeaders() {
+			for _, value := range header.GetValues() {
+				req.Header.Add(header.GetName(), string(value))
+			}
+		}
+		// test writes: drive the public callback with the original signed material.
+		reply := env.Serve(req)
+		require.Equal(t, status, reply.Code, reply.Body.String())
+		if body != "" {
+			require.Equal(t, body, reply.Body.String())
+		}
+	}
+	deliver(integrationstest.SupportDeskChallenge(secret, "prove-address"), http.StatusOK, "prove-address")
+
+	readHistory := func() *siteapi.StoreOrderEventHistory {
+		t.Helper()
+		page, err := owner.SiteConnectionsListStoreOrderEvents(ctx,
+			siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceID: acme(), ConnectionID: row.ID})
+		require.NoError(t, err)
+		return page
+	}
+
+	deliver(integrationstest.SupportDeskClosure("wrong-secret", "ticket-closed-1", "user:export-subject", "7"), http.StatusForbidden, "")
+	require.Empty(t, storeOrderOutcomes(readHistory()))
+	event := integrationstest.SupportDeskBatch(secret, "ticket-closed-1", "user:export-subject", "7")
+	queue := testhelper.RiverClientOn(t, env.SQLDB)
+	env.Bus.UseJobs(nil)
+	deliver(event, http.StatusInternalServerError, "")
+	require.Empty(t, storeOrderOutcomes(readHistory()))
+	env.Bus.UseJobs(queue)
+	deliver(event, http.StatusNoContent, "")
+	require.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomePending}, storeOrderOutcomes(readHistory()))
+	exhaustStoreOrderProcessing(t, env)
+	require.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeFailed}, storeOrderOutcomes(readHistory()))
+	delivery := readHistory().Items[0]
+	assert.Equal(t, []siteapi.BusinessOperation{
+		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeFailed},
+		{Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomePending, Reason: siteapi.NewOptString("unsupported change")},
+		{Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomePending},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomePending},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomePending},
+		{Kind: siteapi.BusinessOperationKindOrder, Outcome: siteapi.BusinessOperationOutcomeRefused},
+	}, delivery.Operations)
+	retry := siteapi.SiteConnectionsRetryStoreOrderEventParams{WorkspaceID: acme(), OrderEventID: delivery.ID}
+	// test writes: a Member without connection management cannot retry the delivery.
+	testhelper.SiteRefusal(t, member.SiteConnectionsRetryStoreOrderEvent(ctx, retry), http.StatusForbidden)
+	// test writes: retry processing through the Member-facing recovery control.
+	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{})
+	deliver(event, http.StatusNoContent, "")
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{})
+	require.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeInvalid}, storeOrderOutcomes(readHistory()))
+	assertOrderedBusinessOutcomes(t, readHistory().Items[0].Operations)
+
+	// test writes: inspect the Contact's recorded action through the export API.
+	exported, err := owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{
+		WorkspaceID: acme(), ContactID: person,
+	})
+	require.NoError(t, err)
+	var tickets []string
+	for _, entry := range readSiteExport(t, exported).Events {
+		if entry.Action == action || entry.Action == "Ticket Reopened" {
+			tickets = append(tickets, entry.Action+" "+string(entry.Properties.Value["ticket"]))
+		}
+	}
+	assert.ElementsMatch(t, []string{`Ticket Closed "7"`, `Ticket Reopened "7"`}, tickets)
+	assert.EqualValues(t, 1, segmentCount())
+	enrolled, err := owner.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
+		WorkspaceID: acme(), AutomationID: automationID,
+	})
+	require.NoError(t, err)
+	var enrolledContacts []siteapi.EntityID
+	for _, enrollment := range enrolled.Items {
+		enrolledContacts = append(enrolledContacts, enrollment.ContactID)
+	}
+	assert.Equal(t, []siteapi.EntityID{person}, enrolledContacts)
+	afterConsent, err := owner.SiteContactConsentsGet(ctx, consentParams)
+	require.NoError(t, err)
+	assert.Equal(t, beforeConsent, afterConsent)
+
+	// A live action can introduce a person without a preceding Identify.
+	deliver(integrationstest.SupportDeskClosure(secret, "ticket-closed-2", "desk-new-person", "8"), http.StatusNoContent, "")
+	// An ordered Identify also makes a claimed Contact available to its following action.
+	deliver(integrationstest.SupportDeskBatch(secret, "ticket-closed-3", "desk-identified-person", "9"), http.StatusNoContent, "")
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{})
+	require.EqualValues(t, 3, segmentCount())
+	enrolled, err = owner.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
+		WorkspaceID: acme(), AutomationID: automationID,
+	})
+	require.NoError(t, err)
+	var newSubjects []string
+	var knownEnrollments []siteapi.EntityID
+	for _, enrollment := range enrolled.Items {
+		if enrollment.ContactID == person {
+			knownEnrollments = append(knownEnrollments, enrollment.ContactID)
+			continue
+		}
+		// test writes: read the new Contact's source and the event attributed to it.
+		exported, err := owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{
+			WorkspaceID: acme(), ContactID: enrollment.ContactID,
+		})
+		require.NoError(t, err)
+		doc := readSiteExport(t, exported)
+		assert.Equal(t, siteapi.ContactExportSource("data_source"), doc.Contact.Source)
+		newSubjects = append(newSubjects, doc.Contact.SubjectID.Value)
+	}
+	assert.ElementsMatch(t, []string{"desk-new-person", "desk-identified-person"}, newSubjects)
+	assert.Equal(t, []siteapi.EntityID{person}, knownEnrollments)
+}
+
+func assertOrderedBusinessOutcomes(t *testing.T, operations []siteapi.BusinessOperation) {
+	t.Helper()
+	assert.Equal(t, []siteapi.BusinessOperation{
+		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+		{Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomeIgnored, Reason: siteapi.NewOptString("unsupported change")},
+		{Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomeRefused},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeRefused},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+		{Kind: siteapi.BusinessOperationKindOrder, Outcome: siteapi.BusinessOperationOutcomeRefused},
+	}, operations)
+}

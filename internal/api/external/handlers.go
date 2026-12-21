@@ -5,6 +5,8 @@ package external
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
@@ -39,6 +41,7 @@ type Handlers struct {
 type Deps struct {
 	surface.Shared
 
+	ContactIntake  *contacts.Intake
 	EventRecording *eventrecording.Module
 	// Idempotency keeps the first answer of a request that carries an Idempotency-Key (Idempotency,
 	// ADR 0222).

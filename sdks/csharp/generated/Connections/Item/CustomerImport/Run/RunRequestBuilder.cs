@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport.Run
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RunRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/run", pathParameters)
+        public RunRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/run?streamId={streamId}", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport.Run
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RunRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/run", rawUrl)
+        public RunRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/run?streamId={streamId}", rawUrl)
         {
         }
         /// <summary>
@@ -43,11 +43,11 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport.Run
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.CustomerImportPage?> PostAsync(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.CustomerImportPage?> PostAsync(global::Sphericon.Generated.Models.RunCustomerImportInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.Run.RunRequestBuilder.RunRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.CustomerImportPage> PostAsync(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.CustomerImportPage> PostAsync(global::Sphericon.Generated.Models.RunCustomerImportInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.Run.RunRequestBuilder.RunRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -66,11 +66,11 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport.Run
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.RunCustomerImportInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.Run.RunRequestBuilder.RunRequestBuilderPostQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.CustomerImportPageInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.RunCustomerImportInput body, Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.Run.RunRequestBuilder.RunRequestBuilderPostQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -90,11 +90,28 @@ namespace Sphericon.Generated.Connections.Item.CustomerImport.Run
             return new global::Sphericon.Generated.Connections.Item.CustomerImport.Run.RunRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
+        /// Import one page of customers using the saved configuration.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class RunRequestBuilderPostQueryParameters 
+        {
+            /// <summary>Stable Import stream identifier declared by the Data source.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("streamId")]
+            public string? StreamId { get; set; }
+#nullable restore
+#else
+            [QueryParameter("streamId")]
+            public string StreamId { get; set; }
+#endif
+        }
+        /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class RunRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class RunRequestBuilderPostRequestConfiguration : RequestConfiguration<global::Sphericon.Generated.Connections.Item.CustomerImport.Run.RunRequestBuilder.RunRequestBuilderPostQueryParameters>
         {
         }
     }

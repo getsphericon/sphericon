@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -72,22 +73,34 @@ func (_c *StoreOrderEventCreate) SetDeliveryKey(v string) *StoreOrderEventCreate
 	return _c
 }
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (_c *StoreOrderEventCreate) SetNormalizedOrder(v []byte) *StoreOrderEventCreate {
-	_c.mutation.SetNormalizedOrder(v)
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (_c *StoreOrderEventCreate) SetNormalizedDelivery(v []byte) *StoreOrderEventCreate {
+	_c.mutation.SetNormalizedDelivery(v)
 	return _c
 }
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (_c *StoreOrderEventCreate) SetCustomerEmailHash(v string) *StoreOrderEventCreate {
-	_c.mutation.SetCustomerEmailHash(v)
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (_c *StoreOrderEventCreate) SetCustomerEmailHashes(v []string) *StoreOrderEventCreate {
+	_c.mutation.SetCustomerEmailHashes(v)
 	return _c
 }
 
-// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
-func (_c *StoreOrderEventCreate) SetNillableCustomerEmailHash(v *string) *StoreOrderEventCreate {
+// SetOperations sets the "operations" field.
+func (_c *StoreOrderEventCreate) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventCreate {
+	_c.mutation.SetOperations(v)
+	return _c
+}
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (_c *StoreOrderEventCreate) SetIdentifiedContact(v int64) *StoreOrderEventCreate {
+	_c.mutation.SetIdentifiedContact(v)
+	return _c
+}
+
+// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
+func (_c *StoreOrderEventCreate) SetNillableIdentifiedContact(v *int64) *StoreOrderEventCreate {
 	if v != nil {
-		_c.SetCustomerEmailHash(*v)
+		_c.SetIdentifiedContact(*v)
 	}
 	return _c
 }
@@ -154,6 +167,25 @@ func (_c *StoreOrderEventCreate) SetWorkspace(v *Workspace) *StoreOrderEventCrea
 // SetConnection sets the "connection" edge to the Connection entity.
 func (_c *StoreOrderEventCreate) SetConnection(v *Connection) *StoreOrderEventCreate {
 	return _c.SetConnectionID(v.ID)
+}
+
+// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
+func (_c *StoreOrderEventCreate) SetIdentifiedPersonID(id int64) *StoreOrderEventCreate {
+	_c.mutation.SetIdentifiedPersonID(id)
+	return _c
+}
+
+// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
+func (_c *StoreOrderEventCreate) SetNillableIdentifiedPersonID(id *int64) *StoreOrderEventCreate {
+	if id != nil {
+		_c = _c.SetIdentifiedPersonID(*id)
+	}
+	return _c
+}
+
+// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
+func (_c *StoreOrderEventCreate) SetIdentifiedPerson(v *Contact) *StoreOrderEventCreate {
+	return _c.SetIdentifiedPersonID(v.ID)
 }
 
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
@@ -296,13 +328,17 @@ func (_c *StoreOrderEventCreate) createSpec() (*StoreOrderEvent, *sqlgraph.Creat
 		_spec.SetField(storeorderevent.FieldDeliveryKey, field.TypeString, value)
 		_node.DeliveryKey = value
 	}
-	if value, ok := _c.mutation.NormalizedOrder(); ok {
-		_spec.SetField(storeorderevent.FieldNormalizedOrder, field.TypeBytes, value)
-		_node.NormalizedOrder = value
+	if value, ok := _c.mutation.NormalizedDelivery(); ok {
+		_spec.SetField(storeorderevent.FieldNormalizedDelivery, field.TypeBytes, value)
+		_node.NormalizedDelivery = value
 	}
-	if value, ok := _c.mutation.CustomerEmailHash(); ok {
-		_spec.SetField(storeorderevent.FieldCustomerEmailHash, field.TypeString, value)
-		_node.CustomerEmailHash = &value
+	if value, ok := _c.mutation.CustomerEmailHashes(); ok {
+		_spec.SetField(storeorderevent.FieldCustomerEmailHashes, field.TypeJSON, value)
+		_node.CustomerEmailHashes = value
+	}
+	if value, ok := _c.mutation.Operations(); ok {
+		_spec.SetField(storeorderevent.FieldOperations, field.TypeJSON, value)
+		_node.Operations = value
 	}
 	if value, ok := _c.mutation.ProcessingState(); ok {
 		_spec.SetField(storeorderevent.FieldProcessingState, field.TypeEnum, value)
@@ -348,6 +384,23 @@ func (_c *StoreOrderEventCreate) createSpec() (*StoreOrderEvent, *sqlgraph.Creat
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.ConnectionID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.IdentifiedPersonIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   storeorderevent.IdentifiedPersonTable,
+			Columns: []string{storeorderevent.IdentifiedPersonColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.IdentifiedContact = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.ConflictAcknowledgerIDs(); len(nodes) > 0 {
@@ -431,39 +484,75 @@ func (u *StoreOrderEventUpsert) UpdateUpdatedAt() *StoreOrderEventUpsert {
 	return u
 }
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (u *StoreOrderEventUpsert) SetNormalizedOrder(v []byte) *StoreOrderEventUpsert {
-	u.Set(storeorderevent.FieldNormalizedOrder, v)
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (u *StoreOrderEventUpsert) SetNormalizedDelivery(v []byte) *StoreOrderEventUpsert {
+	u.Set(storeorderevent.FieldNormalizedDelivery, v)
 	return u
 }
 
-// UpdateNormalizedOrder sets the "normalized_order" field to the value that was provided on create.
-func (u *StoreOrderEventUpsert) UpdateNormalizedOrder() *StoreOrderEventUpsert {
-	u.SetExcluded(storeorderevent.FieldNormalizedOrder)
+// UpdateNormalizedDelivery sets the "normalized_delivery" field to the value that was provided on create.
+func (u *StoreOrderEventUpsert) UpdateNormalizedDelivery() *StoreOrderEventUpsert {
+	u.SetExcluded(storeorderevent.FieldNormalizedDelivery)
 	return u
 }
 
-// ClearNormalizedOrder clears the value of the "normalized_order" field.
-func (u *StoreOrderEventUpsert) ClearNormalizedOrder() *StoreOrderEventUpsert {
-	u.SetNull(storeorderevent.FieldNormalizedOrder)
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (u *StoreOrderEventUpsert) ClearNormalizedDelivery() *StoreOrderEventUpsert {
+	u.SetNull(storeorderevent.FieldNormalizedDelivery)
 	return u
 }
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (u *StoreOrderEventUpsert) SetCustomerEmailHash(v string) *StoreOrderEventUpsert {
-	u.Set(storeorderevent.FieldCustomerEmailHash, v)
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (u *StoreOrderEventUpsert) SetCustomerEmailHashes(v []string) *StoreOrderEventUpsert {
+	u.Set(storeorderevent.FieldCustomerEmailHashes, v)
 	return u
 }
 
-// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
-func (u *StoreOrderEventUpsert) UpdateCustomerEmailHash() *StoreOrderEventUpsert {
-	u.SetExcluded(storeorderevent.FieldCustomerEmailHash)
+// UpdateCustomerEmailHashes sets the "customer_email_hashes" field to the value that was provided on create.
+func (u *StoreOrderEventUpsert) UpdateCustomerEmailHashes() *StoreOrderEventUpsert {
+	u.SetExcluded(storeorderevent.FieldCustomerEmailHashes)
 	return u
 }
 
-// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
-func (u *StoreOrderEventUpsert) ClearCustomerEmailHash() *StoreOrderEventUpsert {
-	u.SetNull(storeorderevent.FieldCustomerEmailHash)
+// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
+func (u *StoreOrderEventUpsert) ClearCustomerEmailHashes() *StoreOrderEventUpsert {
+	u.SetNull(storeorderevent.FieldCustomerEmailHashes)
+	return u
+}
+
+// SetOperations sets the "operations" field.
+func (u *StoreOrderEventUpsert) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventUpsert {
+	u.Set(storeorderevent.FieldOperations, v)
+	return u
+}
+
+// UpdateOperations sets the "operations" field to the value that was provided on create.
+func (u *StoreOrderEventUpsert) UpdateOperations() *StoreOrderEventUpsert {
+	u.SetExcluded(storeorderevent.FieldOperations)
+	return u
+}
+
+// ClearOperations clears the value of the "operations" field.
+func (u *StoreOrderEventUpsert) ClearOperations() *StoreOrderEventUpsert {
+	u.SetNull(storeorderevent.FieldOperations)
+	return u
+}
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (u *StoreOrderEventUpsert) SetIdentifiedContact(v int64) *StoreOrderEventUpsert {
+	u.Set(storeorderevent.FieldIdentifiedContact, v)
+	return u
+}
+
+// UpdateIdentifiedContact sets the "identified_contact" field to the value that was provided on create.
+func (u *StoreOrderEventUpsert) UpdateIdentifiedContact() *StoreOrderEventUpsert {
+	u.SetExcluded(storeorderevent.FieldIdentifiedContact)
+	return u
+}
+
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (u *StoreOrderEventUpsert) ClearIdentifiedContact() *StoreOrderEventUpsert {
+	u.SetNull(storeorderevent.FieldIdentifiedContact)
 	return u
 }
 
@@ -607,45 +696,87 @@ func (u *StoreOrderEventUpsertOne) UpdateUpdatedAt() *StoreOrderEventUpsertOne {
 	})
 }
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (u *StoreOrderEventUpsertOne) SetNormalizedOrder(v []byte) *StoreOrderEventUpsertOne {
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (u *StoreOrderEventUpsertOne) SetNormalizedDelivery(v []byte) *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.SetNormalizedOrder(v)
+		s.SetNormalizedDelivery(v)
 	})
 }
 
-// UpdateNormalizedOrder sets the "normalized_order" field to the value that was provided on create.
-func (u *StoreOrderEventUpsertOne) UpdateNormalizedOrder() *StoreOrderEventUpsertOne {
+// UpdateNormalizedDelivery sets the "normalized_delivery" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertOne) UpdateNormalizedDelivery() *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.UpdateNormalizedOrder()
+		s.UpdateNormalizedDelivery()
 	})
 }
 
-// ClearNormalizedOrder clears the value of the "normalized_order" field.
-func (u *StoreOrderEventUpsertOne) ClearNormalizedOrder() *StoreOrderEventUpsertOne {
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (u *StoreOrderEventUpsertOne) ClearNormalizedDelivery() *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.ClearNormalizedOrder()
+		s.ClearNormalizedDelivery()
 	})
 }
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (u *StoreOrderEventUpsertOne) SetCustomerEmailHash(v string) *StoreOrderEventUpsertOne {
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (u *StoreOrderEventUpsertOne) SetCustomerEmailHashes(v []string) *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.SetCustomerEmailHash(v)
+		s.SetCustomerEmailHashes(v)
 	})
 }
 
-// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
-func (u *StoreOrderEventUpsertOne) UpdateCustomerEmailHash() *StoreOrderEventUpsertOne {
+// UpdateCustomerEmailHashes sets the "customer_email_hashes" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertOne) UpdateCustomerEmailHashes() *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.UpdateCustomerEmailHash()
+		s.UpdateCustomerEmailHashes()
 	})
 }
 
-// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
-func (u *StoreOrderEventUpsertOne) ClearCustomerEmailHash() *StoreOrderEventUpsertOne {
+// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
+func (u *StoreOrderEventUpsertOne) ClearCustomerEmailHashes() *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.ClearCustomerEmailHash()
+		s.ClearCustomerEmailHashes()
+	})
+}
+
+// SetOperations sets the "operations" field.
+func (u *StoreOrderEventUpsertOne) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetOperations(v)
+	})
+}
+
+// UpdateOperations sets the "operations" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertOne) UpdateOperations() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateOperations()
+	})
+}
+
+// ClearOperations clears the value of the "operations" field.
+func (u *StoreOrderEventUpsertOne) ClearOperations() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearOperations()
+	})
+}
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (u *StoreOrderEventUpsertOne) SetIdentifiedContact(v int64) *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetIdentifiedContact(v)
+	})
+}
+
+// UpdateIdentifiedContact sets the "identified_contact" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertOne) UpdateIdentifiedContact() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateIdentifiedContact()
+	})
+}
+
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (u *StoreOrderEventUpsertOne) ClearIdentifiedContact() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearIdentifiedContact()
 	})
 }
 
@@ -966,45 +1097,87 @@ func (u *StoreOrderEventUpsertBulk) UpdateUpdatedAt() *StoreOrderEventUpsertBulk
 	})
 }
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (u *StoreOrderEventUpsertBulk) SetNormalizedOrder(v []byte) *StoreOrderEventUpsertBulk {
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (u *StoreOrderEventUpsertBulk) SetNormalizedDelivery(v []byte) *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.SetNormalizedOrder(v)
+		s.SetNormalizedDelivery(v)
 	})
 }
 
-// UpdateNormalizedOrder sets the "normalized_order" field to the value that was provided on create.
-func (u *StoreOrderEventUpsertBulk) UpdateNormalizedOrder() *StoreOrderEventUpsertBulk {
+// UpdateNormalizedDelivery sets the "normalized_delivery" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertBulk) UpdateNormalizedDelivery() *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.UpdateNormalizedOrder()
+		s.UpdateNormalizedDelivery()
 	})
 }
 
-// ClearNormalizedOrder clears the value of the "normalized_order" field.
-func (u *StoreOrderEventUpsertBulk) ClearNormalizedOrder() *StoreOrderEventUpsertBulk {
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (u *StoreOrderEventUpsertBulk) ClearNormalizedDelivery() *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.ClearNormalizedOrder()
+		s.ClearNormalizedDelivery()
 	})
 }
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (u *StoreOrderEventUpsertBulk) SetCustomerEmailHash(v string) *StoreOrderEventUpsertBulk {
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (u *StoreOrderEventUpsertBulk) SetCustomerEmailHashes(v []string) *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.SetCustomerEmailHash(v)
+		s.SetCustomerEmailHashes(v)
 	})
 }
 
-// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
-func (u *StoreOrderEventUpsertBulk) UpdateCustomerEmailHash() *StoreOrderEventUpsertBulk {
+// UpdateCustomerEmailHashes sets the "customer_email_hashes" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertBulk) UpdateCustomerEmailHashes() *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.UpdateCustomerEmailHash()
+		s.UpdateCustomerEmailHashes()
 	})
 }
 
-// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
-func (u *StoreOrderEventUpsertBulk) ClearCustomerEmailHash() *StoreOrderEventUpsertBulk {
+// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
+func (u *StoreOrderEventUpsertBulk) ClearCustomerEmailHashes() *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
-		s.ClearCustomerEmailHash()
+		s.ClearCustomerEmailHashes()
+	})
+}
+
+// SetOperations sets the "operations" field.
+func (u *StoreOrderEventUpsertBulk) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetOperations(v)
+	})
+}
+
+// UpdateOperations sets the "operations" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertBulk) UpdateOperations() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateOperations()
+	})
+}
+
+// ClearOperations clears the value of the "operations" field.
+func (u *StoreOrderEventUpsertBulk) ClearOperations() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearOperations()
+	})
+}
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (u *StoreOrderEventUpsertBulk) SetIdentifiedContact(v int64) *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetIdentifiedContact(v)
+	})
+}
+
+// UpdateIdentifiedContact sets the "identified_contact" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertBulk) UpdateIdentifiedContact() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateIdentifiedContact()
+	})
+}
+
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (u *StoreOrderEventUpsertBulk) ClearIdentifiedContact() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearIdentifiedContact()
 	})
 }
 

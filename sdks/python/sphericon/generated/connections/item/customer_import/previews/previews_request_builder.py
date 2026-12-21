@@ -29,9 +29,9 @@ class PreviewsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/customer-import/previews", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/customer-import/previews?streamId={streamId}", path_parameters)
     
-    async def post(self,body: CustomerImportPageInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CustomerImportPreview]:
+    async def post(self,body: CustomerImportPageInput, request_configuration: Optional[RequestConfiguration[PreviewsRequestBuilderPostQueryParameters]] = None) -> Optional[CustomerImportPreview]:
         """
         Preview the fields in a page from the connected store.
         param body: The request body
@@ -54,7 +54,7 @@ class PreviewsRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, CustomerImportPreview, error_mapping)
     
-    def to_post_request_information(self,body: CustomerImportPageInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_post_request_information(self,body: CustomerImportPageInput, request_configuration: Optional[RequestConfiguration[PreviewsRequestBuilderPostQueryParameters]] = None) -> RequestInformation:
         """
         Preview the fields in a page from the connected store.
         param body: The request body
@@ -80,7 +80,28 @@ class PreviewsRequestBuilder(BaseRequestBuilder):
         return PreviewsRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class PreviewsRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class PreviewsRequestBuilderPostQueryParameters():
+        """
+        Preview the fields in a page from the connected store.
+        """
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "stream_id":
+                return "streamId"
+            return original_name
+        
+        # Stable Import stream identifier declared by the Data source.
+        stream_id: Optional[str] = None
+
+    
+    @dataclass
+    class PreviewsRequestBuilderPostRequestConfiguration(RequestConfiguration[PreviewsRequestBuilderPostQueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

@@ -16,7 +16,7 @@ module Sphericon
               # @param request_adapter The request adapter to use to execute the requests.
               # @return a void
               def initialize(path_parameters, request_adapter)
-                super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/customer-import/previews")
+                super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/customer-import/previews?streamId={streamId}")
               end
 
               # Preview the fields in a page from the connected store.
@@ -42,6 +42,7 @@ module Sphericon
                 request_info = MicrosoftKiotaAbstractions::RequestInformation.new
                 unless request_configuration.nil?
                   request_info.add_headers_from_raw_object(request_configuration.headers)
+                  request_info.set_query_string_parameters_from_raw_object(request_configuration.query_parameters)
                   request_info.add_request_options(request_configuration.options)
                 end
                 request_info.set_content_from_parsable(@request_adapter, "application/json", body)
@@ -59,6 +60,26 @@ module Sphericon
                 raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
                 PreviewsRequestBuilder.new(raw_url, @request_adapter)
+              end
+
+              # Preview the fields in a page from the connected store.
+              class PreviewsRequestBuilderPostQueryParameters
+                # Stable Import stream identifier declared by the Data source.
+                attr_accessor :stream_id
+
+                # Maps the query parameters names to their encoded names for the URI template parsing.
+                # @param original_name The original query parameter name in the class.
+                # @return a string
+                def get_query_parameter(original_name)
+                  raise StandardError, "original_name cannot be null" if original_name.nil?
+
+                  case original_name
+                  when "stream_id"
+                    "streamId"
+                  else
+                    original_name
+                  end
+                end
               end
             end
           end

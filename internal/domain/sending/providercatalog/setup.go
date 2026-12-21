@@ -107,6 +107,8 @@ type Setup struct {
 	ProviderID        providers.ID
 	Version           uint32
 	Account           *Schema
+	DataSource        *integrationv1.DataSourceDefinition
+	AccountFree       bool
 	SMS               *Schema
 	DeliveryCallbacks bool
 	// DisplayName is the Provider's name as its manifest gives it, which a refusal names.
@@ -157,7 +159,13 @@ func (s Setup) compatibleSenderOptions(identity string, from Field) bool {
 // ValidateAccount checks a Connection's authorization; a refusal names its fields under
 // `authorization`, where the request holds them.
 func (s Setup) ValidateAccount(values map[string]string) error {
-	if values["signatureSecret"] != "" && !s.DeliveryCallbacks {
+	if s.AccountFree {
+		if len(values) != 0 {
+			return ErrSetupUnsupported
+		}
+		return nil
+	}
+	if s.DataSource == nil && values["signatureSecret"] != "" && !s.DeliveryCallbacks {
 		return ErrSetupUnsupported
 	}
 	err := s.Account.Validate(values)
@@ -222,6 +230,17 @@ func parseSchemaOf(raw string, noFields bool) (*Schema, error) {
 	if schema.SenderName != "" {
 		if property, ok := schema.Properties[schema.SenderName]; !ok || property.WriteOnly {
 			return nil, schemaProblem(ProblemDoesNotCompile, schema.SenderName, errors.New("x-sender-name must name a visible property"))
+		}
+	}
+	for name, property := range schema.Properties {
+		if property.Options == nil {
+			continue
+		}
+		for _, dependency := range property.Options.DependsOn {
+			field, ok := schema.Properties[dependency]
+			if dependency == name || !ok || field.WriteOnly {
+				return nil, schemaProblem(ProblemDoesNotCompile, name, errors.New("invalid option dependency"))
+			}
 		}
 	}
 	return &schema, nil
@@ -392,4 +411,30 @@ func (s *Schema) collectRefusals(err *jsonschema.ValidationError, refused map[st
 
 func invalidSetup() error {
 	return validation.Refuse("invalid provider settings", i18n.ErrorsProviderSettingsInvalid)
+}
+
+// ValidateOperationParameters validates the settings of a declared Data source operation.
+func ValidateOperationParameters(raw string, values map[string]string) error {
+	schema, err := parseUseSchema(raw)
+	if err != nil {
+		return ErrSetupUnsupported
+	}
+	if schema == nil {
+		if len(values) != 0 {
+			return ErrSetupUnsupported
+		}
+		return nil
+	}
+	for _, field := range schema.Properties {
+		if field.WriteOnly || field.CallbackOnly {
+			return ErrSetupUnsupported
+		}
+	}
+	if err := schema.Validate(values); err != nil {
+		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
+			return form.Under(fieldname.Parameters)
+		}
+		return err
+	}
+	return nil
 }

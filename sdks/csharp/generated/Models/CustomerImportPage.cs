@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Counts returned for one page of imported contacts.
+    /// Counts and status of the saved run.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CustomerImportPage : IAdditionalDataHolder, IBackedModel, IParsable
@@ -22,38 +22,40 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The created property</summary>
-        public int? Created
+        /// <summary>The complete property</summary>
+        public bool? Complete
         {
-            get { return BackingStore?.Get<int?>("created"); }
+            get { return BackingStore?.Get<bool?>("complete"); }
+            set { BackingStore?.Set("complete", value); }
+        }
+        /// <summary>The created property</summary>
+        public long? Created
+        {
+            get { return BackingStore?.Get<long?>("created"); }
             set { BackingStore?.Set("created", value); }
         }
-        /// <summary>The nextPageToken property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? NextPageToken
+        /// <summary>The failed property</summary>
+        public bool? Failed
         {
-            get { return BackingStore?.Get<string?>("nextPageToken"); }
-            set { BackingStore?.Set("nextPageToken", value); }
+            get { return BackingStore?.Get<bool?>("failed"); }
+            set { BackingStore?.Set("failed", value); }
         }
-#nullable restore
-#else
-        public string NextPageToken
-        {
-            get { return BackingStore?.Get<string>("nextPageToken"); }
-            set { BackingStore?.Set("nextPageToken", value); }
-        }
-#endif
         /// <summary>The skipped property</summary>
-        public int? Skipped
+        public long? Skipped
         {
-            get { return BackingStore?.Get<int?>("skipped"); }
+            get { return BackingStore?.Get<long?>("skipped"); }
             set { BackingStore?.Set("skipped", value); }
         }
-        /// <summary>The updated property</summary>
-        public int? Updated
+        /// <summary>The started property</summary>
+        public bool? Started
         {
-            get { return BackingStore?.Get<int?>("updated"); }
+            get { return BackingStore?.Get<bool?>("started"); }
+            set { BackingStore?.Set("started", value); }
+        }
+        /// <summary>The updated property</summary>
+        public long? Updated
+        {
+            get { return BackingStore?.Get<long?>("updated"); }
             set { BackingStore?.Set("updated", value); }
         }
         /// <summary>
@@ -82,10 +84,12 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "created", n => { Created = n.GetIntValue(); } },
-                { "nextPageToken", n => { NextPageToken = n.GetStringValue(); } },
-                { "skipped", n => { Skipped = n.GetIntValue(); } },
-                { "updated", n => { Updated = n.GetIntValue(); } },
+                { "complete", n => { Complete = n.GetBoolValue(); } },
+                { "created", n => { Created = n.GetLongValue(); } },
+                { "failed", n => { Failed = n.GetBoolValue(); } },
+                { "skipped", n => { Skipped = n.GetLongValue(); } },
+                { "started", n => { Started = n.GetBoolValue(); } },
+                { "updated", n => { Updated = n.GetLongValue(); } },
             };
         }
         /// <summary>
@@ -95,10 +99,12 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("created", Created);
-            writer.WriteStringValue("nextPageToken", NextPageToken);
-            writer.WriteIntValue("skipped", Skipped);
-            writer.WriteIntValue("updated", Updated);
+            writer.WriteBoolValue("complete", Complete);
+            writer.WriteLongValue("created", Created);
+            writer.WriteBoolValue("failed", Failed);
+            writer.WriteLongValue("skipped", Skipped);
+            writer.WriteBoolValue("started", Started);
+            writer.WriteLongValue("updated", Updated);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

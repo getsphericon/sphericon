@@ -1,6 +1,7 @@
 package callbackinterpretation_test
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -24,14 +25,17 @@ import (
 // A delivery that arrives keeps the digest of its customer's email beside its order while it waits
 // (ADR 0337): the paused fixture store keeps it waiting.
 func TestAnArrivingStoreOrderKeepsTheDigestOfItsCustomer(t *testing.T) {
-	hook, err := url.Parse(fixtures.ConnectionAcmeSubscribedShopifyOrderSubscriptionURL)
+	hook, err := url.Parse(fmt.Sprintf("https://app.example.com/hooks/events/%d/fixture-order-key", fixtures.ConnectionAcmeSubscribedShopifyID))
 	require.NoError(t, err)
 	const customer = "buyer@example.com"
+	order := &integrationv1.Order{
+		ExternalId: "fixture-order-digest", OccurredAt: "2026-12-01T10:00:00Z", Currency: "USD", Total: "5.00", Email: customer,
+	}
 	response := &integrationv1.VerifyCallbackResponse{
 		Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,
-		Result: &integrationv1.VerifyCallbackResponse_Orders{Orders: &integrationv1.Orders{Orders: []*integrationv1.Order{{
-			ExternalId: "fixture-order-digest", OccurredAt: "2026-12-01T10:00:00Z", Currency: "USD", Total: "5.00", Email: customer,
-		}}}},
+		Result: &integrationv1.VerifyCallbackResponse_BusinessEvents{BusinessEvents: &integrationv1.BusinessEvents{
+			DeliveryId: "order-digest", Operations: []*integrationv1.EventSourceResult{{Operation: &integrationv1.EventSourceResult_Order{Order: order}}},
+		}},
 	}
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(nil)))
@@ -54,5 +58,5 @@ func TestAnArrivingStoreOrderKeepsTheDigestOfItsCustomer(t *testing.T) {
 	// The digest of buyer@example.com in Acme (Workspace 1), as ordercustomer's tests pin it.
 	want := "957459442970dad84b764cbb2a1f210468a5883894847f83bc39da445747b0f8"
 	assert.Equal(t, storeorderprocessing.Pending, kept.ProcessingState)
-	assert.Equal(t, &want, kept.CustomerEmailHash)
+	assert.Equal(t, []string{want}, kept.CustomerEmailHashes)
 }

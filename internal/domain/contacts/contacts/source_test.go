@@ -27,7 +27,7 @@ func TestACreatedContactKeepsTheDoorItCameThrough(t *testing.T) {
 	require.NoError(t, err)
 	viaAPI, err := m.Upsert(t.Context(), acme, contactsource.API, contacts.UpsertInput{Email: new("door-api@example.com")})
 	require.NoError(t, err)
-	batch, err := m.UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{{Email: new("door-batch@example.com")}})
+	batch, err := testhelper.Module[*contacts.Intake](env).UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{{Email: new("door-batch@example.com")}})
 	require.NoError(t, err)
 	require.NoError(t, batch.Items[0].Err)
 

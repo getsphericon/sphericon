@@ -12,11 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
-	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -282,15 +277,4 @@ func first(xs []int) int {
 		return 0
 	}
 	return xs[0]
-}
-
-// UsersModules are env's modules the users module writes Memberships and Invitations through, for a
-// test that builds its own users module (users.Modules).
-func UsersModules(env *TestEnv) users.Modules {
-	return users.Modules{
-		Memberships: Module[*memberships.Module](env),
-		Invitations: Module[*invitations.Module](env),
-		JoinDomains: Module[*joindomains.Module](env),
-		SignUp:      Module[*signupswitch.Module](env),
-	}
 }

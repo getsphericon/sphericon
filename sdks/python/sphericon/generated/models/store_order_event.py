@@ -7,12 +7,13 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .business_operation import BusinessOperation
     from .store_order_event_outcome import StoreOrderEventOutcome
 
 @dataclass
 class StoreOrderEvent(AdditionalDataHolder, BackedModel, Parsable):
     """
-    Safe processing details for a verified store order delivery.
+    Safe processing details for a verified Business event delivery.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -27,6 +28,8 @@ class StoreOrderEvent(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[str] = None
     # The kind property
     kind: Optional[str] = None
+    # The operations property
+    operations: Optional[list[BusinessOperation]] = None
     # Outcome of one verified store order delivery.
     outcome: Optional[StoreOrderEventOutcome] = None
     # The receivedAt property
@@ -48,8 +51,10 @@ class StoreOrderEvent(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .business_operation import BusinessOperation
         from .store_order_event_outcome import StoreOrderEventOutcome
 
+        from .business_operation import BusinessOperation
         from .store_order_event_outcome import StoreOrderEventOutcome
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -57,6 +62,7 @@ class StoreOrderEvent(AdditionalDataHolder, BackedModel, Parsable):
             "acknowledgedBy": lambda n : setattr(self, 'acknowledged_by', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_str_value()),
+            "operations": lambda n : setattr(self, 'operations', n.get_collection_of_object_values(BusinessOperation)),
             "outcome": lambda n : setattr(self, 'outcome', n.get_enum_value(StoreOrderEventOutcome)),
             "receivedAt": lambda n : setattr(self, 'received_at', n.get_datetime_value()),
         }
@@ -74,6 +80,7 @@ class StoreOrderEvent(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("acknowledgedBy", self.acknowledged_by)
         writer.write_str_value("id", self.id)
         writer.write_str_value("kind", self.kind)
+        writer.write_collection_of_object_values("operations", self.operations)
         writer.write_enum_value("outcome", self.outcome)
         writer.write_datetime_value("receivedAt", self.received_at)
         writer.write_additional_data_value(self.additional_data)

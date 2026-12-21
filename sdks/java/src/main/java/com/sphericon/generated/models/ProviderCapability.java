@@ -8,15 +8,11 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ProviderCapability implements ValuedEnum {
-    EventSource("eventSource"),
-    CommerceSync("commerceSync"),
-    BusinessEvents("businessEvents"),
     SmsSend("smsSend"),
     DeliveryCallbacks("deliveryCallbacks"),
     HookSetup("hookSetup"),
     TelegramBot("telegramBot"),
-    EmailSend("emailSend"),
-    HttpApiGuide("httpApiGuide");
+    EmailSend("emailSend");
     public final String value;
     ProviderCapability(final String value) {
         this.value = value;
@@ -27,15 +23,11 @@ public enum ProviderCapability implements ValuedEnum {
     public static ProviderCapability forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
-            case "eventSource": return EventSource;
-            case "commerceSync": return CommerceSync;
-            case "businessEvents": return BusinessEvents;
             case "smsSend": return SmsSend;
             case "deliveryCallbacks": return DeliveryCallbacks;
             case "hookSetup": return HookSetup;
             case "telegramBot": return TelegramBot;
             case "emailSend": return EmailSend;
-            case "httpApiGuide": return HttpApiGuide;
             default: return null;
         }
     }

@@ -4,6 +4,10 @@ status: accepted
 
 # Outbound calls to third-party hooks
 
+> **Amended by [[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]]:** deliveries and
+> attempts are kept 30 days and readable through `/api`, a kept delivery can be redelivered, and the
+> secret changes by Key rotation with two live signatures for 24 hours.
+
 > **Amended by [[0161-an-http-steps-json-response-is-kept-for-later-steps]]:** a named HTTP step's
 > JSON response is kept on the Enrollment for later Steps as `http.<name>`.
 

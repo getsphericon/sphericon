@@ -10,14 +10,8 @@ import "regexp"
 // platform of the Event source the Visitor belongs to.
 type Namespace string
 
-const (
-	// Tracker is the namespace of a Visitor with no Event source: the tracker on the customer's site.
-	Tracker Namespace = "tracker"
-	// Segment is the namespace of the Visitors of a Segment Event source.
-	Segment Namespace = "segment"
-	// Rudderstack is the namespace of the Visitors of a RudderStack Event source.
-	Rudderstack Namespace = "rudderstack"
-)
+// Tracker is the namespace of a Visitor with no Event source: the tracker on the customer's site.
+const Tracker Namespace = "tracker"
 
 // VisitorIndex is the unique index of a Visitor per Workspace, Event source (or none) and id,
 // which ent/schema declares and the Visitors module names as a fault (ADR 0106).

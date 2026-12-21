@@ -79,7 +79,7 @@ func TestPrunedAddressKeepsItsInvitationAndTheInviteeCanAcceptIt(t *testing.T) {
 	inv, err := env.DB.Scoped(fixtures.GlobexID).Invitation().Get(t.Context(), fixtures.InvitationStaleUnverifiedID)
 	require.NoError(t, err, "an Invitation references an email, not a User")
 	// test writes: accepting the Invitation is the operation under test: an Invitation outlives the pruning of the unverified User and its invitee can still accept it
-	require.NoError(t, acc.AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{Name: "Real Owner", Password: "a-strong-password-1", SignupItems: testhelper.RequiredAnswers()}))
+	require.NoError(t, testhelper.Module[*users.InvitedAccounts](env).AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{Name: "Real Owner", Password: "a-strong-password-1", SignupItems: testhelper.RequiredAnswers()}))
 	owner, err := acc.UserByEmail(t.Context(), fixtures.StaleUnverifiedUserEmail)
 	require.NoError(t, err)
 	assert.NotNil(t, owner.EmailVerifiedAt)

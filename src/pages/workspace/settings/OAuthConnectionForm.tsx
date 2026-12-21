@@ -1,5 +1,7 @@
 import { Button, Group, Stack } from '@mantine/core'
+import { omit } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
+import * as z from 'zod'
 
 import { placeFieldErrors } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
@@ -21,6 +23,8 @@ export function OAuthConnectionForm({
   workspaceId,
   providerId,
   accountSchema,
+  connectionId,
+  keepSettings = false,
 }: {
   onCancel?: () => void
   draft?: { name: string; account: string } | undefined
@@ -28,32 +32,37 @@ export function OAuthConnectionForm({
   workspaceId: string
   providerId: string
   accountSchema: string
+  connectionId?: string
+  keepSettings?: boolean
 }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
   const schema = parseSchema(accountSchema)
-  const [accountName = ''] = schema.required ?? []
+  const identity = z.object({ 'x-identity': z.array(z.string()).optional() }).safeParse(schema)
+    .data?.['x-identity']
+  const [accountName = ''] = identity?.length === 1 ? identity : (schema.required ?? [])
   const setup = useSchemaParts()
   const form = useAppForm({
     defaultValues: {
       name: draft?.name ?? '',
-      account: draft ? { [accountName]: draft.account } : schemaDefaults(accountSchema),
+      account: { ...schemaDefaults(accountSchema), ...(draft && { [accountName]: draft.account }) },
     },
     validators: {
       onDynamic: zSiteStartConnectionOAuthInput.pick({ name: true }).extend({
         account: zConnectionSettings,
       }),
-      ...setup.validators,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
         try {
-          await submit(value.name, value.account[accountName] ?? '')
+          await submit(value.name, value.account)
           return undefined
         } catch (error) {
           const site = getSiteError(error)
           const fields = Object.fromEntries(
             Object.entries(site?.fields ?? {}).map(([field, message]) => [
-              field === 'account' ? `account.${accountName}` : field,
+              field === 'account'
+                ? `account.${accountName}`
+                : field.replace(/^settings\./, 'account.'),
               message,
             ]),
           )
@@ -76,24 +85,47 @@ export function OAuthConnectionForm({
         ),
     },
   })
-  async function submit(name: string, account: string) {
-    await start.mutateAsync({ workspaceId, data: { name, account, providerId } })
+  async function submit(name: string, values: Record<string, string>) {
+    const account = values[accountName] ?? ''
+    const settings = omit(values, [accountName])
+    await start.mutateAsync({
+      workspaceId,
+      data: {
+        name,
+        account,
+        providerId,
+        ...(connectionId && { connectionId }),
+        ...(Object.keys(settings).length > 0 && { settings }),
+      },
+    })
   }
   return (
     <>
       <SaveForm form={form} pending={start.isPending}>
         <Stack>
-          <form.AppField name="name">
+          {!connectionId && (
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField
+                  data-autofocus
+                  required
+                  label={t(($) => $.settings.connections.name)}
+                />
+              )}
+            </form.AppField>
+          )}
+          <form.AppField name="account" validators={setup.validators}>
             {(field) => (
-              <field.TextField
-                data-autofocus
-                required
-                label={t(($) => $.settings.connections.name)}
+              <field.SchemaField
+                schema={accountSchema}
+                parts={setup.parts}
+                editing={
+                  keepSettings
+                    ? { secretNote: t(($) => $.settings.integrations.fields.secretKeep) }
+                    : undefined
+                }
               />
             )}
-          </form.AppField>
-          <form.AppField name="account">
-            {(field) => <field.SchemaField schema={accountSchema} parts={setup.parts} />}
           </form.AppField>
           <Group justify="end">
             {onCancel && (

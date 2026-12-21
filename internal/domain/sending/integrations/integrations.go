@@ -16,7 +16,6 @@ import (
 	"errors"
 	"slices"
 	"strings"
-	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/samber/lo"
@@ -25,15 +24,11 @@ import (
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/handler"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -102,38 +97,28 @@ type ReleaseWebhookArgs struct {
 // Kind is the job's kind in the queue.
 func (ReleaseWebhookArgs) Kind() string { return "integration_webhook_release" }
 
-// Module holds the shared collaborators; it is stateless otherwise.
+// Module manages Integrations, their configuration and their provider hook lifecycle.
 type Module struct {
 	bus             *events.Bus
 	cipher          *secrets.Cipher
-	catalog         *messaging.Catalog
 	providerCatalog *providercatalog.Module
 	connections     *connections.Module
-	// hooks registers and releases a sender's hook URL at its Provider (ConfigureHook).
-	hooks providerexec.HookConfigurer
-	// handler passes a callback to its adapter's VerifyCallback (ADR 0254, ADR 0319).
-	handler *handler.Handler
-	appURL  origin.Origin
-	confirm Confirmer
-	chats   *bindings.Chats
-	limits  *providerlimit.Module
-	now     func() time.Time
+	hooks           providerexec.HookConfigurer
+	appURL          origin.Origin
 }
 
-// New builds the module. adapters is the Instance's Inbound adapters, appURL the public origin the
-// hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
-// stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
-// stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, inboundHandler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, providerCatalog *providercatalog.Module, hooks providerexec.HookConfigurer) *Module {
-	return &Module{
-		bus: bus, cipher: cipher, catalog: catalog, handler: inboundHandler, appURL: appURL, confirm: confirm,
-		limits: limits, chats: chats, connections: accounts, now: now, providerCatalog: providerCatalog, hooks: hooks,
-	}
+// New builds Integration management with the public origin used for hook URLs.
+func New(bus *events.Bus, cipher *secrets.Cipher, accounts *connections.Module, catalog *providercatalog.Module, hooks providerexec.HookConfigurer, appURL origin.Origin) *Module {
+	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: hooks, appURL: appURL}
 }
 
 // Get returns one Integration of the Workspace, with its provider state (ADR 0168). An unknown id
 // is ErrNotFound.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
+	return get(ctx, s, id)
+}
+
+func get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
 	row, err := withStateByID(ctx, s, id)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -377,7 +362,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return err
 		}
 		sealed := edit.sealed
-		providerID, err := m.ProviderOf(ctx, wl.Scope(), row)
+		providerID, err := providerOf(m.cipher, row)
 		if err != nil {
 			return err
 		}
@@ -593,7 +578,7 @@ func (m *Module) discoverAccountQuota(ctx context.Context, q events.Enqueuer, ro
 // reportsQuota reports whether the Integration's provider can say what it allows: whether its
 // sender is a messaging.QuotaReader.
 func (m *Module) reportsQuota(ctx context.Context, row *ent.Integration) bool {
-	_, ok, err := m.quotaReader(ctx, nil, row)
+	ok, err := reportsQuota(ctx, m.cipher, m.providerCatalog, row)
 	return err == nil && ok
 }
 
@@ -660,7 +645,11 @@ type RedactedConfig struct {
 
 // Redact opens the stored config and returns it without secrets.
 func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
-	plaintext, err := m.cipher.Decrypt(row.ConfigEncrypted)
+	return redact(m.cipher, row)
+}
+
+func redact(cipher *secrets.Cipher, row *ent.Integration) (RedactedConfig, error) {
+	plaintext, err := cipher.Decrypt(row.ConfigEncrypted)
 	if err != nil {
 		return RedactedConfig{}, err
 	}

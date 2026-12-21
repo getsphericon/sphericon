@@ -11,7 +11,7 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { ProviderCapability, ProviderSetup } from '../../../generated/site-orval/models.ts'
+import { ProviderSetup } from '../../../generated/site-orval/models.ts'
 import type {
   ConnectionResource,
   SiteProviderCatalogEntry,
@@ -20,39 +20,50 @@ import type {
 import { getSiteConnectionsListSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { readStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
+import { DataSourceConnectionForm } from './DataSourceConnectionForm.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { StoreConnectionDetails } from './StoreConnectionDetails.tsx'
-import { StoreOrderStatus } from './StoreOrderStatus.tsx'
 
 function AddStoreConnection({
   workspaceId,
   provider,
   label,
+  onSaved,
 }: {
   workspaceId: string
   provider: SiteProviderCatalogEntry
   label: string
+  onSaved: (id: string) => void
 }) {
   const [opened, { open, close }] = useDisclosure()
-  if (provider.setup !== ProviderSetup.oauth || !provider.canAuthorizeAccount) {
-    return null
-  }
   const providerId = provider.providerId
   const attempt = opened ? readStoreOAuth(workspaceId) : undefined
   return (
     <>
       <AddButton label={label} onClick={open} />
       <Modal opened={opened} onClose={close} title={label}>
-        <OAuthConnectionForm
-          key={providerId}
-          onCancel={close}
-          workspaceId={workspaceId}
-          providerId={providerId}
-          accountSchema={provider.accountSchema}
-          draft={attempt?.providerId === providerId ? attempt.draft : undefined}
-          onRedirect={(url, draft) => rememberStoreOAuth(workspaceId, url, { providerId, draft })}
-        />
+        {provider.setup === ProviderSetup.oauth ? (
+          <OAuthConnectionForm
+            key={providerId}
+            onCancel={close}
+            workspaceId={workspaceId}
+            providerId={providerId}
+            accountSchema={provider.accountSchema}
+            draft={attempt?.providerId === providerId ? attempt.draft : undefined}
+            onRedirect={(url, draft) => rememberStoreOAuth(workspaceId, url, { providerId, draft })}
+          />
+        ) : (
+          <DataSourceConnectionForm
+            workspaceId={workspaceId}
+            provider={provider}
+            onCancel={close}
+            onSaved={(id) => {
+              close()
+              onSaved(id)
+            }}
+          />
+        )}
       </Modal>
     </>
   )
@@ -95,15 +106,20 @@ function StoreConnectionTable({
   const activity = new Map(
     summaries
       .find(({ providerId }) => providerId === provider.providerId)
-      ?.storeActivity.map(({ connectionId: id, lastActivityAt }) => [id, lastActivityAt]),
+      ?.connectionActivity.map(({ connectionId: id, lastActivityAt }) => [id, lastActivityAt]),
   )
   const stores = data.filter(({ providerId }) => providerId === provider.providerId)
   const selected = stores.find(({ id }) => id === connectionId)
-  const tracksOrders = provider.capabilities.includes(ProviderCapability.businessEvents)
   const openStore = (store: ConnectionResource) => onSelect(store.id)
   const close = () => onSelect()
-  const addButton = provider.canAuthorizeAccount && (
-    <AddStoreConnection workspaceId={workspace.id} provider={provider} label={addLabel} />
+  const canAdd = provider.canAuthorizeAccount || provider.canCreateConnection
+  const addButton = canAdd && (
+    <AddStoreConnection
+      workspaceId={workspace.id}
+      provider={provider}
+      label={addLabel}
+      onSaved={onSelect}
+    />
   )
 
   return (
@@ -154,7 +170,7 @@ function StoreConnectionTable({
                   </Badge>
                 )
               }
-              return tracksOrders ? <StoreOrderStatus state={store.orderSubscriptionState} /> : '-'
+              return '-'
             },
           },
           {
@@ -171,7 +187,7 @@ function StoreConnectionTable({
           },
         ]}
       />
-      {!provider.canAuthorizeAccount && <ProviderSetupNotice entry={provider} />}
+      {!canAdd && <ProviderSetupNotice entry={provider} />}
       <Modal
         opened={connectionId !== undefined}
         size="xl"

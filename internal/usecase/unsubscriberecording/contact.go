@@ -38,7 +38,7 @@ type ContactOptOutInput struct {
 // its own chats. On email an Automation must be kept and
 // send email (automations.KeptEmailSender); sms and telegram take `everything` alone, which their
 // Channel stops hold to before they write. Idempotent.
-func (u *UseCase) OptOutContact(ctx context.Context, s *ent.Scoped, in ContactOptOutInput) error {
+func (u *Hand) OptOutContact(ctx context.Context, s *ent.Scoped, in ContactOptOutInput) error {
 	destinations, err := u.consent.Destinations(ctx, s, in.ContactID, in.Channel)
 	if err != nil {
 		return err
@@ -61,7 +61,7 @@ func (u *UseCase) OptOutContact(ctx context.Context, s *ent.Scoped, in ContactOp
 
 // optOutOffered records OptOut's opt-out of a source checkOffered let through: an email one is
 // not checked again, nor read back.
-func (u *UseCase) optOutOffered(ctx context.Context, s *ent.Scoped, in OptOutInput) error {
+func (u *Hand) optOutOffered(ctx context.Context, s *ent.Scoped, in OptOutInput) error {
 	switch in.Channel {
 	case channels.SMS, channels.Telegram:
 		_, err := u.OptOut(ctx, s, in)
@@ -79,7 +79,7 @@ func (u *UseCase) optOutOffered(ctx context.Context, s *ent.Scoped, in OptOutInp
 // an Automation of the Workspace, kept and sending email, looked up once, or a Topic of the
 // Workspace, archived or not (checkSource). On sms and telegram the Channel stops refuse any source
 // but `everything` before they write (channelstop.AcceptsHand).
-func (u *UseCase) checkOffered(ctx context.Context, s *ent.Scoped, ch channels.Channel, source sendingsource.Source) error {
+func (u *Hand) checkOffered(ctx context.Context, s *ent.Scoped, ch channels.Channel, source sendingsource.Source) error {
 	if err := validation.RequireSendingSource(source); err != nil {
 		return err
 	}
@@ -90,7 +90,7 @@ func (u *UseCase) checkOffered(ctx context.Context, s *ent.Scoped, ch channels.C
 	case channels.Email:
 	}
 	if !isAutomation {
-		return u.checkSource(ctx, s, source)
+		return nil // Channel stops hold a Topic to the Workspace when recording the email opt-out.
 	}
 	sends, err := u.automations.KeptEmailSender(ctx, s, automationID)
 	if err != nil || sends {

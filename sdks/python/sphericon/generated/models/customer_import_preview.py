@@ -20,7 +20,7 @@ class CustomerImportPreview(AdditionalDataHolder, BackedModel, Parsable):
     fields: Optional[list[CustomerImportField]] = None
     # The nextPageToken property
     next_page_token: Optional[str] = None
-    # The saved customer import configuration for a store Connection.
+    # Selection and saved progress of a Connection's customer Import stream.
     settings: Optional[CustomerImportSettings] = None
     
     @staticmethod

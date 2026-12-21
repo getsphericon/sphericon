@@ -4,7 +4,7 @@
 // every way of stopping there (a keyword, the unsubscribe button or link, blocking the bot, a send
 // the provider refuses) ends in. It also records every opt-out made by hand or brought by an import,
 // on email, Telegram and SMS, and the contacts effects of an email opt-out by a link or by hand
-// (StopEmail, StopEmailByHand) and of a Telegram link (StopTelegramByLink, the same stop as
+// (StopEmail, EmailUnsubscribe) and of a Telegram link (StopTelegramByLink, the same stop as
 // StopTelegram's), which the unsubscribe use case runs in its transaction. It records each through the owners of the
 // rows: the Unsubscribe through unsubscribes, and the Confirmation a stop drops through
 // confirmations.
@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -27,6 +28,7 @@ type Module struct {
 	bus           *events.Bus
 	confirmations *confirmations.Module
 	unsubs        *unsubscribes.Module
+	topics        *topics.Module
 	superseded    *consentstamps.Superseded
 	now           func() time.Time
 }
@@ -34,8 +36,8 @@ type Module struct {
 // New builds the Channel stops over the bus whose transactions its operations join, the owners of
 // the rows a stop writes (the Confirmations a stop drops and a START records, and the opt-outs)
 // and the Instance clock, which dates a stop recorded by hand.
-func New(bus *events.Bus, confs *confirmations.Module, unsubs *unsubscribes.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, confirmations: confs, unsubs: unsubs, superseded: consentstamps.NewSuperseded(bus), now: now}
+func New(bus *events.Bus, confs *confirmations.Module, unsubs *unsubscribes.Module, sourceTopics *topics.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, confirmations: confs, unsubs: unsubs, topics: sourceTopics, superseded: consentstamps.NewSuperseded(bus), now: now}
 }
 
 // stopKeywords are the messages that are a stop by themselves, lower-cased. The list is the core's,

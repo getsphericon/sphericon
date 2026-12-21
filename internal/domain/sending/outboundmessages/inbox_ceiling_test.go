@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -41,15 +40,7 @@ func inboxModule(t *testing.T, env *testhelper.TestEnv, ws, integrationID int64,
 	require.NoError(t, err)
 	sender, ok := built.(messaging.EmailSender)
 	require.True(t, ok)
-	return outboundmessages.New(
-		env.Bus,
-		testhelper.Module[*holds.Holds](env),
-		senders{sender: sender},
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{},
-		cfg,
-		testhelper.Module[app.Clock](env),
-	)
+	return emailModule(env, senders{sender: sender}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), cfg, testhelper.Module[app.Clock](env))
 }
 
 // sendToReader sends a marketing message to Pinewood's Contact.

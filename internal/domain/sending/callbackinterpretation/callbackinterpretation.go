@@ -16,8 +16,6 @@ import (
 	"log/slog"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -100,31 +98,26 @@ func (tx Tx) DedupKey(eventID string) string {
 // answerTimeout bounds one acknowledgement to a provider after the commit.
 const answerTimeout = 5 * time.Second
 
-// Module interprets the facts of every Ingest hook request.
+// Module interprets the facts of an Ingest hook request.
 type Module struct {
-	// client finds the Integration an ingest key names and scopes to its Workspace, before any
-	// scope exists (docs/architecture/workspace-scoping.md, Workspace scoping).
-	client *ent.Unscoped
-	bus    *events.Bus
+	bus *events.Bus
 	// integ is what the hook reads of an Integration besides its row: its Inbound adapter's settings,
 	// its hook URL, the confirmation of a subscription its provider asks for, and the bot
 	// of a Telegram Integration.
-	integ *integrations.Module
+	integ *integrations.Ingest
 	// out finds the Outbound message a notice or a press names and stamps its delivery result.
 	out *outboundmessages.Module
 	// chats binds, reads and unbinds the chats of a Telegram bot.
-	chats     *bindings.Chats
-	callbacks providerexec.CallbackExecutor
-	now       func() time.Time
+	chats *bindings.Chats
+	now   func() time.Time
 }
 
-// New builds the module on the raw client an ingest key is resolved with, the bus the facts'
-// System events are published through, the Integrations module, Outbound send, whose messages
-// the facts land on, Telegram chats, the Instance clock and the executor for delivery callbacks.
-func New(client *ent.Unscoped, bus *events.Bus, integ *integrations.Module, out *outboundmessages.Module, chats *bindings.Chats, now func() time.Time, callbacks providerexec.CallbackExecutor) *Module {
+// New builds the interpretation of Ingest facts over the event bus, Integrations, Outbound send,
+// Telegram chats and the Instance clock.
+func New(bus *events.Bus, integ *integrations.Ingest, out *outboundmessages.Module, chats *bindings.Chats, now func() time.Time) *Module {
 	return &Module{
-		client: client, bus: bus, integ: integ, out: out,
-		chats: chats, now: now, callbacks: callbacks,
+		bus: bus, integ: integ, out: out,
+		chats: chats, now: now,
 	}
 }
 
@@ -158,12 +151,12 @@ func (m *Module) interpreterFor(ch channels.Channel) Interpreter {
 // mistake: it is dropped and logged, so the rest of the request still counts and the provider
 // does not redeliver it forever.
 func (m *Module) Interpret(ctx context.Context, s *ent.Scoped, in InterpretInput) error {
-	return m.interpret(ctx, s, in.Integration, source{adapter: in.Adapter, provider: in.Provider}, in.Result, m.now(), 0)
+	return m.interpret(ctx, s, in, m.now(), 0)
 }
 
 // interpret is Interpret for the facts read for the attempt-th time before (InterpretLate).
-func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integration, from source, res inboundfacts.Result, now time.Time, attempt int) error {
-	adapter := from.adapter
+func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput, now time.Time, attempt int) error {
+	row, adapter, res := in.Integration, in.Adapter, in.Result
 	if res.Empty() {
 		return nil
 	}
@@ -199,7 +192,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 		ts := l.Scope()
 		after = after[:0]
 		acceptedNotice := false
-		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, Provider: from.provider, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
+		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, Provider: in.Provider, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
 		for i := range res.Notices {
 			n := &res.Notices[i]
 			if string(n.Channel) != string(row.Channel) {

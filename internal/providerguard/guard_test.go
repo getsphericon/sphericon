@@ -25,14 +25,23 @@ func TestApplicationUsesProviderManifests(t *testing.T) {
 
 func TestProviderGuardReportsHardcodedAdapterBehavior(t *testing.T) {
 	manifests := []*v1.ProviderManifest{
-		{ProviderId: "example-sync", DisplayName: "Example Sync", Capabilities: []v1.Capability{v1.Capability_CAPABILITY_EVENT_SOURCE}},
+		{ProviderId: "example-sync", DisplayName: "Example Sync", DataSource: &v1.DataSourceDefinition{}},
 		{ProviderId: "telegram", DisplayName: "Telegram"},
 		{ProviderId: "meta", DisplayName: "WhatsApp (Meta Cloud API)"},
+		{ProviderId: "segment", DisplayName: "Segment", DataSource: &v1.DataSourceDefinition{}},
 	}
 	for _, tc := range []struct{ path, body string }{
 		{"internal/app/startup.go", `package app; import _ "github.com/getsphericon/integrations/providers/telegram"`},
 		{"internal/doctor/diagnose.go", `package doctor; import _ "github.com/getsphericon/integrations/providers/example-sync"`},
 		{"internal/sources/route.go", `package sources; func route(id string) bool { return id == "example-sync" }`},
+		{"internal/api/sources/segments.go", `package sources; func handle(platform string) bool { return platform == "segment" }`},
+		{"internal/vocabulary/visitornamespace/namespace.go", `package visitornamespace; const Segment Namespace = "segment"; type Namespace string`},
+		{"internal/api/sources/diagnostic.go", `package sources; func diagnose(platform string) string { if platform == "segment" { return "invalid" }; return "other" }`},
+		{"internal/infra/eventintake/metrics.go", `package eventintake; func label() map[string]string { return map[string]string{"platform": "segment"} }`},
+		{"typespec/site/resources/sources.tsp", "enum VisitorNamespace {\n  segment,\n}"},
+		{"src/pages/workspace/settings/sources.tsx", `if (entry.platform === 'segment') showSetup()`},
+		{"deploy/compose.yaml", `environment: { SPHERICON_SEGMENT_ENDPOINT: "https://example.org" }`},
+		{"internal/kernel/docslinks/links.json", `{"integration-segment":"/docs/integrations/segment"}`},
 		{"internal/sources/route.go", `package sources; func route(provider string) { switch provider { case "telegram": return } }`},
 		{"config/config.go", "package config; type Config struct { Endpoint string `env:\"SPHERICON_EXAMPLE_SYNC_ENDPOINT\"` }"},
 		{"internal/sources/route.go", `package sources; const endpoint = "https://api.telegram.org"`},

@@ -218,7 +218,7 @@ func TestReportDoesNotCountOldHTTPAsDraftEnroll(t *testing.T) {
 	draft := a.DraftVersion()
 	require.NotNil(t, draft)
 	assert.Equal(t, step.ID, draft.Steps.Steps[0].ID)
-	report, err := m.ReportOf(ctx, s, id, automations.ReportInput{Period: automations.ReportPeriod7Days})
+	report, err := testhelper.Module[*automations.Reports](env).ReportOf(ctx, s, id, automations.ReportInput{Period: automations.ReportPeriod7Days})
 	require.NoError(t, err)
 	assert.Empty(t, report.EnrollSteps)
 }

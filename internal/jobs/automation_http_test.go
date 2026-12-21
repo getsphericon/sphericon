@@ -21,14 +21,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
@@ -170,8 +167,7 @@ func (h *httpStepHarness) stepper() *automations.StepExecution {
 }
 
 func (h *httpStepHarness) worker(allow webhook.Allowlist) *jobs.RunHTTPStepWorker {
-	steps := automations.NewStepExecution(h.Bus, newMod(h.TestEnv, resolvingTo(h.sender.sender)), testhelper.Module[*contacts.Module](h.TestEnv), testhelper.Module[*notifies.Module](h.TestEnv), nil, noFence, h.cipher,
-		h.rcv.routed(webhook.NewClientAllowing(2*time.Second, allow)), func() time.Time { return h.clock })
+	steps := automations.NewHTTPStepExecution(automations.NewStepExecution(h.Bus, nil, nil, noFence, func() time.Time { return h.clock }), h.cipher, h.rcv.routed(webhook.NewClientAllowing(2*time.Second, allow)))
 	return jobs.NewRunHTTPStepWorker(h.Unscoped, steps, lowestDraw)
 }
 

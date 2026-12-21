@@ -267,7 +267,7 @@ func TestACancelledRunStopsAfterItsBatchAndKeepsWhatItWrote(t *testing.T) {
 	require.NoError(t, err)
 	chunks, err := acme.ContactImportChunk().Query().Where(contactimportchunk.ContactImportID(id)).IDs(ctx)
 	require.NoError(t, err)
-	_, linkErr := imports.ReportLink(ctx, acme, id, "a-session")
+	_, linkErr := testhelper.Module[*contactimports.Reports](env).ReportLink(ctx, acme, id, "a-session")
 
 	assert.Equal(t, csvimport.ProgressStateRunning, asked.Import.ProgressState, "the job stops it")
 	require.ErrorIs(t, again, contactimports.ErrNotRunning)
@@ -428,7 +428,7 @@ func TestARunWhoseBatchKeepsFailingEndsFailedAfterItsTries(t *testing.T) {
 	require.NoError(t, err)
 	chunks, err := acme.ContactImportChunk().Query().Where(contactimportchunk.ContactImportID(id)).IDs(ctx)
 	require.NoError(t, err)
-	_, linkErr := imports.ReportLink(ctx, acme, id, "a-session")
+	_, linkErr := testhelper.Module[*contactimports.Reports](env).ReportLink(ctx, acme, id, "a-session")
 
 	assert.Equal(t, csvimport.ProgressStateFailed, ended.Import.ProgressState)
 	assert.Equal(t, 1000, ended.Import.Processed)

@@ -5,6 +5,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -21,9 +25,8 @@ import (
 // self-hosted Mode, which no Staff member has set, closes it while the Instance has Users, so the
 // tests read a closed switch and write none.
 func usersOnClosedSignUp(env *testhelper.TestEnv) *users.Module {
-	mods := testhelper.UsersModules(env)
-	mods.SignUp = signupswitch.New(env.DB, false)
-	return users.New(env.DB, env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), nil, mods, time.Now)
+	joins := users.NewJoining(env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*joindomains.Module](env), testhelper.Module[*joinlinks.Module](env), signupswitch.New(env.DB, false))
+	return users.New(env.DB, env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), joins, time.Now)
 }
 
 // The creation of a provider's User asks the sign-up switch itself, in the transaction that writes

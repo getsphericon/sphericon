@@ -90,7 +90,7 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
         deserializerMap.put("canChangeAuthorization", (n) -> { this.setCanChangeAuthorization(n.getBooleanValue()); });
         deserializerMap.put("canDelete", (n) -> { this.setCanDelete(n.getBooleanValue()); });
         deserializerMap.put("canSetPause", (n) -> { this.setCanSetPause(n.getBooleanValue()); });
@@ -99,7 +99,6 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(ConnectionResourceMaxPerDay::createFromDiscriminatorValue)); });
         deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getObjectValue(ConnectionResourceMaxPerSecond::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("orderSubscriptionState", (n) -> { this.setOrderSubscriptionState(n.getEnumValue(OrderSubscriptionState::forValue)); });
         deserializerMap.put("paused", (n) -> { this.setPaused(n.getBooleanValue()); });
         deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
         deserializerMap.put("providerLimit", (n) -> { this.setProviderLimit(n.getObjectValue(ProviderLimitStatus::createFromDiscriminatorValue)); });
@@ -146,14 +145,6 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
     @jakarta.annotation.Nullable
     public String getName() {
         return this.backingStore.get("name");
-    }
-    /**
-     * Gets the orderSubscriptionState property value. Registration or release may require a retry if the provider call was interrupted.
-     * @return a {@link OrderSubscriptionState}
-     */
-    @jakarta.annotation.Nullable
-    public OrderSubscriptionState getOrderSubscriptionState() {
-        return this.backingStore.get("orderSubscriptionState");
     }
     /**
      * Gets the paused property value. Whether this Connection suspends every attached use.
@@ -209,7 +200,6 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeObjectValue("maxPerDay", this.getMaxPerDay());
         writer.writeObjectValue("maxPerSecond", this.getMaxPerSecond());
         writer.writeStringValue("name", this.getName());
-        writer.writeEnumValue("orderSubscriptionState", this.getOrderSubscriptionState());
         writer.writeBooleanValue("paused", this.getPaused());
         writer.writeStringValue("providerId", this.getProviderId());
         writer.writeObjectValue("providerLimit", this.getProviderLimit());
@@ -287,13 +277,6 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setName(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("name", value);
-    }
-    /**
-     * Sets the orderSubscriptionState property value. Registration or release may require a retry if the provider call was interrupted.
-     * @param value Value to set for the orderSubscriptionState property.
-     */
-    public void setOrderSubscriptionState(@jakarta.annotation.Nullable final OrderSubscriptionState value) {
-        this.backingStore.set("orderSubscriptionState", value);
     }
     /**
      * Sets the paused property value. Whether this Connection suspends every attached use.

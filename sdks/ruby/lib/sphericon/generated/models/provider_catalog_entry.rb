@@ -77,15 +77,6 @@ module Sphericon
           @backing_store.set("documentationUrl", value)
         end
 
-        # The selected adapter is available and supports Event source intake.
-        def event_source_available
-          @backing_store.get("eventSourceAvailable")
-        end
-
-        def event_source_available=(value)
-          @backing_store.set("eventSourceAvailable", value)
-        end
-
         # The iconUrl property
         def icon_url
           @backing_store.get("iconUrl")
@@ -166,7 +157,6 @@ module Sphericon
             "description" => ->(n) { @backing_store.set("description", n.get_string_value) },
             "displayName" => ->(n) { @backing_store.set("displayName", n.get_string_value) },
             "documentationUrl" => ->(n) { @backing_store.set("documentationUrl", n.get_string_value) },
-            "eventSourceAvailable" => ->(n) { @backing_store.set("eventSourceAvailable", n.get_boolean_value) },
             "iconUrl" => ->(n) { @backing_store.set("iconUrl", n.get_string_value) },
             "maturity" => ->(n) { @backing_store.set("maturity", n.get_enum_value(Sphericon::Generated::Models::ProviderMaturity)) },
             "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
@@ -188,7 +178,6 @@ module Sphericon
           writer.write_string_value("description", @backing_store.get("description"))
           writer.write_string_value("displayName", @backing_store.get("displayName"))
           writer.write_string_value("documentationUrl", @backing_store.get("documentationUrl"))
-          writer.write_boolean_value("eventSourceAvailable", @backing_store.get("eventSourceAvailable"))
           writer.write_string_value("iconUrl", @backing_store.get("iconUrl"))
           writer.write_enum_value("maturity", @backing_store.get("maturity"))
           writer.write_string_value("providerId", @backing_store.get("providerId"))

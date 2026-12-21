@@ -1,197 +1,84 @@
 package connections
 
 import (
+	"bytes"
 	"context"
 	"errors"
-	"slices"
+	"maps"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
-var (
-	errOrderImportUnavailable = validation.Unavailable("order import: provider unavailable", i18n.ErrorsOrderImportUnavailable)
-	errOrderImportAccess      = validation.Conflict("order import: order access refused", i18n.ErrorsOrderImportAccess)
-)
-
-// OrderImportCheckpoint identifies the last committed page of a historical import.
-type OrderImportCheckpoint struct {
-	Before    time.Time
-	Cursor    string
-	Processed int64
-}
-
-func (c OrderImportCheckpoint) Started() bool  { return !c.Before.IsZero() }
-func (c OrderImportCheckpoint) Complete() bool { return c.Started() && c.Cursor == "" }
-
-type OrderImportConnection struct {
-	Row             *ent.Connection
-	SettingsVersion uint32
-	Checkpoint      OrderImportCheckpoint
-}
-
-func (m *Module) OrderImport(ctx context.Context, s *ent.Scoped, id int64) (OrderImportConnection, error) {
-	row, err := readOAuthAccount(ctx, s, id)
-	if err != nil {
-		return OrderImportConnection{}, err
-	}
-	version := row.SettingsVersion
-	if version <= 0 {
-		return OrderImportConnection{}, errSettingsChanged
-	}
-	checkpoint := OrderImportCheckpoint{Cursor: row.OrderImportCursor, Processed: row.OrderImportProcessed}
-	if row.OrderImportBefore != nil {
-		checkpoint.Before = *row.OrderImportBefore
-	}
-	return OrderImportConnection{Row: row, SettingsVersion: narrow.Uint32(int64(version)), Checkpoint: checkpoint}, nil
-}
-
-// saveOrderImportIn commits the checkpoint with the accepted order facts while the caller holds the Workspace lock.
-func (m *Module) saveOrderImportIn(ctx context.Context, l *ent.WorkspaceLocked, id int64, checkpoint OrderImportCheckpoint) error {
-	return l.Scope().Connection().UpdateOneID(id).
-		SetOrderImportBefore(checkpoint.Before).
-		SetOrderImportCursor(checkpoint.Cursor).
-		SetOrderImportProcessed(checkpoint.Processed).
-		SetLastStoreSyncAt(m.now()).
-		Exec(ctx)
-}
-
-type OrderReconciliationCheckpoint struct {
-	From   time.Time
-	Until  *time.Time
-	Cursor string
-}
-
-// saveOrderReconciliationIn advances the store's reconciliation checkpoint with its accepted facts.
-func (m *Module) saveOrderReconciliationIn(ctx context.Context, l *ent.WorkspaceLocked, id int64, checkpoint OrderReconciliationCheckpoint) error {
-	update := l.Scope().Connection().UpdateOneID(id).SetOrderReconcileFrom(checkpoint.From).SetLastStoreSyncAt(m.now())
-	if checkpoint.Until == nil {
-		return update.ClearOrderReconcileUntil().ClearOrderReconcileCursor().Exec(ctx)
-	}
-	return update.SetOrderReconcileUntil(*checkpoint.Until).SetOrderReconcileCursor(checkpoint.Cursor).Exec(ctx)
-}
+var errOrderImportUnavailable = validation.Unavailable("order import: provider unavailable", i18n.ErrorsOrderImportUnavailable)
 
 type OrderImportProgress struct {
-	Started, Complete bool
-	Processed         int64
+	Progress   importstream.Progress
+	SyncMode   string
+	Parameters map[string]string
 }
 
-func orderImportProgress(c OrderImportCheckpoint) OrderImportProgress {
-	return OrderImportProgress{Started: c.Started(), Complete: c.Complete(), Processed: c.Processed}
-}
-
-func (m *Module) ReadOrderImportProgress(ctx context.Context, s *ent.Scoped, id int64) (OrderImportProgress, error) {
-	account, err := m.OrderImport(ctx, s, id)
-	return orderImportProgress(account.Checkpoint), err
-}
-
-func (m *Module) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64) (OrderImportProgress, error) {
-	account, err := m.OrderImport(ctx, s, id)
-	row, checkpoint := account.Row, account.Checkpoint
-	if err != nil || checkpoint.Complete() {
-		return orderImportProgress(checkpoint), err
-	}
-	authorization, err := m.AuthorizeStoreSync(ctx, s, id)
+func (m *Module) ReadOrderImportProgress(ctx context.Context, s *ent.Scoped, id int64, streamID string) (OrderImportProgress, error) {
+	row, err := m.readImportConnection(ctx, s, id)
 	if err != nil {
 		return OrderImportProgress{}, err
 	}
-	if authorization.Version != account.SettingsVersion {
-		return OrderImportProgress{}, errSettingsChanged
-	}
-	before := checkpoint.Before
-	if before.IsZero() {
-		if err := m.requireStoreCapability(ctx, s, id, v1.Capability_CAPABILITY_COMMERCE_SYNC, ""); err != nil {
-			return OrderImportProgress{}, err
-		}
-		before = historicalCutoff(row, m.now())
-	}
-	page, err := m.readOrderPage(ctx, &v1.ListOrdersRequest{
-		ProviderId: string(row.ProviderID), SettingsVersion: account.SettingsVersion,
-		Account: authorization.Account, AccessToken: authorization.AccessToken,
-		PageToken: checkpoint.Cursor, Before: before.Format(time.RFC3339Nano),
-	})
+	state := streamState(row, streamID)
+	return OrderImportProgress{Progress: state.Progress, SyncMode: state.Settings.SyncMode, Parameters: state.Settings.Parameters}, nil
+}
+
+// OrderSync records orders through the same account and stream access as other imports.
+type OrderSync struct {
+	accounts  *Module
+	recording *eventrecording.Module
+}
+
+func NewOrderSync(accounts *Module, recording *eventrecording.Module) *OrderSync {
+	return &OrderSync{accounts: accounts, recording: recording}
+}
+
+func (m *OrderSync) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64, streamID string, settings importstream.Settings, restart bool) (OrderImportProgress, error) {
+	_, err := m.accounts.runImportPage(ctx, s, id, streamID, v1.ImportReader_IMPORT_READER_ORDERS, restart, &settings,
+		func(_ context.Context, binding AccountBinding, _ importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
+			return func(ctx context.Context, ts *ent.Scoped, progress *importstream.Progress) error {
+				if err := m.recordOrderPage(ctx, ts, binding, page, nil); err != nil {
+					return err
+				}
+				progress.Processed += int64(len(page.GetOperations()))
+				return nil
+			}, nil
+		})
 	if err != nil {
 		return OrderImportProgress{}, err
 	}
-	next := page.GetNextPageToken()
-
-	var result OrderImportProgress
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
-		ts := l.Scope()
-		fresh, err := m.OrderImport(ctx, ts, id)
-		if err != nil {
-			return err
-		}
-		current, saved := fresh.Row, fresh.Checkpoint
-		if current.Paused || current.AuthorizationEncrypted == "" {
-			return errOrderImportAccess
-		}
-		if current.SettingsVersion != row.SettingsVersion {
-			return errOrderImportUnavailable
-		}
-		if !saved.Before.Equal(checkpoint.Before) || saved.Cursor != checkpoint.Cursor || saved.Processed != checkpoint.Processed {
-			// Another request committed the page while this one was reading it.
-			result = orderImportProgress(saved)
-			return nil
-		}
-		if checkpoint.Before.IsZero() && current.OrderSubscriptionSince != nil && before.After(*current.OrderSubscriptionSince) {
-			// The subscription started while the adapter was reading the first history page.
-			// Read again with the new boundary so the import cannot claim a live order.
-			return errOrderImportUnavailable
-		}
-		if err := m.recordOrderPage(ctx, ts, current, page, nil); err != nil {
-			return err
-		}
-		saved = OrderImportCheckpoint{Before: before, Cursor: next, Processed: saved.Processed + int64(len(page.GetOrders()))}
-		result = orderImportProgress(saved)
-		return m.saveOrderImportIn(ctx, l, id, saved)
-	})
-	return result, err
+	return m.accounts.ReadOrderImportProgress(ctx, s, id, streamID)
 }
 
-func (m *Module) readOrderPage(ctx context.Context, request *v1.ListOrdersRequest) (*v1.ListOrdersResponse, error) {
-	reader, ok := m.executor.(providerexec.OrderReader)
-	if !ok {
-		return nil, errOrderImportUnavailable
-	}
-	page, err := reader.ListOrders(ctx, request)
-	if err != nil || page == nil {
-		return nil, errOrderImportUnavailable
-	}
-	switch page.GetIssue() {
-	case v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
-	case v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
-		return nil, errOrderImportAccess
-	default:
-		return nil, errOrderImportUnavailable
-	}
-	next := page.GetNextPageToken()
-	if len(next) > 8192 || (next != "" && next == request.GetPageToken()) {
-		return nil, errOrderImportUnavailable
-	}
-	return page, nil
-}
-
-func (m *Module) recordOrderPage(ctx context.Context, ts *ent.Scoped, row *ent.Connection, page *v1.ListOrdersResponse, liveSince *time.Time) error {
-	source := orderorigin.Origin{System: string(row.ProviderID), Store: *row.ExternalAccount}
-	for _, order := range page.GetOrders() {
-		err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
-			Origin: source, Order: order, Backfill: liveSince == nil, LiveSince: liveSince,
+func (m *OrderSync) recordOrderPage(ctx context.Context, ts *ent.Scoped, binding AccountBinding, page *v1.ReadImportPageResponse, liveSince *time.Time) error {
+	source := orderorigin.Origin{System: string(binding.ProviderID), Store: binding.AccountID}
+	for _, operation := range page.GetOperations() {
+		order := operation.GetEvent().GetOrder()
+		if order == nil {
+			return errOrderImportUnavailable
+		}
+		_, err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
+			Origin: source, Order: order, Historical: liveSince == nil, LiveSince: liveSince,
+			Delivery: eventrecording.BusinessEvent{Operation: operation.GetEvent(), ReceivedAt: m.accounts.now()},
 		})
 		switch {
 		case err == nil:
 		case errors.Is(err, orders.ErrConflictingFact):
-			// A conflicting reconciled order keeps the fact already accepted; only a live delivery is settled by a Member.
+			// Each read converges on the existing financial fact. A conflicting direct delivery is settled by a Member.
 		case errors.Is(err, events.ErrRejected):
 			return errOrderImportUnavailable
 		default:
@@ -201,105 +88,100 @@ func (m *Module) recordOrderPage(ctx context.Context, ts *ent.Scoped, row *ent.C
 	return nil
 }
 
-func historicalCutoff(row *ent.Connection, now time.Time) time.Time {
-	before := now.UTC().Truncate(time.Second)
-	if row.OrderSubscriptionSince != nil && row.OrderSubscriptionSince.Before(before) {
-		return *row.OrderSubscriptionSince
-	}
-	return before
-}
-
 const reconciliationDelay = 2 * time.Minute
 
-type reconciliationWindow struct {
-	from, until time.Time
-	cursor      string
-}
-
-func reconciliationWindowOf(row *ent.Connection) reconciliationWindow {
-	saved := reconciliationWindow{cursor: row.OrderReconcileCursor}
-	if row.OrderReconcileFrom != nil {
-		saved.from = *row.OrderReconcileFrom
-	}
-	if row.OrderReconcileUntil != nil {
-		saved.until = *row.OrderReconcileUntil
-	}
-	return saved
-}
-
-func (w reconciliationWindow) matches(other reconciliationWindow) bool {
-	return w.cursor == other.cursor && w.from.Equal(other.from) && w.until.Equal(other.until)
-}
-
-// ReconcileOrders recovers one page of paid orders, using the subscription start to distinguish historical orders. Its window and cursor are
-// independent of the Member's historical import. Both reads converge on the same Order identity.
-func (m *Module) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64) error {
-	account, err := m.OrderImport(ctx, s, id)
+// ReconcileOrders recovers one page per linked stream. Each stream advances with its accepted
+// facts, independently of the Member's historical import and other streams.
+func (m *OrderSync) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64) error {
+	row, err := readConnection(ctx, s, id, nil)
 	if errors.Is(err, ErrNotFound) {
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	row := account.Row
-	if !SyncsOrders(row) {
+	if !SyncsOrders(row, len(row.OrderReconciliation) != 0) {
 		return nil
 	}
-	setup, err := m.OrderCallbackSetup(ctx, row)
+	binding, err := m.accounts.GetAccountBinding(ctx, s, id, true)
 	if err != nil {
 		return err
 	}
-	if !slices.Contains(setup.Manifest.GetCapabilities(), v1.Capability_CAPABILITY_COMMERCE_SYNC) {
-		return nil
-	}
-	saved := reconciliationWindowOf(row)
-	from := saved.from
-	if from.IsZero() {
-		from = row.CreatedAt
-	}
-	until := saved.until
-	if until.IsZero() {
-		until = m.now().UTC().Add(-reconciliationDelay).Truncate(time.Second)
-	}
-	if !from.Before(until) {
-		return nil
-	}
-	_, authorization, err := m.currentOAuth(ctx, s, id, true)
+	subscriptions, err := m.accounts.openTopicSubscriptions(row)
 	if err != nil {
 		return err
 	}
-	page, err := m.readOrderPage(ctx, &v1.ListOrdersRequest{
-		ProviderId: string(row.ProviderID), SettingsVersion: account.SettingsVersion, Account: *row.ExternalAccount,
-		AccessToken: authorization.AccessToken, PageToken: saved.cursor,
-		UpdatedAfter: from.Format(time.RFC3339Nano), UpdatedBefore: until.Format(time.RFC3339Nano),
-	})
+	var result error
+	for _, stream := range providerfeatures.ReconciledOrderStreams(binding.definition) {
+		live := subscriptions[stream.GetLiveTopicId()]
+		if !live.Active || row.OrderReconciliation[stream.GetId()].From.IsZero() {
+			continue
+		}
+		if err := m.reconcileOrderStream(ctx, s, row, binding, stream, live); err != nil {
+			result = errors.Join(result, err)
+		}
+	}
+	return result
+}
+
+func (m *OrderSync) reconcileOrderStream(ctx context.Context, s *ent.Scoped, row *ent.Connection, binding AccountBinding, stream *v1.ImportStream, live topicSubscription) error {
+	id, streamID := row.ID, stream.GetId()
+	saved := row.OrderReconciliation[streamID]
+	next := saved
+	if next.Until.IsZero() {
+		next.Until = m.accounts.now().UTC().Add(-reconciliationDelay).Truncate(time.Second)
+		settings := streamState(row, streamID).Settings
+		next.SyncMode, next.Parameters = settings.SyncMode, settings.Parameters
+		if next.SyncMode == "" && len(stream.GetSyncModes()) != 0 {
+			next.SyncMode = stream.GetSyncModes()[0]
+		}
+	}
+	if !next.From.Before(next.Until) {
+		return nil
+	}
+	if err := binding.validateImportStream(streamID, v1.ImportReader_IMPORT_READER_ORDERS, next.SyncMode, next.Parameters); err != nil {
+		return err
+	}
+	window := &v1.ImportReadWindow{
+		UpdatedFrom: next.From.Format(time.RFC3339Nano), UpdatedUntil: next.Until.Format(time.RFC3339Nano),
+	}
+	page, err := m.accounts.readImportPage(ctx, binding, streamID, next.SyncMode, next.Parameters, next.Checkpoint, window)
 	if err != nil {
 		return err
 	}
-	if !page.GetUpdatedWindowApplied() {
-		// An older remote executor would otherwise silently read the wrong window.
-		return errOrderImportUnavailable
-	}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.accounts.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		fresh, err := m.OrderImport(ctx, ts, id)
+		current, err := readConnection(ctx, ts, id, nil)
 		if errors.Is(err, ErrNotFound) {
 			return nil
 		}
 		if err != nil {
 			return err
 		}
-		current := fresh.Row
-		if !SyncsOrders(current) || row.SettingsVersion != current.SettingsVersion || !saved.matches(reconciliationWindowOf(current)) {
-			return nil
-		}
-		if err := m.recordOrderPage(ctx, ts, current, page, current.OrderSubscriptionSince); err != nil {
+		subscriptions, err := m.accounts.openTopicSubscriptions(current)
+		if err != nil {
 			return err
 		}
-		if next := page.GetNextPageToken(); next != "" {
-			return m.saveOrderReconciliationIn(ctx, l, id, OrderReconciliationCheckpoint{From: from, Until: &until, Cursor: next})
+		freshLive := subscriptions[stream.GetLiveTopicId()]
+		if freshLive.Key != live.Key || !SyncsOrders(current, freshLive.Active) ||
+			binding.ProviderID != current.ProviderID || int64(binding.Version) != int64(current.SettingsVersion) ||
+			binding.sealed != current.AuthorizationEncrypted || !sameReconciliation(saved, current.OrderReconciliation[streamID]) {
+			return nil
 		}
-		// Overlap one visibility window so a recently indexed change cannot fall in the gap.
-		return m.saveOrderReconciliationIn(ctx, l, id, OrderReconciliationCheckpoint{From: until.Add(-reconciliationDelay)})
+		if err := m.recordOrderPage(ctx, ts, binding, page, &live.Since); err != nil {
+			return err
+		}
+		next.Checkpoint = page.GetCheckpoint()
+		if page.GetComplete() {
+			// Overlap one visibility window so a recently indexed change cannot fall in the gap.
+			next = importstream.Reconciliation{Topic: saved.Topic, From: next.Until.Add(-reconciliationDelay)}
+		}
+		current.OrderReconciliation[streamID] = next
+		return ts.Connection().UpdateOneID(id).SetOrderReconciliation(current.OrderReconciliation).SetLastStoreSyncAt(m.accounts.now()).Exec(ctx)
 	})
+}
+
+func sameReconciliation(a, b importstream.Reconciliation) bool {
+	return a.Topic == b.Topic && a.From.Equal(b.From) && a.Until.Equal(b.Until) &&
+		a.SyncMode == b.SyncMode && maps.Equal(a.Parameters, b.Parameters) && bytes.Equal(a.Checkpoint, b.Checkpoint)
 }

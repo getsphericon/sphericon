@@ -34,8 +34,6 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
     display_name: Optional[str] = None
     # The documentationUrl property
     documentation_url: Optional[str] = None
-    # The selected adapter is available and supports Event source intake.
-    event_source_available: Optional[bool] = None
     # The iconUrl property
     icon_url: Optional[str] = None
     # How far the adapter is along; absent when its manifest names none.
@@ -84,7 +82,6 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
             "description": lambda n : setattr(self, 'description', n.get_str_value()),
             "displayName": lambda n : setattr(self, 'display_name', n.get_str_value()),
             "documentationUrl": lambda n : setattr(self, 'documentation_url', n.get_str_value()),
-            "eventSourceAvailable": lambda n : setattr(self, 'event_source_available', n.get_bool_value()),
             "iconUrl": lambda n : setattr(self, 'icon_url', n.get_str_value()),
             "maturity": lambda n : setattr(self, 'maturity', n.get_enum_value(ProviderMaturity)),
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
@@ -108,7 +105,6 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("description", self.description)
         writer.write_str_value("displayName", self.display_name)
         writer.write_str_value("documentationUrl", self.documentation_url)
-        writer.write_bool_value("eventSourceAvailable", self.event_source_available)
         writer.write_str_value("iconUrl", self.icon_url)
         writer.write_enum_value("maturity", self.maturity)
         writer.write_str_value("providerId", self.provider_id)

@@ -18,6 +18,8 @@ import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
+  FORWARDED_DATA_SOURCE,
+  SHOPIFY_DATA_SOURCE,
   SHOPIFY_SETUP_PROVIDER,
   noProviderLimit,
   standing,
@@ -107,7 +109,7 @@ test.each([
         canChangeAuthorization: true,
         canSetPause: true,
         canDelete: true,
-        orderSubscriptionState: 'inactive',
+
         ...noProviderLimit(),
         standing: standing(),
       },
@@ -134,7 +136,7 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
-    orderSubscriptionState: 'inactive',
+
     ...noProviderLimit(),
     standing: standing(),
     waitingOrderEvents: 0,
@@ -160,7 +162,7 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
         disabled: false,
         lastActivityAt: '2026-12-17T10:00:00Z',
         canViewLiveEvents: false,
-        storeActivity: [
+        connectionActivity: [
           { connectionId: first.id, lastActivityAt: null },
           { connectionId: second.id, lastActivityAt: '2026-12-17T10:00:00Z' },
         ],
@@ -211,8 +213,7 @@ test('a single service page lets a manager authorize a store and open Event sour
     getSiteConnectionsCatalogMockHandler([
       {
         ...provider,
-        capabilities: [...provider.capabilities, 'eventSource'],
-        eventSourceAvailable: true,
+        dataSource: { ...SHOPIFY_DATA_SOURCE, receiveEvents: FORWARDED_DATA_SOURCE.receiveEvents },
         canAddEventSourceInput: true,
         eventSourceSetup: 'eventSource',
       },
@@ -237,4 +238,58 @@ test('a single service page lets a manager authorize a store and open Event sour
   await expect
     .element(screen.getByRole('button', { name: 'Add connection', exact: true }))
     .toBeEnabled()
+})
+
+async function openDirectConnection(requiresAccount: boolean) {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...provider,
+        setup: 'accountSchema',
+        setupKind: 'accountSchema',
+        canAuthorizeAccount: requiresAccount,
+        canCreateConnection: !requiresAccount,
+        accountSchema: requiresAccount
+          ? JSON.stringify({
+              type: 'object',
+              required: ['team', 'apiKey'],
+              properties: {
+                team: { type: 'string', title: 'Team name' },
+                apiKey: { type: 'string', title: 'API key', writeOnly: true },
+              },
+            })
+          : '',
+        dataSource: {
+          receiveEvents: { mode: 'direct', settingsSchema: '' },
+          importStreams: [],
+          subscriptionTopics: [],
+        },
+      },
+    ]),
+    getSiteDataSourcesListMockHandler([]),
+    getSiteConnectionsListMockHandler([]),
+  )
+  const { screen } = await renderStore()
+  await screen.getByRole('button', { name: 'Add connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
+  await expect.element(dialog.getByRole('button', { name: 'Save changes' })).toBeVisible()
+  await expect
+    .element(dialog.getByRole('button', { name: 'Continue to authorization' }))
+    .not.toBeInTheDocument()
+  return dialog
+}
+
+test('renders the declared settings for a credential Data source account', async () => {
+  const dialog = await openDirectConnection(true)
+  await expect.element(dialog.getByLabelText(/Team name/)).toBeRequired()
+  await expect.element(dialog.getByLabelText(/API key/)).toHaveAttribute('type', 'password')
+  await expectAccessible()
+})
+
+test('opens setup without credential fields for an account-free Data source', async () => {
+  const dialog = await openDirectConnection(false)
+  await expect.element(dialog.getByLabelText(/Team name/)).not.toBeInTheDocument()
+  await expect.element(dialog.getByLabelText(/API key/)).not.toBeInTheDocument()
+  await expectAccessible()
 })

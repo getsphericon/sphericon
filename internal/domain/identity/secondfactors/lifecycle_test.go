@@ -13,11 +13,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -30,13 +28,13 @@ func TestAPendingEnrollmentCannotVerifyRegenerateOrDisable(t *testing.T) {
 	env, c := setup(t)
 	john := env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID)
 	proof := users.IdentityProof{Password: fixtures.OwnerJohnPassword}
-	enrollment, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), john, proof)
+	enrollment, err := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), john, proof)
 	require.NoError(t, err)
 	code := enrollmentCode(t, enrollment.Secret, c.Now())
 
 	_, verified := verify(t, env, fixtures.OwnerJohnID, code)
-	_, regenerated := testhelper.Module[*secondfactors.Module](env).RegenerateRecoveryCodes(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), proof)
-	_, disabled := testhelper.Module[*secondfactors.Module](env).Disable(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.DisableInput{Proof: proof, Code: code})
+	_, regenerated := testhelper.Module[*secondfactors.SelfService](env).RegenerateRecoveryCodes(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), proof)
+	_, disabled := testhelper.Module[*secondfactors.SelfService](env).Disable(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.DisableInput{Proof: proof, Code: code})
 
 	require.ErrorIs(t, verified, secondfactors.ErrNotActive)
 	require.ErrorIs(t, regenerated, secondfactors.ErrNotActive)
@@ -52,6 +50,7 @@ type factorRace struct {
 	client  *ent.Client
 	bus     *events.Bus
 	factors *secondfactors.Module
+	self    *secondfactors.SelfService
 	now     time.Time
 }
 
@@ -60,8 +59,8 @@ func newFactorRace(t *testing.T) factorRace {
 	now := time.Now()
 	clock := func() time.Time { return now }
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock))
-	return factorRace{client: env.DB, bus: env.Bus, now: now,
-		factors: secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), testhelper.Module[*passkeys.Module](env), memberships.New(env.Unscoped, env.Bus, testhelper.Module[*workspaces.Module](env), clock), clock)}
+	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), testhelper.Module[*passkeys.Module](env), clock)
+	return factorRace{client: env.DB, bus: env.Bus, now: now, factors: factors, self: secondfactors.NewSelfService(factors, testhelper.Module[*users.Profile](env))}
 }
 
 // pause holds the first write matches selects, after its operation loaded and checked the User
@@ -132,17 +131,17 @@ func enrollmentCode(t *testing.T, secret string, at time.Time) string {
 
 func TestLifecycleAnOlderStartCannotReplaceAConfirmedFactor(t *testing.T) {
 	r := newFactorRace(t)
-	first, err := r.factors.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	first, err := r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
 	ready, release := r.pause(t, startsEnrollment)
 	result := make(chan error, 1)
 	go func() {
-		_, err := r.factors.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+		_, err := r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 		result <- err
 	}()
 	testhelper.Receive(t, ready, "replacement enrollment reached its conditional write")
 	code := enrollmentCode(t, first.Secret, r.now)
-	_, err = r.factors.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
+	_, err = r.self.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
 	require.NoError(t, err)
 	release()
 
@@ -157,17 +156,17 @@ func TestLifecycleAnOlderStartCannotReplaceAConfirmedFactor(t *testing.T) {
 
 func TestLifecycleConfirmationCannotActivateAReplacementSecret(t *testing.T) {
 	r := newFactorRace(t)
-	first, err := r.factors.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	first, err := r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
 	ready, release := r.pause(t, endsSessions)
 	code := enrollmentCode(t, first.Secret, r.now)
 	result := make(chan error, 1)
 	go func() {
-		_, err := r.factors.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
+		_, err := r.self.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
 		result <- err
 	}()
 	testhelper.Receive(t, ready, "confirmation checked the original secret")
-	_, err = r.factors.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	_, err = r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
 	release()
 
@@ -185,9 +184,9 @@ func TestLifecycleConfirmationNamesTheEnrollmentNotJustAValidCode(t *testing.T) 
 	env, c := setup(t)
 	before, err := env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
-	first, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	first, err := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
-	second, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	second, err := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
 	assert.Greater(t, second.ID, first.ID)
 	pendingUser, err := env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
@@ -195,14 +194,14 @@ func TestLifecycleConfirmationNamesTheEnrollmentNotJustAValidCode(t *testing.T) 
 	assert.Equal(t, before.SessionEpoch, pendingUser.SessionEpoch, "opening a QR does not end sessions")
 	code := enrollmentCode(t, second.Secret, c.Now())
 
-	_, err = testhelper.Module[*secondfactors.Module](env).ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
+	_, err = testhelper.Module[*secondfactors.SelfService](env).ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
 
 	require.ErrorIs(t, err, secondfactors.ErrEnrollmentChanged)
 	status, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 	assert.True(t, status.Pending)
 	assert.Zero(t, status.RecoveryCodesRemaining)
-	issued, err := testhelper.Module[*secondfactors.Module](env).ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: second.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
+	issued, err := testhelper.Module[*secondfactors.SelfService](env).ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: second.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
 	require.NoError(t, err)
 	assert.Equal(t, before.SessionEpoch+1, issued.User.SessionEpoch)
 	assert.NotEmpty(t, issued.RecoveryCodes)
@@ -210,7 +209,7 @@ func TestLifecycleConfirmationNamesTheEnrollmentNotJustAValidCode(t *testing.T) 
 
 func TestLifecycleAnAuditFailureRollsBackConfirmationAndCodes(t *testing.T) {
 	r := newFactorRace(t)
-	enrollment, err := r.factors.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	enrollment, err := r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
 	before, err := r.client.User.Get(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
@@ -225,7 +224,7 @@ func TestLifecycleAnAuditFailureRollsBackConfirmationAndCodes(t *testing.T) {
 	})
 	code := enrollmentCode(t, enrollment.Secret, r.now)
 
-	_, err = r.factors.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: enrollment.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
+	_, err = r.self.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: enrollment.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
 
 	require.ErrorIs(t, err, events.ErrNoJobQueue)
 	after, err := r.client.User.Get(t.Context(), fixtures.OwnerJohnID)
@@ -278,16 +277,16 @@ func TestLifecycleTOTPAndRecoveryCodeCannotBothSpendOneChallenge(t *testing.T) {
 // enrollment before its code is matched: the table names each refusal in that order.
 func TestLifecycleAConfirmationIsRefusedByStateThenEnrollmentThenCode(t *testing.T) {
 	env, _ := setup(t)
-	factors := testhelper.Module[*secondfactors.Module](env)
+	self := testhelper.Module[*secondfactors.SelfService](env)
 	proof := users.IdentityProof{Password: fixtures.OwnerJohnPassword}
 	confirm := func(userID, enrollment int64, password string) error {
-		_, err := factors.ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), userID), secondfactors.ConfirmInput{EnrollmentID: enrollment, Code: "000000", Proof: users.IdentityProof{Password: password}})
+		_, err := self.ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), userID), secondfactors.ConfirmInput{EnrollmentID: enrollment, Code: "000000", Proof: users.IdentityProof{Password: password}})
 		return err
 	}
 
 	none := confirm(fixtures.OwnerJohnID, 1, fixtures.OwnerJohnPassword)
 	active := confirm(fixtures.SecondFactorSamID, 0, fixtures.SecondFactorSamPassword)
-	enrollment, err := factors.StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), proof)
+	enrollment, err := self.StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), proof)
 	require.NoError(t, err)
 	stale := confirm(fixtures.OwnerJohnID, enrollment.ID+1, fixtures.OwnerJohnPassword)
 	wrongCode := confirm(fixtures.OwnerJohnID, enrollment.ID, fixtures.OwnerJohnPassword)
@@ -303,7 +302,7 @@ func TestLifecycleAConfirmationIsRefusedByStateThenEnrollmentThenCode(t *testing
 func TestLifecycleAnActiveFactorRefusesANewEnrollment(t *testing.T) {
 	env, _ := setup(t)
 
-	_, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.SecondFactorSamID), users.IdentityProof{Password: fixtures.SecondFactorSamPassword})
+	_, err := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.SecondFactorSamID), users.IdentityProof{Password: fixtures.SecondFactorSamPassword})
 
 	require.ErrorIs(t, err, secondfactors.ErrAlreadyActive)
 }

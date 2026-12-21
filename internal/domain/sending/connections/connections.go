@@ -3,20 +3,20 @@ package connections
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	providerexec "github.com/getsphericon/integrations"
 	"maps"
 	"slices"
 	"strconv"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
@@ -30,8 +30,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -49,18 +47,16 @@ var (
 )
 
 type Module struct {
-	appURL  origin.Origin
-	cipher  *secrets.Cipher
-	catalog *providercatalog.Module
-	bus     *events.Bus
-	now     func() time.Time
-	// recording takes the orders the import reads, and executor reads them from the store.
-	recording *eventrecording.Module
-	executor  providerexec.Executor
+	appURL   origin.Origin
+	cipher   *secrets.Cipher
+	catalog  *providercatalog.Module
+	bus      *events.Bus
+	now      func() time.Time
+	executor providerexec.Executor
 }
 
-func New(cipher *secrets.Cipher, catalog *providercatalog.Module, bus *events.Bus, now func() time.Time, appURL origin.Origin, recording *eventrecording.Module, executor providerexec.Executor) *Module {
-	return &Module{appURL: appURL, cipher: cipher, catalog: catalog, bus: bus, now: now, recording: recording, executor: executor}
+func New(cipher *secrets.Cipher, catalog *providercatalog.Module, bus *events.Bus, now func() time.Time, appURL origin.Origin, executor providerexec.Executor) *Module {
+	return &Module{appURL: appURL, cipher: cipher, catalog: catalog, bus: bus, now: now, executor: executor}
 }
 
 type CreateInput struct {
@@ -95,6 +91,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 
 type preparedCreate struct {
 	name, sealed    string
+	providerAccount string
 	provider        providers.ID
 	settingsVersion int32
 	setup           providercatalog.Setup
@@ -130,11 +127,11 @@ func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (prepared
 		return preparedCreate{}, err
 	}
 	// Outside any transaction: the Provider is asked before the account is written.
-	report := m.CheckAuthorization(ctx, SMSAccount{Setup: setup, Authorization: authorization})
-	if report.Issue == IssueInvalidCredentials {
-		return preparedCreate{}, errAuthorizationRejected
+	report, err := m.checkNewAuthorization(ctx, setup, authorization)
+	if err != nil {
+		return preparedCreate{}, err
 	}
-	prepared := preparedCreate{name: name, provider: provider, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version)), setup: setup, check: report}
+	prepared := preparedCreate{name: name, provider: provider, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version)), setup: setup, check: report.CheckReport, providerAccount: report.accountID}
 	if exclusive(setup) {
 		prepared.identity = setup.Account.IdentityValue(authorization)
 	}
@@ -144,9 +141,9 @@ func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (prepared
 // saveAccount makes the Connection and its provider state, on the transaction s.
 func saveAccount(ctx context.Context, s *ent.Scoped, p preparedCreate) (*ent.Connection, error) {
 	row, err := s.Connection().Create().
-		SetOrderSubscriptionState(ordersubscription.Inactive).SetCustomerImportMode(customerimportmode.Disabled).SetName(p.name).SetProviderID(p.provider).
-		SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).
-		SetSettingsVersion(p.settingsVersion).SetAuthorizationEncrypted(p.sealed).Save(ctx)
+		SetName(p.name).SetProviderID(p.provider).
+		SetManaged(false).SetCanChangeAuthorization(!p.setup.AccountFree).SetCanSetPause(true).SetCanDelete(true).
+		SetProviderAccountID(p.providerAccount).SetSettingsVersion(p.settingsVersion).SetAuthorizationEncrypted(p.sealed).Save(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -156,6 +153,9 @@ func saveAccount(ctx context.Context, s *ent.Scoped, p preparedCreate) (*ent.Con
 func (m *Module) sealSettings(setup providercatalog.Setup, authorization map[string]string) (string, error) {
 	if err := setup.ValidateAccount(authorization); err != nil {
 		return "", err
+	}
+	if setup.AccountFree {
+		return "", nil
 	}
 	return secrets.SealJSON(m.cipher, authorization)
 }
@@ -250,7 +250,7 @@ func readAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, wher
 		query.Where(connection.Paused(false))
 	}
 	row, err := query.Select(connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldAuthorizationEncrypted,
-		connection.FieldCanChangeAuthorization).Only(ctx)
+		connection.FieldCanChangeAuthorization, connection.FieldProviderAccountID).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
 	}
@@ -314,23 +314,33 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err != nil {
 		return nil, fmt.Errorf("open Connection %d: %w", id, err)
 	}
-	if len(setup.Account.Identity) == 0 {
-		return nil, errVerificationUnavailable
-	}
-	before := setup.Account.IdentityValue(authorization)
-	maps.Copy(authorization, changes)
-	if setup.Account.IdentityValue(authorization) != before {
-		return nil, errDifferentAccount
+	if current.ProviderAccountID == "" {
+		if len(setup.Account.Identity) == 0 {
+			return nil, errVerificationUnavailable
+		}
+		before := setup.Account.IdentityValue(authorization)
+		maps.Copy(authorization, changes)
+		if setup.Account.IdentityValue(authorization) != before {
+			return nil, errDifferentAccount
+		}
+	} else {
+		maps.Copy(authorization, changes)
 	}
 	sealed, err := m.sealSettings(setup, authorization)
 	if err != nil {
 		return nil, err
 	}
-	if report := m.CheckAuthorization(ctx, SMSAccount{Setup: setup, Authorization: authorization}); report.Issue == IssueInvalidCredentials {
-		if err := m.recordSetupFailure(ctx, s, id, "rotateAuthorization", integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS); err != nil {
-			return nil, err
+	report, err := m.checkNewAuthorization(ctx, setup, authorization)
+	if err != nil {
+		if errors.Is(err, errAuthorizationRejected) {
+			if failure := m.recordSetupFailure(ctx, s, id, "rotateAuthorization", integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS); failure != nil {
+				return nil, failure
+			}
 		}
-		return nil, errAuthorizationRejected
+		return nil, err
+	}
+	if current.ProviderAccountID != "" && report.accountID != current.ProviderAccountID {
+		return nil, errDifferentAccount
 	}
 
 	return &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed}, nil
@@ -391,7 +401,7 @@ func checkProviderLimit(perSecond, perDay *int) error {
 var metadataFields = []string{
 	connection.FieldID, connection.FieldName, connection.FieldProviderID, connection.FieldSettingsVersion,
 	connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization,
-	connection.FieldCanSetPause, connection.FieldCanDelete, connection.FieldOrderSubscriptionState,
+	connection.FieldCanSetPause, connection.FieldCanDelete, connection.FieldTopicSubscriptionsEncrypted,
 	connection.FieldMaxPerSecond, connection.FieldMaxPerDay,
 	connection.FieldCreatedAt,
 }
@@ -436,15 +446,15 @@ func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused 
 type DeleteBlocker string
 
 const (
-	DeleteBlockerManaged           DeleteBlocker = "managed"
-	DeleteBlockerOrderSubscription DeleteBlocker = "orderSubscription"
-	DeleteBlockerSenders           DeleteBlocker = "senders"
+	DeleteBlockerManaged            DeleteBlocker = "managed"
+	DeleteBlockerTopicSubscriptions DeleteBlocker = "topicSubscriptions"
+	DeleteBlockerSenders            DeleteBlocker = "senders"
 )
 
 type Dependencies struct {
-	Senders           []*ent.Integration
-	OrderSubscription bool
-	DeleteBlockedBy   DeleteBlocker
+	Senders            []*ent.Integration
+	TopicSubscriptions bool
+	DeleteBlockedBy    DeleteBlocker
 }
 
 func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dependencies, error) {
@@ -457,11 +467,11 @@ func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dep
 	if err != nil {
 		return Dependencies{}, err
 	}
-	hasOrderSubscription := orderSubscriptionInUse(current)
+	hasTopicSubscriptions := topicSubscriptionsInUse(current)
 	return Dependencies{
-		Senders:           rows,
-		OrderSubscription: hasOrderSubscription,
-		DeleteBlockedBy:   deleteBlocker(current, len(rows) > 0),
+		Senders:            rows,
+		TopicSubscriptions: hasTopicSubscriptions,
+		DeleteBlockedBy:    deleteBlocker(current, len(rows) > 0),
 	}, nil
 }
 
@@ -484,7 +494,7 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		switch deleteBlocker(current, used) {
 		case DeleteBlockerManaged:
 			return errManagedAction
-		case DeleteBlockerOrderSubscription, DeleteBlockerSenders:
+		case DeleteBlockerTopicSubscriptions, DeleteBlockerSenders:
 			return errInUse
 		}
 		// Archived senders retain their account reference for delivery history. Remove
@@ -500,8 +510,8 @@ func deleteBlocker(current *ent.Connection, hasSenders bool) DeleteBlocker {
 	switch {
 	case !current.CanDelete:
 		return DeleteBlockerManaged
-	case orderSubscriptionInUse(current):
-		return DeleteBlockerOrderSubscription
+	case topicSubscriptionsInUse(current):
+		return DeleteBlockerTopicSubscriptions
 	case hasSenders:
 		return DeleteBlockerSenders
 	default:
@@ -509,8 +519,8 @@ func deleteBlocker(current *ent.Connection, hasSenders bool) DeleteBlocker {
 	}
 }
 
-func orderSubscriptionInUse(current *ent.Connection) bool {
-	return current.OrderSubscriptionState != ordersubscription.Inactive
+func topicSubscriptionsInUse(current *ent.Connection) bool {
+	return current.TopicSubscriptionsEncrypted != ""
 }
 
 func senders(s *ent.Scoped, id int64) *ent.IntegrationQuery {

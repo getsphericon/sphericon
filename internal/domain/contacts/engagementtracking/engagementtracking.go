@@ -211,7 +211,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, in RecordInput) (Rec
 // RecordIn records an observation of a Destination's consent inside the bus transaction s is bound
 // to, and returns what it did with the consent that stands after it. Provenance is checked first:
 // a `denied` applies from any provenance, a `granted` over a standing `denied` only through
-// GrantFromPageIn with fresh proof, else ErrRefusalStands. Then time (consentstamps): an observation
+// grantFromPageIn with fresh proof, else ErrRefusalStands. Then time (consentstamps): an observation
 // older than the one that set consent changes nothing and is recorded as contact.consent_superseded for
 // the Contact holding the Destination (Superseded), once however often it is replayed, whether or
 // not it agrees with the consent standing; the observation that set the consent, replayed, records
@@ -231,14 +231,14 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, in RecordInput) (R
 	return Recorded{Outcome: r.outcome, Consent: consentOf(r.in.Channel, r.in.Destination, r.standing, dflt)}, nil
 }
 
-// PageGrantInput identifies the Destination whose holder is granting tracking.
-type PageGrantInput struct {
+// pageGrantInput identifies the Destination whose holder is granting tracking.
+type pageGrantInput struct {
 	Channel     channels.Channel
 	Destination string
 }
 
-// GrantFromPageIn records the person's own grant from fresh proof in the caller's transaction.
-func (m *Module) GrantFromPageIn(ctx context.Context, s *ent.Scoped, in PageGrantInput, proof destinationproof.Proof) error {
+// grantFromPageIn records the person's own grant from fresh proof in the caller's transaction.
+func (m *Module) grantFromPageIn(ctx context.Context, s *ent.Scoped, in pageGrantInput, proof destinationproof.Proof) error {
 	_, err := m.record(ctx, s, RecordInput{Channel: in.Channel, Destination: in.Destination, State: Granted, Provenance: Page}, &proof)
 	return err
 }
