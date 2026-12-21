@@ -361,6 +361,21 @@ test('Erase is enabled for captured messages alone, shown as a count', async () 
   await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
 })
 
+test('Erase is enabled for unsettled store orders alone, shown as a count', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSitePrivacyLookupsCreateMockHandler(holdings({ unsettledOrderDeliveries: 1 })),
+  )
+
+  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+  await lookUp(screen, 'buyer@example.com')
+
+  await expect
+    .element(screen.getByText('Store orders waiting to be recorded: 1'))
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
+})
+
 test('a not-found answer says nothing was found and refreshes the lookup', async () => {
   let current = held
   worker.use(

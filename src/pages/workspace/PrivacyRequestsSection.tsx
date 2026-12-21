@@ -36,11 +36,17 @@ function privacyLookupOptions(workspaceId: string, address: string) {
 }
 
 // The two decisions the lookup drives. Erase is possible exactly while Erasure would find
-// something: a Contact, delivery records or captured messages hold the address (kept
+// something: a Contact, delivery records, captured messages or unsettled store order deliveries
+// hold the address (kept
 // opt-outs alone do not count). Nothing is held when every count is zero, no Contact exists and
 // no tracking refusal stands (one is kept without a count of its own).
 function canErase(held: SiteContactHoldings): boolean {
-  return held.contactHeld || held.deliveryRecords > 0 || held.capturedMessages > 0
+  return (
+    held.contactHeld ||
+    held.deliveryRecords > 0 ||
+    held.capturedMessages > 0 ||
+    held.unsettledOrderDeliveries > 0
+  )
 }
 
 function holdsNothing(held: SiteContactHoldings): boolean {
@@ -51,6 +57,7 @@ function holdsNothing(held: SiteContactHoldings): boolean {
     held.unsubscribes === 0 &&
     held.suppressions === 0 &&
     held.capturedMessages === 0 &&
+    held.unsettledOrderDeliveries === 0 &&
     held.trackingRefusals.length === 0
   )
 }
@@ -184,6 +191,11 @@ function EmailHoldings({
       <Text>{t(($) => $.settings.privacy.events, { n: held.events })}</Text>
       <Text>{t(($) => $.settings.privacy.deliveryRecords, { n: held.deliveryRecords })}</Text>
       <Text>{t(($) => $.settings.privacy.capturedMessages, { n: held.capturedMessages })}</Text>
+      <Text>
+        {t(($) => $.settings.privacy.unsettledOrderDeliveries, {
+          n: held.unsettledOrderDeliveries,
+        })}
+      </Text>
       <Group mt="xs">
         <DownloadTrigger
           data={async () => exportMutation.mutateAsync({ email })}

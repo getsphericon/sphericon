@@ -69,8 +69,13 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 		if !current.Paused && current.OrderSubscriptionState != ordersubscription.Active {
 			return inboundfacts.ErrUnavailable
 		}
-		id, err := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).
-			SetNormalizedOrder(body).SetProcessingState(storeorderprocessing.Pending).
+		create := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).
+			SetNormalizedOrder(body).SetProcessingState(storeorderprocessing.Pending)
+		// The customer is found by a digest of their email while the delivery is unsettled (ADR 0337).
+		if customer := CustomerHash(ts.WorkspaceID(), order.GetEmail()); customer != "" {
+			create.SetCustomerEmailHash(customer)
+		}
+		id, err := create.
 			OnConflictColumns(storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldDeliveryKey).
 			DoNothing().ID(ctx)
 		inserted, err := db.Inserted(err)
@@ -314,7 +319,7 @@ func moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64, before, next s
 				SetProcessingState(to)
 			switch to {
 			case storeorderprocessing.Applied, storeorderprocessing.Conflict, storeorderprocessing.Invalid, storeorderprocessing.Discarded:
-				update.ClearNormalizedOrder()
+				update.ClearNormalizedOrder().ClearCustomerEmailHash()
 			case storeorderprocessing.Pending, storeorderprocessing.Failed:
 			}
 			count, err := update.Save(ctx)

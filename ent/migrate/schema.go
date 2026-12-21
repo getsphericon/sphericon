@@ -5455,6 +5455,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "delivery_key", Type: field.TypeString},
 		{Name: "normalized_order", Type: field.TypeBytes, Nullable: true},
+		{Name: "customer_email_hash", Type: field.TypeString, Nullable: true},
 		{Name: "processing_state", Type: field.TypeEnum, Enums: []string{"pending", "applied", "conflict", "invalid", "failed", "discarded"}},
 		{Name: "conflict_acknowledged_at", Type: field.TypeTime, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64},
@@ -5469,19 +5470,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "store_order_events_connections_store_order_events",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[7]},
+				Columns:    []*schema.Column{StoreOrderEventsColumns[8]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "store_order_events_users_conflict_acknowledger",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[8]},
+				Columns:    []*schema.Column{StoreOrderEventsColumns[9]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "store_order_events_workspaces_store_order_events",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[9]},
+				Columns:    []*schema.Column{StoreOrderEventsColumns[10]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -5490,22 +5491,30 @@ var (
 			{
 				Name:    "storeorderevent_workspace_id_connection_id_delivery_key",
 				Unique:  true,
-				Columns: []*schema.Column{StoreOrderEventsColumns[9], StoreOrderEventsColumns[7], StoreOrderEventsColumns[3]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[10], StoreOrderEventsColumns[8], StoreOrderEventsColumns[3]},
 			},
 			{
 				Name:    "storeorderevent_workspace_id_connection_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[9], StoreOrderEventsColumns[7], StoreOrderEventsColumns[0]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[10], StoreOrderEventsColumns[8], StoreOrderEventsColumns[0]},
+			},
+			{
+				Name:    "storeorderevent_workspace_id_customer_email_hash",
+				Unique:  false,
+				Columns: []*schema.Column{StoreOrderEventsColumns[10], StoreOrderEventsColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "customer_email_hash IS NOT NULL",
+				},
 			},
 			{
 				Name:    "storeorderevent_conflict_acknowledged_by",
 				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[8]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[9]},
 			},
 			{
 				Name:    "storeorderevent_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[9], StoreOrderEventsColumns[7]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[10], StoreOrderEventsColumns[8]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "processing_state = 'failed' OR (processing_state = 'conflict' AND conflict_acknowledged_at IS NULL)",
 				},

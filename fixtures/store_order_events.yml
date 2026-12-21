@@ -20,3 +20,45 @@
   processing_state: applied
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Initech's store holds unsettled deliveries, each with its order and the digest of its customer's email
+# (callbackinterpretation.CustomerHash), for the Erasure tests (ADR 0337).
+# ContactErasable's order, waiting behind the paused store.
+- id: 985010 # fixture: StoreOrderEventErasableWaiting
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-erasable-waiting
+  normalized_order: '\x0a1d666978747572652d696e69746563682d6f726465722d77616974696e671214323032362d31322d30315431303a30303a30305a1a03555344220531392e30302a2a0a0f666978747572652d70726f647563741a07537461706c657222055354502d312801320531392e303032116572696e40696e69746563682e74657374'
+  customer_email_hash: c74e6bab2efd776d951dbc55e0d6589e421324f89bd368ba1a7347ba530e1ba3
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# ContactErasable's order, failed until a Member retries or discards it.
+- id: 985011 # fixture: StoreOrderEventErasableFailed
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-erasable-failed
+  normalized_order: '\x0a1c666978747572652d696e69746563682d6f726465722d6661696c65641214323032362d31322d30315431303a30303a30305a1a035553442204372e30302a290a0f666978747572652d70726f647563741a07537461706c657222055354502d3128013204372e303032116572696e40696e69746563682e74657374'
+  customer_email_hash: c74e6bab2efd776d951dbc55e0d6589e421324f89bd368ba1a7347ba530e1ba3
+  processing_state: failed
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# the waiting order of gone@initech.test, an address no Contact holds.
+- id: 985012 # fixture: StoreOrderEventAddressOnlyWaiting
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-address-only
+  normalized_order: '\x0a1d666978747572652d696e69746563682d6f726465722d616464726573731214323032362d31322d30315431303a30303a30305a1a03555344220531322e30302a2a0a0f666978747572652d70726f647563741a07537461706c657222055354502d312801320531322e30303211676f6e6540696e69746563682e74657374'
+  customer_email_hash: 8c5266adcbfa134a7d63b842bbcabfd05ff82e34f7476e24ec9286491232f4b4
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# ContactBystander's waiting order, which an Erasure of another keeps.
+- id: 985013 # fixture: StoreOrderEventBystanderWaiting
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-bystander
+  normalized_order: '\x0a1f666978747572652d696e69746563682d6f726465722d62797374616e6465721214323032362d31322d30315431303a30303a30305a1a035553442204382e30302a290a0f666978747572652d70726f647563741a07537461706c657222055354502d3128013204382e3030321062656e40696e69746563682e74657374'
+  customer_email_hash: 7b08ce8a994295dfc107080a0e2524262c709f5ff7aca8882a21ec42d5eeedb1
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

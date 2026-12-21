@@ -146,6 +146,9 @@ model SiteContactHoldings {
   /** Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number */
   capturedMessages: int32;
 
+  /** Store order deliveries that wait or have failed with the address as their customer, a count, never their content; 0 on a phone number */
+  unsettledOrderDeliveries: int32;
+
   /** The opt-outs that stand for the address or number, oldest first */
   standingOptOuts: SiteHeldOptOut[];
 

@@ -47522,6 +47522,7 @@
           "unsubscribes",
           "suppressions",
           "capturedMessages",
+          "unsettledOrderDeliveries",
           "standingOptOuts",
           "activeSuppressions",
           "trackingRefusals"
@@ -47559,6 +47560,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number"
+          },
+          "unsettledOrderDeliveries": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Store order deliveries that wait or have failed with the address as their customer, a count, never their content; 0 on a phone number"
           },
           "standingOptOuts": {
             "type": "array",

@@ -33,6 +33,8 @@ type StoreOrderEvent struct {
 	DeliveryKey string `json:"-"`
 	// NormalizedOrder holds the value of the "normalized_order" field.
 	NormalizedOrder []byte `json:"-"`
+	// CustomerEmailHash holds the value of the "customer_email_hash" field.
+	CustomerEmailHash *string `json:"-"`
 	// ProcessingState holds the value of the "processing_state" field.
 	ProcessingState storeorderprocessing.State `json:"processing_state,omitempty"`
 	// ConflictAcknowledgedAt holds the value of the "conflict_acknowledged_at" field.
@@ -100,7 +102,7 @@ func (*StoreOrderEvent) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case storeorderevent.FieldID, storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldConflictAcknowledgedBy:
 			values[i] = new(sql.NullInt64)
-		case storeorderevent.FieldDeliveryKey, storeorderevent.FieldProcessingState:
+		case storeorderevent.FieldDeliveryKey, storeorderevent.FieldCustomerEmailHash, storeorderevent.FieldProcessingState:
 			values[i] = new(sql.NullString)
 		case storeorderevent.FieldCreatedAt, storeorderevent.FieldUpdatedAt, storeorderevent.FieldConflictAcknowledgedAt:
 			values[i] = new(sql.NullTime)
@@ -160,6 +162,13 @@ func (_m *StoreOrderEvent) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field normalized_order", values[i])
 			} else if value != nil {
 				_m.NormalizedOrder = *value
+			}
+		case storeorderevent.FieldCustomerEmailHash:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field customer_email_hash", values[i])
+			} else if value.Valid {
+				_m.CustomerEmailHash = new(string)
+				*_m.CustomerEmailHash = value.String
 			}
 		case storeorderevent.FieldProcessingState:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -247,6 +256,8 @@ func (_m *StoreOrderEvent) String() string {
 	builder.WriteString("delivery_key=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("normalized_order=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("customer_email_hash=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("processing_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ProcessingState))

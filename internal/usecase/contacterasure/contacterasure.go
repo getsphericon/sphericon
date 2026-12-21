@@ -36,6 +36,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/visitor"
@@ -62,6 +64,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies/notifiesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation/callbackinterpretationunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap/frequencycapunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -222,6 +226,7 @@ type UseCase struct {
 	optOuts       *unsubscribesunchecked.Module
 	suppressions  *suppressionsunchecked.Module
 	confirmations *confirmationsunchecked.Module
+	deliveries    *callbackinterpretationunchecked.Module
 	events        *eventsunchecked.Module
 	// chats reads the Telegram users Bound to the Contact.
 	chats *bindings.Chats
@@ -255,6 +260,7 @@ func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module,
 		optOuts:       unsubscribesunchecked.New(),
 		suppressions:  suppressionsunchecked.New(),
 		confirmations: confirmationsunchecked.New(),
+		deliveries:    callbackinterpretationunchecked.New(),
 		events:        eventsunchecked.New(bus.Registry()),
 		chats:         chats,
 		tracking:      tracking,
@@ -427,6 +433,11 @@ func (u *UseCase) steps() []step {
 		},
 		u.detachOptOuts,
 		u.anonymizeDelivery,
+		// The customer of the store order deliveries that wait or have failed for the subject's address
+		// (ADR 0337); each keeps its order without them and settles as any other.
+		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+			return u.deliveries.EraseCustomer(ctx, s, t.Email)
+		},
 		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.
 		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
 			return u.captured.EraseTo(ctx, s, t.addresses())
@@ -568,6 +579,9 @@ func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target
 		if !known && err == nil {
 			known, err = s.TrackingAttempt().Query().Where(trackingattempt.Email(id.Email)).Exist(ctx)
 		}
+		if !known && err == nil {
+			known, err = s.StoreOrderEvent().Query().Where(unsettledDeliveriesOf(s, id.Email)).Exist(ctx)
+		}
 	case id.VisitorID != "":
 		ref, found, refErr := visitorRef(ctx, s, id)
 		if refErr != nil {
@@ -594,4 +608,10 @@ func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target
 	}
 	t.IdentifierKind = id.kind()
 	return t, nil
+}
+
+// unsettledDeliveriesOf matches the store order deliveries of the Workspace of s that wait or have
+// failed for address: only those keep the digest of their customer's email (ADR 0337).
+func unsettledDeliveriesOf(s *ent.Scoped, address emailaddress.Address) predicate.StoreOrderEvent {
+	return storeorderevent.CustomerEmailHash(callbackinterpretation.CustomerHash(s.WorkspaceID(), address.String()))
 }
