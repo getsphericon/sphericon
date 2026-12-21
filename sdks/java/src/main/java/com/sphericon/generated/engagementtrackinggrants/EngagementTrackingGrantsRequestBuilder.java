@@ -40,6 +40,7 @@ public class EngagementTrackingGrantsRequestBuilder extends BaseRequestBuilder {
      * Record that a destination agreed to have its opens and clicks tracked, as an `imported`consent collected outside sphericon (a consent banner, an account setting). It is kept in`&lt;channel&gt;.engagement_tracking_granted` and is refused with a conflict over a standingrefusal: only the person can lift one. An observation that occurred before the consentstanding changes nothing and is answered as `superseded`.
      * @param body An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to
      * @return a {@link RecordedEngagementTrackingConsent}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +52,7 @@ public class EngagementTrackingGrantsRequestBuilder extends BaseRequestBuilder {
      * @param body An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RecordedEngagementTrackingConsent}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +60,7 @@ public class EngagementTrackingGrantsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, RecordedEngagementTrackingConsent::createFromDiscriminatorValue);
     }

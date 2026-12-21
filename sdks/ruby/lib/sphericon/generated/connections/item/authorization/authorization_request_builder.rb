@@ -24,6 +24,7 @@ module Sphericon
             def delete(request_configuration = nil)
               request_info = to_delete_request_information(request_configuration)
               error_mapping = {}
+              error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
               error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
               @request_adapter.send_no_response_content_async(request_info, error_mapping)
             end

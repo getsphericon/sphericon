@@ -40,6 +40,7 @@ public class InitialTokensRequestBuilder extends BaseRequestBuilder {
      * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
      * @param body The request body
      * @return a {@link CreateApiTokenResponse}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +52,7 @@ public class InitialTokensRequestBuilder extends BaseRequestBuilder {
      * @param body The request body
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link CreateApiTokenResponse}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +60,7 @@ public class InitialTokensRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, CreateApiTokenResponse::createFromDiscriminatorValue);
     }

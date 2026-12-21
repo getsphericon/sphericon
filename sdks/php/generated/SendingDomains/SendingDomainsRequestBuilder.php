@@ -61,6 +61,7 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
     public function get(?SendingDomainsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [SendingDomainList::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -76,6 +77,7 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
     public function post(CreateSendingDomainInput $body, ?SendingDomainsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [SendingDomainResource::class, 'createFromDiscriminatorValue'], $errorMappings);

@@ -51,6 +51,7 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
     public function get(?BroadcastsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [BroadcastList::class, 'createFromDiscriminatorValue'], $errorMappings);

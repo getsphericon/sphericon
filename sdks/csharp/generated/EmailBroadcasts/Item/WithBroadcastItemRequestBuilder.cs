@@ -45,6 +45,7 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
         /// <returns>A <see cref="global::Sphericon.Generated.Models.EmailBroadcastResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -58,6 +59,7 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.EmailBroadcastResource>(requestInfo, global::Sphericon.Generated.Models.EmailBroadcastResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
@@ -69,6 +71,9 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
         /// <param name="body">Request body for updating a draft email broadcast</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 412 status code</exception>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 428 status code</exception>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -83,6 +88,9 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
             var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "412", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "428", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.EmailBroadcastResource>(requestInfo, global::Sphericon.Generated.Models.EmailBroadcastResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);

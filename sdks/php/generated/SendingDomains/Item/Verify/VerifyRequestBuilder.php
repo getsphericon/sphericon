@@ -39,6 +39,7 @@ class VerifyRequestBuilder extends BaseRequestBuilder
     public function post(?VerifyRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [SendingDomainResource::class, 'createFromDiscriminatorValue'], $errorMappings);

@@ -110,6 +110,7 @@ public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
     /**
      * Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/&lt;channel&gt;-broadcasts/{broadcastId}` answers. The answer&apos;s `ETag` is its Revision
      * @return a {@link BroadcastSummary}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -120,12 +121,14 @@ public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
      * Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/&lt;channel&gt;-broadcasts/{broadcastId}` answers. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link BroadcastSummary}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public BroadcastSummary get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, BroadcastSummary::createFromDiscriminatorValue);
     }

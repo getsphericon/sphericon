@@ -5,4 +5,5 @@ package externalapi
 const (
 	MediaTypeApplicationJSON        string = "application/json"
 	MediaTypeApplicationOctetStream string = "application/octet-stream"
+	MediaTypeApplicationProblemJSON string = "application/problem+json"
 )

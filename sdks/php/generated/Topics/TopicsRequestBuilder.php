@@ -53,6 +53,7 @@ class TopicsRequestBuilder extends BaseRequestBuilder
     public function get(?TopicsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TopicList::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -68,6 +69,7 @@ class TopicsRequestBuilder extends BaseRequestBuilder
     public function post(CreateTopicInput $body, ?TopicsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TopicResource::class, 'createFromDiscriminatorValue'], $errorMappings);

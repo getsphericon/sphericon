@@ -49,6 +49,7 @@ class EventsRequestBuilder extends BaseRequestBuilder
     public function post(RecordEventsInput $body, ?EventsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [RecordEventsResult::class, 'createFromDiscriminatorValue'], $errorMappings);

@@ -53,6 +53,7 @@ class SuppressionsRequestBuilder extends BaseRequestBuilder
     public function get(?SuppressionsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [SuppressionList::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -68,6 +69,7 @@ class SuppressionsRequestBuilder extends BaseRequestBuilder
     public function post(CreateSuppressionInput $body, ?SuppressionsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [SuppressionResource::class, 'createFromDiscriminatorValue'], $errorMappings);

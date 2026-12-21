@@ -52,6 +52,7 @@ public class VersionsRequestBuilder extends BaseRequestBuilder {
     /**
      * List a segment&apos;s versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
      * @return a {@link SegmentVersionList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -62,12 +63,14 @@ public class VersionsRequestBuilder extends BaseRequestBuilder {
      * List a segment&apos;s versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SegmentVersionList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public SegmentVersionList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, SegmentVersionList::createFromDiscriminatorValue);
     }

@@ -39,6 +39,7 @@ class ProviderCatalogRequestBuilder extends BaseRequestBuilder
     public function get(?ProviderCatalogRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ProviderCatalogList::class, 'createFromDiscriminatorValue'], $errorMappings);

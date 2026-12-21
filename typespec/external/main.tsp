@@ -123,4 +123,5 @@ using TypeSpec.Versioning;
   "rateLimitHeaders"
 )
 @closedRequestBodies
+@derivedErrors
 namespace Sphericon;

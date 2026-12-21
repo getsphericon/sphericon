@@ -39,6 +39,7 @@ class AuditEntriesRequestBuilder extends BaseRequestBuilder
     public function get(?AuditEntriesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [AuditEntryList::class, 'createFromDiscriminatorValue'], $errorMappings);

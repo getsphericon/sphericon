@@ -179,6 +179,9 @@ func (s *APITokenInfoHeaders) SetResponse(val APITokenInfo) {
 	s.Response = val
 }
 
+func (*APITokenInfoHeaders) meGetRes()     {}
+func (*APITokenInfoHeaders) tokensGetRes() {}
+
 // A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it
 // counts no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/ApiTokenList
@@ -266,6 +269,8 @@ func (s *APITokenListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *APITokenListHeaders) SetResponse(val APITokenList) {
 	s.Response = val
 }
+
+func (*APITokenListHeaders) tokensListRes() {}
 
 // Every API token scope: the one vocabulary of the external API.
 // Ref: #/components/schemas/ApiTokenScope
@@ -1967,6 +1972,8 @@ func (s *AttentionListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *AttentionListHeaders) SetResponse(val AttentionList) {
 	s.Response = val
 }
+
+func (*AttentionListHeaders) attentionGetRes() {}
 
 // The object that needs attention, by `type`.
 // Ref: #/components/schemas/AttentionObject
@@ -4062,6 +4069,8 @@ func (s *AuditEntryListHeaders) SetResponse(val AuditEntryList) {
 	s.Response = val
 }
 
+func (*AuditEntryListHeaders) auditEntriesListRes() {}
+
 // One immutable Audit entry (Enterprise).
 // Ref: #/components/schemas/AuditEntryResource
 type AuditEntryResource struct {
@@ -4721,6 +4730,8 @@ func (s *AutomationDraftReviewHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *AutomationDraftReviewHeaders) SetResponse(val AutomationDraftReview) {
 	s.Response = val
 }
+
+func (*AutomationDraftReviewHeaders) automationsReviewRes() {}
 
 // Email delivery and engagement for this Automation.
 // Ref: #/components/schemas/AutomationEmailFigures
@@ -6469,6 +6480,8 @@ func (s *AutomationListHeaders) SetResponse(val AutomationList) {
 	s.Response = val
 }
 
+func (*AutomationListHeaders) automationsListRes() {}
+
 // What one Notify step did in the current period, over every version that had it.
 // Ref: #/components/schemas/AutomationNotifyFigures
 type AutomationNotifyFigures struct {
@@ -7174,6 +7187,8 @@ func (s *AutomationReportHeaders) SetResponse(val AutomationReport) {
 	s.Response = val
 }
 
+func (*AutomationReportHeaders) automationsReportRes() {}
+
 // The length of the period an automation's results are read over, in Report days (ADR 0057), today
 // included.
 // Ref: #/components/schemas/AutomationReportPeriod
@@ -7478,6 +7493,8 @@ func (s *AutomationResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *AutomationResourceHeaders) SetResponse(val AutomationResource) {
 	s.Response = val
 }
+
+func (*AutomationResourceHeaders) automationsCreateRes() {}
 
 // An automation's results over a period of Report days, read from its enrollments, with the period
 // just before it to compare with.
@@ -11175,6 +11192,38 @@ func (s *AutomationsGetOKHeaders) SetResponse(val AutomationResource) {
 	s.Response = val
 }
 
+func (*AutomationsGetOKHeaders) automationsArchiveRes()    {}
+func (*AutomationsGetOKHeaders) automationsDeactivateRes() {}
+func (*AutomationsGetOKHeaders) automationsGetRes()        {}
+func (*AutomationsGetOKHeaders) automationsPublishRes()    {}
+func (*AutomationsGetOKHeaders) automationsRevertRes()     {}
+func (*AutomationsGetOKHeaders) automationsUnarchiveRes()  {}
+func (*AutomationsGetOKHeaders) automationsUpdateRes()     {}
+
+type AutomationsPublishPreconditionFailed ProblemDetailsHeaders
+
+func (*AutomationsPublishPreconditionFailed) automationsPublishRes() {}
+
+type AutomationsPublishPreconditionRequired ProblemDetailsHeaders
+
+func (*AutomationsPublishPreconditionRequired) automationsPublishRes() {}
+
+type AutomationsRevertPreconditionFailed ProblemDetailsHeaders
+
+func (*AutomationsRevertPreconditionFailed) automationsRevertRes() {}
+
+type AutomationsRevertPreconditionRequired ProblemDetailsHeaders
+
+func (*AutomationsRevertPreconditionRequired) automationsRevertRes() {}
+
+type AutomationsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*AutomationsUpdatePreconditionFailed) automationsUpdateRes() {}
+
+type AutomationsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*AutomationsUpdatePreconditionRequired) automationsUpdateRes() {}
+
 // A Wait for event waits for an Event one of its Event matchers matches, on the Contact its Condition,
 // if any, holds for (ADR 0124, ADR 0180).
 // Ref: #/components/schemas/AwaitedEvent
@@ -14024,6 +14073,8 @@ func (s *BrandKitResourceHeaders) SetResponse(val BrandKitResource) {
 	s.Response = val
 }
 
+func (*BrandKitResourceHeaders) brandKitGetRes() {}
+
 // The Channel a Broadcast sends on, fixed when it is created (ADR 0080).
 // Ref: #/components/schemas/BroadcastChannel
 type BroadcastChannel string
@@ -14355,6 +14406,8 @@ func (s *BroadcastListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *BroadcastListHeaders) SetResponse(val BroadcastList) {
 	s.Response = val
 }
+
+func (*BroadcastListHeaders) broadcastsListRes() {}
 
 // Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does not
 // report is null, never zero: Telegram reports no delivered, opened, bounced or complained count and
@@ -14804,6 +14857,8 @@ func (s *BroadcastReportHeaders) SetResponse(val BroadcastReport) {
 	s.Response = val
 }
 
+func (*BroadcastReportHeaders) broadcastsReportRes() {}
+
 // What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it
 // since it was last scheduled or sent, who last changed its segment, how many recipients it would take
 // and every reason Schedule would refuse it now. It is answered for any broadcast that can be read,
@@ -14961,6 +15016,8 @@ func (s *BroadcastReviewHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *BroadcastReviewHeaders) SetResponse(val BroadcastReview) {
 	s.Response = val
 }
+
+func (*BroadcastReviewHeaders) broadcastsReviewRes() {}
 
 // A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each
 // Recipient's time zone (ADR 0157).
@@ -15511,6 +15568,15 @@ func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
 }
 
+func (*BroadcastSummaryHeaders) broadcastsArchiveRes()    {}
+func (*BroadcastSummaryHeaders) broadcastsCancelRes()     {}
+func (*BroadcastSummaryHeaders) broadcastsGetRes()        {}
+func (*BroadcastSummaryHeaders) broadcastsGetSegmentRes() {}
+func (*BroadcastSummaryHeaders) broadcastsScheduleRes()   {}
+func (*BroadcastSummaryHeaders) broadcastsSetSegmentRes() {}
+func (*BroadcastSummaryHeaders) broadcastsUnarchiveRes()  {}
+func (*BroadcastSummaryHeaders) broadcastsUnscheduleRes() {}
+
 // BroadcastsDeleteSegmentNoContent is response for BroadcastsDeleteSegment operation.
 type BroadcastsDeleteSegmentNoContent struct {
 	IdempotentReplayed OptBool
@@ -15558,6 +15624,32 @@ func (s *BroadcastsDeleteSegmentNoContent) SetRateLimitPolicy(val OptString) {
 func (s *BroadcastsDeleteSegmentNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*BroadcastsDeleteSegmentNoContent) broadcastsDeleteSegmentRes() {}
+
+type BroadcastsDeleteSegmentPreconditionFailed ProblemDetailsHeaders
+
+func (*BroadcastsDeleteSegmentPreconditionFailed) broadcastsDeleteSegmentRes() {}
+
+type BroadcastsDeleteSegmentPreconditionRequired ProblemDetailsHeaders
+
+func (*BroadcastsDeleteSegmentPreconditionRequired) broadcastsDeleteSegmentRes() {}
+
+type BroadcastsSchedulePreconditionFailed ProblemDetailsHeaders
+
+func (*BroadcastsSchedulePreconditionFailed) broadcastsScheduleRes() {}
+
+type BroadcastsSchedulePreconditionRequired ProblemDetailsHeaders
+
+func (*BroadcastsSchedulePreconditionRequired) broadcastsScheduleRes() {}
+
+type BroadcastsSetSegmentPreconditionFailed ProblemDetailsHeaders
+
+func (*BroadcastsSetSegmentPreconditionFailed) broadcastsSetSegmentRes() {}
+
+type BroadcastsSetSegmentPreconditionRequired ProblemDetailsHeaders
+
+func (*BroadcastsSetSegmentPreconditionRequired) broadcastsSetSegmentRes() {}
 
 // Safe diagnostic for one operation, in the order received.
 // Ref: #/components/schemas/BusinessOperation
@@ -15908,6 +16000,8 @@ func (s *CapturedMessageListHeaders) SetResponse(val CapturedMessageList) {
 	s.Response = val
 }
 
+func (*CapturedMessageListHeaders) capturedMessagesListRes() {}
+
 // A message a Test inbox kept instead of sending it out: what the recipient would have received.
 // Ref: #/components/schemas/CapturedMessageResource
 type CapturedMessageResource struct {
@@ -16152,6 +16246,8 @@ func (s *CapturedMessageResourceHeaders) SetSphericonVersion(val OptAPIVersion) 
 func (s *CapturedMessageResourceHeaders) SetResponse(val CapturedMessageResource) {
 	s.Response = val
 }
+
+func (*CapturedMessageResourceHeaders) capturedMessagesGetRes() {}
 
 // A Captured message as the list shows it: without the content.
 // Ref: #/components/schemas/CapturedMessageSummary
@@ -16403,6 +16499,8 @@ func (s *CapturedMessagesDeleteAllNoContent) SetSphericonVersion(val OptAPIVersi
 	s.SphericonVersion = val
 }
 
+func (*CapturedMessagesDeleteAllNoContent) capturedMessagesDeleteAllRes() {}
+
 // CapturedMessagesDeleteNoContent is response for CapturedMessagesDelete operation.
 type CapturedMessagesDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -16450,6 +16548,8 @@ func (s *CapturedMessagesDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *CapturedMessagesDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*CapturedMessagesDeleteNoContent) capturedMessagesDeleteRes() {}
 
 // A Contact's consent on one Channel it has, or had, a Destination on.
 // Ref: #/components/schemas/ChannelConsent
@@ -17374,6 +17474,8 @@ func (s *ConfirmationListHeaders) SetResponse(val ConfirmationList) {
 	s.Response = val
 }
 
+func (*ConfirmationListHeaders) confirmationsListRes() {}
+
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
 // with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on),
@@ -17562,6 +17664,8 @@ func (s *ConfirmationRequestResultHeaders) SetResponse(val ConfirmationRequestRe
 	s.Response = val
 }
 
+func (*ConfirmationRequestResultHeaders) confirmationRequestsCreateRes() {}
+
 // A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number
 // that has one.
 // Ref: #/components/schemas/ConfirmationResource
@@ -17734,6 +17838,8 @@ func (s *ConfirmationResourceHeaders) SetResponse(val ConfirmationResource) {
 	s.Response = val
 }
 
+func (*ConfirmationResourceHeaders) confirmationsCreateRes() {}
+
 // ConfirmationsGetOKHeaders wraps ConfirmationResource with response headers.
 type ConfirmationsGetOKHeaders struct {
 	IdempotentReplayed OptBool
@@ -17792,6 +17898,8 @@ func (s *ConfirmationsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ConfirmationsGetOKHeaders) SetResponse(val ConfirmationResource) {
 	s.Response = val
 }
+
+func (*ConfirmationsGetOKHeaders) confirmationsGetRes() {}
 
 // Ref: #/components/schemas/ConnectionAccountBalance
 type ConnectionAccountBalance struct {
@@ -17950,6 +18058,8 @@ func (s *ConnectionCheckHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ConnectionCheckHeaders) SetResponse(val ConnectionCheck) {
 	s.Response = val
 }
+
+func (*ConnectionCheckHeaders) connectionsCheckRes() {}
 
 // What an account check found standing in the account's way.
 // Ref: #/components/schemas/ConnectionCheckIssue
@@ -18152,6 +18262,8 @@ func (s *ConnectionDependenciesHeaders) SetResponse(val ConnectionDependencies) 
 	s.Response = val
 }
 
+func (*ConnectionDependenciesHeaders) connectionsDependenciesRes() {}
+
 // Ref: #/components/schemas/ConnectionFeatureCheck
 type ConnectionFeatureCheck struct {
 	Capability   ProviderCapability   `json:"capability"`
@@ -18341,6 +18453,8 @@ func (s *ConnectionListHeaders) SetResponse(val ConnectionList) {
 	s.Response = val
 }
 
+func (*ConnectionListHeaders) connectionsListRes() {}
+
 // Ref: #/components/schemas/ConnectionOption
 type ConnectionOption struct {
 	Value string `json:"value"`
@@ -18513,6 +18627,8 @@ func (s *ConnectionOptionsPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ConnectionOptionsPageHeaders) SetResponse(val ConnectionOptionsPage) {
 	s.Response = val
 }
+
+func (*ConnectionOptionsPageHeaders) connectionsSenderOptionsRes() {}
 
 // Ref: #/components/schemas/ConnectionPermissionCheck
 type ConnectionPermissionCheck struct {
@@ -18773,6 +18889,8 @@ func (s *ConnectionResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ConnectionResourceHeaders) SetResponse(val ConnectionResource) {
 	s.Response = val
 }
+
+func (*ConnectionResourceHeaders) connectionsCreateRes() {}
 
 // A sending route that still depends on the Connection.
 // Ref: #/components/schemas/ConnectionSender
@@ -19037,6 +19155,8 @@ func (s *ConnectionsDeleteAuthorizationNoContent) SetSphericonVersion(val OptAPI
 	s.SphericonVersion = val
 }
 
+func (*ConnectionsDeleteAuthorizationNoContent) connectionsDeleteAuthorizationRes() {}
+
 // ConnectionsDeleteNoContent is response for ConnectionsDelete operation.
 type ConnectionsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -19084,6 +19204,8 @@ func (s *ConnectionsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *ConnectionsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*ConnectionsDeleteNoContent) connectionsDeleteRes() {}
 
 // ConnectionsGetOKHeaders wraps ConnectionResource with response headers.
 type ConnectionsGetOKHeaders struct {
@@ -19144,6 +19266,11 @@ func (s *ConnectionsGetOKHeaders) SetResponse(val ConnectionResource) {
 	s.Response = val
 }
 
+func (*ConnectionsGetOKHeaders) connectionsGetRes()    {}
+func (*ConnectionsGetOKHeaders) connectionsPauseRes()  {}
+func (*ConnectionsGetOKHeaders) connectionsResumeRes() {}
+func (*ConnectionsGetOKHeaders) connectionsUpdateRes() {}
+
 // ConnectionsRetryStoreOrderEventNoContent is response for ConnectionsRetryStoreOrderEvent operation.
 type ConnectionsRetryStoreOrderEventNoContent struct {
 	IdempotentReplayed OptBool
@@ -19191,6 +19318,8 @@ func (s *ConnectionsRetryStoreOrderEventNoContent) SetRateLimitPolicy(val OptStr
 func (s *ConnectionsRetryStoreOrderEventNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*ConnectionsRetryStoreOrderEventNoContent) connectionsRetryStoreOrderEventRes() {}
 
 // An Automation the consent read names, archived or not.
 // Ref: #/components/schemas/ConsentAutomation
@@ -20055,6 +20184,8 @@ func (s *ContactConsentHeaders) SetResponse(val ContactConsent) {
 	s.Response = val
 }
 
+func (*ContactConsentHeaders) contactConsentsGetRes() {}
+
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
 // Ref: #/components/schemas/ContactEngagementTrackingInput
 type ContactEngagementTrackingInput struct {
@@ -20608,6 +20739,9 @@ func (s *ContactExportDocumentHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ContactExportDocumentHeaders) SetResponse(val ContactExportDocument) {
 	s.Response = val
 }
+
+func (*ContactExportDocumentHeaders) contactDataExportsCreateRes() {}
+func (*ContactExportDocumentHeaders) privacyDataExportsCreateRes() {}
 
 // An event tracked for the contact or its visitors.
 // Ref: #/components/schemas/ContactExportEvent
@@ -21575,6 +21709,8 @@ func (s *ContactListHeaders) SetResponse(val ContactList) {
 	s.Response = val
 }
 
+func (*ContactListHeaders) contactsListRes() {}
+
 // Contact resource.
 // Ref: #/components/schemas/ContactResource
 type ContactResource struct {
@@ -21855,6 +21991,8 @@ func (s *ContactResourceHeaders) SetResponse(val ContactResource) {
 	s.Response = val
 }
 
+func (*ContactResourceHeaders) contactsCreateRes() {}
+
 // ContactsDeleteNoContent is response for ContactsDelete operation.
 type ContactsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -21902,6 +22040,8 @@ func (s *ContactsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *ContactsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*ContactsDeleteNoContent) contactsDeleteRes() {}
 
 // ContactsGetOKHeaders wraps ContactResource with response headers.
 type ContactsGetOKHeaders struct {
@@ -21972,6 +22112,17 @@ func (s *ContactsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ContactsGetOKHeaders) SetResponse(val ContactResource) {
 	s.Response = val
 }
+
+func (*ContactsGetOKHeaders) contactsGetRes()    {}
+func (*ContactsGetOKHeaders) contactsUpdateRes() {}
+
+type ContactsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*ContactsUpdatePreconditionFailed) contactsUpdateRes() {}
+
+type ContactsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*ContactsUpdatePreconditionRequired) contactsUpdateRes() {}
 
 // One figure of a Control group period, for the Control group and for the rest of the Contacts: the
 // difference is the rest's minus the Control group's, which is what the marketing adds, with its 95%
@@ -22237,6 +22388,8 @@ func (s *ControlGroupReportHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ControlGroupReportHeaders) SetResponse(val ControlGroupReport) {
 	s.Response = val
 }
+
+func (*ControlGroupReportHeaders) workspaceControlGroupReportRes() {}
 
 type ControlGroupShare int32
 
@@ -22904,6 +23057,9 @@ func (s *CreateAPITokenResponseHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *CreateAPITokenResponseHeaders) SetResponse(val CreateAPITokenResponse) {
 	s.Response = val
 }
+
+func (*CreateAPITokenResponseHeaders) initialTokensCreateRes() {}
+func (*CreateAPITokenResponseHeaders) tokensCreateRes()        {}
 
 // Request body for creating an automation (always created inactive).
 // Ref: #/components/schemas/CreateAutomationInput
@@ -24406,6 +24562,8 @@ func (s *CustomFieldListHeaders) SetResponse(val CustomFieldList) {
 	s.Response = val
 }
 
+func (*CustomFieldListHeaders) customFieldsListRes() {}
+
 // Custom field definition: a typed, named Contact attribute (ADR 0006).
 // Ref: #/components/schemas/CustomFieldResource
 type CustomFieldResource struct {
@@ -24577,6 +24735,9 @@ func (s *CustomFieldResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *CustomFieldResourceHeaders) SetResponse(val CustomFieldResource) {
 	s.Response = val
 }
+
+func (*CustomFieldResourceHeaders) customFieldsGetRes()    {}
+func (*CustomFieldResourceHeaders) customFieldsUpdateRes() {}
 
 // What a Custom field test asks of the field's value, by `kind`. Which tests and operators a field
 // takes depends on its type, which the Custom field lists as `conditionTests`; a test the type does
@@ -25047,6 +25208,16 @@ func (s *CustomFieldUnreadCountHeaders) SetResponse(val CustomFieldUnreadCount) 
 	s.Response = val
 }
 
+func (*CustomFieldUnreadCountHeaders) customFieldsUnreadCountRes() {}
+
+type CustomFieldsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*CustomFieldsUpdatePreconditionFailed) customFieldsUpdateRes() {}
+
+type CustomFieldsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*CustomFieldsUpdatePreconditionRequired) customFieldsUpdateRes() {}
+
 // A customer action in a customer-owned namespace.
 // Ref: #/components/schemas/CustomerEventSelection
 type CustomerEventSelection struct {
@@ -25374,6 +25545,8 @@ func (s *CustomerImportPageHeaders) SetResponse(val CustomerImportPage) {
 	s.Response = val
 }
 
+func (*CustomerImportPageHeaders) connectionsRunCustomerImportRes() {}
+
 // Ref: #/components/schemas/CustomerImportPageInput
 type CustomerImportPageInput struct {
 	SyncMode   string                 `json:"syncMode"`
@@ -25507,6 +25680,8 @@ func (s *CustomerImportPreviewHeaders) SetResponse(val CustomerImportPreview) {
 	s.Response = val
 }
 
+func (*CustomerImportPreviewHeaders) connectionsCreateCustomerImportPreviewRes() {}
+
 // Selection and saved progress of a Connection's customer Import stream.
 // Ref: #/components/schemas/CustomerImportSettings
 type CustomerImportSettings struct {
@@ -25625,6 +25800,9 @@ func (s *CustomerImportSettingsHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *CustomerImportSettingsHeaders) SetResponse(val CustomerImportSettings) {
 	s.Response = val
 }
+
+func (*CustomerImportSettingsHeaders) connectionsGetCustomerImportRes()    {}
+func (*CustomerImportSettingsHeaders) connectionsUpdateCustomerImportRes() {}
 
 // A customer action in a customer-owned namespace.
 // Ref: #/components/schemas/CustomerWebhookSelectionInput
@@ -26527,6 +26705,8 @@ func (s *DestinationStateHeaders) SetResponse(val DestinationState) {
 	s.Response = val
 }
 
+func (*DestinationStateHeaders) destinationLookupsCreateRes() {}
+
 // The Suppression standing on a Destination: why, and since when.
 // Ref: #/components/schemas/DestinationSuppression
 type DestinationSuppression struct {
@@ -26684,6 +26864,8 @@ func (s *DryRunHTTPStepResultHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *DryRunHTTPStepResultHeaders) SetResponse(val DryRunHTTPStepResult) {
 	s.Response = val
 }
+
+func (*DryRunHTTPStepResultHeaders) hTTPStepPreviewsCreateRes() {}
 
 // Request body for dry-running a Rule on a stored Event.
 // Ref: #/components/schemas/DryRunRuleInput
@@ -27786,6 +27968,8 @@ func (s *EmailBroadcastResourceHeaders) SetResponse(val EmailBroadcastResource) 
 	s.Response = val
 }
 
+func (*EmailBroadcastResourceHeaders) emailBroadcastsCreateRes() {}
+
 // EmailBroadcastsGetOKHeaders wraps EmailBroadcastResource with response headers.
 type EmailBroadcastsGetOKHeaders struct {
 	ETag               string
@@ -27855,6 +28039,17 @@ func (s *EmailBroadcastsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *EmailBroadcastsGetOKHeaders) SetResponse(val EmailBroadcastResource) {
 	s.Response = val
 }
+
+func (*EmailBroadcastsGetOKHeaders) emailBroadcastsGetRes()    {}
+func (*EmailBroadcastsGetOKHeaders) emailBroadcastsUpdateRes() {}
+
+type EmailBroadcastsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*EmailBroadcastsUpdatePreconditionFailed) emailBroadcastsUpdateRes() {}
+
+type EmailBroadcastsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*EmailBroadcastsUpdatePreconditionRequired) emailBroadcastsUpdateRes() {}
 
 // The email's document and style described to an agent (ADR 0218): what it writes as `doc` and `style`.
 // Ref: #/components/schemas/EmailSchemaResult
@@ -27969,6 +28164,8 @@ func (s *EmailSchemaResultHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *EmailSchemaResultHeaders) SetResponse(val EmailSchemaResult) {
 	s.Response = val
 }
+
+func (*EmailSchemaResultHeaders) emailSchemaGetRes() {}
 
 // A Step that sends an email through the Integration it names.
 // Ref: #/components/schemas/EmailStep
@@ -28580,6 +28777,8 @@ func (s *EngagementTrackingConsentListHeaders) SetResponse(val EngagementTrackin
 	s.Response = val
 }
 
+func (*EngagementTrackingConsentListHeaders) engagementTrackingListRes() {}
+
 // An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's
 // default read.
 // Ref: #/components/schemas/EngagementTrackingConsentResource
@@ -28729,6 +28928,8 @@ func (s *EngagementTrackingConsentResourceHeaders) SetSphericonVersion(val OptAP
 func (s *EngagementTrackingConsentResourceHeaders) SetResponse(val EngagementTrackingConsentResource) {
 	s.Response = val
 }
+
+func (*EngagementTrackingConsentResourceHeaders) engagementTrackingGetRes() {}
 
 // Whether a Destination's opens and clicks are tracked.
 // Ref: #/components/schemas/EngagementTrackingDecision
@@ -30034,6 +30235,8 @@ func (s *EnrollmentListHeaders) SetResponse(val EnrollmentList) {
 	s.Response = val
 }
 
+func (*EnrollmentListHeaders) enrollmentsListRes() {}
+
 // The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a contact
 // is enrolled at most once per occurrence.
 // Ref: #/components/schemas/EnrollmentOccurrence
@@ -30510,6 +30713,8 @@ func (s *EnrollmentResourceHeaders) SetResponse(val EnrollmentResource) {
 	s.Response = val
 }
 
+func (*EnrollmentResourceHeaders) enrollmentsGetRes() {}
+
 // An Enrollment's recorded path and final state.
 // Ref: #/components/schemas/EnrollmentTimeline
 type EnrollmentTimeline struct {
@@ -30652,6 +30857,8 @@ func (s *EnrollmentTimelineHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *EnrollmentTimelineHeaders) SetResponse(val EnrollmentTimeline) {
 	s.Response = val
 }
+
+func (*EnrollmentTimelineHeaders) enrollmentsTimelineRes() {}
 
 // A Step the Enrollment reached, in the order it reached it.
 // Ref: #/components/schemas/EnrollmentTimelineStep
@@ -31112,6 +31319,8 @@ func (s *EventActionListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *EventActionListHeaders) SetResponse(val EventActionList) {
 	s.Response = val
 }
+
+func (*EventActionListHeaders) eventActionsListRes() {}
 
 // Distinct event action.
 // Ref: #/components/schemas/EventActionResource
@@ -31918,6 +32127,8 @@ func (s *EventImportProgressHeaders) SetResponse(val EventImportProgress) {
 	s.Response = val
 }
 
+func (*EventImportProgressHeaders) connectionsRunEventImportRes() {}
+
 // Saved configuration and progress of a historical Event stream.
 // Ref: #/components/schemas/EventImportSettings
 type EventImportSettings struct {
@@ -32014,6 +32225,9 @@ func (s *EventImportSettingsHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *EventImportSettingsHeaders) SetResponse(val EventImportSettings) {
 	s.Response = val
 }
+
+func (*EventImportSettingsHeaders) connectionsGetEventImportRes()    {}
+func (*EventImportSettingsHeaders) connectionsUpdateEventImportRes() {}
 
 // Event payload.
 // Ref: #/components/schemas/EventInput
@@ -35443,6 +35657,8 @@ func (s *IntegrationListHeaders) SetResponse(val IntegrationList) {
 	s.Response = val
 }
 
+func (*IntegrationListHeaders) integrationsListRes() {}
+
 // The upstream settings that determine the available resources.
 // Ref: #/components/schemas/IntegrationOptionDependencies
 type IntegrationOptionDependencies map[string]string
@@ -35747,6 +35963,8 @@ func (s *IntegrationResourceHeaders) SetResponse(val IntegrationResource) {
 	s.Response = val
 }
 
+func (*IntegrationResourceHeaders) integrationsCreateRes() {}
+
 // IntegrationsDeleteNoContent is response for IntegrationsDelete operation.
 type IntegrationsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -35794,6 +36012,8 @@ func (s *IntegrationsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *IntegrationsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*IntegrationsDeleteNoContent) integrationsDeleteRes() {}
 
 // IntegrationsGetOKHeaders wraps IntegrationResource with response headers.
 type IntegrationsGetOKHeaders struct {
@@ -35864,6 +36084,18 @@ func (s *IntegrationsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *IntegrationsGetOKHeaders) SetResponse(val IntegrationResource) {
 	s.Response = val
 }
+
+func (*IntegrationsGetOKHeaders) integrationsGetRes()           {}
+func (*IntegrationsGetOKHeaders) integrationsRegenerateKeyRes() {}
+func (*IntegrationsGetOKHeaders) integrationsUpdateRes()        {}
+
+type IntegrationsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*IntegrationsUpdatePreconditionFailed) integrationsUpdateRes() {}
+
+type IntegrationsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*IntegrationsUpdatePreconditionRequired) integrationsUpdateRes() {}
 
 // Request body for issuing a Telegram start link.
 // Ref: #/components/schemas/IssueTelegramStartLinkInput
@@ -36070,6 +36302,8 @@ func (s *LiftUnsubscribeResultHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *LiftUnsubscribeResultHeaders) SetResponse(val LiftUnsubscribeResult) {
 	s.Response = val
 }
+
+func (*LiftUnsubscribeResultHeaders) unsubscribeLiftsCreateRes() {}
 
 // The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
 // line of an Order. An Order passes when one of its lines matches.
@@ -36950,6 +37184,8 @@ func (s *LintEmailResultHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *LintEmailResultHeaders) SetResponse(val LintEmailResult) {
 	s.Response = val
 }
+
+func (*LintEmailResultHeaders) emailLintReportsCreateRes() {}
 
 // One finding of the lint over a message's rendered HTML. `message` is fixed text of the server;
 // `element` and `detail` quote the message and are untrusted data.
@@ -37993,6 +38229,9 @@ func (s *MessageResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *MessageResourceHeaders) SetResponse(val MessageResource) {
 	s.Response = val
 }
+
+func (*MessageResourceHeaders) emailsSendRes()  {}
+func (*MessageResourceHeaders) messagesGetRes() {}
 
 // The Orders credited to one Broadcast or Automation and the net revenue of their Movements (ADR
 // 0064), in the Reporting currency, read from the Movements and never stored: a refund lowers `amount`
@@ -50873,6 +51112,9 @@ func (s *OrderImportProgressHeaders) SetResponse(val OrderImportProgress) {
 	s.Response = val
 }
 
+func (*OrderImportProgressHeaders) connectionsGetOrderImportRes() {}
+func (*OrderImportProgressHeaders) connectionsRunOrderImportRes() {}
+
 // A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled ones,
 // matches none of them (ADR 0162).
 // Ref: #/components/schemas/OrderLastTest
@@ -52030,6 +52272,8 @@ func (s *PathPreviewResultHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *PathPreviewResultHeaders) SetResponse(val PathPreviewResult) {
 	s.Response = val
 }
+
+func (*PathPreviewResultHeaders) automationPathPreviewsPreviewRes() {}
 
 // The message and sending verdict a send Step would have.
 // Ref: #/components/schemas/PathPreviewSend
@@ -53493,6 +53737,8 @@ func (s *PreferenceLinkResourceHeaders) SetResponse(val PreferenceLinkResource) 
 	s.Response = val
 }
 
+func (*PreferenceLinkResourceHeaders) preferenceLinksCreateRes() {}
+
 // Whether a value is set.
 // Ref: #/components/schemas/PresenceOperator
 type PresenceOperator string
@@ -53859,6 +54105,8 @@ func (s *PreviewSegmentResultHeaders) SetResponse(val PreviewSegmentResult) {
 	s.Response = val
 }
 
+func (*PreviewSegmentResultHeaders) segmentsPreviewRes() {}
+
 // Ref: #/components/schemas/PreviewSendVerdict
 type PreviewSendVerdict string
 
@@ -54011,6 +54259,8 @@ func (s *PrivacyErasuresCreateNoContent) SetRateLimitPolicy(val OptString) {
 func (s *PrivacyErasuresCreateNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*PrivacyErasuresCreateNoContent) privacyErasuresCreateRes() {}
 
 // The email address a Privacy request names. It travels in the body: no address is ever put in a URL
 // (ADR 0222, ADR 0330).
@@ -54601,6 +54851,54 @@ func (s *ProblemDetails) SetServedVersions(val []APIVersion) {
 	s.ServedVersions = val
 }
 
+// ProblemDetailsHeaders wraps ProblemDetails with response headers.
+type ProblemDetailsHeaders struct {
+	RateLimit        OptString
+	RateLimitPolicy  OptString
+	SphericonVersion OptAPIVersion
+	Response         ProblemDetails
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ProblemDetailsHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ProblemDetailsHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ProblemDetailsHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *ProblemDetailsHeaders) GetResponse() ProblemDetails {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ProblemDetailsHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ProblemDetailsHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ProblemDetailsHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ProblemDetailsHeaders) SetResponse(val ProblemDetails) {
+	s.Response = val
+}
+
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
 type ProblemDetailsStatusCodeWithHeaders struct {
 	StatusCode       int
@@ -54670,6 +54968,189 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetSphericonVersion(val OptAPIVers
 func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 	s.Response = val
 }
+
+func (*ProblemDetailsStatusCodeWithHeaders) attentionGetRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) auditEntriesListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationPathPreviewsPreviewRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsArchiveRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsCreateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsDeactivateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsPublishRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsReportRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsRevertRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsReviewRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsUnarchiveRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsUpdateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) brandKitGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsArchiveRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsCancelRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsDeleteSegmentRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsGetRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsGetSegmentRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsListRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsReportRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsReviewRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsScheduleRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsSetSegmentRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsUnarchiveRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsUnscheduleRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteAllRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesGetRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationRequestsCreateRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsGetRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsListRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCatalogRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCheckRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCustomerImportPreviewRes() {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteAuthorizationRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDependenciesRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetCustomerImportRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetEventImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetOrderImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListStoreOrderEventsRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListTopicSubscriptionsRes()      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsPauseRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsResumeRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRetryStoreOrderEventRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunCustomerImportRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunEventImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunOrderImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsSenderOptionsRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateCustomerImportRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateEventImportRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateTopicSubscriptionRes()     {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactConsentsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactDataExportsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsBatchUpsertRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsListRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsUpdateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsUnreadCountRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsUpdateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) destinationLookupsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsTestSendRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUpdateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailLintReportsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailSchemaGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailsSendRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingGetRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingGrantsCreateRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingListRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingRefusalsCreateRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsTimelineRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventActionsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventsCreateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) firingPreviewsCreateRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) hTTPStepPreviewsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) initialTokensCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsDeleteRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsRegenerateKeyRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsUpdateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) meGetRes()                                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) messagesGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) preferenceLinksCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) privacyDataExportsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) privacyErasuresCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) ruleFiringsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesCreateRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesDeactivateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesDeleteRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesGetRes()                               {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesListRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesPublishRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesRevertRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesReviewRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesUpdateRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsGetRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsTestSendRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUpdateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentUsesListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentVersionsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentVersionsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsArchiveRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsListRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsPreviewRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsUnarchiveRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsUpdateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainRatesListRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsCreateRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsDeleteRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsGetRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsListRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsUpdateRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsVerifyRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) skippedEntriesListRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsApplyRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsDeleteRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsListForContactRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsListRes()                               {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsRemoveRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsGetRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUpdateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramStartLinksIssueRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesCreateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesDeleteRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesGetRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesListRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesUpdateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensCreateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensDeleteRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensGetRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensListRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsArchiveRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsCreateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsGetRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsListRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsUnarchiveRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsUpdateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsRemoveRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsVerifyRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribeLiftsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksListRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksRegenerateSecretRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksTestRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksUpdateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceControlGroupReportRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceGetRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceSendingRulesRes()                  {}
 
 // What a property test asks of the property's value, by `kind`. A key the Event lacks fails every
 // test; a text test fails on a value that is not text; set holds for a text value and notSet for an
@@ -55174,6 +55655,8 @@ func (s *ProviderCatalogListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ProviderCatalogListHeaders) SetResponse(val ProviderCatalogList) {
 	s.Response = val
 }
+
+func (*ProviderCatalogListHeaders) connectionsCatalogRes() {}
 
 // What a Provider serves, as the catalog groups it.
 // Ref: #/components/schemas/ProviderCategory
@@ -55937,6 +56420,8 @@ func (s *RecordEventsResultHeaders) SetResponse(val RecordEventsResult) {
 	s.Response = val
 }
 
+func (*RecordEventsResultHeaders) eventsCreateRes() {}
+
 // An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending
 // source (ADR 0277), exactly as an opt-out by any other route does: covered email sends are skipped, a
 // Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is
@@ -56385,6 +56870,9 @@ func (s *RecordedEngagementTrackingConsentHeaders) SetSphericonVersion(val OptAP
 func (s *RecordedEngagementTrackingConsentHeaders) SetResponse(val RecordedEngagementTrackingConsent) {
 	s.Response = val
 }
+
+func (*RecordedEngagementTrackingConsentHeaders) engagementTrackingGrantsCreateRes()   {}
+func (*RecordedEngagementTrackingConsentHeaders) engagementTrackingRefusalsCreateRes() {}
 
 // An Action that removes a Tag from the Contact.
 // Ref: #/components/schemas/RemoveTagAction
@@ -58548,6 +59036,8 @@ func (s *RuleDraftReviewHeaders) SetResponse(val RuleDraftReview) {
 	s.Response = val
 }
 
+func (*RuleDraftReviewHeaders) rulesReviewRes() {}
+
 // One Action a Rule would run, described without running it.
 // Ref: #/components/schemas/RuleDryRunAction
 type RuleDryRunAction struct {
@@ -58735,6 +59225,8 @@ func (s *RuleDryRunResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *RuleDryRunResourceHeaders) SetResponse(val RuleDryRunResource) {
 	s.Response = val
 }
+
+func (*RuleDryRunResourceHeaders) firingPreviewsCreateRes() {}
 
 // Ref: #/components/schemas/RuleEventSelection
 type RuleEventSelection struct {
@@ -59048,6 +59540,8 @@ func (s *RuleFiringListHeaders) SetResponse(val RuleFiringList) {
 	s.Response = val
 }
 
+func (*RuleFiringListHeaders) ruleFiringsListRes() {}
+
 // One execution of a Rule for one Event, with what each Action did. Erased with the Contact.
 // Ref: #/components/schemas/RuleFiringResource
 type RuleFiringResource struct {
@@ -59236,6 +59730,8 @@ func (s *RuleListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *RuleListHeaders) SetResponse(val RuleList) {
 	s.Response = val
 }
+
+func (*RuleListHeaders) rulesListRes() {}
 
 // A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a key
 // holding a dot is one key.
@@ -59735,6 +60231,8 @@ func (s *RuleResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *RuleResourceHeaders) SetResponse(val RuleResource) {
 	s.Response = val
 }
+
+func (*RuleResourceHeaders) rulesCreateRes() {}
 
 // A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels.
 // Ref: #/components/schemas/RuleSystemEventSelection
@@ -60274,6 +60772,8 @@ func (s *RulesDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
+func (*RulesDeleteNoContent) rulesDeleteRes() {}
+
 // RulesGetOKHeaders wraps RuleResource with response headers.
 type RulesGetOKHeaders struct {
 	ETag               string
@@ -60343,6 +60843,36 @@ func (s *RulesGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *RulesGetOKHeaders) SetResponse(val RuleResource) {
 	s.Response = val
 }
+
+func (*RulesGetOKHeaders) rulesDeactivateRes() {}
+func (*RulesGetOKHeaders) rulesGetRes()        {}
+func (*RulesGetOKHeaders) rulesPublishRes()    {}
+func (*RulesGetOKHeaders) rulesRevertRes()     {}
+func (*RulesGetOKHeaders) rulesUpdateRes()     {}
+
+type RulesPublishPreconditionFailed ProblemDetailsHeaders
+
+func (*RulesPublishPreconditionFailed) rulesPublishRes() {}
+
+type RulesPublishPreconditionRequired ProblemDetailsHeaders
+
+func (*RulesPublishPreconditionRequired) rulesPublishRes() {}
+
+type RulesRevertPreconditionFailed ProblemDetailsHeaders
+
+func (*RulesRevertPreconditionFailed) rulesRevertRes() {}
+
+type RulesRevertPreconditionRequired ProblemDetailsHeaders
+
+func (*RulesRevertPreconditionRequired) rulesRevertRes() {}
+
+type RulesUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*RulesUpdatePreconditionFailed) rulesUpdateRes() {}
+
+type RulesUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*RulesUpdatePreconditionRequired) rulesUpdateRes() {}
 
 // Ref: #/components/schemas/RunCustomerImportInput
 type RunCustomerImportInput struct {
@@ -60881,6 +61411,8 @@ func (s *SMSBroadcastResourceHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
 }
 
+func (*SMSBroadcastResourceHeaders) sMSBroadcastsCreateRes() {}
+
 // SMSBroadcastsGetOKHeaders wraps SMSBroadcastResource with response headers.
 type SMSBroadcastsGetOKHeaders struct {
 	ETag               string
@@ -60951,6 +61483,9 @@ func (s *SMSBroadcastsGetOKHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
 }
 
+func (*SMSBroadcastsGetOKHeaders) sMSBroadcastsGetRes()    {}
+func (*SMSBroadcastsGetOKHeaders) sMSBroadcastsUpdateRes() {}
+
 // SMSBroadcastsTestSendNoContent is response for SMSBroadcastsTestSend operation.
 type SMSBroadcastsTestSendNoContent struct {
 	IdempotentReplayed OptBool
@@ -60998,6 +61533,16 @@ func (s *SMSBroadcastsTestSendNoContent) SetRateLimitPolicy(val OptString) {
 func (s *SMSBroadcastsTestSendNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*SMSBroadcastsTestSendNoContent) sMSBroadcastsTestSendRes() {}
+
+type SMSBroadcastsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*SMSBroadcastsUpdatePreconditionFailed) sMSBroadcastsUpdateRes() {}
+
+type SMSBroadcastsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*SMSBroadcastsUpdatePreconditionRequired) sMSBroadcastsUpdateRes() {}
 
 // A Step that sends an SMS through the Integration it names.
 // Ref: #/components/schemas/SmsStep
@@ -62070,6 +62615,8 @@ func (s *SegmentListHeaders) SetResponse(val SegmentList) {
 	s.Response = val
 }
 
+func (*SegmentListHeaders) segmentsListRes() {}
+
 // Observation of the current Segment Trigger. Present while that Trigger is active.
 // Ref: #/components/schemas/SegmentObservation
 type SegmentObservation struct {
@@ -62363,6 +62910,8 @@ func (s *SegmentResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SegmentResourceHeaders) SetResponse(val SegmentResource) {
 	s.Response = val
 }
+
+func (*SegmentResourceHeaders) segmentsCreateRes() {}
 
 // A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no
 // copy of the segment: the live version observes the segment version it pinned at Publish, and a draft
@@ -62693,6 +63242,8 @@ func (s *SegmentUseListHeaders) SetResponse(val SegmentUseList) {
 	s.Response = val
 }
 
+func (*SegmentUseListHeaders) segmentUsesListRes() {}
+
 // A page of a segment's versions. Newest first (ADR 0222); it counts no total: follow `nextCursor`
 // until it is null.
 // Ref: #/components/schemas/SegmentVersionList
@@ -62780,6 +63331,8 @@ func (s *SegmentVersionListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SegmentVersionListHeaders) SetResponse(val SegmentVersionList) {
 	s.Response = val
 }
+
+func (*SegmentVersionListHeaders) segmentVersionsListRes() {}
 
 // One state of a segment's condition (ADR 0316): immutable, numbered from 1 within the segment. Saving
 // a changed condition makes the next one; a rename, an archive and a save that changes nothing make
@@ -62896,6 +63449,8 @@ func (s *SegmentVersionResourceHeaders) SetResponse(val SegmentVersionResource) 
 	s.Response = val
 }
 
+func (*SegmentVersionResourceHeaders) segmentVersionsGetRes() {}
+
 // SegmentsGetOKHeaders wraps SegmentResource with response headers.
 type SegmentsGetOKHeaders struct {
 	ETag               string
@@ -62965,6 +63520,19 @@ func (s *SegmentsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SegmentsGetOKHeaders) SetResponse(val SegmentResource) {
 	s.Response = val
 }
+
+func (*SegmentsGetOKHeaders) segmentsArchiveRes()   {}
+func (*SegmentsGetOKHeaders) segmentsGetRes()       {}
+func (*SegmentsGetOKHeaders) segmentsUnarchiveRes() {}
+func (*SegmentsGetOKHeaders) segmentsUpdateRes()    {}
+
+type SegmentsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*SegmentsUpdatePreconditionFailed) segmentsUpdateRes() {}
+
+type SegmentsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*SegmentsUpdatePreconditionRequired) segmentsUpdateRes() {}
 
 // The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across all
 // its Integrations, Transactional included. The platform sets it; the Workspace only reads it. Sends
@@ -63382,6 +63950,8 @@ func (s *SendingDomainListHeaders) SetResponse(val SendingDomainList) {
 	s.Response = val
 }
 
+func (*SendingDomainListHeaders) sendingDomainsListRes() {}
+
 // The custom MAIL FROM reported by the Provider.
 // Ref: #/components/schemas/SendingDomainMailFrom
 type SendingDomainMailFrom struct {
@@ -63498,6 +64068,8 @@ func (s *SendingDomainRatesListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SendingDomainRatesListHeaders) SetResponse(val SendingDomainRatesList) {
 	s.Response = val
 }
+
+func (*SendingDomainRatesListHeaders) sendingDomainRatesListRes() {}
 
 // Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011). Complaint rate
 // is complaints / deliveries, both to the mailbox providers that report complaints (Outlook.com and
@@ -63873,6 +64445,8 @@ func (s *SendingDomainResourceHeaders) SetResponse(val SendingDomainResource) {
 	s.Response = val
 }
 
+func (*SendingDomainResourceHeaders) sendingDomainsCreateRes() {}
+
 // SendingDomainsDeleteNoContent is response for SendingDomainsDelete operation.
 type SendingDomainsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -63920,6 +64494,8 @@ func (s *SendingDomainsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *SendingDomainsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*SendingDomainsDeleteNoContent) sendingDomainsDeleteRes() {}
 
 // SendingDomainsGetOKHeaders wraps SendingDomainResource with response headers.
 type SendingDomainsGetOKHeaders struct {
@@ -63979,6 +64555,10 @@ func (s *SendingDomainsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SendingDomainsGetOKHeaders) SetResponse(val SendingDomainResource) {
 	s.Response = val
 }
+
+func (*SendingDomainsGetOKHeaders) sendingDomainsGetRes()    {}
+func (*SendingDomainsGetOKHeaders) sendingDomainsUpdateRes() {}
+func (*SendingDomainsGetOKHeaders) sendingDomainsVerifyRes() {}
 
 // The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has three
 // marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The Workspace
@@ -64069,6 +64649,8 @@ func (s *SendingRulesHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SendingRulesHeaders) SetResponse(val SendingRules) {
 	s.Response = val
 }
+
+func (*SendingRulesHeaders) workspaceSendingRulesRes() {}
 
 // A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
 // id, for `topic`, the Topic's id.
@@ -65996,6 +66578,8 @@ func (s *SkippedEntryListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SkippedEntryListHeaders) SetResponse(val SkippedEntryList) {
 	s.Response = val
 }
+
+func (*SkippedEntryListHeaders) skippedEntriesListRes() {}
 
 // Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127, ADR
 // 0165), in their order: `no_enrollment_key` (the automation has an Enrollment key and the triggering
@@ -68515,6 +69099,8 @@ func (s *StoreOrderEventHistoryHeaders) SetResponse(val StoreOrderEventHistory) 
 	s.Response = val
 }
 
+func (*StoreOrderEventHistoryHeaders) connectionsListStoreOrderEventsRes() {}
+
 // Outcome of one verified store order delivery.
 // Ref: #/components/schemas/StoreOrderEventOutcome
 type StoreOrderEventOutcome string
@@ -68731,6 +69317,8 @@ func (s *SuppressionListHeaders) SetResponse(val SuppressionList) {
 	s.Response = val
 }
 
+func (*SuppressionListHeaders) suppressionsListRes() {}
+
 // Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a suppression: it
 // is a separate, per-source opt-out.
 // Ref: #/components/schemas/SuppressionReason
@@ -68925,6 +69513,8 @@ func (s *SuppressionResourceHeaders) SetResponse(val SuppressionResource) {
 	s.Response = val
 }
 
+func (*SuppressionResourceHeaders) suppressionsCreateRes() {}
+
 // SuppressionsGetOKHeaders wraps SuppressionResource with response headers.
 type SuppressionsGetOKHeaders struct {
 	IdempotentReplayed OptBool
@@ -68983,6 +69573,8 @@ func (s *SuppressionsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SuppressionsGetOKHeaders) SetResponse(val SuppressionResource) {
 	s.Response = val
 }
+
+func (*SuppressionsGetOKHeaders) suppressionsGetRes() {}
 
 // The action of an Event that Sphericon records.
 // Ref: #/components/schemas/SystemEventAction
@@ -69708,6 +70300,9 @@ func (s *TagListHeaders) SetResponse(val TagList) {
 	s.Response = val
 }
 
+func (*TagListHeaders) tagsListForContactRes() {}
+func (*TagListHeaders) tagsListRes()           {}
+
 // Ref: #/components/schemas/TagResource
 type TagResource struct {
 	// Unique identifier.
@@ -69807,6 +70402,8 @@ func (s *TagResourceHeaders) SetResponse(val TagResource) {
 	s.Response = val
 }
 
+func (*TagResourceHeaders) tagsApplyRes() {}
+
 // TagsDeleteNoContent is response for TagsDelete operation.
 type TagsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -69855,6 +70452,8 @@ func (s *TagsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
+func (*TagsDeleteNoContent) tagsDeleteRes() {}
+
 // TagsRemoveNoContent is response for TagsRemove operation.
 type TagsRemoveNoContent struct {
 	IdempotentReplayed OptBool
@@ -69902,6 +70501,8 @@ func (s *TagsRemoveNoContent) SetRateLimitPolicy(val OptString) {
 func (s *TagsRemoveNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*TagsRemoveNoContent) tagsRemoveRes() {}
 
 // Telegram's content of a Broadcast as stored.
 // Ref: #/components/schemas/TelegramBroadcastContent
@@ -70443,6 +71044,8 @@ func (s *TelegramBroadcastResourceHeaders) SetResponse(val TelegramBroadcastReso
 	s.Response = val
 }
 
+func (*TelegramBroadcastResourceHeaders) telegramBroadcastsCreateRes() {}
+
 // TelegramBroadcastsGetOKHeaders wraps TelegramBroadcastResource with response headers.
 type TelegramBroadcastsGetOKHeaders struct {
 	ETag               string
@@ -70512,6 +71115,17 @@ func (s *TelegramBroadcastsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) 
 func (s *TelegramBroadcastsGetOKHeaders) SetResponse(val TelegramBroadcastResource) {
 	s.Response = val
 }
+
+func (*TelegramBroadcastsGetOKHeaders) telegramBroadcastsGetRes()    {}
+func (*TelegramBroadcastsGetOKHeaders) telegramBroadcastsUpdateRes() {}
+
+type TelegramBroadcastsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*TelegramBroadcastsUpdatePreconditionFailed) telegramBroadcastsUpdateRes() {}
+
+type TelegramBroadcastsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*TelegramBroadcastsUpdatePreconditionRequired) telegramBroadcastsUpdateRes() {}
 
 // A link button under a Telegram message: an inline URL button on a row of its own.
 // Ref: #/components/schemas/TelegramButton
@@ -70660,6 +71274,8 @@ func (s *TelegramStartLinkResourceHeaders) SetSphericonVersion(val OptAPIVersion
 func (s *TelegramStartLinkResourceHeaders) SetResponse(val TelegramStartLinkResource) {
 	s.Response = val
 }
+
+func (*TelegramStartLinkResourceHeaders) telegramStartLinksIssueRes() {}
 
 // A Step that sends a Telegram message through the Integration it names.
 // Ref: #/components/schemas/TelegramStep
@@ -71023,6 +71639,8 @@ func (s *TemplateListHeaders) SetResponse(val TemplateList) {
 	s.Response = val
 }
 
+func (*TemplateListHeaders) templatesListRes() {}
+
 // What an email Template is for, chosen when it is created and never changed (ADR 0255).
 // Ref: #/components/schemas/TemplatePurpose
 type TemplatePurpose string
@@ -71301,6 +71919,8 @@ func (s *TemplateResourceHeaders) SetResponse(val TemplateResource) {
 	s.Response = val
 }
 
+func (*TemplateResourceHeaders) templatesCreateRes() {}
+
 // TemplatesDeleteNoContent is response for TemplatesDelete operation.
 type TemplatesDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -71348,6 +71968,8 @@ func (s *TemplatesDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *TemplatesDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*TemplatesDeleteNoContent) templatesDeleteRes() {}
 
 // TemplatesGetOKHeaders wraps TemplateResource with response headers.
 type TemplatesGetOKHeaders struct {
@@ -71418,6 +72040,17 @@ func (s *TemplatesGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *TemplatesGetOKHeaders) SetResponse(val TemplateResource) {
 	s.Response = val
 }
+
+func (*TemplatesGetOKHeaders) templatesGetRes()    {}
+func (*TemplatesGetOKHeaders) templatesUpdateRes() {}
+
+type TemplatesUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*TemplatesUpdatePreconditionFailed) templatesUpdateRes() {}
+
+type TemplatesUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*TemplatesUpdatePreconditionRequired) templatesUpdateRes() {}
 
 // Request body for the Test send of an email broadcast.
 // Ref: #/components/schemas/TestSendEmailBroadcastInput
@@ -71539,6 +72172,8 @@ func (s *TestSendEmailBroadcastResultHeaders) SetSphericonVersion(val OptAPIVers
 func (s *TestSendEmailBroadcastResultHeaders) SetResponse(val TestSendEmailBroadcastResult) {
 	s.Response = val
 }
+
+func (*TestSendEmailBroadcastResultHeaders) emailBroadcastsTestSendRes() {}
 
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/TestSendSmsBroadcastInput
@@ -71879,6 +72514,8 @@ func (s *TokensDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
+func (*TokensDeleteNoContent) tokensDeleteRes() {}
+
 // A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts
 // no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/TopicList
@@ -71966,6 +72603,8 @@ func (s *TopicListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *TopicListHeaders) SetResponse(val TopicList) {
 	s.Response = val
 }
+
+func (*TopicListHeaders) topicsListRes() {}
 
 // Topic resource: a subject a person can leave as a whole, named for the people who read it (ADR 0276).
 // Ref: #/components/schemas/TopicResource
@@ -72125,6 +72764,8 @@ func (s *TopicResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *TopicResourceHeaders) SetResponse(val TopicResource) {
 	s.Response = val
 }
+
+func (*TopicResourceHeaders) topicsCreateRes() {}
 
 // The desired settings and last confirmed state of a topic.
 // Ref: #/components/schemas/TopicSubscription
@@ -72326,6 +72967,8 @@ func (s *TopicSubscriptionHeaders) SetResponse(val TopicSubscription) {
 	s.Response = val
 }
 
+func (*TopicSubscriptionHeaders) connectionsUpdateTopicSubscriptionRes() {}
+
 // Ref: #/components/schemas/TopicSubscriptionList
 type TopicSubscriptionList struct {
 	Items []TopicSubscription `json:"items"`
@@ -72399,6 +73042,8 @@ func (s *TopicSubscriptionListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *TopicSubscriptionListHeaders) SetResponse(val TopicSubscriptionList) {
 	s.Response = val
 }
+
+func (*TopicSubscriptionListHeaders) connectionsListTopicSubscriptionsRes() {}
 
 // Ref: #/components/schemas/TopicSubscriptionState
 type TopicSubscriptionState string
@@ -72526,6 +73171,19 @@ func (s *TopicsGetOKHeaders) SetResponse(val TopicResource) {
 	s.Response = val
 }
 
+func (*TopicsGetOKHeaders) topicsArchiveRes()   {}
+func (*TopicsGetOKHeaders) topicsGetRes()       {}
+func (*TopicsGetOKHeaders) topicsUnarchiveRes() {}
+func (*TopicsGetOKHeaders) topicsUpdateRes()    {}
+
+type TopicsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*TopicsUpdatePreconditionFailed) topicsUpdateRes() {}
+
+type TopicsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*TopicsUpdatePreconditionRequired) topicsUpdateRes() {}
+
 // The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it
 // retired), so every one is in one response, with no cursor and no total.
 // Ref: #/components/schemas/TrackingDomainList
@@ -72602,6 +73260,8 @@ func (s *TrackingDomainListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *TrackingDomainListHeaders) SetResponse(val TrackingDomainList) {
 	s.Response = val
 }
+
+func (*TrackingDomainListHeaders) trackingDomainsListRes() {}
 
 // A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and
 // the first-party tracker are served.
@@ -72824,6 +73484,8 @@ func (s *TrackingDomainResourceHeaders) SetResponse(val TrackingDomainResource) 
 	s.Response = val
 }
 
+func (*TrackingDomainResourceHeaders) trackingDomainsCreateRes() {}
+
 // What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and the
 // snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
 // the links already sent and the snippet already installed on it, until its CNAME leaves the edge.
@@ -72987,6 +73649,9 @@ func (s *TrackingDomainsGetOKHeaders) SetResponse(val TrackingDomainResource) {
 	s.Response = val
 }
 
+func (*TrackingDomainsGetOKHeaders) trackingDomainsGetRes()    {}
+func (*TrackingDomainsGetOKHeaders) trackingDomainsVerifyRes() {}
+
 // TrackingDomainsRemoveNoContent is response for TrackingDomainsRemove operation.
 type TrackingDomainsRemoveNoContent struct {
 	IdempotentReplayed OptBool
@@ -73034,6 +73699,8 @@ func (s *TrackingDomainsRemoveNoContent) SetRateLimitPolicy(val OptString) {
 func (s *TrackingDomainsRemoveNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*TrackingDomainsRemoveNoContent) trackingDomainsRemoveRes() {}
 
 // Why a Tracking domain is held back although its records may be right: `host_taken` means another
 // Workspace already has this host verified (ADR 0038).
@@ -73260,6 +73927,8 @@ func (s *UnsubscribeListHeaders) SetResponse(val UnsubscribeList) {
 	s.Response = val
 }
 
+func (*UnsubscribeListHeaders) unsubscribesListRes() {}
+
 // A per-sending-source opt-out of marketing.
 // Ref: #/components/schemas/UnsubscribeResource
 type UnsubscribeResource struct {
@@ -73396,6 +74065,8 @@ func (s *UnsubscribeResourceHeaders) SetResponse(val UnsubscribeResource) {
 	s.Response = val
 }
 
+func (*UnsubscribeResourceHeaders) unsubscribesCreateRes() {}
+
 // UnsubscribesGetOKHeaders wraps UnsubscribeResource with response headers.
 type UnsubscribesGetOKHeaders struct {
 	IdempotentReplayed OptBool
@@ -73454,6 +74125,8 @@ func (s *UnsubscribesGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *UnsubscribesGetOKHeaders) SetResponse(val UnsubscribeResource) {
 	s.Response = val
 }
+
+func (*UnsubscribesGetOKHeaders) unsubscribesGetRes() {}
 
 // Request body for updating an automation. The name changes at once; the trigger, exit and goal events
 // and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live version's,
@@ -74621,6 +75294,8 @@ func (s *UpsertContactsResultHeaders) SetResponse(val UpsertContactsResult) {
 	s.Response = val
 }
 
+func (*UpsertContactsResultHeaders) contactsBatchUpsertRes() {}
+
 // A row that uses the one a removal was refused for: what a client shows to say what to change first.
 // Ref: #/components/schemas/UsedBy
 type UsedBy struct {
@@ -74803,6 +75478,8 @@ func (s *VisitorsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *VisitorsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*VisitorsDeleteNoContent) visitorsDeleteRes() {}
 
 // An Event matcher that a Wait for event awaits (ADR 0124).
 // Ref: #/components/schemas/WaitEventMatcher
@@ -77870,6 +78547,8 @@ func (s *WebhookListHeaders) SetResponse(val WebhookList) {
 	s.Response = val
 }
 
+func (*WebhookListHeaders) webhooksListRes() {}
+
 // Operational Events available by explicit subscription.
 // Ref: #/components/schemas/WebhookOperationalAction
 type WebhookOperationalAction string
@@ -78157,6 +78836,8 @@ func (s *WebhookResourceHeaders) SetResponse(val WebhookResource) {
 	s.Response = val
 }
 
+func (*WebhookResourceHeaders) webhooksCreateRes() {}
+
 // What the receiver answered to a test delivery. The endpoint's failure state is not touched.
 // Ref: #/components/schemas/WebhookTestResult
 type WebhookTestResult struct {
@@ -78257,6 +78938,8 @@ func (s *WebhookTestResultHeaders) SetResponse(val WebhookTestResult) {
 	s.Response = val
 }
 
+func (*WebhookTestResultHeaders) webhooksTestRes() {}
+
 // WebhooksDeleteNoContent is response for WebhooksDelete operation.
 type WebhooksDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -78304,6 +78987,8 @@ func (s *WebhooksDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *WebhooksDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*WebhooksDeleteNoContent) webhooksDeleteRes() {}
 
 // WebhooksGetOKHeaders wraps WebhookResource with response headers.
 type WebhooksGetOKHeaders struct {
@@ -78374,6 +79059,18 @@ func (s *WebhooksGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *WebhooksGetOKHeaders) SetResponse(val WebhookResource) {
 	s.Response = val
 }
+
+func (*WebhooksGetOKHeaders) webhooksGetRes()              {}
+func (*WebhooksGetOKHeaders) webhooksRegenerateSecretRes() {}
+func (*WebhooksGetOKHeaders) webhooksUpdateRes()           {}
+
+type WebhooksUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*WebhooksUpdatePreconditionFailed) webhooksUpdateRes() {}
+
+type WebhooksUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*WebhooksUpdatePreconditionRequired) webhooksUpdateRes() {}
 
 // A day of the week, by its ISO name in lower case.
 // Ref: #/components/schemas/Weekday
@@ -78799,6 +79496,8 @@ func (s *WorkspaceResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *WorkspaceResourceHeaders) SetResponse(val WorkspaceResource) {
 	s.Response = val
 }
+
+func (*WorkspaceResourceHeaders) workspaceGetRes() {}
 
 // The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year.
 // Ref: #/components/schemas/YearlyEnrollmentOccurrence
