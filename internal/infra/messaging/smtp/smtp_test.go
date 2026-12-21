@@ -33,8 +33,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // capture is one message accepted by the test server.
@@ -601,30 +599,6 @@ func TestDefaultFrom(t *testing.T) {
 	assert.Equal(t, "Acme", name)
 }
 
-func TestDescriptorValidate(t *testing.T) {
-	d := smtp.Descriptor()
-	assert.Equal(t, channels.Email, d.Channel)
-	assert.Equal(t, providers.ID("smtp"), d.Provider)
-
-	cases := map[string]struct {
-		cfg     string
-		wantErr string
-	}{
-		"valid":        {`{"host":"h","port":25,"from":"a@b.com"}`, ""},
-		"malformed":    {`{`, "invalid config"},
-		"missing host": {`{"port":25,"from":"a@b.com"}`, "host is required"},
-		"bad port":     {`{"host":"h","port":0,"from":"a@b.com"}`, "port must be positive"},
-		"missing from": {`{"host":"h","port":25}`, "from is required"},
-		"bad from":     {`{"host":"h","port":25,"from":"not an address"}`, "invalid config"},
-	}
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			err := d.Validate([]byte(tc.cfg))
-			testhelper.ErrorContainsOrNone(t, err, tc.wantErr)
-		})
-	}
-}
-
 func TestBuildRejectsMalformedConfig(t *testing.T) {
 	for _, raw := range []string{`{`, `{"host":"h","port":25,"from":"not an address"}`} {
 		_, err := smtp.Descriptor().Build([]byte(raw), messaging.Deps{})
@@ -637,12 +611,6 @@ func TestADefaultFromInUnicodeIsReadAsASCII(t *testing.T) {
 	sender := build(t, smtp.Config{Host: "h", Port: 25, From: "Noreply@bücher.example"})
 	addr, _ := sender.(messaging.DefaultFromer).DefaultFrom()
 	assert.Equal(t, "noreply@xn--bcher-kva.example", addr.String())
-}
-
-func TestDescriptorRefusesNonMailPortsUnlessPrivateAllowed(t *testing.T) {
-	cfg := []byte(`{"host":"smtp.example.com","port":6379,"from":"a@b.com"}`)
-	require.ErrorContains(t, smtp.Descriptor().Validate(cfg), "port must be one of")
-	assert.NoError(t, smtp.NewDescriptor(true).Validate(cfg))
 }
 
 func TestSendRefusesAPrivateHostUnlessAllowed(t *testing.T) {

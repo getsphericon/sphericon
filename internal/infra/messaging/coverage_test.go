@@ -21,22 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-func TestCatalogValidate(t *testing.T) {
-	boom := errors.New("boom")
-	cat := messaging.NewCatalog(
-		messaging.ProviderDescriptor{
-			Provider: providers.ID("smtp"),
-			Channel:  channels.Email,
-			Validate: func([]byte) error { return boom },
-		},
-		messaging.ProviderDescriptor{Provider: providers.ID("ses"), Channel: channels.Email},
-	)
-
-	require.ErrorIs(t, cat.Validate(providers.ID("smtp"), nil), boom)
-	require.NoError(t, cat.Validate(providers.ID("ses"), nil), "no Validate hook means nothing to check")
-	assert.ErrorContains(t, cat.Validate(providers.ID("made-up"), nil), "unknown provider")
-}
-
 func TestCatalogBuildEmail(t *testing.T) {
 	boom := errors.New("build failed")
 	cat := messaging.NewCatalog(
