@@ -13395,7 +13395,7 @@ func decodeCapturedMessagesGetResponse(resp *http.Response) (res *CapturedMessag
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessageListHeaders, _ error) {
+func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessagePageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -13411,7 +13411,7 @@ func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessa
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CapturedMessageList
+			var response CapturedMessagePage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -13437,7 +13437,7 @@ func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessa
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper CapturedMessageListHeaders
+			var wrapper CapturedMessagePageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -51451,7 +51451,7 @@ func decodeSegmentVersionsGetResponse(resp *http.Response) (res *SegmentVersionR
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersionListHeaders, _ error) {
+func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersionPageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -51467,7 +51467,7 @@ func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersion
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SegmentVersionList
+			var response SegmentVersionPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -51493,7 +51493,7 @@ func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersion
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper SegmentVersionListHeaders
+			var wrapper SegmentVersionPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -53303,7 +53303,7 @@ func decodeSegmentsGetResponse(resp *http.Response) (res *SegmentsGetOKHeaders, 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSegmentsListResponse(resp *http.Response) (res *SegmentListHeaders, _ error) {
+func decodeSegmentsListResponse(resp *http.Response) (res *SegmentPageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -53319,7 +53319,7 @@ func decodeSegmentsListResponse(resp *http.Response) (res *SegmentListHeaders, _
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SegmentList
+			var response SegmentPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -53345,7 +53345,7 @@ func decodeSegmentsListResponse(resp *http.Response) (res *SegmentListHeaders, _
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper SegmentListHeaders
+			var wrapper SegmentPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -65106,7 +65106,7 @@ func decodeTemplatesGetResponse(resp *http.Response) (res *TemplatesGetOKHeaders
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTemplatesListResponse(resp *http.Response) (res *TemplateListHeaders, _ error) {
+func decodeTemplatesListResponse(resp *http.Response) (res *TemplatePageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -65122,7 +65122,7 @@ func decodeTemplatesListResponse(resp *http.Response) (res *TemplateListHeaders,
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TemplateList
+			var response TemplatePage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -65148,7 +65148,7 @@ func decodeTemplatesListResponse(resp *http.Response) (res *TemplateListHeaders,
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper TemplateListHeaders
+			var wrapper TemplatePageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -69135,7 +69135,7 @@ func decodeTopicsGetResponse(resp *http.Response) (res *TopicsGetOKHeaders, _ er
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTopicsListResponse(resp *http.Response) (res *TopicListHeaders, _ error) {
+func decodeTopicsListResponse(resp *http.Response) (res *TopicPageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -69151,7 +69151,7 @@ func decodeTopicsListResponse(resp *http.Response) (res *TopicListHeaders, _ err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TopicList
+			var response TopicPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -69177,7 +69177,7 @@ func decodeTopicsListResponse(resp *http.Response) (res *TopicListHeaders, _ err
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper TopicListHeaders
+			var wrapper TopicPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.

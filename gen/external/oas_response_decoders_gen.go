@@ -4690,7 +4690,7 @@ func decodeCapturedMessagesGetResponse(resp *http.Response) (res *CapturedMessag
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessageList, _ error) {
+func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessagePage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -4706,7 +4706,7 @@ func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessa
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CapturedMessageList
+			var response CapturedMessagePage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -17597,7 +17597,7 @@ func decodeSegmentVersionsGetResponse(resp *http.Response) (res *SegmentVersionR
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersionList, _ error) {
+func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersionPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -17613,7 +17613,7 @@ func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersion
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SegmentVersionList
+			var response SegmentVersionPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -18290,7 +18290,7 @@ func decodeSegmentsGetResponse(resp *http.Response) (res *SegmentsGetOKHeaders, 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSegmentsListResponse(resp *http.Response) (res *SegmentList, _ error) {
+func decodeSegmentsListResponse(resp *http.Response) (res *SegmentPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -18306,7 +18306,7 @@ func decodeSegmentsListResponse(resp *http.Response) (res *SegmentList, _ error)
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SegmentList
+			var response SegmentPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -22240,7 +22240,7 @@ func decodeTemplatesGetResponse(resp *http.Response) (res *TemplatesGetOKHeaders
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTemplatesListResponse(resp *http.Response) (res *TemplateList, _ error) {
+func decodeTemplatesListResponse(resp *http.Response) (res *TemplatePage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -22256,7 +22256,7 @@ func decodeTemplatesListResponse(resp *http.Response) (res *TemplateList, _ erro
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TemplateList
+			var response TemplatePage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -23657,7 +23657,7 @@ func decodeTopicsGetResponse(resp *http.Response) (res *TopicsGetOKHeaders, _ er
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTopicsListResponse(resp *http.Response) (res *TopicList, _ error) {
+func decodeTopicsListResponse(resp *http.Response) (res *TopicPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -23673,7 +23673,7 @@ func decodeTopicsListResponse(resp *http.Response) (res *TopicList, _ error) {
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TopicList
+			var response TopicPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

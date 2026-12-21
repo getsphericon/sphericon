@@ -7177,12 +7177,15 @@ export interface CapturedMessageSummary {
 }
 
 /**
- * A page of the Captured messages, without their content. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Captured messages, without their content, newest first, with the exact totals of the list (ADR 0342)
  */
-export interface CapturedMessageList {
+export interface CapturedMessagePage {
+  /** The items of the page, in the order of the list */
   items: CapturedMessageSummary[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -13935,12 +13938,15 @@ export interface SegmentResource {
 }
 
 /**
- * A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342)
  */
-export interface SegmentList {
+export interface SegmentPage {
+  /** The items of the page, in the order of the list */
   items: SegmentResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -13981,12 +13987,15 @@ export interface SegmentVersionResource {
 }
 
 /**
- * A page of a segment's versions. Newest first (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of a segment's versions, newest first, with the exact totals of the list (ADR 0342)
  */
-export interface SegmentVersionList {
+export interface SegmentVersionPage {
+  /** The items of the page, in the order of the list */
   items: SegmentVersionResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -15533,12 +15542,15 @@ export interface TemplateResource {
 }
 
 /**
- * A page of the Workspace's Templates. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Templates, ascending by id, with the exact totals of the list (ADR 0342)
  */
-export interface TemplateList {
+export interface TemplatePage {
+  /** The items of the page, in the order of the list */
   items: TemplateResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -15629,12 +15641,15 @@ export interface TopicResource {
 }
 
 /**
- * A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Topics, ascending by id, with the exact totals of the list (ADR 0342)
  */
-export interface TopicList {
+export interface TopicPage {
+  /** The items of the page, in the order of the list */
   items: TopicResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -16544,14 +16559,17 @@ export type BroadcastsUnscheduleHeaders = {
 };
 
 export type CapturedMessagesListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type ConfirmationsCreateHeaders = {
@@ -16967,14 +16985,17 @@ export type RulesRevertHeaders = {
 };
 
 export type SegmentsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** true lists the archived resources instead of the kept ones; the default hides them */
   archived?: ArchivedFilterParameter;
 };
@@ -17016,14 +17037,17 @@ export type SegmentsUnarchiveHeaders = {
 };
 
 export type SegmentVersionsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type SendingDomainsListParams = {
@@ -17144,14 +17168,17 @@ export type TelegramBroadcastsUpdateHeaders = {
 };
 
 export type TemplatesListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** Keeps the templates made for any of these purposes; every purpose when absent */
   purpose?: TemplatesListFilterParameter;
 };
@@ -17195,14 +17222,17 @@ export type TokensListParams = {
 };
 
 export type TopicsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
   /** true lists the archived resources instead of the kept ones; the default hides them */
   archived?: ArchivedFilterParameter;
 };

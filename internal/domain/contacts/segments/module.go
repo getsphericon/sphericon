@@ -228,21 +228,29 @@ type ContactsInput struct {
 	Limit int
 }
 
+// ContactsListInput names a page of a stored Segment's Contacts by number: those whose name or
+// email contains Search, when it is not empty.
+type ContactsListInput struct {
+	SegmentID int64
+	Search    string
+	Page      pagination.Params
+}
+
 // ContactsList is one page of the Contacts a stored Segment matches by number, ascending by id,
 // with the Segment's member count as its total (ADR 0342). Membership is evaluated live, so a
 // Contact that joins or leaves while the pages are read can shift a page; Contacts, whose keyset
 // does not, is the full and stable read. An unknown Segment is ErrNotFound.
-func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, segmentID int64, search string, p pagination.Params) (pagination.Page[*ent.Contact], error) {
-	pred, err := s.matching(ctx, ws, &segmentID)
+func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsListInput) (pagination.Page[*ent.Contact], error) {
+	pred, err := s.matching(ctx, ws, &in.SegmentID)
 	if err != nil {
 		return pagination.Page[*ent.Contact]{}, err
 	}
-	if search != "" {
-		pred = contact.And(append(contacts.Filter{Search: search}.Where(), pred)...)
+	if in.Search != "" {
+		pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
 	}
 	q := ws.Contact().Query().Where(pred).Order(ent.Asc(contact.FieldID)).
 		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
-	return pagination.List(ctx, p, q)
+	return pagination.List(ctx, in.Page, q)
 }
 
 // Contacts returns one page of the Contacts a stored Segment matches, evaluated live, or of every
@@ -349,16 +357,9 @@ type ListFilter struct {
 }
 
 // List returns one page of the Workspace's Segments with their authors, ascending by id: the kept
-// ones, or with archived the archived ones.
+// ones, or with archived the archived ones: the one list /site and /api both read (ADR 0342).
 func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Segment], error) {
 	return pagination.List(ctx, p, listQuery(ws, filter).Order(ent.Asc(segment.FieldID)))
-}
-
-// Page returns one page of the Workspace's Segments with their authors, newest first with the id as
-// the tiebreaker (ADR 0222): the kept ones, or with archived the archived ones. A cursor no page
-// handed out is pagination.ErrBadCursor.
-func (s *Module) Page(ctx context.Context, ws *ent.Scoped, p pagination.NewestParams, filter ListFilter) (pagination.NewestPage[*ent.Segment], error) {
-	return pagination.ReadNewest(ctx, listQuery(ws, filter), p, func(r *ent.Segment) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // listQuery is the Segments filter lets through, with their authors.

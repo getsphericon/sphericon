@@ -6553,7 +6553,7 @@ func (s *Server) handleCapturedMessagesListRequest(args [0]string, argsEscaped b
 
 	var rawBody []byte
 
-	var response *CapturedMessageList
+	var response *CapturedMessagePage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -6564,13 +6564,13 @@ func (s *Server) handleCapturedMessagesListRequest(args [0]string, argsEscaped b
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -6579,7 +6579,7 @@ func (s *Server) handleCapturedMessagesListRequest(args [0]string, argsEscaped b
 		type (
 			Request  = struct{}
 			Params   = CapturedMessagesListParams
-			Response = *CapturedMessageList
+			Response = *CapturedMessagePage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -25072,7 +25072,7 @@ func (s *Server) handleSegmentVersionsListRequest(args [1]string, argsEscaped bo
 
 	var rawBody []byte
 
-	var response *SegmentVersionList
+	var response *SegmentVersionPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -25087,13 +25087,13 @@ func (s *Server) handleSegmentVersionsListRequest(args [1]string, argsEscaped bo
 					In:   "path",
 				}: params.SegmentID,
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -25102,7 +25102,7 @@ func (s *Server) handleSegmentVersionsListRequest(args [1]string, argsEscaped bo
 		type (
 			Request  = struct{}
 			Params   = SegmentVersionsListParams
-			Response = *SegmentVersionList
+			Response = *SegmentVersionPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -25921,7 +25921,7 @@ func (s *Server) handleSegmentsListRequest(args [0]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response *SegmentList
+	var response *SegmentPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -25932,13 +25932,13 @@ func (s *Server) handleSegmentsListRequest(args [0]string, argsEscaped bool, w h
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 				{
 					Name: "archived",
 					In:   "query",
@@ -25951,7 +25951,7 @@ func (s *Server) handleSegmentsListRequest(args [0]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = SegmentsListParams
-			Response = *SegmentList
+			Response = *SegmentPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -31686,7 +31686,7 @@ func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w 
 
 	var rawBody []byte
 
-	var response *TemplateList
+	var response *TemplatePage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -31697,13 +31697,13 @@ func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w 
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 				{
 					Name: "purpose",
 					In:   "query",
@@ -31716,7 +31716,7 @@ func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w 
 		type (
 			Request  = struct{}
 			Params   = TemplatesListParams
-			Response = *TemplateList
+			Response = *TemplatePage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -33602,7 +33602,7 @@ func (s *Server) handleTopicsListRequest(args [0]string, argsEscaped bool, w htt
 
 	var rawBody []byte
 
-	var response *TopicList
+	var response *TopicPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -33613,13 +33613,13 @@ func (s *Server) handleTopicsListRequest(args [0]string, argsEscaped bool, w htt
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 				{
 					Name: "archived",
 					In:   "query",
@@ -33632,7 +33632,7 @@ func (s *Server) handleTopicsListRequest(args [0]string, argsEscaped bool, w htt
 		type (
 			Request  = struct{}
 			Params   = TopicsListParams
-			Response = *TopicList
+			Response = *TopicPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

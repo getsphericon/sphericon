@@ -45,13 +45,6 @@ func sxCursor(t *testing.T, env *testhelper.TestEnv, scope apitokens.Scope) *ext
 
 func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 	env := testhelper.Setup(t)
-	t.Run("Captured messages", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeCapturedMessagesRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.CapturedMessageList, error) {
-			return c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.CapturedMessageSummary) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorCapturedBID, fixtures.SxCursorCapturedAID)
-	})
 	t.Run("Tags of a Contact", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeContactsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.TagList, error) {
@@ -73,26 +66,12 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 		}, func(it externalapi.CustomFieldResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorFieldBID, fixtures.SxCursorFieldAID)
 	})
-	t.Run("Segments", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeSegmentsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.SegmentList, error) {
-			return c.SegmentsList(t.Context(), externalapi.SegmentsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.SegmentResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorSegmentBID, fixtures.SxCursorSegmentAID)
-	})
 	t.Run("Sending domains", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeSendingDomainsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.SendingDomainList, error) {
 			return c.SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
 		}, func(it externalapi.SendingDomainResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorDomainBID, fixtures.SxCursorDomainAID)
-	})
-	t.Run("Templates", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeTemplatesRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.TemplateList, error) {
-			return c.TemplatesList(t.Context(), externalapi.TemplatesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.TemplateResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorTemplateBID, fixtures.SxCursorTemplateAID)
 	})
 	t.Run("Webhooks", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeWebhooksRead)
@@ -123,13 +102,11 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 
 func TestExternalListsRefuseALimitOverTheMaximumAndACursorNoPageHandedOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeTemplatesRead, apitokens.ScopeWebhooksRead, apitokens.ScopeTokensRead)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeTokensRead)
 	ctx := t.Context()
 	bad := externalapi.NewOptString("not a cursor!")
 
-	_, err := c.TemplatesList(ctx, externalapi.TemplatesListParams{Cursor: bad})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	_, err = c.WebhooksList(ctx, externalapi.WebhooksListParams{Cursor: bad})
+	_, err := c.WebhooksList(ctx, externalapi.WebhooksListParams{Cursor: bad})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	_, err = c.TokensList(ctx, externalapi.TokensListParams{Cursor: bad})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

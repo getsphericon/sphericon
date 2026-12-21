@@ -113,6 +113,27 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		}, func(it externalapi.RuleFiringResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorFiringBID, fixtures.SxCursorFiringAID)
 	})
+	t.Run("Segments", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeSegmentsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.SegmentPage, error) {
+			return c.SegmentsList(t.Context(), externalapi.SegmentsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.SegmentResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorSegmentAID, fixtures.SxCursorSegmentBID)
+	})
+	t.Run("Templates", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeTemplatesRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.TemplatePage, error) {
+			return c.TemplatesList(t.Context(), externalapi.TemplatesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.TemplateResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorTemplateAID, fixtures.SxCursorTemplateBID)
+	})
+	t.Run("Captured messages", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeCapturedMessagesRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.CapturedMessagePage, error) {
+			return c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.CapturedMessageSummary) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorCapturedBID, fixtures.SxCursorCapturedAID)
+	})
 }
 
 // A page or a page size the contract bounds is refused with a field error, never answered with
@@ -162,6 +183,37 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, tooBig), http.StatusBadRequest)
 			assert.NotEmpty(t, refused.Errors, "a field error names the page size")
 			refused = testhelper.ExternalRefusal(t, list(zero, externalapi.OptInt32{}), http.StatusBadRequest)
+			assert.NotEmpty(t, refused.Errors, "a field error names the page")
+		})
+	}
+
+	// The page and page size of every other list that pages by number are bounded by the same contract.
+	for name, list := range map[string]func(externalapi.OptInt32, externalapi.OptInt32) error{
+		"Segments": func(page, size externalapi.OptInt32) error {
+			_, err := env.ExternalScoped(t, apitokens.ScopeSegmentsRead).SegmentsList(t.Context(), externalapi.SegmentsListParams{Page: page, PageSize: size})
+			return err
+		},
+		"Segment versions": func(page, size externalapi.OptInt32) error {
+			_, err := env.ExternalScoped(t, apitokens.ScopeSegmentsRead).SegmentVersionsList(t.Context(), externalapi.SegmentVersionsListParams{SegmentID: entityIDString(fixtures.SegmentProPlanID), Page: page, PageSize: size})
+			return err
+		},
+		"Templates": func(page, size externalapi.OptInt32) error {
+			_, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).TemplatesList(t.Context(), externalapi.TemplatesListParams{Page: page, PageSize: size})
+			return err
+		},
+		"Topics": func(page, size externalapi.OptInt32) error {
+			_, err := env.ExternalScoped(t, apitokens.ScopeTopicsRead).TopicsList(t.Context(), externalapi.TopicsListParams{Page: page, PageSize: size})
+			return err
+		},
+		"Captured messages": func(page, size externalapi.OptInt32) error {
+			_, err := env.ExternalScoped(t, apitokens.ScopeCapturedMessagesRead).CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{Page: page, PageSize: size})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, externalapi.NewOptInt32(101)), http.StatusBadRequest)
+			assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+			refused = testhelper.ExternalRefusal(t, list(externalapi.NewOptInt32(0), externalapi.OptInt32{}), http.StatusBadRequest)
 			assert.NotEmpty(t, refused.Errors, "a field error names the page")
 		})
 	}

@@ -7714,7 +7714,7 @@ func (s CallbackSetup) Validate() error {
 	}
 }
 
-func (s *CapturedMessageList) Validate() error {
+func (s *CapturedMessagePage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -7754,7 +7754,7 @@ func (s *CapturedMessageList) Validate() error {
 	return nil
 }
 
-func (s *CapturedMessageListHeaders) Validate() error {
+func (s *CapturedMessagePageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -29137,7 +29137,7 @@ func (s SegmentConditionNodeSum) Validate() error {
 	}
 }
 
-func (s *SegmentList) Validate() error {
+func (s *SegmentPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -29177,7 +29177,7 @@ func (s *SegmentList) Validate() error {
 	return nil
 }
 
-func (s *SegmentListHeaders) Validate() error {
+func (s *SegmentPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -29654,7 +29654,7 @@ func (s *SegmentUseListHeaders) Validate() error {
 	return nil
 }
 
-func (s *SegmentVersionList) Validate() error {
+func (s *SegmentVersionPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -29694,7 +29694,7 @@ func (s *SegmentVersionList) Validate() error {
 	return nil
 }
 
-func (s *SegmentVersionListHeaders) Validate() error {
+func (s *SegmentVersionPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -34341,7 +34341,7 @@ func (s TelegramStepType) Validate() error {
 	}
 }
 
-func (s *TemplateList) Validate() error {
+func (s *TemplatePage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -34381,7 +34381,7 @@ func (s *TemplateList) Validate() error {
 	return nil
 }
 
-func (s *TemplateListHeaders) Validate() error {
+func (s *TemplatePageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -34892,7 +34892,7 @@ func (s *TokensDeleteNoContent) Validate() error {
 	return nil
 }
 
-func (s *TopicList) Validate() error {
+func (s *TopicPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -34932,7 +34932,7 @@ func (s *TopicList) Validate() error {
 	return nil
 }
 
-func (s *TopicListHeaders) Validate() error {
+func (s *TopicPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

@@ -340,7 +340,7 @@ type Invoker interface {
 	// List the Captured messages, newest first, without their content (read one for it).
 	//
 	// GET /captured-messages
-	CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams, options ...RequestOption) (*CapturedMessageListHeaders, error)
+	CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams, options ...RequestOption) (*CapturedMessagePageHeaders, error)
 	// ConfirmationRequestsCreate invokes ConfirmationRequests_create operation.
 	//
 	// Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
@@ -994,7 +994,7 @@ type Invoker interface {
 	// 0316). Needs the segments:read scope.
 	//
 	// GET /segments/{segmentId}/versions
-	SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams, options ...RequestOption) (*SegmentVersionListHeaders, error)
+	SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams, options ...RequestOption) (*SegmentVersionPageHeaders, error)
 	// SegmentsArchive invokes Segments_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
@@ -1019,7 +1019,7 @@ type Invoker interface {
 	// List resources, a page at a time.
 	//
 	// GET /segments
-	SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (*SegmentListHeaders, error)
+	SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (*SegmentPageHeaders, error)
 	// SegmentsPreview invokes Segments_preview operation.
 	//
 	// Count the contacts matching an unsaved Condition, or all contacts without one. With a `channel` it
@@ -1199,7 +1199,7 @@ type Invoker interface {
 	// List resources, a page at a time.
 	//
 	// GET /templates
-	TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (*TemplateListHeaders, error)
+	TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (*TemplatePageHeaders, error)
 	// TemplatesUpdate invokes Templates_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
@@ -1256,7 +1256,7 @@ type Invoker interface {
 	// List resources, a page at a time.
 	//
 	// GET /topics
-	TopicsList(ctx context.Context, params TopicsListParams, options ...RequestOption) (*TopicListHeaders, error)
+	TopicsList(ctx context.Context, params TopicsListParams, options ...RequestOption) (*TopicPageHeaders, error)
 	// TopicsUnarchive invokes Topics_unarchive operation.
 	//
 	// Restore an archived resource.
@@ -6907,12 +6907,12 @@ func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMes
 // List the Captured messages, newest first, without their content (read one for it).
 //
 // GET /captured-messages
-func (c *Client) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams, options ...RequestOption) (*CapturedMessageListHeaders, error) {
+func (c *Client) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams, options ...RequestOption) (*CapturedMessagePageHeaders, error) {
 	res, err := c.sendCapturedMessagesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMessagesListParams, requestOptions ...RequestOption) (res *CapturedMessageListHeaders, err error) {
+func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMessagesListParams, requestOptions ...RequestOption) (res *CapturedMessagePageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CapturedMessages_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -6966,16 +6966,16 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -6983,15 +6983,15 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -21733,12 +21733,12 @@ func (c *Client) sendSegmentVersionsGet(ctx context.Context, params SegmentVersi
 // 0316). Needs the segments:read scope.
 //
 // GET /segments/{segmentId}/versions
-func (c *Client) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams, options ...RequestOption) (*SegmentVersionListHeaders, error) {
+func (c *Client) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams, options ...RequestOption) (*SegmentVersionPageHeaders, error) {
 	res, err := c.sendSegmentVersionsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVersionsListParams, requestOptions ...RequestOption) (res *SegmentVersionListHeaders, err error) {
+func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVersionsListParams, requestOptions ...RequestOption) (res *SegmentVersionPageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SegmentVersions_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -21814,16 +21814,16 @@ func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVers
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -21831,15 +21831,15 @@ func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVers
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -22439,12 +22439,12 @@ func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams, 
 // List resources, a page at a time.
 //
 // GET /segments
-func (c *Client) SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (*SegmentListHeaders, error) {
+func (c *Client) SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (*SegmentPageHeaders, error) {
 	res, err := c.sendSegmentsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams, requestOptions ...RequestOption) (res *SegmentListHeaders, err error) {
+func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams, requestOptions ...RequestOption) (res *SegmentPageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -22498,16 +22498,16 @@ func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -22515,15 +22515,15 @@ func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -27165,12 +27165,12 @@ func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams
 // List resources, a page at a time.
 //
 // GET /templates
-func (c *Client) TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (*TemplateListHeaders, error) {
+func (c *Client) TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (*TemplatePageHeaders, error) {
 	res, err := c.sendTemplatesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListParams, requestOptions ...RequestOption) (res *TemplateListHeaders, err error) {
+func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListParams, requestOptions ...RequestOption) (res *TemplatePageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Templates_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -27224,16 +27224,16 @@ func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListPara
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -27241,15 +27241,15 @@ func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListPara
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -28728,12 +28728,12 @@ func (c *Client) sendTopicsGet(ctx context.Context, params TopicsGetParams, requ
 // List resources, a page at a time.
 //
 // GET /topics
-func (c *Client) TopicsList(ctx context.Context, params TopicsListParams, options ...RequestOption) (*TopicListHeaders, error) {
+func (c *Client) TopicsList(ctx context.Context, params TopicsListParams, options ...RequestOption) (*TopicPageHeaders, error) {
 	res, err := c.sendTopicsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams, requestOptions ...RequestOption) (res *TopicListHeaders, err error) {
+func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams, requestOptions ...RequestOption) (res *TopicPageHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Topics_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -28787,16 +28787,16 @@ func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams, re
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -28804,15 +28804,15 @@ func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams, re
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
