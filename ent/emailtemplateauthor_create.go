@@ -192,8 +192,8 @@ func (_c *EmailTemplateAuthorCreate) SetUser(v *User) *EmailTemplateAuthorCreate
 	return _c.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_c *EmailTemplateAuthorCreate) SetToken(v *ApiToken) *EmailTemplateAuthorCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_c *EmailTemplateAuthorCreate) SetToken(v *APIToken) *EmailTemplateAuthorCreate {
 	return _c.SetTokenID(v.ID)
 }
 

@@ -212,13 +212,13 @@ func AuditDiff(before, after map[string]any, sensitive map[string]bool) map[stri
 	return diff
 }
 
-// auditSensitiveApiToken lists the ApiToken fields whose values never reach the Audit log.
-var auditSensitiveApiToken = map[string]bool{
+// auditSensitiveAPIToken lists the APIToken fields whose values never reach the Audit log.
+var auditSensitiveAPIToken = map[string]bool{
 	"secret_hash": true,
 }
 
-// auditFields maps every audited field of the ApiToken to its value.
-func (e *ApiToken) auditFields() map[string]any {
+// auditFields maps every audited field of the APIToken to its value.
+func (e *APIToken) auditFields() map[string]any {
 	return map[string]any{
 		"name":            e.Name,
 		"prefix":          e.Prefix,
@@ -233,10 +233,10 @@ func (e *ApiToken) auditFields() map[string]any {
 	}
 }
 
-// auditChangeApiToken describes a ApiToken create (before is nil), update or delete
+// auditChangeAPIToken describes a APIToken create (before is nil), update or delete
 // (after is nil); changed is false when no audited field of the row differs, and such a
 // change records no entry.
-func auditChangeApiToken(verb string, before, after *ApiToken) (change AuditChange, changed bool) {
+func auditChangeAPIToken(verb string, before, after *APIToken) (change AuditChange, changed bool) {
 	var b, a map[string]any
 	target := before
 	if before != nil {
@@ -250,7 +250,7 @@ func auditChangeApiToken(verb string, before, after *ApiToken) (change AuditChan
 		Action:     "api_token." + verb,
 		TargetType: "api_token",
 		TargetID:   strconv.FormatInt(target.ID, 10),
-		Diff:       AuditDiff(b, a, auditSensitiveApiToken),
+		Diff:       AuditDiff(b, a, auditSensitiveAPIToken),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))

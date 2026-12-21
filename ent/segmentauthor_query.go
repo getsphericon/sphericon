@@ -30,7 +30,7 @@ type SegmentAuthorQuery struct {
 	withWorkspace *WorkspaceQuery
 	withSegment   *SegmentQuery
 	withUser      *UserQuery
-	withToken     *ApiTokenQuery
+	withToken     *APITokenQuery
 	modifiers     []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -135,8 +135,8 @@ func (_q *SegmentAuthorQuery) QueryUser() *UserQuery {
 }
 
 // QueryToken chains the current query on the "token" edge.
-func (_q *SegmentAuthorQuery) QueryToken() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *SegmentAuthorQuery) QueryToken() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -394,8 +394,8 @@ func (_q *SegmentAuthorQuery) WithUser(opts ...func(*UserQuery)) *SegmentAuthorQ
 
 // WithToken tells the query-builder to eager-load the nodes that are connected to
 // the "token" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *SegmentAuthorQuery) WithToken(opts ...func(*ApiTokenQuery)) *SegmentAuthorQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *SegmentAuthorQuery) WithToken(opts ...func(*APITokenQuery)) *SegmentAuthorQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -529,7 +529,7 @@ func (_q *SegmentAuthorQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([
 	}
 	if query := _q.withToken; query != nil {
 		if err := _q.loadToken(ctx, query, nodes, nil,
-			func(n *SegmentAuthor, e *ApiToken) { n.Edges.Token = e }); err != nil {
+			func(n *SegmentAuthor, e *APIToken) { n.Edges.Token = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -626,7 +626,7 @@ func (_q *SegmentAuthorQuery) loadUser(ctx context.Context, query *UserQuery, no
 	}
 	return nil
 }
-func (_q *SegmentAuthorQuery) loadToken(ctx context.Context, query *ApiTokenQuery, nodes []*SegmentAuthor, init func(*SegmentAuthor), assign func(*SegmentAuthor, *ApiToken)) error {
+func (_q *SegmentAuthorQuery) loadToken(ctx context.Context, query *APITokenQuery, nodes []*SegmentAuthor, init func(*SegmentAuthor), assign func(*SegmentAuthor, *APIToken)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*SegmentAuthor)
 	for i := range nodes {

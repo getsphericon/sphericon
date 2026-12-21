@@ -563,6 +563,7 @@ type Converter interface {
 
 	AttentionItemsToResources(source []needsattentionreport.Item) []externalapi.AttentionItem
 	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *externalapi.AttentionList
+	// goverter:useEmptyOnNil:slice no
 	// goverter:map Subject Object
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
 	// The rate behind a deliverability warning and the hard bounces behind a held Broadcast, the facts
@@ -942,10 +943,10 @@ type Converter interface {
 	AutomationResultsPointToResource(source automations.ResultsPoint) externalapi.AutomationResultsPoint
 	// The period is the one the request named: the handler attaches it.
 	AutomationResultsToResource(source automations.Results) externalapi.AutomationResults
-	ApiTokenToInfo(source *ent.ApiToken) externalapi.APITokenInfo
-	ApiTokensToInfos(source []*ent.ApiToken) []externalapi.APITokenInfo
+	ApiTokenToInfo(source *ent.APIToken) externalapi.APITokenInfo
+	ApiTokensToInfos(source []*ent.APIToken) []externalapi.APITokenInfo
 	// goverter:map Next NextCursor | omitEmpty
-	APITokenList(source pagination.NewestPage[*ent.ApiToken]) *externalapi.APITokenList
+	APITokenList(source pagination.NewestPage[*ent.APIToken]) *externalapi.APITokenList
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (externalapi.SegmentResource, error)
@@ -1462,6 +1463,9 @@ type Converter interface {
 	// goverter:map Complained ComplainedCount
 	// goverter:map Unconfirmed UnconfirmedCount
 	MailboxProviderFiguresToResource(source mailboxproviders.Figures) externalapi.MailboxProviderFigures
+	// A report off email answers null, not an empty list (the contract's `mailboxProviders` is `| null`).
+	// goverter:useEmptyOnNil:slice no
+	MailboxProvidersToResources(source []mailboxproviders.Figures) []externalapi.MailboxProviderFigures
 	MailboxProviderRateToResource(source mailboxproviders.Rate) externalapi.RateTriple
 	// goverter:enum:transform value
 	MailboxProviderToResource(source mailboxproviders.Provider) externalapi.MailboxProvider
@@ -2385,7 +2389,7 @@ func engagementTrackingLocation(id int64) string {
 }
 
 // tokenLocation is where the API token is read.
-func tokenLocation(t *ent.ApiToken) string {
+func tokenLocation(t *ent.APIToken) string {
 	return apilinks.AuthTokensGet(convert.ID[string](t.ID)).String()
 }
 

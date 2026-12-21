@@ -11,17 +11,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
-// ApiToken is a bearer credential of the external /api surface (and /mcp). Without a Membership
+// APIToken is a bearer credential of the external /api surface (and /mcp). Without a Membership
 // it is the Workspace's API token, minted by hand with tokens:manage, which outlives the people
 // who made it. With one it is a User's own credential (GLOSSARY, ADR 0061), which can do no more
 // than the User's current Role allows and ends with the Membership (removal, Leaving, User
 // deletion) through the cascade of membership_id: an Agent connection when it names the OAuth client the
 // User consented to, a Personal token (like an Agent connection, but of no agent) when it names none.
-type ApiToken struct {
+type APIToken struct {
 	ent.Schema
 }
 
-func (ApiToken) Annotations() []schema.Annotation {
+func (APIToken) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "api_tokens"},
 		entsql.WithUpsert(true),
@@ -29,11 +29,11 @@ func (ApiToken) Annotations() []schema.Annotation {
 	}
 }
 
-func (ApiToken) Mixin() []ent.Mixin {
+func (APIToken) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "api_tokens"}}
 }
 
-func (ApiToken) Fields() []ent.Field {
+func (APIToken) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
 		field.String(NameColumn).
@@ -81,7 +81,7 @@ func (ApiToken) Fields() []ent.Field {
 	}
 }
 
-func (ApiToken) Edges() []ent.Edge {
+func (APIToken) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("membership", Membership.Type).
 			Ref("agent_connections").
@@ -100,7 +100,7 @@ func (ApiToken) Edges() []ent.Edge {
 	}
 }
 
-func (ApiToken) Indexes() []ent.Index {
+func (APIToken) Indexes() []ent.Index {
 	return []ent.Index{
 		// Backs the external API token list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
 		index.Fields("workspace_id", "created_at", "id"),

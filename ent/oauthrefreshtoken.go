@@ -39,7 +39,7 @@ type OAuthRefreshToken struct {
 // OAuthRefreshTokenEdges holds the relations/edges for other nodes in the graph.
 type OAuthRefreshTokenEdges struct {
 	// APIToken holds the value of the api_token edge.
-	APIToken *ApiToken `json:"api_token,omitempty"`
+	APIToken *APIToken `json:"api_token,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [1]bool
@@ -47,7 +47,7 @@ type OAuthRefreshTokenEdges struct {
 
 // APITokenOrErr returns the APIToken value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e OAuthRefreshTokenEdges) APITokenOrErr() (*ApiToken, error) {
+func (e OAuthRefreshTokenEdges) APITokenOrErr() (*APIToken, error) {
 	if e.APIToken != nil {
 		return e.APIToken, nil
 	} else if e.loadedTypes[0] {
@@ -139,7 +139,7 @@ func (_m *OAuthRefreshToken) Value(name string) (ent.Value, error) {
 }
 
 // QueryAPIToken queries the "api_token" edge of the OAuthRefreshToken entity.
-func (_m *OAuthRefreshToken) QueryAPIToken() *ApiTokenQuery {
+func (_m *OAuthRefreshToken) QueryAPIToken() *APITokenQuery {
 	return NewOAuthRefreshTokenClient(_m.config).QueryAPIToken(_m)
 }
 

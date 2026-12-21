@@ -374,22 +374,22 @@ type Converter interface {
 	// A Topic with the Automations and Broadcasts that belong to it; a write's answer lists none.
 	// goverter:autoMap Topic
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
-	TokenToResource(source *ent.ApiToken) siteapi.SiteAPITokenResource
-	TokensToResources(source []*ent.ApiToken) []siteapi.SiteAPITokenResource
+	TokenToResource(source *ent.APIToken) siteapi.SiteAPITokenResource
+	TokensToResources(source []*ent.APIToken) []siteapi.SiteAPITokenResource
 	// An Agent connection is an API token read with its Membership and that Membership's User loaded
 	// (apitokens.Module.AgentConnections); the User is who it belongs to.
 	// goverter:map Edges.Membership.UserID UserID
 	// goverter:map Edges.Membership.Edges.User.Name UserName
 	// goverter:map Edges.Membership.Edges.User.Email UserEmail
-	AgentConnectionToResource(source *ent.ApiToken) siteapi.SiteAgentConnectionResource
-	AgentConnectionsToResources(source []*ent.ApiToken) []siteapi.SiteAgentConnectionResource
+	AgentConnectionToResource(source *ent.APIToken) siteapi.SiteAgentConnectionResource
+	AgentConnectionsToResources(source []*ent.APIToken) []siteapi.SiteAgentConnectionResource
 	// A Personal token is an API token read with its Membership and that Membership's User loaded
 	// (apitokens.Module.PersonalTokens, MintPersonal); the User is who it belongs to.
 	// goverter:map Edges.Membership.UserID UserID
 	// goverter:map Edges.Membership.Edges.User.Name UserName
 	// goverter:map Edges.Membership.Edges.User.Email UserEmail
-	PersonalTokenToResource(source *ent.ApiToken) siteapi.SitePersonalTokenResource
-	PersonalTokensToResources(source []*ent.ApiToken) []siteapi.SitePersonalTokenResource
+	PersonalTokenToResource(source *ent.APIToken) siteapi.SitePersonalTokenResource
+	PersonalTokensToResources(source []*ent.APIToken) []siteapi.SitePersonalTokenResource
 
 	// Verification is derived: a non-nil email_verified_at means verified. The Sign-up survey is due
 	// only while the User carries the marker and the Instance still asks it (surveyAsked: a switch

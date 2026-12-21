@@ -68,7 +68,7 @@ func TestAMemberMintsAPersonalTokenOfHerOwn(t *testing.T) {
 	assert.Equal(t, fixtures.MemberMaryName, minted.Resource.UserName)
 	listed := env.ListContactsWith(t, minted.Token)
 	require.NoError(t, listed)
-	row, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(minted.Resource.Prefix)).Only(t.Context())
+	row, err := env.Unscoped.APIToken.Query().Where(apitoken.Prefix(minted.Resource.Prefix)).Only(t.Context())
 	require.NoError(t, err)
 	assert.NotContains(t, row.SecretHash, minted.Token, "only a hash of the secret is stored")
 	marysMembership := new(int64(fixtures.AcmeMemberMembershipID))
@@ -152,7 +152,7 @@ func TestAPersonalTokenCarriesOnlyWhatTheRoleMayGrant(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
-	stored, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.AcmeMemberMembershipID), apitoken.Name("hooks")).Exist(t.Context())
+	stored, err := env.Unscoped.APIToken.Query().Where(apitoken.MembershipID(fixtures.AcmeMemberMembershipID), apitoken.Name("hooks")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, stored)
 }
@@ -170,7 +170,7 @@ func TestAPersonalTokenNeverCarriesATokenOnlyScope(t *testing.T) {
 			valid := &siteapi.SiteCreatePersonalTokenInput{Name: "script", Scopes: []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}}
 
 			_, mintErr := owner.SitePersonalTokensCreate(t.Context(), valid, siteapi.SitePersonalTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-			stored, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.AcmeOwnerMembershipID), apitoken.Name("script")).Exist(t.Context())
+			stored, err := env.Unscoped.APIToken.Query().Where(apitoken.MembershipID(fixtures.AcmeOwnerMembershipID), apitoken.Name("script")).Exist(t.Context())
 			require.NoError(t, err)
 
 			refused := testhelper.SiteRefusal(t, mintErr, http.StatusBadRequest)
@@ -200,7 +200,7 @@ func TestADemotionTakesEffectOnAPersonalTokensNextRequest(t *testing.T) {
 func assertPersonalTokenEnded(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	testhelper.ExternalRefusal(t, env.ListContactsWith(t, melsToken), http.StatusUnauthorized)
-	left, err := env.Unscoped.ApiToken.Query().Where(apitoken.ID(fixtures.VehementMemberPersonalTokenID)).Exist(t.Context())
+	left, err := env.Unscoped.APIToken.Query().Where(apitoken.ID(fixtures.VehementMemberPersonalTokenID)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, left)
 }
@@ -253,7 +253,7 @@ func TestDeactivationRevokesThePersonalTokenForGood(t *testing.T) {
 	require.NoError(t, err)
 
 	testhelper.ExternalRefusal(t, env.ListContactsWith(t, melsToken), http.StatusUnauthorized)
-	token, err := env.Unscoped.ApiToken.Get(t.Context(), fixtures.VehementMemberPersonalTokenID)
+	token, err := env.Unscoped.APIToken.Get(t.Context(), fixtures.VehementMemberPersonalTokenID)
 	require.NoError(t, err)
 	assert.NotNil(t, token.RevokedAt, "the token is revoked, not deleted")
 }

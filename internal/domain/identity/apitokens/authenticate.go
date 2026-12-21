@@ -21,7 +21,7 @@ var ErrInvalidToken = validation.Unauthorized("apitokens: invalid token", i18n.E
 // Workspace) and its OAuth client loaded, who acts with it, and whether it is an Agent connection
 // (ADR 0061), whose scopes may lock its sends (ADR 0132).
 type Authenticated struct {
-	Token           *ent.ApiToken
+	Token           *ent.APIToken
 	Actor           events.Actor
 	AgentConnection bool
 }
@@ -38,7 +38,7 @@ func (m *Module) Authenticate(ctx context.Context, presented string) (Authentica
 	if parsed == nil {
 		return Authenticated{}, ErrInvalidToken
 	}
-	token, err := m.ent.ApiToken.Query().
+	token, err := m.ent.APIToken.Query().
 		Where(apitoken.Prefix(parsed.Prefix), apitoken.HasWorkspaceWith(workspaces.Live())).
 		WithMembership(func(q *ent.MembershipQuery) { q.WithUser().WithWorkspace() }).
 		WithOauthClient().

@@ -1013,14 +1013,14 @@ func (_c *WorkspaceCreate) AddDownloadLinks(v ...*DownloadLink) *WorkspaceCreate
 	return _c.AddDownloadLinkIDs(ids...)
 }
 
-// AddAPITokenIDs adds the "api_tokens" edge to the ApiToken entity by IDs.
+// AddAPITokenIDs adds the "api_tokens" edge to the APIToken entity by IDs.
 func (_c *WorkspaceCreate) AddAPITokenIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddAPITokenIDs(ids...)
 	return _c
 }
 
-// AddAPITokens adds the "api_tokens" edges to the ApiToken entity.
-func (_c *WorkspaceCreate) AddAPITokens(v ...*ApiToken) *WorkspaceCreate {
+// AddAPITokens adds the "api_tokens" edges to the APIToken entity.
+func (_c *WorkspaceCreate) AddAPITokens(v ...*APIToken) *WorkspaceCreate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID

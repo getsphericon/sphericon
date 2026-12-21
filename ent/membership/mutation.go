@@ -397,7 +397,7 @@ func (m *Mutation) ResetDeactivator() {
 	m.cleareddeactivator = false
 }
 
-// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by ids.
+// AddAgentConnectionIDs adds the "agent_connections" edge to the APIToken entity by ids.
 func (m *Mutation) AddAgentConnectionIDs(ids ...int64) {
 	if m.agent_connections == nil {
 		m.agent_connections = make(map[int64]struct{})
@@ -407,17 +407,17 @@ func (m *Mutation) AddAgentConnectionIDs(ids ...int64) {
 	}
 }
 
-// ClearAgentConnections clears the "agent_connections" edge to the ApiToken entity.
+// ClearAgentConnections clears the "agent_connections" edge to the APIToken entity.
 func (m *Mutation) ClearAgentConnections() {
 	m.clearedagent_connections = true
 }
 
-// AgentConnectionsCleared reports if the "agent_connections" edge to the ApiToken entity was cleared.
+// AgentConnectionsCleared reports if the "agent_connections" edge to the APIToken entity was cleared.
 func (m *Mutation) AgentConnectionsCleared() bool {
 	return m.clearedagent_connections
 }
 
-// RemoveAgentConnectionIDs removes the "agent_connections" edge to the ApiToken entity by IDs.
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to the APIToken entity by IDs.
 func (m *Mutation) RemoveAgentConnectionIDs(ids ...int64) {
 	if m.removedagent_connections == nil {
 		m.removedagent_connections = make(map[int64]struct{})
@@ -428,7 +428,7 @@ func (m *Mutation) RemoveAgentConnectionIDs(ids ...int64) {
 	}
 }
 
-// RemovedAgentConnections returns the removed IDs of the "agent_connections" edge to the ApiToken entity.
+// RemovedAgentConnections returns the removed IDs of the "agent_connections" edge to the APIToken entity.
 func (m *Mutation) RemovedAgentConnectionsIDs() (ids []int64) {
 	for id := range m.removedagent_connections {
 		ids = append(ids, id)

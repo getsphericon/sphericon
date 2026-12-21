@@ -27,7 +27,7 @@ type OAuthClientQuery struct {
 	inters               []Interceptor
 	predicates           []predicate.OAuthClient
 	withCodes            *OAuthCodeQuery
-	withAgentConnections *ApiTokenQuery
+	withAgentConnections *APITokenQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -88,8 +88,8 @@ func (_q *OAuthClientQuery) QueryCodes() *OAuthCodeQuery {
 }
 
 // QueryAgentConnections chains the current query on the "agent_connections" edge.
-func (_q *OAuthClientQuery) QueryAgentConnections() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *OAuthClientQuery) QueryAgentConnections() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -323,8 +323,8 @@ func (_q *OAuthClientQuery) WithCodes(opts ...func(*OAuthCodeQuery)) *OAuthClien
 
 // WithAgentConnections tells the query-builder to eager-load the nodes that are connected to
 // the "agent_connections" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OAuthClientQuery) WithAgentConnections(opts ...func(*ApiTokenQuery)) *OAuthClientQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *OAuthClientQuery) WithAgentConnections(opts ...func(*APITokenQuery)) *OAuthClientQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -445,8 +445,8 @@ func (_q *OAuthClientQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	}
 	if query := _q.withAgentConnections; query != nil {
 		if err := _q.loadAgentConnections(ctx, query, nodes,
-			func(n *OAuthClient) { n.Edges.AgentConnections = []*ApiToken{} },
-			func(n *OAuthClient, e *ApiToken) { n.Edges.AgentConnections = append(n.Edges.AgentConnections, e) }); err != nil {
+			func(n *OAuthClient) { n.Edges.AgentConnections = []*APIToken{} },
+			func(n *OAuthClient, e *APIToken) { n.Edges.AgentConnections = append(n.Edges.AgentConnections, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -483,7 +483,7 @@ func (_q *OAuthClientQuery) loadCodes(ctx context.Context, query *OAuthCodeQuery
 	}
 	return nil
 }
-func (_q *OAuthClientQuery) loadAgentConnections(ctx context.Context, query *ApiTokenQuery, nodes []*OAuthClient, init func(*OAuthClient), assign func(*OAuthClient, *ApiToken)) error {
+func (_q *OAuthClientQuery) loadAgentConnections(ctx context.Context, query *APITokenQuery, nodes []*OAuthClient, init func(*OAuthClient), assign func(*OAuthClient, *APIToken)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*OAuthClient)
 	for i := range nodes {
@@ -496,7 +496,7 @@ func (_q *OAuthClientQuery) loadAgentConnections(ctx context.Context, query *Api
 	if len(query.ctx.Fields) > 0 {
 		query.ctx.AppendFieldOnce(apitoken.FieldOauthClientID)
 	}
-	query.Where(predicate.ApiToken(func(s *sql.Selector) {
+	query.Where(predicate.APIToken(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(oauthclient.AgentConnectionsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)

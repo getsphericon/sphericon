@@ -37,19 +37,19 @@ func decodeToken(t *testing.T, rec *httptest.ResponseRecorder) tokenResponse {
 }
 
 // agentConnectionOf is the Agent connection the access token was issued for.
-func agentConnectionOf(t *testing.T, env *testhelper.TestEnv, accessToken string) *ent.ApiToken {
+func agentConnectionOf(t *testing.T, env *testhelper.TestEnv, accessToken string) *ent.APIToken {
 	t.Helper()
 	parsed := credentials.APIToken.Parse(accessToken)
 	require.NotNil(t, parsed, "an access token is an API token")
-	row, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(t.Context())
+	row, err := env.Unscoped.APIToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(t.Context())
 	require.NoError(t, err)
 	return row
 }
 
 // agentConnection is the fixture Agent connection with the id, as it is stored now.
-func agentConnection(t *testing.T, env *testhelper.TestEnv, id int64) *ent.ApiToken {
+func agentConnection(t *testing.T, env *testhelper.TestEnv, id int64) *ent.APIToken {
 	t.Helper()
-	return env.Unscoped.ApiToken.GetX(t.Context(), id)
+	return env.Unscoped.APIToken.GetX(t.Context(), id)
 }
 
 // The access tokens of the fixture Agent connections (fixtures/api_tokens.yml), as the client was issued

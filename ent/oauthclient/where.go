@@ -375,7 +375,7 @@ func HasAgentConnections() predicate.OAuthClient {
 }
 
 // HasAgentConnectionsWith applies the HasEdge predicate on the "agent_connections" edge with a given conditions (other predicates).
-func HasAgentConnectionsWith(preds ...predicate.ApiToken) predicate.OAuthClient {
+func HasAgentConnectionsWith(preds ...predicate.APIToken) predicate.OAuthClient {
 	return predicate.OAuthClient(func(s *sql.Selector) {
 		step := newAgentConnectionsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

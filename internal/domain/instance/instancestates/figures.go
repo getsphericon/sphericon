@@ -79,7 +79,7 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 		Where(broadcast.SendStateEQ(sendstate.Sent), broadcast.SentAtGTE(since)).Exist(ctx))
 	f.AutomationsActive = q.exists(client.Automation.Query().Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive)).Exist(ctx))
 	f.UsedTracker = q.exists(client.Visitor.Query().Where(visitor.LastSeenAtGTE(since)).Exist(ctx))
-	f.UsedExternalAPI = q.exists(client.ApiToken.Query().Where(apitoken.LastUsedAtGTE(since)).Exist(ctx))
+	f.UsedExternalAPI = q.exists(client.APIToken.Query().Where(apitoken.LastUsedAtGTE(since)).Exist(ctx))
 	f.WebhooksConfigured = q.exists(client.WebhookEndpoint.Query().Exist(ctx))
 	// The Channels in use are those of kept Integrations: a deleted one is not set up (ADR 0099).
 	var inUse []channels.Channel

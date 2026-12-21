@@ -84,14 +84,14 @@ func TestSiteTokensListCreateAndRevoke(t *testing.T) {
 	}, siteapi.SiteTokensCreateParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	assert.NotEmpty(t, tok.Token)
-	stored, err := env.Unscoped.ApiToken.Get(ctx, testhelper.Key(tok.Resource.ID))
+	stored, err := env.Unscoped.APIToken.Get(ctx, testhelper.Key(tok.Resource.ID))
 	require.NoError(t, err)
 	assert.Equal(t, "CI", stored.Name)
 	assert.NotNil(t, stored.ExpiresAt)
 
 	err = c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceID: acme, TokenID: tok.Resource.ID})
 	require.NoError(t, err)
-	revoked, err := env.Unscoped.ApiToken.Query().Where(apitoken.ID(stored.ID), apitoken.RevokedAtNotNil()).Exist(ctx)
+	revoked, err := env.Unscoped.APIToken.Query().Where(apitoken.ID(stored.ID), apitoken.RevokedAtNotNil()).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, revoked)
 
@@ -128,7 +128,7 @@ func TestSiteTokensErrorBranches(t *testing.T) {
 	err = owner.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceID: acme, TokenID: idStr(99999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	live, err := env.Unscoped.ApiToken.Query().Where(apitoken.ID(fixtures.AnchorTokenID), apitoken.RevokedAtIsNil()).Exist(ctx)
+	live, err := env.Unscoped.APIToken.Query().Where(apitoken.ID(fixtures.AnchorTokenID), apitoken.RevokedAtIsNil()).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, live, "the forbidden member did not revoke the anchor token")
 }

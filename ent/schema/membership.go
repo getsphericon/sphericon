@@ -81,7 +81,7 @@ func (Membership) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.SetNull)),
 		// An Agent connection, a Personal token and the authorization code that mints an Agent connection end
 		// with the Membership they belong to (ADR 0061).
-		edge.To("agent_connections", ApiToken.Type).
+		edge.To("agent_connections", APIToken.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("oauth_codes", OAuthCode.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),

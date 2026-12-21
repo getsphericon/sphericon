@@ -29,7 +29,7 @@ func TestTheBrightpathSiteUsesBrightpathsDemoSiteToken(t *testing.T) {
 	require.NotNil(t, m, ".mise.toml sets SPHERICON_DEMO_API_TOKEN")
 	parsed := credentials.APIToken.Parse(string(m[1]))
 	require.NotNil(t, parsed, "SPHERICON_DEMO_API_TOKEN parses as an API token")
-	demoSite, err := env.Unscoped.ApiToken.Get(t.Context(), fixtures.BrightpathDemoSiteTokenID)
+	demoSite, err := env.Unscoped.APIToken.Get(t.Context(), fixtures.BrightpathDemoSiteTokenID)
 	require.NoError(t, err)
 
 	assert.Equal(t, int64(fixtures.BrightpathID), demoSite.WorkspaceID, "the Demo site token writes into Brightpath")

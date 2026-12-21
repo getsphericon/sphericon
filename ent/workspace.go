@@ -166,7 +166,7 @@ type WorkspaceEdges struct {
 	// DownloadLinks holds the value of the download_links edge.
 	DownloadLinks []*DownloadLink `json:"download_links,omitempty"`
 	// APITokens holds the value of the api_tokens edge.
-	APITokens []*ApiToken `json:"api_tokens,omitempty"`
+	APITokens []*APIToken `json:"api_tokens,omitempty"`
 	// IdempotencyKeys holds the value of the idempotency_keys edge.
 	IdempotencyKeys []*IdempotencyKey `json:"idempotency_keys,omitempty"`
 	// OauthCodes holds the value of the oauth_codes edge.
@@ -535,7 +535,7 @@ func (e WorkspaceEdges) DownloadLinksOrErr() ([]*DownloadLink, error) {
 
 // APITokensOrErr returns the APITokens value or an error if the edge
 // was not loaded in eager-loading.
-func (e WorkspaceEdges) APITokensOrErr() ([]*ApiToken, error) {
+func (e WorkspaceEdges) APITokensOrErr() ([]*APIToken, error) {
 	if e.loadedTypes[23] {
 		return e.APITokens, nil
 	}
@@ -1696,7 +1696,7 @@ func (_m *Workspace) QueryDownloadLinks() *DownloadLinkQuery {
 }
 
 // QueryAPITokens queries the "api_tokens" edge of the Workspace entity.
-func (_m *Workspace) QueryAPITokens() *ApiTokenQuery {
+func (_m *Workspace) QueryAPITokens() *APITokenQuery {
 	return NewWorkspaceClient(_m.config).QueryAPITokens(_m)
 }
 

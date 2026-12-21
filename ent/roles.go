@@ -68,75 +68,75 @@ const (
 	EntityOf_ConstraintError  = ""
 )
 
-// The types ent generates for ApiToken.
+// The types ent generates for APIToken.
 const (
-	TypeOf_ApiToken             = TypeEntity
-	TypeOf_ApiTokens            = TypeOther
-	TypeOf_ApiTokenEdges        = TypeOther
-	EntityOf_ApiTokenEdges      = "ApiToken"
-	TypeOf_ApiTokenMutation     = TypeOther
-	TypeOf_ApiTokenClient       = TypeClient
-	TypeOf_ApiTokenQuery        = TypeQuery
-	TypeOf_ApiTokenSelect       = TypeQuery
-	TypeOf_ApiTokenGroupBy      = TypeQuery
-	TypeOf_ApiTokenCreate       = TypeCreate
-	TypeOf_ApiTokenCreateBulk   = TypeCreate
-	TypeOf_ApiTokenUpdate       = TypeUpdate
-	TypeOf_ApiTokenUpdateOne    = TypeUpdate
-	TypeOf_ApiTokenDelete       = TypeDelete
-	TypeOf_ApiTokenDeleteOne    = TypeDelete
-	TypeOf_ApiTokenUpsert       = TypeUpsert
-	TypeOf_ApiTokenUpsertOne    = TypeUpsert
-	TypeOf_ApiTokenUpsertBulk   = TypeUpsert
-	EntityOf_ApiTokens          = "ApiToken"
-	EntityOf_ApiToken           = "ApiToken"
-	EntityOf_ApiTokenMutation   = "ApiToken"
-	EntityOf_ApiTokenClient     = "ApiToken"
-	EntityOf_ApiTokenQuery      = "ApiToken"
-	EntityOf_ApiTokenSelect     = "ApiToken"
-	EntityOf_ApiTokenGroupBy    = "ApiToken"
-	EntityOf_ApiTokenCreate     = "ApiToken"
-	EntityOf_ApiTokenCreateBulk = "ApiToken"
-	EntityOf_ApiTokenUpdate     = "ApiToken"
-	EntityOf_ApiTokenUpdateOne  = "ApiToken"
-	EntityOf_ApiTokenDelete     = "ApiToken"
-	EntityOf_ApiTokenDeleteOne  = "ApiToken"
-	EntityOf_ApiTokenUpsert     = "ApiToken"
-	EntityOf_ApiTokenUpsertOne  = "ApiToken"
-	EntityOf_ApiTokenUpsertBulk = "ApiToken"
+	TypeOf_APIToken             = TypeEntity
+	TypeOf_APITokens            = TypeOther
+	TypeOf_APITokenEdges        = TypeOther
+	EntityOf_APITokenEdges      = "APIToken"
+	TypeOf_APITokenMutation     = TypeOther
+	TypeOf_APITokenClient       = TypeClient
+	TypeOf_APITokenQuery        = TypeQuery
+	TypeOf_APITokenSelect       = TypeQuery
+	TypeOf_APITokenGroupBy      = TypeQuery
+	TypeOf_APITokenCreate       = TypeCreate
+	TypeOf_APITokenCreateBulk   = TypeCreate
+	TypeOf_APITokenUpdate       = TypeUpdate
+	TypeOf_APITokenUpdateOne    = TypeUpdate
+	TypeOf_APITokenDelete       = TypeDelete
+	TypeOf_APITokenDeleteOne    = TypeDelete
+	TypeOf_APITokenUpsert       = TypeUpsert
+	TypeOf_APITokenUpsertOne    = TypeUpsert
+	TypeOf_APITokenUpsertBulk   = TypeUpsert
+	EntityOf_APITokens          = "APIToken"
+	EntityOf_APIToken           = "APIToken"
+	EntityOf_APITokenMutation   = "APIToken"
+	EntityOf_APITokenClient     = "APIToken"
+	EntityOf_APITokenQuery      = "APIToken"
+	EntityOf_APITokenSelect     = "APIToken"
+	EntityOf_APITokenGroupBy    = "APIToken"
+	EntityOf_APITokenCreate     = "APIToken"
+	EntityOf_APITokenCreateBulk = "APIToken"
+	EntityOf_APITokenUpdate     = "APIToken"
+	EntityOf_APITokenUpdateOne  = "APIToken"
+	EntityOf_APITokenDelete     = "APIToken"
+	EntityOf_APITokenDeleteOne  = "APIToken"
+	EntityOf_APITokenUpsert     = "APIToken"
+	EntityOf_APITokenUpsertOne  = "APIToken"
+	EntityOf_APITokenUpsertBulk = "APIToken"
 )
 
-// The reads and the writes ent's methods for ApiToken start.
+// The reads and the writes ent's methods for APIToken start.
 const (
-	RoleOf_ApiTokenClient_Create                = RoleStart
-	RoleOf_ApiTokenClient_CreateBulk            = RoleStart
-	RoleOf_ApiTokenClient_MapCreateBulk         = RoleStart
-	RoleOf_ApiTokenClient_Update                = RoleStart
-	RoleOf_ApiTokenClient_UpdateOne             = RoleStart
-	RoleOf_ApiTokenClient_Delete                = RoleStart
-	RoleOf_ApiTokenClient_Query                 = RoleRead
-	RoleOf_ApiTokenClient_UpdateOneID           = RoleStart
-	RoleOf_ApiTokenClient_DeleteOne             = RoleStart
-	RoleOf_ApiTokenClient_DeleteOneID           = RoleStart
-	RoleOf_ApiTokenClient_Get                   = RoleRead
-	RoleOf_ApiTokenClient_GetX                  = RoleRead
-	RoleOf_ApiTokenClient_QueryWorkspace        = RoleRead
-	RoleOf_ApiToken_QueryWorkspace              = RoleRead
-	RoleOf_ApiTokenQuery_QueryWorkspace         = RoleRead
-	RoleOf_ApiTokenClient_QueryMembership       = RoleRead
-	RoleOf_ApiToken_QueryMembership             = RoleRead
-	RoleOf_ApiTokenQuery_QueryMembership        = RoleRead
-	RoleOf_ApiTokenClient_QueryOauthClient      = RoleRead
-	RoleOf_ApiToken_QueryOauthClient            = RoleRead
-	RoleOf_ApiTokenQuery_QueryOauthClient       = RoleRead
-	RoleOf_ApiTokenClient_QueryIdempotencyKeys  = RoleRead
-	RoleOf_ApiToken_QueryIdempotencyKeys        = RoleRead
-	RoleOf_ApiTokenQuery_QueryIdempotencyKeys   = RoleRead
-	RoleOf_ApiToken_Update                      = RoleStart
-	RoleOf_ApiTokenCreate_OnConflict            = RoleStart
-	RoleOf_ApiTokenCreate_OnConflictColumns     = RoleStart
-	RoleOf_ApiTokenCreateBulk_OnConflict        = RoleStart
-	RoleOf_ApiTokenCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_APITokenClient_Create                = RoleStart
+	RoleOf_APITokenClient_CreateBulk            = RoleStart
+	RoleOf_APITokenClient_MapCreateBulk         = RoleStart
+	RoleOf_APITokenClient_Update                = RoleStart
+	RoleOf_APITokenClient_UpdateOne             = RoleStart
+	RoleOf_APITokenClient_Delete                = RoleStart
+	RoleOf_APITokenClient_Query                 = RoleRead
+	RoleOf_APITokenClient_UpdateOneID           = RoleStart
+	RoleOf_APITokenClient_DeleteOne             = RoleStart
+	RoleOf_APITokenClient_DeleteOneID           = RoleStart
+	RoleOf_APITokenClient_Get                   = RoleRead
+	RoleOf_APITokenClient_GetX                  = RoleRead
+	RoleOf_APITokenClient_QueryWorkspace        = RoleRead
+	RoleOf_APIToken_QueryWorkspace              = RoleRead
+	RoleOf_APITokenQuery_QueryWorkspace         = RoleRead
+	RoleOf_APITokenClient_QueryMembership       = RoleRead
+	RoleOf_APIToken_QueryMembership             = RoleRead
+	RoleOf_APITokenQuery_QueryMembership        = RoleRead
+	RoleOf_APITokenClient_QueryOauthClient      = RoleRead
+	RoleOf_APIToken_QueryOauthClient            = RoleRead
+	RoleOf_APITokenQuery_QueryOauthClient       = RoleRead
+	RoleOf_APITokenClient_QueryIdempotencyKeys  = RoleRead
+	RoleOf_APIToken_QueryIdempotencyKeys        = RoleRead
+	RoleOf_APITokenQuery_QueryIdempotencyKeys   = RoleRead
+	RoleOf_APIToken_Update                      = RoleStart
+	RoleOf_APITokenCreate_OnConflict            = RoleStart
+	RoleOf_APITokenCreate_OnConflictColumns     = RoleStart
+	RoleOf_APITokenCreateBulk_OnConflict        = RoleStart
+	RoleOf_APITokenCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for AttentionBaseline.

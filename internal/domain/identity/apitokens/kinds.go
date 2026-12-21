@@ -12,27 +12,27 @@ import (
 // approved, and a Personal token is a User's own token that names no client.
 
 // isWorkspaceToken is the Workspace's API tokens.
-func isWorkspaceToken() predicate.ApiToken {
+func isWorkspaceToken() predicate.APIToken {
 	return apitoken.MembershipIDIsNil()
 }
 
 // isAgentConnection is the Agent connections. The schema's check gives every one a Membership.
-func isAgentConnection() predicate.ApiToken {
+func isAgentConnection() predicate.APIToken {
 	return apitoken.OauthClientIDNotNil()
 }
 
 // agentConnection tells whether the token row is an Agent connection, as isAgentConnection selects them.
-func agentConnection(t *ent.ApiToken) bool { return t.OauthClientID != nil }
+func agentConnection(t *ent.APIToken) bool { return t.OauthClientID != nil }
 
 // isPersonalToken is the Personal tokens.
-func isPersonalToken() predicate.ApiToken {
+func isPersonalToken() predicate.APIToken {
 	return apitoken.And(apitoken.MembershipIDNotNil(), apitoken.OauthClientIDIsNil())
 }
 
 // visibleTo is the User's credentials (Agent connections and Personal tokens) caller may see and
 // revoke: the caller's own, or every member's when the Role holds members:manage. It is the Policy
 // of both, so every surface that lists or revokes them gets it.
-func visibleTo(caller *ent.Membership) predicate.ApiToken {
+func visibleTo(caller *ent.Membership) predicate.APIToken {
 	if memberships.Allows(caller.Role, memberships.PermMembersManage) {
 		return apitoken.MembershipIDNotNil()
 	}

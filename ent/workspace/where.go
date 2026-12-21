@@ -2954,7 +2954,7 @@ func HasAPITokens() predicate.Workspace {
 }
 
 // HasAPITokensWith applies the HasEdge predicate on the "api_tokens" edge with a given conditions (other predicates).
-func HasAPITokensWith(preds ...predicate.ApiToken) predicate.Workspace {
+func HasAPITokensWith(preds ...predicate.APIToken) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newAPITokensStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

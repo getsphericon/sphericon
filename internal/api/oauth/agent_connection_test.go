@@ -192,7 +192,7 @@ func assertMelsAgentConnectionEnded(t *testing.T, env *testhelper.TestEnv) {
 	refreshed := exchange(t, env, refreshForm(fixtures.VehementMemberRefreshToken))
 	refresh := decodeToken(t, refreshed)
 	assert.Equal(t, "invalid_grant", refresh.Error)
-	remaining, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.VehementMemberMembershipID)).Exist(t.Context())
+	remaining, err := env.Unscoped.APIToken.Query().Where(apitoken.MembershipID(fixtures.VehementMemberMembershipID)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, remaining)
 }
@@ -226,7 +226,7 @@ func TestDeactivationRevokesTheUsersAgentConnections(t *testing.T) {
 	assert.Equal(t, http.StatusUnauthorized, status)
 	refresh := decodeToken(t, exchange(t, env, refreshForm(fixtures.VehementMemberRefreshToken)))
 	assert.Equal(t, "invalid_grant", refresh.Error)
-	active, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.VehementMemberMembershipID), apitoken.RevokedAtIsNil()).Exist(t.Context())
+	active, err := env.Unscoped.APIToken.Query().Where(apitoken.MembershipID(fixtures.VehementMemberMembershipID), apitoken.RevokedAtIsNil()).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, active, "every credential of the member is revoked")
 }

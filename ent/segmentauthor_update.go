@@ -182,8 +182,8 @@ func (_u *SegmentAuthorUpdate) SetUser(v *User) *SegmentAuthorUpdate {
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *SegmentAuthorUpdate) SetToken(v *ApiToken) *SegmentAuthorUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *SegmentAuthorUpdate) SetToken(v *APIToken) *SegmentAuthorUpdate {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -198,7 +198,7 @@ func (_u *SegmentAuthorUpdate) ClearUser() *SegmentAuthorUpdate {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *SegmentAuthorUpdate) ClearToken() *SegmentAuthorUpdate {
 	_u.mutation.ClearToken()
 	return _u
@@ -533,8 +533,8 @@ func (_u *SegmentAuthorUpdateOne) SetUser(v *User) *SegmentAuthorUpdateOne {
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *SegmentAuthorUpdateOne) SetToken(v *ApiToken) *SegmentAuthorUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *SegmentAuthorUpdateOne) SetToken(v *APIToken) *SegmentAuthorUpdateOne {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -549,7 +549,7 @@ func (_u *SegmentAuthorUpdateOne) ClearUser() *SegmentAuthorUpdateOne {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *SegmentAuthorUpdateOne) ClearToken() *SegmentAuthorUpdateOne {
 	_u.mutation.ClearToken()
 	return _u

@@ -103,7 +103,7 @@ import (
 
 type ConverterImpl struct{}
 
-func (c *ConverterImpl) APITokenList(source pagination.NewestPage[*ent.ApiToken]) *external.APITokenList {
+func (c *ConverterImpl) APITokenList(source pagination.NewestPage[*ent.APIToken]) *external.APITokenList {
 	var externalapiAPITokenList external.APITokenList
 	externalapiAPITokenList.Items = c.ApiTokensToInfos(source.Items)
 	externalapiAPITokenList.NextCursor = omitEmpty(source.Next)
@@ -154,7 +154,7 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external
 	externalapiPostalAddress.PostalCode = optNonEmpty(source.PostalCode)
 	return externalapiPostalAddress
 }
-func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.APITokenInfo {
+func (c *ConverterImpl) ApiTokenToInfo(source *ent.APIToken) external.APITokenInfo {
 	var externalapiAPITokenInfo external.APITokenInfo
 	if source != nil {
 		externalapiAPITokenInfo.ID = EntityID((*source).ID)
@@ -172,7 +172,7 @@ func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.APITokenIn
 	}
 	return externalapiAPITokenInfo
 }
-func (c *ConverterImpl) ApiTokensToInfos(source []*ent.ApiToken) []external.APITokenInfo {
+func (c *ConverterImpl) ApiTokensToInfos(source []*ent.APIToken) []external.APITokenInfo {
 	var externalapiAPITokenInfoList []external.APITokenInfo
 	externalapiAPITokenInfoList = make([]external.APITokenInfo, len(source))
 	for i := 0; i < len(source); i++ {
@@ -239,9 +239,11 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	var externalapiAttentionItem external.AttentionItem
 	externalapiAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
 	externalapiAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
-	externalapiAttentionItem.AffectedAutomations = make([]external.AttentionAutomationObject, len(source.AffectedAutomations))
-	for i := 0; i < len(source.AffectedAutomations); i++ {
-		externalapiAttentionItem.AffectedAutomations[i] = c.AttentionAutomationObjectToResource(source.AffectedAutomations[i])
+	if source.AffectedAutomations != nil {
+		externalapiAttentionItem.AffectedAutomations = make([]external.AttentionAutomationObject, len(source.AffectedAutomations))
+		for i := 0; i < len(source.AffectedAutomations); i++ {
+			externalapiAttentionItem.AffectedAutomations[i] = c.AttentionAutomationObjectToResource(source.AffectedAutomations[i])
+		}
 	}
 	externalapiAttentionItem.Object = nilAttentionObject(c, source.Subject)
 	externalapiAttentionItem.Since = nilTimestamp(source.Since)
@@ -1112,10 +1114,7 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.ClickRate = source.Figures.ClickRate
 	externalapiBroadcastReport.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
 	externalapiBroadcastReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
-	externalapiBroadcastReport.MailboxProviders = make([]external.MailboxProviderFigures, len(source.MailboxProviders))
-	for k := 0; k < len(source.MailboxProviders); k++ {
-		externalapiBroadcastReport.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
-	}
+	externalapiBroadcastReport.MailboxProviders = c.MailboxProvidersToResources(source.MailboxProviders)
 	externalapiBroadcastReport.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
 	externalapiBroadcastReport.LastDueAt = nilTimestamp(source.Due.LastDueAt)
 	externalapiBroadcastReport.NotYetDueCount = count(source.Due.NotYetDueCount)
@@ -2944,6 +2943,16 @@ func (c *ConverterImpl) MailboxProviderToResource(source mailboxprovider.Provide
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiMailboxProvider
+}
+func (c *ConverterImpl) MailboxProvidersToResources(source []mailboxproviders.Figures) []external.MailboxProviderFigures {
+	var externalapiMailboxProviderFiguresList []external.MailboxProviderFigures
+	if source != nil {
+		externalapiMailboxProviderFiguresList = make([]external.MailboxProviderFigures, len(source))
+		for i := 0; i < len(source); i++ {
+			externalapiMailboxProviderFiguresList[i] = c.MailboxProviderFiguresToResource(source[i])
+		}
+	}
+	return externalapiMailboxProviderFiguresList
 }
 func (c *ConverterImpl) MessageEngagementToResource(source conditiontree.Engagement) external.MessageEngagement {
 	var externalapiMessageEngagement external.MessageEngagement

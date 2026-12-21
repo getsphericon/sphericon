@@ -182,8 +182,8 @@ func (_u *AutomationAuthorUpdate) SetUser(v *User) *AutomationAuthorUpdate {
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *AutomationAuthorUpdate) SetToken(v *ApiToken) *AutomationAuthorUpdate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *AutomationAuthorUpdate) SetToken(v *APIToken) *AutomationAuthorUpdate {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -198,7 +198,7 @@ func (_u *AutomationAuthorUpdate) ClearUser() *AutomationAuthorUpdate {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *AutomationAuthorUpdate) ClearToken() *AutomationAuthorUpdate {
 	_u.mutation.ClearToken()
 	return _u
@@ -533,8 +533,8 @@ func (_u *AutomationAuthorUpdateOne) SetUser(v *User) *AutomationAuthorUpdateOne
 	return _u.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_u *AutomationAuthorUpdateOne) SetToken(v *ApiToken) *AutomationAuthorUpdateOne {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_u *AutomationAuthorUpdateOne) SetToken(v *APIToken) *AutomationAuthorUpdateOne {
 	return _u.SetTokenID(v.ID)
 }
 
@@ -549,7 +549,7 @@ func (_u *AutomationAuthorUpdateOne) ClearUser() *AutomationAuthorUpdateOne {
 	return _u
 }
 
-// ClearToken clears the "token" edge to the ApiToken entity.
+// ClearToken clears the "token" edge to the APIToken entity.
 func (_u *AutomationAuthorUpdateOne) ClearToken() *AutomationAuthorUpdateOne {
 	_u.mutation.ClearToken()
 	return _u

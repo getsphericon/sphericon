@@ -30,7 +30,7 @@ type AutomationAuthorQuery struct {
 	withWorkspace  *WorkspaceQuery
 	withAutomation *AutomationQuery
 	withUser       *UserQuery
-	withToken      *ApiTokenQuery
+	withToken      *APITokenQuery
 	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -135,8 +135,8 @@ func (_q *AutomationAuthorQuery) QueryUser() *UserQuery {
 }
 
 // QueryToken chains the current query on the "token" edge.
-func (_q *AutomationAuthorQuery) QueryToken() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *AutomationAuthorQuery) QueryToken() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -394,8 +394,8 @@ func (_q *AutomationAuthorQuery) WithUser(opts ...func(*UserQuery)) *AutomationA
 
 // WithToken tells the query-builder to eager-load the nodes that are connected to
 // the "token" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *AutomationAuthorQuery) WithToken(opts ...func(*ApiTokenQuery)) *AutomationAuthorQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *AutomationAuthorQuery) WithToken(opts ...func(*APITokenQuery)) *AutomationAuthorQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -529,7 +529,7 @@ func (_q *AutomationAuthorQuery) sqlAll(ctx context.Context, hooks ...queryHook)
 	}
 	if query := _q.withToken; query != nil {
 		if err := _q.loadToken(ctx, query, nodes, nil,
-			func(n *AutomationAuthor, e *ApiToken) { n.Edges.Token = e }); err != nil {
+			func(n *AutomationAuthor, e *APIToken) { n.Edges.Token = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -626,7 +626,7 @@ func (_q *AutomationAuthorQuery) loadUser(ctx context.Context, query *UserQuery,
 	}
 	return nil
 }
-func (_q *AutomationAuthorQuery) loadToken(ctx context.Context, query *ApiTokenQuery, nodes []*AutomationAuthor, init func(*AutomationAuthor), assign func(*AutomationAuthor, *ApiToken)) error {
+func (_q *AutomationAuthorQuery) loadToken(ctx context.Context, query *APITokenQuery, nodes []*AutomationAuthor, init func(*AutomationAuthor), assign func(*AutomationAuthor, *APIToken)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*AutomationAuthor)
 	for i := range nodes {

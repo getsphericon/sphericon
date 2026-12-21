@@ -17,34 +17,34 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
 
-// ApiTokenUpdate is the builder for updating ApiToken entities.
-type ApiTokenUpdate struct {
+// APITokenUpdate is the builder for updating APIToken entities.
+type APITokenUpdate struct {
 	config
 	hooks     []Hook
-	mutation  *ApiTokenMutation
+	mutation  *APITokenMutation
 	modifiers []func(*sql.UpdateBuilder)
 }
 
-// Where appends a list predicates to the ApiTokenUpdate builder.
-func (_u *ApiTokenUpdate) Where(ps ...predicate.ApiToken) *ApiTokenUpdate {
+// Where appends a list predicates to the APITokenUpdate builder.
+func (_u *APITokenUpdate) Where(ps ...predicate.APIToken) *APITokenUpdate {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (_u *ApiTokenUpdate) SetUpdatedAt(v time.Time) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetUpdatedAt(v time.Time) *APITokenUpdate {
 	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
 // SetName sets the "name" field.
-func (_u *ApiTokenUpdate) SetName(v string) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetName(v string) *APITokenUpdate {
 	_u.mutation.SetName(v)
 	return _u
 }
 
 // SetNillableName sets the "name" field if the given value is not nil.
-func (_u *ApiTokenUpdate) SetNillableName(v *string) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetNillableName(v *string) *APITokenUpdate {
 	if v != nil {
 		_u.SetName(*v)
 	}
@@ -52,13 +52,13 @@ func (_u *ApiTokenUpdate) SetNillableName(v *string) *ApiTokenUpdate {
 }
 
 // SetSecretHash sets the "secret_hash" field.
-func (_u *ApiTokenUpdate) SetSecretHash(v string) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetSecretHash(v string) *APITokenUpdate {
 	_u.mutation.SetSecretHash(v)
 	return _u
 }
 
 // SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
-func (_u *ApiTokenUpdate) SetNillableSecretHash(v *string) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetNillableSecretHash(v *string) *APITokenUpdate {
 	if v != nil {
 		_u.SetSecretHash(*v)
 	}
@@ -66,25 +66,25 @@ func (_u *ApiTokenUpdate) SetNillableSecretHash(v *string) *ApiTokenUpdate {
 }
 
 // SetScopes sets the "scopes" field.
-func (_u *ApiTokenUpdate) SetScopes(v []string) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetScopes(v []string) *APITokenUpdate {
 	_u.mutation.SetScopes(v)
 	return _u
 }
 
 // AppendScopes appends value to the "scopes" field.
-func (_u *ApiTokenUpdate) AppendScopes(v []string) *ApiTokenUpdate {
+func (_u *APITokenUpdate) AppendScopes(v []string) *APITokenUpdate {
 	_u.mutation.AppendScopes(v)
 	return _u
 }
 
 // SetExpiresAt sets the "expires_at" field.
-func (_u *ApiTokenUpdate) SetExpiresAt(v time.Time) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetExpiresAt(v time.Time) *APITokenUpdate {
 	_u.mutation.SetExpiresAt(v)
 	return _u
 }
 
 // SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *ApiTokenUpdate) SetNillableExpiresAt(v *time.Time) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetNillableExpiresAt(v *time.Time) *APITokenUpdate {
 	if v != nil {
 		_u.SetExpiresAt(*v)
 	}
@@ -92,19 +92,19 @@ func (_u *ApiTokenUpdate) SetNillableExpiresAt(v *time.Time) *ApiTokenUpdate {
 }
 
 // ClearExpiresAt clears the value of the "expires_at" field.
-func (_u *ApiTokenUpdate) ClearExpiresAt() *ApiTokenUpdate {
+func (_u *APITokenUpdate) ClearExpiresAt() *APITokenUpdate {
 	_u.mutation.ClearExpiresAt()
 	return _u
 }
 
 // SetRevokedAt sets the "revoked_at" field.
-func (_u *ApiTokenUpdate) SetRevokedAt(v time.Time) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetRevokedAt(v time.Time) *APITokenUpdate {
 	_u.mutation.SetRevokedAt(v)
 	return _u
 }
 
 // SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (_u *ApiTokenUpdate) SetNillableRevokedAt(v *time.Time) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetNillableRevokedAt(v *time.Time) *APITokenUpdate {
 	if v != nil {
 		_u.SetRevokedAt(*v)
 	}
@@ -112,19 +112,19 @@ func (_u *ApiTokenUpdate) SetNillableRevokedAt(v *time.Time) *ApiTokenUpdate {
 }
 
 // ClearRevokedAt clears the value of the "revoked_at" field.
-func (_u *ApiTokenUpdate) ClearRevokedAt() *ApiTokenUpdate {
+func (_u *APITokenUpdate) ClearRevokedAt() *APITokenUpdate {
 	_u.mutation.ClearRevokedAt()
 	return _u
 }
 
 // SetLastUsedAt sets the "last_used_at" field.
-func (_u *ApiTokenUpdate) SetLastUsedAt(v time.Time) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetLastUsedAt(v time.Time) *APITokenUpdate {
 	_u.mutation.SetLastUsedAt(v)
 	return _u
 }
 
 // SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *ApiTokenUpdate) SetNillableLastUsedAt(v *time.Time) *ApiTokenUpdate {
+func (_u *APITokenUpdate) SetNillableLastUsedAt(v *time.Time) *APITokenUpdate {
 	if v != nil {
 		_u.SetLastUsedAt(*v)
 	}
@@ -132,19 +132,19 @@ func (_u *ApiTokenUpdate) SetNillableLastUsedAt(v *time.Time) *ApiTokenUpdate {
 }
 
 // ClearLastUsedAt clears the value of the "last_used_at" field.
-func (_u *ApiTokenUpdate) ClearLastUsedAt() *ApiTokenUpdate {
+func (_u *APITokenUpdate) ClearLastUsedAt() *APITokenUpdate {
 	_u.mutation.ClearLastUsedAt()
 	return _u
 }
 
 // AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the IdempotencyKey entity by IDs.
-func (_u *ApiTokenUpdate) AddIdempotencyKeyIDs(ids ...int64) *ApiTokenUpdate {
+func (_u *APITokenUpdate) AddIdempotencyKeyIDs(ids ...int64) *APITokenUpdate {
 	_u.mutation.AddIdempotencyKeyIDs(ids...)
 	return _u
 }
 
 // AddIdempotencyKeys adds the "idempotency_keys" edges to the IdempotencyKey entity.
-func (_u *ApiTokenUpdate) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenUpdate {
+func (_u *APITokenUpdate) AddIdempotencyKeys(v ...*IdempotencyKey) *APITokenUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -152,25 +152,25 @@ func (_u *ApiTokenUpdate) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenUpda
 	return _u.AddIdempotencyKeyIDs(ids...)
 }
 
-// Mutation returns the ApiTokenMutation object of the builder.
-func (_u *ApiTokenUpdate) Mutation() *ApiTokenMutation {
+// Mutation returns the APITokenMutation object of the builder.
+func (_u *APITokenUpdate) Mutation() *APITokenMutation {
 	return _u.mutation
 }
 
 // ClearIdempotencyKeys clears all "idempotency_keys" edges to the IdempotencyKey entity.
-func (_u *ApiTokenUpdate) ClearIdempotencyKeys() *ApiTokenUpdate {
+func (_u *APITokenUpdate) ClearIdempotencyKeys() *APITokenUpdate {
 	_u.mutation.ClearIdempotencyKeys()
 	return _u
 }
 
 // RemoveIdempotencyKeyIDs removes the "idempotency_keys" edge to IdempotencyKey entities by IDs.
-func (_u *ApiTokenUpdate) RemoveIdempotencyKeyIDs(ids ...int64) *ApiTokenUpdate {
+func (_u *APITokenUpdate) RemoveIdempotencyKeyIDs(ids ...int64) *APITokenUpdate {
 	_u.mutation.RemoveIdempotencyKeyIDs(ids...)
 	return _u
 }
 
 // RemoveIdempotencyKeys removes "idempotency_keys" edges to IdempotencyKey entities.
-func (_u *ApiTokenUpdate) RemoveIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenUpdate {
+func (_u *APITokenUpdate) RemoveIdempotencyKeys(v ...*IdempotencyKey) *APITokenUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -179,13 +179,13 @@ func (_u *ApiTokenUpdate) RemoveIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenU
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
-func (_u *ApiTokenUpdate) Save(ctx context.Context) (int, error) {
+func (_u *APITokenUpdate) Save(ctx context.Context) (int, error) {
 	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *ApiTokenUpdate) SaveX(ctx context.Context) int {
+func (_u *APITokenUpdate) SaveX(ctx context.Context) int {
 	affected, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -194,20 +194,20 @@ func (_u *ApiTokenUpdate) SaveX(ctx context.Context) int {
 }
 
 // Exec executes the query.
-func (_u *ApiTokenUpdate) Exec(ctx context.Context) error {
+func (_u *APITokenUpdate) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *ApiTokenUpdate) ExecX(ctx context.Context) {
+func (_u *APITokenUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_u *ApiTokenUpdate) defaults() {
+func (_u *APITokenUpdate) defaults() {
 	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := apitoken.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
@@ -215,30 +215,30 @@ func (_u *ApiTokenUpdate) defaults() {
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_u *ApiTokenUpdate) check() error {
+func (_u *APITokenUpdate) check() error {
 	if v, ok := _u.mutation.Name(); ok {
 		if err := apitoken.NameValidator(v); err != nil {
-			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "ApiToken.name": %w`, err)}
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "APIToken.name": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.SecretHash(); ok {
 		if err := apitoken.SecretHashValidator(v); err != nil {
-			return &ValidationError{Name: "secret_hash", err: fmt.Errorf(`ent: validator failed for field "ApiToken.secret_hash": %w`, err)}
+			return &ValidationError{Name: "secret_hash", err: fmt.Errorf(`ent: validator failed for field "APIToken.secret_hash": %w`, err)}
 		}
 	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "ApiToken.workspace"`)
+		return errors.New(`ent: clearing a required unique edge "APIToken.workspace"`)
 	}
 	return nil
 }
 
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
-func (_u *ApiTokenUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *ApiTokenUpdate {
+func (_u *APITokenUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *APITokenUpdate {
 	_u.modifiers = append(_u.modifiers, modifiers...)
 	return _u
 }
 
-func (_u *ApiTokenUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+func (_u *APITokenUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
@@ -343,29 +343,29 @@ func (_u *ApiTokenUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	return _node, nil
 }
 
-// ApiTokenUpdateOne is the builder for updating a single ApiToken entity.
-type ApiTokenUpdateOne struct {
+// APITokenUpdateOne is the builder for updating a single APIToken entity.
+type APITokenUpdateOne struct {
 	config
 	fields    []string
 	hooks     []Hook
-	mutation  *ApiTokenMutation
+	mutation  *APITokenMutation
 	modifiers []func(*sql.UpdateBuilder)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (_u *ApiTokenUpdateOne) SetUpdatedAt(v time.Time) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetUpdatedAt(v time.Time) *APITokenUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
 // SetName sets the "name" field.
-func (_u *ApiTokenUpdateOne) SetName(v string) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetName(v string) *APITokenUpdateOne {
 	_u.mutation.SetName(v)
 	return _u
 }
 
 // SetNillableName sets the "name" field if the given value is not nil.
-func (_u *ApiTokenUpdateOne) SetNillableName(v *string) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetNillableName(v *string) *APITokenUpdateOne {
 	if v != nil {
 		_u.SetName(*v)
 	}
@@ -373,13 +373,13 @@ func (_u *ApiTokenUpdateOne) SetNillableName(v *string) *ApiTokenUpdateOne {
 }
 
 // SetSecretHash sets the "secret_hash" field.
-func (_u *ApiTokenUpdateOne) SetSecretHash(v string) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetSecretHash(v string) *APITokenUpdateOne {
 	_u.mutation.SetSecretHash(v)
 	return _u
 }
 
 // SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
-func (_u *ApiTokenUpdateOne) SetNillableSecretHash(v *string) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetNillableSecretHash(v *string) *APITokenUpdateOne {
 	if v != nil {
 		_u.SetSecretHash(*v)
 	}
@@ -387,25 +387,25 @@ func (_u *ApiTokenUpdateOne) SetNillableSecretHash(v *string) *ApiTokenUpdateOne
 }
 
 // SetScopes sets the "scopes" field.
-func (_u *ApiTokenUpdateOne) SetScopes(v []string) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetScopes(v []string) *APITokenUpdateOne {
 	_u.mutation.SetScopes(v)
 	return _u
 }
 
 // AppendScopes appends value to the "scopes" field.
-func (_u *ApiTokenUpdateOne) AppendScopes(v []string) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) AppendScopes(v []string) *APITokenUpdateOne {
 	_u.mutation.AppendScopes(v)
 	return _u
 }
 
 // SetExpiresAt sets the "expires_at" field.
-func (_u *ApiTokenUpdateOne) SetExpiresAt(v time.Time) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetExpiresAt(v time.Time) *APITokenUpdateOne {
 	_u.mutation.SetExpiresAt(v)
 	return _u
 }
 
 // SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *ApiTokenUpdateOne) SetNillableExpiresAt(v *time.Time) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetNillableExpiresAt(v *time.Time) *APITokenUpdateOne {
 	if v != nil {
 		_u.SetExpiresAt(*v)
 	}
@@ -413,19 +413,19 @@ func (_u *ApiTokenUpdateOne) SetNillableExpiresAt(v *time.Time) *ApiTokenUpdateO
 }
 
 // ClearExpiresAt clears the value of the "expires_at" field.
-func (_u *ApiTokenUpdateOne) ClearExpiresAt() *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) ClearExpiresAt() *APITokenUpdateOne {
 	_u.mutation.ClearExpiresAt()
 	return _u
 }
 
 // SetRevokedAt sets the "revoked_at" field.
-func (_u *ApiTokenUpdateOne) SetRevokedAt(v time.Time) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetRevokedAt(v time.Time) *APITokenUpdateOne {
 	_u.mutation.SetRevokedAt(v)
 	return _u
 }
 
 // SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (_u *ApiTokenUpdateOne) SetNillableRevokedAt(v *time.Time) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetNillableRevokedAt(v *time.Time) *APITokenUpdateOne {
 	if v != nil {
 		_u.SetRevokedAt(*v)
 	}
@@ -433,19 +433,19 @@ func (_u *ApiTokenUpdateOne) SetNillableRevokedAt(v *time.Time) *ApiTokenUpdateO
 }
 
 // ClearRevokedAt clears the value of the "revoked_at" field.
-func (_u *ApiTokenUpdateOne) ClearRevokedAt() *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) ClearRevokedAt() *APITokenUpdateOne {
 	_u.mutation.ClearRevokedAt()
 	return _u
 }
 
 // SetLastUsedAt sets the "last_used_at" field.
-func (_u *ApiTokenUpdateOne) SetLastUsedAt(v time.Time) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetLastUsedAt(v time.Time) *APITokenUpdateOne {
 	_u.mutation.SetLastUsedAt(v)
 	return _u
 }
 
 // SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *ApiTokenUpdateOne) SetNillableLastUsedAt(v *time.Time) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) SetNillableLastUsedAt(v *time.Time) *APITokenUpdateOne {
 	if v != nil {
 		_u.SetLastUsedAt(*v)
 	}
@@ -453,19 +453,19 @@ func (_u *ApiTokenUpdateOne) SetNillableLastUsedAt(v *time.Time) *ApiTokenUpdate
 }
 
 // ClearLastUsedAt clears the value of the "last_used_at" field.
-func (_u *ApiTokenUpdateOne) ClearLastUsedAt() *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) ClearLastUsedAt() *APITokenUpdateOne {
 	_u.mutation.ClearLastUsedAt()
 	return _u
 }
 
 // AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the IdempotencyKey entity by IDs.
-func (_u *ApiTokenUpdateOne) AddIdempotencyKeyIDs(ids ...int64) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) AddIdempotencyKeyIDs(ids ...int64) *APITokenUpdateOne {
 	_u.mutation.AddIdempotencyKeyIDs(ids...)
 	return _u
 }
 
 // AddIdempotencyKeys adds the "idempotency_keys" edges to the IdempotencyKey entity.
-func (_u *ApiTokenUpdateOne) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) AddIdempotencyKeys(v ...*IdempotencyKey) *APITokenUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -473,25 +473,25 @@ func (_u *ApiTokenUpdateOne) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenU
 	return _u.AddIdempotencyKeyIDs(ids...)
 }
 
-// Mutation returns the ApiTokenMutation object of the builder.
-func (_u *ApiTokenUpdateOne) Mutation() *ApiTokenMutation {
+// Mutation returns the APITokenMutation object of the builder.
+func (_u *APITokenUpdateOne) Mutation() *APITokenMutation {
 	return _u.mutation
 }
 
 // ClearIdempotencyKeys clears all "idempotency_keys" edges to the IdempotencyKey entity.
-func (_u *ApiTokenUpdateOne) ClearIdempotencyKeys() *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) ClearIdempotencyKeys() *APITokenUpdateOne {
 	_u.mutation.ClearIdempotencyKeys()
 	return _u
 }
 
 // RemoveIdempotencyKeyIDs removes the "idempotency_keys" edge to IdempotencyKey entities by IDs.
-func (_u *ApiTokenUpdateOne) RemoveIdempotencyKeyIDs(ids ...int64) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) RemoveIdempotencyKeyIDs(ids ...int64) *APITokenUpdateOne {
 	_u.mutation.RemoveIdempotencyKeyIDs(ids...)
 	return _u
 }
 
 // RemoveIdempotencyKeys removes "idempotency_keys" edges to IdempotencyKey entities.
-func (_u *ApiTokenUpdateOne) RemoveIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) RemoveIdempotencyKeys(v ...*IdempotencyKey) *APITokenUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -499,27 +499,27 @@ func (_u *ApiTokenUpdateOne) RemoveIdempotencyKeys(v ...*IdempotencyKey) *ApiTok
 	return _u.RemoveIdempotencyKeyIDs(ids...)
 }
 
-// Where appends a list predicates to the ApiTokenUpdate builder.
-func (_u *ApiTokenUpdateOne) Where(ps ...predicate.ApiToken) *ApiTokenUpdateOne {
+// Where appends a list predicates to the APITokenUpdate builder.
+func (_u *APITokenUpdateOne) Where(ps ...predicate.APIToken) *APITokenUpdateOne {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // Select allows selecting one or more fields (columns) of the returned entity.
 // The default is selecting all fields defined in the entity schema.
-func (_u *ApiTokenUpdateOne) Select(field string, fields ...string) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) Select(field string, fields ...string) *APITokenUpdateOne {
 	_u.fields = append([]string{field}, fields...)
 	return _u
 }
 
-// Save executes the query and returns the updated ApiToken entity.
-func (_u *ApiTokenUpdateOne) Save(ctx context.Context) (*ApiToken, error) {
+// Save executes the query and returns the updated APIToken entity.
+func (_u *APITokenUpdateOne) Save(ctx context.Context) (*APIToken, error) {
 	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *ApiTokenUpdateOne) SaveX(ctx context.Context) *ApiToken {
+func (_u *APITokenUpdateOne) SaveX(ctx context.Context) *APIToken {
 	node, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -528,20 +528,20 @@ func (_u *ApiTokenUpdateOne) SaveX(ctx context.Context) *ApiToken {
 }
 
 // Exec executes the query on the entity.
-func (_u *ApiTokenUpdateOne) Exec(ctx context.Context) error {
+func (_u *APITokenUpdateOne) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *ApiTokenUpdateOne) ExecX(ctx context.Context) {
+func (_u *APITokenUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_u *ApiTokenUpdateOne) defaults() {
+func (_u *APITokenUpdateOne) defaults() {
 	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := apitoken.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
@@ -549,37 +549,37 @@ func (_u *ApiTokenUpdateOne) defaults() {
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_u *ApiTokenUpdateOne) check() error {
+func (_u *APITokenUpdateOne) check() error {
 	if v, ok := _u.mutation.Name(); ok {
 		if err := apitoken.NameValidator(v); err != nil {
-			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "ApiToken.name": %w`, err)}
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "APIToken.name": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.SecretHash(); ok {
 		if err := apitoken.SecretHashValidator(v); err != nil {
-			return &ValidationError{Name: "secret_hash", err: fmt.Errorf(`ent: validator failed for field "ApiToken.secret_hash": %w`, err)}
+			return &ValidationError{Name: "secret_hash", err: fmt.Errorf(`ent: validator failed for field "APIToken.secret_hash": %w`, err)}
 		}
 	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "ApiToken.workspace"`)
+		return errors.New(`ent: clearing a required unique edge "APIToken.workspace"`)
 	}
 	return nil
 }
 
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
-func (_u *ApiTokenUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *ApiTokenUpdateOne {
+func (_u *APITokenUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *APITokenUpdateOne {
 	_u.modifiers = append(_u.modifiers, modifiers...)
 	return _u
 }
 
-func (_u *ApiTokenUpdateOne) sqlSave(ctx context.Context) (_node *ApiToken, err error) {
+func (_u *APITokenUpdateOne) sqlSave(ctx context.Context) (_node *APIToken, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(apitoken.Table, apitoken.Columns, sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
-		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "ApiToken.id" for update`)}
+		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "APIToken.id" for update`)}
 	}
 	_spec.Node.ID.Value = id
 	if fields := _u.fields; len(fields) > 0 {
@@ -682,7 +682,7 @@ func (_u *ApiTokenUpdateOne) sqlSave(ctx context.Context) (_node *ApiToken, err 
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
-	_node = &ApiToken{config: _u.config}
+	_node = &APIToken{config: _u.config}
 	_spec.Assign = _node.assignValues
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {

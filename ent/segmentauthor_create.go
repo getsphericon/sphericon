@@ -192,8 +192,8 @@ func (_c *SegmentAuthorCreate) SetUser(v *User) *SegmentAuthorCreate {
 	return _c.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_c *SegmentAuthorCreate) SetToken(v *ApiToken) *SegmentAuthorCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_c *SegmentAuthorCreate) SetToken(v *APIToken) *SegmentAuthorCreate {
 	return _c.SetTokenID(v.ID)
 }
 

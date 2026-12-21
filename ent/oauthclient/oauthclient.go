@@ -41,7 +41,7 @@ const (
 	CodesColumn = "client_id"
 	// AgentConnectionsTable is the table that holds the agent_connections relation/edge.
 	AgentConnectionsTable = "api_tokens"
-	// AgentConnectionsInverseTable is the table name for the ApiToken entity.
+	// AgentConnectionsInverseTable is the table name for the APIToken entity.
 	// It exists in this package in order to avoid circular dependency with the "apitoken" package.
 	AgentConnectionsInverseTable = "api_tokens"
 	// AgentConnectionsColumn is the table column denoting the agent_connections relation/edge.
@@ -164,8 +164,8 @@ const (
 	ReadsOf_HasCodesWith            = "OAuthCode"
 	ReadsOf_ByCodesCount            = "OAuthCode"
 	ReadsOf_ByCodes                 = "OAuthCode"
-	ReadsOf_HasAgentConnections     = "ApiToken"
-	ReadsOf_HasAgentConnectionsWith = "ApiToken"
-	ReadsOf_ByAgentConnectionsCount = "ApiToken"
-	ReadsOf_ByAgentConnections      = "ApiToken"
+	ReadsOf_HasAgentConnections     = "APIToken"
+	ReadsOf_HasAgentConnectionsWith = "APIToken"
+	ReadsOf_ByAgentConnectionsCount = "APIToken"
+	ReadsOf_ByAgentConnections      = "APIToken"
 )

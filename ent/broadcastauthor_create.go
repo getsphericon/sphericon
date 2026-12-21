@@ -192,8 +192,8 @@ func (_c *BroadcastAuthorCreate) SetUser(v *User) *BroadcastAuthorCreate {
 	return _c.SetUserID(v.ID)
 }
 
-// SetToken sets the "token" edge to the ApiToken entity.
-func (_c *BroadcastAuthorCreate) SetToken(v *ApiToken) *BroadcastAuthorCreate {
+// SetToken sets the "token" edge to the APIToken entity.
+func (_c *BroadcastAuthorCreate) SetToken(v *APIToken) *BroadcastAuthorCreate {
 	return _c.SetTokenID(v.ID)
 }
 

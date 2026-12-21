@@ -1241,14 +1241,14 @@ func (_u *WorkspaceUpdate) AddDownloadLinks(v ...*DownloadLink) *WorkspaceUpdate
 	return _u.AddDownloadLinkIDs(ids...)
 }
 
-// AddAPITokenIDs adds the "api_tokens" edge to the ApiToken entity by IDs.
+// AddAPITokenIDs adds the "api_tokens" edge to the APIToken entity by IDs.
 func (_u *WorkspaceUpdate) AddAPITokenIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddAPITokenIDs(ids...)
 	return _u
 }
 
-// AddAPITokens adds the "api_tokens" edges to the ApiToken entity.
-func (_u *WorkspaceUpdate) AddAPITokens(v ...*ApiToken) *WorkspaceUpdate {
+// AddAPITokens adds the "api_tokens" edges to the APIToken entity.
+func (_u *WorkspaceUpdate) AddAPITokens(v ...*APIToken) *WorkspaceUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -2876,20 +2876,20 @@ func (_u *WorkspaceUpdate) RemoveDownloadLinks(v ...*DownloadLink) *WorkspaceUpd
 	return _u.RemoveDownloadLinkIDs(ids...)
 }
 
-// ClearAPITokens clears all "api_tokens" edges to the ApiToken entity.
+// ClearAPITokens clears all "api_tokens" edges to the APIToken entity.
 func (_u *WorkspaceUpdate) ClearAPITokens() *WorkspaceUpdate {
 	_u.mutation.ClearAPITokens()
 	return _u
 }
 
-// RemoveAPITokenIDs removes the "api_tokens" edge to ApiToken entities by IDs.
+// RemoveAPITokenIDs removes the "api_tokens" edge to APIToken entities by IDs.
 func (_u *WorkspaceUpdate) RemoveAPITokenIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.RemoveAPITokenIDs(ids...)
 	return _u
 }
 
-// RemoveAPITokens removes "api_tokens" edges to ApiToken entities.
-func (_u *WorkspaceUpdate) RemoveAPITokens(v ...*ApiToken) *WorkspaceUpdate {
+// RemoveAPITokens removes "api_tokens" edges to APIToken entities.
+func (_u *WorkspaceUpdate) RemoveAPITokens(v ...*APIToken) *WorkspaceUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -10438,14 +10438,14 @@ func (_u *WorkspaceUpdateOne) AddDownloadLinks(v ...*DownloadLink) *WorkspaceUpd
 	return _u.AddDownloadLinkIDs(ids...)
 }
 
-// AddAPITokenIDs adds the "api_tokens" edge to the ApiToken entity by IDs.
+// AddAPITokenIDs adds the "api_tokens" edge to the APIToken entity by IDs.
 func (_u *WorkspaceUpdateOne) AddAPITokenIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddAPITokenIDs(ids...)
 	return _u
 }
 
-// AddAPITokens adds the "api_tokens" edges to the ApiToken entity.
-func (_u *WorkspaceUpdateOne) AddAPITokens(v ...*ApiToken) *WorkspaceUpdateOne {
+// AddAPITokens adds the "api_tokens" edges to the APIToken entity.
+func (_u *WorkspaceUpdateOne) AddAPITokens(v ...*APIToken) *WorkspaceUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -12073,20 +12073,20 @@ func (_u *WorkspaceUpdateOne) RemoveDownloadLinks(v ...*DownloadLink) *Workspace
 	return _u.RemoveDownloadLinkIDs(ids...)
 }
 
-// ClearAPITokens clears all "api_tokens" edges to the ApiToken entity.
+// ClearAPITokens clears all "api_tokens" edges to the APIToken entity.
 func (_u *WorkspaceUpdateOne) ClearAPITokens() *WorkspaceUpdateOne {
 	_u.mutation.ClearAPITokens()
 	return _u
 }
 
-// RemoveAPITokenIDs removes the "api_tokens" edge to ApiToken entities by IDs.
+// RemoveAPITokenIDs removes the "api_tokens" edge to APIToken entities by IDs.
 func (_u *WorkspaceUpdateOne) RemoveAPITokenIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.RemoveAPITokenIDs(ids...)
 	return _u
 }
 
-// RemoveAPITokens removes "api_tokens" edges to ApiToken entities.
-func (_u *WorkspaceUpdateOne) RemoveAPITokens(v ...*ApiToken) *WorkspaceUpdateOne {
+// RemoveAPITokens removes "api_tokens" edges to APIToken entities.
+func (_u *WorkspaceUpdateOne) RemoveAPITokens(v ...*APIToken) *WorkspaceUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID

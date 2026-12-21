@@ -30,7 +30,7 @@ type RuleAuthorQuery struct {
 	withWorkspace *WorkspaceQuery
 	withRule      *RuleQuery
 	withUser      *UserQuery
-	withToken     *ApiTokenQuery
+	withToken     *APITokenQuery
 	modifiers     []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -135,8 +135,8 @@ func (_q *RuleAuthorQuery) QueryUser() *UserQuery {
 }
 
 // QueryToken chains the current query on the "token" edge.
-func (_q *RuleAuthorQuery) QueryToken() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *RuleAuthorQuery) QueryToken() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -394,8 +394,8 @@ func (_q *RuleAuthorQuery) WithUser(opts ...func(*UserQuery)) *RuleAuthorQuery {
 
 // WithToken tells the query-builder to eager-load the nodes that are connected to
 // the "token" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *RuleAuthorQuery) WithToken(opts ...func(*ApiTokenQuery)) *RuleAuthorQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *RuleAuthorQuery) WithToken(opts ...func(*APITokenQuery)) *RuleAuthorQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -529,7 +529,7 @@ func (_q *RuleAuthorQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*R
 	}
 	if query := _q.withToken; query != nil {
 		if err := _q.loadToken(ctx, query, nodes, nil,
-			func(n *RuleAuthor, e *ApiToken) { n.Edges.Token = e }); err != nil {
+			func(n *RuleAuthor, e *APIToken) { n.Edges.Token = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -626,7 +626,7 @@ func (_q *RuleAuthorQuery) loadUser(ctx context.Context, query *UserQuery, nodes
 	}
 	return nil
 }
-func (_q *RuleAuthorQuery) loadToken(ctx context.Context, query *ApiTokenQuery, nodes []*RuleAuthor, init func(*RuleAuthor), assign func(*RuleAuthor, *ApiToken)) error {
+func (_q *RuleAuthorQuery) loadToken(ctx context.Context, query *APITokenQuery, nodes []*RuleAuthor, init func(*RuleAuthor), assign func(*RuleAuthor, *APIToken)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*RuleAuthor)
 	for i := range nodes {

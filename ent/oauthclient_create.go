@@ -105,14 +105,14 @@ func (_c *OAuthClientCreate) AddCodes(v ...*OAuthCode) *OAuthClientCreate {
 	return _c.AddCodeIDs(ids...)
 }
 
-// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+// AddAgentConnectionIDs adds the "agent_connections" edge to the APIToken entity by IDs.
 func (_c *OAuthClientCreate) AddAgentConnectionIDs(ids ...int64) *OAuthClientCreate {
 	_c.mutation.AddAgentConnectionIDs(ids...)
 	return _c
 }
 
-// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
-func (_c *OAuthClientCreate) AddAgentConnections(v ...*ApiToken) *OAuthClientCreate {
+// AddAgentConnections adds the "agent_connections" edges to the APIToken entity.
+func (_c *OAuthClientCreate) AddAgentConnections(v ...*APIToken) *OAuthClientCreate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID

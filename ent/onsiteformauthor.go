@@ -61,7 +61,7 @@ type OnsiteFormAuthorEdges struct {
 	// User holds the value of the user edge.
 	User *User `json:"user,omitempty"`
 	// Token holds the value of the token edge.
-	Token *ApiToken `json:"token,omitempty"`
+	Token *APIToken `json:"token,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [4]bool
@@ -102,7 +102,7 @@ func (e OnsiteFormAuthorEdges) UserOrErr() (*User, error) {
 
 // TokenOrErr returns the Token value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e OnsiteFormAuthorEdges) TokenOrErr() (*ApiToken, error) {
+func (e OnsiteFormAuthorEdges) TokenOrErr() (*APIToken, error) {
 	if e.Token != nil {
 		return e.Token, nil
 	} else if e.loadedTypes[3] {
@@ -251,7 +251,7 @@ func (_m *OnsiteFormAuthor) QueryUser() *UserQuery {
 }
 
 // QueryToken queries the "token" edge of the OnsiteFormAuthor entity.
-func (_m *OnsiteFormAuthor) QueryToken() *ApiTokenQuery {
+func (_m *OnsiteFormAuthor) QueryToken() *APITokenQuery {
 	return NewOnsiteFormAuthorClient(_m.config).QueryToken(_m)
 }
 

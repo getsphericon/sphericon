@@ -470,7 +470,7 @@ const (
 	DownloadLinksColumn = "workspace_id"
 	// APITokensTable is the table that holds the api_tokens relation/edge.
 	APITokensTable = "api_tokens"
-	// APITokensInverseTable is the table name for the ApiToken entity.
+	// APITokensInverseTable is the table name for the APIToken entity.
 	// It exists in this package in order to avoid circular dependency with the "apitoken" package.
 	APITokensInverseTable = "api_tokens"
 	// APITokensColumn is the table column denoting the api_tokens relation/edge.
@@ -3565,10 +3565,10 @@ const (
 	ReadsOf_HasDownloadLinksWith                  = "DownloadLink"
 	ReadsOf_ByDownloadLinksCount                  = "DownloadLink"
 	ReadsOf_ByDownloadLinks                       = "DownloadLink"
-	ReadsOf_HasAPITokens                          = "ApiToken"
-	ReadsOf_HasAPITokensWith                      = "ApiToken"
-	ReadsOf_ByAPITokensCount                      = "ApiToken"
-	ReadsOf_ByAPITokens                           = "ApiToken"
+	ReadsOf_HasAPITokens                          = "APIToken"
+	ReadsOf_HasAPITokensWith                      = "APIToken"
+	ReadsOf_ByAPITokensCount                      = "APIToken"
+	ReadsOf_ByAPITokens                           = "APIToken"
 	ReadsOf_HasIdempotencyKeys                    = "IdempotencyKey"
 	ReadsOf_HasIdempotencyKeysWith                = "IdempotencyKey"
 	ReadsOf_ByIdempotencyKeysCount                = "IdempotencyKey"

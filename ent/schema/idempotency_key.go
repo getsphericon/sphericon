@@ -72,7 +72,7 @@ func (IdempotencyKey) Fields() []ent.Field {
 
 func (IdempotencyKey) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.From("api_token", ApiToken.Type).
+		edge.From("api_token", APIToken.Type).
 			Ref("idempotency_keys").
 			Field("api_token_id").
 			Unique().

@@ -16,8 +16,8 @@ import (
 // transaction's client with NewUnscoped, only where easement allows.
 type Unscoped struct {
 	c *Client
-	// ApiToken is the client for interacting with the ApiToken builders.
-	ApiToken *ApiTokenClient
+	// APIToken is the client for interacting with the APIToken builders.
+	APIToken *APITokenClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
 	AttentionBaseline *AttentionBaselineClient
 	// AttentionItem is the client for interacting with the AttentionItem builders.
@@ -281,7 +281,7 @@ type Unscoped struct {
 func NewUnscoped(c *Client) *Unscoped {
 	return &Unscoped{
 		c:                             c,
-		ApiToken:                      c.ApiToken,
+		APIToken:                      c.APIToken,
 		AttentionBaseline:             c.AttentionBaseline,
 		AttentionItem:                 c.AttentionItem,
 		AuditEntry:                    c.AuditEntry,

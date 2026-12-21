@@ -32,7 +32,7 @@ func TestSiteTokensCreateListRevoke(t *testing.T) {
 	assert.Equal(t, "CI", resp.Resource.Name)
 
 	// The new token is persisted and live (selected from the DB by its public prefix).
-	row, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(resp.Resource.Prefix)).Only(ctx)
+	row, err := env.Unscoped.APIToken.Query().Where(apitoken.Prefix(resp.Resource.Prefix)).Only(ctx)
 	require.NoError(t, err)
 	assert.Nil(t, row.RevokedAt, "freshly created token is not revoked")
 
@@ -43,7 +43,7 @@ func TestSiteTokensCreateListRevoke(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	revoked, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(resp.Resource.Prefix)).Only(ctx)
+	revoked, err := env.Unscoped.APIToken.Query().Where(apitoken.Prefix(resp.Resource.Prefix)).Only(ctx)
 	require.NoError(t, err)
 	assert.NotNil(t, revoked.RevokedAt, "revoked token carries a revoked_at timestamp")
 }
@@ -79,7 +79,7 @@ func TestSiteTokensNeedAnOwnerOrAdmin(t *testing.T) {
 		siteapi.SiteTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	tok := env.Unscoped.ApiToken.Query().FirstX(ctx)
+	tok := env.Unscoped.APIToken.Query().FirstX(ctx)
 	err = c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TokenID: testhelper.EID[siteapi.EntityID](tok.ID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 

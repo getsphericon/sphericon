@@ -30,7 +30,7 @@ type OnsiteFormAuthorQuery struct {
 	withWorkspace  *WorkspaceQuery
 	withOnsiteForm *OnsiteFormQuery
 	withUser       *UserQuery
-	withToken      *ApiTokenQuery
+	withToken      *APITokenQuery
 	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -135,8 +135,8 @@ func (_q *OnsiteFormAuthorQuery) QueryUser() *UserQuery {
 }
 
 // QueryToken chains the current query on the "token" edge.
-func (_q *OnsiteFormAuthorQuery) QueryToken() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *OnsiteFormAuthorQuery) QueryToken() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -394,8 +394,8 @@ func (_q *OnsiteFormAuthorQuery) WithUser(opts ...func(*UserQuery)) *OnsiteFormA
 
 // WithToken tells the query-builder to eager-load the nodes that are connected to
 // the "token" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OnsiteFormAuthorQuery) WithToken(opts ...func(*ApiTokenQuery)) *OnsiteFormAuthorQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *OnsiteFormAuthorQuery) WithToken(opts ...func(*APITokenQuery)) *OnsiteFormAuthorQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -529,7 +529,7 @@ func (_q *OnsiteFormAuthorQuery) sqlAll(ctx context.Context, hooks ...queryHook)
 	}
 	if query := _q.withToken; query != nil {
 		if err := _q.loadToken(ctx, query, nodes, nil,
-			func(n *OnsiteFormAuthor, e *ApiToken) { n.Edges.Token = e }); err != nil {
+			func(n *OnsiteFormAuthor, e *APIToken) { n.Edges.Token = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -626,7 +626,7 @@ func (_q *OnsiteFormAuthorQuery) loadUser(ctx context.Context, query *UserQuery,
 	}
 	return nil
 }
-func (_q *OnsiteFormAuthorQuery) loadToken(ctx context.Context, query *ApiTokenQuery, nodes []*OnsiteFormAuthor, init func(*OnsiteFormAuthor), assign func(*OnsiteFormAuthor, *ApiToken)) error {
+func (_q *OnsiteFormAuthorQuery) loadToken(ctx context.Context, query *APITokenQuery, nodes []*OnsiteFormAuthor, init func(*OnsiteFormAuthor), assign func(*OnsiteFormAuthor, *APIToken)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*OnsiteFormAuthor)
 	for i := range nodes {

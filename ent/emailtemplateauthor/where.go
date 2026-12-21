@@ -752,7 +752,7 @@ func HasToken() predicate.EmailTemplateAuthor {
 }
 
 // HasTokenWith applies the HasEdge predicate on the "token" edge with a given conditions (other predicates).
-func HasTokenWith(preds ...predicate.ApiToken) predicate.EmailTemplateAuthor {
+func HasTokenWith(preds ...predicate.APIToken) predicate.EmailTemplateAuthor {
 	return predicate.EmailTemplateAuthor(func(s *sql.Selector) {
 		step := newTokenStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

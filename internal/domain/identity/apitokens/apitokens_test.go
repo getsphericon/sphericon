@@ -75,7 +75,7 @@ func TestMintWithinNeverGrantsAScopeTheMinterLacks(t *testing.T) {
 
 	_, err = tokens.MintWithin(ctx, s, minter, apitokens.Input{Name: "denied", Scopes: []string{"mcp:send"}})
 	require.Error(t, err)
-	denied, err := s.ApiToken().Query().Where(apitoken.Name("denied")).Exist(ctx)
+	denied, err := s.APIToken().Query().Where(apitoken.Name("denied")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, denied, "a refused mint creates nothing")
 }
@@ -94,7 +94,7 @@ func TestRevokeRetiresOnceAndIsWorkspaceScoped(t *testing.T) {
 		"another Workspace cannot revoke it")
 
 	require.NoError(t, tokens.Revoke(ctx, s, id))
-	got, err := s.ApiToken().Get(ctx, id)
+	got, err := s.APIToken().Get(ctx, id)
 	require.NoError(t, err)
 	assert.NotNil(t, got.RevokedAt, "revoked, not removed")
 
@@ -119,7 +119,7 @@ func TestBootstrapMintsTheFirstTokenIntoTheOldestWorkspace(t *testing.T) {
 
 	minted, err := m.Bootstrap(t.Context(), "boot-secret", in)
 	require.NoError(t, err)
-	row := env.Unscoped.ApiToken.GetX(t.Context(), minted.Token.ID)
+	row := env.Unscoped.APIToken.GetX(t.Context(), minted.Token.ID)
 	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID, "the oldest Workspace")
 	assert.Equal(t, []string{"tokens:write"}, row.Scopes)
 	assert.NotEmpty(t, minted.Value)

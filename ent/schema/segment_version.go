@@ -66,7 +66,7 @@ func (SegmentVersion) Edges() []ent.Edge {
 			Unique().
 			Immutable().
 			Annotations(entsql.OnDelete(entsql.SetNull)),
-		edge.To("token", ApiToken.Type).
+		edge.To("token", APIToken.Type).
 			Field(AuthorTokenColumn).
 			Unique().
 			Immutable().

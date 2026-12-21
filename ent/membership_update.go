@@ -188,14 +188,14 @@ func (_u *MembershipUpdate) SetDeactivator(v *User) *MembershipUpdate {
 	return _u.SetDeactivatorID(v.ID)
 }
 
-// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+// AddAgentConnectionIDs adds the "agent_connections" edge to the APIToken entity by IDs.
 func (_u *MembershipUpdate) AddAgentConnectionIDs(ids ...int64) *MembershipUpdate {
 	_u.mutation.AddAgentConnectionIDs(ids...)
 	return _u
 }
 
-// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
-func (_u *MembershipUpdate) AddAgentConnections(v ...*ApiToken) *MembershipUpdate {
+// AddAgentConnections adds the "agent_connections" edges to the APIToken entity.
+func (_u *MembershipUpdate) AddAgentConnections(v ...*APIToken) *MembershipUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -265,20 +265,20 @@ func (_u *MembershipUpdate) ClearDeactivator() *MembershipUpdate {
 	return _u
 }
 
-// ClearAgentConnections clears all "agent_connections" edges to the ApiToken entity.
+// ClearAgentConnections clears all "agent_connections" edges to the APIToken entity.
 func (_u *MembershipUpdate) ClearAgentConnections() *MembershipUpdate {
 	_u.mutation.ClearAgentConnections()
 	return _u
 }
 
-// RemoveAgentConnectionIDs removes the "agent_connections" edge to ApiToken entities by IDs.
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to APIToken entities by IDs.
 func (_u *MembershipUpdate) RemoveAgentConnectionIDs(ids ...int64) *MembershipUpdate {
 	_u.mutation.RemoveAgentConnectionIDs(ids...)
 	return _u
 }
 
-// RemoveAgentConnections removes "agent_connections" edges to ApiToken entities.
-func (_u *MembershipUpdate) RemoveAgentConnections(v ...*ApiToken) *MembershipUpdate {
+// RemoveAgentConnections removes "agent_connections" edges to APIToken entities.
+func (_u *MembershipUpdate) RemoveAgentConnections(v ...*APIToken) *MembershipUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -863,14 +863,14 @@ func (_u *MembershipUpdateOne) SetDeactivator(v *User) *MembershipUpdateOne {
 	return _u.SetDeactivatorID(v.ID)
 }
 
-// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+// AddAgentConnectionIDs adds the "agent_connections" edge to the APIToken entity by IDs.
 func (_u *MembershipUpdateOne) AddAgentConnectionIDs(ids ...int64) *MembershipUpdateOne {
 	_u.mutation.AddAgentConnectionIDs(ids...)
 	return _u
 }
 
-// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
-func (_u *MembershipUpdateOne) AddAgentConnections(v ...*ApiToken) *MembershipUpdateOne {
+// AddAgentConnections adds the "agent_connections" edges to the APIToken entity.
+func (_u *MembershipUpdateOne) AddAgentConnections(v ...*APIToken) *MembershipUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -940,20 +940,20 @@ func (_u *MembershipUpdateOne) ClearDeactivator() *MembershipUpdateOne {
 	return _u
 }
 
-// ClearAgentConnections clears all "agent_connections" edges to the ApiToken entity.
+// ClearAgentConnections clears all "agent_connections" edges to the APIToken entity.
 func (_u *MembershipUpdateOne) ClearAgentConnections() *MembershipUpdateOne {
 	_u.mutation.ClearAgentConnections()
 	return _u
 }
 
-// RemoveAgentConnectionIDs removes the "agent_connections" edge to ApiToken entities by IDs.
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to APIToken entities by IDs.
 func (_u *MembershipUpdateOne) RemoveAgentConnectionIDs(ids ...int64) *MembershipUpdateOne {
 	_u.mutation.RemoveAgentConnectionIDs(ids...)
 	return _u
 }
 
-// RemoveAgentConnections removes "agent_connections" edges to ApiToken entities.
-func (_u *MembershipUpdateOne) RemoveAgentConnections(v ...*ApiToken) *MembershipUpdateOne {
+// RemoveAgentConnections removes "agent_connections" edges to APIToken entities.
+func (_u *MembershipUpdateOne) RemoveAgentConnections(v ...*APIToken) *MembershipUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID

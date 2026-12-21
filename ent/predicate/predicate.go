@@ -6,8 +6,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// ApiToken is the predicate function for apitoken builders.
-type ApiToken func(*sql.Selector)
+// APIToken is the predicate function for apitoken builders.
+type APIToken func(*sql.Selector)
 
 // AttentionBaseline is the predicate function for attentionbaseline builders.
 type AttentionBaseline func(*sql.Selector)

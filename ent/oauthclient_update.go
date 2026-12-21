@@ -99,14 +99,14 @@ func (_u *OAuthClientUpdate) AddCodes(v ...*OAuthCode) *OAuthClientUpdate {
 	return _u.AddCodeIDs(ids...)
 }
 
-// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+// AddAgentConnectionIDs adds the "agent_connections" edge to the APIToken entity by IDs.
 func (_u *OAuthClientUpdate) AddAgentConnectionIDs(ids ...int64) *OAuthClientUpdate {
 	_u.mutation.AddAgentConnectionIDs(ids...)
 	return _u
 }
 
-// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
-func (_u *OAuthClientUpdate) AddAgentConnections(v ...*ApiToken) *OAuthClientUpdate {
+// AddAgentConnections adds the "agent_connections" edges to the APIToken entity.
+func (_u *OAuthClientUpdate) AddAgentConnections(v ...*APIToken) *OAuthClientUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -140,20 +140,20 @@ func (_u *OAuthClientUpdate) RemoveCodes(v ...*OAuthCode) *OAuthClientUpdate {
 	return _u.RemoveCodeIDs(ids...)
 }
 
-// ClearAgentConnections clears all "agent_connections" edges to the ApiToken entity.
+// ClearAgentConnections clears all "agent_connections" edges to the APIToken entity.
 func (_u *OAuthClientUpdate) ClearAgentConnections() *OAuthClientUpdate {
 	_u.mutation.ClearAgentConnections()
 	return _u
 }
 
-// RemoveAgentConnectionIDs removes the "agent_connections" edge to ApiToken entities by IDs.
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to APIToken entities by IDs.
 func (_u *OAuthClientUpdate) RemoveAgentConnectionIDs(ids ...int64) *OAuthClientUpdate {
 	_u.mutation.RemoveAgentConnectionIDs(ids...)
 	return _u
 }
 
-// RemoveAgentConnections removes "agent_connections" edges to ApiToken entities.
-func (_u *OAuthClientUpdate) RemoveAgentConnections(v ...*ApiToken) *OAuthClientUpdate {
+// RemoveAgentConnections removes "agent_connections" edges to APIToken entities.
+func (_u *OAuthClientUpdate) RemoveAgentConnections(v ...*APIToken) *OAuthClientUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -424,14 +424,14 @@ func (_u *OAuthClientUpdateOne) AddCodes(v ...*OAuthCode) *OAuthClientUpdateOne 
 	return _u.AddCodeIDs(ids...)
 }
 
-// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+// AddAgentConnectionIDs adds the "agent_connections" edge to the APIToken entity by IDs.
 func (_u *OAuthClientUpdateOne) AddAgentConnectionIDs(ids ...int64) *OAuthClientUpdateOne {
 	_u.mutation.AddAgentConnectionIDs(ids...)
 	return _u
 }
 
-// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
-func (_u *OAuthClientUpdateOne) AddAgentConnections(v ...*ApiToken) *OAuthClientUpdateOne {
+// AddAgentConnections adds the "agent_connections" edges to the APIToken entity.
+func (_u *OAuthClientUpdateOne) AddAgentConnections(v ...*APIToken) *OAuthClientUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -465,20 +465,20 @@ func (_u *OAuthClientUpdateOne) RemoveCodes(v ...*OAuthCode) *OAuthClientUpdateO
 	return _u.RemoveCodeIDs(ids...)
 }
 
-// ClearAgentConnections clears all "agent_connections" edges to the ApiToken entity.
+// ClearAgentConnections clears all "agent_connections" edges to the APIToken entity.
 func (_u *OAuthClientUpdateOne) ClearAgentConnections() *OAuthClientUpdateOne {
 	_u.mutation.ClearAgentConnections()
 	return _u
 }
 
-// RemoveAgentConnectionIDs removes the "agent_connections" edge to ApiToken entities by IDs.
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to APIToken entities by IDs.
 func (_u *OAuthClientUpdateOne) RemoveAgentConnectionIDs(ids ...int64) *OAuthClientUpdateOne {
 	_u.mutation.RemoveAgentConnectionIDs(ids...)
 	return _u
 }
 
-// RemoveAgentConnections removes "agent_connections" edges to ApiToken entities.
-func (_u *OAuthClientUpdateOne) RemoveAgentConnections(v ...*ApiToken) *OAuthClientUpdateOne {
+// RemoveAgentConnections removes "agent_connections" edges to APIToken entities.
+func (_u *OAuthClientUpdateOne) RemoveAgentConnections(v ...*APIToken) *OAuthClientUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID

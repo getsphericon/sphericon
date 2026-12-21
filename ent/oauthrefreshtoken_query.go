@@ -24,7 +24,7 @@ type OAuthRefreshTokenQuery struct {
 	order        []oauthrefreshtoken.OrderOption
 	inters       []Interceptor
 	predicates   []predicate.OAuthRefreshToken
-	withAPIToken *ApiTokenQuery
+	withAPIToken *APITokenQuery
 	modifiers    []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -63,8 +63,8 @@ func (_q *OAuthRefreshTokenQuery) Order(o ...oauthrefreshtoken.OrderOption) *OAu
 }
 
 // QueryAPIToken chains the current query on the "api_token" edge.
-func (_q *OAuthRefreshTokenQuery) QueryAPIToken() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *OAuthRefreshTokenQuery) QueryAPIToken() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -286,8 +286,8 @@ func (_q *OAuthRefreshTokenQuery) Clone() *OAuthRefreshTokenQuery {
 
 // WithAPIToken tells the query-builder to eager-load the nodes that are connected to
 // the "api_token" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OAuthRefreshTokenQuery) WithAPIToken(opts ...func(*ApiTokenQuery)) *OAuthRefreshTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *OAuthRefreshTokenQuery) WithAPIToken(opts ...func(*APITokenQuery)) *OAuthRefreshTokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -400,14 +400,14 @@ func (_q *OAuthRefreshTokenQuery) sqlAll(ctx context.Context, hooks ...queryHook
 	}
 	if query := _q.withAPIToken; query != nil {
 		if err := _q.loadAPIToken(ctx, query, nodes, nil,
-			func(n *OAuthRefreshToken, e *ApiToken) { n.Edges.APIToken = e }); err != nil {
+			func(n *OAuthRefreshToken, e *APIToken) { n.Edges.APIToken = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *OAuthRefreshTokenQuery) loadAPIToken(ctx context.Context, query *ApiTokenQuery, nodes []*OAuthRefreshToken, init func(*OAuthRefreshToken), assign func(*OAuthRefreshToken, *ApiToken)) error {
+func (_q *OAuthRefreshTokenQuery) loadAPIToken(ctx context.Context, query *APITokenQuery, nodes []*OAuthRefreshToken, init func(*OAuthRefreshToken), assign func(*OAuthRefreshToken, *APIToken)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*OAuthRefreshToken)
 	for i := range nodes {

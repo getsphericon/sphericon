@@ -26,7 +26,7 @@ type IdempotencyKeyQuery struct {
 	inters        []Interceptor
 	predicates    []predicate.IdempotencyKey
 	withWorkspace *WorkspaceQuery
-	withAPIToken  *ApiTokenQuery
+	withAPIToken  *APITokenQuery
 	modifiers     []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -87,8 +87,8 @@ func (_q *IdempotencyKeyQuery) QueryWorkspace() *WorkspaceQuery {
 }
 
 // QueryAPIToken chains the current query on the "api_token" edge.
-func (_q *IdempotencyKeyQuery) QueryAPIToken() *ApiTokenQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *IdempotencyKeyQuery) QueryAPIToken() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -322,8 +322,8 @@ func (_q *IdempotencyKeyQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) *Ide
 
 // WithAPIToken tells the query-builder to eager-load the nodes that are connected to
 // the "api_token" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *IdempotencyKeyQuery) WithAPIToken(opts ...func(*ApiTokenQuery)) *IdempotencyKeyQuery {
-	query := (&ApiTokenClient{config: _q.config}).Query()
+func (_q *IdempotencyKeyQuery) WithAPIToken(opts ...func(*APITokenQuery)) *IdempotencyKeyQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -443,7 +443,7 @@ func (_q *IdempotencyKeyQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	}
 	if query := _q.withAPIToken; query != nil {
 		if err := _q.loadAPIToken(ctx, query, nodes, nil,
-			func(n *IdempotencyKey, e *ApiToken) { n.Edges.APIToken = e }); err != nil {
+			func(n *IdempotencyKey, e *APIToken) { n.Edges.APIToken = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -479,7 +479,7 @@ func (_q *IdempotencyKeyQuery) loadWorkspace(ctx context.Context, query *Workspa
 	}
 	return nil
 }
-func (_q *IdempotencyKeyQuery) loadAPIToken(ctx context.Context, query *ApiTokenQuery, nodes []*IdempotencyKey, init func(*IdempotencyKey), assign func(*IdempotencyKey, *ApiToken)) error {
+func (_q *IdempotencyKeyQuery) loadAPIToken(ctx context.Context, query *APITokenQuery, nodes []*IdempotencyKey, init func(*IdempotencyKey), assign func(*IdempotencyKey, *APIToken)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*IdempotencyKey)
 	for i := range nodes {

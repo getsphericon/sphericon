@@ -195,17 +195,17 @@ func (env *TestEnv) fixtureBearer(t *testing.T, spec tokenSpec) string {
 
 // ScopedToken is the stored row of the fixture token ScopedBearerFor hands out for the scopes, for a
 // test that asserts what the token is called or which id an entry names.
-func (env *TestEnv) ScopedToken(t *testing.T, workspaceID int64, scopes ...apitokens.Scope) *ent.ApiToken {
+func (env *TestEnv) ScopedToken(t *testing.T, workspaceID int64, scopes ...apitokens.Scope) *ent.APIToken {
 	t.Helper()
 	return env.fixtureToken(t, tokenSpec{workspaceID: workspaceID, scopes: scopes})
 }
 
-func (env *TestEnv) fixtureToken(t *testing.T, spec tokenSpec) *ent.ApiToken {
+func (env *TestEnv) fixtureToken(t *testing.T, spec tokenSpec) *ent.APIToken {
 	t.Helper()
 	want := scopeStrings(spec.scopes)
 	slices.Sort(want)
 	want = slices.Compact(want)
-	q := env.Unscoped.ApiToken.Query().
+	q := env.Unscoped.APIToken.Query().
 		Where(apitoken.WorkspaceID(spec.workspaceID), apitoken.IDGTE(scopedTokenIDMin), apitoken.IDLTE(scopedTokenIDMax), apitoken.RevokedAtIsNil())
 	if spec.email == "" {
 		q = q.Where(apitoken.MembershipIDIsNil())

@@ -190,36 +190,36 @@ var errReplantNoUpsert = errors.New("ent: replant through an upsert of an entity
 func ScopedEntities() []*ScopedEntity {
 	return []*ScopedEntity{
 		{
-			Kind:           Kinds["ApiToken"],
-			Name:           "ApiToken",
-			Wrapper:        reflect.TypeFor[*ApiTokenScoped](),
+			Kind:           Kinds["APIToken"],
+			Name:           "APIToken",
+			Wrapper:        reflect.TypeFor[*APITokenScoped](),
 			Upsert:         true,
-			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ApiTokenUpdate](), reflect.TypeFor[*ApiTokenUpdateOne](), reflect.TypeFor[*ApiTokenScopedUpdateOne]()},
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*APITokenUpdate](), reflect.TypeFor[*APITokenUpdateOne](), reflect.TypeFor[*APITokenScopedUpdateOne]()},
 			AuditActions:   []string{"api_token.create", "api_token.update", "api_token.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
-				return c.ApiToken.Query().Where(apitoken.WorkspaceID(ws)).Order(Asc(apitoken.FieldID)).IDs(ctx)
+				return c.APIToken.Query().Where(apitoken.WorkspaceID(ws)).Order(Asc(apitoken.FieldID)).IDs(ctx)
 			},
 			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
-				return s.ApiToken().Get(ctx, id)
+				return s.APIToken().Get(ctx, id)
 			},
 			Touch: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.ApiToken().UpdateOneID(id).Exec(ctx)
+				return s.APIToken().UpdateOneID(id).Exec(ctx)
 			},
 			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.ApiToken().Update().Where(apitoken.ID(id)).Save(ctx)
+				return s.APIToken().Update().Where(apitoken.ID(id)).Save(ctx)
 			},
 			Delete: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.ApiToken().DeleteOneID(id).Exec(ctx)
+				return s.APIToken().DeleteOneID(id).Exec(ctx)
 			},
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.ApiToken().Delete().Where(apitoken.ID(id)).Exec(ctx)
+				return s.APIToken().Delete().Where(apitoken.ID(id)).Exec(ctx)
 			},
 			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
-				src, err := s.c.ApiToken.Get(ctx, id)
+				src, err := s.c.APIToken.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
-				b := s.ApiToken().Create()
+				b := s.APIToken().Create()
 				b.SetName(src.Name)
 				b.SetPrefix(src.Prefix + "-replanted")
 				b.SetSecretHash(src.SecretHash)
@@ -248,7 +248,7 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				switch via {
 				case ReplantBulk:
-					created, err := s.ApiToken().CreateBulk(b).Save(ctx)
+					created, err := s.APIToken().CreateBulk(b).Save(ctx)
 					if err != nil {
 						return 0, err
 					}
@@ -270,7 +270,7 @@ func ScopedEntities() []*ScopedEntity {
 				{
 					Name: "idempotency_keys", Target: "IdempotencyKey", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.ApiToken().UpdateOneID(id).AddIdempotencyKeyIDs(target).Exec(ctx)
+						return s.APIToken().UpdateOneID(id).AddIdempotencyKeyIDs(target).Exec(ctx)
 					},
 				},
 			},
@@ -613,7 +613,7 @@ func ScopedEntities() []*ScopedEntity {
 					if src.TokenID != nil {
 						stored = *src.TokenID
 					}
-					if to := remap("token", "ApiToken", stored); to != 0 {
+					if to := remap("token", "APIToken", stored); to != 0 {
 						b.SetTokenID(to)
 					}
 				}
@@ -651,7 +651,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken", OwnsKey: true,
+					Name: "token", Target: "APIToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AutomationAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -1617,7 +1617,7 @@ func ScopedEntities() []*ScopedEntity {
 					if src.TokenID != nil {
 						stored = *src.TokenID
 					}
-					if to := remap("token", "ApiToken", stored); to != 0 {
+					if to := remap("token", "APIToken", stored); to != 0 {
 						b.SetTokenID(to)
 					}
 				}
@@ -1655,7 +1655,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken", OwnsKey: true,
+					Name: "token", Target: "APIToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.BroadcastAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -2966,7 +2966,7 @@ func ScopedEntities() []*ScopedEntity {
 					if src.TokenID != nil {
 						stored = *src.TokenID
 					}
-					if to := remap("token", "ApiToken", stored); to != 0 {
+					if to := remap("token", "APIToken", stored); to != 0 {
 						b.SetTokenID(to)
 					}
 				}
@@ -3004,7 +3004,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken", OwnsKey: true,
+					Name: "token", Target: "APIToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.EmailTemplateAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -3815,7 +3815,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.IdempotencyKey().Create()
-				b.SetAPITokenID(remap("api_token", "ApiToken", src.APITokenID))
+				b.SetAPITokenID(remap("api_token", "APIToken", src.APITokenID))
 				b.SetKey(src.Key)
 				b.SetRequestHash(src.RequestHash)
 				b.SetGeneration(src.Generation)
@@ -4499,7 +4499,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "agent_connections", Target: "ApiToken", OwnsKey: false,
+					Name: "agent_connections", Target: "APIToken", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Membership().UpdateOneID(id).AddAgentConnectionIDs(target).Exec(ctx)
 					},
@@ -4776,7 +4776,7 @@ func ScopedEntities() []*ScopedEntity {
 					if src.TokenID != nil {
 						stored = *src.TokenID
 					}
-					if to := remap("token", "ApiToken", stored); to != 0 {
+					if to := remap("token", "APIToken", stored); to != 0 {
 						b.SetTokenID(to)
 					}
 				}
@@ -4814,7 +4814,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken", OwnsKey: true,
+					Name: "token", Target: "APIToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OnsiteFormAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -5740,7 +5740,7 @@ func ScopedEntities() []*ScopedEntity {
 					if src.TokenID != nil {
 						stored = *src.TokenID
 					}
-					if to := remap("token", "ApiToken", stored); to != 0 {
+					if to := remap("token", "APIToken", stored); to != 0 {
 						b.SetTokenID(to)
 					}
 				}
@@ -5778,7 +5778,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken", OwnsKey: true,
+					Name: "token", Target: "APIToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.RuleAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -6110,7 +6110,7 @@ func ScopedEntities() []*ScopedEntity {
 					if src.TokenID != nil {
 						stored = *src.TokenID
 					}
-					if to := remap("token", "ApiToken", stored); to != 0 {
+					if to := remap("token", "APIToken", stored); to != 0 {
 						b.SetTokenID(to)
 					}
 				}
@@ -6148,7 +6148,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken", OwnsKey: true,
+					Name: "token", Target: "APIToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.SegmentAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -6326,7 +6326,7 @@ func ScopedEntities() []*ScopedEntity {
 					if src.TokenID != nil {
 						stored = *src.TokenID
 					}
-					if to := remap("token", "ApiToken", stored); to != 0 {
+					if to := remap("token", "APIToken", stored); to != 0 {
 						b.SetTokenID(to)
 					}
 				}
