@@ -40,7 +40,7 @@ func TestMCPWrapsContactSuppliedFieldsAsUntrusted(t *testing.T) {
 	assert.Nil(t, contact["lastName"], "a field with no value stays null, never wrapped")
 
 	// Wrapped inside pages too: every occurrence of the text sits in a wrapper.
-	res = call(t, s, "contacts_list", map[string]any{"limit": 3})
+	res = call(t, s, "contacts_list", map[string]any{"pageSize": 3})
 	require.False(t, res.IsError, res.Text)
 	assert.Contains(t, res.Text, `{"untrusted_data":"`+injection+`"}`)
 	unwrapped := strings.ReplaceAll(res.Text, `{"untrusted_data":"`+injection+`"}`, "")

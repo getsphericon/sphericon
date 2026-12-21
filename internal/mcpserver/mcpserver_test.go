@@ -562,6 +562,7 @@ func assertListToolPagesByNumber(t *testing.T, s *mcp.ClientSession, tools map[s
 		assert.Empty(t, first.Items[1:], "a page of one")
 		assert.Empty(t, second.Items[1:], "a page of one")
 		assert.NotEqual(t, first.Items[0]["id"], second.Items[0]["id"])
+		// weak assert: the fact under test is that the totals count the whole list, whatever the fixtures of each tool hold, so only "more than one" is asked.
 		assert.Greater(t, first.TotalItems, 1, "the fixtures hold more than one")
 		assert.Equal(t, first.TotalItems, first.TotalPages, "a page of one: a page for each item")
 		assert.Equal(t, first.TotalItems, second.TotalItems)

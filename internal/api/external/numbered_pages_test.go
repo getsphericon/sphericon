@@ -12,6 +12,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -40,7 +41,7 @@ func assertPagedByNumber[T any, L numberedList[T]](t *testing.T, fetch func(page
 		require.NoError(t, err)
 		return got
 	}
-	total := int32(len(want))
+	total := narrow.Int32(len(want))
 
 	whole := read(1, 100)
 	assert.Equal(t, wantIDs, idsOf(whole.GetItems()), "the whole list is the named rows, in one page")

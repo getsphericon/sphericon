@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -126,11 +125,9 @@ func (h *Handlers) SiteSegmentsPreview(ctx context.Context, req *siteapi.SitePre
 // like the Segment's count; Send-eligibility is subtracted only at send (ADR 0001). It is read by
 // page number, ascending by Contact id (ADR 0342).
 func (h *Handlers) SiteSegmentContactsList(ctx context.Context, params siteapi.SiteSegmentContactsListParams) (*siteapi.SiteSegmentContactsListOK, error) {
-	page, err := h.Segments.ContactsList(ctx, workspaceScope(ctx), segments.ContactsListInput{
-		SegmentID: resources.EntityKey(params.SegmentID),
-		Search:    params.Search.Or(""),
-		Page:      pagination.ParamsOf(params.Page, params.PageSize),
-	})
+	in := inputs.SegmentContactsList(params)
+	in.Page = pagination.ParamsOf(params.Page, params.PageSize)
+	page, err := h.Segments.ContactsList(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err
 	}
