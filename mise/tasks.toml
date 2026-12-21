@@ -675,10 +675,7 @@ depends = [
 
 ["generate:openapi"]
 description = "OpenAPI -> TS clients and Channel capabilities for System events"
-run = [
-  "pnpm exec orval --config orval.config.ts",
-  "node mise/scripts/generate-system-events.ts",
-]
+run = ["pnpm exec orval --config orval.config.ts", "node mise/scripts/generate-system-events.ts"]
 
 ["generate:routes"]
 description = "src/routes -> src/routeTree.gen.ts (TanStack Router file-based route tree)"

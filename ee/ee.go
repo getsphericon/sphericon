@@ -7,6 +7,7 @@
 package ee
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"time"
@@ -24,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -152,6 +154,7 @@ func (e *Edition) StaffSections() interface {
 // license, in which case no listener is bound and nothing is served.
 func (e *Edition) Service() interface {
 	Server(opts ...serviceapi.ServerOption) (http.Handler, error)
+	WriteFailure(context.Context, http.ResponseWriter, response.Failure)
 } {
 	if e.staffSessions == nil {
 		return nil
