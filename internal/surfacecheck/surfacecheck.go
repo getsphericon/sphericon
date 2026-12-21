@@ -20,6 +20,7 @@ var driverOwners = map[string]string{
 	"internal/api/external":         "external",
 	"internal/api/site":             "site",
 	"internal/api/staff":            "staff",
+	"ee/api/service":                "service",
 	"ee/api/staff":                  "staffee",
 	"internal/server/formresources": "forms",
 	"internal/server/forms.go":      "forms",
@@ -35,9 +36,6 @@ var sourceRoots = []string{
 }
 
 func ownerOf(name string) string {
-	if strings.HasPrefix(name, "ee/api/staff/service") {
-		return "service"
-	}
 	for prefix, owner := range driverOwners {
 		if name == prefix || strings.HasPrefix(name, prefix+"/") {
 			return owner

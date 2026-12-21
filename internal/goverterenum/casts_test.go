@@ -13,22 +13,27 @@ import (
 )
 
 // The packages that map enums between ent, the modules and the contracts: each surface's
-// converters, the handlers that call them, internal/server, and internal/api/problem with its
-// converter, which render the refusals with the contracts' problem types.
+// converters, their handlers and error renderers, and the HTTP server.
 var apiPackages = []string{
 	"github.com/getsphericon/sphericon/internal/server",
 	"github.com/getsphericon/sphericon/internal/api/problem",
-	"github.com/getsphericon/sphericon/internal/api/problem/mapping",
+	"github.com/getsphericon/sphericon/internal/api/collect/collecterror/mapping",
+	"github.com/getsphericon/sphericon/internal/server/formresources/formerror/mapping",
+	"github.com/getsphericon/sphericon/internal/api/staff/stafferror/mapping",
+	"github.com/getsphericon/sphericon/ee/api/staff/staffeeerror/mapping",
+	"github.com/getsphericon/sphericon/ee/api/service/serviceerror/mapping",
 	"github.com/getsphericon/sphericon/internal/api/problem/external",
 	"github.com/getsphericon/sphericon/internal/api/collect",
 	"github.com/getsphericon/sphericon/internal/api/site/resources",
 	"github.com/getsphericon/sphericon/internal/api/external/resources",
 	"github.com/getsphericon/sphericon/internal/api/staff/resources",
 	"github.com/getsphericon/sphericon/ee/api/staff/resources",
+	"github.com/getsphericon/sphericon/ee/api/service/resources",
 	"github.com/getsphericon/sphericon/internal/api/site",
 	"github.com/getsphericon/sphericon/internal/api/external",
 	"github.com/getsphericon/sphericon/internal/api/staff",
 	"github.com/getsphericon/sphericon/ee/api/staff",
+	"github.com/getsphericon/sphericon/ee/api/service",
 }
 
 // An enum crosses into another enum only through a converter's enum method, whose switch goverter

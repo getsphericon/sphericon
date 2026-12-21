@@ -9,13 +9,13 @@ import (
 	"net/http"
 	"strings"
 
-	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/server/formresources"
+	"github.com/getsphericon/sphericon/internal/server/formresources/formerror"
 )
 
 const (
@@ -37,7 +37,7 @@ var _ formsapi.Handler = formHandlers{}
 
 func newFormAPI(keys *auth.CollectSecurityHandler, forms *onsiteforms.Module, submissions *onsiteforms.Submissions) (http.Handler, error) {
 	srv, err := formsapi.NewServer(formHandlers{keys: keys, forms: forms, submissions: submissions, resources: &formresources.ConverterImpl{}},
-		formsapi.WithPathPrefix(formPrefix), formsapi.WithErrorHandler(problem.FormsErrorHandler),
+		formsapi.WithPathPrefix(formPrefix), formsapi.WithErrorHandler(formerror.ErrorHandler),
 	)
 	if err != nil {
 		return nil, err
@@ -151,7 +151,7 @@ func (h formHandlers) FormSubmissionCreate(ctx context.Context, req *formsapi.Fo
 }
 
 func (h formHandlers) collectAuth(ctx context.Context, key string) (context.Context, error) {
-	return h.keys.HandleAPIKeyAuth(ctx, "", collectapi.APIKeyAuth{APIKey: key})
+	return h.keys.Authenticate(ctx, key)
 }
 
 func formFilling(id, version formsapi.EntityID, submissionID string) onsiteforms.Filling {
@@ -167,7 +167,7 @@ func (formHandlers) NewError(ctx context.Context, err error) *formsapi.ProblemDe
 	case errors.Is(err, onsiteforms.ErrSubmissionClosed):
 		err = &problem.Error{Status: http.StatusGone, Detail: "This form is no longer accepting submissions."}
 	}
-	return problem.Forms(ctx, err)
+	return formerror.NewError(ctx, err)
 }
 
 func formETag(response json.Marshaler) (string, error) {

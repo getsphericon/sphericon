@@ -17,7 +17,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/mcpserver"
@@ -103,8 +102,8 @@ func (s *stubAPI) seen() recorded {
 // fakeAuth accepts the token "good"; any other token is unauthorized, "boom" is an outage.
 type fakeAuth struct{}
 
-func (fakeAuth) Authenticate(ctx context.Context, t externalapi.BearerAuth) (context.Context, error) {
-	switch t.Token {
+func (fakeAuth) Authenticate(ctx context.Context, token string) (context.Context, error) {
+	switch token {
 	case "good":
 		return apiauth.WithTokenAuth(ctx, &apiauth.TokenAuth{Scopes: []string{"mcp:send"}}), nil
 	case "boom":

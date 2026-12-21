@@ -43,7 +43,7 @@ and auth scheme:
   and answers `Deprecation` (RFC 9745) and `Sunset` (RFC 8594) headers (`internal/server/deprecation.go`).
   Auth: **Bearer api-token** (workspace-scoped). Handlers in `internal/api/external`. `/mcp` dispatches to it
   without the header, so a tool call is answered at the pin of its Agent connection (ADR 0222).
-  Every operation names the scopes a token needs in `auth.ExternalOperationScopes`, generated from the
+  Every operation names the scopes a token needs in `external.ExternalOperationScopes`, generated from the
   `@requiresScopes(#[ApiTokenScope.…])` on each TypeSpec operation and checked by
   `ExternalSecurityHandler.HandleBearerAuth` before the handler runs (ADR 0061): a missing declaration fails
   `tsp compile`, no entry = refused to all, a valid token without a scope = 403, and 401 only for a missing,
@@ -67,7 +67,7 @@ and auth scheme:
   `workspaces:read`, `domains:read`, `holds:write`), created only by `sphericon service-credential`. Served **only by
   the internal listener** (`SPHERICON_INTERNAL_ADDR`, opt-in, ADR 0018 style; `NewInternal` mounts `/service` only with
   the `staff` license and always serves the core `GET /tls/ask`): the public mux answers 404 for it.
-  Handlers and security handler in `ee/api/staff` (`service.go`) over the module `ee/domain/insights/workspaceoversight` and, for the credential, the module `ee/domain/identity/servicecredentials`; every operation names its scopes in
+  Handlers and security handler in `ee/api/service` over the module `ee/domain/insights/workspaceoversight` and, for the credential, the module `ee/domain/identity/servicecredentials`; every operation names its scopes in
   `ServiceOperationScopes`, generated from the `@requiresServiceScopes(#[ServiceScope.…])` on each TypeSpec operation (an empty list = any valid credential; a missing declaration fails `tsp compile`; no entry = refused to all). Tests: `env.Internal`, `env.ServiceClient`
   with a fixture credential (`credentials.ServiceCredential.Value` of its prefix and secret).
 
@@ -116,7 +116,7 @@ whether the session is issued again) are `users.Module.ChangeProfile`, which tak
 ## Resource mapping
 
 **Resource DTOs come from goverter, not from struct literals (review rule 1, analyzer `handmapper`).** Add a method to the surface's
-`Converter` (`internal/api/{site,external,staff}/resources`, `ee/api/staff/resources`) with
+`Converter` (`internal/api/{site,external,staff}/resources`, `ee/api/staff/resources`, `ee/api/service/resources`) with
 `goverter:map` / `extend` helpers, and attach in the handler only what the mapper cannot see
 (marked `goverter:ignore` with the reason). A resource `/site` and `/api` both answer is built once
 below them (ADR 0111): the Integration's `integrations.View`, the Segment preview of `segments`,

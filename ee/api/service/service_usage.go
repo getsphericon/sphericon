@@ -1,10 +1,10 @@
-package staff
+package service
 
 import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ee/api/staff/resources"
+	"github.com/getsphericon/sphericon/ee/api/service/resources"
 
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -32,7 +32,7 @@ func requestedPeriod(v serviceapi.OptString) (time.Time, error) {
 	if !ok {
 		return time.Time{}, nil
 	}
-	return time.Parse(periodLayout, raw)
+	return time.Parse(resources.PeriodLayout, raw)
 }
 
 // ServiceWorkspaceUsageGet is the stored figures of one Workspace for a Usage period:

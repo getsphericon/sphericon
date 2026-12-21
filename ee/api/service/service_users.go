@@ -1,4 +1,4 @@
-package staff
+package service
 
 import (
 	"context"

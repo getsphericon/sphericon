@@ -9,8 +9,8 @@ const scopesExtension = "x-required-scopes"
 // `x-required-scopes`, an empty list being one any valid credential may call.
 var ServiceScopes = Table{
 	Spec:    serviceSpec,
-	Out:     "ee/api/staff/service_scopes_gen.go",
-	Package: "staff",
+	Out:     "ee/api/service/service_scopes_gen.go",
+	Package: "service",
 	Imports: []string{`serviceapi "github.com/getsphericon/sphericon/gen/service"`},
 	Doc: []string{
 		"ServiceOperationScopes names the scopes each operation of the service endpoints needs,",

@@ -1,6 +1,5 @@
-// Package staff is the handlers of the Enterprise Staff surfaces (ADR 0026, ADR 0063): the Staff
-// console's Enterprise sections under /staff, with the core Staff member's session check
-// (internal/domain/identity/staffmembers), and the service endpoints under /service, with the Service credential's.
+// Package staff is the handlers of the Staff console's Enterprise sections under /staff (ADR 0026, ADR 0063),
+// with the core Staff member's session check (internal/domain/identity/staffmembers).
 // A handler receives the request, calls the module ee/domain/insights/workspaceoversight and maps what it returns; the
 // Edition (ee) builds the surfaces and the composition root mounts them.
 //
@@ -13,10 +12,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 
+	"github.com/getsphericon/sphericon/ee/api/staff/staffeeerror"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -35,11 +34,10 @@ func NewSurface(m *workspaceoversight.Module, s *staffmembers.Sessions) *Surface
 	return &Surface{handlers: &Handlers{module: m}, security: &SecurityHandler{sessions: s}}
 }
 
-// Server builds the ogen server under the /staff prefix. opts carry what the
-// composition root owns (the RFC 7807 error handler).
+// Server builds the ogen server under the /staff prefix.
 func (s *Surface) Server(opts ...staffeeapi.ServerOption) (http.Handler, error) {
 	return staffeeapi.NewServer(s.handlers, s.security,
-		append([]staffeeapi.ServerOption{staffeeapi.WithPathPrefix(paths.Staff)}, opts...)...)
+		append([]staffeeapi.ServerOption{staffeeapi.WithPathPrefix(paths.Staff), staffeeapi.WithErrorHandler(staffeeerror.ErrorHandler)}, opts...)...)
 }
 
 // Handlers implements staffeeapi.Handler.
@@ -49,10 +47,9 @@ type Handlers struct {
 
 var _ staffeeapi.Handler = (*Handlers)(nil)
 
-// NewError answers a refused or failed request with the contract's Problem: the status and
-// the body are decided once for every surface (internal/api/problem).
+// NewError answers a handler failure with this surface’s Problem Details.
 func (*Handlers) NewError(ctx context.Context, err error) *staffeeapi.ProblemDetailsStatusCodeWithHeaders {
-	return problem.Staffee(ctx, err)
+	return staffeeerror.NewError(ctx, err)
 }
 
 // SecurityHandler implements staffeeapi.SecurityHandler: the core Staff member cookie.

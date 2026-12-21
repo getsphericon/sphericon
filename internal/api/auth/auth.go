@@ -8,13 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	collectapi "github.com/getsphericon/sphericon/gen/collect"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
+
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
@@ -96,7 +93,7 @@ func TokenScoped(ctx context.Context) *ent.Scoped {
 	return nil
 }
 
-// ExternalSecurityHandler implements externalapi.SecurityHandler (Bearer token auth).
+// ExternalSecurityHandler authenticates raw Bearer tokens.
 type ExternalSecurityHandler struct {
 	ent    *ent.Unscoped
 	bus    *events.Bus
@@ -118,52 +115,6 @@ func NewExternalSecurityHandler(d ExternalSecurityDeps) *ExternalSecurityHandler
 	return &ExternalSecurityHandler{ent: d.Ent, bus: d.Bus, tokens: d.Tokens}
 }
 
-var _ externalapi.SecurityHandler = (*ExternalSecurityHandler)(nil)
-
-// HandleBearerAuth authenticates the Bearer token (Authenticate) and then lets it call op only
-// when it carries every scope the contract declares for op (ExternalOperationScopes, ADR 0061)
-// and, for a User's own token (an Agent connection or a Personal token), when its User's current Role
-// holds the Permission granting each of
-// those scopes needs (memberships.MayGrant) and each Permission op itself declares
-// (ExternalOperationPermissions). An operation absent from the scope table is refused to every
-// token. A token that is missing, invalid, revoked or expired is ErrUnauthorized (401);
-// a valid token without a scope of op is refused with 403, and a User's own token whose User's
-// Role lacks the Permission with 403 permission_required; neither counts against the address's
-// failed-authentication budget.
-func (h *ExternalSecurityHandler) HandleBearerAuth(ctx context.Context, op externalapi.OperationName, t externalapi.BearerAuth) (context.Context, error) {
-	authed, err := h.Authenticate(ctx, t)
-	if err != nil {
-		return ctx, err
-	}
-	// The answer is made at the version the credential pins, unless the request names one (ADR 0222);
-	// a pin the API no longer serves is refused as a version the request names would be.
-	if err := apiversion.Pin(authed, GetTokenAuth(authed).APIVersion); err != nil {
-		return ctx, validation.UnknownAPIVersion(err)
-	}
-	if err := permitted(op, GetTokenAuth(authed)); err != nil {
-		return ctx, err
-	}
-	return authed, nil
-}
-
-// bootstrapTokenKey is where HandleBootstrapTokenAuth keeps the presented bootstrap token.
-type bootstrapTokenKeyType struct{}
-
-var bootstrapTokenKey = bootstrapTokenKeyType{}
-
-// HandleBootstrapTokenAuth carries the bootstrap token an initial-token request presents to its
-// handler. It judges nothing: whether the token is the configured one is the apitokens module's
-// call (apitokens.Module.Bootstrap), which refuses a wrong one and one that is not configured alike.
-func (h *ExternalSecurityHandler) HandleBootstrapTokenAuth(ctx context.Context, _ externalapi.OperationName, t externalapi.BootstrapTokenAuth) (context.Context, error) {
-	return context.WithValue(ctx, bootstrapTokenKey, t.APIKey), nil
-}
-
-// BootstrapToken is the bootstrap token HandleBootstrapTokenAuth carried, empty when none.
-func BootstrapToken(ctx context.Context) string {
-	v, _ := ctx.Value(bootstrapTokenKey).(string)
-	return v
-}
-
 // Authenticate resolves the Bearer token to its TokenAuth whatever it is used for, and applies
 // the rate limits that need it (ADR 0025): a client address that spent its failed-authentication
 // budget is refused before the token is looked at, a failure counts against it, and a success
@@ -173,13 +124,13 @@ func BootstrapToken(ctx context.Context) string {
 // once the Workspace's Two-factor requirement withholds its User (ADR 0020); the Workspace's API
 // token does not meet it. /mcp authenticates its requests with it; each tool call it dispatches to
 // /api carries that context, is neither authenticated nor charged again, and meets the
-// operation's scopes in HandleBearerAuth.
-func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, t externalapi.BearerAuth) (context.Context, error) {
+// operation's scopes in the external driver.
+func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, raw string) (context.Context, error) {
 	if GetTokenAuth(ctx) != nil {
 		return ctx, nil
 	}
 	authed, err := guardedAuth(ctx,
-		func() (context.Context, error) { return h.authenticate(ctx, t) },
+		func() (context.Context, error) { return h.authenticate(ctx, raw) },
 		func(limits *ratelimit.Exchange, authed context.Context) error {
 			return limits.ChargeWorkspace(GetTokenAuth(authed).WorkspaceID)
 		})
@@ -187,30 +138,6 @@ func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, t externalap
 		return ctx, err
 	}
 	return authed, nil
-}
-
-// permitted reports, as a refusal, whether the token may call op: the contract must declare op,
-// the token must carry each of its scopes, and the User of an Agent connection or a Personal token must
-// hold, in their current Role, the Permission granting each scope needs (memberships.MayGrant) and
-// each Permission op declares, so the token does no more than its User may on /site: a demotion
-// takes effect on the next request.
-func permitted(op externalapi.OperationName, auth *TokenAuth) error {
-	required, declared := ExternalOperationScopes[op]
-	if !declared {
-		return ErrClosedToTokens.With(op)
-	}
-	if err := requireScopes(auth, required); err != nil {
-		return err
-	}
-	if auth.Membership == nil {
-		return nil
-	}
-	for _, p := range ExternalOperationPermissions[op] {
-		if err := memberships.Require(auth.Membership.Role, p); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 // RequireTokenScopes checks the additional scopes a specific request body needs.
@@ -263,8 +190,8 @@ func guardedAuth[T any](ctx context.Context, authenticate func() (T, error), cha
 	return authed, nil
 }
 
-func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalapi.BearerAuth) (context.Context, error) {
-	got, err := h.tokens.Authenticate(ctx, t.Token)
+func (h *ExternalSecurityHandler) authenticate(ctx context.Context, raw string) (context.Context, error) {
+	got, err := h.tokens.Authenticate(ctx, raw)
 	if errors.Is(err, apitokens.ErrInvalidToken) {
 		// Counted as a failed authentication, and answered as the refusal the module declares: 401.
 		return ctx, errors.Join(ErrUnauthorized, err)
@@ -337,7 +264,7 @@ func HostWorkspace(ctx context.Context) int64 {
 	return id
 }
 
-// CollectSecurityHandler implements collectapi.SecurityHandler: resolves the
+// CollectSecurityHandler resolves the
 // per-workspace collect write-key (x-collect-key) to its workspace.
 type CollectSecurityHandler struct {
 	workspaces *workspaces.Module
@@ -347,16 +274,14 @@ func NewCollectSecurityHandler(w *workspaces.Module) *CollectSecurityHandler {
 	return &CollectSecurityHandler{workspaces: w}
 }
 
-var _ collectapi.SecurityHandler = (*CollectSecurityHandler)(nil)
-
-// HandleAPIKeyAuth authenticates the collect key and applies the rate limits that
+// Authenticate authenticates the collect key and applies the rate limits that
 // need it (ADR 0025): a client address that spent its failed-authentication budget
 // is refused before the key is looked at, a wrong key counts against it, and a
 // success charges the Workspace's /collect budget. Rejections surface as
 // *ratelimit.LimitedError.
-func (h *CollectSecurityHandler) HandleAPIKeyAuth(ctx context.Context, _ collectapi.OperationName, t collectapi.APIKeyAuth) (context.Context, error) {
+func (h *CollectSecurityHandler) Authenticate(ctx context.Context, raw string) (context.Context, error) {
 	key, err := guardedAuth(ctx,
-		func() (workspaces.CollectKeyScope, error) { return h.resolve(ctx, t.APIKey) },
+		func() (workspaces.CollectKeyScope, error) { return h.resolve(ctx, raw) },
 		func(limits *ratelimit.Exchange, key workspaces.CollectKeyScope) error {
 			return limits.ChargeCollect(key.WorkspaceID)
 		})
@@ -412,7 +337,7 @@ func GetSiteAuth(ctx context.Context) *SiteAuth {
 	return v
 }
 
-// SiteSecurityHandler implements siteapi.SecurityHandler: validates the JWT
+// SiteSecurityHandler validates the JWT
 // cookie auth.Sessions issued and resolves the dashboard user from it.
 //
 // The parser enforces the token's expiry against the injected clock; there is no
@@ -433,19 +358,13 @@ func NewSiteSecurityHandler(jwtSecret string, userModule *users.Module, now func
 	return &SiteSecurityHandler{parser: newSessionParser(jwtSecret, verifyWith, now), users: userModule}
 }
 
-var _ siteapi.SecurityHandler = (*SiteSecurityHandler)(nil)
-
-func (h *SiteSecurityHandler) HandleAPIKeyAuth(ctx context.Context, op siteapi.OperationName, t siteapi.APIKeyAuth) (context.Context, error) {
-	u, claims, err := h.verify(ctx, t.APIKey)
-	if errors.Is(err, ErrUnauthorized) && op == siteapi.SitePublicInvitationsAcceptOperation {
-		// The session is optional here: a stale cookie is the same as none, so an
-		// invitee with no Verified User is not blocked by it.
-		return ctx, ogenerrors.ErrSkipServerSecurity
-	}
+// Authenticate verifies the session and carries the resolved User and session in the context.
+func (h *SiteSecurityHandler) Authenticate(ctx context.Context, raw string) (context.Context, error) {
+	u, claims, err := h.verify(ctx, raw)
 	if err != nil {
 		return ctx, err
 	}
-	return WithSiteAuth(ctx, &SiteAuth{User: u, Session: claims.session(), Token: t.APIKey}), nil
+	return WithSiteAuth(ctx, &SiteAuth{User: u, Session: claims.session(), Token: raw}), nil
 }
 
 // Verify checks a raw session token (signature, expiry, User id and epoch) and

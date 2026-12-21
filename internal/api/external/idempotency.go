@@ -43,7 +43,7 @@ var keptHeaders = []string{"Content-Type", "Location", "ETag"}
 // freed, and the client's retry runs the request again.
 type Idempotency struct {
 	Server   *externalapi.Server
-	Security *auth.ExternalSecurityHandler
+	Security Security
 	Keys     *idempotencykeys.Module
 }
 
@@ -70,7 +70,7 @@ func (i Idempotency) Handler(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		ctx, err := i.Security.HandleBearerAuth(r.Context(), op, externalapi.BearerAuth{Token: token})
+		ctx, err := i.Security.Authorize(r.Context(), op, token)
 		if err != nil {
 			// As the server wraps what its security handler refuses with (ogen), so the answer is its own.
 			refused := &ogenerrors.SecurityError{Security: "BearerAuth", Err: err}

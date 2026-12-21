@@ -7,8 +7,8 @@ import (
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
 	"github.com/getsphericon/sphericon/internal/api/collect/resources"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
@@ -65,10 +65,9 @@ func (h *Handlers) CollectLinkIdentitiesCreate(ctx context.Context, req *collect
 
 var _ collectapi.Handler = (*Handlers)(nil)
 
-// NewError answers a refused or failed request with the contract's Problem: the status and
-// the body are decided once for every surface (internal/api/problem).
+// NewError answers a handler failure with this surface’s Problem Details.
 func (*Handlers) NewError(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCodeWithHeaders {
-	return problem.Collect(ctx, err)
+	return collecterror.NewError(ctx, err)
 }
 
 func (h *Handlers) CollectOnsiteFormObservationsCreate(ctx context.Context, req *collectapi.OnsiteFormObservationInput) error {

@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 )
 
-// The scope vocabulary is declared once, in the contract (typespec/common/scopes.tsp), and
+// The scope vocabulary is declared once, in the site contract (typespec/site/transport/scopes.tsp), and
 // generated into tokenscope: GrantableScope is what an OAuth client is granted by default,
 // SendScope and SetupScope what need the user's explicit opt-in, each with a box of its own
 // (ADR 0016, "Send is a second lock"). Adding a scope means editing TypeSpec and regenerating.

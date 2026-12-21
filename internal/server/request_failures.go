@@ -36,7 +36,7 @@ func writeFailure(ctx context.Context, w http.ResponseWriter, r *http.Request, f
 // limitRequests uses the same limiter across surfaces and selects the rejection renderer by path.
 func limitRequests(limiter *ratelimit.Limiter) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
-		legacy := limiter.Middleware(problem.WriteRateLimited)(next)
+		shared := limiter.Middleware(problem.WriteRateLimited)(next)
 		external := limiter.Middleware(func(ctx context.Context, w http.ResponseWriter) {
 			externalproblem.Write(ctx, w, response.RateLimited(w.Header()))
 		})(next)
@@ -50,7 +50,7 @@ func limitRequests(limiter *ratelimit.Limiter) func(http.Handler) http.Handler {
 			case externalRequest(r):
 				external.ServeHTTP(w, r)
 			default:
-				legacy.ServeHTTP(w, r)
+				shared.ServeHTTP(w, r)
 			}
 		})
 	}

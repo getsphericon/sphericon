@@ -9,14 +9,19 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
+	"github.com/getsphericon/sphericon/ee/api/service/serviceerror"
+	"github.com/getsphericon/sphericon/ee/api/staff/staffeeerror"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
+	"github.com/getsphericon/sphericon/internal/api/staff/stafferror"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/server/formresources/formerror"
 )
 
 var errMissing = validation.NotFound("thing not found", i18n.ErrorsContactNotFound)
@@ -42,19 +47,23 @@ var surfaces = map[string]func(context.Context, error) answer{
 		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"collect": func(ctx context.Context, err error) answer {
-		p := problem.Collect(ctx, err)
+		p := collecterror.NewError(ctx, err)
+		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
+	},
+	"forms": func(ctx context.Context, err error) answer {
+		p := formerror.NewError(ctx, err)
 		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"staff": func(ctx context.Context, err error) answer {
-		p := problem.Staff(ctx, err)
+		p := stafferror.NewError(ctx, err)
 		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"staffee": func(ctx context.Context, err error) answer {
-		p := problem.Staffee(ctx, err)
+		p := staffeeerror.NewError(ctx, err)
 		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"service": func(ctx context.Context, err error) answer {
-		p := problem.Service(ctx, err)
+		p := serviceerror.NewError(ctx, err)
 		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 }

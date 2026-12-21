@@ -1,4 +1,7 @@
-package staff
+// Package service serves the internal Service API (ADR 0026).
+//
+// Governed by ee/LICENSE.
+package service
 
 import (
 	"context"
@@ -7,11 +10,11 @@ import (
 	"reflect"
 	"slices"
 
+	"github.com/getsphericon/sphericon/ee/api/service/serviceerror"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -36,11 +39,10 @@ func NewServiceSurface(m *workspaceoversight.Module, creds *servicecredentials.M
 	}
 }
 
-// Server builds the ogen server under the /service prefix. opts carry what the
-// composition root owns (the RFC 7807 error handler).
+// Server builds the ogen server under the /service prefix.
 func (s *ServiceSurface) Server(opts ...serviceapi.ServerOption) (http.Handler, error) {
 	return serviceapi.NewServer(s.handlers, s.security,
-		append([]serviceapi.ServerOption{serviceapi.WithPathPrefix(paths.Service)}, opts...)...)
+		append([]serviceapi.ServerOption{serviceapi.WithPathPrefix(paths.Service), serviceapi.WithErrorHandler(serviceerror.ErrorHandler)}, opts...)...)
 }
 
 // ServiceOperations lists every operation the service endpoints serve, from the
@@ -121,10 +123,9 @@ type ServiceHandlers struct {
 
 var _ serviceapi.Handler = (*ServiceHandlers)(nil)
 
-// NewError answers a refused or failed request with the contract's Problem: the status and
-// the body are decided once for every surface (internal/api/problem).
+// NewError answers a handler failure with this surface’s Problem Details.
 func (*ServiceHandlers) NewError(ctx context.Context, err error) *serviceapi.ProblemDetailsStatusCodeWithHeaders {
-	return problem.Service(ctx, err)
+	return serviceerror.NewError(ctx, err)
 }
 
 // ServiceIdentityGet is the calling credential's own name, scopes and expiry: the
