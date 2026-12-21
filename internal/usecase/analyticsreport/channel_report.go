@@ -208,7 +208,7 @@ func channelReport[R sharedRow, P, T any](
 	days reportday.Window, rows []R,
 	period func(w reportday.Window, rows []R, at side) P,
 	point func(day string, rows []R) T,
-) (P, P, []T) {
+) (currentPeriod, previousPeriod P, series []T) {
 	split := splitByDay(days, rows, func(r R) string { return r.shared().Day })
 	cur := period(days, split.Current, current)
 	prev := period(days.Previous(), split.Previous, previous)

@@ -39,9 +39,9 @@ type Handlers struct {
 // (surface.Shared), which the composition root provides once so the surfaces cannot diverge on how a
 // module is constructed, and the ones only /api calls.
 type Deps struct {
-	ContactIntake *contacts.Intake
 	surface.Shared
 
+	ContactIntake  *contacts.Intake
 	EventRecording *eventrecording.Module
 	// Idempotency keeps the first answer of a request that carries an Idempotency-Key (Idempotency,
 	// ADR 0222).

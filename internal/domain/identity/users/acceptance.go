@@ -79,8 +79,8 @@ type InvitedAccounts struct {
 }
 
 // NewInvitedAccounts builds the transactions that create and admit invited accounts.
-func NewInvitedAccounts(users *Module, invitations *invitations.Module, members *memberships.Module) *InvitedAccounts {
-	return &InvitedAccounts{users: users, invitations: invitations, members: members}
+func NewInvitedAccounts(users *Module, invites *invitations.Module, members *memberships.Module) *InvitedAccounts {
+	return &InvitedAccounts{users: users, invitations: invites, members: members}
 }
 
 // AcceptInvitationLink accepts the pending Invitation whose link carries token (AcceptInvitation):

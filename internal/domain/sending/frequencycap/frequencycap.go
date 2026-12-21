@@ -157,12 +157,12 @@ func (sts Standings) Over(dest string) bool { return sts[dest].Over() }
 // transaction that holds their locks for a claim, or outside any for a probe. A probe reads only the
 // rows counted up to at (upTo), so a moment past reads as it stood; a claim counts every place in the
 // period, so a row another worker wrote by a clock a little ahead of this one's still holds.
-func (rule Rule) standingsAt(ctx context.Context, s *ent.Scoped, dests []string, at time.Time, upTo bool, projected map[string][]time.Time) (Standings, error) {
+func (r Rule) standingsAt(ctx context.Context, s *ent.Scoped, dests []string, at time.Time, upTo bool, projected map[string][]time.Time) (Standings, error) {
 	sts := Standings{}
 	var capped []string
 	var longest time.Duration
 	for _, dest := range dests {
-		c, ok := rule.Cap(dest)
+		c, ok := r.Cap(dest)
 		sts[dest] = Standing{Cap: c, Capped: ok}
 		if ok {
 			capped = append(capped, dest)
@@ -172,7 +172,7 @@ func (rule Rule) standingsAt(ctx context.Context, s *ent.Scoped, dests []string,
 	if len(capped) == 0 {
 		return sts, nil
 	}
-	where := append(holdingPlaces(rule.channel, at.Add(-longest)), frequencycount.DestinationIn(capped...))
+	where := append(holdingPlaces(r.channel, at.Add(-longest)), frequencycount.DestinationIn(capped...))
 	if upTo {
 		where = append(where, frequencycount.CountedAtLTE(at))
 	}
