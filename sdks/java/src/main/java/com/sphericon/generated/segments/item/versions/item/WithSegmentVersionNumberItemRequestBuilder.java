@@ -15,25 +15,25 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Builds and executes requests for operations under /segments/{segmentId}/versions/{number}
+ * Builds and executes requests for operations under /segments/{segmentId}/versions/{segmentVersionNumber}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class WithNumberItemRequestBuilder extends BaseRequestBuilder {
+public class WithSegmentVersionNumberItemRequestBuilder extends BaseRequestBuilder {
     /**
-     * Instantiates a new {@link WithNumberItemRequestBuilder} and sets the default values.
+     * Instantiates a new {@link WithSegmentVersionNumberItemRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request
      * @param requestAdapter The request adapter to use to execute the requests.
      */
-    public WithNumberItemRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments/{segmentId}/versions/{number}", pathParameters);
+    public WithSegmentVersionNumberItemRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
+        super(requestAdapter, "{+baseurl}/segments/{segmentId}/versions/{segmentVersionNumber}", pathParameters);
     }
     /**
-     * Instantiates a new {@link WithNumberItemRequestBuilder} and sets the default values.
+     * Instantiates a new {@link WithSegmentVersionNumberItemRequestBuilder} and sets the default values.
      * @param rawUrl The raw URL to use for the request builder.
      * @param requestAdapter The request adapter to use to execute the requests.
      */
-    public WithNumberItemRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments/{segmentId}/versions/{number}", rawUrl);
+    public WithSegmentVersionNumberItemRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
+        super(requestAdapter, "{+baseurl}/segments/{segmentId}/versions/{segmentVersionNumber}", rawUrl);
     }
     /**
      * Read one version of a segment by its number. A version of another workspace&apos;s segment is not found. Needs the segments:read scope.
@@ -83,12 +83,12 @@ public class WithNumberItemRequestBuilder extends BaseRequestBuilder {
     /**
      * Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
      * @param rawUrl The raw URL to use for the request builder.
-     * @return a {@link WithNumberItemRequestBuilder}
+     * @return a {@link WithSegmentVersionNumberItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public WithNumberItemRequestBuilder withUrl(@jakarta.annotation.Nonnull final String rawUrl) {
+    public WithSegmentVersionNumberItemRequestBuilder withUrl(@jakarta.annotation.Nonnull final String rawUrl) {
         Objects.requireNonNull(rawUrl);
-        return new WithNumberItemRequestBuilder(rawUrl, requestAdapter);
+        return new WithSegmentVersionNumberItemRequestBuilder(rawUrl, requestAdapter);
     }
     /**
      * Configuration for the request such as headers, query parameters, and middleware options.

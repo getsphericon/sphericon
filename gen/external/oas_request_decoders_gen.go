@@ -5014,7 +5014,7 @@ func (s *Server) decodeWebhooksCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeWebhooksTestRequest(r *http.Request) (
+func (s *Server) decodeWebhooksCreateTestDeliveryRequest(r *http.Request) (
 	req *TestWebhookInput,
 	rawBody []byte,
 	close func() error,

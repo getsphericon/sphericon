@@ -17,18 +17,18 @@ if TYPE_CHECKING:
     from .....models.problem_details import ProblemDetails
     from .....models.segment_version_resource import SegmentVersionResource
 
-class WithNumberItemRequestBuilder(BaseRequestBuilder):
+class WithSegmentVersionNumberItemRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /segments/{segmentId}/versions/{number}
+    Builds and executes requests for operations under /segments/{segmentId}/versions/{segmentVersionNumber}
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
-        Instantiates a new WithNumberItemRequestBuilder and sets the default values.
+        Instantiates a new WithSegmentVersionNumberItemRequestBuilder and sets the default values.
         param path_parameters: The raw url or the url-template parameters for the request.
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/segments/{segmentId}/versions/{number}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/segments/{segmentId}/versions/{segmentVersionNumber}", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SegmentVersionResource]:
         """
@@ -62,18 +62,18 @@ class WithNumberItemRequestBuilder(BaseRequestBuilder):
         request_info.headers.try_add("Accept", "application/json")
         return request_info
     
-    def with_url(self,raw_url: str) -> WithNumberItemRequestBuilder:
+    def with_url(self,raw_url: str) -> WithSegmentVersionNumberItemRequestBuilder:
         """
         Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         param raw_url: The raw URL to use for the request builder.
-        Returns: WithNumberItemRequestBuilder
+        Returns: WithSegmentVersionNumberItemRequestBuilder
         """
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
-        return WithNumberItemRequestBuilder(self.request_adapter, raw_url)
+        return WithSegmentVersionNumberItemRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class WithNumberItemRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class WithSegmentVersionNumberItemRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

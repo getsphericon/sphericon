@@ -12,17 +12,17 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SegmentVersionResource;
 
 /**
- * Builds and executes requests for operations under /segments/{segmentId}/versions/{number}
+ * Builds and executes requests for operations under /segments/{segmentId}/versions/{segmentVersionNumber}
 */
-class WithNumberItemRequestBuilder extends BaseRequestBuilder 
+class WithSegmentVersionNumberItemRequestBuilder extends BaseRequestBuilder 
 {
     /**
-     * Instantiates a new WithNumberItemRequestBuilder and sets the default values.
+     * Instantiates a new WithSegmentVersionNumberItemRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/segments/{segmentId}/versions/{number}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/segments/{segmentId}/versions/{segmentVersionNumber}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -32,11 +32,11 @@ class WithNumberItemRequestBuilder extends BaseRequestBuilder
 
     /**
      * Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.
-     * @param WithNumberItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WithSegmentVersionNumberItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SegmentVersionResource|null>
      * @throws Exception
     */
-    public function get(?WithNumberItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
+    public function get(?WithSegmentVersionNumberItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
                 '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
@@ -47,10 +47,10 @@ class WithNumberItemRequestBuilder extends BaseRequestBuilder
 
     /**
      * Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.
-     * @param WithNumberItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WithSegmentVersionNumberItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toGetRequestInformation(?WithNumberItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toGetRequestInformation(?WithSegmentVersionNumberItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
@@ -66,10 +66,10 @@ class WithNumberItemRequestBuilder extends BaseRequestBuilder
     /**
      * Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
      * @param string $rawUrl The raw URL to use for the request builder.
-     * @return WithNumberItemRequestBuilder
+     * @return WithSegmentVersionNumberItemRequestBuilder
     */
-    public function withUrl(string $rawUrl): WithNumberItemRequestBuilder {
-        return new WithNumberItemRequestBuilder($rawUrl, $this->requestAdapter);
+    public function withUrl(string $rawUrl): WithSegmentVersionNumberItemRequestBuilder {
+        return new WithSegmentVersionNumberItemRequestBuilder($rawUrl, $this->requestAdapter);
     }
 
 }

@@ -5048,87 +5048,6 @@ func decodeConfirmationsListParams(args [0]string, argsEscaped bool, r *http.Req
 	return params, nil
 }
 
-// ConnectionsCheckParams is parameters of Connections_check operation.
-type ConnectionsCheckParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-}
-
-func unpackConnectionsCheckParams(packed middleware.Parameters) (params ConnectionsCheckParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "connectionId",
-			In:   "path",
-		}
-		params.ConnectionID = packed[key].(EntityID)
-	}
-	return params
-}
-
-func decodeConnectionsCheckParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsCheckParams, _ error) {
-	// Decode path: connectionId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "connectionId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotConnectionIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotConnectionIDVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.ConnectionID.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "connectionId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // ConnectionsCreateParams is parameters of Connections_create operation.
 type ConnectionsCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
@@ -5213,6 +5132,87 @@ func decodeConnectionsCreateParams(args [0]string, argsEscaped bool, r *http.Req
 		return params, &ogenerrors.DecodeParamError{
 			Name: "Idempotency-Key",
 			In:   "header",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ConnectionsCreateCheckParams is parameters of Connections_createCheck operation.
+type ConnectionsCreateCheckParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+func unpackConnectionsCreateCheckParams(packed middleware.Parameters) (params ConnectionsCreateCheckParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeConnectionsCreateCheckParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsCreateCheckParams, _ error) {
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
 			Err:  err,
 		}
 	}
@@ -15794,7 +15794,7 @@ type SegmentVersionsGetParams struct {
 	// The id of the segment the version belongs to.
 	SegmentID EntityID
 	// The version's number within the segment.
-	Number VersionNumber
+	SegmentVersionNumber VersionNumber
 }
 
 func unpackSegmentVersionsGetParams(packed middleware.Parameters) (params SegmentVersionsGetParams) {
@@ -15807,10 +15807,10 @@ func unpackSegmentVersionsGetParams(packed middleware.Parameters) (params Segmen
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "number",
+			Name: "segmentVersionNumber",
 			In:   "path",
 		}
-		params.Number = packed[key].(VersionNumber)
+		params.SegmentVersionNumber = packed[key].(VersionNumber)
 	}
 	return params
 }
@@ -15876,7 +15876,7 @@ func decodeSegmentVersionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 			Err:  err,
 		}
 	}
-	// Decode path: number.
+	// Decode path: segmentVersionNumber.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -15888,14 +15888,14 @@ func decodeSegmentVersionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "number",
+				Param:   "segmentVersionNumber",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotNumberVal int
+				var paramsDotSegmentVersionNumberVal int
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15907,12 +15907,12 @@ func decodeSegmentVersionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotNumberVal = c
+					paramsDotSegmentVersionNumberVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Number = VersionNumber(paramsDotNumberVal)
+				params.SegmentVersionNumber = VersionNumber(paramsDotSegmentVersionNumberVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -15923,7 +15923,7 @@ func decodeSegmentVersionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "number",
+			Name: "segmentVersionNumber",
 			In:   "path",
 			Err:  err,
 		}
@@ -23470,6 +23470,165 @@ func decodeWebhooksCreateParams(args [0]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
+// WebhooksCreateTestDeliveryParams is parameters of Webhooks_createTestDelivery operation.
+type WebhooksCreateTestDeliveryParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// Unique identifier.
+	WebhookID EntityID
+}
+
+func unpackWebhooksCreateTestDeliveryParams(packed middleware.Parameters) (params WebhooksCreateTestDeliveryParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "Idempotency-Key",
+			In:   "header",
+		}
+		if v, ok := packed[key]; ok {
+			params.IdempotencyKey = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "webhookId",
+			In:   "path",
+		}
+		params.WebhookID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeWebhooksCreateTestDeliveryParams(args [1]string, argsEscaped bool, r *http.Request) (params WebhooksCreateTestDeliveryParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode header: Idempotency-Key.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIdempotencyKeyVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIdempotencyKeyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "Idempotency-Key",
+			In:   "header",
+			Err:  err,
+		}
+	}
+	// Decode path: webhookId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "webhookId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWebhookIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWebhookIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WebhookID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "webhookId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // WebhooksDeleteParams is parameters of Webhooks_delete operation.
 type WebhooksDeleteParams struct {
 	// Unique identifier.
@@ -23808,165 +23967,6 @@ func unpackWebhooksRegenerateSecretParams(packed middleware.Parameters) (params 
 }
 
 func decodeWebhooksRegenerateSecretParams(args [1]string, argsEscaped bool, r *http.Request) (params WebhooksRegenerateSecretParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
-	// Decode header: Idempotency-Key.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "Idempotency-Key",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotIdempotencyKeyVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIdempotencyKeyVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.IdempotencyKey.Get(); ok {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     255,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "Idempotency-Key",
-			In:   "header",
-			Err:  err,
-		}
-	}
-	// Decode path: webhookId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "webhookId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWebhookIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWebhookIDVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WebhookID = EntityID(paramsDotWebhookIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WebhookID.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "webhookId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// WebhooksTestParams is parameters of Webhooks_test operation.
-type WebhooksTestParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// Unique identifier.
-	WebhookID EntityID
-}
-
-func unpackWebhooksTestParams(packed middleware.Parameters) (params WebhooksTestParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "Idempotency-Key",
-			In:   "header",
-		}
-		if v, ok := packed[key]; ok {
-			params.IdempotencyKey = v.(OptString)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "webhookId",
-			In:   "path",
-		}
-		params.WebhookID = packed[key].(EntityID)
-	}
-	return params
-}
-
-func decodeWebhooksTestParams(args [1]string, argsEscaped bool, r *http.Request) (params WebhooksTestParams, _ error) {
 	h := uri.NewHeaderDecoder(r.Header)
 	// Decode header: Idempotency-Key.
 	if err := func() error {

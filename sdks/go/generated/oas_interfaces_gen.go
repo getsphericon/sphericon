@@ -141,8 +141,8 @@ type ConfirmationsListRes interface {
 	confirmationsListRes()
 }
 
-type ConnectionsCheckRes interface {
-	connectionsCheckRes()
+type ConnectionsCreateCheckRes interface {
+	connectionsCreateCheckRes()
 }
 
 type ConnectionsCreateCustomerImportPreviewRes interface {
@@ -753,6 +753,10 @@ type WebhooksCreateRes interface {
 	webhooksCreateRes()
 }
 
+type WebhooksCreateTestDeliveryRes interface {
+	webhooksCreateTestDeliveryRes()
+}
+
 type WebhooksDeleteRes interface {
 	webhooksDeleteRes()
 }
@@ -767,10 +771,6 @@ type WebhooksListRes interface {
 
 type WebhooksRegenerateSecretRes interface {
 	webhooksRegenerateSecretRes()
-}
-
-type WebhooksTestRes interface {
-	webhooksTestRes()
 }
 
 type WebhooksUpdateRes interface {

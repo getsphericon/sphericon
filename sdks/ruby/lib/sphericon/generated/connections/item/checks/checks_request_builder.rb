@@ -7,15 +7,15 @@ module Sphericon
   module Generated
     module Connections
       module Item
-        module Check
-          # Builds and executes requests for operations under #connections#{connectionId}#check
-          class CheckRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-            # Instantiates a new CheckRequestBuilder and sets the default values.
+        module Checks
+          # Builds and executes requests for operations under #connections#{connectionId}#checks
+          class ChecksRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+            # Instantiates a new ChecksRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/check")
+              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/checks")
             end
 
             # Test saved account access without sending a message or changing settings.
@@ -47,11 +47,11 @@ module Sphericon
 
             # Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
             # @param raw_url The raw URL to use for the request builder.
-            # @return a check_request_builder
+            # @return a checks_request_builder
             def with_url(raw_url)
               raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
-              CheckRequestBuilder.new(raw_url, @request_adapter)
+              ChecksRequestBuilder.new(raw_url, @request_adapter)
             end
           end
         end

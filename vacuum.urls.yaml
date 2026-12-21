@@ -3,7 +3,7 @@
 functions: [oneSuccessResponse]
 rules:
   url-no-id-path-parameter:
-    description: A path parameter is named after its resource (`{contactId}`), never `{id}`
+    description: A path parameter is named after its resource (`{contactId}`), never `{id}`; an ordinal child number such as `{segmentVersionNumber}` (ADR 0344) is the one named exception
     message: 'path parameter {{value}} is named id; name it after its resource'
     severity: error
     given: $..parameters[?(@.in == 'path')].name

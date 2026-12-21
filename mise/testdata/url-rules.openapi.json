@@ -150,6 +150,34 @@
           }
         }
       }
+    },
+    "/segments/{segmentId}/versions/{segmentVersionNumber}": {
+      "get": {
+        "operationId": "segment_versions_get",
+        "parameters": [
+          {
+            "name": "segmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "segmentVersionNumber",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
     }
   }
 }

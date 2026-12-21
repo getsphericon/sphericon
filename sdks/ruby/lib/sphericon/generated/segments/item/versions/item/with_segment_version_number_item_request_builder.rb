@@ -9,14 +9,14 @@ module Sphericon
       module Item
         module Versions
           module Item
-            # Builds and executes requests for operations under #segments#{segmentId}#versions#{number}
-            class WithNumberItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-              # Instantiates a new WithNumberItemRequestBuilder and sets the default values.
+            # Builds and executes requests for operations under #segments#{segmentId}#versions#{segmentVersionNumber}
+            class WithSegmentVersionNumberItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+              # Instantiates a new WithSegmentVersionNumberItemRequestBuilder and sets the default values.
               # @param path_parameters Path parameters for the request
               # @param request_adapter The request adapter to use to execute the requests.
               # @return a void
               def initialize(path_parameters, request_adapter)
-                super(path_parameters, request_adapter, "{+baseurl}/segments/{segmentId}/versions/{number}")
+                super(path_parameters, request_adapter, "{+baseurl}/segments/{segmentId}/versions/{segmentVersionNumber}")
               end
 
               # Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.
@@ -48,11 +48,11 @@ module Sphericon
 
               # Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
               # @param raw_url The raw URL to use for the request builder.
-              # @return a with_number_item_request_builder
+              # @return a with_segment_version_number_item_request_builder
               def with_url(raw_url)
                 raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
-                WithNumberItemRequestBuilder.new(raw_url, @request_adapter)
+                WithSegmentVersionNumberItemRequestBuilder.new(raw_url, @request_adapter)
               end
             end
           end

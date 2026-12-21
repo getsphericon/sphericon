@@ -108,7 +108,7 @@ func (h *Handlers) SegmentVersionsList(ctx context.Context, params externalapi.S
 
 // SegmentVersionsGet reads one version of a Segment by its number.
 func (h *Handlers) SegmentVersionsGet(ctx context.Context, params externalapi.SegmentVersionsGetParams) (*externalapi.SegmentVersionResource, error) {
-	v, err := h.Segments.Version(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentID), int64(params.Number))
+	v, err := h.Segments.Version(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentID), int64(params.SegmentVersionNumber))
 	if err != nil {
 		return nil, err
 	}

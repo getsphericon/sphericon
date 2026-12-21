@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UpdateWebhookInput;
 use Sphericon\Generated\Models\WebhookResource;
 use Sphericon\Generated\Webhooks\Item\RegenerateSecret\RegenerateSecretRequestBuilder;
-use Sphericon\Generated\Webhooks\Item\Test\TestRequestBuilder;
+use Sphericon\Generated\Webhooks\Item\TestDeliveries\TestDeliveriesRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /webhooks/{webhookId}
@@ -27,10 +27,10 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The test property
+     * The testDeliveries property
     */
-    public function test(): TestRequestBuilder {
-        return new TestRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function testDeliveries(): TestDeliveriesRequestBuilder {
+        return new TestDeliveriesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

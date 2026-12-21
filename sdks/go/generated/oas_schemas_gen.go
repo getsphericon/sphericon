@@ -18138,7 +18138,7 @@ func (s *ConnectionCheckHeaders) SetResponse(val ConnectionCheck) {
 	s.Response = val
 }
 
-func (*ConnectionCheckHeaders) connectionsCheckRes() {}
+func (*ConnectionCheckHeaders) connectionsCreateCheckRes() {}
 
 // What an account check found standing in the account's way.
 // Ref: #/components/schemas/ConnectionCheckIssue
@@ -55234,7 +55234,7 @@ func (*ProblemDetailsStatusCodeWithHeaders) confirmationRequestsCreateRes()     
 func (*ProblemDetailsStatusCodeWithHeaders) confirmationsCreateRes()                    {}
 func (*ProblemDetailsStatusCodeWithHeaders) confirmationsGetRes()                       {}
 func (*ProblemDetailsStatusCodeWithHeaders) confirmationsListRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsCheckRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCheckRes()                 {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCustomerImportPreviewRes() {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateRes()                      {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteAuthorizationRes()         {}
@@ -55387,11 +55387,11 @@ func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesGetRes()                
 func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()                       {}
 func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateTestDeliveryRes()             {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksDeleteRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksGetRes()                            {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksListRes()                           {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksRegenerateSecretRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksTestRes()                           {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksUpdateRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) workspaceControlGroupReportRes()            {}
 func (*ProblemDetailsStatusCodeWithHeaders) workspaceGetRes()                           {}
@@ -79320,7 +79320,7 @@ func (s *WebhookTestResultHeaders) SetResponse(val WebhookTestResult) {
 	s.Response = val
 }
 
-func (*WebhookTestResultHeaders) webhooksTestRes() {}
+func (*WebhookTestResultHeaders) webhooksCreateTestDeliveryRes() {}
 
 // WebhooksDeleteNoContent is response for WebhooksDelete operation.
 type WebhooksDeleteNoContent struct {

@@ -7,15 +7,15 @@ module Sphericon
   module Generated
     module Webhooks
       module Item
-        module Test
-          # Builds and executes requests for operations under #webhooks#{webhookId}#test
-          class TestRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-            # Instantiates a new TestRequestBuilder and sets the default values.
+        module TestDeliveries
+          # Builds and executes requests for operations under #webhooks#{webhookId}#test-deliveries
+          class TestDeliveriesRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+            # Instantiates a new TestDeliveriesRequestBuilder and sets the default values.
             # @param path_parameters Path parameters for the request
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/webhooks/{webhookId}/test")
+              super(path_parameters, request_adapter, "{+baseurl}/webhooks/{webhookId}/test-deliveries")
             end
 
             # Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.
@@ -54,11 +54,11 @@ module Sphericon
 
             # Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
             # @param raw_url The raw URL to use for the request builder.
-            # @return a test_request_builder
+            # @return a test_deliveries_request_builder
             def with_url(raw_url)
               raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
-              TestRequestBuilder.new(raw_url, @request_adapter)
+              TestDeliveriesRequestBuilder.new(raw_url, @request_adapter)
             end
           end
         end

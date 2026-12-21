@@ -17731,7 +17731,7 @@ export type WebhooksRegenerateSecretHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
-export type WebhooksTestHeaders = {
+export type WebhooksCreateTestDeliveryHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1

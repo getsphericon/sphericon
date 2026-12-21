@@ -247,9 +247,9 @@ func SegmentUsesList(segmentId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/segments/{segmentId}/uses").Link(segmentId)
 }
 
-// SegmentVersionsGet is the link of GET /api/segments/{segmentId}/versions/{number} (SegmentVersions_get).
-func SegmentVersionsGet(segmentId, number string) applink.Link {
-	return applink.NewEndpoint(paths.API+"/segments/{segmentId}/versions/{number}").Link(segmentId, number)
+// SegmentVersionsGet is the link of GET /api/segments/{segmentId}/versions/{segmentVersionNumber} (SegmentVersions_get).
+func SegmentVersionsGet(segmentId, segmentVersionNumber string) applink.Link {
+	return applink.NewEndpoint(paths.API+"/segments/{segmentId}/versions/{segmentVersionNumber}").Link(segmentId, segmentVersionNumber)
 }
 
 // SegmentVersionsList is the link of GET /api/segments/{segmentId}/versions (SegmentVersions_list).

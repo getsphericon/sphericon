@@ -280,16 +280,16 @@ type ConfirmationsListParams struct {
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
-// ConnectionsCheckParams is parameters of Connections_check operation.
-type ConnectionsCheckParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-}
-
 // ConnectionsCreateParams is parameters of Connections_create operation.
 type ConnectionsCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// ConnectionsCreateCheckParams is parameters of Connections_createCheck operation.
+type ConnectionsCreateCheckParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
 }
 
 // ConnectionsCreateCustomerImportPreviewParams is parameters of Connections_createCustomerImportPreview operation.
@@ -921,7 +921,7 @@ type SegmentVersionsGetParams struct {
 	// The id of the segment the version belongs to.
 	SegmentID EntityID
 	// The version's number within the segment.
-	Number VersionNumber
+	SegmentVersionNumber VersionNumber
 }
 
 // SegmentVersionsListParams is parameters of SegmentVersions_list operation.
@@ -1353,6 +1353,14 @@ type WebhooksCreateParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
+// WebhooksCreateTestDeliveryParams is parameters of Webhooks_createTestDelivery operation.
+type WebhooksCreateTestDeliveryParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// Unique identifier.
+	WebhookID EntityID
+}
+
 // WebhooksDeleteParams is parameters of Webhooks_delete operation.
 type WebhooksDeleteParams struct {
 	// Unique identifier.
@@ -1375,14 +1383,6 @@ type WebhooksListParams struct {
 
 // WebhooksRegenerateSecretParams is parameters of Webhooks_regenerateSecret operation.
 type WebhooksRegenerateSecretParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// Unique identifier.
-	WebhookID EntityID
-}
-
-// WebhooksTestParams is parameters of Webhooks_test operation.
-type WebhooksTestParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.

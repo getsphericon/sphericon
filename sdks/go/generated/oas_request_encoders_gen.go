@@ -906,7 +906,7 @@ func encodeWebhooksCreateRequest(
 	return nil
 }
 
-func encodeWebhooksTestRequest(
+func encodeWebhooksCreateTestDeliveryRequest(
 	req *TestWebhookInput,
 	r *http.Request,
 ) error {

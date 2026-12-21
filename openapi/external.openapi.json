@@ -6754,9 +6754,9 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{connectionId}/check": {
+    "/connections/{connectionId}/checks": {
       "post": {
-        "operationId": "Connections_check",
+        "operationId": "Connections_createCheck",
         "description": "Test saved account access without sending a message or changing settings.",
         "parameters": [
           {
@@ -20766,7 +20766,7 @@
         "x-required-scopes": ["segments:read"]
       }
     },
-    "/segments/{segmentId}/versions/{number}": {
+    "/segments/{segmentId}/versions/{segmentVersionNumber}": {
       "get": {
         "operationId": "SegmentVersions_get",
         "description": "Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.",
@@ -20781,7 +20781,7 @@
             }
           },
           {
-            "name": "number",
+            "name": "segmentVersionNumber",
             "in": "path",
             "required": true,
             "description": "The version's number within the segment",
@@ -30371,9 +30371,9 @@
         "x-required-scopes": ["webhooks:regenerate"]
       }
     },
-    "/webhooks/{webhookId}/test": {
+    "/webhooks/{webhookId}/test-deliveries": {
       "post": {
-        "operationId": "Webhooks_test",
+        "operationId": "Webhooks_createTestDelivery",
         "description": "Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.",
         "parameters": [
           {
