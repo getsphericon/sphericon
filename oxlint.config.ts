@@ -267,6 +267,8 @@ export default defineConfig({
     '.claude',
     '.worktrees',
     '.cache',
+    // vacuum's custom functions: plain scripts that vacuum's JavaScript engine runs, not modules.
+    'vacuum-functions',
     '.vitest',
     'tmp',
   ],

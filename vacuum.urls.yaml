@@ -1,0 +1,28 @@
+# The URL rules of ADR 0330, over every generated OpenAPI document. Only these rules: the documents
+# are linted with vacuum's recommended ruleset in a run of their own (check:openapi).
+functions: [oneSuccessResponse]
+rules:
+  url-no-id-path-parameter:
+    description: A path parameter is named after its resource (`{contactId}`), never `{id}`
+    message: 'path parameter {{value}} is named id; name it after its resource'
+    severity: error
+    given: $..parameters[?(@.in == 'path')].name
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: '^id$'
+  url-no-personal-data-query-parameter:
+    description: An address, a phone number or a token never travels in a URL (RFC 9110 section 17.9)
+    message: 'query parameter {{value}} puts personal data or a secret in the URL; send it in a body'
+    severity: error
+    given: $..parameters[?(@.in == 'query')].name
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: '^(email|address|phone|token)$'
+  url-one-success-response:
+    description: An operation has one 2xx response
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch].responses
+    then:
+      function: oneSuccessResponse
