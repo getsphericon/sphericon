@@ -49,7 +49,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[AutomationsRequestBuilderGetQueryParameters]] = None) -> Optional[AutomationList]:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[AutomationList]
         """
@@ -92,7 +92,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[AutomationsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -129,7 +129,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class AutomationsRequestBuilderGetQueryParameters():
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         """
         # true lists the archived automations instead of the kept ones; the default hides them
         archived: Optional[bool] = None

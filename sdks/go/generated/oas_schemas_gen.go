@@ -69182,8 +69182,8 @@ func (s *TagLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow
-// `nextCursor` until it is null.
+// A page of the Tags a Contact has. Newest first with the id as the tiebreaker (ADR 0222); it counts
+// no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/TagList
 type TagList struct {
 	Items []TagResource `json:"items"`
@@ -69267,6 +69267,106 @@ func (s *TagListHeaders) SetSphericonVersion(val OptAPIVersion) {
 
 // SetResponse sets the value of Response.
 func (s *TagListHeaders) SetResponse(val TagList) {
+	s.Response = val
+}
+
+// A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342).
+// Ref: #/components/schemas/TagPage
+type TagPage struct {
+	// The items of the page, in the order of the list.
+	Items []TagResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *TagPage) GetItems() []TagResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *TagPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *TagPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *TagPage) SetItems(val []TagResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *TagPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *TagPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// TagPageHeaders wraps TagPage with response headers.
+type TagPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           TagPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TagPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TagPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TagPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *TagPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *TagPageHeaders) GetResponse() TagPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TagPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TagPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TagPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *TagPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TagPageHeaders) SetResponse(val TagPage) {
 	s.Response = val
 }
 

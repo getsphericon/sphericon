@@ -57,7 +57,7 @@ type Handler interface {
 	AutomationsGet(ctx context.Context, params AutomationsGetParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsList implements Automations_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error)
@@ -506,7 +506,7 @@ type Handler interface {
 	ContactsGet(ctx context.Context, params ContactsGetParams) (*ContactsGetOKHeaders, error)
 	// ContactsList implements Contacts_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /contacts
 	ContactsList(ctx context.Context, params ContactsListParams) (*ContactList, error)
@@ -827,7 +827,7 @@ type Handler interface {
 	RulesGet(ctx context.Context, params RulesGetParams) (*RulesGetOKHeaders, error)
 	// RulesList implements Rules_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams) (*RuleList, error)
@@ -936,7 +936,7 @@ type Handler interface {
 	SegmentsGet(ctx context.Context, params SegmentsGetParams) (*SegmentsGetOKHeaders, error)
 	// SegmentsList implements Segments_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /segments
 	SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentList, error)
@@ -1055,7 +1055,7 @@ type Handler interface {
 	// List the workspace's tags.
 	//
 	// GET /tags
-	TagsList(ctx context.Context, params TagsListParams) (*TagList, error)
+	TagsList(ctx context.Context, params TagsListParams) (*TagPage, error)
 	// TagsListForContact implements Tags_listForContact operation.
 	//
 	// List the tags a contact has.
@@ -1116,7 +1116,7 @@ type Handler interface {
 	TemplatesGet(ctx context.Context, params TemplatesGetParams) (*TemplatesGetOKHeaders, error)
 	// TemplatesList implements Templates_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /templates
 	TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplateList, error)
@@ -1173,7 +1173,7 @@ type Handler interface {
 	TopicsGet(ctx context.Context, params TopicsGetParams) (*TopicsGetOKHeaders, error)
 	// TopicsList implements Topics_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /topics
 	TopicsList(ctx context.Context, params TopicsListParams) (*TopicList, error)
@@ -1296,7 +1296,7 @@ type Handler interface {
 	WebhooksGet(ctx context.Context, params WebhooksGetParams) (*WebhooksGetOKHeaders, error)
 	// WebhooksList implements Webhooks_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /webhooks
 	WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookList, error)

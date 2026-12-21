@@ -15096,12 +15096,24 @@ export interface TagResource {
 }
 
 /**
- * A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Tags a Contact has. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
  */
 export interface TagList {
   items: TagResource[];
   /** Pass as `cursor` for the next page; null on the last page */
   nextCursor: string | null;
+}
+
+/**
+ * A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342)
+ */
+export interface TagPage {
+  /** The items of the page, in the order of the list */
+  items: TagResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -17076,14 +17088,17 @@ export type SuppressionsListParams = {
 };
 
 export type TagsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type TelegramBroadcastsCreateHeaders = {

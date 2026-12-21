@@ -45,7 +45,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param RulesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<RuleList|null>
      * @throws Exception
@@ -74,7 +74,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param RulesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

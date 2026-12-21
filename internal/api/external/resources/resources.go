@@ -1427,6 +1427,9 @@ type Converter interface {
 	CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *externalapi.CapturedMessageList
 	// goverter:map Next NextCursor | omitEmpty
 	TagList(source pagination.NewestPage[*ent.Tag]) *externalapi.TagList
+	// A list read by number (ADR 0342) is the module's pagination.Page, which maps whole: the
+	// items and the totals share their names with the named NumberedPage of the resource.
+	TagPage(source pagination.Page[*ent.Tag]) *externalapi.TagPage
 	// goverter:map Next NextCursor | omitEmpty
 	SuppressionList(source pagination.NewestPage[*ent.Suppression]) *externalapi.SuppressionList
 	// goverter:map Next NextCursor | omitEmpty

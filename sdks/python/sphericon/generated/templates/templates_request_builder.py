@@ -50,7 +50,7 @@ class TemplatesRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[TemplatesRequestBuilderGetQueryParameters]] = None) -> Optional[TemplateList]:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[TemplateList]
         """
@@ -93,7 +93,7 @@ class TemplatesRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[TemplatesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -130,7 +130,7 @@ class TemplatesRequestBuilder(BaseRequestBuilder):
     @dataclass
     class TemplatesRequestBuilderGetQueryParameters():
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         """
         # The `nextCursor` of the page before, opaque; absent for the first page
         cursor: Optional[str] = None

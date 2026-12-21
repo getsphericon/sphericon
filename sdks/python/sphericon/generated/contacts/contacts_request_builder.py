@@ -50,7 +50,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> Optional[ContactList]:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[ContactList]
         """
@@ -93,7 +93,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -139,7 +139,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class ContactsRequestBuilderGetQueryParameters():
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         """
         # The `nextCursor` of the page before, opaque; absent for the first page
         cursor: Optional[str] = None

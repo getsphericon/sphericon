@@ -47,7 +47,7 @@ namespace Sphericon.Generated.Topics
         {
         }
         /// <summary>
-        /// List resources, newest first, a page at a time (ADR 0222)
+        /// List resources, a page at a time
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TopicList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -95,7 +95,7 @@ namespace Sphericon.Generated.Topics
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TopicResource>(requestInfo, global::Sphericon.Generated.Models.TopicResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List resources, newest first, a page at a time (ADR 0222)
+        /// List resources, a page at a time
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -145,7 +145,7 @@ namespace Sphericon.Generated.Topics
             return new global::Sphericon.Generated.Topics.TopicsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List resources, newest first, a page at a time (ADR 0222)
+        /// List resources, a page at a time
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class TopicsRequestBuilderGetQueryParameters 

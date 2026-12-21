@@ -4675,6 +4675,13 @@ func (c *ConverterImpl) TagList(source pagination.NewestPage[*ent.Tag]) *externa
 	externalapiTagList.NextCursor = omitEmpty(source.Next)
 	return &externalapiTagList
 }
+func (c *ConverterImpl) TagPage(source pagination.Page[*ent.Tag]) *external.TagPage {
+	var externalapiTagPage external.TagPage
+	externalapiTagPage.Items = c.TagsToResources(source.Items)
+	externalapiTagPage.TotalItems = count(source.TotalItems)
+	externalapiTagPage.TotalPages = count(source.TotalPages)
+	return &externalapiTagPage
+}
 func (c *ConverterImpl) TagToExport(source *ent.Tag) external.ContactExportTag {
 	var externalapiContactExportTag external.ContactExportTag
 	if source != nil {

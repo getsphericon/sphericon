@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -36,6 +37,28 @@ func TestExternalTagsListAndPerContact(t *testing.T) {
 
 	_, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+}
+
+// /api and /site answer the same Tags in the same order for the same page (ADR 0342): both read the
+// module's one list.
+func TestExternalTagsListIsInTheOrderOfTheConsole(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	for _, page := range []int32{1, 2, 3} {
+		fromAPI, err := api.TagsList(t.Context(), externalapi.TagsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(2)})
+		require.NoError(t, err)
+		fromConsole, err := console.SiteTagsList(t.Context(), siteapi.SiteTagsListParams{
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+			Page:        siteapi.NewOptInt32(page), PageSize: siteapi.NewOptInt32(2),
+		})
+		require.NoError(t, err)
+
+		assert.Equal(t, tagNames(fromAPI.Items), lo.Map(fromConsole.Items, func(t siteapi.SiteTagResource, _ int) string { return t.Name }), "page %d", page)
+		assert.Equal(t, int(fromConsole.TotalItems), int(fromAPI.TotalItems))
+		assert.Equal(t, int(fromConsole.TotalPages), int(fromAPI.TotalPages))
+	}
 }
 
 func TestExternalTagsApplyAndRemove(t *testing.T) {

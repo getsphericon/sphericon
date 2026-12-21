@@ -83,7 +83,7 @@ func (UnimplementedHandler) AutomationsGet(ctx context.Context, params Automatio
 
 // AutomationsList implements Automations_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /automations
 func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationList, _ error) {
@@ -703,7 +703,7 @@ func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetP
 
 // ContactsList implements Contacts_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /contacts
 func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsListParams) (r *ContactList, _ error) {
@@ -1150,7 +1150,7 @@ func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams)
 
 // RulesList implements Rules_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /rules
 func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RuleList, _ error) {
@@ -1304,7 +1304,7 @@ func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetP
 
 // SegmentsList implements Segments_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /segments
 func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentList, _ error) {
@@ -1474,7 +1474,7 @@ func (UnimplementedHandler) TagsDelete(ctx context.Context, params TagsDeletePar
 // List the workspace's tags.
 //
 // GET /tags
-func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams) (r *TagList, _ error) {
+func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams) (r *TagPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1565,7 +1565,7 @@ func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGe
 
 // TemplatesList implements Templates_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /templates
 func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplateList, _ error) {
@@ -1649,7 +1649,7 @@ func (UnimplementedHandler) TopicsGet(ctx context.Context, params TopicsGetParam
 
 // TopicsList implements Topics_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /topics
 func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListParams) (r *TopicList, _ error) {
@@ -1820,7 +1820,7 @@ func (UnimplementedHandler) WebhooksGet(ctx context.Context, params WebhooksGetP
 
 // WebhooksList implements Webhooks_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /webhooks
 func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksListParams) (r *WebhookList, _ error) {

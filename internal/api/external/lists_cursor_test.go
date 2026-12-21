@@ -81,13 +81,6 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 		}, func(it externalapi.CapturedMessageSummary) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorCapturedBID, fixtures.SxCursorCapturedAID)
 	})
-	t.Run("Tags of the Workspace", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeContactsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.TagList, error) {
-			return c.TagsList(t.Context(), externalapi.TagsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.TagResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorTagCID, fixtures.SxCursorTagBID, fixtures.SxCursorTagAID)
-	})
 	t.Run("Tags of a Contact", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeContactsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.TagList, error) {

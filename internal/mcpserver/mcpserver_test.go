@@ -479,15 +479,17 @@ func TestMCPContactsListPagesByCursor(t *testing.T) {
 	assert.True(t, res.IsError, "a limit over the maximum is refused")
 }
 
-// Every other list tool takes limit and cursor and answers items and nextCursor (ADR 0222): a page
-// of one holds one item, its nextCursor reads the page after, and no tool takes page or pageSize.
+// Every list tool that has not moved to page numbers (ADR 0342) takes limit and cursor and answers
+// items and nextCursor (ADR 0222): a page of one holds one item, its nextCursor reads the page
+// after, and the tool takes no page or pageSize. A tool that has moved is checked by its own page
+// model in TestMCPListToolsPageByNumber; each ticket of the spec moves its tools from here to there.
 func TestMCPListToolsPageByCursor(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeBroadcastsRead,
 		apitokens.ScopeTemplatesRead, apitokens.ScopeSegmentsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeContactsRead, apitokens.ScopeCustomFieldsRead))
 	tools := listedTools(t, s)
 
-	for _, name := range []string{"automations_list", "broadcasts_list", "templates_list", "segments_list", "webhooks_list", "tags_list", "custom_fields_list"} {
+	for _, name := range []string{"automations_list", "broadcasts_list", "templates_list", "segments_list", "webhooks_list", "custom_fields_list"} {
 		t.Run(name, func(t *testing.T) {
 			raw, err := json.Marshal(tools[name].InputSchema)
 			require.NoError(t, err)
@@ -517,6 +519,49 @@ func TestMCPListToolsPageByCursor(t *testing.T) {
 			require.NotEmpty(t, second.Items)
 			assert.Empty(t, second.Items[1:], "a page of one")
 			assert.NotEqual(t, first.Items[0]["id"], second.Items[0]["id"])
+		})
+	}
+}
+
+// A list tool that has moved to page numbers (ADR 0342) takes page and pageSize and answers items,
+// totalItems and totalPages: a page of one holds one item, the totals count the whole list, and the
+// tool takes no cursor or limit.
+func TestMCPListToolsPageByNumber(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
+	tools := listedTools(t, s)
+
+	for _, name := range []string{"tags_list"} {
+		t.Run(name, func(t *testing.T) {
+			raw, err := json.Marshal(tools[name].InputSchema)
+			require.NoError(t, err)
+			properties := string(raw)
+			assert.Contains(t, properties, `"page"`)
+			assert.Contains(t, properties, `"pageSize"`)
+			assert.NotContains(t, properties, `"cursor"`)
+			assert.NotContains(t, properties, `"limit"`)
+
+			type page struct {
+				Items      []map[string]any `json:"items"`
+				TotalItems int              `json:"totalItems"`
+				TotalPages int              `json:"totalPages"`
+			}
+			read := func(n int) page {
+				res := call(t, s, name, map[string]any{"page": n, "pageSize": 1})
+				require.False(t, res.IsError, res.Text)
+				var p page
+				require.NoError(t, json.Unmarshal([]byte(res.Text), &p))
+				return p
+			}
+			first, second := read(1), read(2)
+			require.NotEmpty(t, first.Items)
+			require.NotEmpty(t, second.Items)
+			assert.Empty(t, first.Items[1:], "a page of one")
+			assert.Empty(t, second.Items[1:], "a page of one")
+			assert.NotEqual(t, first.Items[0]["id"], second.Items[0]["id"])
+			assert.Greater(t, first.TotalItems, 1, "the fixtures hold more than one")
+			assert.Equal(t, first.TotalItems, first.TotalPages, "a page of one: a page for each item")
+			assert.Equal(t, first.TotalItems, second.TotalItems)
 		})
 	}
 }

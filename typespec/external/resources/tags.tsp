@@ -28,7 +28,11 @@ model TagResource {
   createdAt: Timestamp;
 }
 
-/** A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+/** A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342) */
+@example(#{ items: #[ExampleTag], totalItems: 1, totalPages: 1 })
+model TagPage is NumberedPage<TagResource>;
+
+/** A page of the Tags a Contact has. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
 @example(#{ items: #[ExampleTag], nextCursor: null })
 model TagList is CursorPage<TagResource>;
 
@@ -40,8 +44,8 @@ namespace Tags {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...ResourceCollectionParameters<TagResource>, ...CursorQuery):
-    | RateLimited<TagList>
+  op list(...ResourceCollectionParameters<TagResource>, ...NumberedQuery):
+    | RateLimited<TagPage>
     | ApiProblem;
 
   /** List the tags a contact has */

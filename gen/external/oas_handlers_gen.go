@@ -1539,7 +1539,7 @@ func (s *Server) handleAutomationsGetRequest(args [1]string, argsEscaped bool, w
 
 // handleAutomationsListRequest handles Automations_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /automations
 func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -13607,7 +13607,7 @@ func (s *Server) handleContactsGetRequest(args [1]string, argsEscaped bool, w ht
 
 // handleContactsListRequest handles Contacts_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /contacts
 func (s *Server) handleContactsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -22582,7 +22582,7 @@ func (s *Server) handleRulesGetRequest(args [1]string, argsEscaped bool, w http.
 
 // handleRulesListRequest handles Rules_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /rules
 func (s *Server) handleRulesListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -25804,7 +25804,7 @@ func (s *Server) handleSegmentsGetRequest(args [1]string, argsEscaped bool, w ht
 
 // handleSegmentsListRequest handles Segments_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /segments
 func (s *Server) handleSegmentsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -29564,7 +29564,7 @@ func (s *Server) handleTagsListRequest(args [0]string, argsEscaped bool, w http.
 
 	var rawBody []byte
 
-	var response *TagList
+	var response *TagPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -29575,13 +29575,13 @@ func (s *Server) handleTagsListRequest(args [0]string, argsEscaped bool, w http.
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -29590,7 +29590,7 @@ func (s *Server) handleTagsListRequest(args [0]string, argsEscaped bool, w http.
 		type (
 			Request  = struct{}
 			Params   = TagsListParams
-			Response = *TagList
+			Response = *TagPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -31569,7 +31569,7 @@ func (s *Server) handleTemplatesGetRequest(args [1]string, argsEscaped bool, w h
 
 // handleTemplatesListRequest handles Templates_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /templates
 func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -33485,7 +33485,7 @@ func (s *Server) handleTopicsGetRequest(args [1]string, argsEscaped bool, w http
 
 // handleTopicsListRequest handles Topics_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /topics
 func (s *Server) handleTopicsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -36884,7 +36884,7 @@ func (s *Server) handleWebhooksGetRequest(args [1]string, argsEscaped bool, w ht
 
 // handleWebhooksListRequest handles Webhooks_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /webhooks
 func (s *Server) handleWebhooksListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

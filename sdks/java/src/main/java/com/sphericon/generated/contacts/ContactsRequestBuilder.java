@@ -61,7 +61,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/contacts{?cursor,limit}", rawUrl);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @return a {@link ContactList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -70,7 +70,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ContactList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -108,7 +108,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ContactResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -116,7 +116,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -162,7 +162,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return new ContactsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

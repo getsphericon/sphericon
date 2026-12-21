@@ -41,7 +41,8 @@ type Module struct{}
 // New builds the tags module.
 func New() *Module { return &Module{} }
 
-// List returns one page of the Workspace's Tag catalogue ordered by name.
+// List returns one page of the Workspace's Tag catalogue ordered by name, the one list /site and
+// /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, search string, p pagination.Params) (pagination.Page[*ent.Tag], error) {
 	q := s.Tag().Query()
 	if search != "" {
@@ -50,13 +51,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, search string, p pagin
 	return pagination.List(ctx, p, q.Order(ent.Asc(tag.FieldName)))
 }
 
-// Page returns one page of the Workspace's Tags read by cursor (ADR 0222), newest first with the id
-// as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Tag], error) {
-	return pageOf(ctx, s.Tag().Query(), p)
-}
-
-// PageForContact is Page of the Tags a Contact has. ErrNotFound when the Workspace has no such
+// PageForContact is one page, read by cursor (ADR 0222), of the Tags a Contact has. ErrNotFound when the Workspace has no such
 // Contact.
 func (m *Module) PageForContact(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.NewestParams) (pagination.NewestPage[*ent.Tag], error) {
 	if err := requireContact(ctx, s, contactID); err != nil {

@@ -332,7 +332,7 @@
     "/automations": {
       "get": {
         "operationId": "Automations_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
             "name": "cursor",
@@ -6128,7 +6128,7 @@
     "/contacts": {
       "get": {
         "operationId": "Contacts_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
             "name": "cursor",
@@ -11268,7 +11268,7 @@
     "/rules": {
       "get": {
         "operationId": "Rules_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
             "name": "cursor",
@@ -12460,7 +12460,7 @@
     "/segments": {
       "get": {
         "operationId": "Segments_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
             "name": "cursor",
@@ -15087,20 +15087,23 @@
         "description": "List the workspace's tags",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -15147,7 +15150,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TagList"
+                  "$ref": "#/components/schemas/TagPage"
                 }
               }
             }
@@ -15630,7 +15633,7 @@
     "/templates": {
       "get": {
         "operationId": "Templates_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
             "name": "cursor",
@@ -16612,7 +16615,7 @@
     "/topics": {
       "get": {
         "operationId": "Topics_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
             "name": "cursor",
@@ -18333,7 +18336,7 @@
     "/webhooks": {
       "get": {
         "operationId": "Webhooks_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
             "name": "cursor",
@@ -47892,7 +47895,7 @@
             "description": "Pass as `cursor` for the next page; null on the last page"
           }
         },
-        "description": "A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Tags a Contact has. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
         "examples": [
           {
             "items": [
@@ -47903,6 +47906,43 @@
               }
             ],
             "nextCursor": null
+          }
+        ]
+      },
+      "TagPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagResource"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342)",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "2201",
+                "name": "vip",
+                "createdAt": "2026-03-01T10:00:00Z"
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },

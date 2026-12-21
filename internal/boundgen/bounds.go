@@ -1,5 +1,7 @@
 package boundgen
 
+import "slices"
+
 const (
 	collect   = "openapi/collect.openapi.json"
 	forms     = "openapi/forms.openapi.json"
@@ -497,7 +499,9 @@ var Bounds = []Bound{
 }
 
 // TransportOnly are the bounds of what a client sends that no write meets, each with the reason.
-var TransportOnly = []TransportBound{
+var TransportOnly = slices.Concat(transportReads, pageNumberReads)
+
+var transportReads = []TransportBound{
 	{
 		Spec: site, Schema: "EventSourceInputLabel",
 		Doc: "rejects a blank input in the console form; the domain trims and checks the submitted Name.",
@@ -537,7 +541,6 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "SegmentVersions_list", Parameter: limit, Doc: "is the size of a page of the versions of a Segment a read returns."},
 	{Spec: external, Operation: "SendingDomains_list", Parameter: limit, Doc: "is the size of a page of the Sending domains a read returns."},
 	{Spec: external, Operation: "SkippedEntries_list", Parameter: limit, Doc: "is the size of a page of the skipped entries of an Automation a read returns."},
-	{Spec: external, Operation: "Tags_list", Parameter: limit, Doc: "is the size of a page of the Tags a read returns."},
 	{Spec: external, Operation: "Tags_listForContact", Parameter: limit, Doc: "is the size of a page of the Tags of a Contact a read returns."},
 	{Spec: external, Operation: "Topics_list", Parameter: limit, Doc: "is the size of a page of the Topics a read returns."},
 	{Spec: external, Operation: "Templates_list", Parameter: limit, Doc: "is the size of a page of the Templates a read returns."},
@@ -599,3 +602,18 @@ const telemetryDoc = "is a field of the Telemetry report, which the Instance sen
 // Second factor step is sent: the step stores none of them, and a blank one is never an account's,
 // so the contract refuses it before the step checks it or a login throttle counts it.
 const signInBlankDoc = "is what a sign-in or a Second factor step is sent, never stored; a blank one is refused before it is checked or counted."
+
+// pageNumberReads are the lists of /api that page by number (ADR 0342). Each takes the page and the
+// page size of NumberedQuery, which only the transport checks: pagination.ParamsOf reads them, and
+// paginationbounds holds their range. A list that moves to page numbers adds one pageNumberRead.
+var pageNumberReads = slices.Concat(
+	pageNumberRead("Tags_list", "Tags"),
+)
+
+// pageNumberRead is the page and page size of the list an operation names, of the things it lists.
+func pageNumberRead(operation, what string) []TransportBound {
+	return []TransportBound{
+		{Spec: external, Operation: operation, Parameter: "page", Doc: "is the number of a page of the " + what + " a read returns."},
+		{Spec: external, Operation: operation, Parameter: "pageSize", Doc: "is the size of a page of the " + what + " a read returns."},
+	}
+}

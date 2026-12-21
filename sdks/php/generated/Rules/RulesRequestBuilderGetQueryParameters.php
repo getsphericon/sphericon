@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Rules;
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
 */
 class RulesRequestBuilderGetQueryParameters 
 {

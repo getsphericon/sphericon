@@ -3697,7 +3697,7 @@ func encodeTagsDeleteResponse(response *TagsDeleteNoContent, w http.ResponseWrit
 	return nil
 }
 
-func encodeTagsListResponse(response *TagList, w http.ResponseWriter, span trace.Span) error {
+func encodeTagsListResponse(response *TagPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

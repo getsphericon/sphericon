@@ -210,6 +210,7 @@ import type {
   SuppressionsCreateHeaders,
   SuppressionsListParams,
   TagList,
+  TagPage,
   TagResource,
   TagsApplyHeaders,
   TagsListForContactParams,
@@ -444,7 +445,7 @@ export const getAutomationsListUrl = (params?: AutomationsListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const automationsList = async (params?: AutomationsListParams, options?: RequestInit): Promise<automationsListResponse> => {
 
@@ -3309,7 +3310,7 @@ export const getContactsListUrl = (params?: ContactsListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const contactsList = async (params?: ContactsListParams, options?: RequestInit): Promise<contactsListResponse> => {
 
@@ -5868,7 +5869,7 @@ export const getRulesListUrl = (params?: RulesListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const rulesList = async (params?: RulesListParams, options?: RequestInit): Promise<rulesListResponse> => {
 
@@ -6442,7 +6443,7 @@ export const getSegmentsListUrl = (params?: SegmentsListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const segmentsList = async (params?: SegmentsListParams, options?: RequestInit): Promise<segmentsListResponse> => {
 
@@ -7664,7 +7665,7 @@ export const suppressionsGet = async (suppressionId: string, options?: RequestIn
 
 
 export type tagsListResponse200 = {
-  data: TagList
+  data: TagPage
   status: 200
 }
 
@@ -7966,7 +7967,7 @@ export const getTemplatesListUrl = (params?: TemplatesListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const templatesList = async (params?: TemplatesListParams, options?: RequestInit): Promise<templatesListResponse> => {
 
@@ -8435,7 +8436,7 @@ export const getTopicsListUrl = (params?: TopicsListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const topicsList = async (params?: TopicsListParams, options?: RequestInit): Promise<topicsListResponse> => {
 
@@ -9284,7 +9285,7 @@ export const getWebhooksListUrl = (params?: WebhooksListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const webhooksList = async (params?: WebhooksListParams, options?: RequestInit): Promise<webhooksListResponse> => {
 

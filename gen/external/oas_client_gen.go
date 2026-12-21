@@ -137,7 +137,7 @@ type Invoker interface {
 	AutomationsGet(ctx context.Context, params AutomationsGetParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsList invokes Automations_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (*AutomationList, error)
@@ -586,7 +586,7 @@ type Invoker interface {
 	ContactsGet(ctx context.Context, params ContactsGetParams, options ...RequestOption) (*ContactsGetOKHeaders, error)
 	// ContactsList invokes Contacts_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /contacts
 	ContactsList(ctx context.Context, params ContactsListParams, options ...RequestOption) (*ContactList, error)
@@ -907,7 +907,7 @@ type Invoker interface {
 	RulesGet(ctx context.Context, params RulesGetParams, options ...RequestOption) (*RulesGetOKHeaders, error)
 	// RulesList invokes Rules_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (*RuleList, error)
@@ -1016,7 +1016,7 @@ type Invoker interface {
 	SegmentsGet(ctx context.Context, params SegmentsGetParams, options ...RequestOption) (*SegmentsGetOKHeaders, error)
 	// SegmentsList invokes Segments_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /segments
 	SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (*SegmentList, error)
@@ -1135,7 +1135,7 @@ type Invoker interface {
 	// List the workspace's tags.
 	//
 	// GET /tags
-	TagsList(ctx context.Context, params TagsListParams, options ...RequestOption) (*TagList, error)
+	TagsList(ctx context.Context, params TagsListParams, options ...RequestOption) (*TagPage, error)
 	// TagsListForContact invokes Tags_listForContact operation.
 	//
 	// List the tags a contact has.
@@ -1196,7 +1196,7 @@ type Invoker interface {
 	TemplatesGet(ctx context.Context, params TemplatesGetParams, options ...RequestOption) (*TemplatesGetOKHeaders, error)
 	// TemplatesList invokes Templates_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /templates
 	TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (*TemplateList, error)
@@ -1253,7 +1253,7 @@ type Invoker interface {
 	TopicsGet(ctx context.Context, params TopicsGetParams, options ...RequestOption) (*TopicsGetOKHeaders, error)
 	// TopicsList invokes Topics_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /topics
 	TopicsList(ctx context.Context, params TopicsListParams, options ...RequestOption) (*TopicList, error)
@@ -1376,7 +1376,7 @@ type Invoker interface {
 	WebhooksGet(ctx context.Context, params WebhooksGetParams, options ...RequestOption) (*WebhooksGetOKHeaders, error)
 	// WebhooksList invokes Webhooks_list operation.
 	//
-	// List resources, newest first, a page at a time (ADR 0222).
+	// List resources, a page at a time.
 	//
 	// GET /webhooks
 	WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookList, error)
@@ -2801,7 +2801,7 @@ func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetPa
 
 // AutomationsList invokes Automations_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /automations
 func (c *Client) AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (*AutomationList, error) {
@@ -12559,7 +12559,7 @@ func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams, 
 
 // ContactsList invokes Contacts_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /contacts
 func (c *Client) ContactsList(ctx context.Context, params ContactsListParams, options ...RequestOption) (*ContactList, error) {
@@ -19550,7 +19550,7 @@ func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams, reques
 
 // RulesList invokes Rules_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /rules
 func (c *Client) RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (*RuleList, error) {
@@ -22178,7 +22178,7 @@ func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams, 
 
 // SegmentsList invokes Segments_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /segments
 func (c *Client) SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (*SegmentList, error) {
@@ -25099,12 +25099,12 @@ func (c *Client) sendTagsDelete(ctx context.Context, params TagsDeleteParams, re
 // List the workspace's tags.
 //
 // GET /tags
-func (c *Client) TagsList(ctx context.Context, params TagsListParams, options ...RequestOption) (*TagList, error) {
+func (c *Client) TagsList(ctx context.Context, params TagsListParams, options ...RequestOption) (*TagPage, error) {
 	res, err := c.sendTagsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTagsList(ctx context.Context, params TagsListParams, requestOptions ...RequestOption) (res *TagList, err error) {
+func (c *Client) sendTagsList(ctx context.Context, params TagsListParams, requestOptions ...RequestOption) (res *TagPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tags_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -25158,16 +25158,16 @@ func (c *Client) sendTagsList(ctx context.Context, params TagsListParams, reques
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -25175,15 +25175,15 @@ func (c *Client) sendTagsList(ctx context.Context, params TagsListParams, reques
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -26814,7 +26814,7 @@ func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams
 
 // TemplatesList invokes Templates_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /templates
 func (c *Client) TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (*TemplateList, error) {
@@ -28350,7 +28350,7 @@ func (c *Client) sendTopicsGet(ctx context.Context, params TopicsGetParams, requ
 
 // TopicsList invokes Topics_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /topics
 func (c *Client) TopicsList(ctx context.Context, params TopicsListParams, options ...RequestOption) (*TopicList, error) {
@@ -31034,7 +31034,7 @@ func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams, 
 
 // WebhooksList invokes Webhooks_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /webhooks
 func (c *Client) WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookList, error) {

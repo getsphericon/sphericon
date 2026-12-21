@@ -20702,7 +20702,7 @@ func decodeTagsDeleteResponse(resp *http.Response) (res *TagsDeleteNoContent, _ 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTagsListResponse(resp *http.Response) (res *TagList, _ error) {
+func decodeTagsListResponse(resp *http.Response) (res *TagPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -20718,7 +20718,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagList, _ error) {
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TagList
+			var response TagPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

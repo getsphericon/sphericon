@@ -52,7 +52,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/rules{?cursor,limit}", rawUrl);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @return a {@link RuleList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -61,7 +61,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RuleList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -99,7 +99,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, RuleResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -107,7 +107,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -153,7 +153,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return new RulesRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

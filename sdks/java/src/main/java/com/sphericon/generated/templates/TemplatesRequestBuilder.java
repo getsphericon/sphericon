@@ -53,7 +53,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/templates{?cursor,limit,purpose*}", rawUrl);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @return a {@link TemplateList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -62,7 +62,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TemplateList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -100,7 +100,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, TemplateResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -108,7 +108,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -154,7 +154,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
         return new TemplatesRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

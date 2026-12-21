@@ -1054,6 +1054,7 @@ module Sphericon
       autoload :TagList, ::File.expand_path("tag_list", __dir__)
       autoload :TagListNextCursor, ::File.expand_path("tag_list_next_cursor", __dir__)
       autoload :TagListNextCursorMember1, ::File.expand_path("tag_list_next_cursor_member1", __dir__)
+      autoload :TagPage, ::File.expand_path("tag_page", __dir__)
       autoload :TagResource, ::File.expand_path("tag_resource", __dir__)
       autoload :TelegramBroadcastContent, ::File.expand_path("telegram_broadcast_content", __dir__)
       autoload :TelegramBroadcastContentImageUrl, ::File.expand_path("telegram_broadcast_content_image_url", __dir__)

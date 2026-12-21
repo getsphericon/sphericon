@@ -60665,7 +60665,7 @@ func decodeTagsDeleteResponse(resp *http.Response) (res *TagsDeleteNoContent, _ 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTagsListResponse(resp *http.Response) (res *TagListHeaders, _ error) {
+func decodeTagsListResponse(resp *http.Response) (res *TagPageHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -60681,7 +60681,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagListHeaders, _ error) 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TagList
+			var response TagPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -60707,7 +60707,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagListHeaders, _ error) 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper TagListHeaders
+			var wrapper TagPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
