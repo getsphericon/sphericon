@@ -116,7 +116,17 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 	// One Holds for the send path and the console's Enterprise sections: Staff holds count under
 	// the `staff` license, which the console checks before every call.
 	e.holds = holds.New(deps.Unscoped, e.HoldsHonoured, staffCfg.HoldMaxExpiry, now)
-	e.Staff = workspaceoversight.New(deps.Client, deps.Unscoped, deps.Bus, lic, auditLog, usage, deps.Suspender, deps.Workspaces, deps.Reputation, deps.Memberships, deps.ConsentRecords, e.holds, deps.ProviderLimits, staffCfg)
+	e.Staff = workspaceoversight.New(deps.Client, deps.Unscoped, deps.Bus, lic, workspaceoversight.OversightServices{
+		AuditLog:       auditLog,
+		Usage:          usage,
+		Suspender:      deps.Suspender,
+		Workspaces:     deps.Workspaces,
+		Reputation:     deps.Reputation,
+		Memberships:    deps.Memberships,
+		ConsentRecords: deps.ConsentRecords,
+		Holds:          e.holds,
+		ProviderLimits: deps.ProviderLimits,
+	}, staffCfg)
 	if lic.Has(licensekey.FeatureStaff) {
 		if staffSessions == nil {
 			return nil, errors.New("SPHERICON_STAFF_JWT_SECRET is required with the staff license: the console's Enterprise sections need the Staff member's sign-in")
