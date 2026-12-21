@@ -99,7 +99,6 @@ func dependencies(name string) ([]string, error) {
 			return true
 		}
 		pkg, ok := selector.X.(*ast.Ident)
-		//nolint:staticcheck // The parser resolves shadowing without importing or type-checking the application.
 		if ok && pkg.Obj == nil && imports[pkg.Name] != "" {
 			findings[name+" -> "+imports[pkg.Name]+"#"+selector.Sel.Name] = struct{}{}
 		}
